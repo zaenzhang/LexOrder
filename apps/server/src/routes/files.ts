@@ -1,5 +1,5 @@
 import { beginDocumentCapture, beginFileAction } from "../time-capture/routes.js";
-import { resolveWorkspaceFile } from "../project-storage-paths.js";
+import { assertNoSymlinkEscape, resolveWorkspaceFile } from "../project-storage-paths.js";
 import { storageFilenameSearchSchema } from "../file-storage/schema.js";
 import { searchFilenames } from "../file-storage/filename-search.js";
 import { within } from "../reviews/storage.js";
@@ -169,6 +169,7 @@ function resolveSafeChildPath(root: string, child: string): string {
   if (!candidate.startsWith(rootResolved + sep)) {
     throw new ApiError(400, "invalid_path", "Path traversal is not allowed");
   }
+  assertNoSymlinkEscape(rootResolved, candidate);
   return candidate;
 }
 
