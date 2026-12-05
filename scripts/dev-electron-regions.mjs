@@ -21,6 +21,7 @@ console.log(onboarding
   : "Sign in with the Clerk development account and choose Infrastructure Validation EU or US.");
 const child = spawn(process.platform === "win32" ? "pnpm.cmd" : "pnpm", ["dev:electron"], {
   cwd: repoRoot,
+  shell: process.platform === "win32",
   stdio: "inherit",
   env: {
     ...process.env,
