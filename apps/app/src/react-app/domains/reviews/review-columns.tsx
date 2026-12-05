@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/sonner";
-import { currentLocale, t } from "@/i18n";
+import { contentLocale, t } from "@/i18n";
 import { ReviewError } from "./review-ui";
 import { ReviewPromptFields } from "./review-prompt-fields";
 import { validReviewOptions } from "./review-options";
@@ -34,6 +34,6 @@ export { ReviewLibraryDialog } from "./review-library-picker";
 export function SaveReviewPromptDialog({ client, workspaceId, columns, onClose }: { client: LegalworkServerClient; workspaceId: string; columns: ReviewColumn[]; onClose: () => void }) {
   const [name, setName] = useState(columns.length === 1 ? columns[0].label : "");
   const queryClient = useQueryClient();
-  const mutation = useMutation({ mutationFn: () => client.saveReviewLibrary(workspaceId, { name: name.trim(), columns, description: "", tags: [], language: currentLocale() }), onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ["review-library", workspaceId] }); toast.success(t("review.prompt_saved")); onClose(); } });
+  const mutation = useMutation({ mutationFn: () => client.saveReviewLibrary(workspaceId, { name: name.trim(), columns, description: "", tags: [], language: contentLocale() }), onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ["review-library", workspaceId] }); toast.success(t("review.prompt_saved")); onClose(); } });
   return <Dialog open onOpenChange={open => { if (!open && !mutation.isPending) onClose(); }}><DialogContent><DialogHeader><DialogTitle>{t(columns.length > 1 ? "review.save_set" : "review.save_prompt")}</DialogTitle></DialogHeader><form onSubmit={event => { event.preventDefault(); mutation.mutate(); }} className="space-y-5"><Input aria-label={t("review.set_name")} value={name} maxLength={180} onChange={event => setName(event.target.value)} /><ReviewError error={mutation.error} /><DialogFooter><Button variant="ghost" type="button" onClick={onClose}>{t("review.cancel")}</Button><Button type="submit" disabled={!name.trim() || mutation.isPending}>{t("review.save")}</Button></DialogFooter></form></DialogContent></Dialog>;
 }

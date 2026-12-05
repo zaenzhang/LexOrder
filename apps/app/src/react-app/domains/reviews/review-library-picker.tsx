@@ -7,7 +7,7 @@ import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { currentLocale, t } from "@/i18n";
+import { contentLocale, t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { HubTabs } from "../settings/segmented-tabs";
 import { ReviewError, ReviewSelect } from "./review-ui";
@@ -16,7 +16,7 @@ import { ReviewLibraryEditor } from "./review-library-editor";
 export function ReviewLibraryDialog({ client, workspaceId, review, onClose, onWrite }: {
   client: LegalworkServerClient; workspaceId: string; review?: SavedReview; onClose: () => void; onWrite?: () => void;
 }) {
-  const cache = useQueryClient(), language = currentLocale();
+  const cache = useQueryClient(), language = contentLocale();
   const query = useQuery({ queryKey: ["review-library", workspaceId, language], queryFn: () => client.reviewLibrary(workspaceId, language) });
   const [view, setView] = useState<"sets" | "prompts">("sets");
   const [search, setSearch] = useState("");

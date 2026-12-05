@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ConfirmModal } from "@/react-app/design-system/modals/confirm-modal";
-import { currentLocale, t } from "@/i18n";
+import { contentLocale, t } from "@/i18n";
 import { ReviewError, ReviewSelect } from "./review-ui";
 import { HubTabs } from "../settings/segmented-tabs";
 import { ReviewLibraryEditor } from "./review-library-editor";
@@ -27,7 +27,7 @@ export function ReviewPromptLibrary({ client, workspaceId, onShareSet, teamLibra
   /** Share one of the user's own sets with the firm (Team); single prompts are not shared. */
   onShareSet?: (entry: ReviewLibraryEntry) => void;
 }) {
-  const language = currentLocale(), queryClient = useQueryClient();
+  const language = contentLocale(), queryClient = useQueryClient();
   const layout = useIntegrationLibraryLayout();
   const query = useQuery({ queryKey: ["review-library", workspaceId, language], queryFn: () => client.reviewLibrary(workspaceId, language) });
   const [view, setView] = useState<"sets" | "prompts">("sets");

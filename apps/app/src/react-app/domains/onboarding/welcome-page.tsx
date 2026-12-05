@@ -2,7 +2,7 @@
 import { useId, useState } from "react";
 import { FolderOpen, FolderPlus, Loader2, X } from "lucide-react";
 
-import { currentLocale, t } from "@/i18n";
+import { contentLocale, t } from "@/i18n";
 import { Page, PageTitlebarRegion } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -75,7 +75,7 @@ export function WelcomePage(props: WelcomePageProps) {
               void props.onCreateProject({
                 name: name.trim(),
                 templateId,
-                templateLanguage: currentLocale(),
+                templateLanguage: contentLocale(),
                 folderMode: folder.trim() ? "selected" : "default",
                 ...(folder.trim() ? { folderPath: folder.trim() } : {}),
               });

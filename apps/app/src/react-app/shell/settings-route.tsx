@@ -34,7 +34,7 @@ import type {
 import { getWorkspaceTaskLoadErrorDisplay } from "@/app/utils";
 import { removeProjectFromSidebar } from "./project-removal";
 import { isProjectRemoving, retainRemovingProjects } from "@/app/lib/project-removal-state";
-import { currentLocale, t } from "@/i18n";
+import { contentLocale, t } from "@/i18n";
 import { useModelPicker } from "@/react-app/domains/session/modals/use-model-picker";
 import {
   type RouteWorkspace,
@@ -1782,7 +1782,7 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
       let list: WorkspaceList | null = null;
       if (legalworkClient) {
         list = await legalworkClient
-          .createLocalWorkspace({ folderPath: folder, name: workspaceName, preset, templateLanguage: currentLocale() })
+          .createLocalWorkspace({ folderPath: folder, name: workspaceName, preset, templateLanguage: contentLocale() })
           .catch(() => null);
       }
       if (!list) {

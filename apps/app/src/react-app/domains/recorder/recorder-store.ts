@@ -76,7 +76,7 @@ import type {
   AudioTranscriberStatus,
   AudioTranscriptSegment,
 } from "@legalwork/types/audio";
-import { currentLocale, t } from "@/i18n";
+import { contentLocale, t } from "@/i18n";
 import { MODEL_TIERS, isPremiumEntitled, isPremiumEntitlementKnown, tierForModelId } from "./model-tiers";
 
 import { decodeAudioFileToPcm16k, startCapture, type CaptureHandle, type CaptureLevels } from "./capture";
@@ -97,7 +97,7 @@ const NOTES_PREF_KEY = "legalwork.recorder.meeting-notes";
 function setDictationFeedback(state: AudioSystemDictationRuntimeState, message = "") {
   // Composer dictation owns its feedback and inserts directly into its draft.
   if (useRecorderStore.getState().composerDictation) return Promise.resolve();
-  return audioSystemDictationSetState(state, message, currentLocale());
+  return audioSystemDictationSetState(state, message, contentLocale());
 }
 
 /**
