@@ -38,7 +38,6 @@ import type {
 import { formatBytes } from "../../../app/utils";
 import { PremiumUpgradeDialog } from "./model-tier-select";
 import { MODEL_TIERS, isPremiumEntitled, usePremiumEntitled, tierForModelId, tierName, tierTagline, type ModelTier } from "./model-tiers";
-import { usePremiumUpsell } from "./premium-upsell-context";
 import { useRecorderStore, isTranscriptionReady } from "./recorder-store";
 import { CloudModelList } from "./cloud-model-list";
 
@@ -183,7 +182,6 @@ export function SetupStep(props: {
 export function RecorderSetup(props: { demo: boolean; onFinished: () => void }) {
   const store = useRecorderStore();
   const premiumEntitled = usePremiumEntitled();
-  const upsell = usePremiumUpsell();
   const [sim, setSim] = useState<SimState>({
     mic: "not-determined",
     sys: "not-determined",
@@ -343,10 +341,7 @@ export function RecorderSetup(props: { demo: boolean; onFinished: () => void }) 
   const pickTier = (tier: ModelTier) => {
     const model = bootstrap?.models.find((entry) => entry.id === tier.modelId);
     const { premiumLocked, deviceLocked } = tierLocks(tier);
-    if (premiumLocked) {
-      upsell.open();
-      return;
-    }
+    if (premiumLocked) return;
     if (deviceLocked) {
       setDeviceDialogTier(tier);
       return;

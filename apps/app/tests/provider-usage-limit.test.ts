@@ -3,13 +3,10 @@ import {
   isProviderUsageLimitError,
   providerFromUsageLimitError,
   providerUsageLimitErrorText,
-  usageLimitOptions,
-} from "../src/app/lib/provider-usage-limit";
-import {
   consumeProviderUsageLimitStop,
-  markEigenweltBudgetStop,
+  markProviderUsageLimitStop,
   updateProviderUsageLimitStop,
-} from "../src/app/lib/eigenwelt-budget";
+} from "../src/app/lib/provider-usage-limit";
 
 describe("provider quota recovery", () => {
   test("recognizes funding and subscription limits without treating throttling as exhausted usage", () => {
@@ -40,22 +37,9 @@ describe("provider quota recovery", () => {
     ])
       expect(isProviderUsageLimitError(error)).toBe(false);
   });
-  test("Free offers only AI plans; paid plans also offer top-ups", () => {
-    expect(usageLimitOptions(null)).toEqual({
-      plans: ["plus", "pro", "max"],
-      topUp: false,
-    });
-    expect(usageLimitOptions("sync")).toEqual({
-      plans: ["plus", "pro", "max"],
-      topUp: true,
-    });
-    expect(usageLimitOptions("plus")).toEqual({ plans: ["pro", "max"], topUp: true });
-    expect(usageLimitOptions("pro")).toEqual({ plans: ["max"], topUp: true });
-    expect(usageLimitOptions("max")).toEqual({ plans: [], topUp: true });
-  });
   test("the stopped turn retains provider identity after its generic abort event", () => {
     const text = providerUsageLimitErrorText("openai");
-    markEigenweltBudgetStop("quota-turn", 100, text);
+    markProviderUsageLimitStop("quota-turn", text, 100);
     expect(consumeProviderUsageLimitStop("quota-turn", 101)).toBe(text);
     expect(providerFromUsageLimitError(text)).toBe("openai");
     expect(consumeProviderUsageLimitStop("quota-turn", 102)).toBeNull();

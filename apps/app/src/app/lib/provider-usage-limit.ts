@@ -88,8 +88,24 @@ export function providerFromUsageLimitError(
   return parseProviderUsageLimit(error)?.providerId ?? null;
 }
 
-export function usageLimitOptions(plan: "sync" | "plus" | "pro" | "max" | null) {
-  const plans: Array<"plus" | "pro" | "max"> =
-    plan === "max" ? [] : plan === "pro" ? ["max"] : plan === "plus" ? ["pro", "max"] : ["plus", "pro", "max"];
-  return { plans, topUp: plan !== null };
+// The app's abort makes the engine emit a generic "message was interrupted"
+// session.error. The stop path marks the session here right before aborting so
+// the terminal message keeps the usage-limit copy instead.
+const PENDING_STOP_TTL_MS = 60_000;
+const pendingStops = new Map<string, { markedAt: number; errorText: string }>();
+
+export function markProviderUsageLimitStop(sessionId: string, errorText: string, now: number = Date.now()): void {
+  pendingStops.set(sessionId, { markedAt: now, errorText });
+}
+
+export function updateProviderUsageLimitStop(sessionId: string, errorText: string): void {
+  const stop = pendingStops.get(sessionId);
+  if (stop) stop.errorText = errorText;
+}
+
+export function consumeProviderUsageLimitStop(sessionId: string, now: number = Date.now()): string | null {
+  const stop = pendingStops.get(sessionId);
+  if (!stop) return null;
+  pendingStops.delete(sessionId);
+  return now - stop.markedAt <= PENDING_STOP_TTL_MS ? stop.errorText : null;
 }

@@ -1,19 +1,7 @@
 # Personal Assistant
 
-The Assistant is included with an active **Plus** or **Pro** plan, including
-trials. Sync and using your own model do not include it. No separate add-on
-is needed.
-
-Without an eligible plan, click the Assistant avatar in the navigation rail,
-then **Explore AI plans**. Choose **Plus** or **Pro**, complete the upgrade, and return to LegalWork.
-The app checks your subscription and opens the Assistant once access is active.
-If you already subscribe, use **Sign in** on the plan screen with that account.
-**Maybe later** closes the introduction without changing your subscription.
-
-If your plan ends or you sign out, Assistant messages, delegation, scheduled
-Assistant work and proactive checks pause. Your saved conversations stay
-available, and you can still stop delegated work. Reconnect an eligible account
-to continue; ordinary project chats with your own model remain available.
+The Assistant needs no plan or add-on. It works with the models you have
+connected.
 
 Click the Assistant avatar in the navigation rail to coordinate work across your
 projects. It appears below **Home** by default. The conversation uses the space beside the rail

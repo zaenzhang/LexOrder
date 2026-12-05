@@ -2,9 +2,8 @@ import { orgChatEngineId } from "@legalwork/types/org-policy";
 import { startRequestPolling } from "@/app/lib/request-poller";
 import type { SystemOneConfiguration } from "@legalwork/types/systemone";
 import { useSyncExternalStore } from "react";
-import { EIGENWELT_SIGN_IN_TIMEOUT_MS, type EigenweltCheckoutSelection } from "@legalwork/types/eigenwelt-checkout";
 import { useSyncProviderSetupState } from "./sync-provider-setup-state";
-import { isEigenweltEntitledStatus } from "@/app/lib/eigenwelt-trial";
+import { isEigenweltEntitledStatus } from "@/app/lib/eigenwelt-access";
 import { EigenweltSignInTimeoutError } from "@/app/lib/eigenwelt-sign-in";
 
 import type { FormFields } from "@opencode/client";
@@ -36,7 +35,6 @@ import type {
 } from "../../../../app/lib/legalwork-server";
 import { LegalworkServerError } from "../../../../app/lib/legalwork-server";
 import { invalidateEigenweltEntitlements } from "../eigenwelt-entitlements";
-import type { EigenweltPlanId } from "../../../../app/lib/eigenwelt-plans";
 
 /**
  * The slice of the legalwork-server store this store actually consumes.
@@ -959,9 +957,6 @@ export function createProviderAuthStore(options: CreateProviderAuthStoreOptions)
    *  loopback and returns the platform authorize URL for the app to open. */
   async function startEigenweltSignIn(opts?: {
     intent?: "sign-in";
-    /** The plan picked on the plan screen: its checkout opens in the browser. */
-    plan?: EigenweltPlanId;
-    checkout?: EigenweltCheckoutSelection;
   }): Promise<{ authorizeUrl: string; sessionId: string }> {
     setStateField("providerAuthError", null);
     try {
@@ -989,7 +984,7 @@ export function createProviderAuthStore(options: CreateProviderAuthStoreOptions)
     setStateField("providerAuthError", null);
     try {
       const legalworkClient = requireEigenweltServerClient();
-      const deadline = Date.now() + EIGENWELT_SIGN_IN_TIMEOUT_MS;
+      const deadline = Date.now() + 60 * 60 * 1000;
       while (Date.now() < deadline) {
         if (opts?.cancelled?.()) return { connected: false, cancelled: true };
         const result = await legalworkClient.eigenweltOauthWait(sessionId);

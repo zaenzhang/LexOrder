@@ -21,32 +21,18 @@ import { useSearchNavigation } from "@/react-app/shell/search-navigation";
 import { SessionSandbox } from "./session-sandbox";
 import { SessionCostProvider } from "./session-costs";
 /** @jsxImportSource react */
-import { ProviderLimitMessage } from "@/react-app/domains/connections/usage-control/provider-limit-message";
-import { SubscriptionEndedMessage } from "@/react-app/domains/connections/usage-control/subscription-ended-message";
-import { hasEndedEigenweltSubscription, isEigenweltSubscriptionEndedErrorText } from "@/app/lib/eigenwelt-subscription";
-import { hasAssistantReplyAfter } from "@/react-app/domains/connections/usage-control/usage-recovery";
-import { eigenweltUsageLimitFromError, isProviderUsageLimitError, parseProviderUsageLimit, providerFromUsageLimitError } from "@/app/lib/provider-usage-limit";
-import { SYNTHETIC_SESSION_ERROR_MESSAGE_PREFIX } from "@/app/types";
+import { hasAssistantReplyAfter, ProviderLimitMessage } from "@/react-app/domains/connections/usage-control/provider-limit-message";
+import { isProviderUsageLimitError, providerFromUsageLimitError } from "@/app/lib/provider-usage-limit";
 import { useContext, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { UIMessage } from "ai";
 import { useQuery } from "@tanstack/react-query";
 import type { SessionStatus } from "@opencode/client";
-import { TriangleAlert } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 
 import { analyticsSurface, captureAnalyticsEvent, takeTaskRunStart } from "@/app/lib/analytics";
 import { analyticsErrorService, analyticsErrorStatus } from "@/app/lib/analytics-error";
-import {
-  isEigenweltBudgetExceededErrorText,
-} from "@/app/lib/eigenwelt-budget";
-import {
-  eigenweltBillingUrl,
-  useEigenweltEntitlements,
-} from "@/react-app/domains/connections/eigenwelt-entitlements";
-import { eigenweltPlanWithoutModels, eigenweltTrialState } from "@/app/lib/eigenwelt-trial";
-import { openDesktopUrl } from "@/app/lib/desktop";
 import { createClient, unwrap } from "@/app/lib/opencode";
 import { abortSessionSafe } from "@/app/lib/opencode-session";
 import { isOfficeAddinRuntime } from "@/app/lib/runtime-env";
@@ -199,15 +185,7 @@ export type SessionSurfaceProps = {
   modelSelectorLocked?: boolean;
   selectedModel: ModelRef;
   /** Open the connect-AI flow from the notice above the composer. */
-  onConnectAi?: (action: ConnectAiAction) => void;
-  onChooseAiPlan?: (plan: "plus" | "pro" | "max") => Promise<void>;
-  /**
-   * The route lays the plan screen over the app whenever no model is usable,
-   * so the notice above the composer only covers what that screen leaves
-   * open: a connected provider with no model picked, and a plan without
-   * models while another provider works. Off in the Office task pane.
-   */
-  aiPlansGate?: boolean;
+  onConnectAi?: () => void;
   onModelPickerOpenChange: (open: boolean) => void;
   onModelChange: (model: ModelRef) => void;
   onSendDraft: (draft: ComposerDraft, sessionId: string, options?: { waitForCompletion?: boolean; queue?: Omit<QueueInput, "execution">; modelSelection?: { model: ModelRef; variant: string | null } }) => void | Promise<void>;
@@ -335,108 +313,27 @@ function AssistantWaitingCard({ label = t("session.assistant_thinking") }: { lab
 }
 
 /**
- * The ways out of "no usable model": trial sign-up, sign-in, bring your own,
- * or (a firm on a plan without models) upgrading.
- */
-export type ConnectAiAction = "trial" | "login" | "byo" | "upgrade";
-
-/**
- * Banner shown above the composer when there is no usable model (there is no
- * free fallback tier): nothing selected yet, or the selection points at a
- * provider that is no longer connected (signed out of Eigenwelt, access
- * revoked) with nothing else to switch to. Offers the three real paths: the
- * Eigenwelt trial, signing in to an existing account, or bringing your own
- * model/key. A firm subscribed to a plan without AI (none today) gets
- * "upgrade or bring your own" instead: it is signed in and paying already.
- *
- * On the desktop and the web the plan screen covers every state without a
- * usable model, so there the notice only asks to pick a model ("pick-model":
- * a provider is connected, nothing is selected) or offers that upgrade. The
- * Office task pane keeps the full notice while nothing is connected.
+ * Banner shown above the composer when there is no usable model: nothing
+ * selected yet, or the selection points at a provider that is no longer
+ * connected with nothing else to switch to.
  */
 function NoModelNotice(props: {
   /** "pick-model": a provider is connected, nothing is selected yet. */
-  variant: "none" | "signed-out" | "no-ai-plan" | "pick-model";
-  onConnect?: (action: ConnectAiAction) => void;
+  variant: "none" | "pick-model";
+  onConnect?: () => void;
   onPickModel?: () => void;
 }) {
   const primaryButtonClass =
     "rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-fg transition-opacity hover:opacity-90";
-  const secondaryButtonClass =
-    "rounded-md border border-dls-border px-2.5 py-1 text-xs font-medium text-dls-text transition-colors hover:bg-dls-hover";
-  if (props.variant === "pick-model") {
-    return (
-      <div className="flex flex-wrap items-center gap-2.5 border-b border-dls-border bg-dls-surface px-4 py-3">
-        <p className="min-w-0 flex-1 text-xs leading-relaxed text-dls-secondary">
-          <span className="font-medium text-dls-text">{t("chat.pick_model_title")}</span>{" "}
-          {t("chat.pick_model_body")}
-        </p>
-        <button type="button" className={primaryButtonClass} onClick={() => props.onPickModel?.()}>
-          {t("chat.pick_model_cta")}
-        </button>
-      </div>
-    );
-  }
-  const title =
-    props.variant === "no-ai-plan"
-      ? t("chat.no_ai_plan_title")
-      : props.variant === "signed-out"
-        ? t("chat.signed_out_title")
-        : t("chat.no_model_title");
-  const body =
-    props.variant === "no-ai-plan"
-      ? t("chat.no_ai_plan_body")
-      : props.variant === "signed-out"
-        ? t("chat.signed_out_body")
-        : t("chat.no_model_body");
+  const pick = props.variant === "pick-model";
   return (
     <div className="flex flex-wrap items-center gap-2.5 border-b border-dls-border bg-dls-surface px-4 py-3">
       <p className="min-w-0 flex-1 text-xs leading-relaxed text-dls-secondary">
-        <span className="font-medium text-dls-text">{title}</span> {body}
+        <span className="font-medium text-dls-text">{t(pick ? "chat.pick_model_title" : "chat.no_model_title")}</span>{" "}
+        {t(pick ? "chat.pick_model_body" : "chat.no_model_body")}
       </p>
-      <div className="flex shrink-0 items-center gap-2">
-        {props.variant === "no-ai-plan" ? (
-          <button type="button" className={primaryButtonClass} onClick={() => props.onConnect?.("upgrade")}>
-            {t("chat.no_ai_plan_upgrade")}
-          </button>
-        ) : (
-          <>
-            <button type="button" className={primaryButtonClass} onClick={() => props.onConnect?.("trial")}>
-              {t("chat.no_model_trial")}
-            </button>
-            <button type="button" className={secondaryButtonClass} onClick={() => props.onConnect?.("login")}>
-              {t("chat.no_model_login")}
-            </button>
-          </>
-        )}
-        <button type="button" className={secondaryButtonClass} onClick={() => props.onConnect?.("byo")}>
-          {t("chat.no_model_byo")}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Banner shown above the composer when the selected model still points at the
- * Eigenwelt provider but the firm's trial has lapsed — the paid gateway
- * is blocked, so sends would fail with a missing model. Offers the subscribe
- * path; picking another model also clears it.
- */
-function TrialEndedNotice(props: { billingUrl: string }) {
-  return (
-    <div className="flex items-center gap-2.5 border-b border-dls-border bg-amber-2/40 px-4 py-3">
-      <TriangleAlert size={14} className="shrink-0 text-amber-11" />
-      <p className="min-w-0 flex-1 text-xs leading-relaxed text-amber-11">
-        <span className="font-medium">{t("trial.notice_title")}</span>{" "}
-        {t("trial.notice_body")}
-      </p>
-      <button
-        type="button"
-        className="shrink-0 rounded-md border border-amber-11/30 px-2 py-1 text-xs font-medium text-amber-11 transition-colors hover:bg-amber-11/10"
-        onClick={() => void openDesktopUrl(props.billingUrl)}
-      >
-        {t("trial.notice_cta")}
+      <button type="button" className={primaryButtonClass} onClick={() => (pick ? props.onPickModel?.() : props.onConnect?.())}>
+        {t(pick ? "chat.pick_model_cta" : "chat.no_model_byo")}
       </button>
     </div>
   );
@@ -467,15 +364,12 @@ function parseSessionError(thrown: unknown): SessionError {
   return { message: raw || "Failed to send prompt." };
 }
 
-function SessionErrorCard({ error, onDismiss, onChangeModel, onOpenModelPicker, renderRecovery }: {
+function SessionErrorCard({ error, onDismiss, onChangeModel, onOpenModelPicker }: {
   error: SessionError;
   onDismiss: () => void;
   onChangeModel?: (model: { providerID: string; modelID: string }) => void;
   onOpenModelPicker?: () => void;
-  renderRecovery?: (error: string) => ReactNode;
 }) {
-  const recovery = renderRecovery?.(error.message);
-  if (recovery) return <div className="mx-auto max-w-[720px] px-3 py-3 sm:px-5">{recovery}</div>;
   return (
     <div className="mx-auto max-w-[720px] px-3 py-3 sm:px-5">
       <div className="rounded-2xl border border-red-6/30 bg-red-3/15 px-5 py-4">
@@ -545,99 +439,29 @@ export function SessionSurface(props: SessionSurfaceProps) {
 
   const local = useLocal();
   const { config: shellConfig } = useShellConfig();
-  // No model connected at all (free tier retired): offer trial / BYO inline.
+  // No model selected: offer to connect a provider inline.
   const noModelNoticeVisible = !props.selectedModel.providerID;
-  // The selection points at a provider that is no longer connected and
-  // nothing else is; refined below once the trial state is known.
-  const lockedOutCandidate =
+  // Locked out: the selection points at a provider that is no longer
+  // connected and nothing else is, so there is no model to switch to.
+  const lockedOutNoticeVisible =
     !noModelNoticeVisible &&
     Boolean(props.modelUnavailable) &&
     (props.providerConnectedCount ?? 0) === 0;
-  const eigenweltEntitlementsQuery = useEigenweltEntitlements({
-    client: props.client,
-    workspaceId: props.workspaceId,
-    // Also needed while a connect notice may show: a firm on the Knowledge
-    // Hub plan is signed in with no model and gets its own wording.
-    enabled:
-      Boolean(props.assistantDate) || props.selectedModel.providerID === "eigenwelt" || noModelNoticeVisible || lockedOutCandidate,
-  });
-  const eigenweltPlan = eigenweltEntitlementsQuery.data?.entitlements?.plan ?? null;
-  const subscriptionEndedNoticeVisible = hasEndedEigenweltSubscription(eigenweltEntitlementsQuery.data) &&
-    (props.selectedModel.providerID === "eigenwelt" || noModelNoticeVisible || lockedOutCandidate);
-  function isSubscriptionRecoveryError(error: string) {
-    return isEigenweltSubscriptionEndedErrorText(error) ||
-      subscriptionEndedNoticeVisible && error === t("session_route.model_unavailable");
-  }
-  function renderSubscriptionRecovery(error: string, resolved = false) {
-    if (!isSubscriptionRecoveryError(error)) return null;
-    return <SubscriptionEndedMessage client={props.client} workspaceId={props.workspaceId}
-      onChoosePlan={props.onChooseAiPlan} resolved={resolved} />;
-  }
-  // Trial lapsed while the selection still points at the Eigenwelt provider:
-  // the paid gateway is blocked, so surface the subscribe path instead of
-  // letting sends fail on a vanished model.
-  const eigenweltTrial = eigenweltTrialState(eigenweltEntitlementsQuery.data?.entitlements ?? null);
-  const trialEndedNoticeVisible =
-    !subscriptionEndedNoticeVisible && props.selectedModel.providerID === "eigenwelt" && eigenweltTrial.kind === "ended";
-  const trialBillingUrl = eigenweltBillingUrl(eigenweltEntitlementsQuery.data?.platformURL ?? null);
-  // Locked out: the selection points at a provider that is no longer
-  // connected (signed out of Eigenwelt, access revoked, provider removed) and
-  // nothing else is connected, so there is no model to switch to. Same ways
-  // out as "no model"; a lapsed trial keeps its own subscribe notice.
-  const lockedOutNoticeVisible = lockedOutCandidate && !trialEndedNoticeVisible;
-  // Signed in to a firm on a plan without models: subscribed, but the plan
-  // has no Eigenwelt models, so neither "start a trial" nor "log in" applies.
-  // Also shown while the selection still points at the Eigenwelt provider
-  // (a firm moved down from Plus keeps the model in the picker until the
-  // engine config is rebuilt; the gateway already rejects it).
-  const planWithoutModels =
-    (eigenweltEntitlementsQuery.data?.connected ?? false) &&
-    eigenweltPlanWithoutModels(eigenweltEntitlementsQuery.data?.entitlements ?? null);
-  const noAiPlanNoticeVisible =
-    planWithoutModels &&
-    !trialEndedNoticeVisible &&
-    (noModelNoticeVisible || lockedOutCandidate || props.selectedModel.providerID === "eigenwelt");
   // A provider is connected and nothing is picked yet: ask for a pick, not a
-  // connection. Under the plan screen this is the only "no model" notice
-  // (every other state without a usable model is the plan screen's). The
-  // Office task pane lands here on first open: its model choice is stored per
-  // origin, apart from the app's.
+  // connection. The Office task pane lands here on first open: its model
+  // choice is stored per origin, apart from the app's.
   const pickModelNoticeVisible = noModelNoticeVisible && (props.providerConnectedCount ?? 0) > 0;
-  const connectNoticeVisible = !subscriptionEndedNoticeVisible && (props.aiPlansGate
-    ? noAiPlanNoticeVisible || pickModelNoticeVisible
-    : noModelNoticeVisible || lockedOutNoticeVisible || noAiPlanNoticeVisible);
-  // While nothing can serve the prompt (no selection, a selection on a
-  // provider that is gone, or a plan without models), block submission
-  // exactly as a vanished model does, so the notice's buttons or the plan
-  // screen are the way forward instead of a send that fails inside the
-  // engine. Read from those conditions, not from which notice shows: under
-  // the plan screen most of them show none. The red "model no longer
-  // available" label stays tied to `modelUnavailable` alone; an empty
-  // selection has no model to flag.
+  const connectNoticeVisible = noModelNoticeVisible || lockedOutNoticeVisible;
   const onboardingNeeded = Boolean(props.assistantOnboarding?.state.needed);
   const showOnboarding = props.assistantOnboarding && (onboardingNeeded || props.assistantOnboarding.state.sessionId === props.sessionId);
+  // While nothing can serve the prompt, block submission exactly as a
+  // vanished model does, so the notice is the way forward instead of a send
+  // that fails inside the engine.
   const modelSendBlocked =
     Boolean(props.modelUnavailable) ||
     noModelNoticeVisible ||
-    subscriptionEndedNoticeVisible ||
-    lockedOutNoticeVisible ||
-    noAiPlanNoticeVisible;
-  const connectNoticeVariant = noAiPlanNoticeVisible
-    ? "no-ai-plan"
-    : props.aiPlansGate || pickModelNoticeVisible
-      ? "pick-model"
-      : lockedOutNoticeVisible && props.selectedModel.providerID === "eigenwelt"
-        ? "signed-out"
-        : "none";
-  // "Upgrade to Plus" opens the firm's billing page; everything else is the
-  // route's business (sign-in flows, the provider picker).
-  const onConnectAi = (action: ConnectAiAction) => {
-    if (action === "upgrade") {
-      void openDesktopUrl(trialBillingUrl);
-      return;
-    }
-    props.onConnectAi?.(action);
-  };
+    lockedOutNoticeVisible;
+  const connectNoticeVariant = pickModelNoticeVisible ? "pick-model" : "none";
   const showThinking = local.prefs.showThinking;
   const sessionActivityStatus = useSessionActivityStore(
     (state) => state.statusesByWorkspaceId[props.workspaceId]?.[props.sessionId] ?? "idle",
@@ -976,11 +800,6 @@ export function SessionSurface(props: SessionSurfaceProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const history = useSessionHistory({ client: props.client, workspaceId: props.workspaceId, sessionId: props.sessionId, snapshot, live: renderedMessages, containerRef: scrollRef, assistantDate: props.timekeeping?.date ?? props.assistantDate, dailyHistory: props.timekeeping?.history, preload: Boolean(props.assistantDate) });
-  const subscriptionEndedAccessoryVisible = subscriptionEndedNoticeVisible &&
-    !isSubscriptionRecoveryError(error?.message ?? "") &&
-    !renderedMessages.some(message => message.id.startsWith(SYNTHETIC_SESSION_ERROR_MESSAGE_PREFIX) &&
-      !hasAssistantReplyAfter(renderedMessages, message.id) &&
-      message.parts.some(part => part.type === "text" && isSubscriptionRecoveryError(part.text)));
   const outgoingMessages = useAssistantOutgoingMessages(state => state.entries);
   const outgoingScope = assistantOutgoingScope(props.client.baseUrl, props.workspaceId, props.sessionId);
   const displayedMessages = useMemo(() => mergeAssistantOutgoingMessages(
@@ -2066,7 +1885,6 @@ export function SessionSurface(props: SessionSurfaceProps) {
                     onDismiss={handleDismissError}
                     onChangeModel={props.onChangeModel}
                     onOpenModelPicker={props.onModelClick}
-                    renderRecovery={renderSubscriptionRecovery}
                   />
                 ) : (
                   <div className="mx-auto max-w-xl rounded-3xl border border-red-6/40 bg-red-3/20 px-6 py-5 text-sm text-red-11">
@@ -2082,7 +1900,6 @@ export function SessionSurface(props: SessionSurfaceProps) {
                 onDismiss={handleDismissError}
                 onChangeModel={props.onChangeModel}
                 onOpenModelPicker={props.onModelClick}
-                renderRecovery={renderSubscriptionRecovery}
               />
             ) : (
               <DevProfiler id="MessageList">
@@ -2118,22 +1935,12 @@ export function SessionSurface(props: SessionSurfaceProps) {
                       <MessageList
                         showWelcome={!props.assistantDate}
                         welcomeVariant={snapshot?.session.metadata?.legalworkSupport === true ? "support" : undefined}
-                        eigenweltPlan={eigenweltPlan}
                         renderUsageLimit={(error, messageId, scope) => {
-                          const subscriptionRecovery = renderSubscriptionRecovery(error,
-                            messageId ? hasAssistantReplyAfter(renderedMessages, messageId) : false);
-                          if (subscriptionRecovery) return subscriptionRecovery;
                           const provider = providerFromUsageLimitError(error);
-                          const legacyBudget = isEigenweltBudgetExceededErrorText(error);
-                          if (!isProviderUsageLimitError(error, props.selectedModel.providerID) && provider === null && !legacyBudget) return null;
+                          if (!isProviderUsageLimitError(error, props.selectedModel.providerID) && provider === null) return null;
                           return <ProviderLimitMessage
-                            client={props.client}
-                            workspaceId={props.workspaceId}
-                            plan={eigenweltPlan}
-                            providerId={provider || (legacyBudget ? "eigenwelt" : props.selectedModel.providerID)}
-                            scope={props.selectedModel.providerID === "eigenwelt" ? undefined : scope}
-                            limit={parseProviderUsageLimit(error)?.limit ?? (props.selectedModel.providerID === "eigenwelt" ? eigenweltUsageLimitFromError(error) : null)}
-                            onChoosePlan={props.onChooseAiPlan}
+                            providerId={provider || props.selectedModel.providerID}
+                            scope={scope}
                             resolved={messageId ? hasAssistantReplyAfter(renderedMessages, messageId) : false}
                           />;
                         }}
@@ -2276,18 +2083,14 @@ export function SessionSurface(props: SessionSurfaceProps) {
           queueAccessory={queuePaused || queuedDrafts.length > 0 || editingQueuedDraftId ? (
             <QueuedMessagesPanel messages={queuedDrafts} onRemove={removeQueuedDraft} onEdit={editQueuedDraft} onSteer={steerQueuedDraft} onReorder={reorderQueuedDrafts} editingId={editingQueuedDraftId} onCancelEdit={cancelQueuedEdit} paused={queuePaused} onResume={resumeQueue} disabled={sendBlocked || queueSaving} />
           ) : null}
-          compactTopSpacing={Boolean(subscriptionEndedAccessoryVisible || trialEndedNoticeVisible || connectNoticeVisible || composerQuestion || hasActivePlan || props.activePermission || queuedDrafts.length > 0)}
+          compactTopSpacing={Boolean(connectNoticeVisible || composerQuestion || hasActivePlan || props.activePermission || queuedDrafts.length > 0)}
           topAccessory={
-            subscriptionEndedAccessoryVisible || trialEndedNoticeVisible || connectNoticeVisible || composerQuestion || hasActivePlan || props.activePermission ? (
+            connectNoticeVisible || composerQuestion || hasActivePlan || props.activePermission ? (
               <div className={props.activePermission || composerQuestion ? "max-h-[50vh] overflow-y-auto" : undefined}>
-                {subscriptionEndedAccessoryVisible ? (
-                  <SubscriptionEndedMessage client={props.client} workspaceId={props.workspaceId} onChoosePlan={props.onChooseAiPlan} />
-                ) : null}
-                {trialEndedNoticeVisible ? <TrialEndedNotice billingUrl={trialBillingUrl} /> : null}
                 {connectNoticeVisible ? (
                   <NoModelNotice
                     variant={connectNoticeVariant}
-                    onConnect={onConnectAi}
+                    onConnect={props.onConnectAi}
                     onPickModel={props.onModelClick}
                   />
                 ) : null}

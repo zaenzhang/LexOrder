@@ -31,9 +31,7 @@ import { ScheduledTaskRunner } from "./scheduled-tasks/runner.js";
 import { registerScheduledTaskRoutes } from "./routes/scheduled-tasks.js";
 import type { ScheduledTask } from "@legalwork/types/scheduled-tasks";
 import { composedSkill } from "./skill-composition.js";
-import { parseEigenweltCheckoutSelection } from "./eigenwelt-checkout.js";
 import { projectSyncStore } from "./project-sync-store.js";
-import { eigenweltUsageRequest } from "./eigenwelt-usage.js";
 import { z } from "zod";
 import { reviewSourcePage } from "./reviews/source-page.js";
 import { searchSessionContents, searchFileContents } from "./content-search.js";
@@ -249,7 +247,6 @@ import {
   EigenweltSignInTimeoutError,
   eigenweltHasPremiumModels,
   fetchEigenweltManifest,
-  isEigenweltSignInPlan,
   parseEigenweltAccountIdentity,
   parseEigenweltDataAccess, parseEigenweltEntitlements,
   startEigenweltSignIn,
@@ -2943,11 +2940,8 @@ function createRoutes(
   addRoute(routes, "POST", "/api/eigenwelt/oauth/start", "client", async (ctx) => {
     const body = await readOptionalJsonBody(ctx.request);
     const intent = body.intent === "sign-in" ? ("sign-in" as const) : undefined;
-    const plan = isEigenweltSignInPlan(body.plan) ? body.plan : undefined;
-    const checkout = body.checkout === undefined ? undefined : parseEigenweltCheckoutSelection(body.checkout);
-    if (body.checkout !== undefined && (!checkout || !plan)) return jsonResponse({ error: "Invalid checkout selection" }, 400);
     try {
-      return jsonResponse(await startEigenweltSignIn({ intent, plan, ...(checkout ? { checkout } : {}) }));
+      return jsonResponse(await startEigenweltSignIn({ intent }));
     } catch (error) {
       throw new ApiError(
         409,
@@ -3180,21 +3174,6 @@ function createRoutes(
       void scheduleFirmHubSync(config, { force: true });
     }
     return jsonResponse(view);
-  });
-
-  // These controls use the device owner's global Eigenwelt identity. A remote
-  // collaborator must never spend from the owner's organization credentials.
-  addRoute(routes, "GET", "/workspace/:id/eigenwelt/usage", "client", async (ctx) => {
-    requireClientScope(ctx, "owner");
-    await resolveWorkspace(config, ctx.params.id);
-    return jsonResponse(await eigenweltUsageRequest(config));
-  });
-  addRoute(routes, "POST", "/workspace/:id/eigenwelt/usage", "client", async (ctx) => {
-    requireClientScope(ctx, "owner");
-    ensureWritable(config);
-    await resolveWorkspace(config, ctx.params.id);
-    const body = await readJsonBodyLimited(ctx.request, 8192);
-    return jsonResponse(await eigenweltUsageRequest(config, body));
   });
 
   // The firm's policy as it applies on this computer. Taking a setting back

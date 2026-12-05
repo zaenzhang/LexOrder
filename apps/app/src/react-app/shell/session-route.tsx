@@ -23,8 +23,6 @@ import type { QueueInput } from "@legalwork/types/session-queue";
 import { buildFusionDelegationSystemPrompt } from "@/react-app/domains/session/fusion/fusion-prompt";
 import type { AssistantAvatarIcon, AssistantProfile } from "@legalwork/types/main-assistant";
 import { carryAssistantDraft } from "@/react-app/domains/session/surface/composer-state-store";
-import { hasAssistantSubscription } from "@legalwork/types/main-assistant";
-import { AssistantUpgradeModal } from "./assistant-upgrade";
 import { currentAssistantQuery, resolveAssistantChat, savedAssistantQuery, seedSavedAssistant } from "./assistant-navigation";
 import { useSessionInbox } from "./use-session-inbox";
 import { ScheduledTasksPage } from "../domains/scheduled-tasks/scheduled-tasks-page";
@@ -60,15 +58,12 @@ import {
   type TasksPaneOpenDetail,
 } from "../domains/tasks/tasks-pane-request";
 import { requestRecordingTranscript, useAutoOpenRecordingTranscript } from "../domains/recorder/recording-transcript-tabs";
-import { PremiumUpsellHost } from "../domains/recorder/premium-upsell-context";
 import {
   isTranscriptionReady,
   registerRecorderCopilotContext,
   useRecorderStore,
 } from "../domains/recorder/recorder-store";
 import { toast } from "@/components/ui/sonner";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { useUpdateCheckRequestStore } from "@/react-app/domains/settings/state/update-check-request";
 import type { AgentPartInput, FilePartInput, TextPartInput } from "@/app/lib/opencode-view";
 import type { ProviderListView as ProviderListResponse } from "@/app/types";
 
@@ -99,7 +94,6 @@ import {
   workspaceForget,
   workspaceSetRuntimeActive,
   workspaceSetSelected,
-  openDesktopUrl,
   type LegalworkServerInfo,
   type WorkspaceInfo,
   type WorkspaceList,
@@ -155,7 +149,6 @@ import { AppHome } from "@/react-app/domains/session/home/app-home";
 import { submitHomeMessage, type PendingHomeMessage } from "@/react-app/domains/session/home/home-submission";
 import type { HomeDraftAttachment } from "@/react-app/domains/session/home/home-attachments";
 import { seedSubmittedMessage, snapshotKey } from "@/react-app/domains/session/sync/session-sync";
-import type { ConnectAiAction } from "@/react-app/domains/session/surface/session-surface";
 import { isInternalSession, isTimekeepingProject } from "@legalwork/types/session-visibility";
 import { Button } from "@/components/ui/button";
 import { timeTrackingProfile } from "../domains/back-office/time-tracking-profile";
@@ -181,9 +174,6 @@ import { useProjectTemplateCatalog } from "@/react-app/domains/workspace/project
 import { CreateProjectModal, type CreateProjectInput } from "@/react-app/domains/workspace/create-project-modal";
 import { NewChatDialog } from "@/react-app/domains/session/sidebar/new-chat-dialog";
 import { useSessionProviderAuth } from "@/react-app/domains/connections/provider-auth/use-session-provider-auth";
-import { AiPlansOverlay } from "@/react-app/domains/onboarding/ai-plans-overlay";
-import { EngineProjectRecovery } from "@/react-app/domains/workspace/engine-project-approval";
-import { SyncProviderSetup } from "@/react-app/domains/connections/provider-auth/sync-provider-setup";
 import { AudioStep } from "@/react-app/domains/onboarding/audio-step";
 import { OfficeStep } from "@/react-app/domains/onboarding/office-step";
 import { ResearchDatabasesStep } from "@/react-app/domains/onboarding/research-databases";
@@ -202,9 +192,7 @@ import { CommandPalette, type SearchWorkspace, type SessionOption as PaletteSess
 import type { ContentSearchResult } from "@legalwork/types/search";
 import { useSearchNavigation } from "./search-navigation";
 import {
-  eigenweltBillingUrl,
   hasEigenweltFeature,
-  invalidateEigenweltEntitlements,
   useEigenweltEntitlements,
 } from "@/react-app/domains/connections/eigenwelt-entitlements";
 import { AssistantIntroDialog } from "./assistant-intro";
@@ -235,11 +223,6 @@ import { useReactRenderWatchdog } from "./react-render-watchdog";
 import { filterProviderList } from "@/app/utils/providers";
 import {
   aiAccessState,
-  forgetEigenweltAccount,
-  isAiPlansVariant,
-  readRememberedEigenweltAccount,
-  rememberEigenweltAccount,
-  type RememberedEigenweltAccount,
 } from "@/app/lib/eigenwelt-access";
 import { ensureDesktopLocalLegalworkConnection } from "./desktop-local-legalwork";
 import { resolveLegalworkConnection } from "./legalwork-connection";
@@ -589,12 +572,6 @@ export function SessionRoute() {
     else if (routeWorkspaceId) navigate("/wikis", { replace: true });
   }, [wikis.data, showWikis, manageWikis, activeWiki, preferredWiki, baseUrl, routeWorkspaceId, selectedWorkspace, selectedSessionId, location.pathname, location.search, navigate, openWikiWorkspace]);
   const eigenweltEntitlementsQuery = useEigenweltEntitlements({ client, workspaceId: selectedWorkspaceId });
-  const assistantIncluded = hasAssistantSubscription(eigenweltEntitlementsQuery.data);
-  const [assistantUpgrade, setAssistantUpgrade] = useState<"closed" | "intro" | "plans">("closed");
-  const pendingAssistantOpen = useRef(false);
-  useEffect(() => {
-    if (eigenweltEntitlementsQuery.data && !assistantIncluded && selectedWorkspace?.preset === "main-assistant") setAssistantUpgrade("intro");
-  }, [assistantIncluded, eigenweltEntitlementsQuery.data?.connected, selectedWorkspace?.id]);
   const assistant = useQuery(currentAssistantQuery(client));
   const savedAssistant = useQuery({
     ...savedAssistantQuery(client), enabled: Boolean(client) && !isOfficeAddinRuntime(),
@@ -633,7 +610,7 @@ export function SessionRoute() {
   }, [client, assistant.data, location.pathname]);
   const assistantOnboarding = useQuery({
     queryKey: ["assistant-onboarding", client?.baseUrl],
-    enabled: Boolean(client) && assistantIncluded && Boolean(assistant.data) && !isOfficeAddinRuntime(),
+    enabled: Boolean(client) && Boolean(assistant.data) && !isOfficeAddinRuntime(),
     queryFn: () => { if (!client) throw new Error("Server unavailable"); return client.mainAssistantOnboarding(); },
     refetchOnWindowFocus: "always",
   });
@@ -657,7 +634,6 @@ export function SessionRoute() {
   const assistantDisabled = !client || (!assistant.data && eigenweltEntitlementsQuery.isPending && !eigenweltEntitlementsQuery.isError);
   const openAssistant = useCallback(async (options?: { replace?: boolean }) => {
     if (!client) return;
-    if (!assistantIncluded && !assistant.data) { pendingAssistantOpen.current = true; setAssistantUpgrade("intro"); return; }
     try {
       const current = await resolveAssistantChat(client, getReactQueryClient(), new Date(), defaultProjectFields(useProjectDefaultsStore.getState()));
       getReactQueryClient().setQueryData(["main-assistant", client.baseUrl], current);
@@ -667,12 +643,7 @@ export function SessionRoute() {
       setWorkspaces(previous => previous.some(item => item.id === current.workspace.id) ? previous : [...previous, { ...current.workspace, displayNameResolved: current.profile.name ?? t("assistant.title") }]);
       navigate(workspaceSessionRoute(current.workspace.id, current.day.sessionId), { replace: options?.replace });
     } catch (error) { toast.error(error instanceof Error ? error.message : t("assistant.unavailable")); }
-  }, [client, assistantIncluded, assistant.data, navigate, setWorkspaces]);
-  useEffect(() => {
-    if (!assistantIncluded || assistantUpgrade === "closed") return;
-    setAssistantUpgrade("closed");
-    if (pendingAssistantOpen.current) { pendingAssistantOpen.current = false; void openAssistant(); }
-  }, [assistantIncluded, assistantUpgrade, openAssistant]);
+  }, [client, assistant.data, navigate, setWorkspaces]);
   const saveAssistantProfile = useCallback(async (profile: AssistantProfile) => {
     if (!client) throw new Error(t("assistant.unavailable"));
     const saved = await client.updateAssistantProfile(profile);
@@ -1081,39 +1052,6 @@ export function SessionRoute() {
     if (modelPicker.open || modelPicker.compactOpen) void sessionProviderAuthStore.refreshCustomProviderModels().catch(() => undefined);
   }, [modelPicker.open, modelPicker.compactOpen, sessionProviderAuthStore]);
 
-  // "Start €1 trial" CTA (connect-AI bar): the choice is
-  // already made, so go straight to the Eigenwelt sign-in in the browser (the
-  // platform funnel continues to the trial) instead of the provider picker.
-  const startEigenweltTrial = useCallback(async () => {
-    try {
-      const { authorizeUrl, sessionId } = await sessionProviderAuthStore.startEigenweltSignIn();
-      await openDesktopUrl(authorizeUrl);
-      await sessionProviderAuthStore.completeEigenweltSignIn(sessionId);
-    } catch {
-      // Canceled or failed — the connect-AI bar keeps offering the path.
-    }
-  }, [sessionProviderAuthStore]);
-  // "Log in" from the connect-AI bar: the same browser flow, but the platform
-  // lands on sign-in instead of sign-up (an existing account, e.g. after a
-  // sign-out or a revoked key).
-  const startEigenweltLogin = useCallback(async () => {
-    try {
-      const { authorizeUrl, sessionId } = await sessionProviderAuthStore.startEigenweltSignIn({ intent: "sign-in" });
-      await openDesktopUrl(authorizeUrl);
-      await sessionProviderAuthStore.completeEigenweltSignIn(sessionId);
-    } catch {
-      // Canceled or failed — the connect-AI bar keeps offering the path.
-    }
-  }, [sessionProviderAuthStore]);
-  // On subscription activation (from the premium upsell challenge): re-pull the
-  // paid Eigenwelt manifest and dispose+reload the engine/provider list so the
-  // newly-entitled EU/ZDR models appear in the picker, not just the audio gate.
-  const handleEigenweltPremiumActivated = useCallback(async () => {
-    if (client && selectedWorkspaceId) {
-      await client.eigenweltRefreshModels(selectedWorkspaceId).catch(() => undefined);
-    }
-    await sessionProviderAuthStore.refreshProviders({ dispose: true }).catch(() => undefined);
-  }, [client, selectedWorkspaceId, sessionProviderAuthStore]);
   // Keep the Eigenwelt model catalog fresh without a manual Settings refresh:
   // once per workspace, re-pull the gateway manifest. The pull is cheap (no
   // inference); the engine reload that makes new models appear in the picker
@@ -1189,28 +1127,7 @@ export function SessionRoute() {
     sessionProviderAuthStore,
   ]);
 
-  // The plan screen. LegalWork has no free model tier: with neither an own
-  // provider nor an Eigenwelt plan that includes the models, the screen lies
-  // over the app until one of them works (see aiAccessState for its variants).
-  // The same screen connects a model before onboarding permissions.
   const eigenweltView = eigenweltEntitlementsQuery.data;
-  // The last signed-in account, remembered so a returning user is asked to
-  // sign in instead of being shown the plans.
-  const [rememberedEigenweltAccount, setRememberedEigenweltAccount] =
-    useState<RememberedEigenweltAccount | null>(() => readRememberedEigenweltAccount());
-  useEffect(() => {
-    if (!eigenweltView?.connected) return;
-    rememberEigenweltAccount({
-      email: eigenweltView.account?.userEmail ?? null,
-      firmName: eigenweltView.account?.orgName ?? null,
-    });
-    const stored = readRememberedEigenweltAccount();
-    setRememberedEigenweltAccount((previous) =>
-      previous && stored && previous.email === stored.email && previous.firmName === stored.firmName
-        ? previous
-        : stored,
-    );
-  }, [eigenweltView]);
   const accessProviders = useMemo(() => {
     const list = providerListQuery.data;
     return list ? getConnectedProviderItems(filterProviderList(list, disabledProviderIds)) : null;
@@ -1218,78 +1135,15 @@ export function SessionRoute() {
   const aiAccess = aiAccessState({
     connectedProviders: accessProviders,
     eigenwelt: eigenweltView,
-    signedInBefore: rememberedEigenweltAccount !== null,
+    signedInBefore: false,
   });
-  const aiPlansVariant = isAiPlansVariant(aiAccess) ? aiAccess : null;
-  // Not in the Office task pane: it shares this computer's connection, and
-  // its composer notice keeps the ways out in the space it has.
-  const aiPlansGateEnabled = !isOfficeAddinRuntime();
-  // Organizing local project files, notes and tasks does not need an AI model.
-  // Expiry stays in the conversation with role-aware inline renewal actions.
-  const aiPlansGateVisible =
-    aiPlansGateEnabled && onboardingStage === "done" && aiPlansVariant !== null && aiPlansVariant !== "ended" &&
-    !location.pathname.startsWith("/time") && !location.pathname.startsWith("/back-office") &&
-    location.pathname !== "/scheduled" && location.pathname !== "/projects" && !location.pathname.endsWith("/project") && !location.pathname.endsWith("/tasks") && !location.pathname.endsWith("/calendar") && !createWorkspaceOpen;
-  const assistantPlansOpen = assistantUpgrade === "plans" && !assistantIncluded;
-  const aiPlansScreenVisible = onboardingStage === "ai" || aiPlansGateVisible || assistantPlansOpen;
-  // Announcements wait until it is clear whether the plan screen shows, and
-  // until it is gone: they never stack on top of it.
-  const announcementsReady = !effectiveLoading && aiAccess !== "unknown" && !aiPlansScreenVisible;
-  const aiPlansAccount = eigenweltView?.connected
-    ? {
-        email: eigenweltView.account?.userEmail ?? null,
-        firmName: eigenweltView.account?.orgName ?? null,
-      }
-    : rememberedEigenweltAccount;
-  // Plan screen analytics, in memory like every other app event: one visit is
-  // one stretch the screen is up. ai_plans_viewed { mode, variant, trigger }
-  // says why it shows: "onboarding", "app_start" (no model when the app
-  // opened) or "lost_access" (a model worked earlier in this run, then a
-  // sign-out, an ended subscription or a removed provider took it away).
-  // ai_plans_completed { mode, variant, method } says how it closed with a
-  // usable model: "eigenwelt", "own_model" or "existing" (it came from
-  // elsewhere, e.g. Settings).
-  const aiPlansPathRef = useRef<"eigenwelt" | "own_model" | null>(null);
-  const aiPlansVisitRef = useRef<{ mode: "onboarding" | "gate"; variant: string } | null>(null);
-  const aiHadModelThisRunRef = useRef(false);
-  useEffect(() => {
-    const visit = aiPlansVisitRef.current;
-    if (!aiPlansScreenVisible) {
-      if (visit && aiAccess === "ready") {
-        captureAnalyticsEvent("ai_plans_completed", {
-          mode: visit.mode,
-          variant: visit.variant,
-          method: aiPlansPathRef.current ?? "existing",
-        });
-      }
-      aiPlansVisitRef.current = null;
-      aiPlansPathRef.current = null;
-      if (aiAccess === "ready") aiHadModelThisRunRef.current = true;
-      return;
-    }
-    // Wait until the account is known, so a late answer is not a second view.
-    if (!aiPlansVariant) return;
-    const mode = onboardingStage === "ai" ? "onboarding" : "gate";
-    if (visit && visit.mode === mode && visit.variant === aiPlansVariant) return;
-    if (!visit && mode === "onboarding") captureAnalyticsEvent("onboarding_ai_viewed");
-    const trigger =
-      mode === "onboarding" ? "onboarding" : aiHadModelThisRunRef.current ? "lost_access" : "app_start";
-    aiPlansVisitRef.current = { mode, variant: aiPlansVariant };
-    captureAnalyticsEvent("ai_plans_viewed", { mode, variant: aiPlansVariant, trigger });
-  }, [aiAccess, aiPlansScreenVisible, aiPlansVariant, onboardingStage]);
+  const announcementsReady = !effectiveLoading && aiAccess !== "unknown";
+  // Onboarding has no model step: load firm policy, then continue to permissions.
   useEffect(() => {
     if (onboardingStage !== "ai" && onboardingStage !== "permissions") return;
-    if (aiAccess === "unknown") return;
-    if (aiAccess !== "ready") {
-      // Resume installations that saved the old permissions-before-sign-in order.
-      if (onboardingStage === "permissions") setOnboardingStage("ai");
-      return;
-    }
     const policyClient = selectedWorkspaceEndpoint?.client ?? client;
     if (!policyClient) return;
     let cancelled = false;
-    const path = aiPlansPathRef.current;
-    if (onboardingStage === "ai") onboardingAiMethod.current = path === "eigenwelt" ? "connected" : (path ?? "existing");
     void (async () => {
       let enforced = false;
       try {
@@ -1302,89 +1156,13 @@ export function SessionRoute() {
         // server-side locks and report any connection problem.
       }
       if (cancelled) return;
-      if (onboardingStage === "ai") captureAnalyticsEvent("onboarding_ai_completed", { method: path ?? "existing" });
       if (enforced) {
         captureAnalyticsEvent("onboarding_permissions_skipped", { reason: "enforced" });
         setOnboardingStage("research");
       } else if (onboardingStage === "ai") setOnboardingStage("permissions");
     })();
     return () => { cancelled = true; };
-  }, [aiAccess, client, onboardingStage, selectedWorkspaceEndpoint?.client, setOnboardingStage]);
-  // "Check for updates" on the plan screen: the Updates settings in a dialog
-  // above it, so an app that cannot get past the screen can still update. It
-  // starts a check the way the app menu's "Check for Updates…" does.
-  const [plansUpdatesOpen, setPlansUpdatesOpen] = useState(false);
-  const openPlansUpdates = useCallback(() => {
-    useUpdateCheckRequestStore.getState().requestUpdateCheck();
-    setPlansUpdatesOpen(true);
-  }, []);
-  // "I bring my own model" opens the provider connection without the
-  // Eigenwelt entry (that choice has its own cards). Closing the dialog
-  // without connecting leaves the plan screen where it was.
-  // ai_plans_own_model_closed { connected } tells the two apart.
-  const [providerModalFromPlans, setProviderModalFromPlans] = useState(false);
-  const providerModalOpen = sessionProviderAuthSnapshot.providerAuthModalOpen;
-  const providerModalWasOpen = useRef(false);
-  const providersAtOwnModelOpenRef = useRef<{
-    ids: string[];
-    mode: "onboarding" | "gate";
-    variant: string;
-  } | null>(null);
-  useEffect(() => {
-    if (providerModalOpen) {
-      providerModalWasOpen.current = true;
-      return;
-    }
-    if (!providerModalWasOpen.current) return;
-    providerModalWasOpen.current = false;
-    const opened = providersAtOwnModelOpenRef.current;
-    providersAtOwnModelOpenRef.current = null;
-    if (opened) {
-      captureAnalyticsEvent("ai_plans_own_model_closed", {
-        connected: providerConnectedIds.some((id) => !opened.ids.includes(id)),
-        mode: opened.mode,
-        variant: opened.variant,
-      });
-    }
-    setProviderModalFromPlans(false);
-  }, [providerConnectedIds, providerModalOpen]);
-  const openProvidersFromPlans = useCallback((preferredProviderId?: string, startOAuth = false) => {
-    aiPlansPathRef.current = "own_model";
-    providersAtOwnModelOpenRef.current = {
-      ids: providerConnectedIds,
-      mode: onboardingStage === "ai" ? "onboarding" : "gate",
-      variant: aiPlansVariant ?? "new",
-    };
-    setProviderModalFromPlans(true);
-    void sessionProviderAuthStore.openProviderAuthModal({ returnFocusTarget: "none", preferredProviderId, startOAuth }).catch(() => {
-      providersAtOwnModelOpenRef.current = null;
-      setProviderModalFromPlans(false);
-      toast.error(t("providers.load_failed"));
-    });
-  }, [aiPlansVariant, onboardingStage, providerConnectedIds, sessionProviderAuthStore]);
-  // "no-models": the plan screen polls this after opening the billing page.
-  // Once the plan includes the models, bring the Eigenwelt provider online.
-  const checkEigenweltPlanModels = useCallback(async () => {
-    if (!client || !selectedWorkspaceId) return false;
-    const fresh = await client.eigenweltEntitlements(selectedWorkspaceId, { refresh: true });
-    if (!hasEigenweltFeature(fresh.entitlements, "premium_models")) return false;
-    aiPlansPathRef.current = "eigenwelt";
-    invalidateEigenweltEntitlements();
-    await handleEigenweltPremiumActivated();
-    return true;
-  }, [client, handleEigenweltPremiumActivated, selectedWorkspaceId]);
-  // "Use another account": sign out (the server revokes the sign-in and drops
-  // the Eigenwelt provider) and forget the account, so the screen offers the
-  // plans and a fresh sign-in.
-  const switchEigenweltAccount = useCallback(async () => {
-    forgetEigenweltAccount();
-    setRememberedEigenweltAccount(null);
-    if (client && selectedWorkspaceId) {
-      await client.eigenweltSaveConnection(selectedWorkspaceId, { disconnect: true }).catch(() => undefined);
-    }
-    invalidateEigenweltEntitlements();
-    await sessionProviderAuthStore.refreshProviders({ dispose: true }).catch(() => undefined);
-  }, [client, selectedWorkspaceId, sessionProviderAuthStore]);
+  }, [client, onboardingStage, selectedWorkspaceEndpoint?.client, setOnboardingStage]);
   // Resume the generation-completion watcher after a reload: a persisted
   // "running" run keeps its Workflows spinner honest only while someone polls.
   useEffect(() => {
@@ -1555,31 +1333,10 @@ export function SessionRoute() {
       modelPickerOpen: modelPicker.compactOpen,
       modelUnavailable: selectedModelUnavailable,
       modelSelectorLocked: soloEigenweltModel,
-      // The plan screen covers "no usable model" here; the composer notice
-      // only handles what it does not.
-      aiPlansGate: aiPlansGateEnabled,
       selectedModel: local.prefs.defaultModel ?? { providerID: "", modelID: "" },
-      // The connect-AI notice above the composer (no model selected, or signed
-      // out with nothing else connected). Trial and login go straight to the
-      // Eigenwelt sign-in in the browser; only the BYO path opens the picker.
-      onConnectAi: (action: ConnectAiAction) => {
-        if (action === "trial") {
-          void startEigenweltTrial();
-          return;
-        }
-        if (action === "login") {
-          void startEigenweltLogin();
-          return;
-        }
+      // The connect-AI notice above the composer opens the provider picker.
+      onConnectAi: () => {
         void sessionProviderAuthStore.openProviderAuthModal({ returnFocusTarget: "composer" });
-      },
-      onChooseAiPlan: async (plan: "plus" | "pro" | "max") => {
-        const started = await sessionProviderAuthStore.startEigenweltSignIn({ plan });
-        await openDesktopUrl(started.authorizeUrl);
-        const result = await sessionProviderAuthStore.completeEigenweltSignIn(started.sessionId);
-        if (!result.connected) throw new Error(result.message ?? t("providers.connect_failed"));
-        modelPicker.setQuery("eigenwelt");
-        modelPicker.setOpen(true);
       },
       onModelPickerOpenChange: modelPicker.setCompactOpen,
       onModelChange: (model: ModelRef) => {
@@ -1599,10 +1356,6 @@ export function SessionRoute() {
         else handleOpenSettings(path);
       },
       onSendDraft: async (draft: ComposerDraft, sessionId: string, options?: { waitForCompletion?: boolean; queue?: Omit<QueueInput, "execution">; modelSelection?: { model: ModelRef; variant: string | null } }) => {
-        if (selectedWorkspace?.preset === "main-assistant" && !assistantIncluded) {
-          setAssistantUpgrade("intro");
-          throw new Error(t("assistant.upgrade_included"));
-        }
         const sendModel = options?.modelSelection?.model ?? local.prefs.defaultModel;
         const sendVariant = options?.modelSelection ? options.modelSelection.variant : modelVariantValue;
         let targetSessionId = sessionId.trim() || selectedSessionId;
@@ -1806,14 +1559,12 @@ export function SessionRoute() {
         : undefined,
     };
   }, [
-    assistantIncluded, assistantActive, assistant.data?.day.date, assistant.data?.day.sessionId, assistantOnboarding.data, answerAssistantOnboarding,
+    assistantActive, assistant.data?.day.date, assistant.data?.day.sessionId, assistantOnboarding.data, answerAssistantOnboarding,
     client,
     modelPicker.compactOpen,
     handleOpenSettings,
     usableProviderCount,
     sessionProviderAuthStore,
-    startEigenweltTrial,
-    aiPlansGateEnabled,
     handleApplyEnvironmentChanges,
     environmentRuntimeKey,
     local,
@@ -2487,10 +2238,6 @@ export function SessionRoute() {
 
   const handleHomeSend = async (text: string, attachments: HomeDraftAttachment[]) => {
     if (homeSending.current) return;
-    if (homeAssistant && !assistantIncluded) {
-      setAssistantUpgrade("intro");
-      throw new Error(t("assistant.upgrade_included"));
-    }
     if (!client) throw new Error(t("session_route.create_server_unavailable"));
     const model = homeModel.model;
     if (!model) throw new Error(t(usableProviderCount > 0 ? "notifications.select_model" : "session_route.no_model"));
@@ -2686,61 +2433,6 @@ export function SessionRoute() {
         }}
       />
     ) : null}
-    {aiPlansGateEnabled && <SyncProviderSetup
-      client={client}
-      workspaceId={selectedWorkspaceId}
-      connection={eigenweltView}
-      connectedProviders={providerListQuery.data ? getConnectedProviderItems(providerListQuery.data) : null}
-      paused={providerModalOpen || onboardingStage !== "done" && onboardingStage !== "ai"}
-      onChooseProvider={openProvidersFromPlans}
-    />}
-    {aiPlansScreenVisible ? (
-      // Connect a model, then load firm policy before the permissions step.
-      <AiPlansOverlay
-        assistantUpgrade={assistantPlansOpen}
-        totalSteps={isDesktopRuntime() ? 7 : 4}
-        mode={onboardingStage === "ai" ? "onboarding" : "gate"}
-        variant={assistantPlansOpen && eigenweltView?.connected ? "no-models" : aiPlansVariant ?? "new"}
-        account={aiPlansAccount}
-        serverReady={Boolean(selectedWorkspaceEndpoint)}
-        projectApproval={selectedWorkspaceEndpoint ? <EngineProjectRecovery client={selectedWorkspaceEndpoint.client} workspaceId={selectedWorkspaceEndpoint.workspaceId} /> : null}
-        initialSeats={eigenweltView?.entitlements?.seats}
-        onStartSignIn={sessionProviderAuthStore.startEigenweltSignIn}
-        onWaitSignIn={sessionProviderAuthStore.completeEigenweltSignIn}
-        onSignedIn={(plan) => {
-          // Connected: refetch the entitlements so the screen closes (and the
-          // models are live) the moment the account shows up.
-          aiPlansPathRef.current = plan === "sync" ? "own_model" : "eigenwelt";
-          invalidateEigenweltEntitlements();
-        }}
-        onBringOwnModel={openProvidersFromPlans}
-        onOpenBilling={() => void openDesktopUrl(eigenweltBillingUrl(eigenweltView?.platformURL))}
-        onCheckModels={assistantPlansOpen ? async () => hasAssistantSubscription((await eigenweltEntitlementsQuery.refetch()).data) : checkEigenweltPlanModels}
-        onUseOtherAccount={switchEigenweltAccount}
-        onBack={
-          assistantPlansOpen ? () => setAssistantUpgrade("intro") : onboardingStage === "ai" && isDesktopRuntime()
-            ? () => {
-                onboardingWentBack.current = true;
-                setOnboardingStage("dictation");
-              }
-            : undefined
-        }
-        onOpenUpdates={isDesktopRuntime() ? openPlansUpdates : undefined}
-      />
-    ) : null}
-    <Dialog open={plansUpdatesOpen} onOpenChange={setPlansUpdatesOpen}>
-      <DialogContent className="flex max-h-[calc(100vh-2rem)] min-h-0 flex-col gap-0 bg-background p-0 sm:max-w-2xl">
-        <DialogHeader className="px-6 pb-1 pt-6">
-          <DialogTitle>{t("settings.tab_updates")}</DialogTitle>
-          <DialogDescription>{t("settings.tab_description_updates")}</DialogDescription>
-        </DialogHeader>
-        {plansUpdatesOpen ? (
-          <div className="flex min-h-0 flex-1 flex-col">
-            <SettingsSurface embedded singleView initialPath="updates" workspaceId={selectedWorkspaceId} />
-          </div>
-        ) : null}
-      </DialogContent>
-    </Dialog>
     <SessionPage
       selectEmbeddedWorkspace={selectEmbeddedWorkspace}
       timeWorkspaceId={timeChatWorkspace?.id}
@@ -2777,7 +2469,6 @@ export function SessionRoute() {
       providers={providers}
       onOpenSettings={() => handleOpenSettings("/settings/general")}
       onOpenProviderAuth={() => sessionProviderAuthStore.openProviderAuthModal({ returnFocusTarget: "composer" })}
-      titlebarControlsHidden={aiPlansScreenVisible}
       providerAuthModal={sessionProviderAuthSnapshot.providerAuthModalOpen ? {
         open: true,
         allowChatGptSubscription: Boolean(
@@ -2806,9 +2497,6 @@ export function SessionRoute() {
         onFetchCustomModels: sessionProviderAuthStore.fetchCustomProviderModels,
         onRefreshCustomProvider: sessionProviderAuthStore.refreshCustomProvider,
         onReadCustomProvider: sessionProviderAuthStore.readCustomProviderForEdit,
-        // From the plan screen's "own model" card: providers only.
-        onEigenweltSignIn: providerModalFromPlans ? undefined : sessionProviderAuthStore.startEigenweltSignIn,
-        onEigenweltWait: providerModalFromPlans ? undefined : sessionProviderAuthStore.completeEigenweltSignIn,
         onSubmitOAuth: sessionProviderAuthStore.completeProviderAuthOAuth,
         onRefreshProviders: sessionProviderAuthStore.refreshProviders,
         onClose: () => sessionProviderAuthStore.closeProviderAuthModal(),
@@ -3193,24 +2881,7 @@ export function SessionRoute() {
       project={searchProject}
       onOpenResult={openSearchResult}
     />
-    <AssistantUpgradeModal open={assistantUpgrade === "intro" && !assistantIncluded} onDismiss={() => { pendingAssistantOpen.current = false; setAssistantUpgrade("closed"); }} onUpgrade={() => setAssistantUpgrade("plans")} />
     <AssistantIntroDialog ready={announcementsReady && Boolean(assistant.data)} onOpenAssistant={() => void openAssistant()} />
-    {/* Premium upsell challenge + keeps the recorder gate synced to the sub. */}
-    <PremiumUpsellHost
-      client={client}
-      workspaceId={selectedWorkspaceId}
-      onPremiumActivated={handleEigenweltPremiumActivated}
-      onSignIn={async () => {
-        try {
-          const { authorizeUrl, sessionId } = await sessionProviderAuthStore.startEigenweltSignIn();
-          await openDesktopUrl(authorizeUrl);
-          const result = await sessionProviderAuthStore.completeEigenweltSignIn(sessionId);
-          return result.connected;
-        } catch {
-          return false;
-        }
-      }}
-    />
     <ModelPickerModal
       open={modelPicker.open}
       options={modelPicker.options}
