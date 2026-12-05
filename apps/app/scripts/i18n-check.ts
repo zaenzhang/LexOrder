@@ -13,6 +13,7 @@
  */
 import en from "../src/i18n/locales/en";
 import de from "../src/i18n/locales/de";
+import zh from "../src/i18n/locales/zh";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { LANGUAGES, LANGUAGE_OPTIONS, matchLanguageTag, type Language } from "../src/i18n";
@@ -22,6 +23,7 @@ type Dict = Record<string, string>;
 const LOCALES: Record<Language, Dict> = {
   en: en as Dict,
   de: de as Dict,
+  zh: zh as Dict,
 };
 
 const SOURCE = LOCALES.en;
@@ -191,6 +193,9 @@ const DETECTION_CASES: Array<[string, Language | null]> = [
   ["de-DE", "de"],
   ["de-AT", "de"],
   ["DE-ch", "de"],
+  ["zh", "zh"],
+  ["zh-CN", "zh"],
+  ["zh-Hans-CN", "zh"],
   ["en", "en"],
   ["en-GB", "en"],
   ["en-US", "en"],
@@ -199,7 +204,6 @@ const DETECTION_CASES: Array<[string, Language | null]> = [
   // picker both read LANGUAGES, so an unshipped locale can never be selected.
   ["fr-FR", null],
   ["pt-BR", null],
-  ["zh-Hans", null],
   ["ja", null],
   ["ru", null],
 ];

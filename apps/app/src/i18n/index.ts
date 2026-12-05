@@ -1,19 +1,20 @@
 import en from "./locales/en";
 import de from "./locales/de";
+import zh from "./locales/zh";
 export const LANGUAGE_PREF_KEY = "legalwork.language";
 
 /**
  * Supported languages.
  *
  * Only fully translated languages ship. `locales/` still holds partial
- * ja/zh/vi/pt-BR/th/fr/ca/es/ru files from an earlier pass (all under 50%
+ * ja/vi/pt-BR/th/fr/ca/es/ru files from an earlier pass (all under 50%
  * translated); they are deliberately not registered here, so they appear
  * neither in the Settings picker nor in auto-detection. To bring one back,
  * finish its translation and add it to `Language`, `LANGUAGES`,
  * `LANGUAGE_OPTIONS`, `TRANSLATIONS` and `pluralRulesByLanguage` below, plus
  * `COMPLETE` in `scripts/i18n-check.ts`.
  */
-export type Language = "en" | "de";
+export type Language = "en" | "de" | "zh";
 export type Locale = Language;
 
 /**
@@ -28,7 +29,7 @@ export const SYSTEM_LANGUAGE: LanguagePreference = "system";
  * All supported languages - single source of truth. Drives the Settings
  * picker AND auto-detection, so the two can never disagree.
  */
-export const LANGUAGES: Language[] = ["en", "de"];
+export const LANGUAGES: Language[] = ["en", "de", "zh"];
 
 /**
  * Language options for UI - single source of truth
@@ -36,6 +37,7 @@ export const LANGUAGES: Language[] = ["en", "de"];
 export const LANGUAGE_OPTIONS = [
   { value: "en" as Language, label: "English", nativeName: "English" },
   { value: "de" as Language, label: "German", nativeName: "Deutsch" },
+  { value: "zh" as Language, label: "Chinese (Simplified)", nativeName: "简体中文" },
 ] as const;
 
 /**
@@ -44,6 +46,7 @@ export const LANGUAGE_OPTIONS = [
 const TRANSLATIONS: Record<Language, Record<string, string>> = {
   en,
   de,
+  zh,
 };
 
 /**
@@ -212,6 +215,7 @@ const lookupEntry = (loc: Language, candidateKey: string): string | null => {
 const pluralRulesByLanguage: Record<Language, Intl.PluralRules> = {
   en: new Intl.PluralRules("en"),
   de: new Intl.PluralRules("de"),
+  zh: new Intl.PluralRules("zh"),
 };
 const pluralRule = (loc: Language, count: number): Intl.LDMLPluralRule => {
   return pluralRulesByLanguage[loc].select(count);

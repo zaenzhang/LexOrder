@@ -1,11 +1,11 @@
 # Translations
 
 Every user-facing string lives in a locale file; nothing renders literal
-English from a component. **English and German ship, and both are complete** —
+English from a component. **English, German and Simplified Chinese ship, and all three are complete** —
 a language only enters `LANGUAGES` once it is finished, so a half-translated
 one can never reach the Settings picker or auto-detection.
 
-`locales/` also holds partial `ja`, `zh`, `vi`, `pt-BR`, `th`, `fr`, `ca`,
+`locales/` also holds partial `ja`, `vi`, `pt-BR`, `th`, `fr`, `ca`,
 `es` and `ru` files from an earlier pass (all under 50% translated). They are
 parked, not shipped: nothing imports them, so they are absent from the picker
 and from detection. Finish one and register it (below) to bring it back, or
