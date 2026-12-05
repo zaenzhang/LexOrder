@@ -82,6 +82,10 @@ function safeHref(href: string) {
   return "#";
 }
 
+function isRemoteUrl(href: string) {
+  return /^(https?:)?\/\//i.test(href.trim());
+}
+
 function alignAttribute(align: Tokens.TableCell["align"]) {
   return align ? ` style="text-align: ${align}"` : "";
 }
@@ -259,6 +263,7 @@ const baseMarkedOptions = {
     image({ href, title, text }) {
       const safe = escapeAttribute(safeHref(href));
       const titleAttr = title ? ` title="${escapeAttribute(title)}"` : "";
+      if (isRemoteUrl(href)) return `<a href="${safe}" data-legalwork-link-href="${escapeAttribute(href)}"${titleAttr} target="_blank" rel="noreferrer noopener" class="text-indigo-10 underline underline-offset-2 transition-colors hover:text-indigo-8">${escapeHtml(text || href)}</a>`;
 
       return `<span data-legalwork-image-preview="collapsed" class="relative my-4 inline-block max-w-full overflow-hidden rounded-lg border border-border/70 align-top" style="max-height: ${MARKDOWN_IMAGE_PREVIEW_MAX_HEIGHT}px"><img src="${safe}" alt="${escapeAttribute(text)}"${titleAttr} loading="lazy" decoding="async" class="block h-auto max-w-full"><button type="button" data-legalwork-image-toggle="" hidden class="absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-background via-background/90 to-transparent pb-2 pt-8"><span data-legalwork-image-toggle-label="" class="rounded-full border border-border bg-background/95 px-3 py-1 text-xs font-medium text-foreground shadow-sm">Show full image</span></button></span>`;
     },

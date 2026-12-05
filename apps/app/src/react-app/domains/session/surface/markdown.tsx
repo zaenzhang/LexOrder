@@ -136,6 +136,7 @@ const baseMarkedOptions = {
     image({ href, title, text }) {
       const safe = escapeAttribute(safeHref(href));
       const titleAttr = title ? ` title="${escapeAttribute(title)}"` : "";
+      if (/^(https?:)?\/\//i.test(href.trim())) return `<a href="${safe}"${titleAttr} target="_blank" rel="noreferrer noopener" class="text-indigo-10 underline underline-offset-2 transition-colors hover:text-indigo-8">${escapeHtml(text || href)}</a>`;
       return `<img src="${safe}" alt="${escapeAttribute(text)}"${titleAttr} loading="lazy" decoding="async" class="my-4 max-w-full rounded-[18px] border border-dls-border/70">`;
     },
     table(token) {
