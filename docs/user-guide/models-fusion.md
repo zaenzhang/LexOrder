@@ -17,13 +17,13 @@ With an entitled paid LegalWork account, searches use AWS Web Search through Eig
 
 An account that has never chosen regions defaults to Europe. If neither supported region is enabled, paid search is unavailable until a firm admin enables Europe or the United States. The Model API checks the current choices on every search, so a stale model selection cannot override the firm's settings. A search outage does not switch to another region.
 
-Gateway hosting and the AWS search endpoint are separate choices. Shared services and compatibility endpoints follow the processing locations in the Eigenwelt Plus privacy notice; selecting a US search endpoint alone does not guarantee US-only processing. Endpoint selection does not change the customer's saved chat history or the handling of a subsequent page read by its source website. Search costs **€0.01 per completed search** in either region, including searches without matches, and uses the account's existing AI allowance or prepaid usage. Standalone Jev API keys cannot use paid search.
+Gateway hosting and the AWS search endpoint are separate choices. Shared services and compatibility endpoints follow the processing locations in the Eigenwelt Plus privacy notice; selecting a US search endpoint alone does not guarantee US-only processing. Endpoint selection does not change the customer's saved chat history or the handling of a subsequent page read by its source website. Search costs **€0.01 per completed search** in either region, including searches without matches, and uses the account's existing AI allowance. Standalone Jev API keys cannot use paid search.
 
 Firm administrators manage **Policies > Tool Permissions > Web Search** on the Model API platform, using **Not set**, **Allow**, **Ask first** or **Never allow**. LegalWork reuses the same permission in **Settings > Tool Permissions > Web Search** for managed web searches and page reads. Firm restrictions are applied through the existing policy sync; members can keep stricter settings. **Never allow** hides these tools and blocks requests. **Ask first** requires approval before sending requests. The paid-search gateway also checks the firm’s unconditional block, so a stale client cannot bypass it. Chat models remain available. This is not a general block on browser tools, shell commands or connected apps.
 
 Free and lapsed accounts continue to use free Exa search. No separate AWS or Exa key is needed. Paid-search failures and usage limits are reported in the chat; they do not silently send the query to Exa. Check your account connection or request more usage when prompted.
 
-When paid search is blocked by an exhausted allowance, an empty credit balance or a spending limit, the chat shows the same usage controls as a model allowance failure, below the search activity. You can leave tool details collapsed. Members can choose **Request more usage**; firm admins see the relevant spending settings or credit options. Restore access, then ask the assistant to retry. A blocked search is not charged. If the chat uses your own model provider, the card says **Web search limit reached** and explains that search uses your Eigenwelt allowance. Your chat model provider has separate usage limits; the search limit does not indicate that its allowance is exhausted.
+When paid search is blocked by an exhausted allowance or a spending limit, the chat shows a usage-limit notice below the search activity. You can leave tool details collapsed. Restore access, then ask the assistant to retry. A blocked search is not charged. If the chat uses your own model provider, the card says **Web search limit reached** and explains that search uses your Eigenwelt allowance. Your chat model provider has separate usage limits; the search limit does not indicate that its allowance is exhausted.
 
 The search usage controls remain visible when the assistant catches or rewrites a search error in Code Mode, including after reopening the chat. They use the search tool's confirmed allowance details rather than the assistant's summary of the error.
 
@@ -62,19 +62,9 @@ Older Azure Cognitive Services and Google Vertex Anthropic settings move to **Az
 
 Keys can originate from a settings connection, environment variables or managed configuration. The AI Providers page identifies their source. An environment-managed connection may not be removable through the ordinary disconnect button; change it at the source instead. Store service secrets under **Settings > Secrets** when the relevant integration needs environment variables. Never paste a secret into a prompt as a setup shortcut.
 
-## Choose an Eigenwelt plan or use your own AI
+## Use your own AI
 
-During setup, **Use LegalWork for free** appears below the three paid plans: **Plus**, **Pro** and **Max**. Choose **I bring my own model** to connect your own AI subscription, API key or local model; your provider bills its usage separately.
-
-All three paid plans include collaboration and hosted AI. Per seat, Plus includes €30 of monthly AI usage, Pro €100 and Max €210. The monthly subscription prices are €40, €100 and €200. With yearly billing, the monthly equivalents are €30, €90 and €190, charged as €360, €1,080 and €2,280 per seat per year. Subscription prices exclude VAT.
-
-The comparison keeps subscription prices, included usage, trial buttons and a short feature list visible together. Each card lists the premium model names directly. Choose **View all features** on any card to open its full list, including team sync for Tasks, Workflows and files, matter management, Word and Excel add-ins, and Outlook integration. Pro and Max also include the admin dashboard and priority support. Close the details dialog to return to the comparison; your billing choice is kept. The comparison adjusts its spacing to the window size. Smaller windows and mobile screens allow scrolling as needed.
-
-Use **Yearly** or **Monthly** below the plan-screen heading to compare subscription prices. Each card shows its **Included AI usage** in a separate block; this monthly allowance stays the same for either billing period. Your chosen billing period carries into the plan review, where you can adjust it and see the total before checkout. In German, all three full feature lists also include **Verschwiegenheitsvereinbarung nach § 203 StGB**.
-
-Select a plan to review the billing period, seat count, total and trial details before opening checkout. In the German interface, the count is labeled **Nutzer**; use **Nutzer hinzufügen** or **Nutzer entfernen** to adjust it. The first eligible subscription offers seven days for a separate €1 trial fee, with €30 of AI usage for one user on any plan. Inviting a teammate requires starting the paid subscription early. Availability is confirmed in checkout. Existing subscriptions retain their current prices, usage limits, custom grants and access; trials already started keep their original allowance. New Plus subscriptions use EU models by default; model administration, shared storage administration, firm policies and custom usage controls require Pro or Max. Billing and paid teammate invitations remain available on Plus. Existing Sync subscriptions remain recognized; Sync is no longer offered as a new plan. Open **Settings > Account** to review your current firm and manage its subscription.
-
-When your firm changes from Plus to Pro, **Settings > Account** receives the new plan and included usage on the next account refresh. Usage already consumed in the current period still counts toward the new allowance. A higher custom allowance is kept. Updating the app brings the latest plan descriptions and support for Max.
+Connect your own AI subscription, API key or local model under **Settings > AI Providers**; your provider bills its usage separately.
 
 ## Model behavior
 
@@ -96,7 +86,7 @@ Saved **Azure Cognitive Services** and **Google Vertex Anthropic** connections t
 
 An authentication error belongs to the provider selected for that request. A custom provider rejecting its API key does not require you to sign into your Eigenwelt account again.
 
-Requests are sent to the model provider you select. Connecting a local model can keep model inference local, but connected services and other tools can still make network requests. Account access, subscription entitlements and provider credentials are separate sources of availability. **Settings > Account** shows the signed-in firm's plan and usage; external provider billing is governed by that provider.
+Requests are sent to the model provider you select. Connecting a local model can keep model inference local, but connected services and other tools can still make network requests. Account access and provider credentials are separate sources of availability; external provider billing is governed by that provider.
 
 ## Document recognition and review models
 

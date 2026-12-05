@@ -6,7 +6,7 @@ Open **Settings** using the gear at the bottom left, directly above your account
 
 | Section | Purpose |
 | --- | --- |
-| Account | Eigenwelt firm sign-in, account/organization context, plan, usage and billing access. |
+| Account | Eigenwelt firm sign-in and account/organization context. |
 | AI Providers | Connect, inspect, replace or disconnect model credentials and configure model-related options. |
 | Tabular Review | Default review mode, models and minimum answer probability for new reviews. |
 | Recorder | Transcription models/source, language, dictation and meeting settings. See [Recorder settings](recorder-settings.md). |
@@ -17,7 +17,7 @@ Open **Settings** using the gear at the bottom left, directly above your account
 | Tool Permissions | Which tool actions may proceed automatically or require approval, across workspaces. |
 | Customization | App language, task suggestions and display of reasoning. Appearance, project defaults, branding and new-window choices depend on the build. |
 | Secrets | Browser passwords and environment variables for services and integrations. |
-| Privacy | Usage analytics and online model-catalog updates. |
+| Privacy | Online model-catalog updates. |
 | Updates | Version/channel, update checks, download and install/restart controls. |
 | Permissions | Authorized folders and file access for the selected workspace. |
 
@@ -25,21 +25,7 @@ Open **Settings** using the gear at the bottom left, directly above your account
 
 ## Account and firm-managed controls
 
-Open **Account** to sign in, inspect the current firm, plan and usage, and open the available account/billing management action. A saved account can be reconnecting rather than fully disconnected. Use the displayed error and refresh controls before entering credentials again. If sign-out reports unsent project changes, resolve them first.
-
-### Add usage credits
-
-When a chat shows an Eigenwelt usage-limit message, organization administrators can choose **Add credits** if more prepaid funds can resolve the limit. Enter the amount of usable credits, then choose **Review total** for a saved card. Review **Usable credits**, **Tax**, and **Total charge** before selecting **Pay & add credits**. Stripe calculates applicable tax and adds it on top: for example, €100 of credits with 19% VAT costs €119 and adds €100 to the shared balance. Choose **Change amount** to edit the amount before paying.
-
-Closing the dialog before confirming payment leaves your balance unchanged. The next top-up starts with a fresh amount and automatically replaces the earlier unconfirmed price. If a payment was already submitted, the app checks that payment first and shows its progress rather than charging you again. Use **Check payment status** while it is processing. If the card is declined, choose **Try again** to make a fresh attempt or select another payment method.
-
-The saved card is charged directly after confirmation; complete any bank verification that appears inside the app. Without a saved card, use the offered payment or card-setup action. **Use another payment method or promo code** opens Stripe Checkout for normal top-ups. Adding credits does not change the subscription or remove separate spending limits. Trial top-ups enable the explicitly requested extra usage only after verified payment, with limits based on usable credits.
-
-Successful top-ups create a paid invoice, including applicable tax. Open the account's billing management page and its invoice history to download it. Saved-card payments keep the same confirmation inside the app. The charge is the selected usable credits plus tax; separate Stripe billing credits or debts do not change it.
-
-To find invoices, open **Account → Billing**, then select **Invoices** in the billing view. Organization admins see subscription, trial and credit top-up invoices with their date, status and total. Select **Download PDF** to save an invoice, **Load more invoices** for older entries, or **Refresh** to check for new ones. PDFs become available after Stripe generates them. If a PDF is not available yet, refresh later. If a download fails, select **Download PDF** again.
-
-If a price expires, review the amount again. Older LegalWork versions still charge saved cards directly, but treat the amount they confirm as the total including tax: a €100 payment with 19% VAT adds €84.03 of credits. Update LegalWork to select the usable credit amount and review tax added on top. A payment already submitted keeps its original agreed amounts.
+Open **Account** to sign in and inspect the current firm. A saved account can be reconnecting rather than fully disconnected. Use the displayed error and refresh controls before entering credentials again. If sign-out reports unsent project changes, resolve them first.
 
 Firm policies can supply models, connectors or settings and can lock individual controls. A disabled control with a firm-policy note requires an administrator change; replacing a personal key does not override it. Signing into the firm, connecting a personal model provider and signing into file storage are separate operations.
 
@@ -143,7 +129,7 @@ To support gradual updates, the updater creates a random installation ID at the 
 
 Workspace files and local processing remain on the selected worker, but provider requests and connector actions can transmit task data to the chosen service. Local transcription runs on-device; cloud transcription and Voice Mode transmit audio to their selected services. Shared projects, wiki sharing and published calendar feeds also copy the chosen data to the firm's service. Ordinary connected storage is not automatically ingested into a knowledge index.
 
-Official builds can send content-free usage telemetry when enabled. **Settings > Privacy** controls the analytics preference; development builds do not send it. Where offered, online model-catalog updates control refreshing provider/model metadata, not downloading a local transcription model. These settings are separate from network access needed for a provider or connector. App-hiding controls live under Recorder > Meetings. They affect visibility, not provider data handling.
+LegalWork does not send usage analytics. **Settings > Privacy** controls online model-catalog updates, which refresh provider/model metadata and do not download a local transcription model. These settings are separate from network access needed for a provider or connector. App-hiding controls live under Recorder > Meetings. They affect visibility, not provider data handling.
 
 Related: [Localization](localization.md), [Audio](audio.md), [Troubleshooting](troubleshooting.md).
 
