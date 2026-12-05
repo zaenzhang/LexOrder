@@ -1629,16 +1629,11 @@ export class RecorderService {
     if (!root || !fs.existsSync(root)) {
       return { ok: false, folderPath: null, error: "Workspace folder not found." };
     }
-    const slug = `${formatDateSlug(detail.meta.createdAt)}-${detail.meta.title}`
-      .toLowerCase()
-      .replace(/[^a-z0-9äöüß]+/gi, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 80);
-    const target = path.join(root, "recordings", slug || recordingId);
+    const target = recordingExportFolder(detail, recordingId, root);
     try {
-      await fsp.mkdir(target, { recursive: true });
-      await fsp.cp(detail.meta.folderPath, target, { recursive: true, force: true });
-      return { ok: true, folderPath: target, error: null };
+      const folderPath = await createExportFolder(target);
+      await fsp.cp(detail.meta.folderPath, folderPath, { recursive: true, force: true });
+      return { ok: true, folderPath, error: null };
     } catch (error) {
       return {
         ok: false,
@@ -1658,18 +1653,13 @@ export class RecorderService {
     const detail = await this.getRecording(recordingId);
     const root = String(projectRoot ?? "").trim();
     if (!detail || detail.meta.status !== "complete" || !root || !fs.existsSync(root)) return null;
-    const slug = `${formatDateSlug(detail.meta.createdAt)}-${detail.meta.title}`
-      .toLowerCase()
-      .replace(/[^a-z0-9äöüß]+/gi, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 80);
-    const target = path.join(root, "recordings", slug || recordingId);
-    await fsp.mkdir(target, { recursive: true });
+    const target = recordingExportFolder(detail, recordingId, root);
+    const folderPath = await createExportFolder(target);
     for (const name of await fsp.readdir(detail.meta.folderPath)) {
       if (name === "meta.json" || name.startsWith(".")) continue;
-      await fsp.copyFile(path.join(detail.meta.folderPath, name), path.join(target, name));
+      await fsp.copyFile(path.join(detail.meta.folderPath, name), path.join(folderPath, name));
     }
-    return target;
+    return folderPath;
   }
 
   dispose() {
@@ -1696,6 +1686,33 @@ export class RecorderService {
 }
 
 // ── helpers ────────────────────────────────────────────────────────────────
+
+// Keeps letters and digits of any script so a Chinese or Japanese title still
+// names the folder; everything else, Windows-reserved characters included,
+// collapses to "-".
+function recordingExportFolder(detail, recordingId, root) {
+  const slug = Array.from(
+    `${formatDateSlug(detail.meta.createdAt)}-${detail.meta.title}`
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, "-")
+      .replace(/^-+|-+$/g, ""),
+  ).slice(0, 80).join("").replace(/-+$/, "");
+  return path.join(root, "recordings", slug || recordingId);
+}
+
+// An earlier export with the same name is kept; this one gets "-2", "-3", ….
+async function createExportFolder(target) {
+  await fsp.mkdir(path.dirname(target), { recursive: true });
+  for (let n = 1; ; n += 1) {
+    const candidate = n === 1 ? target : `${target}-${n}`;
+    try {
+      await fsp.mkdir(candidate);
+      return candidate;
+    } catch (error) {
+      if (error?.code !== "EEXIST") throw error;
+    }
+  }
+}
 
 async function finishStream(stream) {
   if (!stream) return;
