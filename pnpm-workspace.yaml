@@ -37,6 +37,9 @@ preferWorkspacePackages: true
 # (scripts/release/apply-version.mjs), which the auto-install then rejects.
 # Installs are always explicit here, so skip the pre-run check.
 verifyDepsBeforeRun: false
+# Run package scripts through pnpm's cross-platform shell so `VAR=1 command`
+# scripts also work on Windows.
+shellEmulator: true
 allowBuilds:
   # The published runtime is prebuilt; its postinstall only sends telemetry.
   "@openuidev/lang-core": false

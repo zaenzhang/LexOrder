@@ -13,6 +13,8 @@ const child = spawn(
     : ["--filter", "@legalwork/desktop", "dev", ...args],
   {
     cwd: webPreview ? fileURLToPath(new URL("../apps/app/", import.meta.url)) : root,
+    // Node refuses to spawn .cmd files without a shell (CVE-2024-27980).
+    shell: !webPreview && process.platform === "win32",
     stdio: "inherit",
     env: {
       ...process.env,
