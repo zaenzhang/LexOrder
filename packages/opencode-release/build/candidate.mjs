@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { constants } from "node:fs";
-import { chmod, copyFile, cp, lstat, mkdir, readFile, readdir, readlink, realpath, symlink, unlink, writeFile } from "node:fs/promises";
+import { chmod, copyFile, cp, lstat, mkdir, readFile, readdir, readlink, realpath, stat, symlink, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { opencodeRelease, opencodeReleaseTarget } from "../index.mjs";
@@ -40,10 +40,15 @@ export async function localizeDependencyLinks(root, preparedSource, source) {
       const relative = path.relative(preparedSource, target);
       if (relative.startsWith("..") || path.isAbsolute(relative)) throw new Error("A prepared dependency link escapes the reviewed source checkout.");
       await unlink(filename);
-      await symlink(path.relative(path.dirname(filename), path.join(source, relative)), filename);
+      await symlink(path.relative(path.dirname(filename), path.join(source, relative)), filename, process.platform === "win32" ? "dir" : undefined);
     } else {
       const relative = path.relative(source, path.resolve(path.dirname(filename), target));
       if (relative.startsWith("..") || path.isAbsolute(relative)) throw new Error("A prepared dependency link escapes the independent build checkout.");
+      // Windows: a copied relative link whose target was not yet present becomes a file symlink; recreate directory links as such.
+      if (process.platform === "win32" && (await stat(path.resolve(path.dirname(filename), target)).catch(() => null))?.isDirectory()) {
+        await unlink(filename);
+        await symlink(target, filename, "dir");
+      }
     }
   }
 }
