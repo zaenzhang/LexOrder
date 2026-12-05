@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import { Navigate, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 
-import { initAnalytics } from "@/app/lib/analytics";
 import { initErrorAnalytics } from "@/app/lib/app-error";
 import { AppErrorBoundary } from "@/react-app/shell/app-error-boundary";
 import { AppMenuProvider } from "@/react-app/shell/app-menu";
@@ -51,8 +50,7 @@ function WordChatScreen() {
 export function WordAddinRoot() {
   useEffect(() => {
     // The pane runs in Office's webview (no AppRoot), so it wires its own
-    // analytics flush loop + error hooks. No app_opened here.
-    initAnalytics();
+    // error hooks. No app_opened here.
     initErrorAnalytics();
   }, []);
   return (

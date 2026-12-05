@@ -20,7 +20,6 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/sonner";
 import { globalSettingsRoute } from "@/react-app/shell/workspace-routes";
 
-import { setFirmAnalyticsRefused } from "@/app/lib/analytics";
 import { setFirmLanguage, t } from "@/i18n";
 import { applyFirmReleaseChannel } from "@/react-app/domains/settings/state/electron-updater-state";
 
@@ -214,12 +213,10 @@ export function OrgPolicyRoot() {
   const restored = useOrgPolicyStore((state) => state.view?.restored);
   const org = useOrgName();
   const language = useOrgPolicy("language")?.value ?? null;
-  const analyticsOff = useOrgPolicy("privacy.shareAnonymousUsage")?.value === false;
   const releaseChannel = useOrgPolicy("updates.channel")?.value;
 
   // Settings that live outside React follow the firm's policy here.
   useEffect(() => setFirmLanguage(language), [language]);
-  useEffect(() => setFirmAnalyticsRefused(analyticsOff), [analyticsOff]);
   useEffect(() => {
     if (releaseChannel) void applyFirmReleaseChannel(releaseChannel).catch(() => undefined);
   }, [releaseChannel]);

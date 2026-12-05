@@ -93,7 +93,7 @@ import { ToolPermissionsPanel } from "@/react-app/domains/settings/panels/tool-p
 import { SettingsStack } from "@/react-app/domains/settings/settings-section";
 import { AdvancedView } from "@/react-app/domains/settings/pages/advanced-view";
 import { AppearanceView } from "@/react-app/domains/settings/pages/appearance-view";
-import { captureAnalyticsEvent, discardPendingAnalytics } from "@/app/lib/analytics";
+import { captureAnalyticsEvent } from "@/app/lib/analytics";
 import { DebugView } from "@/react-app/domains/settings/pages/debug-view";
 import { EnvironmentView } from "@/react-app/domains/settings/pages/environment-view";
 import { STORAGE_CHANGED_EVENT } from "@/react-app/domains/settings/pages/storage-providers";
@@ -828,11 +828,8 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
   const effectiveUpdateAutoCheck = firmAutoCheck ? firmAutoCheck.value : updateAutoCheck;
   const effectiveUpdateAutoDownload = firmAutoDownload ? firmAutoDownload.value : updateAutoDownload;
   const releaseChannel = firmReleaseChannel ? firmReleaseChannel.value : local.prefs.releaseChannel ?? "stable";
-  // The firm can only switch anonymous usage sharing off.
-  const firmAnalytics = useOrgPolicy("privacy.shareAnonymousUsage");
   const recorderOff = useOrgPolicyForbids("recorder.allow");
   const evaluationsOff = useOrgPolicyForbids("evaluations.allow");
-  const analyticsEnabled = local.prefs.analyticsEnabled === true && firmAnalytics?.value !== false;
   const onReleaseChannelChange = useCallback(
     (next: "stable" | "prerelease" | "alpha") => {
       local.setPrefs((previous) => ({ ...previous, releaseChannel: next }));
@@ -2110,15 +2107,10 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
             autoCompactContext={autoCompactContext}
             autoCompactContextBusy={autoCompactContextBusy}
             onToggleAutoCompactContext={toggleAutoCompactContext}
-            analyticsEnabled={analyticsEnabled}
             modelCatalogUpdatesEnabled={modelCatalogUpdatesEnabled}
             modelCatalogUpdatesBusy={modelCatalogUpdatesBusy}
             modelCatalogUpdatesError={modelCatalogUpdatesError}
             onToggleModelCatalogUpdates={toggleModelCatalogUpdates}
-            onToggleAnalytics={() => void changeOrgPolicySetting("privacy.shareAnonymousUsage", () => {
-              if (analyticsEnabled) discardPendingAnalytics();
-              local.setPrefs((previous) => ({ ...previous, analyticsEnabled: !analyticsEnabled }));
-            })}
           />
         );
       case "shell":

@@ -148,7 +148,6 @@ function SettingsPreview() {
   });
   const [compact, setCompact] = useState(params.has("compact"));
   const [selectedWorkspace, setSelectedWorkspace] = useState(workspaces[0]);
-  const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
   const [modelCatalogUpdatesEnabled, setModelCatalogUpdatesEnabled] = useState(true);
   const [hideAppMode, setHideAppMode] = useState<HideAppMode>("recording");
   const [providers, setProviders] = useState<AiSettingsViewProps["connectedProviders"]>(
@@ -225,12 +224,10 @@ function SettingsPreview() {
               autoCompactContext
               autoCompactContextBusy={false}
               onToggleAutoCompactContext={() => {}}
-              analyticsEnabled={analyticsEnabled}
               modelCatalogUpdatesEnabled={modelCatalogUpdatesEnabled}
               modelCatalogUpdatesBusy={false}
               modelCatalogUpdatesError={null}
               onToggleModelCatalogUpdates={() => setModelCatalogUpdatesEnabled((value) => !value)}
-              onToggleAnalytics={() => setAnalyticsEnabled((value) => !value)}
               hideAppMode={hideAppMode}
               onChangeHideAppMode={setHideAppMode}
             />

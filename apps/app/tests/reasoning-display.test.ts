@@ -24,7 +24,6 @@ function prefs(overrides: Partial<LocalPreferences>): LocalPreferences {
     featureFlags: { microsandboxCreateSandbox: true },
     hasCompletedOnboarding: false,
     onboardingStage: "done",
-    analyticsEnabled: null,
     fusionModels: [],
     ...overrides,
   };
