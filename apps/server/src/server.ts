@@ -102,7 +102,7 @@ import { installHubSkill, listHubSkills } from "./skill-hub.js";
 import { scanGithubSkills, installGithubSkills, promoteSkillToWorkflow } from "./github-skills.js";
 import { deleteCommand, listCommands, repairCommands, upsertCommand } from "./commands.js";
 import { ApiError, findApiError, formatError, projectFileError } from "./errors.js";
-import { readJsoncFile, updateJsoncTopLevel, writeJsoncFile } from "./jsonc.js";
+import { readJsoncFile, updateJsoncTopLevel, writeFileAtomic, writeJsoncFile } from "./jsonc.js";
 import { recordAudit, readAuditEntries, readLastAudit } from "./audit.js";
 import { ReloadEventStore } from "./events.js";
 import { computeReloadFingerprint } from "./reload-fingerprint.js";
@@ -2908,7 +2908,7 @@ function createRoutes(
     const changed = !current.exists || current.content !== nextContent;
     if (changed) {
       await ensureDir(dirname(configPath));
-      await writeFile(configPath, nextContent, "utf8");
+      await writeFileAtomic(configPath, nextContent);
     }
 
     await recordAudit(workspace.path, {
@@ -5904,7 +5904,7 @@ async function writeLegalworkConfig(workspaceRoot: string, payload: Record<strin
   const path = legalworkConfigPath(workspaceRoot);
   const next = merge ? { ...(await readLegalworkConfig(workspaceRoot)), ...payload } : payload;
   await ensureDir(join(workspaceRoot, ".opencode"));
-  await writeFile(path, JSON.stringify(next, null, 2) + "\n", "utf8");
+  await writeFileAtomic(path, JSON.stringify(next, null, 2) + "\n");
 }
 
 async function requireApproval(
