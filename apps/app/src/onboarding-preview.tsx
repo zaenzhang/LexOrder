@@ -76,7 +76,6 @@ const permissionsClient: LegalworkServerClient = {
 
 function OnboardingPreview() {
   const signInAttempt = useRef(0);
-  const [analytics, setAnalytics] = useState(true);
   const [phase, setPhase] = useState<ProjectCreatePhase | null>(null);
   const [step, setStep] = useState(params.get("step") ?? "welcome");
   const [researchCountry, setResearchCountry] = useState(params.get("country") ?? "");
@@ -114,8 +113,6 @@ function OnboardingPreview() {
       : <WelcomePage
         client={permissionsClient}
         totalSteps={params.has("web") ? 4 : 7}
-        analyticsEnabled={analytics}
-        onAnalyticsChange={setAnalytics}
         busy={phase !== null}
         busyPhase={phase}
         error={params.has("error") ? t("projects.create_folder_failed") : null}

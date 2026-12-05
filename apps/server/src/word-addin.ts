@@ -16,7 +16,6 @@ import { ApiError } from "./errors.js";
 import { tokensMatch } from "./utils.js";
 export { loadOfficeConnectionToken } from "./office-connection.js";
 export { preferredLoopbackPort } from "./loopback-ports.js";
-import { launchAnalyticsId } from "./launch-analytics-id.js";
 import type { ServeTlsOptions } from "./serve-node.js";
 import { buildWordAddinRedirectorHtml, buildWordAddinShellHtml, WORD_ADDIN_SHELL_VERSION } from "./word-addin-shell.js";
 
@@ -358,22 +357,6 @@ async function serveStaticFile(distPath: string, relativePath: string): Promise<
 }
 
 /**
- * Analytics identity: the server-minted per-launch id plus the desktop's
- * consent flag (pushed via PUT /analytics/identity). In-memory only — a
- * server restart rotates the id and resets consent to off.
- */
-export type AnalyticsIdentity = { distinctId: string; enabled: boolean };
-let analyticsConsent = false;
-
-export function setAnalyticsConsent(next: { analyticsEnabled?: unknown }): void {
-  analyticsConsent = next.analyticsEnabled === true;
-}
-
-export function getAnalyticsIdentity(): AnalyticsIdentity {
-  return { distinctId: launchAnalyticsId(), enabled: analyticsConsent };
-}
-
-/**
  * Handle static content, public metadata, and the installed Office connection.
  * Unsupported methods return null for the caller's standard 404 handling.
  */
@@ -451,14 +434,9 @@ export async function handleWordAddinRequest(input: {
   }
 
   if (rest === "bootstrap") {
-    const identity = getAnalyticsIdentity();
     return jsonResponse({
       app: "legalwork-server",
       wordAddinPort: wordAddin.port,
-      // Analytics identity (per-launch, in-memory); the pane polls this
-      // endpoint so consent changes propagate.
-      analyticsDistinctId: identity.distinctId,
-      analyticsEnabled: identity.enabled,
       // Lets a cached shell detect it is outdated and reload itself once
       // (reloads end-to-end revalidate the navigation cache entry, which
       // subresource fetches provably do not).

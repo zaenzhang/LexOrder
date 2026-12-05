@@ -151,9 +151,8 @@ import {
   type WorkspaceExportSensitiveMode,
 } from "./workspace-export-safety.js";
 import { serve, type ServeResult } from "./serve-node.js";
-import { adoptLaunchAnalyticsId } from "./launch-analytics-id.js";
 import { isLoopbackPortUnavailable, loopbackPortCandidates, mcpOAuthRedirectUri } from "./loopback-ports.js";
-import { handleWordAddinRequest, loadWordAddinTls, setAnalyticsConsent, WORD_ADDIN_PATH_PREFIX } from "./word-addin.js";
+import { handleWordAddinRequest, loadWordAddinTls, WORD_ADDIN_PATH_PREFIX } from "./word-addin.js";
 import { OfficeToolRelay } from "./office-tools.js";
 import { OfficeConnectionService, loadOfficeConnectionToken } from "./office-connection.js";
 import { registerOfficeToolRoutes } from "./routes/office-tools.js";
@@ -2244,17 +2243,6 @@ function createRoutes(
         ? await config.recorder.setLiveTranscript(body.enabled, workspace.path)
         : recorderUnavailable(),
     );
-  });
-
-  addRoute(routes, "PUT", "/analytics/identity", "client", async (ctx) => {
-    // Desktop pushes its analytics consent and its own per-launch distinct
-    // id here; the answer is the id now in force, which the Office pane also
-    // adopts via the word-addin bootstrap. Held in memory only.
-    requireClientScope(ctx, "collaborator");
-    const body = await readJsonBody(ctx.request);
-    setAnalyticsConsent({ analyticsEnabled: body.analyticsEnabled });
-    const offered = typeof body.distinctId === "string" ? body.distinctId : "";
-    return jsonResponse({ ok: true, distinctId: adoptLaunchAnalyticsId(offered) });
   });
 
   // Public metadata only, for server-managed engines that cannot attach a token

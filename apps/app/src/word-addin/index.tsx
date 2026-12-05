@@ -5,7 +5,6 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { HashRouter } from "react-router-dom";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { setAnalyticsConsentOverride, setAnalyticsDistinctId } from "@/app/lib/analytics";
 import { getLegalWorkDeployment } from "@/app/lib/legalwork-deployment";
 import { readLegalworkServerSettings, writeLegalworkServerSettings } from "@/app/lib/legalwork-server";
 import { bootstrapTheme } from "@/app/theme";
@@ -49,32 +48,6 @@ function seedWordPaneShellConfig() {
 }
 
 /**
- * Adopt the desktop's analytics identity (per-launch id + consent) from a
- * bootstrap payload. In-memory only — nothing touches the pane's storage.
- */
-function applyAnalyticsIdentity(data: { analyticsDistinctId?: unknown; analyticsEnabled?: unknown }) {
-  if (typeof data.analyticsDistinctId === "string") setAnalyticsDistinctId(data.analyticsDistinctId);
-  setAnalyticsConsentOverride(data.analyticsEnabled === true);
-}
-
-// Re-read the identity every minute so a desktop consent change reaches an
-// already-open pane.
-const ANALYTICS_IDENTITY_POLL_MS = 60_000;
-let analyticsIdentityPollStarted = false;
-function startAnalyticsIdentityPoll() {
-  if (analyticsIdentityPollStarted) return;
-  analyticsIdentityPollStarted = true;
-  setInterval(() => {
-    void fetch("/word-addin/bootstrap", { cache: "no-store" })
-      .then((response) => (response.ok ? (response.json() as Promise<Record<string, unknown>>) : null))
-      .then((data) => {
-        if (data) applyAnalyticsIdentity(data);
-      })
-      .catch(() => undefined);
-  }, ANALYTICS_IDENTITY_POLL_MS);
-}
-
-/**
  * Connect automatically using the credential installed with the Office add-in.
  * The shared desktop host and client tokens never enter the Office webview.
  */
@@ -83,10 +56,6 @@ async function connectToServer(): Promise<void> {
   if (!response.ok) {
     throw new Error(`Bootstrap failed with status ${response.status}`);
   }
-  const data = (await response.json()) as {
-    analyticsDistinctId?: unknown;
-    analyticsEnabled?: unknown;
-  };
   const stored = readLegalworkServerSettings();
   let token = stored.token?.startsWith("office_") ? stored.token : "";
   if (token) {
@@ -111,10 +80,6 @@ async function connectToServer(): Promise<void> {
     urlOverride: window.location.origin,
     token,
   });
-  // Adopt the desktop's analytics identity BEFORE analytics initializes; keep
-  // polling for changes.
-  applyAnalyticsIdentity(data);
-  startAnalyticsIdentityPoll();
   // Shell updates are handled by the shell itself (version check against
   // the bootstrap response + self-reload; see server word-addin-shell.ts).
   // A subresource fetch here cannot refresh the navigation cache entry.
