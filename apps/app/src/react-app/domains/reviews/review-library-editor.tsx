@@ -10,7 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { currentLocale, t } from "@/i18n";
+import { contentLocale, t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { ReviewError } from "./review-ui";
 import { validReviewOptions } from "./review-options";
@@ -23,7 +23,7 @@ export function ReviewLibraryEditor({ client, workspaceId, entry, kind: requeste
   const id = useId();
   const kind = entry ? reviewLibraryKind(entry) : requestedKind;
   const isSet = kind === "set", personal = entry?.source === "personal";
-  const language = entry?.language ?? currentLocale();
+  const language = entry?.language ?? contentLocale();
   const [name, setName] = useState(entry?.name ?? "");
   const [description, setDescription] = useState(entry?.description ?? "");
   const [tags, setTags] = useState(entry?.tags.join(", ") ?? "");
@@ -39,7 +39,7 @@ export function ReviewLibraryEditor({ client, workspaceId, entry, kind: requeste
   };
   const input = { ...(personal ? { id: entry.id, version: entry.version } : {}), kind, language, name, description, tags: tags.split(",").map(tag => tag.trim()).filter(Boolean), columns: columns.map(column => ({ ...column, options: column.kind === "classification" || column.kind === "multi_select" ? column.options : [] })) };
   const queryClient = useQueryClient();
-  const library = useQuery({ queryKey: ["review-library", workspaceId, currentLocale()], queryFn: () => client.reviewLibrary(workspaceId, currentLocale()), enabled: isSet && picking });
+  const library = useQuery({ queryKey: ["review-library", workspaceId, contentLocale()], queryFn: () => client.reviewLibrary(workspaceId, contentLocale()), enabled: isSet && picking });
   const available = reviewLibraryPrompts(library.data?.entries ?? []).filter(item => `${item.column.label} ${item.column.question}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
   const save = useMutation({ mutationFn: () => client.saveReviewLibrary(workspaceId, SaveReviewLibrarySchema.parse(input)), onSuccess: async () => {
     await queryClient.invalidateQueries({ queryKey: ["review-library"] }); onClose();

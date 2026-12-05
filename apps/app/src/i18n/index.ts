@@ -132,6 +132,10 @@ const notify = () => {
  * Get current locale
  */
 export const currentLocale = (): Language => locale();
+
+/** Server-side content (workspace templates, review libraries, recorder
+ * messages) exists in English and German only; other UI languages use English. */
+export const contentLocale = (): "en" | "de" => (locale() === "de" ? "de" : "en");
 function locale(): Language {
   return localeValue;
 }

@@ -31,7 +31,7 @@ import type {
   EigenweltHubShareItem,
   LegalworkServerClient,
 } from "@/app/lib/legalwork-server";
-import { currentLocale, t } from "@/i18n";
+import { contentLocale, t } from "@/i18n";
 
 type Selectable = {
   ref: string;
@@ -132,7 +132,7 @@ export function HubShareDialog(props: {
             ? client.listSkills(workspaceId, { includeGlobal: includeGlobalSkills })
             : Promise.resolve(null),
           loadMcps ? client.listMcp(workspaceId) : Promise.resolve(null),
-          loadReviewSets ? client.reviewLibrary(workspaceId, currentLocale()) : Promise.resolve(null),
+          loadReviewSets ? client.reviewLibrary(workspaceId, contentLocale()) : Promise.resolve(null),
         ]);
         if (cancelled) return;
         setSkills(s ? s.items.filter((it) => !initialSelection || it.name === initialSelection.ref).map((it) => {

@@ -121,7 +121,7 @@ import {
   resolveModelDisplayName,
   safeStringify,
 } from "@/app/utils";
-import { currentLocale, t } from "@/i18n";
+import { contentLocale, t } from "@/i18n";
 import {
   type RouteWorkspace,
   type RouteSession,
@@ -2088,7 +2088,7 @@ export function SessionRoute() {
       let createdOnServer = false;
       if (client) {
         list = await client
-          .createLocalWorkspace({ folderPath: folder, name: workspaceName, preset, templateLanguage: currentLocale() })
+          .createLocalWorkspace({ folderPath: folder, name: workspaceName, preset, templateLanguage: contentLocale() })
           .then((serverList) => {
             createdOnServer = true;
             return serverList;

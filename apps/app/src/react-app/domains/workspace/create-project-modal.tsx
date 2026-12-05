@@ -27,7 +27,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
-import { currentLocale, t } from "@/i18n";
+import { contentLocale, t } from "@/i18n";
 
 export type CreateProjectInput = {
   name: string;
@@ -144,7 +144,7 @@ export function CreateProjectModal(props: {
             void props.onConfirm({
               name: (name.trim() || (folder.trim() ? folderNameFromPath(folder.trim()) : remoteFolders[0]?.name) || "Project").slice(0, 120),
               ...(editedFields !== null ? { projectFields: editedFields } : { templateId }),
-              templateLanguage: currentLocale(),
+              templateLanguage: contentLocale(),
               initializeFromFolders: setup,
               remoteFolders: remoteFolders.map(({ sourceWorkspaceId, connectionId, path }) => ({ sourceWorkspaceId, connectionId, path })),
               folderMode: folder.trim() ? "selected" : "default",
