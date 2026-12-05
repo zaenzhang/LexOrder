@@ -1,5 +1,6 @@
 import { workspaceContentPath, workspaceFileRoot as relativeWorkspaceFileRoot } from "@legalwork/types/workspace";
-import { isAbsolute, relative, resolve, sep } from "node:path";
+import { realpathSync } from "node:fs";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { ApiError } from "./errors.js";
 
 export { workspaceContentPath };
@@ -9,6 +10,25 @@ const inside = (root: string, path: string) => {
   const suffix = relative(root, path);
   return suffix !== ".." && !suffix.startsWith(`..${sep}`) && !isAbsolute(suffix);
 };
+
+function realpathOfNearestExisting(path: string): string {
+  try {
+    return realpathSync.native(path);
+  } catch (error) {
+    const parent = dirname(path);
+    if (parent === path || !(error instanceof Error && "code" in error && (error.code === "ENOENT" || error.code === "ENOTDIR"))) throw error;
+    return resolve(realpathOfNearestExisting(parent), relative(parent, path));
+  }
+}
+
+/** A symlink or junction inside the project must not carry a read or write
+ * outside it: the target, or for a new file its nearest existing parent, is
+ * resolved on disk and has to stay under the root's own real path. */
+export function assertNoSymlinkEscape(root: string, path: string) {
+  if (!inside(realpathOfNearestExisting(root), realpathOfNearestExisting(path))) {
+    throw new ApiError(403, "file_access_denied", "This file links to a location outside the project folder.");
+  }
+}
 
 /** Application readers select a verified root for explicit absolute files too. */
 export function workspaceFileRoot(workspace: WorkspaceRoots, file: string): string {
@@ -34,6 +54,7 @@ export function resolveWorkspaceFile(workspace: WorkspaceRoots, file: string, op
   }
   const path = resolve(root, suffix);
   if (!suffix && !options.allowRoot || !inside(root, path)) throw new ApiError(400, "invalid_path", "Path must identify a file inside its project folder.");
+  assertNoSymlinkEscape(root, path);
   // An ordinary engine-owned file cannot be represented by a content-relative
   // name. Keep its absolute address for previews, downloads and editor saves.
   const reference = root === engine && engine !== content && !support(suffix) ? path : suffix.split(sep).join("/") || ".";
