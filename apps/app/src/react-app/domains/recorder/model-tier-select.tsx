@@ -29,14 +29,12 @@ import { t } from "@/i18n";
 
 import {
   MODEL_TIERS,
-  isPremiumEntitled,
   usePremiumEntitled,
   tierForModelId,
   tierName,
   tierTagline,
   type ModelTier,
 } from "./model-tiers";
-import { usePremiumUpsell } from "./premium-upsell-context";
 import { useRecorderStore } from "./recorder-store";
 import { cloudModelName } from "./cloud-model-list";
 
@@ -152,7 +150,6 @@ function TierRow(props: {
 export function ModelTierSelect(props: { disabled?: boolean; className?: string }) {
   const store = useRecorderStore();
   const navigate = useNavigate();
-  const upsell = usePremiumUpsell();
   const [open, setOpen] = useState(false);
   const recommendedId = store.bootstrap?.device?.recommendedModelId;
   // null when the user hasn't picked a model yet — the trigger shows a
@@ -168,13 +165,6 @@ export function ModelTierSelect(props: { disabled?: boolean; className?: string 
 
   const pick = (tier: ModelTier) => {
     const model = store.bootstrap?.models.find((entry) => entry.id === tier.modelId);
-    // Premium tiers need an active subscription — picking one without a sub
-    // (and no test-unlock) opens the upsell instead of selecting/installing.
-    if (tier.premium && !isPremiumEntitled() && !store.unlockedModels.includes(tier.modelId)) {
-      setOpen(false);
-      upsell.open();
-      return;
-    }
     // Only installed models switch inline. Anything not downloaded yet sends the
     // user to Settings > Recorder to install it (and clear any gate) — never a
     // silent background download from here.

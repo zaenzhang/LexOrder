@@ -48,7 +48,6 @@ const message = (error: unknown) =>
 
 export function SystemOneSettingsSection({
   client,
-  onManageSubscription,
 }: {
   client: Pick<
     LegalworkServerClient,
@@ -59,7 +58,6 @@ export function SystemOneSettingsSection({
     | "systemOneTest"
     | "systemOneSetMemberKey"
   > | null;
-  onManageSubscription: () => void;
 }) {
   const [settings, setSettings] = useState<SystemOneSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -202,20 +200,12 @@ export function SystemOneSettingsSection({
                     <Button variant="outline" size="sm" disabled={busy} onClick={() => setKeyFor(provider)}>
                       {t(provider.status === "disconnected" ? "org_policy.add_own_key" : "org_policy.change_own_key")}
                     </Button>
-                  ) : provider.firmKey ? null : <ProviderActionsMenu name={provider.name} disabled={busy}>
-                    {provider.managed ? (
-                      <DropdownMenuItem onClick={onManageSubscription}>
-                        {t(provider.status === "disconnected" ? "account.sign_in" : "systemone.manage")}
-                      </DropdownMenuItem>
-                    ) : (
-                      <>
-                        <DropdownMenuItem onClick={() => void run(refresh)}>{t("systemone.refresh_models")}</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => edit(provider)}>{t("systemone.edit")}</DropdownMenuItem>
-                        <DropdownMenuItem variant="destructive" onClick={() => void run(() => client.systemOneDeleteProvider(provider.id))}>
-                          {t("systemone.remove")}
-                        </DropdownMenuItem>
-                      </>
-                    )}
+                  ) : provider.firmKey || provider.managed ? null : <ProviderActionsMenu name={provider.name} disabled={busy}>
+                    <DropdownMenuItem onClick={() => void run(refresh)}>{t("systemone.refresh_models")}</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => edit(provider)}>{t("systemone.edit")}</DropdownMenuItem>
+                    <DropdownMenuItem variant="destructive" onClick={() => void run(() => client.systemOneDeleteProvider(provider.id))}>
+                      {t("systemone.remove")}
+                    </DropdownMenuItem>
                   </ProviderActionsMenu>}
                 </div>
                 {provider.models.length ? (

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import type { UIMessage } from "ai";
 import { getReactQueryClient } from "../src/react-app/infra/query-client";
-import { markEigenweltBudgetStop } from "../src/app/lib/eigenwelt-budget";
+import { markProviderUsageLimitStop } from "../src/app/lib/provider-usage-limit";
 import { useSessionActivityStore } from "../src/react-app/domains/session/status/session-activity-store";
 import { useComposerStateStore } from "../src/react-app/domains/session/surface/composer-state-store";
 import {
@@ -44,7 +44,7 @@ test("provider failures and budget-triggered aborts retain their recovery error"
   try {
     __applySessionSyncEventForTest(input, { type: "session.execution.failed", id:"event",created:1,data: { sessionID: sessionId, error: { type: "api", message: "Provider unavailable" } } });
     expect(activity.getStatus(input.workspaceId, sessionId)).toBe("error");
-    markEigenweltBudgetStop(sessionId, Date.now(), "Budget exhausted");
+    markProviderUsageLimitStop(sessionId, "Budget exhausted");
     __applySessionSyncEventForTest(input, { type: "session.execution.interrupted", id:"event",created:1,data: { sessionID: sessionId } });
     expect(activity.getStatus(input.workspaceId, sessionId)).toBe("error");
     expect(activity.getSessionError(input.workspaceId, sessionId)).toBe("Budget exhausted");

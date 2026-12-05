@@ -51,8 +51,11 @@ import { abortSessionSafe } from "@/app/lib/opencode-session";
 import {
   eigenweltUsageLimitFromError,
   isAnthropicUsageLimitError,
+  consumeProviderUsageLimitStop,
   isProviderUsageLimitError,
+  markProviderUsageLimitStop,
   providerUsageLimitErrorText,
+  updateProviderUsageLimitStop,
   usageLimitRetryEvent,
 } from "@/app/lib/provider-usage-limit";
 import { useComposerStateStore } from "../surface/composer-state-store";
@@ -64,11 +67,6 @@ import {
   type PendingPermission,
   type PendingQuestion,
 } from "@/app/types";
-import {
-  consumeProviderUsageLimitStop,
-  markEigenweltBudgetStop,
-  updateProviderUsageLimitStop,
-} from "@/app/lib/eigenwelt-budget";
 import {
   createSessionErrorUIMessage,
   describeChatError,
@@ -921,7 +919,7 @@ async function stopUsageLimitRetry(
       limit,
     );
     injectSessionErrorMessage(workspaceId, sessionId, pendingText);
-    markEigenweltBudgetStop(sessionId, Date.now(), pendingText);
+    markProviderUsageLimitStop(sessionId, pendingText);
     const stopped = await abortSessionSafe(
       client,
       sessionId,

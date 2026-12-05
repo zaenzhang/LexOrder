@@ -203,11 +203,9 @@ function SettingsPreview() {
               onReplaceProviderKey={() => toast("Preview key replacement")}
               onEditProvider={() => toast("Preview provider editing")}
               canDisconnectProvider={(source) => source !== "env" && source !== "config"}
-              eigenweltConnected={!params.has("disconnected-account")}
-              onManageEigenweltAccount={() => toast("Preview Eigenwelt account")}
               cloudProviderIds={new Set(["google"])}
               ocrView={<OcrSettingsSection client={ocrPreview} />}
-              systemOneView={<SystemOneSettingsSection client={systemOnePreview} onManageSubscription={() => toast("Preview subscription")} />}
+              systemOneView={<SystemOneSettingsSection client={systemOnePreview} />}
             />
           ) : activeTab === "assistant" ? (
             <AssistantSettingsPreview onModels={() => setActiveTab("ai")} />

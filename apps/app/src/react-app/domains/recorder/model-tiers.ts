@@ -3,7 +3,6 @@
  * Users never see "whisper-small" / "parakeet-tdt-0.6b-v3"; they see Basic /
  * Standard / Premium / Maximum with a plain-English benefit.
  */
-import { useSyncExternalStore } from "react";
 import { t } from "@/i18n";
 
 export type ModelTierKey = "basic" | "standard" | "premium" | "max";
@@ -57,57 +56,16 @@ export function tierTagline(key: ModelTierKey): string {
   }
 }
 
-/**
- * Real premium entitlement, driven by the connected Eigenwelt firm's active
- * subscription (the platform emits the `premium_models` feature only when the
- * org isEntitled — plan plus/pro with an active/trialing/past_due status).
- *
- * Kept a plain synchronous function (no args) so both React components AND the
- * non-React recorder store can call the same gate. The value is a module-level
- * cache written by <EigenweltPremiumSync/>, which reads the entitlements query
- * and calls `setEigenweltPremiumEntitled` whenever the plan changes — so a sub
- * going active or lapsing flips every premium gate live.
- *
- * A model can still be unlocked one at a time for testing without a sub: see
- * the recorder store's `unlockedModels` / `unlockModelForTesting`.
- */
-let premiumEntitledState = false;
-let premiumEntitlementKnown = false;
-let premiumPlatformUrl: string | null = null;
-const premiumListeners = new Set<() => void>();
-
-function subscribePremium(listener: () => void): () => void {
-  premiumListeners.add(listener);
-  return () => { premiumListeners.delete(listener); };
-}
-
+/** Every transcription tier is available: there is no subscription gate. */
 export function isPremiumEntitled(): boolean {
-  return premiumEntitledState;
+  return true;
 }
 
 export function usePremiumEntitled(): boolean {
-  return useSyncExternalStore(subscribePremium, isPremiumEntitled, isPremiumEntitled);
+  return true;
 }
 
-/**
- * Whether the sub state has actually been resolved yet. Guards the recorder's
- * fallback so a cold start (entitlements not fetched) doesn't wrongly demote a
- * subscriber's premium model before we know their plan.
- */
 export function isPremiumEntitlementKnown(): boolean {
-  return premiumEntitlementKnown;
+  return true;
 }
 
-/** Called by the entitlement sync once the firm's plan/status is known. */
-export function setEigenweltPremiumEntitled(entitled: boolean, platformUrl?: string | null): void {
-  const changed = premiumEntitledState !== entitled;
-  premiumEntitledState = entitled;
-  premiumEntitlementKnown = true;
-  if (platformUrl !== undefined) premiumPlatformUrl = platformUrl;
-  if (changed) premiumListeners.forEach((listener) => listener());
-}
-
-/** Platform origin for the upsell modal's billing/upgrade CTA (null → default). */
-export function eigenweltPremiumPlatformUrl(): string | null {
-  return premiumPlatformUrl;
-}

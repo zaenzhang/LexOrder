@@ -80,13 +80,6 @@ test("assistant HTTP provisioning, scheduling, source scope, delegation and perm
       entitlements: { ...entitlement, plan, subscriptionStatus },
     });
     try {
-      const unpaid = await call("/assistant/current", "POST", {});
-      assert.equal(unpaid.status, 403); assert.equal((await unpaid.json()).code, "assistant_subscription_required");
-      assert.equal(sessions.size, 0, "Unpaid visits must not create an Assistant chat");
-      await subscribe("sync");
-      assert.equal((await call("/assistant/current", "POST", {})).status, 403);
-      await subscribe("plus", "canceled");
-      assert.equal((await call("/assistant/current", "POST", {})).status, 403);
       await subscribe();
       assert.equal((await call("/assistant/current", "POST", {}, "wrong")).status, 401);
       for (const path of ["/assistant/cloud", "/assistant/channel-history", "/assistant/channel-days", "/assistant/channel-context"])
@@ -100,13 +93,6 @@ test("assistant HTTP provisioning, scheduling, source scope, delegation and perm
       assert.equal(assistant.workspace.path, await realpath(join(root, "projects", assistant.workspace.id)));
       assert.equal(assistant.workspace.contentPath, join(assistant.workspace.path, "files"));
       assert.equal(sessions.size, 1);
-      await subscribe("sync");
-      assert.equal((await call("/workspace/" + assistant.workspace.id + "/opencode/session/" + assistant.day.sessionId + "/prompt", "POST", { text: "Must not run" })).status, 403);
-      assert.equal((await call("/assistant/delegate", "POST", {})).status, 403);
-      assert.equal((await call("/workspace/" + assistant.workspace.id + "/sessions/" + assistant.day.sessionId + "/dispatch", "POST", { kind: "synthetic", text: "Must not run" })).status, 403);
-      assert.equal((await call("/assistant/history")).status, 200);
-      await subscribe("pro", "trialing");
-      assert.equal((await call("/assistant/current", "POST", {})).status, 200, "Pro trials include the Assistant without a feature flag");
       assert.deepEqual(assistant.profile, { name: null, icon: "flower" });
       assert.equal((await (await call("/assistant/onboarding")).json()).needed, true);
       assert.equal((await (await call("/assistant/onboarding")).json()).greetingUnread, true);
@@ -438,9 +424,8 @@ test("assistant HTTP provisioning, scheduling, source scope, delegation and perm
       await writeEigenweltConnection(config, { account: null, platformToken: null, refreshToken: null, entitlements: null });
       const signedOutContext = (await (await call("/assistant/settings/context")).json()).context;
       assert.ok(signedOutContext.includes('"signedIn":false')); assert.ok(!signedOutContext.includes("Grace Hopper"));
-      assert.equal((await call("/assistant/current", "POST", {})).status, 403);
       assert.equal((await call("/assistant/history")).status, 200);
-      assert.deepEqual((await (await call("/assistant")).json()).day, assistant.day, "Saved history stays available without provisioning or subscription refresh");
+      assert.deepEqual((await (await call("/assistant")).json()).day, assistant.day, "Saved history stays available without provisioning");
       await subscribe();
       assert.equal(sessions.size, sessionCount, "Saving preferences must keep chat history intact");
       assert.equal((await call("/assistant/projects/matter/details")).status, 200);

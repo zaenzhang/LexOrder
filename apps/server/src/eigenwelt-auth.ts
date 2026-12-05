@@ -1,6 +1,4 @@
 import { SystemOneConfigurationSchema, type SystemOneConfiguration } from "./systemone-schema.js";
-import type { EigenweltCheckoutSelection } from "@legalwork/types/eigenwelt-checkout";
-import { EIGENWELT_SIGN_IN_TIMEOUT_MS } from "./eigenwelt-checkout.js";
 /**
  * Server-side "Sign in with Eigenwelt" + platform model manifest.
  *
@@ -49,10 +47,11 @@ export function eigenweltSignInPorts(): number[] {
 }
 
 const DEFAULT_WAIT_TIMEOUT_MS = 120_000;
+const EIGENWELT_SIGN_IN_TIMEOUT_MS = 60 * 60 * 1000;
 
 export class EigenweltSignInTimeoutError extends Error {
   constructor() {
-    super("This sign-in timed out. If checkout is still open in your browser, finish it first. Then return to LegalWork and restart sign-in. You do not need to repeat a completed checkout.");
+    super("This sign-in timed out. Return to LegalWork and restart sign-in.");
   }
 }
 
@@ -383,13 +382,6 @@ async function bindLoopback(handler: LoopbackHandler): Promise<{ server: Server;
   );
 }
 
-/** The plans the platform's checkout sells (model-api's PlanId). */
-export type EigenweltSignInPlan = "sync" | "plus" | "pro" | "max";
-
-export function isEigenweltSignInPlan(value: unknown): value is EigenweltSignInPlan {
-  return value === "sync" || value === "plus" || value === "pro" || value === "max";
-}
-
 /**
  * Begin a sign-in: bind the loopback, register an in-memory session, and
  * return the interstitial URL for the app to open in the user's browser.
@@ -400,10 +392,6 @@ export async function startEigenweltSignIn(opts?: {
   /** "sign-in" lands existing users on the platform's sign-in page; the
    *  default lands on sign-up (most app-originated clicks are new users). */
   intent?: "sign-in";
-  /** The plan picked on the app's plan screen. A firm without a subscription
-   *  lands on that plan's checkout instead of the plan comparison. */
-  plan?: EigenweltSignInPlan;
-  checkout?: EigenweltCheckoutSelection;
 }): Promise<{ sessionId: string; authorizeUrl: string }> {
   const platform = eigenweltPlatformUrl();
   const { verifier, challenge } = generatePkce();
@@ -588,13 +576,6 @@ export async function startEigenweltSignIn(opts?: {
   // default; explicit sign-in intent (the "already have an account" link)
   // lands on sign-in instead.
   if (opts?.intent === "sign-in") authorizeUrl.searchParams.set("intent", "sign-in");
-  // Platforms that predate the hint ignore it and show the plan comparison.
-  if (opts?.plan && isEigenweltSignInPlan(opts.plan)) authorizeUrl.searchParams.set("plan", opts.plan);
-  if (opts?.plan && isEigenweltSignInPlan(opts.plan) && opts.checkout) {
-    authorizeUrl.searchParams.set("confirmed", "1");
-    authorizeUrl.searchParams.set("interval", opts.checkout.interval);
-    authorizeUrl.searchParams.set("seats", String(opts.checkout.seats));
-  }
 
   return { sessionId, authorizeUrl: authorizeUrl.toString() };
 }

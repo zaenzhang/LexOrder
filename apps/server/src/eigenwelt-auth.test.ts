@@ -202,12 +202,12 @@ describe("eigenwelt sign-in", () => {
     expect(calls).toEqual([{ url: `${platformURL}/api/desktop/exchange`, state }]);
   });
 
-  test("checkout has a full hour before expiry closes the callback and a fresh sign-in can restart", async () => {
+  test("sign-in has a full hour before expiry closes the callback and a fresh sign-in can restart", async () => {
     await setupPlatform();
     const timerSpy = spyOn(globalThis, "setTimeout");
     cleanups.push(() => timerSpy.mockRestore());
 
-    const started = await startEigenweltSignIn({ plan: "plus" });
+    const started = await startEigenweltSignIn();
     const url = new URL(started.authorizeUrl);
     const callback = `http://127.0.0.1:${url.searchParams.get("port")}/callback?code=test-code&state=${url.searchParams.get("state")}`;
     const timeout = timerSpy.mock.calls.find(([, delay]) => typeof delay === "number" && delay >= 10 * 60 * 1000);
@@ -308,7 +308,7 @@ describe("eigenwelt sign-in", () => {
     await waitForEigenweltSignIn(restarted.sessionId);
   });
 
-  test("the authorize URL carries the sign-in intent and a known plan, and drops anything else", async () => {
+  test("the authorize URL carries only the sign-in intent", async () => {
     await setupPlatform();
     const finish = async (started: { sessionId: string; authorizeUrl: string }) => {
       const url = new URL(started.authorizeUrl);
@@ -323,37 +323,15 @@ describe("eigenwelt sign-in", () => {
     expect(plain.searchParams.has("intent")).toBe(false);
     expect(plain.searchParams.has("plan")).toBe(false);
 
-    const pro = await finish(await startEigenweltSignIn({ plan: "pro" }));
-    expect(pro.searchParams.get("plan")).toBe("pro");
-    expect(pro.searchParams.has("intent")).toBe(false);
-
-    const sync = await finish(await startEigenweltSignIn({ plan: "sync" }));
-    expect(sync.searchParams.get("plan")).toBe("sync");
-
-    const returning = await finish(await startEigenweltSignIn({ intent: "sign-in", plan: "plus" }));
+    const returning = await finish(await startEigenweltSignIn({ intent: "sign-in" }));
     expect(returning.searchParams.get("intent")).toBe("sign-in");
-    expect(returning.searchParams.get("plan")).toBe("plus");
-
-    const confirmed = await finish(await startEigenweltSignIn({
-      intent: "sign-in", plan: "pro", checkout: { interval: "month", seats: 4 },
-    }));
-    expect(confirmed.searchParams.get("confirmed")).toBe("1");
-    expect(confirmed.searchParams.get("interval")).toBe("month");
-    expect(confirmed.searchParams.get("seats")).toBe("4");
-    expect(confirmed.searchParams.has("regions")).toBe(false);
-    expect(pro.searchParams.has("confirmed")).toBe(false);
-
-    // A value from an untyped caller never reaches the platform.
-    const unknown = await finish(
-      await startEigenweltSignIn({ plan: "hub" as unknown as "plus" }),
-    );
-    expect(unknown.searchParams.has("plan")).toBe(false);
+    expect(returning.searchParams.has("plan")).toBe(false);
   });
 
-  test("returns the provider choice from Sync checkout without provider credentials", async () => {
+  test("returns the provider choice without provider credentials", async () => {
     const platform = await setupPlatform();
     platform.preferredAiProvider = "openai";
-    const started = await startEigenweltSignIn({ plan: "sync" });
+    const started = await startEigenweltSignIn();
     const url = new URL(started.authorizeUrl);
     await fetch(`http://127.0.0.1:${url.searchParams.get("port")}/callback?code=test-code&state=${url.searchParams.get("state")}`);
     const result = await waitForEigenweltSignIn(started.sessionId);

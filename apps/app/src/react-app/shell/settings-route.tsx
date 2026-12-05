@@ -57,20 +57,16 @@ import { createConnectionsStore, useConnectionsStoreSnapshot } from "@/react-app
 import { createLegalworkServerStore, useLegalworkServerStoreSnapshot } from "@/react-app/domains/connections/legalwork-server-store";
 import { createProviderAuthStore, useProviderAuthStoreSnapshot, EIGENWELT_PROVIDER_ID, type CustomProviderEditData } from "@/react-app/domains/connections/provider-auth/store";
 import ProviderAuthModal from "@/react-app/domains/connections/provider-auth/provider-auth-modal";
-import { SyncProviderSetup } from "@/react-app/domains/connections/provider-auth/sync-provider-setup";
 import ConnectionsModals from "@/react-app/domains/connections/modals";
 import { AiSettingsView } from "@/react-app/domains/settings/pages/ai-view";
-import { EigenweltAccountView } from "@/react-app/domains/settings/pages/eigenwelt-account-view";
 import { AssistantSettingsView } from "@/react-app/domains/settings/pages/assistant-view";
 import { HubDownloadSection } from "@/react-app/domains/settings/pages/hub-download-section";
 import { HubShareDialog } from "@/react-app/domains/settings/pages/hub-share-dialog";
 import { SharePresetSection } from "@/react-app/domains/settings/pages/share-preset-section";
 import {
   hasEigenweltFeature,
-  invalidateEigenweltEntitlements,
   useEigenweltEntitlements,
 } from "@/react-app/domains/connections/eigenwelt-entitlements";
-import { PremiumUpsellHost } from "@/react-app/domains/recorder/premium-upsell-context";
 import { FusionSettingsSection } from "@/react-app/domains/settings/pages/fusion-settings-section";
 import { OcrSettingsSection } from "@/react-app/domains/settings/pages/ocr-settings-section";
 import { BenchmarkView } from "@/react-app/domains/benchmark/benchmark-view";
@@ -121,7 +117,6 @@ import {
 } from "@/react-app/domains/settings/state/template-workflow-generation";
 import { usePlatform } from "@/react-app/kernel/platform";
 import { useLocal } from "@/react-app/kernel/local-provider";
-import { useNotificationStore } from "@/react-app/kernel/notification-store";
 import {
   legalworkServerInfo,
   legalworkServerRestart,
@@ -136,7 +131,6 @@ import {
   type WorkspaceInfo,
   type WorkspaceList,
   revealDesktopItemInDir,
-  openDesktopUrl,
 } from "@/app/lib/desktop";
 import {
   isDesktopRuntime,
@@ -206,10 +200,11 @@ function parseSettingsPath(pathname: string): {
 
   const [head, tail, third] = trimmed.split("/");
   switch (head) {
+    case "account":
+      return { tab: "ai", redirectPath: "ai" };
     case "general":
     case "ai":
     case "tabular-review":
-    case "account":
     case "assistant":
     case "personalisation":
     case "notifications":
@@ -885,9 +880,6 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
   } | null>(null);
   // The prompt library shares prompt sets only; every other entry point offers all kinds.
   const [teamShareKinds, setTeamShareKinds] = useState<Array<"review_set"> | null>(null);
-  // The recorder's premium gate + upsell challenge for the Settings surface (the
-  // model-manager download list) is owned by <PremiumUpsellHost/>, mounted in the
-  // JSX below with the same client + workspace.
 
   const shareWorkflowWithFirm = useCallback(
     async (skillName: string, kind: "skill" | "workflow", label?: string) => {
@@ -926,16 +918,6 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
     [legalworkClient, hubWorkspaceId],
   );
 
-
-  // "Refresh models": the server re-pulls the gateway manifest into the GLOBAL
-  // eigenwelt manifest and rebuilds the engine config; reload so the new models
-  // appear in the picker across every workspace.
-  const refreshEigenweltModels = useCallback(async (): Promise<{ modelCount: number; changed: boolean }> => {
-    if (!legalworkClient || !hubWorkspaceId) return { modelCount: 0, changed: false };
-    const result = await legalworkClient.eigenweltRefreshModels(hubWorkspaceId);
-    await providerAuthStore.refreshProviders({ dispose: true });
-    return result;
-  }, [legalworkClient, hubWorkspaceId, providerAuthStore]);
 
   const opencodeToken = selectedWorkspaceEndpoint?.token ?? "";
   const opencodeClient = useMemo(() => {
@@ -1342,39 +1324,6 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
     };
   }, [markBootRouteReady, navigationSessionId, navigationWorkspaceId, routeWorkspaceId]);
 
-  // Eigenwelt is a first-party global account. Sign-out clears the connection
-  // AND the global provider manifest server-side (revoking the refresh-token
-  // family), then reloads the engine so the eigenwelt provider drops from every
-  // workspace. Errors propagate to the account view, which surfaces a toast.
-  const disconnectEigenwelt = useCallback(async (options?: { force?: boolean }) => {
-    setDisconnectingProviderId(EIGENWELT_PROVIDER_ID);
-    try {
-      if (legalworkClient && hubWorkspaceId) {
-        await legalworkClient.eigenweltSaveConnection(hubWorkspaceId, {
-          disconnect: true,
-          ...(options?.force ? { force: true } : {}),
-        });
-        invalidateEigenweltEntitlements();
-        getReactQueryClient().removeQueries({ queryKey: ["calendar"] });
-      }
-      // The firm's tasks left this machine: so do the announcements naming them.
-      useNotificationStore.getState().removeKind("tasks");
-      // Sign-out can remove the selected synced project. Reconcile first;
-      // never send a reload to its now-deleted workspace ID.
-      await refreshInFlightRef.current;
-      const remaining = await refreshRouteState();
-      if (remaining?.some((workspace) => workspace.id === hubWorkspaceId)) {
-        await providerAuthStore.refreshProviders({ dispose: true });
-        await firmEntitlementsQuery.refetch();
-      } else {
-        setProviders((current) => current.filter((provider) => provider.id !== EIGENWELT_PROVIDER_ID));
-        setProviderConnectedIds((current) => current.filter((id) => id !== EIGENWELT_PROVIDER_ID));
-      }
-    } finally {
-      setDisconnectingProviderId(null);
-    }
-  }, [legalworkClient, hubWorkspaceId, firmEntitlementsQuery, providerAuthStore, refreshRouteState]);
-
   useEffect(() => () => {
     sessionRefreshRunRef.current += 1;
   }, []);
@@ -1590,21 +1539,6 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
   // Eigenwelt has a dedicated managed account row that links to the Account tab;
   // exclude it from the API-key provider rows below.
   //
-  // Connecting is OAuth-only (the bare API-key path was removed), so a signed-in
-  // account ALWAYS carries a rotating token and the server reports
-  // `connected: true`. "Connected" is therefore a pure ACCOUNT fact and never
-  // reads the model list: the account can be signed in while the platform serves
-  // zero models, and a stale or orphaned model-provider block must never make a
-  // signed-out account look connected. Model presence is surfaced separately via
-  // eigenweltModelCount below.
-  const eigenweltAccount = firmEntitlementsQuery.data;
-  const eigenweltConnected =
-    Boolean(eigenweltAccount?.connected) || Boolean(eigenweltAccount?.entitlements);
-  // How many models the connected Eigenwelt account currently serves (may be 0
-  // if the platform/LiteLLM hasn't provisioned any yet — login still works).
-  const eigenweltModelCount = Object.keys(
-    providers.find((item) => item.id === EIGENWELT_PROVIDER_ID)?.models ?? {},
-  ).length;
   const connectedProviders = providers.flatMap((provider) => {
     if (provider.id === EIGENWELT_PROVIDER_ID) return [];
     if (!providerConnectedIdSet.has(provider.id)) return [];
@@ -1986,9 +1920,7 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
               void providerAuthStore.openProviderAuthModal({ preferredProviderId: providerId, startOAuth: true, firm: true });
             }}
             onSaveFirmProviderKey={(providerId, key) => providerAuthStore.submitProviderApiKey(providerId, key)}
-            eigenweltConnected={eigenweltConnected}
-            onManageEigenweltAccount={() => navigateSettingsPath("account")}
-            systemOneView={<SystemOneSettingsSection client={legalworkClient} onManageSubscription={() => navigateSettingsPath("account")} />}
+            systemOneView={<SystemOneSettingsSection client={legalworkClient} />}
             ocrView={<OcrSettingsSection client={legalworkClient ?? legalworkServerSnapshot.legalworkServerClient} />}
             fusionView={
               <FusionSettingsSection
@@ -2020,34 +1952,6 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
               </>
             }
           />
-        );
-      case "account":
-        return (
-          <>
-          <EigenweltAccountView
-            legalworkClient={legalworkClient}
-            workspaceId={hubWorkspaceId}
-            connected={eigenweltConnected}
-            serverConnected={legalworkServerSnapshot.legalworkServerStatus === "connected"}
-            onStartSignIn={providerAuthStore.startEigenweltSignIn}
-            onWaitSignIn={providerAuthStore.completeEigenweltSignIn}
-            onDisconnect={disconnectEigenwelt}
-            onRefreshModels={refreshEigenweltModels}
-            disconnecting={disconnectingProviderId === EIGENWELT_PROVIDER_ID}
-            hasModels={eigenweltModelCount > 0}
-            modelCount={eigenweltModelCount}
-          />
-          <SyncProviderSetup
-            client={legalworkClient}
-            workspaceId={hubWorkspaceId}
-            connection={eigenweltAccount}
-            connectedProviders={providerListLoaded ? providers.filter(provider => providerConnectedIdSet.has(provider.id)) : null}
-            paused={providerAuthSnapshot.providerAuthModalOpen}
-            onChooseProvider={(preferredProviderId, startOAuth) => {
-              void providerAuthStore.openProviderAuthModal({ preferredProviderId, startOAuth }).catch(() => toast.error(t("providers.load_failed")));
-            }}
-          />
-          </>
         );
       case "assistant":
         return <AssistantSettingsView client={legalworkClient} browserModelPicker={{ options: modelPicker.options, open: modelPicker.compactOpen, onOpenChange: modelPicker.setCompactOpen }} onModels={() => navigateSettingsPath("ai")} />;
@@ -2434,7 +2338,7 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
       <ProviderAuthModal
         open={providerAuthSnapshot.providerAuthModalOpen}
         allowChatGptSubscription={Boolean(
-          eigenweltAccount?.connected && hasEigenweltFeature(eigenweltAccount.entitlements, "org_management"),
+          firmEntitlementsQuery.data?.connected && hasEigenweltFeature(firmEntitlementsQuery.data.entitlements, "org_management"),
         )}
         loading={false}
         submitting={providerAuthSnapshot.providerAuthBusy}
@@ -2545,22 +2449,6 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
         onClose={() => {
           setFusionPickerSlot(null);
           modelPicker.setOpen(false);
-        }}
-      />
-      {/* Premium upsell challenge + recorder gate sync for the Settings surface. */}
-      <PremiumUpsellHost
-        client={legalworkClient}
-        workspaceId={hubWorkspaceId}
-        onPremiumActivated={refreshEigenweltModels}
-        onSignIn={async () => {
-          try {
-            const { authorizeUrl, sessionId } = await providerAuthStore.startEigenweltSignIn();
-            await openDesktopUrl(authorizeUrl);
-            const result = await providerAuthStore.completeEigenweltSignIn(sessionId);
-            return result.connected;
-          } catch {
-            return false;
-          }
         }}
       />
       {/* Multi-select "Share with your firm" dialog (opened from the Team pills). */}
