@@ -46,8 +46,10 @@ export function EvidenceFilePicker({ client, workspaceId, existingPaths, onAdd, 
         onChange={event => setSearch(event.target.value)} />
       <div className="max-h-72 min-h-32 overflow-y-auto" aria-busy={listing.isFetching}>
         {listing.isPending ? <p role="status" className="p-3 text-sm text-muted-foreground">{t("common.loading")}</p>
-          : listing.error ? <p role="alert" className="p-3 text-sm text-destructive">{listing.error.message}</p>
-            : !entries.length ? <p className="p-3 text-sm text-muted-foreground">{t("lexorder.evidence.no_files")}</p>
+          : listing.error ? <div role="alert" className="space-y-1 break-all p-3 text-sm text-destructive">
+              <p>{t("workspace_files.load_failed")}</p><p>{listing.error.message}</p>
+            </div>
+            : !entries.length ? <p role="status" className="p-3 text-sm text-muted-foreground">{t(search ? "lexorder.evidence.no_matching_files" : "lexorder.evidence.no_files")}</p>
               : <ul>{entries.map((entry, index) => <li key={entry.path}>
                 {entry.kind === "dir" ? <Button type="button" variant="ghost" className="w-full justify-start"
                   onClick={() => { setPath(entry.path); setSearch(""); }}>

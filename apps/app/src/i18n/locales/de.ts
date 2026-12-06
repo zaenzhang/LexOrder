@@ -15,6 +15,12 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 const de = {
+  "lexorder.evidence.no_matching_files": "Keine passenden Dateien oder Ordner. Ändern oder löschen Sie den Suchtext.",
+  "lexorder.review_pack_empty": "Keine chinesischen Prüffragensätze zum Importieren verfügbar.",
+  "lexorder.watch_settings.saving": "Diensteinstellungen werden gespeichert…",
+  "lexorder.watch_settings.saved": "Diensteinstellungen wurden gespeichert.",
+  "lexorder.p6.ledger.no_cases": "Noch keine Akten. Legen Sie eine Akte an oder importieren Sie ein CSV- / Excel-Aktenverzeichnis.",
+  "lexorder.deadline.context_failed": "Die Rechtsordnung konnte nicht geladen werden. Ob die Fristen geprüft werden müssen, ist noch ungeklärt.",
   "lexorder.calculation_review": "{count} Kalenderberechnungen zur Prüfung",
   "lexorder.deadline.title": "Fallfristen",
   "lexorder.deadline.loading": "Fallfristen werden geladen…",

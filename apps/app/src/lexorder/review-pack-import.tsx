@@ -23,7 +23,7 @@ export function ReviewPackImport({ client, workspaceId }: { client: LegalworkSer
     },
   });
 
-  return <section aria-label={t("lexorder.review_pack_title")} className="mb-4 shrink-0 space-y-3 rounded-[var(--lw-radius-lg)] border border-border p-3">
+  return <section aria-label={t("lexorder.review_pack_title")} aria-busy={catalog.isFetching || install.isPending} className="mb-4 min-w-0 shrink-0 space-y-3 rounded-[var(--lw-radius-lg)] border border-border p-3">
     <div className="flex flex-wrap items-center gap-2">
       <Button type="button" size="sm" variant="outline" disabled={install.isPending} onClick={() => install.mutate()}>
         {t(install.isPending ? "lexorder.review_pack_importing" : "lexorder.review_pack_import")}
@@ -31,10 +31,14 @@ export function ReviewPackImport({ client, workspaceId }: { client: LegalworkSer
       <span className="text-xs text-muted-foreground">{t("lexorder.review_pack_draft")}</span>
     </div>
     {catalog.isPending && <p role="status" className="text-xs text-muted-foreground">{t("review.loading")}</p>}
-    {catalog.isError && <p role="alert" className="text-sm text-destructive">{t("lexorder.review_pack_load_error")}</p>}
+    {catalog.isError && <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">
+      {t("lexorder.review_pack_load_error")}
+      <Button type="button" size="sm" variant="outline" disabled={catalog.isFetching || install.isPending} onClick={() => void catalog.refetch()}>{t("common.refresh")}</Button>
+    </div>}
     {install.isError && <p role="alert" className="text-sm text-destructive">{t("lexorder.review_pack_import_error")}</p>}
-    {catalog.data && <ul aria-live="polite" className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
-      {catalog.data.packs.map(pack => <li key={pack.id} className="space-y-0.5 text-xs">
+    {catalog.isSuccess && !catalog.data.packs.length && <p role="status" className="text-sm text-muted-foreground">{t("lexorder.review_pack_empty")}</p>}
+    {catalog.data && catalog.data.packs.length > 0 && <ul aria-live="polite" className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+      {catalog.data.packs.map(pack => <li key={pack.id} className="min-w-0 space-y-0.5 text-xs [overflow-wrap:anywhere]">
         <p className="font-medium">{pack.title}</p>
         <p className="text-muted-foreground">
           {pack.installedVersion
