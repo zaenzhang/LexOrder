@@ -1,3 +1,4 @@
+import { LEXORDER_PROTOCOL } from "./lexorder-distribution.mjs";
 import { clearDesktopProfile } from "./reset-profile.mjs";
 import { createShutdownGuard } from "./shutdown-guard.mjs";
 import { execFileSync, spawn } from "node:child_process";
@@ -183,7 +184,7 @@ const pty = require(["node", "pty"].join("-"));
 const NATIVE_DEEP_LINK_EVENT = "legalwork:deep-link-native";
 const APP_BUNDLE_IDENTIFIER = "com.eigenweltlabs.legalwork";
 const DEV_APP_IDENTIFIER = "com.eigenweltlabs.legalwork.dev";
-const DESKTOP_PROTOCOL_SCHEME = "legalwork";
+const DESKTOP_PROTOCOL_SCHEME = LEXORDER_PROTOCOL;
 const isDevMode = process.env.LEGALWORK_DEV_MODE === "1";
 const APP_NAME =
   process.env.LEGALWORK_ELECTRON_APP_NAME?.trim() ||
@@ -1065,6 +1066,7 @@ function forwardedDeepLinks(argv) {
     .map((entry) => entry.trim())
     .filter(
       (entry) =>
+        entry.startsWith(`${DESKTOP_PROTOCOL_SCHEME}://`) ||
         entry.startsWith("legalwork://") ||
         entry.startsWith("legalwork-dev://") ||
         entry.startsWith("https://") ||

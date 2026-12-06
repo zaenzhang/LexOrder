@@ -15,6 +15,7 @@
     "build": "node ./scripts/electron-build.mjs --engine-mode development",
     "build:electron": "node ./scripts/electron-build.mjs --engine-mode development",
     "package:electron": "pnpm run build:electron:production && pnpm exec electron-builder --config electron-builder.yml",
+    "package:lexorder": "pnpm run build:electron:production && pnpm exec electron-builder --config electron-builder.lexorder.yml --publish never",
     "package:electron:dir": "pnpm run build:electron:production && pnpm exec electron-builder --config electron-builder.yml --dir",
     "electron": "pnpm run build:browser && pnpm exec electron ./electron/main.mjs",
     "check:electron": "node ./scripts/check-electron-bridge.mjs",

@@ -1,0 +1,15 @@
+extends: ./electron-builder.yml
+appId: com.lexorder.app
+productName: Lexorder
+protocols:
+  - name: Lexorder
+    schemes:
+      - lexorder
+artifactName: lexorder-${os}-${arch}-${version}.${ext}
+publish: null
+mac:
+  identity: null
+linux:
+  executableName: lexorder
+win:
+  signExecutable: false

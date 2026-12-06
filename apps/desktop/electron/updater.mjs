@@ -4,6 +4,7 @@ import { execFile } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { lexorderUpdateEnabled } from "./lexorder-distribution.mjs";
 import { createUpdaterPreferences } from "./updater-preferences.mjs";
 import { compareVersions, resolveReleaseFeed } from "./release-feeds.mjs";
 
@@ -367,7 +368,7 @@ export function registerUpdaterIpc({ app, ipcMain, getMainWindow, beforeRestart 
   }
 
   async function ensureAutoUpdater() {
-    if (!app.isPackaged) return null;
+    if (!app.isPackaged || !lexorderUpdateEnabled()) return null;
     if (autoUpdaterLoaded) return autoUpdaterInstance;
     autoUpdaterLoaded = true;
     try {
