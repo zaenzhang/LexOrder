@@ -11,6 +11,15 @@ const taskDocumentation = "https://open.feishu.cn/document/uAjLw4CM/ukTMukTMukTM
 const calendarDocumentation = "https://open.feishu.cn/document/server-docs/calendar-v4/calendar-event/create";
 const messagesDocumentation = "https://open.feishu.cn/document/uAjLw4CM/ukTMukTMukTM/reference/im-v1/message/list";
 
+/** Calendar-v4 distinguishes event absence from calendar/bot absence and access denial. */
+function missingCalendarEvent(response: Record<string, unknown>): AppApiError | undefined {
+  // https://open.feishu.cn/document/server-docs/calendar-v4/calendar-event/list#error-code
+  const code = numberValue(response.code);
+  if (code === 193001) return new AppApiError("remote_missing", "飞书找不到原日程。");
+  if (code === 193003) return new AppApiError("remote_missing", "飞书原日程已删除。");
+  return undefined;
+}
+
 export const feishuAppCapabilities: AppCapabilities = {
   sendTodo: {
     supported: true,
@@ -116,7 +125,9 @@ export function createFeishuAppConnector(
   credentials: FeishuAppCredentials,
   cache: AppTokenCache = appTokenCache,
 ): AppConnector {
-  function successful(response: Record<string, unknown>, write = false): Record<string, unknown> {
+  function successful(response: Record<string, unknown>, write = false, eventUpdate = false): Record<string, unknown> {
+    const missing = eventUpdate ? missingCalendarEvent(response) : undefined;
+    if (missing) throw missing;
     const code = numberValue(response.code);
     if (code === undefined || !Number.isSafeInteger(code)) {
       throw new AppApiError("invalid_response", "飞书未返回有效的操作结果，请到平台核对。", write);
@@ -150,13 +161,14 @@ export function createFeishuAppConnector(
     });
   }
 
-  async function request(url: URL, method: "GET" | "POST" | "PATCH", body: unknown, signal?: AbortSignal) {
+  async function request(url: URL, method: "GET" | "POST" | "PATCH", body: unknown, signal?: AbortSignal, eventUpdate = false) {
     const token = await accessToken(signal);
     try {
       return successful(await requestAppJson(url, {
         method, headers: { Authorization: `Bearer ${token}` },
         ...(body === undefined ? {} : { body }), signal,
-      }), method !== "GET");
+        ...(eventUpdate ? { classifyFailure: missingCalendarEvent } : {}),
+      }), method !== "GET", eventUpdate);
     } catch (error) {
       if (error instanceof AppApiError && error.code === "token") cache.invalidate(credentials);
       throw error;
@@ -207,7 +219,7 @@ export function createFeishuAppConnector(
       const base = `https://open.feishu.cn/open-apis/calendar/v4/calendars/${encodeURIComponent(input.calendarId)}/events`;
       const url = new URL(input.externalId ? `${base}/${encodeURIComponent(input.externalId)}` : base);
       if (!input.externalId) url.searchParams.set("idempotency_key", input.requestId);
-      const response = await request(url, input.externalId ? "PATCH" : "POST", eventBody(input), signal);
+      const response = await request(url, input.externalId ? "PATCH" : "POST", eventBody(input), signal, Boolean(input.externalId));
       const event = objectValue(objectValue(response.data).event);
       return {
         status: "ok", value: { id: requiredString(event.event_id), action: input.externalId ? "updated" : "created" },
