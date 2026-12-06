@@ -4,15 +4,15 @@ Open in LegalWork: [Customization](legalwork://app/settings/shell).
 
 ## Change the app language
 
-Open **Settings > Customization** and find the display-language selector. Choose **English**, **Deutsch**, or **System**. System follows the OS/browser language; a supported German regional preference such as `de-AT` or `de-CH` resolves to German, otherwise the first supported preferred language is used, with English as the fallback. An explicit choice persists until you change it. The app repaints when the language changes, without requiring an engine reload.
+Open **Settings > Customization** and find the display-language selector. Choose **English**, **Deutsch**, **简体中文**, or **System**. System uses the first supported language in the OS or browser preferences and falls back to English. Regional preferences such as `de-AT`, `de-CH`, and `zh-CN` resolve to German or Simplified Chinese. An explicit choice persists until you change it. The app repaints when the language changes, without requiring an engine reload.
 
-Only English (`en`) and German (`de`) are registered for this build. The separate Language/Appearance settings route is retained in code but hidden from ordinary navigation. Use Customization for the reachable selector.
+English (`en`), German (`de`), and Simplified Chinese (`zh`) are shipped interface languages. With Simplified Chinese selected, server-provided content such as workspace templates uses English. The separate Language/Appearance settings route is retained in code but hidden from ordinary navigation. Use Customization for the reachable selector.
 
 ## Full translation reference
 
 [i18n.json](i18n.json) is generated from **every** locale table under `apps/app/src/i18n/locales/`. It also expands the shared project-template translations used by the UI. It includes all existing button translations plus menu labels, headings, accessibility labels, tooltips, descriptions, status/error messages, placeholders and plural forms. Nothing is filtered to a guessed list of button keys.
 
-The schema contains `shippedLocales` and `locales[code]`, with `shipped`, `source`, `sha256`, `entryCount` and `entries`. An entry maps the original translation key to its exact source value. English is the source locale. The nine other existing tables (`ca`, `es`, `fr`, `ja`, `pt-BR`, `ru`, `th`, `vi`, `zh`) are included completely as they exist, but are incomplete and **not shipped UI languages**. Missing translations are not invented or filled into those tables.
+The schema contains `shippedLocales` and `locales[code]`, with `shipped`, `source`, `sha256`, `entryCount` and `entries`. An entry maps the original translation key to its exact source value. English is the source locale. The reference includes the eight unshipped locale tables (`ca`, `es`, `fr`, `ja`, `pt-BR`, `ru`, `th`, `vi`) with their existing values and gaps.
 
 Use the `legalwork-help` lookup script to search without loading the complete JSON into the conversation:
 
