@@ -1,6 +1,6 @@
 # Office 加载项
 
-在律迹中打开：[Office 加载项](legalwork://app/settings/office-addins)。
+应用内快捷入口（在律迹内点击；浏览器阅读请按正文菜单操作）：[Office 加载项](legalwork://app/settings/office-addins)。
 
 律迹可以在 Microsoft Word、Excel 和 PowerPoint 的侧边栏里运行它的助手。支持从 macOS 和 Windows 上的桌面应用安装。必须已安装 Office 应用，并且使用加载项期间律迹必须保持运行。
 

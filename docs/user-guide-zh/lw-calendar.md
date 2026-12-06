@@ -1,6 +1,6 @@
 # 日历与期限
 
-在律迹中打开：[日历](legalwork://app/calendar)。
+应用内快捷入口（在律迹内点击；浏览器阅读请按正文菜单操作）：[日历](legalwork://app/calendar)。
 
 用日历查看工作的到期时间，并把期限记录连同支撑材料一起保存。已连接的 Google 和 Outlook 日历可以与项目工作一起显示。[定时任务](lw-scheduled-tasks.md)启动助手运行，与日历是分开的。
 

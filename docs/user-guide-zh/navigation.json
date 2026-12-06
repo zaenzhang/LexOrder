@@ -1,0 +1,294 @@
+{
+  "nav": [
+    {
+      "text": "快速上手",
+      "link": "/00-quick-start"
+    },
+    {
+      "text": "完整目录",
+      "link": "/00-index"
+    },
+    {
+      "text": "常见问题",
+      "link": "/23-faq"
+    },
+    {
+      "text": "界面覆盖",
+      "link": "/lw-screens"
+    }
+  ],
+  "sidebar": [
+    {
+      "text": "阅读入口",
+      "items": [
+        {
+          "text": "手册首页",
+          "link": "/"
+        },
+        {
+          "text": "我想做什么 → 看哪篇",
+          "link": "/00-index"
+        },
+        {
+          "text": "快速上手",
+          "link": "/00-quick-start"
+        },
+        {
+          "text": "左侧导航",
+          "link": "/00-sidebar"
+        },
+        {
+          "text": "界面覆盖表",
+          "link": "/lw-screens"
+        }
+      ]
+    },
+    {
+      "text": "01–09 · 办案主线",
+      "items": [
+        {
+          "text": "01 · 案件法域、案件信息和法条查引",
+          "link": "/01-jurisdiction"
+        },
+        {
+          "text": "02 · 国内模型与模型下载",
+          "link": "/02-models"
+        },
+        {
+          "text": "03 · 中国内地案件期限与费用计算",
+          "link": "/03-deadlines"
+        },
+        {
+          "text": "04 · 证据目录、合订本、主张与证据、大事记",
+          "link": "/04-evidence"
+        },
+        {
+          "text": "05 · 起草中文法律文书",
+          "link": "/05-drafting"
+        },
+        {
+          "text": "06 · 中文文档审阅与国内检索",
+          "link": "/06-reviews-research"
+        },
+        {
+          "text": "07 · 在对话中核对引文",
+          "link": "/07-cite-check"
+        },
+        {
+          "text": "08 · 法院短信、送达和快递",
+          "link": "/08-sms-service"
+        },
+        {
+          "text": "09 · 案件台账、今日和案件动态",
+          "link": "/09-ledger-watch"
+        },
+        {
+          "text": "补充 · 行政、执行与程序申请文书",
+          "link": "/contentb-procedure-templates"
+        }
+      ]
+    },
+    {
+      "text": "10–16 · 材料、收费与核引",
+      "items": [
+        {
+          "text": "10 · 数据去向、保存位置和密钥",
+          "link": "/10-destinations"
+        },
+        {
+          "text": "11 · 中文录音转写和笔录整理",
+          "link": "/11-transcription"
+        },
+        {
+          "text": "12 · 中文 OCR：模型、版面解析服务与质量对比",
+          "link": "/12-ocr"
+        },
+        {
+          "text": "13 · 材料脱敏",
+          "link": "/13-redaction"
+        },
+        {
+          "text": "14 · 人民币计费、发票与收费台账",
+          "link": "/14-billing"
+        },
+        {
+          "text": "15 · 群机器人、日历订阅和用 WPS 打开",
+          "link": "/15-integrations"
+        },
+        {
+          "text": "16 · 引擎与核引工作屏",
+          "link": "/16-engine-workbench"
+        }
+      ]
+    },
+    {
+      "text": "17–23 · 扩展协作与常见问题",
+      "items": [
+        {
+          "text": "17 · 邮箱与微信聊天记录",
+          "link": "/17-mail-wechat"
+        },
+        {
+          "text": "18 · 仲裁案件、期限与文书",
+          "link": "/18-arbitration"
+        },
+        {
+          "text": "19 · 多法域、律所默认、案件同步与案件卡",
+          "link": "/19-jurisdictions-sync"
+        },
+        {
+          "text": "20 · 在 WPS 文字中使用律迹",
+          "link": "/20-wps-addin"
+        },
+        {
+          "text": "21 · 律所 OA 同步",
+          "link": "/21-oa"
+        },
+        {
+          "text": "22 · 飞书、钉钉、企业微信自建应用",
+          "link": "/22-im-apps"
+        },
+        {
+          "text": "23 · 常见问题",
+          "link": "/23-faq"
+        }
+      ]
+    },
+    {
+      "text": "通用 · 项目与日常",
+      "items": [
+        {
+          "text": "入门设置",
+          "link": "/lw-getting-started"
+        },
+        {
+          "text": "项目与共享",
+          "link": "/lw-projects-sharing"
+        },
+        {
+          "text": "工作区与会话",
+          "link": "/lw-workspaces-chats"
+        },
+        {
+          "text": "文件与文档编辑器",
+          "link": "/lw-files-documents"
+        },
+        {
+          "text": "任务与收件",
+          "link": "/lw-tasks-intake"
+        },
+        {
+          "text": "日历与期限",
+          "link": "/lw-calendar"
+        },
+        {
+          "text": "定时任务",
+          "link": "/lw-scheduled-tasks"
+        },
+        {
+          "text": "表格审阅",
+          "link": "/lw-reviews"
+        },
+        {
+          "text": "仪表板与报告",
+          "link": "/lw-dashboards"
+        },
+        {
+          "text": "你的助手",
+          "link": "/lw-assistant"
+        }
+      ]
+    },
+    {
+      "text": "通用 · 律所与能力库",
+      "items": [
+        {
+          "text": "后台",
+          "link": "/lw-back-office"
+        },
+        {
+          "text": "工时记录与账单",
+          "link": "/lw-time-tracking"
+        },
+        {
+          "text": "Wiki 与律所知识库",
+          "link": "/lw-wiki"
+        },
+        {
+          "text": "技能与工作流",
+          "link": "/lw-skills-workflows"
+        },
+        {
+          "text": "评测",
+          "link": "/lw-evaluations"
+        }
+      ]
+    },
+    {
+      "text": "通用 · 录音与连接",
+      "items": [
+        {
+          "text": "录音、听写与语音模式",
+          "link": "/lw-audio"
+        },
+        {
+          "text": "录音设置",
+          "link": "/lw-recorder-settings"
+        },
+        {
+          "text": "Office 加载项",
+          "link": "/lw-office-addins"
+        },
+        {
+          "text": "模型与 Fusion",
+          "link": "/lw-models-fusion"
+        },
+        {
+          "text": "设置与隐私",
+          "link": "/lw-settings-privacy"
+        },
+        {
+          "text": "集成",
+          "link": "/lw-integrations"
+        },
+        {
+          "text": "已连接的存储",
+          "link": "/lw-connected-storage"
+        },
+        {
+          "text": "Gmail 与 Outlook",
+          "link": "/lw-email"
+        }
+      ]
+    },
+    {
+      "text": "通用 · 导航与排障",
+      "items": [
+        {
+          "text": "通用篇目录",
+          "link": "/lw-index"
+        },
+        {
+          "text": "大陆案件工具",
+          "link": "/lw-lexorder-mainland"
+        },
+        {
+          "text": "证据目录兼容入口",
+          "link": "/lw-evidence-catalog"
+        },
+        {
+          "text": "功能可用性",
+          "link": "/lw-feature-availability"
+        },
+        {
+          "text": "本地化和界面标签",
+          "link": "/lw-localization"
+        },
+        {
+          "text": "故障排除",
+          "link": "/lw-troubleshooting"
+        }
+      ]
+    }
+  ]
+}

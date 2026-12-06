@@ -1,6 +1,6 @@
 # 添加 Gmail 或 Outlook 邮件
 
-在律迹中打开：[集成](legalwork://app/settings/extensions/mcp)、[账户](legalwork://app/settings/account)。
+应用内快捷入口（在律迹内点击；浏览器阅读请按正文菜单操作）：[集成](legalwork://app/settings/extensions/mcp)、[账户](legalwork://app/settings/account)。
 
 打开 **设置 > 集成 > 通信**。搜索 **Gmail** 或 **Outlook 邮件**，点击它的 **+** 按钮进行连接。选中已安装的账户，点 **管理** 即可打开它的设置。这些连接器让助手可以搜索和阅读邮件、获取支持的附件，并准备可编辑的邮件草稿。连接 Google Drive、Google 日历或 Office 加载项，并不会连接邮件。
 
