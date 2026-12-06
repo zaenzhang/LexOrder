@@ -8,6 +8,9 @@ protocols:
     - lexorder
 artifactName: lexorder-${os}-${arch}-${version}.${ext}
 publish: null
+extraResources:
+  - from: ../server/resources/lexorder
+    to: lexorder
 mac:
   identity: null
 linux:

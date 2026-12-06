@@ -1,0 +1,74 @@
+[[rules]]
+id = "cn-statute"
+kind = "statute"
+pattern = "《(?P<title>[^》\\r\\n]{1,120})》\\s*第\\s*(?P<article>[一二三四五六七八九十百千万零〇两0-9]+)\\s*条"
+normalize = "《${title}》第${article}条"
+
+# These exact title aliases affect identifiers only; original UTF-16 spans remain intact.
+
+[[rules.normalizers]]
+pattern = "^《民法典》"
+replacement = "《中华人民共和国民法典》"
+
+[[rules.normalizers]]
+pattern = "^《民事诉讼法》"
+replacement = "《中华人民共和国民事诉讼法》"
+
+[[rules.normalizers]]
+pattern = "^《(?:民诉法解释|民事诉讼法解释)》"
+replacement = "《最高人民法院关于适用〈中华人民共和国民事诉讼法〉的解释》"
+
+[[rules.normalizers]]
+pattern = "^《民事证据规定》"
+replacement = "《最高人民法院关于民事诉讼证据的若干规定》"
+
+[[rules]]
+id = "cn-guiding-case"
+kind = "case"
+pattern = "指导(?:性)?案例\\s*(?P<number>[0-9]+)\\s*号"
+normalize = "指导案例${number}号"
+
+[[rules]]
+id = "cn-court-docket"
+kind = "case"
+pattern = "[（(]\\s*(?P<year>[0-9]{4})\\s*[）)]\\s*(?P<court>最高法|[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼兵][0-9]{0,4})\\s*(?P<procedure>知民终|知民初|知终|民终|民初|民再|刑初|刑终|行初|行终|执恢|执异|执)\\s*(?P<number>[0-9]+)\\s*号"
+normalize = "（${year}）${court}${procedure}${number}号"
+
+[extract]
+profile_version = "0.1.4"
+rules_version = "1.0.0"
+case_number_required = true
+
+[extract.numbers]
+decimal_alphabets = ["0123456789", "０１２３４５６７８９"]
+ideographs = ["零〇", "一", "二两", "三", "四", "五", "六", "七", "八", "九"]
+units = ["十", "百", "千", "万"]
+
+[extract.statute]
+legacy_rule_id = "cn-statute"
+quote_pattern = '《(?P<quoted>[^《》\r\n]{0,120})》'
+bare_titles = [
+    "中华人民共和国民法典", "民法典",
+    "中华人民共和国民事诉讼法", "民事诉讼法",
+    "民事诉讼法解释", "民诉法解释",
+    "最高人民法院关于民事诉讼证据的若干规定", "民事证据规定",
+    "最高人民法院关于适用〈中华人民共和国民事诉讼法〉的解释",
+]
+section_pattern = '''
+(?x)
+[\x20\t\u{3000}]*第[\x20\t\u{3000}]*
+(?:(?P<open>[（(])[\x20\t\u{3000}]*)?
+(?P<number>[一二三四五六七八九十百千万零〇两0-9０-９、,，至到.+-]*)
+(?:[\x20\t\u{3000}]*(?P<close>[）)]))?
+(?:[\x20\t\u{3000}]*(?P<unit>[条款项]))?
+'''
+article_qualifier_pattern = '之[一二三四五六七八九十百千万零〇两0-9０-９]+'
+reference_pattern = '本法|前款|该条'
+reference_rule_id = "cn-statute-cross-reference"
+title_open = "《"
+title_close = "》"
+ordinal_prefix = "第"
+article_unit = "条"
+paragraph_unit = "款"
+item_unit = "项"
+brackets = [["（", "）"], ["(", ")"]]

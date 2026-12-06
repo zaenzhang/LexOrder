@@ -1,0 +1,249 @@
+schema_version = 1
+jurisdiction = "cn-mainland"
+profile_version = "0.1.4"
+
+[[templates]]
+id = "cn-civil-first-instance-ordinary"
+version = "0.1.0"
+kind = "litigation_first_instance"
+title = "境内民事第一审普通程序"
+source = """
+依据公开法条独立编写的律师工作阶段；适用范围限中国大陆法院审理的非涉外、非涉港澳台民事第一审普通程序。阶段是整理工作用的顺序，调解、撤诉、中止、终结或程序转换可改变实际路径，并非每案必须逐项经过。
+法源：2023年修正《民事诉讼法》（2024-01-01施行）第67—71、85—95、122—158、171—173条；2022年修正民诉法解释（2022-04-10施行）第94—100、103—106、112、125—126、224—227、243—244条；2019年修正证据规定（2020-05-01施行）第19—20、45—58、60—62、69条。来源、许可回指和逐项定位见本版本 verification/20261130-w10-l7-procedures.toml。
+日期仅为两类可选上诉期限建议，须先核对裁判是否依法可上诉、本方的实际送达和适用期间；不得把宣判、网上公开或他方收件日当成本方送达日。裁定候选仅覆盖民诉法第157条第1—3项，不覆盖全部裁定。境内没有住所当事人的特别期间、依法不得上诉及其他特别规定不适用本候选。举证期、庭期、法院审限等由律师根据真实通知和具体条件另行处理，不在本模板内默认生成。
+"""
+
+[[templates.stages]]
+id = "filing_acceptance"
+title = "起诉与受理"
+
+[[templates.stages]]
+id = "service_response"
+title = "送达与答辩"
+
+[[templates.stages]]
+id = "evidence_preparation"
+title = "举证与庭前准备"
+
+[[templates.stages]]
+id = "hearing"
+title = "开庭与质证"
+
+[[templates.stages]]
+id = "decision_service"
+title = "裁判与送达"
+
+[[templates.stages]]
+id = "appeal_review"
+title = "上诉权利与期限复核"
+
+[[templates.triggers]]
+id = "appealable_judgment_served_on_client"
+label = "依法可上诉的一审判决已向本方送达（适用境内一般期间）"
+
+[[templates.triggers]]
+id = "appealable_order_served_on_client"
+label = "民诉法第157条第1—3项可上诉一审裁定已向本方送达（适用境内一般期间）"
+
+[[templates.dates]]
+id = "first_instance_judgment_appeal"
+title = "可上诉一审判决的上诉期限候选"
+category = "statutory_deadline"
+trigger_id = "appealable_judgment_served_on_client"
+period_rule_id = "civil-judgment-appeal-15d"
+formula = "以律师核实的本方送达日为触发日期，依 civil-judgment-appeal-15d 计算候选；送达当日不计入，末日顺延按该规则及完整日历处理。先核可上诉性、送达方式和一般期间的适用条件，再作人工确认；不是按宣判日或公开日计算。"
+
+[[templates.dates]]
+id = "first_instance_appealable_order_appeal"
+title = "法定可上诉一审裁定的上诉期限候选"
+category = "statutory_deadline"
+trigger_id = "appealable_order_served_on_client"
+period_rule_id = "civil-order-appeal-10d"
+formula = "先核裁定属于民诉法第157条第1—3项且依法可上诉，再以律师核实的本方送达日为触发日期，依 civil-order-appeal-10d 计算候选；送达当日不计入，末日顺延按该规则及完整日历处理。不适用于全部裁定或境内无住所当事人的特别期间。"
+
+# R13-Q5: original workflow summaries, unsigned, not activated.
+
+[[templates]]
+id = "cn-labor-arbitration"
+version = "0.1.0"
+kind = "labor_arbitration"
+title = "劳动争议仲裁（未签署草稿）"
+source = "https://rsj.sh.gov.cn/tgjfl_17254/20200617/t0035_1388236.html | 修正或通过/施行 2007-12-29/2008-05-01 | 第2、5、21、27—30、35—50条；仲裁与诉讼救济不同，不等同商事仲裁。先核实劳动关系、管辖、时效及终局性；一般一年时效含例外，见 context_rules，不自动套用；不开庭日或仲裁审限默认截止。 所有日期仅候选，分别核实本方实际送达与适用路径；互斥救济不得全选。许可与出处见 verification/20261201-r13-q5-procedures.toml"
+
+[[templates.stages]]
+id = "scope_review"
+title = "劳动关系、管辖与时效复核"
+
+[[templates.stages]]
+id = "application"
+title = "申请与受理"
+
+[[templates.stages]]
+id = "response_evidence"
+title = "答辩与证据"
+
+[[templates.stages]]
+id = "hearing"
+title = "开庭与调解"
+
+[[templates.stages]]
+id = "award_service"
+title = "裁决与送达"
+
+[[templates.stages]]
+id = "remedy_review"
+title = "终局性与救济复核"
+
+[[templates.triggers]]
+id = "nonfinal_award_received"
+label = "本方收到非终局劳动仲裁裁决；第50条适用已核实"
+
+[[templates.triggers]]
+id = "worker_final_award_received"
+label = "劳动者本方收到第47条终局裁决；第48条适用已核实"
+
+[[templates.triggers]]
+id = "employer_final_award_received"
+label = "用人单位本方收到第47条终局裁决；第49条事由及中级法院管辖已核实"
+
+[[templates.dates]]
+id = "labor-nonfinal-suit-15d"
+title = "非终局裁决起诉候选"
+category = "statutory_deadline"
+trigger_id = "nonfinal_award_received"
+period_rule_id = "labor-nonfinal-suit-15d"
+formula = "本方收到非终局劳动仲裁裁决；第50条适用已核实；不计起算日，15个日历日，末日休假顺延；仅限已有2025—2026日历覆盖；律师确认候选后才生效"
+
+[[templates.dates]]
+id = "labor-worker-final-suit-15d"
+title = "劳动者不服终局裁决起诉候选"
+category = "statutory_deadline"
+trigger_id = "worker_final_award_received"
+period_rule_id = "labor-worker-final-suit-15d"
+formula = "劳动者本方收到第47条终局裁决；第48条适用已核实；不计起算日，15个日历日，末日休假顺延；仅限已有2025—2026日历覆盖；律师确认候选后才生效"
+
+[[templates.dates]]
+id = "labor-employer-annul-30d"
+title = "用人单位申请撤销终局裁决候选"
+category = "statutory_deadline"
+trigger_id = "employer_final_award_received"
+period_rule_id = "labor-employer-annul-30d"
+formula = "用人单位本方收到第47条终局裁决；第49条事由及中级法院管辖已核实；不计起算日，30个日历日，末日休假顺延；仅限已有2025—2026日历覆盖；律师确认候选后才生效"
+
+[[templates]]
+id = "cn-compulsory-enforcement"
+version = "0.1.0"
+kind = "enforcement"
+title = "民事强制执行（未签署草稿）"
+source = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html | 修正或通过/施行 2023-09-01/2024-01-01 | 第235—250、251—269条。仅法院民事执行，排除行政机关自行强制执行；生效、履行期末日与送达各自核实；申请执行两年规则见 context_rules，不能从判决落款日自动计算。执行通知履行安排、财产报告等以真实通知为准。 所有日期仅候选，分别核实本方实际送达与适用路径；互斥救济不得全选。许可与出处见 verification/20261201-r13-q5-procedures.toml"
+
+[[templates.stages]]
+id = "enforceability"
+title = "执行依据、生效与履行复核"
+
+[[templates.stages]]
+id = "application"
+title = "执行申请与管辖"
+
+[[templates.stages]]
+id = "asset_measures"
+title = "财产线索与执行措施"
+
+[[templates.stages]]
+id = "objections"
+title = "执行异议与救济"
+
+[[templates.stages]]
+id = "closure"
+title = "履行、终本或结案复核"
+
+[[templates.triggers]]
+id = "execution_act_order_served"
+label = "本方收到第236条执行行为异议裁定；复议救济适用已核实"
+
+[[templates.triggers]]
+id = "third_party_order_served"
+label = "本方收到第238条案外人异议裁定；争议与原裁判无关且应走异议之诉已核实"
+
+[[templates.dates]]
+id = "execution-act-review-10d"
+title = "执行行为异议裁定复议候选"
+category = "statutory_deadline"
+trigger_id = "execution_act_order_served"
+period_rule_id = "execution-act-review-10d"
+formula = "本方收到第236条执行行为异议裁定；复议救济适用已核实；不计起算日，10个日历日，末日休假顺延；仅限已有2025—2026日历覆盖；律师确认候选后才生效"
+
+[[templates.dates]]
+id = "execution-third-party-suit-15d"
+title = "执行异议之诉候选"
+category = "statutory_deadline"
+trigger_id = "third_party_order_served"
+period_rule_id = "execution-third-party-suit-15d"
+formula = "本方收到第238条案外人异议裁定；争议与原裁判无关且应走异议之诉已核实；不计起算日，15个日历日，末日休假顺延；仅限已有2025—2026日历覆盖；律师确认候选后才生效"
+
+[[templates]]
+id = "cn-administrative-litigation"
+version = "0.1.0"
+kind = "administrative_litigation"
+title = "行政诉讼（未签署草稿）"
+source = "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html | 修正或通过/施行 2017-06-27/2017-07-01 | 第12—13、18—26、44—49、67、69—76、85、101条。行政诉讼不等同行政复议或行政机关执行。直接起诉六个月见 context_rules，特别法、复议前置、不履职、权利救济告知/知道时间、最长保护期、扣除/延长须个案复核；不从行为文书落款日推断知道日。 所有日期仅候选，分别核实本方实际送达与适用路径；互斥救济不得全选。许可与出处见 verification/20261201-r13-q5-procedures.toml"
+
+[[templates.stages]]
+id = "scope_preconditions"
+title = "受案范围、原告资格与复议前置"
+
+[[templates.stages]]
+id = "filing"
+title = "起诉与受理"
+
+[[templates.stages]]
+id = "response_evidence"
+title = "应诉、举证与材料核对"
+
+[[templates.stages]]
+id = "hearing"
+title = "开庭与审理"
+
+[[templates.stages]]
+id = "decision_service"
+title = "裁判与送达"
+
+[[templates.stages]]
+id = "appeal_review"
+title = "上诉与履行复核"
+
+[[templates.triggers]]
+id = "reconsideration_decision_received"
+label = "本方收到复议决定；第45条通常起诉期间且无特别法已核实"
+
+[[templates.triggers]]
+id = "admin_judgment_served"
+label = "本方收到依法可上诉的一审行政判决；境内通常期间已核实"
+
+[[templates.triggers]]
+id = "admin_order_served"
+label = "本方收到依法可上诉的一审行政裁定；境内通常期间已核实"
+
+[[templates.dates]]
+id = "admin-reconsideration-suit-15d"
+title = "收到复议决定后起诉候选"
+category = "statutory_deadline"
+trigger_id = "reconsideration_decision_received"
+period_rule_id = "admin-reconsideration-suit-15d"
+formula = "本方收到复议决定；第45条通常起诉期间且无特别法已核实；不计起算日，15个日历日，末日休假顺延；仅限已有2025—2026日历覆盖；律师确认候选后才生效"
+
+[[templates.dates]]
+id = "admin-judgment-appeal-15d"
+title = "行政一审判决上诉候选"
+category = "statutory_deadline"
+trigger_id = "admin_judgment_served"
+period_rule_id = "admin-judgment-appeal-15d"
+formula = "本方收到依法可上诉的一审行政判决；境内通常期间已核实；不计起算日，15个日历日，末日休假顺延；仅限已有2025—2026日历覆盖；律师确认候选后才生效"
+
+[[templates.dates]]
+id = "admin-order-appeal-10d"
+title = "行政一审裁定上诉候选"
+category = "statutory_deadline"
+trigger_id = "admin_order_served"
+period_rule_id = "admin-order-appeal-10d"
+formula = "本方收到依法可上诉的一审行政裁定；境内通常期间已核实；不计起算日，10个日历日，末日休假顺延；仅限已有2025—2026日历覆盖；律师确认候选后才生效"

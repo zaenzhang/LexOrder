@@ -11,6 +11,7 @@ export const pluginNames = [
   "legalwork-skill-tools", "legalwork-storage-tools", "legalwork-task-tools", "legalwork-calendar-tools", "legalwork-support-tools",
   "legalwork-assistant-tools", "legalwork-draft-tools", "legalwork-scheduled-task-tools", "legalwork-project-tools", "legalwork-tool-output", "legalwork-tool-recovery",
   "legalwork-review-tools", "legalwork-org-policy-guard", "legalwork-wiki-tools",
+  "lexorder-tools",
 ];
 const output = join(server, "dist", "opencode-plugins");
 // tsc's loose modules and retired plugins must never survive an incremental build.

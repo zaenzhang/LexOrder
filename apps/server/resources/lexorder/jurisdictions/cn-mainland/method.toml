@@ -1,0 +1,22 @@
+schema_version = 1
+profile_id = "cn-mainland"
+profile_version = "0.1.4"
+
+[[method.burden_rule.source_refs]]
+jurisdiction = "cn-mainland"
+citation = "《最高人民法院关于适用〈中华人民共和国民事诉讼法〉的解释》第90条"
+
+[[method.burden_rule.source_refs]]
+jurisdiction = "cn-mainland"
+citation = "《最高人民法院关于适用〈中华人民共和国民事诉讼法〉的解释》第91条"
+
+[method.terminology]
+claim-element = "请求权要件"
+defense = "抗辩"
+reply = "再抗辩"
+burden-of-proof = "举证证明责任"
+admission = "自认"
+
+[method.document_outline]
+expert-opinion = ["claim", "elements", "disputes", "evidence", "pending-review"]
+judgment = ["facts", "reasons", "conclusion"]

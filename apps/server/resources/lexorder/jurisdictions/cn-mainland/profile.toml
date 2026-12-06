@@ -1,0 +1,13 @@
+id = "cn-mainland"
+version = "0.1.4"
+family = "civil-law"
+parent = "civil-law"
+parent_version = "0.1.0"
+level = "country"
+status = "draft"
+languages = ["zh-Hans"]
+
+[names]
+zh = "中国大陆"
+en = "Mainland China"
+local = "中国大陆"

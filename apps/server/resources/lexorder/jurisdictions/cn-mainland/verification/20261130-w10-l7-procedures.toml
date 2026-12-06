@@ -1,0 +1,176 @@
+schema_version = 1
+task = "W10-L7"
+jurisdiction = "cn-mainland"
+profile_version = "0.1.4"
+checked_on = "2026-11-30"
+registration_status = "draft"
+release_status = "unpublished"
+template_file = "procedures.toml"
+template_id = "cn-civil-first-instance-ordinary"
+template_version = "0.1.0"
+template_kind = "litigation_first_instance"
+authoring_method = "依据公开法条自行归纳律师工作阶段和适用边界；未复制法条正文、既有合成测试内容或第三方界面原稿。"
+runtime_activation = false
+new_original_files_downloaded = 0
+library_import_performed = false
+prior_download_approval_expanded = false
+source_registry = "sources.toml"
+source_license_entries_changed = false
+source_registry_metadata = "新版本sources.toml顶层身份对齐0.1.4并标记draft；sources数组内既有来源与许可条目保持原值。"
+license_reference_status = "existing-scoped-normative-text-entries-preserved"
+license_note = "三个 source_id 回指本版本 sources.toml 的既有 official-normative-text 条目及 prc-copyright-law-article-5-1 依据；本登记只描述原创流程摘要与法源元数据，不扩大站点访问、批量/API、编辑内容、原件下载或再分发授权。"
+download_note = "只以网页工具核对官方条文、版本和定位；没有制作或执行原件下载计划、没有取附件，也没有将官方网页正文保存为原件文件。替代阅读 URL 不是下载计划或 L5 已批文件 URL 的变更。"
+review_status = "pending-lawyer-review"
+review_note = "待律师复核模板范围、条号、送达事实及个案适用条件；该标记不是 CN-001 签收门禁。"
+
+[scope]
+included = ["中国大陆法院审理的非涉外、非涉港澳台民事第一审普通程序", "原创工作阶段及两类条件性上诉日期建议"]
+excluded = ["简易程序和小额诉讼", "涉外或涉港澳台程序", "特别程序、再审、执行等独立程序", "法院指定期限的自动生成", "对所有裁定自动建立上诉期限", "从事件标签自动认定有效送达或裁判效力"]
+phase_sequence = "用于整理工作，不是法律强制的六步顺序；调解、撤诉、中止、终结和程序转换须按实际记录处理。"
+date_candidates = "两项是备选建议；选模板只冻结阶段和模板出处，不自动创建触发事件或期限，也不要求同时存在两种裁判。"
+calculation_boundary = "只引用 periods.toml 的两个既有规则，不在模板增加 days、日历或自行实现算法；现有日历覆盖2025—2026，覆盖外日期不得据本稿外推。"
+inherited_period_evidence = "期间规则计算字段和日历保留根0.1.3原值；periods.toml把原有samples相对出处改为下列固定主线commit的真实既有证据URL。本版本不复制旧PASS或样例，本轮没有重跑历史日历样例，不将它们记为0.1.4已经通过。"
+period_rule_evidence_url = "https://github.com/zaenzhang/LexOrder/blob/401526e50767600d7c25da05486671d78066953e/lexorder/jurisdictions/cn-mainland/samples/periods.toml#rule_sources"
+period_calendar_evidence_url = "https://github.com/zaenzhang/LexOrder/blob/401526e50767600d7c25da05486671d78066953e/lexorder/jurisdictions/cn-mainland/samples/periods.toml#calendar_sources"
+inherited_period_samples_rerun = false
+
+[[sources]]
+id = "cpl-2023"
+source_id = "cn-civil-procedure-law-2023"
+title = "中华人民共和国民事诉讼法（2023年修正）"
+issuing_authority = "全国人民代表大会；2023年修正机关为全国人民代表大会常务委员会"
+consulted_publisher = "最高人民法院知识产权法庭"
+revision_on = "2023-09-01"
+published_on = "2023-09-01"
+effective_from = "2024-01-01"
+registered_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+consulted_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+consulted_page_published_on = "2026-11-03"
+read_status = "official-page-read"
+verified_on = "2026-11-30"
+license_ref = "sources.toml#cn-civil-procedure-law-2023"
+locators = ["第67—71条", "第85—95条", "第96—102条", "第122—158条", "第170—173条", "第285—287条（排除范围核对）"]
+version_note = "2026-11-03 是刊载日期；模板固定使用2023修正、2024-01-01施行的法律版本，不将网页更新时间作为法的生效日。"
+
+[[sources]]
+id = "cpl-interpretation-2022"
+source_id = "cn-civil-procedure-interpretation-2022"
+title = "最高人民法院关于适用〈中华人民共和国民事诉讼法〉的解释（2022年修正）"
+issuing_authority = "最高人民法院"
+consulted_publisher = "最高人民法院知识产权法庭"
+revision_on = "2022-03-22"
+published_on = "2022-04-01"
+effective_from = "2022-04-10"
+registered_url = "https://www.court.gov.cn/zixun/xiangqing/353651.html"
+registered_page_observation = "本轮读取超时；/fabu/xiangqing/353651.html 同样超时。未据此改写既有原件或许可链。"
+consulted_url = "https://ipc.court.gov.cn/zh-cn/news/view-6228.html"
+consulted_page_published_on = "2026-11-03"
+read_status = "same-authority-official-publication-read"
+verified_on = "2026-11-30"
+license_ref = "sources.toml#cn-civil-procedure-interpretation-2022"
+locators = ["第94—100条", "第103—106条", "第112条", "第125—126条", "第224—227条", "第243—244条"]
+version_note = "已读取官方知识产权法庭完整网页的版本沿革及所列条号；是同一2022修正版本的核查页面，不替换L5固定版本来源、正文或哈希。检索到注明法信来源的其他转载未采用。"
+
+[[sources]]
+id = "civil-evidence-2019"
+source_id = "cn-civil-evidence-provisions-2019"
+title = "最高人民法院关于民事诉讼证据的若干规定（2019年修正）"
+issuing_authority = "最高人民法院"
+consulted_publisher = "最高人民法院"
+revision_on = "2019-10-14"
+published_on = "2019-12-25"
+effective_from = "2020-05-01"
+registered_url = "https://www.court.gov.cn/zixun/xiangqing/212721.html"
+consulted_url = "https://www.court.gov.cn/zixun/xiangqing/212721.html"
+consulted_page_published_on = "2019-12-26"
+read_status = "official-page-read"
+verified_on = "2026-11-30"
+license_ref = "sources.toml#cn-civil-evidence-provisions-2019"
+locators = ["第19—20条", "第45—58条", "第60—62条", "第69条"]
+version_note = "公布、网页刊载、修正和施行日期分别登记；旧交叉条号保留原文，只在下面作显式对照。"
+
+[[stage_sources]]
+stage_id = "filing_acceptance"
+source_ids = ["cn-civil-procedure-law-2023", "cn-civil-procedure-interpretation-2022"]
+locators = ["民诉法第122—127条", "解释第126条"]
+authoring_scope = "起诉与受理阶段；不从材料首次上传日推定法定立案期限起算。"
+
+[[stage_sources]]
+stage_id = "service_response"
+source_ids = ["cn-civil-procedure-law-2023"]
+locators = ["民诉法第85—95、128—131条"]
+authoring_scope = "送达与答辩阶段；真实送达方式、收件主体和日期另行核实。"
+
+[[stage_sources]]
+stage_id = "evidence_preparation"
+source_ids = ["cn-civil-procedure-law-2023", "cn-civil-procedure-interpretation-2022", "cn-civil-evidence-provisions-2019"]
+locators = ["民诉法第67—71、136条", "解释第94—100、112、224—226条", "证据规定第19—20、45—58、69条"]
+authoring_scope = "举证、证据交换和庭前准备；调查取证等申请只是可能事项，不虚构每案必办任务。"
+
+[[stage_sources]]
+stage_id = "hearing"
+source_ids = ["cn-civil-procedure-law-2023", "cn-civil-procedure-interpretation-2022", "cn-civil-evidence-provisions-2019"]
+locators = ["民诉法第139—150条", "解释第103—106、227条", "证据规定第60—62条"]
+authoring_scope = "开庭与质证阶段；阶段完成不等于法院采信证据或认可当事人全部陈述。"
+
+[[stage_sources]]
+stage_id = "decision_service"
+source_ids = ["cn-civil-procedure-law-2023"]
+locators = ["民诉法第151—158条"]
+authoring_scope = "裁判与送达阶段；判决、裁定及不同效力分别核实。"
+
+[[stage_sources]]
+stage_id = "appeal_review"
+source_ids = ["cn-civil-procedure-law-2023", "cn-civil-procedure-interpretation-2022"]
+locators = ["民诉法第157—158、171—173条", "解释第244条"]
+authoring_scope = "复核是否可上诉和各方各自送达；不预设已经上诉、已送达或已生效。"
+
+[[date_sources]]
+date_id = "first_instance_judgment_appeal"
+trigger_id = "appealable_judgment_served_on_client"
+period_rule_id = "civil-judgment-appeal-15d"
+source_ids = ["cn-civil-procedure-law-2023", "cn-civil-procedure-interpretation-2022"]
+locators = ["民诉法第85、158、171条", "解释第125、244条", "民诉法第286条（特别期间排除）"]
+conditions = ["依法可上诉的一审判决", "本方实际法律送达已核实", "适用境内一般期间", "完整日历覆盖计算范围", "候选须经人工确认"]
+
+[[date_sources]]
+date_id = "first_instance_appealable_order_appeal"
+trigger_id = "appealable_order_served_on_client"
+period_rule_id = "civil-order-appeal-10d"
+source_ids = ["cn-civil-procedure-law-2023", "cn-civil-procedure-interpretation-2022"]
+locators = ["民诉法第85、157条第一款第一至三项及第二款、158、171条", "解释第125、244条", "民诉法第286条（特别期间排除）"]
+conditions = ["依法可上诉且在第157条第一款第一至三项范围的一审裁定", "本方实际法律送达已核实", "适用境内一般期间", "完整日历覆盖计算范围", "候选须经人工确认"]
+
+[[excluded_default_dates]]
+id = "evidence_deadline"
+source_ids = ["cn-civil-procedure-law-2023", "cn-civil-procedure-interpretation-2022", "cn-civil-evidence-provisions-2019"]
+locators = ["民诉法第68条", "解释第99—100条", "证据规定第50—56条"]
+reason = "举证期限须依真实法院安排或获准协商确定；最低期限不能改写成所有案件的固定默认期限。"
+
+[[excluded_default_dates]]
+id = "court_hearing_and_trial_limit"
+source_ids = ["cn-civil-procedure-law-2023", "cn-civil-procedure-interpretation-2022"]
+locators = ["民诉法第139、149、152—154、287条", "解释第227、243条"]
+reason = "庭期以真实通知为准；法院审限有排除、延长和特别规定，不能作为律师任务的统一截止日期。"
+
+[[cross_reference_notes]]
+source_id = "cn-civil-evidence-provisions-2019"
+locator = "第56条"
+published_reference = "民事诉讼法第133条第4项"
+current_corresponding_locator = "2023年修正民事诉讼法第136条第4项"
+handling = "仅作版本对照；不改固定原文、来源、条号或哈希。"
+
+[[cross_reference_notes]]
+source_id = "cn-civil-evidence-provisions-2019"
+locator = "第55条第1项"
+published_reference = "民事诉讼法第127条"
+current_corresponding_locator = "2023年修正民事诉讼法第130条"
+handling = "仅作管辖异议交叉引用对照；不将既有条文重写为新编号。"
+
+[validation]
+data_format = "TOML; strict fields checked against crates/lexorder-procedure/src/templates.rs"
+method = "Python TOML解析、字段集合/ID/关联及既有规则引用检查；静态审读现行Rust schema与create_procedure。"
+rust_execution = "NOT_RUN"
+runtime_profile_or_template_execution = "NOT_RUN"
+windows_or_ui_execution = "NOT_RUN"
+full_check_status = "全量检查待云端"

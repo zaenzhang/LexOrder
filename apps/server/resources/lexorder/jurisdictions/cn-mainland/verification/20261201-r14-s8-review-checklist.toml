@@ -1,0 +1,1243 @@
+schema_version = 1
+task = "R14-S8"
+jurisdiction = "cn-mainland"
+profile_version = "0.1.4"
+review_status = "unsigned-pending-lawyer-review"
+quality_signoff = false
+runtime_activation = false
+prepared_on = "2026-12-01"
+pack = "evidence/S8/packs/cn-mainland-0.1.4-REVIEW.pdf"
+word_pack = "evidence/S8/packs/cn-mainland-0.1.4-REVIEW.docx"
+index = "evidence/S8/review-index.json"
+quality_template = "evidence/S8/packs/cn-mainland-0.1.4-quality-template.toml"
+scope = "Q5 三类程序与日计／上下文期间，附已有普通民事程序及其期间作为关联检查。0.1.4 的请求权库、方法、其他能力法律数据不在本包的签署覆盖内；本包不是整个 0.1.4 的质量批准。"
+
+[[items]]
+id = "cn-mainland:period:civil-judgment-appeal-15d"
+kind = "period"
+rule_id = "civil-judgment-appeal-15d"
+item_sha256 = "611ea5b422a932719c1ca95849230508744187c6b56f9fe9ccadebb5cdb59cc8"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:period:civil-order-appeal-10d"
+kind = "period"
+rule_id = "civil-order-appeal-10d"
+item_sha256 = "85f092580c5632d290a6dbdf2df53ce81509aa9a8ab6466016e31c03226117d0"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:period:labor-nonfinal-suit-15d"
+kind = "period"
+rule_id = "labor-nonfinal-suit-15d"
+item_sha256 = "d4ca820d6d81b8f14749404d2b2358894b41d047573d404330a734211ed90939"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:period:labor-worker-final-suit-15d"
+kind = "period"
+rule_id = "labor-worker-final-suit-15d"
+item_sha256 = "e77b6f5066ef780eeb0ab4c20116b6366d1c576395fdc32a008dbe03d52b884e"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:period:labor-employer-annul-30d"
+kind = "period"
+rule_id = "labor-employer-annul-30d"
+item_sha256 = "715f9bdc3b14fa69063ae67a770e4908f0bc32e11513034c125d4dfdc68bab5f"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:period:execution-act-review-10d"
+kind = "period"
+rule_id = "execution-act-review-10d"
+item_sha256 = "b4d2fa8d4b434de27617822c727da13dd6bc5c84eb5c8ccfe7ca6bec848d8ece"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:period:execution-third-party-suit-15d"
+kind = "period"
+rule_id = "execution-third-party-suit-15d"
+item_sha256 = "6250f4a4eb5f169223774f2c5b2854f1b065fb8e38c3a5994712839a0b584546"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:period:admin-reconsideration-suit-15d"
+kind = "period"
+rule_id = "admin-reconsideration-suit-15d"
+item_sha256 = "ec463870663e27838b699d07dc07a6414328a3ec61bd6f16fd69adfd5d405310"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:period:admin-judgment-appeal-15d"
+kind = "period"
+rule_id = "admin-judgment-appeal-15d"
+item_sha256 = "dc290cabece1816ca085f98a9a4d30bb6fb324c0d27048fcc1dbd0f4290e9405"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:period:admin-order-appeal-10d"
+kind = "period"
+rule_id = "admin-order-appeal-10d"
+item_sha256 = "b0d9f69ab5dc1de5d1fe1450546c4fce09ac5770d0a8da5b1c4a4d16ed345645"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:period:labor-arbitration-limitation-1y"
+kind = "period"
+rule_id = "labor-arbitration-limitation-1y"
+item_sha256 = "aeb302f3f39273b16628e431fa4f602feaf88a4d912136f920320a0619808434"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:period:execution-application-2y"
+kind = "period"
+rule_id = "execution-application-2y"
+item_sha256 = "cc5a771fb2e2f27fddce606626d21abde7a924531064f743ad33fbfe370f1127"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:period:admin-direct-suit-6m"
+kind = "period"
+rule_id = "admin-direct-suit-6m"
+item_sha256 = "bfd225d8b164bb1b93c6a29d0737b9ac8bd1a32f3727554f1fd8887424c07043"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:citation:cn-statute"
+kind = "citation"
+rule_id = "cn-statute"
+item_sha256 = "4b7fbec530d3cfcd519f19b44b85a5e0508bb71b5d57107fcc2cf7a8b8788e41"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:citation:cn-guiding-case"
+kind = "citation"
+rule_id = "cn-guiding-case"
+item_sha256 = "0d4b8098187abd21f25312ac2336f4a154e9468c91c772e02c71c264ffd29b39"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:citation:cn-court-docket"
+kind = "citation"
+rule_id = "cn-court-docket"
+item_sha256 = "28ff89325726be4d2ec18f09d212508ec6cf5856b25619c4ce83e1f15493aad5"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:procedure:cn-civil-first-instance-ordinary"
+kind = "procedure"
+rule_id = "cn-civil-first-instance-ordinary"
+item_sha256 = "b173ec3b129abe46db584d08d8400e3b64d8a6460bea61bf6bcfb44a3e613cd2"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:procedure:cn-labor-arbitration"
+kind = "procedure"
+rule_id = "cn-labor-arbitration"
+item_sha256 = "618bf131d8d544f2edb373e3e976edd30baa8ef0f3896e4bd47e68938cb53247"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:procedure:cn-compulsory-enforcement"
+kind = "procedure"
+rule_id = "cn-compulsory-enforcement"
+item_sha256 = "b00bdae9151d9e40ca3da797fe1d36d018e3b39dc3c484badf02039c09a4514a"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:procedure:cn-administrative-litigation"
+kind = "procedure"
+rule_id = "cn-administrative-litigation"
+item_sha256 = "d967272170d557c1f1261bd15a65b3a7f77c02faee391740512c46d1cd9e332b"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:calendar:cn-mainland-national-2025-2026"
+kind = "calendar"
+rule_id = "cn-mainland-national-2025-2026"
+item_sha256 = "9f26ea31b851b2e0baa94bcc52f954aaeef5a994386c01791d13c4be3f925c9a"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:source:cn-spc-citation-metadata"
+kind = "source"
+rule_id = "cn-spc-citation-metadata"
+item_sha256 = "73d40cfcb79cba62a5c31eab15f461a60fea2232c83a90824e79a18d7d8d50ef"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:source:cn-spc-ipc-citation-metadata"
+kind = "source"
+rule_id = "cn-spc-ipc-citation-metadata"
+item_sha256 = "1110c53dfed466435ec629bbf727e49dc310f3024b9adac8da04286c5117209b"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:source:cn-state-council-calendar-origin"
+kind = "source"
+rule_id = "cn-state-council-calendar-origin"
+item_sha256 = "9fb5efa0682320b697bd4e6a03c290570df2f31b566910eda580d9027c5ef593"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:source:cn-state-council-calendar-gansu"
+kind = "source"
+rule_id = "cn-state-council-calendar-gansu"
+item_sha256 = "b92c30cd87fc32dd1e3c0ae5053f1491ad9a1cc164fd6fc98044e4b5d2af25b9"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:source:cn-state-council-calendar-beijing"
+kind = "source"
+rule_id = "cn-state-council-calendar-beijing"
+item_sha256 = "cf63879bfc8431662c09c9b7db47b904076280f5ac5809465a93a2f1ab065364"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:source:cn-state-organ-weekend-1995"
+kind = "source"
+rule_id = "cn-state-organ-weekend-1995"
+item_sha256 = "f2561a55cbb7175846a18710b076a4905439e641b467ac5ac30823a20ac14780"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:source:cn-copyright-law-npc-reference"
+kind = "source"
+rule_id = "cn-copyright-law-npc-reference"
+item_sha256 = "e4da84951b2d7fdd70322bc401d9291c3eaf612677c06355937a513a15279a2f"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:source:cn-civil-code-2020"
+kind = "source"
+rule_id = "cn-civil-code-2020"
+item_sha256 = "bd4c3db72ccb873e466e88b670dd42145b7490997ba2e0acd60b05c25161f028"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:source:cn-civil-procedure-law-2023"
+kind = "source"
+rule_id = "cn-civil-procedure-law-2023"
+item_sha256 = "8186cb2b557d4dbbab158a2e92dd49badd839accc4a080f152f76e0d323db700"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:source:cn-civil-procedure-interpretation-2022"
+kind = "source"
+rule_id = "cn-civil-procedure-interpretation-2022"
+item_sha256 = "94820679b393383fb6ab76054e1dff454535d95f4444324f67579fa2bb521f8c"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:source:cn-civil-evidence-provisions-2019"
+kind = "source"
+rule_id = "cn-civil-evidence-provisions-2019"
+item_sha256 = "4bb91315a049efb8dcf25d34e1cfc25653a3c417e7274b7a3709217a682a1793"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:source:cn-copyright-law-2020"
+kind = "source"
+rule_id = "cn-copyright-law-2020"
+item_sha256 = "55f1ff731e8fd082b553839239a6fba080821a50c52b6671cb691b25594aaf08"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:source:cn-general-principles-hunan-reference"
+kind = "source"
+rule_id = "cn-general-principles-hunan-reference"
+item_sha256 = "a886cb6a8b4220943868dc0c3c0238e8d49d0999eb621fd71cfa7554929db579"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:source:cn-general-principles-original-reference"
+kind = "source"
+rule_id = "cn-general-principles-original-reference"
+item_sha256 = "b08d092d44413f8eb81f207ef02479deeedcb9dce67f599d79ccd3f2d15799c3"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:civil-proceedings"
+kind = "term"
+rule_id = "civil-proceedings"
+item_sha256 = "06d3fdeccdcf9bd7845c88135721a3b94f55035de23a105fa8d60cbab081f75e"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:jurisdiction"
+kind = "term"
+rule_id = "jurisdiction"
+item_sha256 = "ed7a22311aa9f43ae8332cac3348029da321e83bd94ca1d902a0e25915041c70"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:tier-jurisdiction"
+kind = "term"
+rule_id = "tier-jurisdiction"
+item_sha256 = "79a51bfd61e4f42598b2cea141b00f6eb6f4e76a16c73f1c1357c00d55ec3e98"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:territorial-jurisdiction"
+kind = "term"
+rule_id = "territorial-jurisdiction"
+item_sha256 = "6bfc8c421002a1f4a7dbc79ad3a9ab58cf1b3f06a7941c99f596962f8ed576d9"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:exclusive-jurisdiction"
+kind = "term"
+rule_id = "exclusive-jurisdiction"
+item_sha256 = "e94376164100406b21d9c03fb6ef26649264fbbe5bf97d0c24539c5de7b40865"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:transfer-of-jurisdiction"
+kind = "term"
+rule_id = "transfer-of-jurisdiction"
+item_sha256 = "fe2baf7c0d43a0c7d9b24765e865e69eeeaebf965ae64434f1acb93cb793f022"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:designated-jurisdiction"
+kind = "term"
+rule_id = "designated-jurisdiction"
+item_sha256 = "6d0d71f5ad428890de1029a5cc30295cc302705ebd2f638b7f82ba93f6dd948a"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:collegiate-bench"
+kind = "term"
+rule_id = "collegiate-bench"
+item_sha256 = "1bdc0ebeeebf8b980f4f0333b4c21e3e41e49bd2e531af141ff3f3be801e0b0b"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:single-judge-hearing"
+kind = "term"
+rule_id = "single-judge-hearing"
+item_sha256 = "46a08db6826f1580f4dc3a7224f3771f7f2ec2d49f9a5d3360fe73218417acbf"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:recusal"
+kind = "term"
+rule_id = "recusal"
+item_sha256 = "a9ba22da93f2d877d9fa101ba0666aacc3e4fe12ed56d469c29afe1fb5977331"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:party"
+kind = "term"
+rule_id = "party"
+item_sha256 = "bcdb7aa1b5a48b2523a175f99b88331b2247f1e40a240b194292a98fcb140c4b"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:plaintiff"
+kind = "term"
+rule_id = "plaintiff"
+item_sha256 = "fc15a4dc7c0547179e4687ed3ec5fba7e52e61c9dabe3d75b9688a769f43cad9"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:defendant"
+kind = "term"
+rule_id = "defendant"
+item_sha256 = "862c9604e0a6a4eb437a4e20d284d19a17fd1fb8bf47c58be9aca86f5fe123f6"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:relief-sought"
+kind = "term"
+rule_id = "relief-sought"
+item_sha256 = "63ba338529bd0b707981ec0756e5b3273048688bd06c128a9a3d31a4482dfc9c"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:counterclaim"
+kind = "term"
+rule_id = "counterclaim"
+item_sha256 = "462764e08744ad4ff2f69edcebec53b7b113acbcf53154ab3f25f1be47724220"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:joint-litigation"
+kind = "term"
+rule_id = "joint-litigation"
+item_sha256 = "f092e141aaf9dbfecc2ecc84a35840704a51c2e235d25dc1a2bcad9d4c8b8251"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:litigation-representative"
+kind = "term"
+rule_id = "litigation-representative"
+item_sha256 = "3d881c3939602a0bdcfdf033fb7e492ce7fd8da3a3b0e7fdaab7f4409bc57dcd"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:third-party"
+kind = "term"
+rule_id = "third-party"
+item_sha256 = "158119d13e476b8dc04372c541c959bc96938fdc9752c3f9ff4c9c4f10c1267b"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:statutory-representative"
+kind = "term"
+rule_id = "statutory-representative"
+item_sha256 = "63ad94f4ed675940c38a0f245e5d1c054cd02a9d06c1a72a529af69342237bd1"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:litigation-agent"
+kind = "term"
+rule_id = "litigation-agent"
+item_sha256 = "1df1ca5ddc902edaee82b04d25ceed607c90a295298a52a60444ee2be94c14b8"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:power-of-attorney"
+kind = "term"
+rule_id = "power-of-attorney"
+item_sha256 = "72e8a14ca4a4af26a895f97cbd0470c75a73980d3878fc01762f50c25070f7b8"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:evidence"
+kind = "term"
+rule_id = "evidence"
+item_sha256 = "6b2a165c46c9c9ce1b5c8f4dc0715ffbef1bfede825ec885639fbbfbadf38777"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:documentary-evidence"
+kind = "term"
+rule_id = "documentary-evidence"
+item_sha256 = "c5a03465a59d98bf306ed6018e710faa56861e5ccf162f44ff73dd21b0c266bf"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:physical-evidence"
+kind = "term"
+rule_id = "physical-evidence"
+item_sha256 = "9dc0fcea2d6268f965f34779f3f7e73ab183a769c5c32dcad885587da711ab13"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:audiovisual-material"
+kind = "term"
+rule_id = "audiovisual-material"
+item_sha256 = "528b48d89b70861e0a83ab2ad194f02c87a84995ad3cda94fa5a6c8a4be6b4ef"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:electronic-data"
+kind = "term"
+rule_id = "electronic-data"
+item_sha256 = "f71ee9c3fb14740d1615235e6d37f0eed22d4c579e76acb5951fb0a1717a1b9b"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:witness-testimony"
+kind = "term"
+rule_id = "witness-testimony"
+item_sha256 = "24122a253e48aebfd58fdd77534a88e0f93c9433470db98db173d62c1fa61ca5"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:expert-opinion"
+kind = "term"
+rule_id = "expert-opinion"
+item_sha256 = "a5a4d58f82eb6ce748793462d8770c84065f2fb864c6abc9adbddacbcbb42b66"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:inspection-record"
+kind = "term"
+rule_id = "inspection-record"
+item_sha256 = "225a40118c6c2d650b20c60a3185fc466a3c66e061440c361a751995cc87ee3d"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:period"
+kind = "term"
+rule_id = "period"
+item_sha256 = "4b761d0b1545a2cea0ab77359f9f76f4f6d9116460b672ccd9de8446ab3b2369"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:statutory-period"
+kind = "term"
+rule_id = "statutory-period"
+item_sha256 = "62928a19617f5f0d3a6665acdd2a7690798f01c5c38f68722abab7c0cb41a543"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:service"
+kind = "term"
+rule_id = "service"
+item_sha256 = "560669f1a35be55ea88b7d39c0152d3751d33b11c87758b772bd975ae6b4e954"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:service-receipt"
+kind = "term"
+rule_id = "service-receipt"
+item_sha256 = "23e00187ea3fa86a18f4bbb18ca970a0cd539f3428239908c47c1e40f98aca38"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:mediation"
+kind = "term"
+rule_id = "mediation"
+item_sha256 = "03a8915d3d2a978aa2e015c6477bb557d443379eace0a9e40d1e4f7aa45504f5"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:mediation-document"
+kind = "term"
+rule_id = "mediation-document"
+item_sha256 = "65928bd09c8e9bbbd4be761e468c449462c8a6d62350c574f7648d848ed9ff84"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:property-preservation"
+kind = "term"
+rule_id = "property-preservation"
+item_sha256 = "1d803c483e88afda266fc6dffdb23603b9249b5262995e26e3448ef705cf98c5"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:advance-execution"
+kind = "term"
+rule_id = "advance-execution"
+item_sha256 = "88b7559fe7afda9e2ded08b8ccdce1dfdc0a317579b9726e9319f8a53d1c6e4f"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:judgment"
+kind = "term"
+rule_id = "judgment"
+item_sha256 = "f968c017e91a83fdf9b26ee3e75b910a9a08b76c92669f2f9d4050cef9c632bc"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:ruling"
+kind = "term"
+rule_id = "ruling"
+item_sha256 = "c714c6b79c7120b0425549057f467102c12988c47908cd053f11f184d6390860"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:appeal"
+kind = "term"
+rule_id = "appeal"
+item_sha256 = "ffc7f70de3169f6308bd92af5542c099ec09592a38413b45d950168fc738ccc4"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:appeal-petition"
+kind = "term"
+rule_id = "appeal-petition"
+item_sha256 = "55ecbc55020f8d0c13eb9a9b470b73a6c929f9fa3fccbb088279f2bbe73cff9b"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:statement-of-defence"
+kind = "term"
+rule_id = "statement-of-defence"
+item_sha256 = "b9154548362230b03275a5814c7af7904b659e191db4cd7f857b7e03f5fce1a3"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:summary-procedure"
+kind = "term"
+rule_id = "summary-procedure"
+item_sha256 = "377b490d7b7d260d9d47e5deb0a0329025fbb67cb4066f84853354e5d89a5af2"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:ordinary-procedure"
+kind = "term"
+rule_id = "ordinary-procedure"
+item_sha256 = "a8efd50ea54bee64c265ba4bd180c1fb31a8bd01016b56446e8697602ee712ca"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:evidence-exchange"
+kind = "term"
+rule_id = "evidence-exchange"
+item_sha256 = "d4fca5d846f8beb6ff4a0bbe0a12c982063d47b1fee4f739320f5c7a6cec5ece"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:evidence-examination-comments"
+kind = "term"
+rule_id = "evidence-examination-comments"
+item_sha256 = "933390a9000cf4d8efb022f235a97f73b78c39528c1fbe0e3f52c775cf39bb0c"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland:term:court-evidence-collection-application"
+kind = "term"
+rule_id = "court-evidence-collection-application"
+item_sha256 = "bc73ceb84fb4ddded73e302676f6ce2ff5e8dace0fe88edd7d751c29ab3cc612"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""

@@ -1,0 +1,75 @@
+schema_version = 1
+task = "R13-Q5"
+profile_version = "0.1.4"
+checked_on = "2026-12-01"
+review_status = "unsigned-pending-lawyer-review"
+runtime_activation = false
+quality_signoff = false
+method = "网页工具核对官方公开法条；仅保存原创摘要、定位与计算样例，不保存网页/附件原件，不批量抓取、不调用模型。"
+license_basis = "中华人民共和国著作权法（2020修正）第5条第1项：法律等规范性文件及官方正式译文不适用本法；仅限规范性条文本身，不扩及网站编辑内容、案例、图片、数据库/API或批量访问。"
+license_basis_url = "https://www.ncac.gov.cn/xxfb/flfg/flfg_532/202103/t20210309_50530.html"
+authoring = "程序阶段、事件标签、条件提示与样例为本包原创归纳；不复制法条全文。"
+calendar = "只复用0.1.4已有2025—2026日历；其来源见原periods.toml，本包不扩大覆盖年份或重复签署。"
+case_create_gap = "现有CaseCreateRequest没有procedure类型字段；只追加ProcedureKind，case.create原合同不变；见evidence/Q5/DECISIONS.md。"
+context_gap = "按月/年规则仅用已有上下文API验证；普通date.propose的冻结输入不含动态上下文，不伪装成日计规则，不自动创建这三项日期；见DECISIONS。"
+period_policy = "日计规则只在本方实际送达/收到且适用条件经律师核实后提议；不把选模板当事实确认；候选不进入正式ICS。"
+[[sources]]
+id = "q5-labor-law-2007"
+url = "https://rsj.sh.gov.cn/tgjfl_17254/20200617/t0035_1388236.html"
+title = "中华人民共和国劳动争议调解仲裁法"
+version_on = "2007-12-29"
+effective_on = "2008-05-01"
+locators = ["第2、5、21、27—30、35—50、51、54条"]
+
+[[sources]]
+id = "q5-civil-procedure-law-2023"
+url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+title = "中华人民共和国民事诉讼法（2023年修正）"
+version_on = "2023-09-01"
+effective_on = "2024-01-01"
+locators = ["第85、235—250、251—269条"]
+
+[[sources]]
+id = "q5-administrative-litigation-law-2017"
+url = "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html"
+title = "中华人民共和国行政诉讼法（2017年修正）"
+version_on = "2017-06-27"
+effective_on = "2017-07-01"
+locators = ["第12—13、18—26、44—49、67、69—76、85、101条"]
+
+[boundaries]
+labor = "终局/非终局、劳动者/单位救济互不替代；第27条中止、中断、劳动关系存续期间欠薪及终止后的特别起算须律师判断；不自动生成仲裁审限或开庭日。"
+enforcement = "第236条执行行为复议与第238条案外人异议之诉分开；认为原判决错误不能改用第238条15日起诉；第250条执行申请时效起算与中止中断须复核；无统一默认执行完毕日。"
+administrative = "第45条收到复议决定的通常路径，不覆盖逾期不作决定路径；第46条排除特别法、复议前置、不履职、最长保护期及扣除/延长；涉外特别期间、不可上诉裁定不得套普通规则。"
+workflow = "阶段为原创工作整理，不是强制顺序；选模板不生成所有互斥救济。所有来源与适用性待律师签署；不宣称已完成法律质量门禁。"
+
+[[sources]]
+id = "q5-admin-amendment-effective-date"
+url = "https://www.spp.gov.cn/zdgz/201706/t20170628_194097.shtml"
+title = "全国人大常务委员会关于修改民诉法和行诉法的决定"
+version_on = "2017-06-27"
+effective_on = "2017-07-01"
+locators = ["主席令与决定施行日期"]
+
+[[sources]]
+id = "q5-civil-code-period-method-2020"
+url = "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html"
+title = "中华人民共和国民法典"
+version_on = "2020-05-28"
+effective_on = "2021-01-01"
+locators = ["第198、200—204条"]
+scope_note = "仲裁时效特别法优先；对应日、月末日及法定休假处理的参考依据，个案适用待律师签署。"
+
+[[sources]]
+id = "q5-civil-procedure-interpretation-2022"
+url = "https://ipc.court.gov.cn/zh-cn/news/view-6228.html"
+title = "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释（2022年修正）"
+version_on = "2022-03-22"
+effective_on = "2022-04-10"
+locators = ["第125条"]
+scope_note = "日/月/年起算排除起算当天的依据；不自动裁定起算事实或时效中止中断。"
+
+[context_method_review]
+source_ids = ["q5-labor-law-2007", "q5-civil-procedure-law-2023", "q5-administrative-litigation-law-2017", "q5-civil-code-period-method-2020", "q5-civil-procedure-interpretation-2022"]
+status = "unsigned-pending-lawyer-review"
+method = "使用已有公历月/年对应日及月末算法；只在明确选择现有覆盖日历后顺延；本稿不宣称不同期间性质下补充适用、特别法及业务截止时间已经通过法律签署。"

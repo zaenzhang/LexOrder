@@ -1,0 +1,762 @@
+schema_version = 1
+task = "R15-T3"
+pack = "cn-mainland-0.1.4-method"
+content_version = "0.1.4"
+review_status = "unsigned-pending-lawyer-review"
+quality_signoff = false
+runtime_activation = false
+prepared_on = "2026-12-01"
+pdf = "evidence/T3/packs/cn-mainland-0.1.4-method-REVIEW.pdf"
+word = "evidence/T3/packs/cn-mainland-0.1.4-method-REVIEW.docx"
+index = "evidence/T3/review-index.json"
+scope = "覆盖 civil-law@0.1.0 继承到 cn-mainland@0.1.4 的合并方法（请求权顺序、解释方法、文书风格、三站、举证责任分配与出处、术语、文书提纲）、两条软件开发合同判例锚点、四棵买卖合同请求权树及 22 个要件／抗辩、民法典出处登记和安装副本一致性。"
+
+[[items]]
+id = "cn-mainland-0.1.4-method:profile:lineage"
+kind = "profile"
+rule_id = "lineage"
+item_sha256 = "3ce6154d049f907e290ee03f9ca679535c900b8ba5905e6c4ef5c18a147e8102"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:method:claim_order"
+kind = "method"
+rule_id = "claim_order"
+item_sha256 = "ddf62fd83d7b41665120a9ec37c91c509cf9ec4f31fa37817c4a95f36b57dde4"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:method:interpretation"
+kind = "method"
+rule_id = "interpretation"
+item_sha256 = "92911cfeb089260736af4edc61e55c10b2b39d9d522f8572a758c9fa3dba7433"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:method:styles"
+kind = "method"
+rule_id = "styles"
+item_sha256 = "c745d99f889d4eaf960b395d27d4da8f89f956164af10493ce5db25560468494"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:station:plaintiff"
+kind = "station"
+rule_id = "plaintiff"
+item_sha256 = "bdd3eb6ef032eb69f990091c2b807f5c14af7bdefa2833ada9dd4bb3083155af"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:station:defendant"
+kind = "station"
+rule_id = "defendant"
+item_sha256 = "1b67ae9cd3f144264f7e766129c3be2e91836f5a0a5a316429552e9d390f850f"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:station:evidence"
+kind = "station"
+rule_id = "evidence"
+item_sha256 = "a882795c80f6a35f5a10b9d1a62beba0736ff0adcb07568803c9e5f73e3c887c"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:burden:scheme"
+kind = "burden"
+rule_id = "scheme"
+item_sha256 = "6bf584b190516e0680707c5da12158e659c535aff3e4322dfd582ab2f85e6146"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:burden:claim-element-default"
+kind = "burden"
+rule_id = "claim-element-default"
+item_sha256 = "eb01fbb2391f3c4b5e36c3aeb461d7ce72a119ac100f875264ad058ee128bd2a"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:burden:defense-default"
+kind = "burden"
+rule_id = "defense-default"
+item_sha256 = "73ff81b403b67bba57b3179fc8178639ce85f6b4395c4d62c6481d7581407422"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:burden:reply-default"
+kind = "burden"
+rule_id = "reply-default"
+item_sha256 = "0efa3be8024a9ff7dfa7065f6da950e6d99d90a83b04d63d6e3be436d4820826"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:burden-source:source-1"
+kind = "burden-source"
+rule_id = "source-1"
+item_sha256 = "835a24ecd2a0e3692a059fe5f7c2a932ede9bc9f3907176424d744970f1c7c94"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:burden-source:source-2"
+kind = "burden-source"
+rule_id = "source-2"
+item_sha256 = "5ca532bf1689e174d43dc5e623a2d788b76c07186931100256dce63f72dacaaa"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:term:claim-element"
+kind = "term"
+rule_id = "claim-element"
+item_sha256 = "1543b0a1626fd04cb5ebe68590362eaba5a8a5e52ecc2ad9104ae26554eab3af"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:term:defense"
+kind = "term"
+rule_id = "defense"
+item_sha256 = "1c3ccad12f486d75be7b41957665a90fd8dc201e6e10b9689e868258bb0c05d6"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:term:reply"
+kind = "term"
+rule_id = "reply"
+item_sha256 = "c7789e1d510ff8b77872ca688a37a3bb0c04fc64be62cb188d332e6ef2efe109"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:term:burden-of-proof"
+kind = "term"
+rule_id = "burden-of-proof"
+item_sha256 = "ac38c739b15752d990b41a6418e33d714b4c0fab569ee9a02c48482e224c91f8"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:term:admission"
+kind = "term"
+rule_id = "admission"
+item_sha256 = "f3d5dce29caf59904ee59cc17db647717bc2cf52fdd460464aedd069270cce8b"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:outline:expert-opinion"
+kind = "outline"
+rule_id = "expert-opinion"
+item_sha256 = "f9de561223981d27cb240cdc782ede840c09c0aa7eb806e7a34f293d01afb704"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:outline:judgment"
+kind = "outline"
+rule_id = "judgment"
+item_sha256 = "006c33ab9d4eb8731da0056e35f2fe2bda65c4a7c70bd9c5ca0f2e4edf1025fd"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:anchor:software-development-installment-refund"
+kind = "anchor"
+rule_id = "software-development-installment-refund"
+item_sha256 = "9ce267a4aeb5e99c99e93db1a74896d16a7bdc590a4687b8184fb4bcb0d57f36"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:anchor:software-development-delivery-proof"
+kind = "anchor"
+rule_id = "software-development-delivery-proof"
+item_sha256 = "26bf1e697565eca22e685d1f06eae8f4b49927285d7d6eac285086bdd0a63d86"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:tree:sale-price"
+kind = "tree"
+rule_id = "sale-price"
+item_sha256 = "7c7607a883fd7ab72397f190538ed50b763845de00a74a4fef844efcc9f5cb87"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-price/sale"
+kind = "element"
+rule_id = "sale-price/sale"
+item_sha256 = "2b8be7ba59173c565ab4c94343d3bc182114e45b4dbd199eaf19d708fed99e63"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-price/price-due"
+kind = "element"
+rule_id = "sale-price/price-due"
+item_sha256 = "d72ed32bc194c370187d32364cae6ed2dd993f3557d1c6829ac03da076a6889c"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-price/unpaid-price"
+kind = "element"
+rule_id = "sale-price/unpaid-price"
+item_sha256 = "59df5ecc692579c54932028ae8d3b530781fe15c998a9e025a3f7caa22d5853a"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-price/payment"
+kind = "element"
+rule_id = "sale-price/payment"
+item_sha256 = "5b280f37496d742aa84df399ff370f785d8f3ab92af8e7e4b7378a8dc6ddc312"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-price/concurrent-performance"
+kind = "element"
+rule_id = "sale-price/concurrent-performance"
+item_sha256 = "e866ceadadab02d791ea376aec544631f81b76fede462ec95e08ae281e1c24b5"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:tree:sale-penalty"
+kind = "tree"
+rule_id = "sale-penalty"
+item_sha256 = "7995437674c0bf738bae51b31eddad1fb1188b587164a2be6b9db6718308e845"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-penalty/penalty-agreement"
+kind = "element"
+rule_id = "sale-penalty/penalty-agreement"
+item_sha256 = "6a030515d4280170d9039aed13bbf039febbf9bf31bb4e40426d79ef02ca111e"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-penalty/covered-breach"
+kind = "element"
+rule_id = "sale-penalty/covered-breach"
+item_sha256 = "f3f7cabced7d91577bd99ff7061c45ab413638b31bc6e08ff6045992d826889f"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-penalty/penalty-calculation"
+kind = "element"
+rule_id = "sale-penalty/penalty-calculation"
+item_sha256 = "37437be971dcc6fe54b511eaeda3b081d72014bd18b0aeaf9a2ddbe65cb742f6"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-penalty/excessive-penalty"
+kind = "element"
+rule_id = "sale-penalty/excessive-penalty"
+item_sha256 = "f4304c2d99213757d78ff49734cc5d0156330dccdd8890fc2e02631ae152aca4"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-penalty/force-majeure"
+kind = "element"
+rule_id = "sale-penalty/force-majeure"
+item_sha256 = "b396301d9abe73aad3aa8cb2ace37aeb09ad891e8f56603964e271222a91be92"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:tree:sale-damages"
+kind = "tree"
+rule_id = "sale-damages"
+item_sha256 = "78c9dbfc4584a2496f0788f2fe9688e0202aac7d73795cd9fc85b4bec0c3a476"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-damages/contract-duty"
+kind = "element"
+rule_id = "sale-damages/contract-duty"
+item_sha256 = "469a7f7fcbbf4991fa51ca2a5038f24a260ac176f1d921e0d04a3cd4a7f3fb36"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-damages/breach"
+kind = "element"
+rule_id = "sale-damages/breach"
+item_sha256 = "bcdabed192aa30ee0f36a7e0e4b92e537c6dd3fca8e4af84c4f20eeb6ba14e93"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-damages/loss-causation"
+kind = "element"
+rule_id = "sale-damages/loss-causation"
+item_sha256 = "d38e014b9e14a8c76a6dc35b49d2bf18faf242433df1ebb9e4ec2c222402abcf"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-damages/recoverable-loss"
+kind = "element"
+rule_id = "sale-damages/recoverable-loss"
+item_sha256 = "f62aa0d94104f7f6768c8ef5bca3ffe635d72d6a7c51ff901f554c7377f6eb44"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-damages/failure-to-mitigate"
+kind = "element"
+rule_id = "sale-damages/failure-to-mitigate"
+item_sha256 = "2536f52b288d0397a3b34f315e81689e62c4da4dff93c041da55f672b2b4b58b"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-damages/contributory-fault"
+kind = "element"
+rule_id = "sale-damages/contributory-fault"
+item_sha256 = "871967949bd45451a9f636c05d51402aa7cd1694442d98138a677a5055b1fe60"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:tree:sale-termination"
+kind = "tree"
+rule_id = "sale-termination"
+item_sha256 = "3d44ca1917e231a5dbc2de76070030fee02f186f16c93dd72284a1aef9f99472"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-termination/contract"
+kind = "element"
+rule_id = "sale-termination/contract"
+item_sha256 = "5d87cb14e2b61c14bbbe9cfac095277189ad9bc498a52c43fc3142f8c79f6cef"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-termination/agreed-ground"
+kind = "element"
+rule_id = "sale-termination/agreed-ground"
+item_sha256 = "808071fe52241b401ab5c2078661ef498fe750b9f6f2a81869dae216bb3ab294"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-termination/statutory-ground"
+kind = "element"
+rule_id = "sale-termination/statutory-ground"
+item_sha256 = "01e2441f7562b041b352a0f03d43e1d72e81e16d2b87ad3c9f62f21e115603bf"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-termination/exercise"
+kind = "element"
+rule_id = "sale-termination/exercise"
+item_sha256 = "214621fa665cfceec0dbbe4e6ac00458e867f38f1c4f0e51e9fe44031df31b7d"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-termination/expired-right"
+kind = "element"
+rule_id = "sale-termination/expired-right"
+item_sha256 = "1f83e6363667051fa12b2719fb93ef600458a47965d3af7357666b9518ee096f"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:element:sale-termination/ineffective-exercise"
+kind = "element"
+rule_id = "sale-termination/ineffective-exercise"
+item_sha256 = "cfe4d13c99285e5eb1d315cef40ddee9b4a74d0b9d0a51f8d56a06e188b509b0"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:source:civil-code"
+kind = "source"
+rule_id = "civil-code"
+item_sha256 = "a025e78d72700a224257cff2ce04b354056dd1499ee54da93456088566c8b196"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
+
+[[items]]
+id = "cn-mainland-0.1.4-method:copy:installed-vs-profile"
+kind = "copy"
+rule_id = "installed-vs-profile"
+item_sha256 = "ae65dd9bb48dadc6b220323d8a018cb3e0286cd5c3f4b652ae927deeeb78f90b"
+decision = "pending"
+source_checked = false
+version_checked = false
+sample_checked = false
+scope_checked = false
+license_checked = false
+approved = false
+reviewer = ""
+reviewed_on = ""
