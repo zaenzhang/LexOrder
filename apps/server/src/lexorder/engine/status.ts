@@ -66,6 +66,8 @@ export type EngineStatusObservation = {
   connection: EngineConnectionObservation | null;
   lastQuery: EngineQueryObservation | null;
   configurationError?: string;
+  /** Connection readiness is independent of the optional model runtime. */
+  executionConfigured?: boolean;
 };
 
 const connectionOnlyTools = new Set([
@@ -112,6 +114,11 @@ export function deriveEngineStatus(input: EngineStatusObservation): LexorderEngi
   else if (connected) message = "引擎已连接，尚未完成实际查询。";
   else if (configured) message = "本案件已配置，等待引擎连接。";
 
+  if (input.enabled && input.installation && localCaseAvailable && !input.configurationError
+    && input.executionConfigured === false) {
+    message += " 模型执行未配置，可使用无需模型的操作；模型运行前需配置真实目标和 Goose。";
+  }
+
   return {
     workspaceId: input.workspaceId, enabled: input.enabled, phase,
     installation: input.installation, bindingState: input.bindingState,
@@ -122,3 +129,4 @@ export function deriveEngineStatus(input: EngineStatusObservation): LexorderEngi
     message,
   };
 }
+
