@@ -15,6 +15,19 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 const de = {
+  "lexorder.multi_cite_date_hint": "Ohne Angabe gilt das Prüfdatum der Akte, ansonsten das heutige Datum in Peking.",
+  "lexorder.multi_cite_no_profiles": "Keine Zitierprofile verfügbar; eine Prüfung ist noch nicht möglich",
+  "lexorder.multi_cite_no_references": "Keine Zitate innerhalb der ausgewählten Profile erkannt",
+  "lexorder.research_all_jurisdictions": "Alle Quellen (Rechtsordnungen der Akte zuerst)",
+  "lexorder.use_firm_jurisdiction_defaults": "Kanzleivorgaben verwenden",
+  "lexorder.set_personal_jurisdiction_default": "Persönliche Vorgabe festlegen",
+  "lexorder.firm_jurisdiction_default_description": "Neue Akten verwenden die Kanzleivorgaben des Zielservers, ansonsten die Produktvorgabe.",
+  "lexorder.firm_jurisdiction_loading": "Kanzleivorgaben für Rechtsordnungen werden geladen…",
+  "lexorder.firm_jurisdiction_unavailable": "Kanzleivorgaben konnten nicht geladen werden. Beim Erstellen gilt die aktuelle Serverrichtlinie; der Gerichtsstand dieser Akte kann jetzt ausgewählt werden.",
+  "lexorder.firm_jurisdiction_origin": "Kanzleivorgaben stammen von {organization}; diese Auswahl und persönliche Einstellungen haben Vorrang.",
+  "lexorder.current_server_firm": "der Kanzlei dieses Servers",
+  "lexorder.new_matter_laws_preview": "Anwendbares Recht der neuen Akte: {governingLaw}; Vergleichsrechtsordnungen: {comparative}. Nach dem Erstellen in den Rechtsordnungseinstellungen der Akte änderbar.",
+  "lexorder.jurisdiction_unset": "Nicht festgelegt",
   "lexorder.arbitration.open": "Zuständige Stelle",
   "lexorder.arbitration.title": "Zuständige Stelle und Schiedsregeln",
   "lexorder.arbitration.save": "Stelle speichern",

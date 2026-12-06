@@ -73,12 +73,12 @@ export function WelcomeRoute() {
     captureAnalyticsEvent("onboarding_started", { surface: analyticsSurface() });
     try {
       if (!client) throw new Error(t("welcome.project_server_unavailable"));
-      const { legalJurisdiction, ...createInput } = input;
+      const { legalJurisdiction, legalContextDefaults, ...createInput } = input;
       const list = await client.createLocalWorkspace({ ...createInput, preset: "starter" });
       const createdId = resolveWorkspaceListSelectedId(list);
       const workspace = list.workspaces.find((item) => item.id === createdId);
       if (!createdId || !workspace) throw new Error("Created project missing from server response");
-      await saveCreatedProjectJurisdiction(client, createdId, legalJurisdiction);
+      await saveCreatedProjectJurisdiction(client, createdId, legalJurisdiction, legalContextDefaults);
       writeActiveWorkspaceId(createdId);
       if (isDesktopRuntime()) {
         setCreatePhase("engine");

@@ -1,8 +1,10 @@
+import {
+  MultiJurisdictionCiteCheckReportSchema as CiteCheckReportSchema,
+  type MultiJurisdictionCiteCheckReport as CiteCheckReport,
+} from "@legalwork/types/lexorder-multi-cite-check";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import {
   CiteCheckExportSchema,
-  CiteCheckReportSchema,
-  type CiteCheckReport,
 } from "@legalwork/types/lexorder-cite-check";
 
 export type CiteCheckScope = {

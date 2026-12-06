@@ -171,7 +171,7 @@ async function PATCHWithDatabase(req: Request, { params }: RouteParams) {
     // What left the scope leaves the platform: the member machines keep their
     // copies as they are, and nothing of it is held here any more. Documents
     // the reviews still shared review stay, with them.
-    const dropped = (["notes", "recordings", "reviews"] as const).filter((kind) => before[kind] && !scope[kind]);
+    const dropped = (["notes", "recordings", "reviews", "metadata"] as const).filter((kind) => before[kind] && !scope[kind]);
     if (dropped.length > 0) {
       await dropProjectFiles(project.id, (path) => dropped.some((kind) => kind === fileCategory(path)));
     }

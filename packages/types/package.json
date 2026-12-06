@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./lexorder-org-defaults": "./src/lexorder-org-defaults.ts",
     ".": {
       "types": "./src/index.ts",
       "development": "./src/index.ts",

@@ -1,3 +1,4 @@
+import { LexorderOrgDefaultsSchema } from "./lexorder-org-defaults.js";
 import { z } from "zod";
 
 /**
@@ -233,7 +234,8 @@ export const orgPolicyDefinitions = {
   "personalization.personality": { section: "personalisation", scope: "server", modes: both, schema: z.enum(["pragmatic", "professional", "friendly", "candid"]) },
   "reviews.defaults": { section: "reviews", scope: "server", modes: both, schema: ReviewDefaultsSchema },
   "branding": { section: "customization", scope: "app", modes: both, schema: BrandingSchema },
-  "language": { section: "language", scope: "app", modes: both, schema: z.enum(["en", "de"]) },
+  "language": { section: "language", scope: "app", modes: both, schema: z.enum(["en", "de", "zh"]) },
+  "lexorder.defaults": { section: "customization", scope: "app", modes: ["default"], schema: LexorderOrgDefaultsSchema },
   "notifications": { section: "notifications", scope: "app", modes: both, schema: NotificationsSchema },
 
   /** The firm's own providers, for every member. */

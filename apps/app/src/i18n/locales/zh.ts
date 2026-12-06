@@ -6,6 +6,19 @@
  */
 
 export default {
+  "lexorder.multi_cite_date_hint": "留空先用案件的资料核对日期；案件未设置时，使用北京时间当天。",
+  "lexorder.multi_cite_no_profiles": "没有可用引注档案，尚无法核对",
+  "lexorder.multi_cite_no_references": "所选档案范围内未识别到引用",
+  "lexorder.research_all_jurisdictions": "全部来源（案件法域优先）",
+  "lexorder.use_firm_jurisdiction_defaults": "使用律所默认",
+  "lexorder.set_personal_jurisdiction_default": "设置个人默认",
+  "lexorder.firm_jurisdiction_default_description": "新建案件时使用对应服务器的律所默认；律所未设置时使用产品默认。",
+  "lexorder.firm_jurisdiction_loading": "正在读取律所默认法域…",
+  "lexorder.firm_jurisdiction_unavailable": "暂无法读取律所默认。创建时将使用服务器当前策略，也可现在选择本次案件的法院地。",
+  "lexorder.firm_jurisdiction_origin": "律所默认来自{organization}；本次选择和个人偏好优先。",
+  "lexorder.current_server_firm": "当前服务器所属律所",
+  "lexorder.new_matter_laws_preview": "新案准据法：{governingLaw}；比较法域：{comparative}。创建后可在案件法域设置中修改。",
+  "lexorder.jurisdiction_unset": "未设置",
   "lexorder.arbitration.open": "受理机关",
   "lexorder.arbitration.title": "受理机关与仲裁规则",
   "lexorder.arbitration.save": "保存受理机关",

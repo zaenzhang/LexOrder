@@ -187,7 +187,7 @@ export async function withdrawTasks(ids: string[]): Promise<void> {
 
 // --- Files --------------------------------------------------------------------
 
-export type ProjectFileCategory = "documents" | "notes" | "recordings" | "reviews";
+export type ProjectFileCategory = "documents" | "notes" | "recordings" | "reviews" | "metadata";
 
 /**
  * Which part of the scope a path belongs to, by its top folder: LegalWork
@@ -196,6 +196,7 @@ export type ProjectFileCategory = "documents" | "notes" | "recordings" | "review
  */
 export function fileCategory(path: string): ProjectFileCategory {
   if (REVIEW_DATA_PATH.test(path)) return "reviews";
+  if (lexorderMetadataPath(path)) return "metadata";
   const top = path.split("/")[0].toLowerCase();
   if (top === "notes") return "notes";
   if (top === "recordings") return "recordings";
@@ -213,8 +214,9 @@ export function isReviewPath(path: string): boolean {
  * from reviewedDocuments).
  */
 export function scopeAllows(scope: ProjectScope, path: string, reviewed: ReadonlySet<string> = new Set(), attached: ReadonlySet<string> = new Set()): boolean {
-  if (scope.calendar && attached.has(pathKey(path))) return true;
   const category = fileCategory(path);
+  if (category === "metadata") return scope.metadata;
+  if (scope.calendar && attached.has(pathKey(path))) return true;
   if (category === "documents") return scope.documents || (scope.reviews && reviewed.has(pathKey(path)));
   return scope[category];
 }
@@ -268,9 +270,22 @@ const REVIEW_DATA_PATH = /^\.legalwork\/reviews\/(?:[0-9a-f-]{36}|history\/[0-9a
  * but for its review data — and no control characters or backslashes. Null
  * when it is none of that.
  */
+function lexorderMetadataPath(path: string): boolean {
+  const prefix = ".legalwork/";
+  if (!path.startsWith(prefix) || path.length > 1024 || /[\\:\x00-\x1f\x7f]/.test(path)) return false;
+  const relative = path.slice(prefix.length);
+  if (!(relative.startsWith("lexorder/") || relative === "legal-context.json"
+    || /^legal-context \([^/]+\)\.json$/.test(relative))) return false;
+  const parts = relative.split("/");
+  if (parts.length > 31) return false;
+  return parts.every(part => part.length > 0 && part.length <= 255 && !part.startsWith(".")
+    && !part.startsWith("~$") && !/\.(tmp|crdownload|part|partial)$/i.test(part)
+    && !/^(thumbs\.db|desktop\.ini)$/i.test(part));
+}
+
 export function normalizeProjectPath(input: string): string | null {
   const path = input.normalize("NFC");
-  if (REVIEW_DATA_PATH.test(path)) return path;
+  if (REVIEW_DATA_PATH.test(path) || lexorderMetadataPath(path)) return path;
   if (path.length === 0 || path.length > 1024 || /[\\\x00-\x1f\x7f]/.test(path)) return null;
   const parts = path.split("/");
   if (parts.length > 32) return null;
