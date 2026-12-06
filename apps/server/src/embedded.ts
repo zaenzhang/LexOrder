@@ -47,6 +47,8 @@ import { ensureWikiAgentToken } from "./wiki/agent-access.js";
 import { WikiStore } from "./wiki/store.js";
 import { canonicalProjectPath, projectPathKey } from "./workspace-path-match.js";
 
+export { lexorderModelFetch } from "./lexorder/model-mirrors.js";
+
 export type EmbeddedServerOptions = CliArgs & {
   /** Publish the bound API while the managed engine is still starting/migrating. */
   onListening?: (connection: { port: number; url: string }) => void;

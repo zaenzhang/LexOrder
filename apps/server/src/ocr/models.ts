@@ -31,7 +31,8 @@ export async function downloadModelAsset(asset: Asset, path: string, signal: Abo
   progress?.(0, asset.bytes);
   // Five minutes plus 1 MB/s, so large models also finish on slower connections. Node requires whole milliseconds.
   const response = await download(asset.url, { signal: AbortSignal.any([signal, AbortSignal.timeout(300_000 + Math.ceil(asset.bytes / 1000))]) });
-  if (!response.ok || !response.body || Number(response.headers.get("content-length")) > asset.bytes) throw new Error("Could not download OCR model");
+  if (!response.ok || !response.body) throw new Error("Could not download OCR model");
+  if (Number(response.headers.get("content-length")) > asset.bytes) throw new Error("OCR model exceeds download limit");
   const reader = response.body.getReader(), digest = createHash("sha256"), temporary = `${path}.${randomUUID()}.tmp`;
   const file = await open(temporary, "wx", 0o600);
   let size = 0;
