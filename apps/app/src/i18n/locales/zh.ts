@@ -6,6 +6,8 @@
  */
 
 export default {
+  "lexorder.destinations.title": "数据去向",
+  "lexorder.redaction.open": "材料脱敏",
   "lexorder.chronology.open": "大事记",
   "lexorder.chronology.title": "案件大事记",
   "lexorder.ocr.high_accuracy": "中文高精度 · 本地",

@@ -15,6 +15,8 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 const de = {
+  "lexorder.destinations.title": "Datenziele",
+  "lexorder.redaction.open": "Unterlagen schwärzen",
   "lexorder.chronology.open": "Chronologie",
   "lexorder.chronology.title": "Chronologie der Sache",
   "lexorder.ocr.high_accuracy": "Chinesisch, hohe Genauigkeit · Lokal",
