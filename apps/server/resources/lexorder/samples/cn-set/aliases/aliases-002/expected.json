@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "aliases-002",
+  "category": "aliases",
+  "title": "书名号内民诉法简称与中文条号并列",
+  "status": "draft",
+  "synthetic": true,
+  "adapter": "cite-check",
+  "inputFile": "input.json",
+  "basis": [
+    {
+      "law": "中华人民共和国民事诉讼法",
+      "article": "第八十五条、第一百七十一条",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+    }
+  ],
+  "notes": [
+    "运行时今天固定为2026-12-06，适用核对日期见input.request.asOf；全部材料均为合成草稿，故意设置的错误及正向对照见本例说明，不能直接作为法律结论。",
+    "只核对引用抽取、条号归一和本地原文存在性；责任、事实涵摄与胜诉判断均不在机器预期内。"
+  ],
+  "manualChecks": [
+    "应按85、171顺序产生两行，民诉法归一为中华人民共和国民事诉讼法。"
+  ],
+  "knownGaps": [],
+  "expected": {
+    "status": "checked",
+    "asOf": "2026-12-06",
+    "source": "text",
+    "rows": [
+      {
+        "citation": {
+          "kind": "statute",
+          "law": "中华人民共和国民事诉讼法",
+          "article": 85
+        },
+        "verification": {
+          "lawStatus": "found",
+          "articleStatus": "found",
+          "quote": {
+            "status": "not_quoted"
+          },
+          "relevance": "待律师判断",
+          "version": {
+            "id": "b02b91f88bcb585ed8b7b01c48fd3ab030bcd8fe8cb8204f3de4903daa75853f",
+            "title": "中华人民共和国民事诉讼法",
+            "status": "current",
+            "asOfStatus": "current"
+          }
+        },
+        "misidentified": false
+      },
+      {
+        "citation": {
+          "kind": "statute",
+          "law": "中华人民共和国民事诉讼法",
+          "article": 171
+        },
+        "verification": {
+          "lawStatus": "found",
+          "articleStatus": "found",
+          "quote": {
+            "status": "not_quoted"
+          },
+          "relevance": "待律师判断",
+          "version": {
+            "id": "b02b91f88bcb585ed8b7b01c48fd3ab030bcd8fe8cb8204f3de4903daa75853f",
+            "title": "中华人民共和国民事诉讼法",
+            "status": "current",
+            "asOfStatus": "current"
+          }
+        },
+        "misidentified": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "stale-law-009",
+  "category": "stale-law",
+  "title": "历史事实正向对照：当时有效与现在历史同时保留",
+  "status": "draft",
+  "synthetic": true,
+  "adapter": "cite-check",
+  "inputFile": "input.json",
+  "basis": [
+    {
+      "law": "中华人民共和国公司法（2005年修订）",
+      "article": "第二十六条",
+      "url": "https://zjt.ln.gov.cn/zjt/tftz/50B32ADCBBB24A04A3522C338A6854C1/index.shtml"
+    }
+  ],
+  "notes": [
+    "运行时今天固定为2026-12-06，适用核对日期见input.request.asOf；全部材料均为合成草稿，故意设置的错误及正向对照见本例说明，不能直接作为法律结论。",
+    "这是反例控制：asOf固定2008-05-01，today固定2026-12-06；不是把所有旧法引文都判错。"
+  ],
+  "manualChecks": [
+    "version.status为historical而version.asOfStatus为current；两者不可合并。",
+    "即使所选历史日期有效，具体事实适用与文书结论仍待律师判断。"
+  ],
+  "knownGaps": [],
+  "expected": {
+    "status": "checked",
+    "asOf": "2008-05-01",
+    "source": "text",
+    "rows": [
+      {
+        "citation": {
+          "kind": "statute",
+          "law": "中华人民共和国公司法",
+          "article": 26,
+          "edition": "2005"
+        },
+        "verification": {
+          "lawStatus": "found",
+          "articleStatus": "found",
+          "quote": {
+            "status": "not_quoted"
+          },
+          "relevance": "待律师判断",
+          "version": {
+            "id": "d663948bcbc52f96bce5d8cc9ad5115b6918079ecb0e1eb2e37fabe08e77c65b",
+            "title": "中华人民共和国公司法",
+            "status": "historical",
+            "asOfStatus": "current"
+          }
+        },
+        "misidentified": false
+      }
+    ]
+  }
+}
