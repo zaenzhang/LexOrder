@@ -29,7 +29,7 @@ function locateServerDistDir() {
   return candidates.find((dir) => existsSync(path.join(dir, "word-addin.js"))) ?? null;
 }
 
-function locateEmbeddedServerPath() {
+export function locateEmbeddedServerPath() {
   const devPath = path.resolve(__runtimeDir, "..", "..", "server", "dist", "embedded.js");
   const packagedPaths = [
     path.resolve(__runtimeDir, "..", "server", "dist", "embedded.js"),

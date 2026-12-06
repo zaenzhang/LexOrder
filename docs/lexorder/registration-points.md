@@ -479,7 +479,7 @@ trial.notice_title
 | 文件与行号 | 行数 | 用途 |
 | --- | ---: | --- |
 | `packages/types/package.json:39、40` | 2 | 导出法域和案件信息的共享类型。 |
-| `apps/server/src/server.ts:177、178、2056、2057` | 4 | 挂载 Lexorder 接口，在服务启动时安装随包技能。 |
+| `apps/server/src/server.ts:177、178、2057、2058` | 4 | 挂载 Lexorder 接口，在服务启动时安装随包技能。 |
 | `apps/server/scripts/build-opencode-plugins.ts:14` | 1 | 构建 Lexorder OpenCode 插件。 |
 | `apps/server/src/legalwork-extensions-plugin-path.ts:55` | 1 | 解析开发版和安装包的插件入口。 |
 | `apps/server/src/legalwork-runtime-config.ts:57、373` | 2 | 在运行时加载三个工具和法域提醒。 |
@@ -491,9 +491,29 @@ trial.notice_title
 | --- | ---: | --- |
 | `apps/app/src/app/lib/legalwork-server.ts:1768` | 1 | 沿用已有服务器客户端和凭据发送 Lexorder 请求。 |
 | `apps/app/src/react-app/domains/workspace/project-home.tsx:5、6、169、170` | 4 | 把法域和案件信息入口放在项目标题旁。 |
-| `apps/app/src/react-app/domains/settings/pages/shell-view.tsx:18、19、38、39` | 4 | 在语言下方挂载默认法域和外部法规目录。 |
+| `apps/app/src/react-app/domains/settings/pages/shell-view.tsx:18、19、39、40` | 4 | 在语言下方挂载默认法域和外部法规目录。 |
 | `apps/app/src/react-app/domains/workspace/create-project-modal.tsx:5、6、7、37、69、70、71、98、156、168` | 10 | 预填并传递本次新建项目的法域。 |
 | `apps/app/src/react-app/shell/session-route.tsx:183、2407、2408、2412` | 4 | 创建项目成功后独立保存法域，随后进入项目。 |
 | `apps/app/src/react-app/shell/welcome-route.tsx:12、76、77、81` | 4 | 首次创建项目成功后保存默认适用法域。 |
 | `apps/app/src/i18n/locales/zh.ts:9–50` | 42 | 登记简体中文案件界面文案。 |
 | `apps/app/src/i18n/locales/en.ts:8–49` | 42 | 登记英文案件界面文案。 |
+
+## 阶段 1B · 国内模型与下载源
+
+| 文件与行号 | 行数 | 用途 |
+| --- | ---: | --- |
+| `packages/types/package.json:41` | 1 | 导出共享下载源类型及错误标记读取函数。 |
+| `packages/types/src/ocr.ts:22` | 1 | 让 OCR 下载状态携带来源校验错误。 |
+| `apps/server/src/server.ts:179、928` | 2 | 向 OCR 安装器传入按当前设置选择来源的传输函数。 |
+| `apps/server/src/embedded.ts:50` | 1 | 向桌面录音下载器提供同一来源设置和取文件逻辑。 |
+| `apps/server/src/ocr/models.ts:34–35` | 2 | 区分传输失败和文件超出预期大小，保留原始校验标准。 |
+| `apps/server/src/ocr/runtime.ts:6、92–95` | 5 | 把确认属于下载源的失败原因送到已有 OCR 状态界面。 |
+| `apps/desktop/electron/runtime.mjs:32` | 1 | 复用当前开发版或安装包中的服务端模块路径。 |
+| `apps/desktop/electron/audio/model-manager.mjs:22、199、362、415、426` | 5 | 在语音和说话人模型下载链路读取当前来源、校验固定版本和检查续用文件。 |
+| `apps/app/src/react-app/domains/connections/provider-auth/provider-auth-modal.tsx:68–69、147、1106、1446` | 5 | 接入供应商列表、模型表单预选及域名与地域显示。 |
+| `apps/app/src/react-app/domains/settings/pages/shell-view.tsx:20、41` | 2 | 在设置的自定义页挂载模型下载源。 |
+| `apps/app/src/react-app/domains/settings/pages/ocr-settings-section.tsx:3、268` | 2 | 在 OCR 安装状态显示校验失败或缺少离线文件的说明。 |
+| `apps/app/src/react-app/domains/recorder/model-manager.tsx:20、108` | 2 | 在语音模型管理里显示本地文件和校验错误。 |
+| `apps/app/src/react-app/domains/recorder/recorder-setup.tsx:32、528` | 2 | 在首次录音设置里显示同样的来源错误。 |
+| `apps/app/src/i18n/locales/zh.ts:51–80` | 30 | 登记简体中文模型与下载源文案。 |
+| `apps/app/src/i18n/locales/en.ts:50–79` | 30 | 登记英文模型与下载源文案。 |

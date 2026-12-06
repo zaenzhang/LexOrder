@@ -19,6 +19,7 @@ export type OcrSettingsView = {
   installation: { engineId: string; stage: "runtime" | "dependencies" | "models" | "checking" | "complete" | "failed" | "cancelled";
     /** Current file transfer; omitted for setup stages and older servers. */
     download?: { received: number; total: number };
+    modelSourceError?: string;
   } | null;
   /** Absent on older servers. Layout is shared by all OCR providers, not a selectable OCR engine. */
   layout?: { model: string; bytes: number; status: "ready" | "not-installed" };

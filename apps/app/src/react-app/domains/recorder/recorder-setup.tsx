@@ -29,6 +29,7 @@ import { Progress } from "@/components/ui/progress";
 import { SectionHeading } from "../../design-system/surface";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
+import { modelSourceError } from "@/lexorder/model-source-error";
 import type {
   AudioCapturePermissions,
   AudioPermissionState,
@@ -524,7 +525,7 @@ export function RecorderSetup(props: { demo: boolean; onFinished: () => void }) 
                           </div>
                         ) : null}
                         {!demo && model?.state === "error" && model.error ? (
-                          <div className="mt-1 text-xs text-danger">{model.error}</div>
+                          <div className="mt-1 text-xs text-danger">{modelSourceError(model.error)}</div>
                         ) : null}
                       </div>
                       <span className="flex shrink-0 items-center gap-1.5">

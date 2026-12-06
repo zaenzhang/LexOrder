@@ -3,6 +3,7 @@ import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { OcrSettingsView } from "@legalwork/types/ocr";
+import { modelSourceProblem } from "@legalwork/types/lexorder-model-source";
 import { createLocalOcrEngine, type LocalOcrRuntime } from "./local.js";
 import type { LocalEngineSettings } from "./settings.js";
 import { ApiError } from "../errors.js";
@@ -88,7 +89,12 @@ export class OcrRuntime {
         await work(controller.signal, stage);
         controller.signal.throwIfAborted();
         stage("complete");
-      } catch { stage(controller.signal.aborted ? "cancelled" : "failed"); }
+      } catch (error) {
+        stage(controller.signal.aborted ? "cancelled" : "failed");
+        if (!controller.signal.aborted && this.installation && error instanceof Error && modelSourceProblem(error.message)) {
+          this.installation.modelSourceError = error.message;
+        }
+      }
       finally { this.controller = undefined; }
     })();
   }

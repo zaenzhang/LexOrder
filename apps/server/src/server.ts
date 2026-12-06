@@ -176,6 +176,7 @@ import { registerWorkdayRoutes, checkScheduledWorkday, readCaptureSettings } fro
 import { registerCalendarRoutes } from "./routes/calendar.js";
 import { registerLexorderRoutes } from "./routes/lexorder.js";
 import { ensureLexorderSkills } from "./lexorder/skills-install.js";
+import { lexorderModelFetch } from "./lexorder/model-mirrors.js";
 import { registerReviewRoutes } from "./routes/reviews.js";
 import { ReviewDefaults } from "./reviews/storage.js";
 import { ReviewLibrary } from "./reviews/library.js";
@@ -924,7 +925,7 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
     createClient: (workspace, directory) =>
       createDirectoryOpencodeClient(config, workspace, directory),
   });
-  const ocr = new OcrManager(join(config.configPath ? dirname(resolve(config.configPath)) : join(homedir(), ".config", "legalwork"), "ocr"), () => orgOcr(config), runtimeOptions.modelDownloadFetch);
+  const ocr = new OcrManager(join(config.configPath ? dirname(resolve(config.configPath)) : join(homedir(), ".config", "legalwork"), "ocr"), () => orgOcr(config), lexorderModelFetch(config, runtimeOptions.modelDownloadFetch));
   const preparation = new DocumentPreparation(ocr, { layout: runtimeOptions.documentLayout });
   const corpus = new CorpusService({
     selection: async () => {

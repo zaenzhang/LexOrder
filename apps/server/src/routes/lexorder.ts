@@ -4,6 +4,7 @@ import { z } from "zod";
 import { calendarStore } from "../calendar/store.js";
 import { ApiError } from "../errors.js";
 import { readLegalContext, writeLegalContext } from "../lexorder/legal-context-store.js";
+import { ModelSourceSchema, readModelSource, writeModelSource } from "../lexorder/model-mirrors.js";
 import { readMatterFacts, writeMatterFacts } from "../lexorder/matter/store.js";
 import {
   lookupStatute, readStatuteSettings, StatuteLookupSchema, StatuteSettingsSchema,
@@ -58,6 +59,11 @@ export function registerLexorderRoutes(options: RouteOptions) {
   });
   workspaceRoute("GET", "matter-facts", async (_ctx, workspace) => readMatterFacts(workspace.path));
   workspaceRoute("PUT", "matter-facts", async (ctx, workspace) => writeMatterFacts(workspace.path, await input(ctx, MatterFactsPatchSchema)));
+  addRoute(routes, "GET", "/lexorder/model-source", "host", async () => jsonResponse(await readModelSource(config)));
+  addRoute(routes, "PUT", "/lexorder/model-source", "host", async ctx => {
+    ensureWritable(config);
+    return jsonResponse(await writeModelSource(config, await input(ctx, ModelSourceSchema)));
+  });
   addRoute(routes, "GET", "/lexorder/statutes/settings", "host", async () => jsonResponse(await readStatuteSettings(config)));
   addRoute(routes, "PUT", "/lexorder/statutes/settings", "host", async ctx => {
     ensureWritable(config);

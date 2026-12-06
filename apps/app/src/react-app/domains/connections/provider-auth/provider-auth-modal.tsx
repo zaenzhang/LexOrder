@@ -65,6 +65,8 @@ import {
   type LocalRuntimeTemplate,
 } from "./local-templates";
 import { findCustomModelLimitProblem } from "./custom-provider-config";
+import { cnBrandedProviderTemplates, cnProviderModelDrafts } from "@/lexorder/cn-provider-templates";
+import { ProviderDestinationLabel } from "@/lexorder/provider-destination-label";
 import { ChatGptPlanCard } from "./chatgpt-plan-card";
 import { isAnthropicProvider, supportedProviderAuthMethods } from "./methods";
 
@@ -142,6 +144,7 @@ type BrandedCustomProvider = {
 // Built per call, not once at import: `t()` reads the current language, so a
 // module-level constant would freeze these descriptions.
 const brandedCustomProviders = (): BrandedCustomProvider[] => [
+  ...cnBrandedProviderTemplates(),
   {
     id: "lmstudio",
     name: "LM Studio",
@@ -1100,7 +1103,7 @@ export default function ProviderAuthModal(props: ProviderAuthModalProps) {
     setCustomShowLocalTemplates(false);
     setCustomTemplateId(null);
     setCustomModelInput("");
-    setCustomModels([]);
+    setCustomModels(cnProviderModelDrafts(branded?.id));
     setCustomDeselectedModels([]);
     setCustomModelSearch("");
     setCustomFetchedModels([]);
@@ -1440,7 +1443,7 @@ export default function ProviderAuthModal(props: ProviderAuthModalProps) {
                                 </div>
                               ) : (
                                 <div className="truncate font-mono text-[11px] text-dls-secondary">
-                                  {entry.id}
+                                  <ProviderDestinationLabel providerId={entry.id} />
                                 </div>
                               )}
                             </div>

@@ -19,6 +19,7 @@ import { pipeline } from "node:stream/promises";
 import os from "node:os";
 
 import { AUDIO_MODEL_CATALOG, DIARIZATION_MODELS, VAD_MODEL, findAudioModel } from "./model-catalog.mjs";
+import { fetchLexorderSpeechAsset, verifiedSpeechAssetOnDisk } from "../lexorder-model-fetch.mjs";
 
 const DIARIZATION_ID = "__diarization__";
 
@@ -195,7 +196,7 @@ export class AudioModelManager {
       let downloadedSoFar = 0;
       for (const file of entry.files) {
         const target = path.join(dir, file.name);
-        if (isCompleteFile(target)) {
+        if (isCompleteFile(target) && await verifiedSpeechAssetOnDisk(file.url, target, controller.signal)) {
           downloadedSoFar += statOrNull(target)?.size ?? 0;
           continue;
         }
@@ -358,7 +359,7 @@ export class AudioModelManager {
       let downloadedSoFar = 0;
       for (const file of files) {
         const target = path.join(dir, file.fileName);
-        if (isCompleteFile(target)) {
+        if (isCompleteFile(target) && await verifiedSpeechAssetOnDisk(file.url, target, controller.signal)) {
           downloadedSoFar += statOrNull(target)?.size ?? 0;
           continue;
         }
@@ -411,7 +412,7 @@ function isCompleteFile(filePath) {
 
 async function fetchContentLength(url, signal) {
   try {
-    const response = await fetch(url, { method: "HEAD", redirect: "follow", signal });
+    const response = await fetchLexorderSpeechAsset(url, { method: "HEAD", redirect: "follow", signal });
     if (!response.ok) return null;
     const length = Number.parseInt(response.headers.get("content-length") ?? "", 10);
     return Number.isFinite(length) && length > 0 ? length : null;
@@ -422,7 +423,7 @@ async function fetchContentLength(url, signal) {
 
 async function downloadFile(url, target, signal, onProgress) {
   const partPath = `${target}.part`;
-  const response = await fetch(url, { redirect: "follow", signal });
+  const response = await fetchLexorderSpeechAsset(url, { redirect: "follow", signal });
   if (!response.ok || !response.body) {
     throw new Error(`Download failed (${response.status}) for ${url}`);
   }

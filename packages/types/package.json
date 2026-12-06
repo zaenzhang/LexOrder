@@ -38,6 +38,7 @@
     "./lexorder-flags": "./src/lexorder-flags.ts",
     "./lexorder-legal-context": "./src/lexorder-legal-context.ts",
     "./lexorder-matter": "./src/lexorder-matter.ts",
+    "./lexorder-model-source": "./src/lexorder-model-source.ts",
     "./usage-control": "./src/usage-control.ts",
     "./provider-usage-limit": "./src/provider-usage-limit.ts",
     "./eigenwelt-deployment": "./src/eigenwelt-deployment.ts",
