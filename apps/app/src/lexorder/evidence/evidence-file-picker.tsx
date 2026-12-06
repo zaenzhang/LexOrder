@@ -22,7 +22,7 @@ export function EvidenceFilePicker({ client, workspaceId, existingPaths, onAdd, 
   const [selected, setSelected] = useState<LegalworkWorkspaceDirectoryEntry[]>([]);
   const id = useId();
   const listing = useQuery({
-    queryKey: ["lexorder-evidence-files", client.baseUrl, workspaceId, path],
+    queryKey: ["lexorder-evidence-files", client.baseUrl, workspaceId, path, client.credentialScope],
     queryFn: () => client.listWorkspaceDirectory(workspaceId, path),
   });
   const entries = (listing.data?.entries ?? []).filter(entry => !entry.name.startsWith(".")
