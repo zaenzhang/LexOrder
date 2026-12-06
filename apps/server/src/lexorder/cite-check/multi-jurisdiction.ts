@@ -1,0 +1,203 @@
+import { join } from "node:path";
+import { z } from "zod";
+import type { CiteCheckCitation, CiteCheckVerification } from "@legalwork/types/lexorder-cite-check";
+import type { LegalContext } from "@legalwork/types/lexorder-legal-context";
+import { ApiError } from "../../errors.js";
+import { readJson } from "../json-store.js";
+import { lexorderResources } from "../resources.js";
+import {
+  caseJurisdictions, jurisdictionLabel, normalizeJurisdictionCode,
+  type JurisdictionCitationCoverage,
+} from "../multi-jurisdiction-schema.js";
+import { verifyCitation, type CiteCheckLibrary } from "./verify.js";
+
+const basisSchema = z.object({ name: z.string().min(1), article: z.string().min(1), officialUrls: z.array(z.url()).min(1) });
+const ruleSchema = z.object({
+  id: z.string().min(1), kind: z.enum(["statute", "case"]), pattern: z.string().min(1), normalize: z.string().min(1),
+  status: z.literal("draft"), basis: basisSchema, notes: z.string(),
+});
+const profileSchema = z.object({
+  jurisdiction: z.string().min(1), profileId: z.string().min(1), version: z.string().min(1), status: z.literal("draft"),
+  notes: z.string(), rules: z.array(ruleSchema),
+  provenance: z.object({ repository: z.string(), path: z.string(), blobSha: z.string().regex(/^[a-f0-9]{40}$/u) }),
+});
+const registrySchema = z.object({ version: z.literal(1), status: z.literal("draft"), profiles: z.array(profileSchema) });
+export type CitationProfile = z.infer<typeof profileSchema>;
+
+/** Structurally identical to the existing safe DOCX/text extractor's paragraph output. */
+export type CitationParagraph = {
+  text: string; number: number; section: number; page?: number; part?: "footnotes" | "endnotes";
+};
+type ProfileMatch = { jurisdiction: string; profileId: string; ruleId: string; normalized: string; notes: string[] };
+type LocatedMatch = { citation: CiteCheckCitation; profile: ProfileMatch };
+export type JurisdictionCitation = {
+  citation: CiteCheckCitation;
+  status: "identified" | "needs_review";
+  matches: ProfileMatch[];
+};
+export type MultiJurisdictionExtraction = {
+  citations: JurisdictionCitation[];
+  coverage: JurisdictionCitationCoverage;
+};
+
+function jsPattern(pattern: string): RegExp {
+  return new RegExp(pattern.replaceAll("(?P<", "(?<"), "gu");
+}
+
+export async function loadCitationProfiles(): Promise<CitationProfile[]> {
+  try {
+    const registry = registrySchema.parse(await readJson(join(lexorderResources(), "citation-profiles.json")));
+    const seen = new Set<string>();
+    for (const profile of registry.profiles) {
+      const code = normalizeJurisdictionCode(profile.jurisdiction);
+      if (code === "cn-hk" || code === "cn-mainland" || seen.has(code)) {
+        throw new Error("占位档案、重复档案或大陆专用规则不能覆盖现有实现。");
+      }
+      seen.add(code);
+      const rules = new Set<string>();
+      for (const rule of profile.rules) {
+        if (rules.has(rule.id) || jsPattern(rule.pattern).test("")) throw new Error("引注规则重复或匹配空文本。");
+        rules.add(rule.id);
+      }
+    }
+    return registry.profiles;
+  } catch (error) {
+    throw new ApiError(500, "lexorder_citation_profiles", "随包多法域引注档案无法读取，请重新安装完整资源。", {
+      detail: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+function selectedProfiles(context: LegalContext, profiles: readonly CitationProfile[]) {
+  const selected = caseJurisdictions(context);
+  const ids = new Set(selected);
+  // The reference state profiles inherit federal citation syntax, not federal governing law.
+  if (["US-CA", "US-NY", "US-DE"].some(code => ids.has(code))) ids.add("US-FED");
+  return { selected, active: profiles.filter(profile => ids.has(normalizeJurisdictionCode(profile.jurisdiction))) };
+}
+
+export function citationCoverage(context: LegalContext, profiles: readonly CitationProfile[]): JurisdictionCitationCoverage {
+  const { selected, active } = selectedProfiles(context, profiles);
+  const supported = new Set(["cn-mainland", ...active.map(profile => normalizeJurisdictionCode(profile.jurisdiction))]);
+  const unsupported = selected.filter(code => code !== "cn-hk" && !supported.has(code));
+  const placeholders = selected.filter(code => code === "cn-hk");
+  return {
+    status: "draft", selected,
+    context: { forum: context.forum, governingLaw: [...context.governingLaw], comparative: [...context.comparative], asOf: context.asOf },
+    profiles: [
+      ...(selected.includes("cn-mainland") ? [{ jurisdiction: "cn-mainland", profileId: "cn-mainland", version: "bundled" }] : []),
+      ...active.map(({ jurisdiction, profileId, version }) => ({ jurisdiction, profileId, version })),
+    ],
+    unsupported, placeholders,
+    notes: [
+      "引注规则取法院地、准据法和比较法所选档案的并集；语法命中不证明法律适用或现行有效。",
+      ...(selected.length ? [] : ["尚未设置法域；请在案件标题旁设置后重新核对。"]),
+      ...(unsupported.length ? [`尚无引注档案：${unsupported.map(jurisdictionLabel).join("、")}。未识别不等于不存在引用。`] : []),
+      ...(placeholders.length ? ["中国香港保持占位，未启用引注或期限规则。"] : []),
+      ...(active.some(profile => profile.jurisdiction === "US-FED") && !selected.includes("US-FED")
+        ? ["美国州级档案继承联邦引注格式；此继承不改变本案准据法。"] : []),
+    ],
+  };
+}
+
+function normalizeMatch(template: string, match: RegExpMatchArray): string {
+  return template.replace(/\$\{([A-Za-z][A-Za-z0-9_]*)\}/gu, (_token, key: string) => match.groups?.[key] ?? "");
+}
+
+function foreignMatches(paragraph: CitationParagraph, profile: CitationProfile): LocatedMatch[] {
+  const rows: LocatedMatch[] = [];
+  for (const rule of profile.rules) {
+    for (const match of paragraph.text.matchAll(jsPattern(rule.pattern))) {
+      if (!match[0] || match.index === undefined) continue;
+      const normalized = normalizeMatch(rule.normalize, match);
+      const location = {
+        paragraph: paragraph.number, page: paragraph.page, part: paragraph.part,
+        start: match.index, end: match.index + match[0].length,
+      };
+      const citation: CiteCheckCitation = rule.kind === "case"
+        ? { kind: "case_number", raw: match[0], location, caseNumber: normalized }
+        : { kind: "statute", raw: match[0], location, law: match.groups?.title };
+      rows.push({ citation, profile: {
+        jurisdiction: normalizeJurisdictionCode(profile.jurisdiction), profileId: profile.profileId, ruleId: rule.id, normalized,
+        notes: [
+          `${profile.profileId}@${profile.version}/${rule.id}（草案）：${normalized}`,
+          `${rule.basis.name}；${rule.basis.article}；${rule.basis.officialUrls.join("；")}`,
+          ...(rule.notes ? [rule.notes] : []),
+        ],
+      } });
+    }
+  }
+  return rows;
+}
+
+function sameParagraph(left: CiteCheckCitation, right: CiteCheckCitation): boolean {
+  return left.location.paragraph === right.location.paragraph && left.location.part === right.location.part
+    && left.location.page === right.location.page;
+}
+
+/** The caller supplies existing CN extraction and paragraph reading; no duplicate DOCX parser. */
+export function extractMultiJurisdictionCitations(
+  paragraphs: readonly CitationParagraph[], context: LegalContext,
+  mainlandCitations: readonly CiteCheckCitation[], profiles: readonly CitationProfile[],
+): MultiJurisdictionExtraction {
+  const { selected, active } = selectedProfiles(context, profiles);
+  const candidates: LocatedMatch[] = selected.includes("cn-mainland") ? mainlandCitations.map(citation => ({
+    citation, profile: { jurisdiction: "cn-mainland", profileId: "cn-mainland", ruleId: "existing-extractor",
+      normalized: citation.raw, notes: [] },
+  })) : [];
+  for (const paragraph of paragraphs) {
+    for (const profile of active) {
+      candidates.push(...foreignMatches(paragraph, profile));
+      if (candidates.length > 10_000) throw new ApiError(413, "lexorder_cite_check_count", "识别候选过多，请分段核对。");
+    }
+  }
+  candidates.sort((left, right) => left.citation.location.paragraph - right.citation.location.paragraph
+    || left.citation.location.start - right.citation.location.start || right.citation.location.end - left.citation.location.end);
+
+  const citations: JurisdictionCitation[] = [];
+  for (const candidate of candidates) {
+    const previous = citations.at(-1);
+    const overlaps = previous && sameParagraph(previous.citation, candidate.citation)
+      && candidate.citation.location.start < previous.citation.location.end;
+    if (!overlaps) {
+      citations.push({ citation: candidate.citation, status: "identified", matches: [candidate.profile] });
+      continue;
+    }
+    const duplicate = previous.matches.some(match => match.profileId === candidate.profile.profileId
+      && match.ruleId === candidate.profile.ruleId && match.normalized === candidate.profile.normalized);
+    if (!duplicate) previous.matches.push(candidate.profile);
+    // Keep a representative spanning the full overlap, so a shorter foreign pattern
+    // cannot evade ambiguity just because another profile includes a subsection.
+    if (candidate.citation.location.end > previous.citation.location.end) {
+      const paragraph = paragraphs.find(row => row.number === candidate.citation.location.paragraph
+        && row.part === candidate.citation.location.part && row.page === candidate.citation.location.page);
+      previous.citation = { ...previous.citation,
+        raw: paragraph?.text.slice(previous.citation.location.start, candidate.citation.location.end) ?? previous.citation.raw,
+        location: { ...previous.citation.location, end: candidate.citation.location.end },
+      };
+    }
+    if (new Set(previous.matches.map(match => match.jurisdiction)).size > 1 || previous.matches.length > 1) {
+      previous.status = "needs_review";
+    }
+  }
+  return { citations, coverage: citationCoverage(context, profiles) };
+}
+
+export async function verifyJurisdictionCitation(
+  result: JurisdictionCitation, library: CiteCheckLibrary, asOf: string, today: string,
+): Promise<CiteCheckVerification> {
+  const jurisdictions = [...new Set(result.matches.map(match => match.jurisdiction))];
+  if (result.status === "identified" && jurisdictions.length === 1 && jurisdictions[0] === "cn-mainland") {
+    return verifyCitation(result.citation, library, asOf, today);
+  }
+  return {
+    lawStatus: "unresolved", articleStatus: "unresolved", quote: { status: "unavailable" }, relevance: "待律师判断",
+    notes: [
+      result.status === "needs_review"
+        ? `待核：同一处引用命中多个档案或读法（${jurisdictions.map(jurisdictionLabel).join("、")}），未自动选定法域。`
+        : `待核：已按${jurisdictions.map(jurisdictionLabel).join("、")}草案档案识别格式，尚未核对原文、效力与适用性。`,
+      ...result.matches.flatMap(match => match.notes),
+    ],
+  };
+}
+
