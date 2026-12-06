@@ -26,7 +26,7 @@ function SettingsEditor({ client, initial }: { client: LegalworkServerClient; in
   const provinces = provinceOptions.some(option => option.value === values.provinceCode)
     ? provinceOptions : [...provinceOptions, { value: values.provinceCode, label: values.provinceCode + "（全国参考）" }];
   return <form className="space-y-4" onSubmit={event => { event.preventDefault(); save.mutate(); }}>
-    <fieldset disabled={save.isPending} className="grid gap-4 sm:grid-cols-2">
+    <fieldset disabled={save.isPending} className="min-w-0 grid gap-4 sm:grid-cols-2">
       <Choice label="默认计费币种" value={values.defaultCurrency} options={currencyOptions}
         onChange={defaultCurrency => change({ defaultCurrency })} />
       <Choice label="律所所在地" value={values.provinceCode} options={provinces}

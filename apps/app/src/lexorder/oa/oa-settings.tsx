@@ -30,8 +30,8 @@ import {
   listOaMappings, oaQueryKey, pullOaMatters, pushOaMatter, resolveOaConflict, saveOaSettings,
 } from "./client";
 
-const panelClass = "space-y-4 rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)] bg-[var(--lw-surface)] p-4";
-const mutedClass = "text-sm text-[var(--lw-text-secondary)]";
+const panelClass = "min-w-0 space-y-4 rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)] bg-[var(--lw-surface)] p-4";
+const mutedClass = "wrap-anywhere text-sm text-[var(--lw-text-secondary)]";
 const fieldLabels: Record<OaMatterField, string> = {
   caseNumber: "案号", court: "法院／机构", cause: "案由", instance: "审级", judge: "承办人员",
   lawyer: "律师", parties: "当事人", procedureType: "程序类型", receivedDate: "收案日期",
@@ -127,23 +127,23 @@ function SettingsEditor({ client, initial, mappings, busy, onDirtyChange, onSave
     if (!save.isPending && !busy) save.mutate();
   }}>
     <h3 className="font-medium">连接与同步设置</h3>
-    <fieldset disabled={save.isPending || busy} className="space-y-4">
+    <fieldset disabled={save.isPending || busy} className="min-w-0 space-y-4">
       <Toggle label="启用 OA 连接" checked={draft.enabled} onChange={value => update("enabled", value)} />
-      <label className="grid gap-1 text-sm">OA 服务地址<Input type="url" maxLength={2048} required={draft.enabled}
+      <label className="grid min-w-0 gap-1 text-sm">OA 服务地址<Input type="url" maxLength={2048} required={draft.enabled}
         value={draft.baseUrl} placeholder="https://oa.example.com/" onChange={event => update("baseUrl", event.currentTarget.value)} /></label>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-sm">推送接口路径<Input maxLength={2048} value={draft.pushPath}
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+        <label className="grid min-w-0 gap-1 text-sm">推送接口路径<Input maxLength={2048} value={draft.pushPath}
           required={draft.enabled} placeholder="/api/cases" onChange={event => update("pushPath", event.currentTarget.value)} /></label>
-        <label className="grid gap-1 text-sm">拉取接口路径<Input maxLength={2048} value={draft.pullPath}
+        <label className="grid min-w-0 gap-1 text-sm">拉取接口路径<Input maxLength={2048} value={draft.pullPath}
           required={draft.enabled} placeholder="/api/cases" onChange={event => update("pullPath", event.currentTarget.value)} /></label>
-        <div className="grid gap-1 text-sm"><Label htmlFor={methodId}>推送方式</Label>
+        <div className="grid min-w-0 gap-1 text-sm"><Label htmlFor={methodId}>推送方式</Label>
           <Select value={draft.pushMethod} onValueChange={value => {
             if (value === "POST" || value === "PUT" || value === "PATCH") update("pushMethod", value);
           }}><SelectTrigger id={methodId} className="w-full"><SelectValue /></SelectTrigger><SelectContent>
             <SelectItem value="POST">新增或同步（POST）</SelectItem><SelectItem value="PUT">完整更新（PUT）</SelectItem><SelectItem value="PATCH">部分更新（PATCH）</SelectItem>
           </SelectContent></Select>
         </div>
-        <div className="grid gap-1 text-sm"><Label htmlFor={mappingId}>字段映射</Label>
+        <div className="grid min-w-0 gap-1 text-sm"><Label htmlFor={mappingId}>字段映射</Label>
           <Select value={draft.mappingId} onValueChange={value => {
             if (typeof value === "string" && mappings.some(item => item.id === value)) update("mappingId", value);
           }}><SelectTrigger id={mappingId} className="w-full"><SelectValue>{selectedMapping?.name ?? draft.mappingId}</SelectValue></SelectTrigger>
@@ -153,7 +153,7 @@ function SettingsEditor({ client, initial, mappings, busy, onDirtyChange, onSave
       </div>
       {selectedMapping && <p className={mutedClass}>{selectedMapping.description}</p>}
       {mappings.length === 0 && <p className={mutedClass}>尚无可选字段映射，请刷新设置后重试。</p>}
-      <div className="grid gap-1 text-sm"><Label htmlFor={authId}>鉴权方式</Label>
+      <div className="grid min-w-0 gap-1 text-sm"><Label htmlFor={authId}>鉴权方式</Label>
         <Select value={draft.auth.kind} onValueChange={value => {
           const parsed = OaAuthKindSchema.safeParse(value);
           if (parsed.success) update("auth", { ...draft.auth, kind: parsed.data, secret: "" });
@@ -161,19 +161,19 @@ function SettingsEditor({ client, initial, mappings, busy, onDirtyChange, onSave
           <SelectContent>{OaAuthKindSchema.options.map(kind => <SelectItem key={kind} value={kind}>{authLabels[kind]}</SelectItem>)}</SelectContent>
         </Select>
       </div>
-      {draft.auth.kind === "basic" && <label className="grid gap-1 text-sm">用户名<Input value={draft.auth.username}
+      {draft.auth.kind === "basic" && <label className="grid min-w-0 gap-1 text-sm">用户名<Input value={draft.auth.username}
         maxLength={500} required autoComplete="username" onChange={event => updateAuth("username", event.currentTarget.value)} /></label>}
-      {draft.auth.kind === "header" && <label className="grid gap-1 text-sm">请求头名称<Input value={draft.auth.headerName}
+      {draft.auth.kind === "header" && <label className="grid min-w-0 gap-1 text-sm">请求头名称<Input value={draft.auth.headerName}
         maxLength={100} required placeholder="X-API-Key" onChange={event => updateAuth("headerName", event.currentTarget.value)} /></label>}
-      {draft.auth.kind === "signature" && <div className="grid gap-3 sm:grid-cols-3">
-        <label className="grid gap-1 text-sm">密钥标识<Input value={draft.auth.keyId} maxLength={500}
+      {draft.auth.kind === "signature" && <div className="grid min-w-0 gap-3 sm:grid-cols-3">
+        <label className="grid min-w-0 gap-1 text-sm">密钥标识<Input value={draft.auth.keyId} maxLength={500}
           onChange={event => updateAuth("keyId", event.currentTarget.value)} /></label>
-        <label className="grid gap-1 text-sm">签名请求头<Input value={draft.auth.signatureHeader} maxLength={100} required
+        <label className="grid min-w-0 gap-1 text-sm">签名请求头<Input value={draft.auth.signatureHeader} maxLength={100} required
           onChange={event => updateAuth("signatureHeader", event.currentTarget.value)} /></label>
-        <label className="grid gap-1 text-sm">时间戳请求头<Input value={draft.auth.timestampHeader} maxLength={100} required
+        <label className="grid min-w-0 gap-1 text-sm">时间戳请求头<Input value={draft.auth.timestampHeader} maxLength={100} required
           onChange={event => updateAuth("timestampHeader", event.currentTarget.value)} /></label>
       </div>}
-      {draft.auth.kind !== "none" && <label className="grid gap-1 text-sm">{secretLabel}<Input type="password" autoComplete="new-password"
+      {draft.auth.kind !== "none" && <label className="grid min-w-0 gap-1 text-sm">{secretLabel}<Input type="password" autoComplete="new-password"
         required={secretRequired} value={draft.auth.secret ?? ""} maxLength={8192}
         placeholder={secretRequired ? "请输入" + secretLabel : "已保存，留空保留现值"}
         onChange={event => updateAuth("secret", event.currentTarget.value)} />
@@ -181,12 +181,12 @@ function SettingsEditor({ client, initial, mappings, busy, onDirtyChange, onSave
       </label>}
       <Toggle label="案件变更时自动推送，并允许手动推送" checked={draft.pushEnabled} onChange={value => update("pushEnabled", value)} />
       <Toggle label="定时拉取 OA 案件清单" checked={draft.pullEnabled} onChange={value => update("pullEnabled", value)} />
-      <div className="grid gap-3 sm:grid-cols-3">
-        <label className="grid gap-1 text-sm">拉取间隔（分钟）<Input type="number" min={1} max={1440} step={1} required value={Number.isFinite(draft.intervalMinutes) ? draft.intervalMinutes : ""}
+      <div className="grid min-w-0 gap-3 sm:grid-cols-3">
+        <label className="grid min-w-0 gap-1 text-sm">拉取间隔（分钟）<Input type="number" min={1} max={1440} step={1} required value={Number.isFinite(draft.intervalMinutes) ? draft.intervalMinutes : ""}
           onChange={event => update("intervalMinutes", event.currentTarget.valueAsNumber)} /></label>
-        <label className="grid gap-1 text-sm">请求超时（秒）<Input type="number" min={5} max={120} step={1} required value={Number.isFinite(draft.timeoutSeconds) ? draft.timeoutSeconds : ""}
+        <label className="grid min-w-0 gap-1 text-sm">请求超时（秒）<Input type="number" min={5} max={120} step={1} required value={Number.isFinite(draft.timeoutSeconds) ? draft.timeoutSeconds : ""}
           onChange={event => update("timeoutSeconds", event.currentTarget.valueAsNumber)} /></label>
-        <label className="grid gap-1 text-sm">最多尝试次数<Input type="number" min={1} max={8} step={1} required value={Number.isFinite(draft.maxAttempts) ? draft.maxAttempts : ""}
+        <label className="grid min-w-0 gap-1 text-sm">最多尝试次数<Input type="number" min={1} max={8} step={1} required value={Number.isFinite(draft.maxAttempts) ? draft.maxAttempts : ""}
           onChange={event => update("maxAttempts", event.currentTarget.valueAsNumber)} /></label>
       </div>
       <p className={mutedClass}>停用定时拉取后仍可手动拉取；推送前也会拉取清单核对冲突。定时同步需要律迹服务持续运行。关闭连接后停止新的同步，已有记录和冲突保留。</p>
@@ -204,7 +204,7 @@ function WorkspaceSelect({ rows, value, onChange, disabled, label }: {
 }) {
   const id = useId();
   const selected = rows.find(row => row.workspaceId === value);
-  return <div className="min-w-0 flex-1 space-y-1 text-sm"><Label htmlFor={id}>{label}</Label>
+  return <div className="min-w-0 flex-1 basis-56 space-y-1 text-sm"><Label htmlFor={id}>{label}</Label>
     <Select disabled={disabled} value={selected ? selected.workspaceId : null} onValueChange={next => {
       if (typeof next === "string" && rows.some(row => row.workspaceId === next)) onChange(next);
     }}><SelectTrigger id={id} className="w-full"><SelectValue placeholder="选择案件">{selected ? selected.name + (selected.caseNumber ? " · " + selected.caseNumber : "") : undefined}</SelectValue></SelectTrigger>
@@ -219,9 +219,9 @@ function ConflictItem({ conflict, name, busy, onResolve }: {
   return <li className="space-y-3 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
     <div><h4 className="break-words text-sm font-medium">{name} · {fieldLabels[conflict.field]}</h4>
       <p className={mutedClass}>OA 编号：{conflict.remoteId} · {dateText(conflict.updatedAt)}</p></div>
-    <div className="grid gap-3 sm:grid-cols-2"><div><p className="text-sm font-medium">{conflict.state === "open" ? "律迹当前值" : "处理前的律迹值"}</p><pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words text-sm">{valueText(conflict.local)}</pre></div>
-      <div><p className="text-sm font-medium">拉取时的 OA 值</p><pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words text-sm">{valueText(conflict.remote)}</pre></div></div>
-    <details className={mutedClass}><summary className="cursor-pointer">上次一致值</summary><pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{valueText(conflict.base)}</pre></details>
+    <div className="grid min-w-0 gap-3 sm:grid-cols-2"><div><p className="text-sm font-medium">{conflict.state === "open" ? "律迹当前值" : "处理前的律迹值"}</p><pre className="max-w-full max-h-40 overflow-auto whitespace-pre-wrap break-words text-sm">{valueText(conflict.local)}</pre></div>
+      <div><p className="text-sm font-medium">拉取时的 OA 值</p><pre className="max-w-full max-h-40 overflow-auto whitespace-pre-wrap break-words text-sm">{valueText(conflict.remote)}</pre></div></div>
+    <details className={mutedClass}><summary className="cursor-pointer">上次一致值</summary><pre className="max-w-full max-h-40 overflow-auto whitespace-pre-wrap break-words">{valueText(conflict.base)}</pre></details>
     {conflict.state === "open" ? <div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" disabled={busy}
       onClick={() => onResolve(conflict, "local")}>保留律迹值</Button><Button type="button" size="sm" variant="outline" disabled={busy}
       onClick={() => onResolve(conflict, "remote")}>采用 OA 值</Button></div>
@@ -236,7 +236,7 @@ function UnmatchedItem({ record, rows, busy, onBind }: {
   return <li className="space-y-3 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
     <p className="break-words text-sm font-medium">OA 编号：{record.remoteId}</p><p className={mutedClass}>{record.reason}</p>
     <p className={mutedClass}>最近读取：{dateText(record.updatedAt)}</p>
-    <dl className="grid gap-2 text-sm sm:grid-cols-2">{OaMatterFieldSchema.options.filter(field => record.facts[field] !== undefined).map(field => <div key={field}>
+    <dl className="grid min-w-0 gap-2 text-sm sm:grid-cols-2">{OaMatterFieldSchema.options.filter(field => record.facts[field] !== undefined).map(field => <div key={field}>
       <dt className="text-[var(--lw-text-secondary)]">{fieldLabels[field]}</dt><dd className="whitespace-pre-wrap break-words">{valueText(record.facts[field])}</dd>
     </div>)}</dl>
     <div className="flex flex-wrap items-end gap-3"><WorkspaceSelect rows={rows} value={workspaceId} onChange={setWorkspaceId} disabled={busy} label="关联到律迹案件" />
@@ -301,7 +301,7 @@ function Settings({ client }: { client: LegalworkServerClient }) {
   const currentSettings = settings.data;
   const openConflicts = conflicts.data?.conflicts.filter(item => item.state === "open") ?? [];
   const resolvedConflicts = conflicts.data?.conflicts.filter(item => item.state === "resolved") ?? [];
-  return <section aria-labelledby={titleId} className="space-y-5 text-[var(--lw-text-primary)]">
+  return <section aria-labelledby={titleId} className="min-w-0 space-y-5 wrap-anywhere text-[var(--lw-text-primary)]">
     <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 id={titleId} className="font-medium">律所 OA</h2>
       <p className={mutedClass}>把案件信息与律所办公系统同步。字段冲突保留双方值，由你选择如何处理。</p></div>
       <Button type="button" size="sm" variant="outline" disabled={busy || settings.isFetching || mappings.isFetching || settingsDirty} onClick={() => {

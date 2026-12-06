@@ -24,7 +24,7 @@ function BillingWorkspace({ client, workspaceId }: { client: LegalworkServerClie
     await queryClient.invalidateQueries({ queryKey: billingQueryKey(client, "finance-ledger") });
     await billing.refetch();
   };
-  return <section className="space-y-4" aria-label="案件收费管理">
+  return <section className="min-w-0 space-y-4 wrap-anywhere" aria-label="案件收费管理">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 className="font-heading text-xl font-semibold">{t("lexorder.billing.title")}</h2><p className="mt-1 text-sm text-[var(--lw-text-secondary)]">从收费约定登记应收，再核对发票与实际收款。</p></div>
       <Button type="button" variant="outline" disabled={billing.isFetching} onClick={() => void billing.refetch()}>{billing.isFetching ? "正在刷新…" : "刷新账务"}</Button>

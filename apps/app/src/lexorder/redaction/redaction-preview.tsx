@@ -52,7 +52,7 @@ function formatTime(value: string): string {
 function Notes({ notes }: { notes: readonly string[] }) {
   const items = [...new Set(notes.filter(Boolean))];
   if (!items.length) return null;
-  return <ul className="list-disc space-y-1 break-words ps-4 text-sm text-[var(--lw-text-secondary)]">
+  return <ul className="list-disc space-y-1 wrap-anywhere ps-4 text-sm text-[var(--lw-text-secondary)]">
     {items.map(note => <li key={note}>{note}</li>)}
   </ul>;
 }
@@ -71,7 +71,7 @@ function ChoiceField({ label, value, choices, disabled, onChange }: {
 }
 
 function Destination({ destination, purpose }: { destination: RedactionDestination; purpose: string }) {
-  return <p className="break-words text-sm text-[var(--lw-text-secondary)]">
+  return <p className="wrap-anywhere text-sm text-[var(--lw-text-secondary)]">
     {purpose}：{destination.execution === "remote" ? "远程" : "本地"} · {destination.label} · {destination.destination}
     {destination.model && <span> · {destination.model}</span>}
   </p>;
@@ -91,7 +91,7 @@ function RedactionFiles({ client, workspaceId, paths, disabled, onChange }: {
     && (entry.kind === "dir" || /\.(txt|md|markdown|docx|pdf)$/i.test(entry.name))
     && entry.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => Number(b.kind === "dir") - Number(a.kind === "dir") || a.name.localeCompare(b.name, "zh-CN"));
-  return <div className="space-y-3">
+  return <div className="min-w-0 space-y-3">
     <div className="flex min-w-0 items-center gap-2">
       <Button type="button" variant="ghost" size="icon-sm" aria-label="上一级文件夹" disabled={disabled || !directory}
         onClick={() => { setDirectory(directory.split("/").slice(0, -1).join("/")); setSearch(""); }}><ArrowLeft /></Button>
@@ -106,9 +106,9 @@ function RedactionFiles({ client, workspaceId, paths, disabled, onChange }: {
         : listing.error ? <p role="alert" className="break-words p-3 text-sm text-destructive">读取材料失败：{errorText(listing.error)}</p>
           : !entries.length ? <p className="p-3 text-sm text-[var(--lw-text-secondary)]">{search ? "没有匹配的文件或文件夹，请修改或清空筛选词。" : "此处没有可选材料。支持 TXT、Markdown、DOCX 和 PDF。"}</p>
             : <ul>{entries.map((entry, index) => <li key={entry.path}>
-              {entry.kind === "dir" ? <Button type="button" variant="ghost" disabled={disabled} className="w-full justify-start"
-                onClick={() => { setDirectory(entry.path); setSearch(""); }}><Folder /><span className="truncate">{entry.name}</span></Button>
-                : <Label className="flex cursor-pointer items-center gap-3 rounded-[var(--lw-radius-lg)] px-3 py-2 hover:bg-accent" htmlFor={`${id}-${index}`}>
+              {entry.kind === "dir" ? <Button type="button" variant="ghost" disabled={disabled} className="min-w-0 w-full justify-start"
+                onClick={() => { setDirectory(entry.path); setSearch(""); }}><Folder /><span className="min-w-0 truncate">{entry.name}</span></Button>
+                : <Label className="flex min-w-0 cursor-pointer items-center gap-3 rounded-[var(--lw-radius-lg)] px-3 py-2 hover:bg-accent" htmlFor={`${id}-${index}`}>
                     <Checkbox id={`${id}-${index}`} checked={paths.includes(entry.path)} disabled={disabled}
                       onCheckedChange={checked => onChange(checked ? [...new Set([...paths, entry.path])] : paths.filter(path => path !== entry.path))} />
                     <FileText className="size-4 shrink-0" /><span className="min-w-0 truncate" title={entry.path}>{entry.name}</span>
@@ -168,7 +168,7 @@ function TextSegment({ segment, candidates, selected, replacements, redacted, pd
   });
   return <section className="space-y-2">
     <h4 className="text-xs font-medium text-[var(--lw-text-secondary)]">{segment.label}</h4>
-    <div className="whitespace-pre-wrap break-words text-sm leading-7">{pieces}{segment.text.slice(cursor) || (segment.text.length ? "" : "（无可提取文字）")}</div>
+    <div className="whitespace-pre-wrap wrap-anywhere text-sm leading-7">{pieces}{segment.text.slice(cursor) || (segment.text.length ? "" : "（无可提取文字）")}</div>
   </section>;
 }
 
@@ -310,7 +310,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
     });
   }
 
-  return <section className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto" aria-label="材料脱敏工作台" aria-busy={work !== null}>
+  return <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto wrap-anywhere" aria-label="材料脱敏工作台" aria-busy={work !== null}>
     <div className="shrink-0 space-y-4">
       <details open={filesOpen} onToggle={event => setFilesOpen(event.currentTarget.open)} className="space-y-3">
         <summary className="cursor-pointer text-sm font-medium">选择材料 · 已选 {paths.length} 份</summary>
@@ -340,10 +340,10 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
         <Button type="button" disabled={!paths.length || !options.data || work !== null} onClick={identify}>{work === "preview" ? "正在识别…" : "识别并预览"}</Button>
         <p className="text-sm text-[var(--lw-text-secondary)]">案号和法院名称默认保留。原件始终保留。</p>
       </div>
-      {error && <Alert variant="destructive"><AlertTitle>操作未完成</AlertTitle><AlertDescription className="break-words">{error}</AlertDescription></Alert>}
+      {error && <Alert variant="destructive"><AlertTitle>操作未完成</AlertTitle><AlertDescription className="wrap-anywhere">{error}</AlertDescription></Alert>}
     </div>
 
-    {preview && <section className="flex min-h-96 flex-1 flex-col gap-3" aria-label="逐项核对脱敏内容">
+    {preview && <section className="flex min-h-96 min-w-0 flex-1 flex-col gap-3" aria-label="逐项核对脱敏内容">
       <div className="shrink-0 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-medium">{preview.documents.length} 份材料 · 发现 {preview.candidates.length} 处信息 · 已勾选 {checkedCount} 处</h3>
@@ -361,11 +361,11 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
         {activeDocument && <Notes notes={activeDocument.warnings} />}
         {activeDocument?.format === "pdf" && <p className="text-sm text-[var(--lw-text-secondary)]">下方为文字核对视图。PDF 副本使用黑块遮盖，可能覆盖同一文字块或 OCR 行；不写入代称，原文字层、批注和文档属性不带入副本。</p>}
       </div>
-      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-3">
-        <div className="grid min-h-0 gap-3 md:grid-cols-2 lg:col-span-2">
-          {[false, true].map(redacted => <section key={String(redacted)} className="flex min-h-0 flex-col overflow-hidden rounded-[var(--lw-radius-lg)] border">
+      <div className="grid min-h-0 min-w-0 flex-1 gap-3 lg:grid-cols-3">
+        <div className="grid min-h-0 min-w-0 gap-3 md:grid-cols-2 lg:col-span-2">
+          {[false, true].map(redacted => <section key={String(redacted)} className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--lw-radius-lg)] border">
             <h4 className="shrink-0 border-b bg-muted/30 px-3 py-2 text-sm font-medium">{redacted ? "脱敏预览" : "原文"}</h4>
-            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-3">
+            <div className="min-h-0 min-w-0 flex-1 space-y-5 overflow-y-auto p-3">
               {activeDocument?.segments.map(segment => <TextSegment key={segment.id} segment={segment} candidates={candidatesBySegment.get(segment.id) ?? []}
                 selected={selected} replacements={replacements} redacted={redacted} pdf={activeDocument.format === "pdf"} focusedId={focusedId} onFocus={focusCandidate}
                 register={redacted ? undefined : (candidateId, element) => { if (element) textNodes.current.set(candidateId, element); else textNodes.current.delete(candidateId); }} />)}
@@ -373,7 +373,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
             </div>
           </section>)}
         </div>
-        <aside className="min-h-0 space-y-3 overflow-y-auto rounded-[var(--lw-radius-lg)] border p-3" aria-label="脱敏候选列表">
+        <aside className="min-h-0 min-w-0 space-y-3 overflow-y-auto rounded-[var(--lw-radius-lg)] border p-3" aria-label="脱敏候选列表">
           <p className="text-xs text-[var(--lw-text-secondary)]">逐处勾选决定是否处理。修改代称会同步本批同一主体的所有出现位置。</p>
           <Input value={candidateFilter} aria-label="筛选脱敏候选" placeholder="筛选原文、代称或文件" autoComplete="off"
             onChange={event => { setCandidateFilter(event.target.value); setCandidatePage(0); }} />
@@ -386,7 +386,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
           </div>
           {!groups.length && <p className="text-sm text-[var(--lw-text-secondary)]">{preview.candidates.length ? "没有匹配的候选，请调整筛选条件。" : "本次没有识别到候选信息。请结合原文检查是否有遗漏。"}</p>}
           {groups.map((group, groupIndex) => <section key={group.mappingId} className="space-y-2 rounded-[var(--lw-radius-lg)] border p-3">
-            <h4 className="break-words text-sm font-medium">{kindNames[group.kind]} · {[...new Set(group.candidates.map(candidate => candidate.original))].join(" / ")}</h4>
+            <h4 className="wrap-anywhere text-sm font-medium">{kindNames[group.kind]} · {[...new Set(group.candidates.map(candidate => candidate.original))].join(" / ")}</h4>
             <Label htmlFor={`${id}-replacement-${groupIndex}`}>统一代称</Label>
             <Input id={`${id}-replacement-${groupIndex}`} value={replacements[group.mappingId] ?? group.candidates[0]?.replacement ?? ""} disabled={work !== null} autoComplete="off" spellCheck={false} maxLength={1024}
               onChange={event => { const value = event.target.value; setReplacements(current => ({ ...current, [group.mappingId]: value })); }} />
@@ -445,7 +445,7 @@ export function RedactionButton(props: Props) {
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0"><ShieldCheck />{t("lexorder.redaction.open")}</Button>} />
     <DialogContent className="flex h-[90dvh] flex-col sm:max-w-7xl">
-      <DialogHeader className="shrink-0">
+      <DialogHeader className="shrink-0 pe-9">
         <DialogTitle>{t("lexorder.redaction.open")}</DialogTitle>
         <DialogDescription>核对识别到的信息，统一代称并生成副本。同一批材料使用同一份映射表。</DialogDescription>
       </DialogHeader>

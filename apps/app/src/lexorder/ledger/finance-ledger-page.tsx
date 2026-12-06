@@ -44,8 +44,8 @@ function FinanceLedgerContent({ client, onOpenMatter }: { client: LegalworkServe
     queryFn: ({ signal }) => getFinanceLedger(client, filters, signal),
   });
   const exportFile = useMutation({ mutationFn: () => exportFinanceLedger(client, filters) });
-  return <main className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-8">
-    <section className="mx-auto max-w-7xl space-y-5">
+  return <main className="min-h-0 min-w-0 flex-1 overflow-y-auto p-5 sm:p-8">
+    <section className="mx-auto min-w-0 max-w-7xl space-y-5 wrap-anywhere">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div><h1 className="font-heading text-2xl font-semibold">{t("lexorder.billing.finance")}</h1>
           <p className="mt-2 text-sm text-[var(--lw-text-secondary)]">按案件查看应收、发票、收款和账龄。各币种分别汇总，未收按尚未分配收款的应收余额计算。</p>
@@ -76,12 +76,12 @@ function FinanceLedgerContent({ client, onOpenMatter }: { client: LegalworkServe
           <Table containerClassName="rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)]" className="min-w-max">
             <TableHeader><TableRow>{["案件", "案号", "委托人", "币种", "应收", "净已开票", "净已收", "未收", "未分配收款", "最长逾期", "明细"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
             <TableBody>{ledger.data.rows.map(row => <TableRow key={row.workspaceId + ":" + row.currency}>
-              <TableCell className="max-w-60 whitespace-normal">{onOpenMatter ? <Button type="button" variant="link" className="h-auto whitespace-normal p-0 text-start" onClick={() => onOpenMatter(row.workspaceId)}>{row.name}</Button> : row.name}</TableCell>
-              <TableCell>{row.caseNumber || "—"}</TableCell><TableCell className="max-w-48 whitespace-normal">{row.clientNames.join("、") || "—"}</TableCell>
+              <TableCell className="max-w-60 whitespace-normal wrap-anywhere">{onOpenMatter ? <Button type="button" variant="link" className="h-auto max-w-full whitespace-normal wrap-anywhere p-0 text-start" onClick={() => onOpenMatter(row.workspaceId)}>{row.name}</Button> : row.name}</TableCell>
+              <TableCell className="max-w-48 whitespace-normal wrap-anywhere">{row.caseNumber || "—"}</TableCell><TableCell className="max-w-48 whitespace-normal wrap-anywhere">{row.clientNames.join("、") || "—"}</TableCell>
               <TableCell>{row.currency}</TableCell><TableCell>{row.receivable}</TableCell><TableCell>{row.invoiced}</TableCell>
               <TableCell>{row.received}</TableCell><TableCell>{row.outstanding}</TableCell><TableCell>{row.unallocated}</TableCell>
               <TableCell>{row.overdueDays === null ? "未约定日期／无余额" : row.overdueDays > 0 ? `${row.overdueDays} 天` : "未逾期"}</TableCell>
-              <TableCell className="max-w-72 whitespace-normal"><AgingDetails aging={row.aging} /><BillingNotes notes={row.notes} /></TableCell>
+              <TableCell className="max-w-72 whitespace-normal wrap-anywhere"><AgingDetails aging={row.aging} /><BillingNotes notes={row.notes} /></TableCell>
             </TableRow>)}</TableBody>
           </Table>
         </>}

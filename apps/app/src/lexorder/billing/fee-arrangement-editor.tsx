@@ -59,7 +59,7 @@ function ArrangementEditor({ client, workspaceId, view, initial, onSaved }: {
   const changeStage = (id: string, patch: Partial<Stage>) => setStages(old => old.map(stage => stage.id === id ? { ...stage, ...patch } : stage));
   const changeTier = (id: string, patch: Partial<TierDraft>) => setTiers(old => old.map(tier => tier.id === id ? { ...tier, ...patch } : tier));
   return <form className="space-y-4" onSubmit={event => { event.preventDefault(); save.mutate(); }}>
-    <fieldset disabled={save.isPending} className="space-y-4">
+    <fieldset disabled={save.isPending} className="min-w-0 space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="收费约定名称" value={title} onChange={setTitle} required maxLength={500} />
         <TextField label="委托人" value={clientName} onChange={setClientName} required maxLength={500} />
@@ -73,7 +73,7 @@ function ArrangementEditor({ client, workspaceId, view, initial, onSaved }: {
         <CheckField label="包含风险代理" checked={withContingency} onChange={setWithContingency} />
       </div>}
       {hourly && <TextField label={`每小时费率（${currency}）`} value={rate} onChange={setRate} inputMode="decimal" required />}
-      {fixed && <fieldset className="space-y-3 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
+      {fixed && <fieldset className="min-w-0 space-y-3 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
         <legend className="px-1 text-sm font-medium">按件收费</legend>
         <Choice label="计费范围" value={scope} options={scopeOptions} onChange={setScope} />
         {(scope === "matter" ? stages.slice(0, 1) : stages).map(stage => <div key={stage.id} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
@@ -84,7 +84,7 @@ function ArrangementEditor({ client, workspaceId, view, initial, onSaved }: {
         {scope === "stages" && <Button type="button" variant="outline" disabled={stages.length >= 50}
           onClick={() => setStages(old => [...old, { id: crypto.randomUUID(), title: "", amount: "" }])}>添加阶段</Button>}
       </fieldset>}
-      {contingent && <fieldset className="space-y-3 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
+      {contingent && <fieldset className="min-w-0 space-y-3 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
         <legend className="px-1 text-sm font-medium">风险代理条款</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label={`基础费用（${currency}）`} value={baseFee} onChange={setBaseFee} inputMode="decimal" required />

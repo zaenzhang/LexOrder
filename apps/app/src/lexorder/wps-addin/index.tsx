@@ -45,7 +45,7 @@ function ConnectionScreen({ onReady }: { onReady: () => void }) {
     finally { setPending(false); }
   }
 
-  return <main className="grid min-h-dvh content-start gap-4 bg-background p-4 text-foreground">
+  return <main className="grid min-h-dvh min-w-0 content-start gap-4 bg-background p-4 text-foreground [overflow-wrap:anywhere]">
     <h1 className="text-lg font-semibold">连接律迹</h1>
     <p className="break-all text-sm">本机服务：{window.location.origin}</p>
     <p className="text-sm text-muted-foreground">先启动律迹。首次连接时，使用安装说明中由本机服务提供的连接码。</p>

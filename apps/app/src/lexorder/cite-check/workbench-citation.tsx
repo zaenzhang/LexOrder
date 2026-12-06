@@ -59,7 +59,7 @@ export function WorkbenchCitation({ row, original, saved, value, revisions, dirt
   const { citation, verification } = row;
   const { version, quote } = verification;
   const originalQuote = citation.kind === "statute" ? citation.quote : undefined;
-  return <section className="space-y-4 rounded-[var(--lw-radius-xl)] border border-border bg-background p-4" aria-label={referenceTitle(row)}>
+  return <section className="min-w-0 space-y-4 rounded-[var(--lw-radius-xl)] border border-border bg-background p-4 [overflow-wrap:anywhere]" aria-label={referenceTitle(row)}>
     <header className="space-y-2">
       <h3 className="break-words font-medium">{referenceTitle(row)}</h3>
       <p className="text-xs text-muted-foreground">{workbenchLocation(citation.location)}</p>

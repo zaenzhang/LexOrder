@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
   MAX_ATTACHMENT_BYTES, type MailAccountSummary, type MailComposeInput,
@@ -14,7 +16,6 @@ import { checkImportFiles, fileBase64 } from "../correspondence/client";
 import { CorrespondenceImportResultView, ImportError, type CorrespondenceCaseProps } from "../correspondence/import-result";
 import { importEml, importMail, listMailAccounts, listMailboxes, listSavedMail, mailAccountsKey, readMail, reextractMail, saveMailDraft, searchMail, sendMail } from "./client";
 
-const selectClass = "lw-field h-9 w-full rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] bg-[var(--lw-surface)] px-3 text-sm";
 type AccountCaseProps = CorrespondenceCaseProps & { account: MailAccountSummary };
 
 function addressText(addresses: MailMessageView["from"]): string {
@@ -60,7 +61,7 @@ function MailboxPanel({ client, workspaceId, onOpenFile, account }: AccountCaseP
   const busy = mailboxes.isPending || search.isPending || read.isPending || save.isPending;
   const clearResults = () => { setResult(null); setLastQuery(null); search.reset(); read.reset(); save.reset(); };
   const message = read.data;
-  return <section className="space-y-4" aria-label="查找与导入邮件">
+  return <section className="min-w-0 space-y-4 wrap-anywhere" aria-label="查找与导入邮件">
     <p className="text-sm text-[var(--lw-text-secondary)]">数据去向：搜索条件发往 {account.imap.host}:{account.imap.port}。选中邮件后按需读取；导入时把原信和全部附件保存到当前案件。</p>
     <form className="space-y-3" onSubmit={event => {
       event.preventDefault();
@@ -70,15 +71,15 @@ function MailboxPanel({ client, workspaceId, onOpenFile, account }: AccountCaseP
         ...(subject.trim() ? { subject: subject.trim() } : {}), ...(since ? { since } : {}), ...(before ? { before } : {}) };
       read.reset(); save.reset(); setResult(null); setLastQuery(input); search.mutate(input);
     }}>
-      <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-sm">邮件文件夹<Input required maxLength={500} list={mailboxList} value={mailbox} onChange={event => { setMailbox(event.currentTarget.value); clearResults(); }} /></label>
+      <fieldset disabled={busy} className="grid min-w-0 gap-3 sm:grid-cols-2">
+        <label className="grid min-w-0 gap-1 text-sm">邮件文件夹<Input required maxLength={500} list={mailboxList} value={mailbox} onChange={event => { setMailbox(event.currentTarget.value); clearResults(); }} /></label>
         <div className="self-end"><Button type="button" variant="outline" onClick={() => mailboxes.mutate()}>{mailboxes.isPending ? "正在读取…" : "读取邮箱文件夹"}</Button></div>
         <datalist id={mailboxList}>{mailboxes.data?.map(item => <option key={item.path} value={item.path}>{item.name}</option>)}</datalist>
-        <label className="grid gap-1 text-sm">全文关键词<Input maxLength={1000} value={text} onChange={event => { setText(event.currentTarget.value); clearResults(); }} /></label>
-        <label className="grid gap-1 text-sm">发件人<Input maxLength={254} value={from} onChange={event => { setFrom(event.currentTarget.value); clearResults(); }} /></label>
-        <label className="grid gap-1 text-sm sm:col-span-2">主题关键词<Input maxLength={1000} value={subject} onChange={event => { setSubject(event.currentTarget.value); clearResults(); }} /></label>
-        <label className="grid gap-1 text-sm">起始日期（含）<Input type="date" value={since} onChange={event => { setSince(event.currentTarget.value); clearResults(); }} /></label>
-        <label className="grid gap-1 text-sm">截止日期（不含）<Input type="date" value={before} onChange={event => { setBefore(event.currentTarget.value); clearResults(); }} /></label>
+        <label className="grid min-w-0 gap-1 text-sm">全文关键词<Input maxLength={1000} value={text} onChange={event => { setText(event.currentTarget.value); clearResults(); }} /></label>
+        <label className="grid min-w-0 gap-1 text-sm">发件人<Input maxLength={254} value={from} onChange={event => { setFrom(event.currentTarget.value); clearResults(); }} /></label>
+        <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">主题关键词<Input maxLength={1000} value={subject} onChange={event => { setSubject(event.currentTarget.value); clearResults(); }} /></label>
+        <label className="grid min-w-0 gap-1 text-sm">起始日期（含）<Input type="date" value={since} onChange={event => { setSince(event.currentTarget.value); clearResults(); }} /></label>
+        <label className="grid min-w-0 gap-1 text-sm">截止日期（不含）<Input type="date" value={before} onChange={event => { setBefore(event.currentTarget.value); clearResults(); }} /></label>
         <div className="sm:col-span-2"><Button type="submit">{search.isPending ? "正在搜索…" : "搜索邮件"}</Button></div>
       </fieldset>
     </form>
@@ -98,7 +99,7 @@ function MailboxPanel({ client, workspaceId, onOpenFile, account }: AccountCaseP
     </div>}
     {read.isPending && <p role="status" className="text-sm">正在读取邮件…</p>}
     <ImportError error={read.error || save.error} />
-    {message && <article className="space-y-3 rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)] p-4">
+    {message && <article className="min-w-0 space-y-3 rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)] p-4">
       <h3 className="break-words font-medium">{message.subject || "（无主题）"}</h3>
       <dl className="space-y-1 break-words text-sm text-[var(--lw-text-secondary)]">
         <div><dt className="inline">发件人：</dt><dd className="inline">{addressText(message.from) || "待核"}</dd></div>
@@ -113,7 +114,7 @@ function MailboxPanel({ client, workspaceId, onOpenFile, account }: AccountCaseP
         {item.name}（{(item.size / 1024).toFixed(1)} KiB）{item.byteStatus === "converted" ? " · 已转换，须对照原始 EML" : ""}
         {item.sha256 && <span className="block break-all text-xs text-[var(--lw-text-secondary)]">SHA-256：{item.sha256}</span>}
       </li>)}</ul>}
-      <Button type="button" disabled={busy || save.isSuccess} onClick={() => save.mutate(message)}>
+      <Button type="button" className="h-auto min-h-9 max-w-full whitespace-normal" disabled={busy || save.isSuccess} onClick={() => save.mutate(message)}>
         {save.isPending ? "正在保存原信与附件…" : save.isSuccess ? "已存入案件" : "原信与全部附件存入案件"}
       </Button>
     </article>}
@@ -122,15 +123,17 @@ function MailboxPanel({ client, workspaceId, onOpenFile, account }: AccountCaseP
 }
 
 function SavedMailPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProps) {
+  const savedMailId = useId();
   const [history, setHistory] = useState<Awaited<ReturnType<typeof listSavedMail>> | null>(null);
   const [selected, setSelected] = useState("");
+  const selectedMail = history?.imports.find(item => item.importId === selected);
   const filesChanged = useFilesChanged(workspaceId);
   const load = useMutation({ retry: false, mutationFn: (cursor: string | null) => listSavedMail(client, workspaceId, cursor),
     onSuccess: (value, cursor) => setHistory(previous => cursor && previous
       ? { ...value, imports: [...previous.imports, ...value.imports.filter(item => !previous.imports.some(old => old.importId === item.importId))] }
       : value) });
   const extract = useMutation({ retry: false, mutationFn: () => reextractMail(client, workspaceId, selected), onSuccess: filesChanged });
-  return <section className="space-y-3 border-t border-[var(--lw-border)] pt-4" aria-label="重新提取已保存的邮件">
+  return <section className="min-w-0 space-y-3 border-t border-[var(--lw-border)] pt-4 wrap-anywhere" aria-label="重新提取已保存的邮件">
     <h3 className="text-sm font-medium">重新提取已保存的邮件</h3>
     <p className="text-sm text-[var(--lw-text-secondary)]">从本案保存的完整 EML 重新提取正文和附件。旧材料、人工修改与已登记证据会保留；同一原件已按当前版本提取时直接打开已有结果。</p>
     <Button type="button" size="sm" variant="outline" disabled={load.isPending || extract.isPending}
@@ -139,17 +142,25 @@ function SavedMailPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseP
     {extract.isPending && <p className="text-sm text-[var(--lw-text-secondary)]">正在从原始 EML 重新提取…</p>}
     {history && !load.isPending && !load.isError && history.imports.length === 0 && <p className="text-sm text-[var(--lw-text-secondary)]">本案暂无已导入邮件。可先在上方导入 .eml 文件。</p>}
     {history && <>
-      <label className="grid gap-1 text-sm">选择邮件
-        <select className={selectClass} value={selected} disabled={extract.isPending} onChange={event => { setSelected(event.currentTarget.value); extract.reset(); }}>
-          <option value="">{history.imports.length ? "请选择已保存的邮件" : "本案暂无已导入邮件"}</option>
-          {history.imports.map(item => <option key={item.importId} value={item.importId}>
-            {item.title} · {item.createdAt.slice(0, 10)}{item.legacy ? " · 旧版解析" : ""}
-          </option>)}
-        </select>
-      </label>
+      <div className="grid min-w-0 gap-1 text-sm"><Label htmlFor={savedMailId}>选择邮件</Label>
+        <Select value={selected} disabled={extract.isPending} onValueChange={value => {
+          if (typeof value !== "string") return;
+          setSelected(value); extract.reset();
+        }}><SelectTrigger id={savedMailId} className="w-full"><SelectValue>
+          {selectedMail ? <>{selectedMail.title} · {selectedMail.createdAt.slice(0, 10)}{selectedMail.legacy ? " · 旧版解析" : ""}</>
+            : history.imports.length ? "请选择已保存的邮件" : "本案暂无已导入邮件"}
+        </SelectValue></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="">{history.imports.length ? "请选择已保存的邮件" : "本案暂无已导入邮件"}</SelectItem>
+            {history.imports.map(item => <SelectItem key={item.importId} value={item.importId}>
+              {item.title} · {item.createdAt.slice(0, 10)}{item.legacy ? " · 旧版解析" : ""}
+            </SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
       {history.nextCursor && <Button type="button" size="sm" variant="outline" disabled={load.isPending || extract.isPending}
         onClick={() => load.mutate(history.nextCursor)}>再读取 50 条</Button>}
-      <Button type="button" disabled={!selected || load.isPending || extract.isPending || extract.isSuccess} onClick={() => extract.mutate()}>
+      <Button type="button" className="h-auto min-h-9 max-w-full whitespace-normal" disabled={!selected || load.isPending || extract.isPending || extract.isSuccess} onClick={() => extract.mutate()}>
         {extract.isPending ? "正在重新提取…" : extract.isSuccess ? "已提取" : "从原始 EML 重新提取"}
       </Button>
     </>}
@@ -167,9 +178,9 @@ function EmlPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProps) 
     checkImportFiles([file]);
     return importEml(client, workspaceId, { originalName: file.name, rawBase64: await fileBase64(file) });
   }, onSuccess: filesChanged });
-  return <section className="space-y-4" aria-label="导入邮件文件">
+  return <section className="min-w-0 space-y-4 wrap-anywhere" aria-label="导入邮件文件">
     <p className="text-sm text-[var(--lw-text-secondary)]">选择已保存的 .eml 邮件文件，正文、发件人、时间和附件一并存入当前案件。单个文件最多 24 MiB。</p>
-    <label className="grid gap-2 text-sm">邮件文件<Input type="file" accept=".eml,message/rfc822" disabled={save.isPending} onChange={event => {
+    <label className="grid min-w-0 gap-2 text-sm">邮件文件<Input type="file" accept=".eml,message/rfc822" disabled={save.isPending} onChange={event => {
       const chosen = event.currentTarget.files?.[0];
       save.reset(); setFile(null); setFileError(null);
       if (!chosen) return;
@@ -211,23 +222,23 @@ function ComposePanel({ client, workspaceId, account }: AccountCaseProps) {
   } });
   const busy = draft.isPending || send.isPending;
   const recipients = [...splitAddresses(to), ...splitAddresses(cc), ...splitAddresses(bcc)];
-  return <section className="space-y-4" aria-label="写邮件">
+  return <section className="min-w-0 space-y-4 wrap-anywhere" aria-label="写邮件">
     <p className="text-sm text-[var(--lw-text-secondary)]">发件人：{account.email}。收件地址用逗号、分号或换行分隔。</p>
-    <fieldset disabled={busy || send.isSuccess} className="space-y-3">
-      <label className="grid gap-1 text-sm">收件人<Input value={to} maxLength={26000} onChange={event => setTo(event.currentTarget.value)} /></label>
-      <div className="grid gap-3 sm:grid-cols-2"><label className="grid gap-1 text-sm">抄送<Input value={cc} maxLength={26000} onChange={event => setCc(event.currentTarget.value)} /></label>
-        <label className="grid gap-1 text-sm">密送<Input value={bcc} maxLength={26000} onChange={event => setBcc(event.currentTarget.value)} /></label></div>
-      <label className="grid gap-1 text-sm">主题<Input maxLength={1000} value={subject} onChange={event => setSubject(event.currentTarget.value)} /></label>
-      <label className="grid gap-1 text-sm">正文<Textarea rows={8} maxLength={CORRESPONDENCE_MAX_TEXT_LENGTH} value={text} onChange={event => setText(event.currentTarget.value)} /></label>
-      <label className="grid gap-1 text-sm">附件<Input key={fileInputKey} type="file" multiple onChange={event => {
+    <fieldset disabled={busy || send.isSuccess} className="min-w-0 space-y-3">
+      <label className="grid min-w-0 gap-1 text-sm">收件人<Input value={to} maxLength={26000} onChange={event => setTo(event.currentTarget.value)} /></label>
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2"><label className="grid min-w-0 gap-1 text-sm">抄送<Input value={cc} maxLength={26000} onChange={event => setCc(event.currentTarget.value)} /></label>
+        <label className="grid min-w-0 gap-1 text-sm">密送<Input value={bcc} maxLength={26000} onChange={event => setBcc(event.currentTarget.value)} /></label></div>
+      <label className="grid min-w-0 gap-1 text-sm">主题<Input maxLength={1000} value={subject} onChange={event => setSubject(event.currentTarget.value)} /></label>
+      <label className="grid min-w-0 gap-1 text-sm">正文<Textarea rows={8} maxLength={CORRESPONDENCE_MAX_TEXT_LENGTH} value={text} onChange={event => setText(event.currentTarget.value)} /></label>
+      <label className="grid min-w-0 gap-1 text-sm">附件<Input key={fileInputKey} type="file" multiple onChange={event => {
         const selected = Array.from(event.currentTarget.files ?? []); setFileError(null); setFiles([]);
         if (selected.length > 50) return setFileError(new Error("每封邮件最多 50 个附件。"));
         if (selected.some(file => file.size > MAX_ATTACHMENT_BYTES)) return setFileError(new Error("单个发信附件不能超过 20 MiB。"));
         if (selected.reduce((sum, file) => sum + file.size, 0) > MAX_ATTACHMENT_BYTES) return setFileError(new Error("附件合计不能超过 20 MiB，请减少附件。"));
         setFiles(selected);
       }} /></label>
-      {files.length > 0 && <ul className="space-y-1 text-sm">{files.map((file, index) => <li key={`${index}/${file.name}`} className="flex items-center justify-between gap-2">
-        <span className="break-all">{file.name}（{(file.size / 1024).toFixed(1)} KiB）</span><Button type="button" variant="ghost" size="xs" onClick={() => { setFiles(current => current.filter((_, position) => position !== index)); setFileInputKey(value => value + 1); }}>移除</Button>
+      {files.length > 0 && <ul className="space-y-1 text-sm">{files.map((file, index) => <li key={`${index}/${file.name}`} className="flex flex-wrap items-center justify-between gap-2">
+        <span className="min-w-0 flex-1 break-all">{file.name}（{(file.size / 1024).toFixed(1)} KiB）</span><Button type="button" variant="ghost" size="xs" onClick={() => { setFiles(current => current.filter((_, position) => position !== index)); setFileInputKey(value => value + 1); }}>移除</Button>
       </li>)}</ul>}
       {(fileError || files.length > 0) && <Button type="button" variant="ghost" size="sm" onClick={() => { setFiles([]); setFileError(null); setFileInputKey(value => value + 1); }}>清空附件</Button>}
       <p className="break-words text-sm text-[var(--lw-text-secondary)]">数据去向：保存草稿 → {account.imap.host}:{account.imap.port}；发送邮件 → {account.smtp.host}:{account.smtp.port}，收件地址：{recipients.join("；") || "尚未填写"}。正文与所选附件随对应操作发往邮箱服务器。每次保存会新增一封草稿。</p>
@@ -249,11 +260,12 @@ function ComposePanel({ client, workspaceId, account }: AccountCaseProps) {
 }
 
 function MailPanel(props: CorrespondenceCaseProps) {
+  const accountSelectId = useId();
   const [mode, setMode] = useState<"mailbox" | "eml" | "compose">("mailbox");
   const [accountId, setAccountId] = useState("");
   const accounts = useQuery({ queryKey: mailAccountsKey(props.client), queryFn: ({ signal }) => listMailAccounts(props.client, signal), refetchOnWindowFocus: false });
   const account = accounts.data?.find(item => item.id === accountId) ?? (!accountId ? accounts.data?.[0] : undefined);
-  return <div className="space-y-4">
+  return <div className="min-w-0 space-y-4 wrap-anywhere">
     <div className="flex flex-wrap gap-2" aria-label="邮件操作">
       <Button type="button" size="sm" variant="choice" aria-pressed={mode === "mailbox"} onClick={() => setMode("mailbox")}>查找邮件</Button>
       <Button type="button" size="sm" variant="choice" aria-pressed={mode === "eml"} onClick={() => setMode("eml")}>导入 .eml 文件</Button>
@@ -263,9 +275,12 @@ function MailPanel(props: CorrespondenceCaseProps) {
       {accounts.isPending && <p role="status" className="text-sm">正在读取邮箱账号…</p>}
       <ImportError error={accounts.error} />
       {accounts.isError && <Button type="button" size="sm" variant="outline" onClick={() => void accounts.refetch()}>重新读取账号</Button>}
-      {accounts.data && <label className="grid gap-1 text-sm">使用邮箱<select className={selectClass} value={account?.id ?? ""} onChange={event => setAccountId(event.currentTarget.value)}>
-        <option value="" disabled>请选择邮箱账号</option>{accounts.data.map(item => <option key={item.id} value={item.id}>{item.label} · {item.email}</option>)}
-      </select></label>}
+      {accounts.data && <div className="grid min-w-0 gap-1 text-sm"><Label htmlFor={accountSelectId}>使用邮箱</Label>
+        <Select value={account?.id ?? null} onValueChange={value => { if (typeof value === "string") setAccountId(value); }}>
+          <SelectTrigger id={accountSelectId} className="w-full"><SelectValue placeholder="请选择邮箱账号">{account ? `${account.label} · ${account.email}` : undefined}</SelectValue></SelectTrigger>
+          <SelectContent>{accounts.data.map(item => <SelectItem key={item.id} value={item.id}>{item.label} · {item.email}</SelectItem>)}</SelectContent>
+        </Select>
+      </div>}
       {accounts.isSuccess && !account && <p className="text-sm text-[var(--lw-text-secondary)]">请在“设置 → 自定义 → 邮箱账号”添加账号。已保存的邮件可通过“导入 .eml 文件”直接放进案件。</p>}
     </div>}
     {account && <div key={account.id} className="space-y-4">
@@ -281,7 +296,7 @@ export function MailImportDialog(props: CorrespondenceCaseProps) {
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger render={<Button type="button" size="sm" variant="ghost">{t("lexorder.mail.open")}</Button>} />
     <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-3xl">
-      <DialogHeader><DialogTitle>{t("lexorder.mail.title")}</DialogTitle><DialogDescription>查找邮件、保存原信与附件，或编写邮件草稿。</DialogDescription></DialogHeader>
+      <DialogHeader className="pr-8"><DialogTitle>{t("lexorder.mail.title")}</DialogTitle><DialogDescription>查找邮件、保存原信与附件，或编写邮件草稿。</DialogDescription></DialogHeader>
       {open && <MailPanel key={props.client.baseUrl + "/" + props.client.credentialScope + "/" + props.workspaceId} {...props}
         onOpenFile={entry => { props.onOpenFile(entry); setOpen(false); }} />}
     </DialogContent>

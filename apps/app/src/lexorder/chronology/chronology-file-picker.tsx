@@ -28,8 +28,8 @@ export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSel
     && entry.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => Number(b.kind === "dir") - Number(a.kind === "dir") || a.name.localeCompare(b.name, "zh-CN"));
   return <Dialog open onOpenChange={open => { if (!open) close(); }}>
-    <DialogContent className="gap-4 sm:max-w-xl">
-      <DialogHeader>
+    <DialogContent className="max-h-[calc(100dvh-3rem)] min-w-0 gap-4 overflow-y-auto sm:max-w-xl">
+      <DialogHeader className="pe-9">
         <DialogTitle>选择大事记材料</DialogTitle>
         <DialogDescription>选择案件中的 PDF、DOCX、文本或图片；一次最多 50 份。原材料保持不变。</DialogDescription>
       </DialogHeader>
@@ -43,17 +43,17 @@ export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSel
       <Input value={search} aria-label="搜索当前文件夹" placeholder="搜索当前文件夹" onChange={event => setSearch(event.target.value)} />
       <div className="max-h-72 min-h-32 overflow-y-auto" aria-busy={listing.isFetching}>
         {listing.isPending ? <p role="status" className="p-3 text-muted-foreground">正在读取材料…</p>
-          : listing.error ? <p role="alert" className="p-3 text-destructive">材料列表读取失败：{listing.error.message}</p>
+          : listing.error ? <p role="alert" className="wrap-anywhere p-3 text-destructive">材料列表读取失败：{listing.error.message}</p>
             : !entries.length ? <p className="p-3 text-muted-foreground">{search ? "没有匹配的文件或文件夹，请修改或清空搜索词。" : "当前文件夹没有可提取的材料。"}</p>
               : <ul>{entries.map((entry, index) => <li key={entry.path}>
-                {entry.kind === "dir" ? <Button type="button" variant="ghost" className="w-full justify-start"
-                  onClick={() => { setPath(entry.path); setSearch(""); }}><Folder /><span className="truncate">{entry.name}</span></Button>
+                {entry.kind === "dir" ? <Button type="button" variant="ghost" className="min-w-0 w-full justify-start"
+                  onClick={() => { setPath(entry.path); setSearch(""); }}><Folder /><span className="min-w-0 truncate">{entry.name}</span></Button>
                   : <Label className="flex min-w-0 cursor-pointer items-center gap-3 rounded-[var(--lw-radius-lg)] px-3 py-2 hover:bg-muted" htmlFor={`${id}-${index}`}>
                     <Checkbox id={`${id}-${index}`} checked={selected.includes(entry.path)}
                       disabled={selected.length >= 50 && !selected.includes(entry.path)}
                       onCheckedChange={checked => setSelected(current => checked
                         ? [...new Set([...current, entry.path])] : current.filter(value => value !== entry.path))} />
-                    <FileText className="size-4" /><span className="min-w-0 flex-1 truncate" title={entry.path}>{entry.name}</span>
+                    <FileText className="size-4 shrink-0" /><span className="min-w-0 flex-1 truncate" title={entry.path}>{entry.name}</span>
                   </Label>}
               </li>)}</ul>}
       </div>

@@ -346,7 +346,7 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
   const unsavedCount = Object.keys(drafts).length;
   function select(rowId: string) { setSelectedId(rowId); setSelection(value => value + 1); }
 
-  return <div lang="zh-CN" className="min-w-0 space-y-4" aria-busy={busy}>
+  return <div lang="zh-CN" className="min-w-0 space-y-4 [overflow-wrap:anywhere]" aria-busy={busy}>
     {loading && <p role="status" className="text-sm text-muted-foreground">{text("loading")}</p>}
     {loadError && <p role="alert" className="text-sm text-destructive">{loadError}</p>}
     {actionError && <p role="alert" className="text-sm text-destructive">{actionError}</p>}
@@ -369,10 +369,10 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
       <Tabs value={kind} onValueChange={value => {
         if (value === "text" || value === "docx" || value === "pdf") { setKind(value); setFile(null); setFileError(null); }
       }}>
-        <TabsList aria-label={text("source")}>
-          <TabsTrigger value="text" disabled={busy}>{text("text")}</TabsTrigger>
-          <TabsTrigger value="docx" disabled={busy}>{text("docx")}</TabsTrigger>
-          <TabsTrigger value="pdf" disabled={busy}>{text("pdf")}</TabsTrigger>
+        <TabsList className="w-full flex-wrap group-data-horizontal/tabs:h-auto" aria-label={text("source")}>
+          <TabsTrigger value="text" className="h-auto min-w-0 whitespace-normal px-2" disabled={busy}>{text("text")}</TabsTrigger>
+          <TabsTrigger value="docx" className="h-auto min-w-0 whitespace-normal px-2" disabled={busy}>{text("docx")}</TabsTrigger>
+          <TabsTrigger value="pdf" className="h-auto min-w-0 whitespace-normal px-2" disabled={busy}>{text("pdf")}</TabsTrigger>
         </TabsList>
         <TabsContent value="text" className="space-y-2">
           <Label htmlFor={formId + "-title"}>{text("document_title")}</Label>
@@ -440,7 +440,7 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
           <div className="max-h-64 space-y-1 overflow-y-auto rounded-[var(--lw-radius-xl)] border border-border p-2">
             {!visible.length && <p className="p-2 text-sm text-muted-foreground">{text("none_filtered")}</p>}
             {visible.map(row => <button key={row.id} type="button" aria-pressed={selectedId === row.id}
-              className={`block w-full space-y-1 rounded-[var(--lw-radius-lg)] border p-3 text-start outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 ${selectedId === row.id ? "border-border bg-muted/60" : "border-transparent hover:bg-muted/40"}`}
+              className={`block w-full space-y-1 rounded-[var(--lw-radius-lg)] border p-3 text-start outline-none transition-colors duration-[var(--lw-duration-fast)] ease-[var(--lw-ease-standard)] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-ring/40 ${selectedId === row.id ? "border-border bg-muted/60" : "border-transparent hover:bg-muted/40"}`}
               onClick={() => select(row.id)}>
               <div className="flex items-start justify-between gap-2">
                 <span className="min-w-0 break-words text-sm font-medium">{text("reference_number", { number: rows.indexOf(row) + 1 })} · {referenceTitle(row)}</span>

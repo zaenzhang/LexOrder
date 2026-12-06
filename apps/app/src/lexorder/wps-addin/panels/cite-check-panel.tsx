@@ -47,7 +47,7 @@ const rowsPerPage = 20;
 function CitationDetails({ row }: { row: CiteCheckRow }) {
   const { citation, verification } = row;
   const { quote, version } = verification;
-  return <div className="grid gap-2 text-sm">
+  return <div className="grid min-w-0 gap-2 text-sm [overflow-wrap:anywhere]">
     <p className="whitespace-pre-wrap break-words font-medium">{citation.raw}</p>
     <p className="text-xs text-muted-foreground">
       {citation.location.part === "footnotes" ? "脚注 · " : citation.location.part === "endnotes" ? "尾注 · " : "正文 · "}

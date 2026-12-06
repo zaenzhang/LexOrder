@@ -48,8 +48,8 @@ function QuoteResult({ quote }: { quote: FeeQuote }) {
   return <section className="space-y-3" aria-label="收费计算过程">
     <p className="font-medium">累计应收 {moneyText(quote.total, quote.currency)}，已登记 {moneyText(quote.previouslyAssessed, quote.currency)}，本次新增 {moneyText(quote.incrementalAmount, quote.currency)}。</p>
     <Table><TableHeader><TableRow><TableHead>项目</TableHead><TableHead>计算过程</TableHead><TableHead>金额</TableHead></TableRow></TableHeader>
-      <TableBody>{quote.lines.map((line, index) => <TableRow key={index}><TableCell>{line.label}</TableCell>
-        <TableCell className="whitespace-normal">{line.formula}</TableCell><TableCell>{moneyText(line.amount, quote.currency)}</TableCell></TableRow>)}</TableBody>
+      <TableBody>{quote.lines.map((line, index) => <TableRow key={index}><TableCell className="max-w-60 whitespace-normal wrap-anywhere">{line.label}</TableCell>
+        <TableCell className="whitespace-normal wrap-anywhere">{line.formula}</TableCell><TableCell>{moneyText(line.amount, quote.currency)}</TableCell></TableRow>)}</TableBody>
     </Table>
     <BillingNotes notes={quote.notes} />
     {quote.contingency && <ContingencyReference result={quote.contingency} />}
@@ -89,7 +89,7 @@ function AssessmentForm({ client, workspaceId, view, arrangement, onSaved }: {
   return <form className="space-y-4" onSubmit={event => { event.preventDefault(); preview.mutate(); }}>
     <p className="text-sm text-[var(--lw-text-secondary)]">填写本约定截至本次的累计用量、已完成阶段和累计成果金额；系统扣除已登记应收，只追加差额。未填到期日的余额单列为“未约定日期”。</p>
     {previousRecord && !previous && <p className="text-sm text-[var(--lw-text-secondary)]">收费约定已修改，请按当前条款重新填写累计用量和成果；已登记金额仍参与差额计算。</p>}
-    <fieldset disabled={busy} className="space-y-4">
+    <fieldset disabled={busy} className="min-w-0 space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="应收事项" value={description} onChange={value => change(setDescription, value)} required maxLength={500} />
         <TextField label="登记日期" type="date" value={issuedOn} onChange={value => change(setIssuedOn, value)} required />
@@ -137,7 +137,7 @@ function InvoiceExport({ client, workspaceId, view }: { client: LegalworkServerC
   }) });
   return <details className="space-y-4"><summary className="cursor-pointer text-sm font-medium">导出中文 Word 账单</summary>
     <form className="space-y-4" onSubmit={event => { event.preventDefault(); exportFile.mutate(); }}>
-      <fieldset disabled={exportFile.isPending} className="space-y-4">
+      <fieldset disabled={exportFile.isPending} className="min-w-0 space-y-4">
         <p className="text-sm text-[var(--lw-text-secondary)]">选择同一委托人、同一币种的应收事项。账单为服务明细，不是税务发票；抬头和收款账户来自收费设置。</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="账单编号" value={number} onChange={setNumber} required maxLength={100} />
@@ -175,7 +175,7 @@ function ReceivableCorrection({ client, workspaceId, view, onSaved }: {
   return <details className="space-y-3"><summary className="cursor-pointer text-sm font-medium">更正尚未收付或开票的应收</summary>
     <form className="space-y-3" onSubmit={event => { event.preventDefault(); save.mutate(); }}>
       <p className="text-sm text-[var(--lw-text-secondary)]">选定记录将标记为作废并保留原计算。从同一约定最后一笔累计应收开始更正；如已关联票款，先核对并解除相关分配。更正后可按正确用量重新登记差额。</p>
-      <fieldset disabled={save.isPending} className="grid gap-3 sm:grid-cols-2">
+      <fieldset disabled={save.isPending} className="min-w-0 grid gap-3 sm:grid-cols-2">
         <Choice label="原应收记录" value={selected} onChange={setSelected} options={[
           { value: "", label: "请选择原应收" }, ...active.map(item => ({ value: item.id, label: `${item.issuedOn} ${item.description} ${moneyText(item.amount, item.currency)}` })),
         ]} />
@@ -204,7 +204,7 @@ export function FeeAssessmentPanel({ client, workspaceId, view, onSaved }: {
       <TableHeader><TableRow>{["事项", "币种", "应收", "已分配收款", "未收", "到期日", "账龄"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
       <TableBody>{view.state.receivables.map(item => {
         const match = view.reconciliation.receivables.find(row => row.id === item.id);
-        return <TableRow key={item.id}><TableCell className="max-w-60 whitespace-normal">{item.description}{item.voidedAt ? "（已作废）" : ""}</TableCell><TableCell>{item.currency}</TableCell>
+        return <TableRow key={item.id}><TableCell className="max-w-60 whitespace-normal wrap-anywhere">{item.description}{item.voidedAt ? "（已作废）" : ""}</TableCell><TableCell>{item.currency}</TableCell>
           <TableCell>{item.amount}</TableCell><TableCell>{match?.allocated ?? "0.00"}</TableCell><TableCell>{match?.outstanding ?? "—"}</TableCell>
           <TableCell>{item.dueOn ?? "未约定"}</TableCell><TableCell>{match?.overdueDays === null || match?.overdueDays === undefined ? "—" : match.overdueDays > 0 ? `逾期 ${match.overdueDays} 天` : "未逾期"}</TableCell></TableRow>;
       })}</TableBody>

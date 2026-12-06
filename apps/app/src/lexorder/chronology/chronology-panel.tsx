@@ -63,7 +63,7 @@ function EventEditor({ event, revision, draft, changeDraft, changedSource, busy,
       if (saved) changeDraft(() => eventDraft(saved, next.record.revision));
     } catch { /* The panel displays the error and retains this unsaved draft. */ }
   };
-  return <section className="space-y-3 rounded-[var(--lw-radius-xl)] border border-border p-4" aria-label="逐条取舍">
+  return <section className="min-w-0 space-y-3 wrap-anywhere rounded-[var(--lw-radius-xl)] border border-border p-4" aria-label="逐条取舍">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h3 className="font-medium">逐条取舍 · {chronologyDateLabel(event.date)}</h3>
       <Badge variant="outline">{decisions[event.decision]}</Badge>
@@ -86,9 +86,9 @@ function EventEditor({ event, revision, draft, changeDraft, changedSource, busy,
     {dirty && draft.revision !== revision && <div role="status" className="space-y-2 text-sm text-muted-foreground">
       <p>这条事件已在另一处修改，本处编辑仍保留。“按最新记录保存本处编辑”会替换最新事件说明和备注，保留最新取舍状态。</p>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" disabled={busy || !draft.event.trim()}
+        <Button type="button" variant="outline" size="sm" className="h-auto min-h-8 max-w-full whitespace-normal text-start" disabled={busy || !draft.event.trim()}
           onClick={() => void save(event.decision, revision)}>按最新记录保存本处编辑</Button>
-        <Button type="button" variant="ghost" size="sm" disabled={busy}
+        <Button type="button" variant="ghost" size="sm" className="h-auto min-h-8 max-w-full whitespace-normal text-start" disabled={busy}
           onClick={() => changeDraft(() => eventDraft(event, revision))}>放弃本处编辑，载入最新条目</Button>
       </div>
     </div>}
@@ -178,7 +178,7 @@ function ChronologyWorkspace({ client, workspaceId, onOpenFile, active }: Props 
     });
   };
   const engine = ocr.data?.engines.find(item => item.id === ocr.data?.defaultEngineId);
-  return <div className="space-y-4">
+  return <div className="min-w-0 space-y-4 wrap-anywhere">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <p className="text-sm text-muted-foreground">{record
         ? `共 ${events.length} 条，待取舍 ${events.filter(event => event.decision === "pending").length} 条，已采用 ${events.filter(event => event.decision === "included").length} 条。`
@@ -220,12 +220,12 @@ function ChronologyWorkspace({ client, workspaceId, onOpenFile, active }: Props 
       {filters.map(item => <Button key={item.value} type="button" size="sm" variant="choice" aria-pressed={filter === item.value} onClick={() => setFilter(item.value)}>{item.label}</Button>)}
       <p className="text-xs text-muted-foreground">按已知时间排序，未明时间放在最后。</p>
     </div>
-    {record && <div className="max-h-80 overflow-auto rounded-[var(--lw-radius-lg)] border border-border">
-      {visible.length ? <table className="w-full text-left text-sm">
+    {record && <div className="max-h-80 min-w-0 overflow-auto rounded-[var(--lw-radius-lg)] border border-border">
+      {visible.length ? <table className="min-w-[32rem] w-full text-left text-sm">
         <thead className="sticky top-0 bg-background"><tr>{["日期", "事件", "出处", "取舍"].map(label => <th key={label} scope="col" className="p-3 font-medium">{label}</th>)}</tr></thead>
         <tbody>{visible.map(event => <tr key={event.id} className="border-t border-border">
           <td className="p-3 align-top"><p>{chronologyDateLabel(event.date)}</p><p className="text-xs text-muted-foreground">{precisions[event.date.precision]}</p></td>
-          <td className="max-w-xs p-3 align-top"><Button type="button" variant="link" className="h-auto whitespace-normal p-0 text-left" aria-pressed={selectedId === event.id} onClick={() => setSelectedId(event.id)}>{event.event.length > 180 ? event.event.slice(0, 180) + "…" : event.event}</Button>
+          <td className="max-w-xs p-3 align-top"><Button type="button" variant="link" className="h-auto max-w-full whitespace-normal p-0 text-left" aria-pressed={selectedId === event.id} onClick={() => setSelectedId(event.id)}>{event.event.length > 180 ? event.event.slice(0, 180) + "…" : event.event}</Button>
             {drafts[event.id] && (drafts[event.id].event !== drafts[event.id].original.event || drafts[event.id].note !== drafts[event.id].original.note) && <p className="text-xs text-muted-foreground">有未保存编辑</p>}</td>
           <td className="max-w-xs break-words p-3 align-top text-xs"><p>{chronologySourceLabel(event.source)}</p>
             {sourceHashes.get(event.source.path) !== event.source.sha256 && <p className="text-muted-foreground">来源已变化或无法核对</p>}</td>
@@ -266,9 +266,9 @@ export function ChronologyEntry(props: Props) {
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger render={<Button type="button" variant="outline" size="sm" />}><CalendarRange />{t("lexorder.chronology.open")}</DialogTrigger>
     <DialogContent keepMounted className="flex max-h-[90dvh] flex-col gap-4 overflow-hidden sm:max-w-5xl">
-      <DialogHeader><DialogTitle>{t("lexorder.chronology.title")}</DialogTitle>
+      <DialogHeader className="pe-9"><DialogTitle>{t("lexorder.chronology.title")}</DialogTitle>
         <DialogDescription>从材料里的日期与事件生成草稿，对照出处逐条采用或排除，再导出 Word。</DialogDescription></DialogHeader>
-      <div className="min-h-0 flex-1 overflow-y-auto pe-1">
+      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto pe-1">
         <ChronologyPanel {...props} active={open} onOpenFile={entry => { props.onOpenFile(entry); setOpen(false); }} />
       </div>
     </DialogContent>

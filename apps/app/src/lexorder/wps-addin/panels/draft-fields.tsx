@@ -63,7 +63,7 @@ export function serializeFormValues(values: FormValues): DraftingValues {
 export function DraftFields({ fields, values, onChange }: {
   fields: DraftingField[]; values: FormValues; onChange: (values: FormValues) => void;
 }) {
-  return <div className="grid min-w-0 gap-4">
+  return <div className="grid min-w-0 gap-4 [overflow-wrap:anywhere]">
     {fields.map(field => <DraftFieldEditor key={field.key} field={field} value={values[field.key]}
       onChange={value => onChange({ ...values, [field.key]: value })} />)}
   </div>;
@@ -77,7 +77,7 @@ function DraftFieldEditor({ field, value, onChange }: {
   if (field.type === "list") {
     const rows = Array.isArray(value) ? value : [];
     return <fieldset className="grid min-w-0 gap-3 rounded-[var(--lw-radius-lg)] border p-3">
-      <legend className="px-1 text-sm font-medium">{caption}</legend>
+      <legend className="max-w-full px-1 text-sm font-medium">{caption}</legend>
       {field.description && <p className="text-xs text-muted-foreground">{field.description}</p>}
       {rows.map((row, index) => <fieldset key={row.id} className="grid min-w-0 gap-3 border-s-2 ps-3">
         <legend className="text-xs text-muted-foreground">第 {index + 1} 项</legend>
@@ -88,7 +88,7 @@ function DraftFieldEditor({ field, value, onChange }: {
           aria-label={`移除${field.label}第 ${index + 1} 项`}
           onClick={() => onChange(rows.filter(item => item.id !== row.id))}>移除此项</Button>
       </fieldset>)}
-      <Button type="button" variant="outline" size="sm" className="justify-self-start"
+      <Button type="button" variant="outline" size="sm" className="h-auto min-h-8 max-w-full justify-self-start whitespace-normal text-start"
         onClick={() => onChange([...rows, { id: newDraftId(), values: initialFormValues(field.fields) }])}>
         添加{field.label}
       </Button>
@@ -102,7 +102,7 @@ function DraftFieldEditor({ field, value, onChange }: {
     "aria-invalid": field.required && !text.trim(),
   };
   return <div className="grid min-w-0 gap-2">
-    <Label htmlFor={id}>{caption}</Label>
+    <Label htmlFor={id} className="flex-wrap leading-relaxed">{caption}</Label>
     {field.type === "multiline"
       ? <Textarea {...inputProps} onChange={event => onChange(event.target.value)} />
       : <Input {...inputProps} inputMode={field.type === "amount" ? "decimal" : undefined}

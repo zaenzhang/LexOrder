@@ -152,7 +152,7 @@ function NotifyChannelForm({ client, channel, revision, settingsReady, onSaved, 
   };
 
   return <LayoutSection>
-    <LayoutSectionItem>
+    <LayoutSectionItem className="min-w-0 wrap-anywhere">
       <LayoutSectionItemHeader>
         <LayoutSectionItemTitle>{name}群机器人</LayoutSectionItemTitle>
         <LayoutSectionItemDescription>
@@ -198,7 +198,7 @@ function NotifyChannelForm({ client, channel, revision, settingsReady, onSaved, 
           </div> : <p className="text-sm text-[var(--lw-text-secondary)]">
             企业微信群机器人使用 Webhook 地址中的密钥（key），不另填签名密钥。
           </p>}
-          <fieldset className="space-y-2">
+          <fieldset className="min-w-0 space-y-2">
             <legend className="mb-2 text-sm font-medium">推送内容</legend>
             {topicOptions.map(topic => <div className="flex items-center gap-3" key={topic.key}>
               <Checkbox id={`${id}-${topic.key}`} checked={topics[topic.key]} disabled={busy}
@@ -249,7 +249,7 @@ function NotifyChannelForm({ client, channel, revision, settingsReady, onSaved, 
           {!settingsReady && <p>正在读取或未能读取最新设置，请先重新加载。</p>}
         </div>}
         <p className="text-xs text-[var(--lw-text-secondary)]">测试消息使用固定示例，不包含案件资料；停用每日推送时也可以测试连接。</p>
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" className="wrap-anywhere text-sm text-destructive">{error}</p>}
         {savedMessage && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">{savedMessage}</p>}
         {delivery && <DeliveryStatus delivery={delivery} />}
       </form>
@@ -279,8 +279,8 @@ function NotifySettings({ client }: { client: LegalworkServerClient }) {
       </LayoutSectionDescription>
     </LayoutSectionHeader>
     {query.isPending && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在读取群机器人设置…</p>}
-    {query.isError && <LayoutSectionItem>
-      <p role="alert" className="text-sm text-destructive">{notifyRequestError(query.error)}</p>
+    {query.isError && <LayoutSectionItem className="min-w-0 wrap-anywhere">
+      <p role="alert" className="wrap-anywhere text-sm text-destructive">{notifyRequestError(query.error)}</p>
       <Button type="button" variant="outline" className="w-fit" onClick={() => void query.refetch()}>重新加载</Button>
     </LayoutSectionItem>}
     {query.data && query.data.channels.map(channel => <NotifyChannelForm key={channel.platform}

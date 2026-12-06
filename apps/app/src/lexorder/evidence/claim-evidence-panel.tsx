@@ -75,18 +75,18 @@ function RelationFields({ row, claims, evidence, busy, showClaim, change, remove
   if (!row.evidence) evidenceItems.push({ value: relation.evidenceId, label: `${relation.evidenceSnapshot.name}（已移出目录）` });
   const locator = relation.locator;
   const sourcePath = relation.evidenceSnapshot.path;
-  return <fieldset disabled={busy} className="space-y-3 rounded-[var(--lw-radius-lg)] border border-border p-3">
+  return <fieldset disabled={busy} className="min-w-0 space-y-3 rounded-[var(--lw-radius-lg)] border border-border p-3">
     <legend className="px-1 text-xs text-[var(--lw-text-secondary)]">证明关系</legend>
     <div className="flex items-start gap-2">
       <div className="min-w-0 flex-1">
-        {showClaim ? <Label className="grid gap-2">主张
+        {showClaim ? <Label className="grid min-w-0 gap-2">主张
           <Select value={relation.claimId} items={claimItems} disabled={busy} onValueChange={value => {
             if (typeof value === "string" && claims.some(claim => claim.id === value)) change(relation.id, { claimId: value });
           }}>
             <SelectTrigger className="w-full" aria-label="关系对应的主张"><SelectValue /></SelectTrigger>
             <SelectContent>{claimItems.map(item => <SelectItem key={item.value} value={item.value} textClassName="whitespace-normal break-words">{item.label}</SelectItem>)}</SelectContent>
           </Select>
-        </Label> : <Label className="grid gap-2">证据
+        </Label> : <Label className="grid min-w-0 gap-2">证据
           <Select value={relation.evidenceId} items={evidenceItems} disabled={busy} onValueChange={value => {
             if (typeof value === "string" && evidence.some(item => item.id === value)) change(relation.id, { evidenceId: value });
           }}>
@@ -97,21 +97,21 @@ function RelationFields({ row, claims, evidence, busy, showClaim, change, remove
       </div>
       <Button type="button" size="icon-sm" variant="ghost" disabled={busy} onClick={() => remove(relation.id)} aria-label="移除这条证明关系" title="移除关系，不删除主张或证据"><X /></Button>
     </div>
-    <Label className="grid gap-2">证明目的
+    <Label className="grid min-w-0 gap-2">证明目的
       <Textarea value={relation.purpose} maxLength={12000} placeholder="说明这份证据支持主张中的哪一点。" onChange={event => change(relation.id, { purpose: event.target.value })} />
     </Label>
     <div className="grid gap-3 sm:grid-cols-2">
-      <Label className="grid gap-2">原件起始页（可留空）
+      <Label className="grid min-w-0 gap-2">原件起始页（可留空）
         <Input type="number" min={1} step={1} value={locator.pageStart ?? ""} onChange={event => change(relation.id, {
           locator: { ...locator, pageStart: event.target.value === "" ? null : Number(event.target.value) },
         })} />
       </Label>
-      <Label className="grid gap-2">原件结束页（单页可留空）
+      <Label className="grid min-w-0 gap-2">原件结束页（单页可留空）
         <Input type="number" min={locator.pageStart ?? 1} step={1} value={locator.pageEnd ?? ""} onChange={event => change(relation.id, {
           locator: { ...locator, pageEnd: event.target.value === "" ? null : Number(event.target.value) },
         })} />
       </Label>
-      <Label className="grid gap-2 sm:col-span-2">原件段落或条款（可留空）
+      <Label className="grid min-w-0 gap-2 sm:col-span-2">原件段落或条款（可留空）
         <Input value={locator.paragraph} maxLength={2000} placeholder="例如：第二段、第三条第2款；不确定时留空。" onChange={event => change(relation.id, {
           locator: { ...locator, paragraph: event.target.value },
         })} />
@@ -204,7 +204,7 @@ function ClaimEvidenceEditor({ view, refreshing, refresh, ...props }: ClaimEvide
   const claimOptions = state.claims.map((claim, index) => ({ value: claim.id, label: `${index + 1}. ${claim.statement || "待填写主张"}` }));
   const evidenceOptions = state.base.evidence.map((item, index) => ({ value: item.id, label: `证据 ${index + 1} · ${item.name}` }));
 
-  return <section className="space-y-4" aria-label="主张与证据关系">
+  return <section className="min-w-0 space-y-4 wrap-anywhere" aria-label="主张与证据关系">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h3 className="text-sm font-medium">主张与证据 <span className="font-normal text-[var(--lw-text-secondary)]">草稿</span></h3>
@@ -221,25 +221,25 @@ function ClaimEvidenceEditor({ view, refreshing, refresh, ...props }: ClaimEvide
           <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-[var(--lw-text-secondary)]">{group.rows.map(row => <li key={row.relation.id} className="whitespace-pre-wrap break-words">{row.relation.evidenceSnapshot.name} · {row.relation.purpose || "证明目的待补"} · {formatClaimEvidenceLocator(row.relation.locator)}</li>)}</ul>
         </div>)}</div>
       </details>
-      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => {
+      <Button type="button" variant="outline" size="sm" className="h-auto min-h-8 max-w-full whitespace-normal text-start" disabled={busy} onClick={() => {
         if (state.incoming) setState(initialState(state.incoming));
         markEdited();
       }}>载入服务器版本，舍弃本地修改</Button>
     </div>}
-    <fieldset disabled={busy} className="space-y-3 rounded-[var(--lw-radius-lg)] border border-border p-3">
+    <fieldset disabled={busy} className="min-w-0 space-y-3 rounded-[var(--lw-radius-lg)] border border-border p-3">
       <legend className="px-1 text-sm">添加主张或关系</legend>
-      <Label className="grid gap-2">新主张
+      <Label className="grid min-w-0 gap-2">新主张
         <Textarea value={newClaim} maxLength={12000} onChange={event => setNewClaim(event.target.value)} placeholder="先写明需要证明的主张；暂时没有证据也可以添加并保存。" />
       </Label>
       <Button type="button" variant="outline" size="sm" disabled={busy || !newClaim.trim()} onClick={addClaim}><Plus />添加主张</Button>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Label className="grid gap-2">选择主张
+        <Label className="grid min-w-0 gap-2">选择主张
           <Select items={claimOptions} value={newClaimId} disabled={busy || !claimOptions.length} onValueChange={value => setNewClaimId(typeof value === "string" ? value : null)}>
             <SelectTrigger className="w-full" aria-label="选择要挂接的主张"><SelectValue placeholder="请选择主张" /></SelectTrigger>
             <SelectContent>{claimOptions.map(item => <SelectItem key={item.value} value={item.value} textClassName="whitespace-normal break-words">{item.label}</SelectItem>)}</SelectContent>
           </Select>
         </Label>
-        <Label className="grid gap-2">选择证据
+        <Label className="grid min-w-0 gap-2">选择证据
           <Select items={evidenceOptions} value={newEvidenceId} disabled={busy || !evidenceOptions.length} onValueChange={value => setNewEvidenceId(typeof value === "string" ? value : null)}>
             <SelectTrigger className="w-full" aria-label="选择要挂接的证据"><SelectValue placeholder="请选择证据" /></SelectTrigger>
             <SelectContent>{evidenceOptions.map(item => <SelectItem key={item.value} value={item.value} textClassName="whitespace-normal break-words">{item.label}</SelectItem>)}</SelectContent>
@@ -289,7 +289,7 @@ function ClaimEvidenceEditor({ view, refreshing, refresh, ...props }: ClaimEvide
     <div className="space-y-2" aria-live="polite">
       {dirty && <p className="text-xs text-[var(--lw-text-secondary)]">切换视图会保留当前修改；离开前请保存主张与证据关系。</p>}
       {notice && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">{notice}</p>}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="wrap-anywhere text-sm text-destructive">{error}</p>}
       <Button type="button" variant="outline" disabled={busy || !dirty} onClick={() => void save()}>{saving && <Loader2 className="animate-spin" />}{saving ? "正在保存关系…" : "保存主张与证据关系"}</Button>
     </div>
   </section>;
@@ -318,12 +318,12 @@ export function ClaimEvidencePanel({ active = true, ...props }: ClaimEvidencePan
     });
   }, [active, baseUrl, credentialScope, props.workspaceId, queries]);
   if (!view.data) return <section aria-label="主张与证据关系" className="space-y-2">
-    {view.error ? <><p role="alert" className="text-sm text-destructive">{message(view.error)}</p>
+    {view.error ? <><p role="alert" className="wrap-anywhere text-sm text-destructive">{message(view.error)}</p>
       <Button type="button" variant="outline" size="sm" disabled={view.isFetching} onClick={() => void view.refetch()}>重新加载主张与证据</Button></>
       : <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在读取主张与证据关系…</p>}
   </section>;
   return <>
-    {view.error && <p role="alert" className="text-sm text-destructive">{message(view.error)}</p>}
+    {view.error && <p role="alert" className="wrap-anywhere text-sm text-destructive">{message(view.error)}</p>}
     <ClaimEvidenceEditor key={props.client.baseUrl + "/" + props.client.credentialScope + "/" + props.workspaceId}
       {...props} view={view.data} refreshing={view.isFetching} refresh={() => void view.refetch()} />
   </>;

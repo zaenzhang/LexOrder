@@ -66,14 +66,14 @@ export function EngineStatusSection({ client, workspaceId }: { client: Legalwork
       {rebuild.isPending && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在重建引擎案卷…</p>}
       {rebuild.isSuccess && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">引擎案卷已重建。</p>}
       {rebuild.isError && <p role="alert" className="text-sm text-destructive">重建引擎案卷未完成，请刷新状态后重试。</p>}
-      {status && <div className="space-y-3" aria-live="polite">
+      {status && <div className="min-w-0 space-y-3 [overflow-wrap:anywhere]" aria-live="polite">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline">{phaseLabels[status.phase]}</Badge>
           {!status.enabled && <Badge variant="outline">已关闭</Badge>}
         </div>
         <p className="text-sm text-[var(--lw-text-secondary)]">{status.message}</p>
         {status.installation && <>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+          <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 gap-y-2 text-sm">
             <dt className="text-[var(--lw-text-secondary)]">安装</dt><dd>已安装</dd>
             <dt className="text-[var(--lw-text-secondary)]">配置</dt><dd>{status.configured ? "已配置" : "待配置"}</dd>
             <dt className="text-[var(--lw-text-secondary)]">连接</dt><dd>{status.connected ? "已连接" : "未连接"}</dd>
@@ -86,7 +86,7 @@ export function EngineStatusSection({ client, workspaceId }: { client: Legalwork
         </>}
         {status.bindingState === "missing-local-case" && status.installation && status.enabled && <div className="space-y-2">
           <p className="text-sm text-[var(--lw-text-secondary)]">将在本机新建引擎案卷，案件原材料保留。</p>
-          <Button type="button" variant="outline" disabled={save.isPending || rebuild.isPending}
+          <Button type="button" variant="outline" className="h-auto min-h-9 max-w-full whitespace-normal" disabled={save.isPending || rebuild.isPending}
             onClick={() => rebuild.mutate()}>{rebuild.isPending ? "正在重建…" : "在本机重建引擎案卷"}</Button>
         </div>}
       </div>}

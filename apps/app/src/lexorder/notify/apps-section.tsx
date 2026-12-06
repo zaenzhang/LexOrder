@@ -131,7 +131,7 @@ function AppChannelForm({ client, channel, revision, onSaved, onRefresh }: {
   };
 
   return <LayoutSection>
-    <LayoutSectionItem>
+    <LayoutSectionItem className="min-w-0 wrap-anywhere">
       <LayoutSectionItemHeader>
         <LayoutSectionItemTitle>{name}自建应用</LayoutSectionItemTitle>
         <LayoutSectionItemDescription>{channel.configured ? "应用凭证已保存。" : "请先在平台创建自建应用并填入凭证。"}</LayoutSectionItemDescription>
@@ -143,7 +143,7 @@ function AppChannelForm({ client, channel, revision, onSaved, onRefresh }: {
               onCheckedChange={enabled => change({ enabled })} />
             <Label htmlFor={`${id}-enabled`}>启用{name}手动同步</Label>
           </div>
-          {channel.platform === "wecom" ? <div className="grid gap-3 sm:grid-cols-2">
+          {channel.platform === "wecom" ? <div className="grid min-w-0 gap-3 sm:grid-cols-2">
             <div className="space-y-2"><Label htmlFor={`${id}-corp`}>CorpID（企业 ID）</Label>
               <Input id={`${id}-corp`} value={values.corpId} maxLength={256} spellCheck={false}
                 onChange={event => change({ corpId: event.currentTarget.value })} /></div>
@@ -166,7 +166,7 @@ function AppChannelForm({ client, channel, revision, onSaved, onRefresh }: {
             )}>{clearingSecret ? "撤销清除密钥" : "清除已保存的密钥"}</Button>}
             {clearingSecret && <p className="text-sm text-[var(--lw-text-secondary)]">保存后将清除密钥并停用此平台同步。</p>}
           </div>
-          <fieldset className="space-y-2">
+          <fieldset className="min-w-0 space-y-2">
             <legend className="mb-2 text-sm font-medium">同步内容</legend>
             {contentOptions.map(option => <div key={option.key} className="flex items-center gap-3">
               <Checkbox id={`${id}-${option.key}`} checked={content[option.key]} disabled={request.busy}
@@ -226,7 +226,7 @@ function AppChannelForm({ client, channel, revision, onSaved, onRefresh }: {
           <Button type="button" variant="outline" disabled={request.busy} onClick={() => void onRefresh()}>{notifyAppsText("lexorder.im_apps.refresh")}</Button>
         </div>}
         <p className="text-xs text-[var(--lw-text-secondary)]">测试连接只验证应用访问凭证，不发送消息、不创建待办或日程；具体能力还需平台权限及可见范围。</p>
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" className="wrap-anywhere text-sm text-destructive">{error}</p>}
         {message && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">{message}</p>}
       </form>
     </LayoutSectionItem>
@@ -248,7 +248,7 @@ function AppsSettings({ client }: { client: LegalworkServerClient }) {
       {query.data && <LayoutSectionDescription>{query.data.vaultNotice}</LayoutSectionDescription>}
     </LayoutSectionHeader>
     {query.isPending && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在读取自建应用设置…</p>}
-    {query.isError && <LayoutSectionItem><p role="alert" className="text-sm text-destructive">{notifyAppsRequestError(query.error)}</p>
+    {query.isError && <LayoutSectionItem className="min-w-0 wrap-anywhere"><p role="alert" className="wrap-anywhere text-sm text-destructive">{notifyAppsRequestError(query.error)}</p>
       <Button type="button" variant="outline" onClick={() => void query.refetch()}>{notifyAppsText("lexorder.im_apps.reload")}</Button></LayoutSectionItem>}
     {view ? view.channels.map(channel => <AppChannelForm key={channel.platform} client={client} channel={channel}
       revision={view.revision} onSaved={saved} onRefresh={refresh} />) : null}
@@ -366,7 +366,7 @@ function MatterAppChannel({ client, workspaceId, channel, revision, onRefresh }:
   };
 
   return <LayoutSection>
-    <LayoutSectionItem>
+    <LayoutSectionItem className="min-w-0 wrap-anywhere">
       <LayoutSectionItemHeader>
         <LayoutSectionItemTitle>{notifyAppsText("lexorder.im_apps.matter_sync_title", { platform: platformNames[channel.platform] })}</LayoutSectionItemTitle>
         <LayoutSectionItemDescription>同步今天至未来 30 天内已登记的期限和开庭。仅有日期的期限按原记录时区当天零时至次日零时建立日程，未提供时区时使用北京时间；不会重新计算法律期限。</LayoutSectionItemDescription>
@@ -388,16 +388,16 @@ function MatterAppChannel({ client, workspaceId, channel, revision, onRefresh }:
         {syncResult.notes.map((note, index) => <p key={index} className="text-sm text-[var(--lw-text-secondary)]">{note}</p>)}
       </div>}
     </LayoutSectionItem>
-    <LayoutSectionItem>
+    <LayoutSectionItem className="min-w-0 wrap-anywhere">
       <LayoutSectionItemHeader>
         <LayoutSectionItemTitle>{notifyAppsText("lexorder.im_apps.read_title")}</LayoutSectionItemTitle>
         <LayoutSectionItemDescription>{channel.capabilities.readGroupMessages.detail}</LayoutSectionItemDescription>
       </LayoutSectionItemHeader>
-      <fieldset disabled={request.busy} className="space-y-3">
+      <fieldset disabled={request.busy} className="min-w-0 space-y-3">
         <div className="space-y-2"><Label htmlFor={`${id}-group`}>群 ID</Label>
           <Input id={`${id}-group`} value={groupId} maxLength={512} spellCheck={false}
             onChange={event => { setGroupId(event.currentTarget.value); clearPreview(); }} /></div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
           <div className="space-y-2"><Label htmlFor={`${id}-start`}>开始时间（北京时间，可留空）</Label>
             <Input id={`${id}-start`} type="datetime-local" value={startTime}
               onChange={event => { setStartTime(event.currentTarget.value); clearPreview(); }} /></div>
@@ -437,7 +437,7 @@ function MatterAppChannel({ client, workspaceId, channel, revision, onRefresh }:
         <p className="break-all">来源文件：{imported.sourcePath}</p>
       </div>}
     </LayoutSectionItem>
-    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    {error && <p role="alert" className="wrap-anywhere text-sm text-destructive">{error}</p>}
     {message && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">{message}</p>}
   </LayoutSection>;
 }
@@ -454,7 +454,7 @@ function MatterApps({ client, workspaceId }: { client: LegalworkServerClient; wo
         onClick={() => setPlatform(item)}>{platformNames[item]}</Button>)}
     </div>
     {query.isPending && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在读取应用设置…</p>}
-    {query.isError && <div className="space-y-2"><p role="alert" className="text-sm text-destructive">{notifyAppsRequestError(query.error)}</p>
+    {query.isError && <div className="space-y-2"><p role="alert" className="wrap-anywhere text-sm text-destructive">{notifyAppsRequestError(query.error)}</p>
       <Button type="button" variant="outline" onClick={() => void query.refetch()}>{notifyAppsText("lexorder.im_apps.reload")}</Button></div>}
     {channel && query.data && <MatterAppChannel key={`${platform}:${query.data.revision}`} client={client} workspaceId={workspaceId}
       channel={channel} revision={query.data.revision} onRefresh={async () => { await query.refetch(); }} />}
