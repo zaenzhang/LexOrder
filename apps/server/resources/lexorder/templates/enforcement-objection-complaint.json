@@ -1,0 +1,290 @@
+{
+  "id": "enforcement-objection-complaint",
+  "title": "执行异议之诉起诉状",
+  "kind": "enforcement-objection-complaint",
+  "description": "案外人或申请执行人对标的异议裁定不服时，明确排除或准许执行的请求、主体地位与十五日起诉事实。",
+  "status": "draft",
+  "sources": [
+    {
+      "title": "中华人民共和国民事诉讼法（2023年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html",
+      "article": "第一百二十二条至第一百二十四条、第二百三十八条"
+    },
+    {
+      "title": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释（2022年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6228.html",
+      "article": "第三百零二条至第三百零六条、第三百零九条至第三百一十三条"
+    },
+    {
+      "title": "最高人民法院关于审理执行异议之诉案件适用法律问题的解释",
+      "url": "https://www.court.gov.cn/fabu/xiangqing/471731.html",
+      "article": "第一条至第七条、第二十二条、第二十三条"
+    }
+  ],
+  "notes": [
+    "本模板为中国内地文书草稿；示例均为虚构，不会代替真实案件事实。法源核对日：2026-12-06。",
+    "本次程序的法院、案号及当事人使用独立字段，不自动继承原审原被告或原审法院。",
+    "AI 撰写或改写的实际文书沿用 generateDocumentDraft 的 generatedByAi 与稳定 draftId 标识；空白模板不写入虚构 AIGC 内容编号。",
+    "所引旧版司法解释、官方样式中的民事诉讼法条号须映射至2023年修正文本；本模板 sources 的民事诉讼法条号已按现行文本列明。",
+    "2025年执行异议之诉司法解释自2025年7月24日起施行；本模板纳入作出异议裁定的执行法院、轮候查封当事人及解除措施的请求字段。",
+    "案外人起诉通常以申请执行人为被告；被执行人的地位按是否反对案外人主张及有无确权、给付请求确定。申请执行人起诉通常以案外人为被告，被执行人的地位按其主张确定。",
+    "存在轮候查封时，案外人起诉依2025年解释第二条列首先查封、享有担保物权等优先受偿权的申请保全人或申请执行人为被告，其他已知轮候查封人为第三人。",
+    "案外人请求不得执行并解除相关措施时，列明具体标的及全部已知查封、扣押、冻结裁定书案号；同时确权以被执行人为被告，给付请求是否合并按第四条、第五条核对。",
+    "仅针对与原判决、裁定无关的实体权利争议；认为原裁判错误的依法走审判监督程序。不得用此模板替代执行行为异议复议。",
+    "案外人异议被驳回或申请执行人所涉标的被裁定中止执行等前置条件、送达日起十五日期限须核实；起诉不等于已获准解除查封。"
+  ],
+  "fields": [
+    {
+      "key": "filingCourt",
+      "label": "本次受理法院",
+      "description": "填写作出所诉执行异议裁定的执行法院全称，按2025年解释第一条核对。",
+      "type": "text",
+      "required": true,
+      "example": "某市示例区人民法院"
+    },
+    {
+      "key": "objectionActionPlaintiffs",
+      "label": "原告（注明案外人或申请执行人）",
+      "description": "按诉讼地位逐一填写，可增加多名自然人、法人或非法人组织。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "张某",
+          "details": "女，1990年3月生，汉族，职员，住所地为某市示例区某路，送达地址及联系方式另附。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "张某"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。",
+          "type": "multiline",
+          "required": true,
+          "example": "女，1990年3月生，汉族，职员，住所地为某市示例区某路，送达地址及联系方式另附。"
+        }
+      ]
+    },
+    {
+      "key": "objectionActionDefendants",
+      "label": "被告（注明执行程序地位）",
+      "description": "按诉讼地位逐一填写，可增加多名自然人、法人或非法人组织。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "示例商贸有限公司",
+          "details": "住所地为某市示例区某街，法定代表人李某，经理，送达地址及联系方式另附。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "示例商贸有限公司"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。",
+          "type": "multiline",
+          "required": true,
+          "example": "住所地为某市示例区某街，法定代表人李某，经理，送达地址及联系方式另附。"
+        }
+      ]
+    },
+    {
+      "key": "objectionActionThirdParties",
+      "label": "第三人（注明执行程序地位）",
+      "description": "按诉讼地位逐一填写，可增加多名自然人、法人或非法人组织。",
+      "type": "list",
+      "required": false,
+      "example": [
+        {
+          "name": "王某",
+          "details": "女，1990年3月生，汉族，职员，住所地为某市示例区某路，送达地址及联系方式另附。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "王某"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。",
+          "type": "multiline",
+          "required": true,
+          "example": "女，1990年3月生，汉族，职员，住所地为某市示例区某路，送达地址及联系方式另附。"
+        }
+      ]
+    },
+    {
+      "key": "agentDetails",
+      "label": "委托诉讼代理人",
+      "description": "有代理人的，按人填写姓名、单位、职务、联系方式和具体代理权限。",
+      "type": "multiline",
+      "required": false,
+      "example": "赵某，示例律师事务所律师，一般授权。"
+    },
+    {
+      "key": "executionCaseNumber",
+      "label": "执行案号",
+      "description": "填写本次程序对应的完整案号。",
+      "type": "text",
+      "required": true,
+      "example": "（2026）某0101执123号"
+    },
+    {
+      "key": "actionDirection",
+      "label": "起诉方向及主体",
+      "description": "明确案外人请求排除执行或申请执行人请求准许执行，列被执行人态度、轮候查封、优先受偿权，以及确权或给付请求对主体的影响。",
+      "type": "multiline",
+      "required": true,
+      "example": "原告为案外人，请求排除执行；申请执行人列为被告，被执行人不反对且无对其确权请求，列为第三人。经查询暂无其他轮候查封人。"
+    },
+    {
+      "key": "objectionDecision",
+      "label": "异议裁定与起诉期间",
+      "description": "写异议提出日期、裁定法院、案号、日期、主文、送达日及凭证、拟提交起诉状日期；说明法定前置条件。",
+      "type": "multiline",
+      "required": true,
+      "example": "某市示例区人民法院（2026）某0101执异45号裁定驳回案外人异议，2026年12月1日送达，拟于2026年12月6日起诉。"
+    },
+    {
+      "key": "claims",
+      "label": "诉讼请求",
+      "description": "按项填写，每项写明请求内容及相对方。案外人写不得执行特定标的及解除对应措施；申请执行人写准许执行；确权、给付、变价款返还按案件情况单列，不写相反方向的请求。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "text": "判决不得执行原告主张权利的编号为示例A001的设备，并解除相应查封措施，查封裁定案号详见标的清单",
+          "amount": "12000.00"
+        }
+      ],
+      "fields": [
+        {
+          "key": "text",
+          "label": "请求内容",
+          "description": "填写给付、确认或者其他具体请求及范围。",
+          "type": "multiline",
+          "required": true,
+          "example": "判决不得执行原告主张权利的编号为示例A001的设备，并解除相应查封措施，查封裁定案号详见标的清单"
+        },
+        {
+          "key": "amount",
+          "label": "请求金额（元）",
+          "description": "金额可单独列明时填写元数，留空则省略金额行。",
+          "type": "amount",
+          "required": false,
+          "example": "12000.00"
+        }
+      ]
+    },
+    {
+      "key": "objectAndMeasures",
+      "label": "标的与全部已知执行措施",
+      "description": "列具体标识、位置、权属、全部已知查封等裁定案号与法院、优先受偿权、轮候措施、是否拍卖交付及受让主体。",
+      "type": "multiline",
+      "required": true,
+      "example": "示例A001设备位于某市仓库；被（2026）某0101执123号之一裁定查封，尚未处分；其他权利负担及查封查询情况见附件。"
+    },
+    {
+      "key": "actionReasons",
+      "label": "实体权利及排除或准许执行理由",
+      "description": "按权利取得、对抗执行效力、查封和登记先后等展开，说明诉争事项与原裁判无关；针对具体财产权适用相应实体规则，不泛用所有权结论。",
+      "type": "multiline",
+      "required": true,
+      "example": "原告主张设备由其购买并交付，仅交被执行人保管，提交合同、付款、交付及保管材料证明其权利足以排除执行。"
+    },
+    {
+      "key": "relatedProceedings",
+      "label": "关联诉讼及执行最新状态",
+      "description": "有确权诉讼、第三人撤销之诉、再审、继续执行担保、拍卖成交或执行结案时写明；无则写无。",
+      "type": "multiline",
+      "required": true,
+      "example": "暂无已知确权诉讼或原裁判再审申请，执行标的尚未拍卖交付。"
+    },
+    {
+      "key": "supportingEvidence",
+      "label": "支持本次申请的材料",
+      "description": "每份材料对应本次请求及待证事实，可增加多项。",
+      "type": "list",
+      "required": false,
+      "example": [
+        {
+          "name": "异议裁定及送达凭证、权属证据、查封查询材料",
+          "source": "由申请人提交原件核对的复印件",
+          "purpose": "证明异议前置、起诉期间、当事人范围和实体权利"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "材料名称",
+          "description": "填写证据或法律文书名称和编号。",
+          "type": "text",
+          "required": true,
+          "example": "异议裁定及送达凭证、权属证据、查封查询材料"
+        },
+        {
+          "key": "source",
+          "label": "材料来源",
+          "description": "填写出具机关、形成途径或取得方式。",
+          "type": "text",
+          "required": true,
+          "example": "由申请人提交原件核对的复印件"
+        },
+        {
+          "key": "purpose",
+          "label": "证明事项",
+          "description": "指向本次程序需要证明的事实。",
+          "type": "multiline",
+          "required": true,
+          "example": "证明异议前置、起诉期间、当事人范围和实体权利"
+        }
+      ]
+    },
+    {
+      "key": "attachments",
+      "label": "附件及份数",
+      "description": "填写提交的副本及随附材料、份数。",
+      "type": "multiline",
+      "required": false,
+      "example": "身份证明、授权委托材料、相关法律文书、证据目录及证据材料各一组。"
+    },
+    {
+      "key": "signer",
+      "label": "签署人",
+      "description": "填写实际签署的自然人姓名或单位全称，按需签名或者盖章。",
+      "type": "text",
+      "required": true,
+      "example": "张某"
+    },
+    {
+      "key": "date",
+      "label": "落款日期",
+      "description": "填写文书落款日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年12月6日"
+    }
+  ]
+}

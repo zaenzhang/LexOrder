@@ -1,0 +1,305 @@
+{
+  "id": "civil-retrial-application",
+  "title": "民事再审申请书",
+  "kind": "civil-retrial-application",
+  "description": "针对已生效民事判决、裁定或调解书，分列再审请求、法定事由、事实证据、期限及既往救济。",
+  "status": "draft",
+  "sources": [
+    {
+      "title": "中华人民共和国民事诉讼法（2023年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html",
+      "article": "第二百一十条至第二百一十四条、第二百一十六条、第二百二十条"
+    },
+    {
+      "title": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释（2022年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6228.html",
+      "article": "第三百七十五条至第三百八十二条"
+    },
+    {
+      "title": "最高人民法院诉讼文书样式：民事再审申请书（申请再审用）",
+      "url": "https://www.court.gov.cn/susongyangshi/xiangqing/613.html"
+    }
+  ],
+  "notes": [
+    "本模板为中国内地文书草稿；示例均为虚构，不会代替真实案件事实。法源核对日：2026-12-06。",
+    "本次程序的法院、案号及当事人使用独立字段，不自动继承原审原被告或原审法院。",
+    "AI 撰写或改写的实际文书沿用 generateDocumentDraft 的 generatedByAi 与稳定 draftId 标识；空白模板不写入虚构 AIGC 内容编号。",
+    "所引旧版司法解释、官方样式中的民事诉讼法条号须映射至2023年修正文本；本模板 sources 的民事诉讼法条号已按现行文本列明。",
+    "仅为民事再审申请；行政再审、刑事申诉和案外人特殊救济须另核对，不直接套用本模板期限或事由。",
+    "通常向上一级法院申请；一方人数众多或双方均为公民的案件可依法向原审法院申请，具体按民事诉讼法第二百一十条及解释第三百七十七条核对。",
+    "判决、裁定通常在生效后六个月内申请；第二百一十一条第一、三、十二、十三项为知道或应当知道之日起六个月。调解书按解释第三百八十二条核对六个月期限。",
+    "生效调解书以违反自愿原则或内容违法的法定事由申请，不机械套用判决、裁定的全部再审事由。",
+    "解除婚姻关系的生效判决或调解书不得申请再审；特别程序等非讼案件、重复申请、再审裁判后的救济分别按现行规定分流。",
+    "申请再审本身不停止执行，既有再审或检察监督情况必须据实列明。"
+  ],
+  "fields": [
+    {
+      "key": "filingCourt",
+      "label": "本次受理法院",
+      "description": "按再审级别管辖及法定选择情形填写法院，不自动沿用原审法院。",
+      "type": "text",
+      "required": true,
+      "example": "某市示例区人民法院"
+    },
+    {
+      "key": "retrialApplicants",
+      "label": "再审申请人（注明一、二审地位）",
+      "description": "按诉讼地位逐一填写，可增加多名自然人、法人或非法人组织。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "张某",
+          "details": "女，1990年3月生，汉族，职员，住所地为某市示例区某路，送达地址及联系方式另附。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "张某"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。",
+          "type": "multiline",
+          "required": true,
+          "example": "女，1990年3月生，汉族，职员，住所地为某市示例区某路，送达地址及联系方式另附。"
+        }
+      ]
+    },
+    {
+      "key": "retrialRespondents",
+      "label": "被申请人（注明一、二审地位）",
+      "description": "按诉讼地位逐一填写，可增加多名自然人、法人或非法人组织。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "示例商贸有限公司",
+          "details": "住所地为某市示例区某街，法定代表人李某，经理，送达地址及联系方式另附。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "示例商贸有限公司"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。",
+          "type": "multiline",
+          "required": true,
+          "example": "住所地为某市示例区某街，法定代表人李某，经理，送达地址及联系方式另附。"
+        }
+      ]
+    },
+    {
+      "key": "otherOriginalParties",
+      "label": "原审其他当事人（注明诉讼地位）",
+      "description": "按诉讼地位逐一填写，可增加多名自然人、法人或非法人组织。",
+      "type": "list",
+      "required": false,
+      "example": [
+        {
+          "name": "王某",
+          "details": "女，1990年3月生，汉族，职员，住所地为某市示例区某路，送达地址及联系方式另附。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "王某"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。",
+          "type": "multiline",
+          "required": true,
+          "example": "女，1990年3月生，汉族，职员，住所地为某市示例区某路，送达地址及联系方式另附。"
+        }
+      ]
+    },
+    {
+      "key": "agentDetails",
+      "label": "委托诉讼代理人",
+      "description": "有代理人的，按人填写姓名、单位、职务、联系方式和具体代理权限。",
+      "type": "multiline",
+      "required": false,
+      "example": "赵某，示例律师事务所律师，一般授权。"
+    },
+    {
+      "key": "challengedJudgments",
+      "label": "原审文书与生效情况",
+      "description": "按一审、二审分列法院、类型、案号、日期、主文、送达和生效日期，明确此次请求再审的生效文书。",
+      "type": "multiline",
+      "required": true,
+      "example": "一审为某市示例区人民法院（2026）某0101民初123号判决，二审为某市中级人民法院（2026）某01民终456号判决；拟对二审生效判决申请再审，送达和生效材料随附。"
+    },
+    {
+      "key": "claims",
+      "label": "再审请求",
+      "description": "按项填写，每项写明请求内容及相对方。写明确切文书及判项、所求改判内容和范围，勿仅笼统请求纠错；不超出原争议范围随意新增实体请求。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "text": "依法再审并撤销原生效判决中关于争议债务的相应判项，改判支持申请人具体请求",
+          "amount": "12000.00"
+        }
+      ],
+      "fields": [
+        {
+          "key": "text",
+          "label": "请求内容",
+          "description": "填写给付、确认或者其他具体请求及范围。",
+          "type": "multiline",
+          "required": true,
+          "example": "依法再审并撤销原生效判决中关于争议债务的相应判项，改判支持申请人具体请求"
+        },
+        {
+          "key": "amount",
+          "label": "请求金额（元）",
+          "description": "金额可单独列明时填写元数，留空则省略金额行。",
+          "type": "amount",
+          "required": false,
+          "example": "12000.00"
+        }
+      ]
+    },
+    {
+      "key": "retrialGrounds",
+      "label": "法定再审事由及事实",
+      "description": "逐项对应现行民事诉讼法条款，分别陈述事实、证据及对结果的影响。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "article": "中华人民共和国民事诉讼法第二百一十一条第六项",
+          "facts": "申请人主张原审适用法律错误，拟具体说明争议规范、对应事实及其影响。",
+          "evidence": "原审卷宗中的合同与付款凭证，结合具体规范论证对相应判项的影响。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "article",
+          "label": "法定事由条项",
+          "description": "判决裁定填第二百一十一条具体项；调解书填第二百一十二条具体情形。",
+          "type": "text",
+          "required": true,
+          "example": "中华人民共和国民事诉讼法第二百一十一条第六项"
+        },
+        {
+          "key": "facts",
+          "label": "具体事实和理由",
+          "description": "说明错误如何成立，不能只列抽象法条。",
+          "type": "multiline",
+          "required": true,
+          "example": "申请人主张原审适用法律错误，拟具体说明争议规范、对应事实及其影响。"
+        },
+        {
+          "key": "evidence",
+          "label": "证据与裁判影响",
+          "description": "列材料名称、原审位置或新发现情况以及证明力。",
+          "type": "multiline",
+          "required": true,
+          "example": "原审卷宗中的合同与付款凭证，结合具体规范论证对相应判项的影响。"
+        }
+      ]
+    },
+    {
+      "key": "retrialTimeAndVenue",
+      "label": "六个月期间及法院选择依据",
+      "description": "写生效日、申请日；依特别知悉起算时写具体法定事由、知悉或应知日期及证据；说明本次法院管辖。",
+      "type": "multiline",
+      "required": true,
+      "example": "二审判决生效时间、送达凭证和申请日期见附件，本次向作出生效判决法院的上一级法院申请，并按生效后六个月核对。"
+    },
+    {
+      "key": "retrialHistory",
+      "label": "既往再审和检察监督情况",
+      "description": "据实写有无曾申请再审、驳回、再审裁判、检察建议或抗诉申请及决定；说明执行和关联救济现状。",
+      "type": "multiline",
+      "required": true,
+      "example": "此前未提出再审或检察监督申请；原生效文书目前执行情况另附。"
+    },
+    {
+      "key": "supportingEvidence",
+      "label": "支持本次申请的材料",
+      "description": "每份材料对应本次请求及待证事实，可增加多项。",
+      "type": "list",
+      "required": false,
+      "example": [
+        {
+          "name": "一、二审裁判、送达证明、卷宗关键证据",
+          "source": "由申请人提交原件核对的复印件",
+          "purpose": "证明再审对象、期限、法定事由及具体事实"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "材料名称",
+          "description": "填写证据或法律文书名称和编号。",
+          "type": "text",
+          "required": true,
+          "example": "一、二审裁判、送达证明、卷宗关键证据"
+        },
+        {
+          "key": "source",
+          "label": "材料来源",
+          "description": "填写出具机关、形成途径或取得方式。",
+          "type": "text",
+          "required": true,
+          "example": "由申请人提交原件核对的复印件"
+        },
+        {
+          "key": "purpose",
+          "label": "证明事项",
+          "description": "指向本次程序需要证明的事实。",
+          "type": "multiline",
+          "required": true,
+          "example": "证明再审对象、期限、法定事由及具体事实"
+        }
+      ]
+    },
+    {
+      "key": "attachments",
+      "label": "附件及份数",
+      "description": "填写提交的副本及随附材料、份数。",
+      "type": "multiline",
+      "required": false,
+      "example": "再审申请书副本（按被申请人及原审其他当事人人数）、主体及代理证明、一二审文书、关键证据与期间证明。"
+    },
+    {
+      "key": "signer",
+      "label": "签署人",
+      "description": "填写实际签署的自然人姓名或单位全称，按需签名或者盖章。",
+      "type": "text",
+      "required": true,
+      "example": "张某"
+    },
+    {
+      "key": "date",
+      "label": "落款日期",
+      "description": "填写文书落款日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年12月6日"
+    }
+  ]
+}
