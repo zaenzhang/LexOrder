@@ -1,0 +1,292 @@
+{
+  "id": "sales-contract",
+  "version": "1.0.0",
+  "jurisdiction": "cn-mainland",
+  "jurisdictionVersion": "0.1.4",
+  "language": "zh-Hans",
+  "status": "draft",
+  "title": "买卖合同",
+  "description": "从买卖合同及所提供的附件中提取交易标的、价款、交付、验收及违约安排。",
+  "columns": [
+    {
+      "key": "parties",
+      "title": "买卖双方",
+      "question": "文件将哪些主体列为出卖人和买受人？摘录各方的名称或姓名及文件所列住所。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第470条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "goods",
+      "title": "标的物及数量",
+      "question": "文件如何描述标的物？摘录名称、型号或规格、单位及数量。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第596条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "price",
+      "title": "价款和结算",
+      "question": "文件写明的单价、总价、币种、结算方式和付款时间分别是什么？涉及分期时列出各期金额及触发条件。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第596条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第626条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第628条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "delivery",
+      "title": "交付与包装",
+      "question": "文件约定由谁在何时、何地、以何种方式交付？摘录明示的包装要求和交付凭证。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第596条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第601条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第603条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "quality",
+      "title": "质量要求",
+      "question": "文件列出了哪些质量指标、质量说明或技术标准？标准仅以名称或编号引用时，摘录该名称或编号。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第596条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第615条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "inspection",
+      "title": "验收及异议",
+      "question": "文件约定的检验标准、方法、期限及数量或质量异议的通知时间和方式是什么？",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第596条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第620条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第621条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "risk",
+      "title": "风险转移",
+      "question": "文件将标的物毁损、灭失风险的转移与哪个时间、地点或事件相联系？摘录转移前后由谁承担风险。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第604条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "title-retention",
+      "title": "所有权保留",
+      "question": "文件约定出卖人在什么条件下保留标的物所有权，何时结束保留？如有取回条件，摘录其约定。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第641条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第642条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "breach",
+      "title": "违约责任",
+      "question": "文件把哪些情形列为违约，并分别写明哪些补救、赔偿或违约金？摘录金额、比例或计算方式。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第577条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第585条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "disputes",
+      "title": "争议解决",
+      "question": "文件采用哪些争议解决方式？摘录写明的仲裁机构、法院、地点或争议处理顺序。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第470条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    }
+  ],
+  "reviewHistory": [
+    {
+      "date": "2026-12-06",
+      "status": "draft",
+      "notes": "初稿。对照最高人民法院公开的《中华人民共和国民法典》核对引注及其对应的摘录范围，待专业复核。"
+    }
+  ],
+  "notes": "适用于一般买卖合同。技术规格、报价单和订单仅在其正文已提供时作为摘录来源。"
+}
