@@ -406,3 +406,29 @@ lexorder_host 是机器通道选择，不是律师资格。HostInitiator 的 law
 - 未修改共享入口、包清单、共享类型、i18n 或其他并行包；共享长请求例外与两份用户手册更新均给出完整代码/文字及位置。未新增法律数据或修改 Rust。
 
 Git clone 无可用的非交互凭证，本包使用任务允许的 GitHub 插件固定快照和直接 main 提交方式；提交采用最新分支 head 与 expected_sha 检查，保留并发改动，不建分支、不建 PR。
+
+## 修复记录 · LW-FIX-B3-E（2026-12-06）
+
+本记录只追加，未改动上文审查结论、证据或其他任务记录。执行范围为 B3-01、B3-02、B3-04；产品代码仅修改引擎目录，所有共享入口由 LW-INT3 按下列集成说明接入。
+
+- Lexorder-lw / main 修复提交：[f46da18a](https://github.com/zaenzhang/Lexorder-lw/commit/f46da18a5a39e7b5616d6330834f3c9bd25c028d)。
+- LexOrder / lexorder/electron-main 修复提交：[685602e9](https://github.com/zaenzhang/LexOrder/commit/685602e9a954bdc985c4bb791cf4b3fdcb6acb45)。
+- 共享接线及配置来源：[INTEGRATION-FIXB3E.md](../integration/INTEGRATION-FIXB3E.md)；新增使用说明：[engine-connection.md](../../user-guide-zh/engine-connection.md)。
+
+| 编号 | 已完成修改 | 接线与验证边界 |
+| --- | --- | --- |
+| B3-01 | host-config.ts 正常案卷模式显式选择 lexorder_host；creationTarget 模式保持独立。新 initiator 请求沿 P10E 宿主 schema/dispatch，不再误入旧 human-action 通路。 | 未启动引擎；tools/list 与实际动作仍待运行验证。没有删 initiator 或加入 humanAction/个人律师角色。 |
+| B3-02 | host-config.ts/runtime.ts 增加可选完整 target+goose 执行组，从实际项目插件的 TARGET_JSON/新增 GOOSE_JSON 读取、校验并序列化。完全不提供模型执行配置可建立宿主连接；status.ts 分开显示连接与模型准备状态。 | 部分组、无效 JSON、路径/链接/空工作目录等配置错误明确显示；未调用真实 Goose 或模型。 |
+| B3-02 / Rust | run_control.rs 在受理事务写 RUNNING 前检查未完成的 Judge 工作；缺配置返回中文 UNSUPPORTED，stdio.ts 精确保留这两条可恢复提示。空集合、没有模型阶段、模型阶段已完成后的继续操作不被该检查挡住。 | 覆盖宿主启动和旧通路恢复；未把模型任务受理当成运行成功。cargo 工具链缺失，未获得 Rust 编译通过证据。 |
+| B3-04 | runtime.ts 新增同步撤销标记、单案代次、revokeCase/registerCase、锁外中断及 opening/队列排空。spawn 前后、active 发布前、重登记解除标记前均核对代次；旧队列不能跨新登记复活，其他案件不受影响。 | 引擎内实现完成；LW-INT3 必须把共用 unregisterWorkspace/registerLocalProject 接上，才能完成移除动作的整条链路。 |
+| B3-04 / stdio | stdio.ts 分开确认父退出、管道关闭和整树清理；POSIX 用固定组长 supervisor，Windows 新 windows-job.ts 使用创建时 Job 归属及 KILL_ON_JOB_CLOSE。正常退出与主动关闭均覆盖；失败保留 ownership，不按已失去所有权的旧 PID 盲杀。 | Windows PowerShell/C# 与 POSIX 进程组只做静态复核，未执行进程实验。无法确认的残留组保留清理错误，不能记为已关闭。 |
+
+**实际检查：** 最终冻结的 7 个引擎 TypeScript 模块，使用 TypeScript 5.9.3、strict、NodeNext、noEmit、skipLibCheck:false 定向检查，退出 **0**、无诊断；检查前后源码 SHA-256 相同。真实基础存储/错误实现和共享引擎类型直接纳入，完整 ServerConfig / CloudImportedPlugin / RuntimeOpencodeConfig 及其他无关上游边界由已读取源码的精确声明提供，未使用 any 或通配声明。并发 main 7e1a7f95 的法域存储依赖已纳入。这不是完整应用或共享入口接线后的构建验证；tsc 也不编译字符串中的 C#。
+
+**Rust 检查：** 实际尝试 `cargo check -p lexorder-mcp` 和 `rustfmt --check crates/lexorder-mcp/src/run_control.rs`，均因命令不存在退出 **127**。已完成两轮人工静态复核及独立交叉核对，但不把它们记为 cargo check/fmt 通过。
+
+**执行限制：** 没有运行任何测试（含单测）、引擎、Goose、MCP 会话、模型、样本、构建、帮助生成器或 Windows 实机操作。Windows Job 管理程序与 PowerShell stdio 行为依据官方 Win32 文档和官方 PowerShell 源码复核，仍需实际 Windows PowerShell 5.1/Windows 10+ 环境验证；Add-Type 在创建引擎前可能短暂启动编译器，极端中止时的辅助编译进程边界未实测。
+
+**交给 LW-INT3 的确定接点：** 在 `routes/workspaces.ts` 的共用 `unregisterWorkspace` 修改注册列表前 await revokeCase，覆盖 HTTP 删除与 project-sync 直接调用；共用 `registerLocalProject` 完成配置发布后 await registerCase；保留 server.stop 的 closeAll。更新原 P10B 模型必填/惰性清理说明、用户手册链接及 registration-points。具体完整插入块均在 INTEGRATION-FIXB3E。共享文件本包没有修改。
+
+**实现决定：** 复用项目插件环境而不另建配置存储；模型目标和 Goose 作为完整可选组；连接状态不因省略模型而降级；采用单案代次和操作系统进程树生命周期；使用 GitHub 插件在最新分支头上提交并校验待改文件，保留并行提交，不新建分支或 PR。
