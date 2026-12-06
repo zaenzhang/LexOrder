@@ -1,0 +1,588 @@
+{
+  "schemaVersion": 1,
+  "id": "cn-consumer-rights-protection-law-2013",
+  "title": "中华人民共和国消费者权益保护法",
+  "shortName": "消费者权益保护法",
+  "citationTitle": "《中华人民共和国消费者权益保护法》",
+  "publisher": "全国人民代表大会常务委员会",
+  "publishedOn": "2013-10-25",
+  "effectiveFrom": "2014-03-15",
+  "versionId": "994d85616e7601d25fe3a643eecd64fceb7f6a3c23eeb1ed48a967e68ff624f3",
+  "profileVersion": "0.1.4",
+  "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html",
+  "status": "draft",
+  "validity": "current",
+  "basis": "2013年10月25日全国人大常委会《关于修改〈中华人民共和国消费者权益保护法〉的决定》第二次修正，中华人民共和国主席令第七号公布，自2014年3月15日起施行。",
+  "notes": [
+    "第六十三条保留原法施行日，本版施行日依修改决定；公布令及全文：https://bjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_bb5b935c39564bba99a05cbe7970bd40.html"
+  ],
+  "articles": [
+    {
+      "number": 1,
+      "label": "第一条",
+      "text": "第一条　为保护消费者的合法权益，维护社会经济秩序，促进社会主义市场经济健康发展，制定本法。\n",
+      "versionId": "cfc8947becad67c50d63cbc1d15cc53fb7100808773cc80d5f5e11c77ba89851",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 2,
+      "label": "第二条",
+      "text": "第二条　消费者为生活消费需要购买、使用商品或者接受服务，其权益受本法保护；本法未作规定的，受其他有关法律、法规保护。\n",
+      "versionId": "afe3da795d73a4759e492220fca2187694cb48bbd6b931f6162859696e102b53",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 3,
+      "label": "第三条",
+      "text": "第三条　经营者为消费者提供其生产、销售的商品或者提供服务，应当遵守本法；本法未作规定的，应当遵守其他有关法律、法规。\n",
+      "versionId": "33c0e00aa968712808330d746118ab2a447d2d15ebaa421c55c79966f6812671",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 4,
+      "label": "第四条",
+      "text": "第四条　经营者与消费者进行交易，应当遵循自愿、平等、公平、诚实信用的原则。\n",
+      "versionId": "af984998a965568db027257fc350fc96e4bac62e4561112d578d66a14271355a",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 5,
+      "label": "第五条",
+      "text": "第五条　国家保护消费者的合法权益不受侵害。\n国家采取措施，保障消费者依法行使权利，维护消费者的合法权益。\n国家倡导文明、健康、节约资源和保护环境的消费方式，反对浪费。\n",
+      "versionId": "8b4bf0d7d1719754a33bedceef1b630033aaf94707e818c462a1125dc0094591",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 6,
+      "label": "第六条",
+      "text": "第六条　保护消费者的合法权益是全社会的共同责任。\n国家鼓励、支持一切组织和个人对损害消费者合法权益的行为进行社会监督。\n大众传播媒介应当做好维护消费者合法权益的宣传，对损害消费者合法权益的行为进行舆论监督。\n",
+      "versionId": "95834fd29514f16f06f3bfa198cbe49be990ae5f04233c3675feddcc7737df39",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 7,
+      "label": "第七条",
+      "text": "第七条　消费者在购买、使用商品和接受服务时享有人身、财产安全不受损害的权利。\n消费者有权要求经营者提供的商品和服务，符合保障人身、财产安全的要求。\n",
+      "versionId": "0f4cbad270ededb6976958dce6dcdecf16085ce854345639c400a400f5ca55f6",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 8,
+      "label": "第八条",
+      "text": "第八条　消费者享有知悉其购买、使用的商品或者接受的服务的真实情况的权利。\n消费者有权根据商品或者服务的不同情况，要求经营者提供商品的价格、产地、生产者、用途、性能、规格、等级、主要成份、生产日期、有效期限、检验合格证明、使用方法说明书、售后服务，或者服务的内容、规格、费用等有关情况。\n",
+      "versionId": "2239b8a4fb85b3f4b1e730924334fbe6de73d278b25c0bee4ddb21bc7cbaea32",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 9,
+      "label": "第九条",
+      "text": "第九条　消费者享有自主选择商品或者服务的权利。\n消费者有权自主选择提供商品或者服务的经营者，自主选择商品品种或者服务方式，自主决定购买或者不购买任何一种商品、接受或者不接受任何一项服务。\n消费者在自主选择商品或者服务时，有权进行比较、鉴别和挑选。\n",
+      "versionId": "9ba8db7259434c64c4718bb3c0575e24a28d19d20cc2131c4310289cd688b0d9",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 10,
+      "label": "第十条",
+      "text": "第十条　消费者享有公平交易的权利。\n消费者在购买商品或者接受服务时，有权获得质量保障、价格合理、计量正确等公平交易条件，有权拒绝经营者的强制交易行为。\n",
+      "versionId": "9e1905acbf5bbdeab382f72a8f1d1f4321ea78ddb2fb84f0aa23210aedb768ba",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第十条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 11,
+      "label": "第十一条",
+      "text": "第十一条　消费者因购买、使用商品或者接受服务受到人身、财产损害的，享有依法获得赔偿的权利。\n",
+      "versionId": "037ed1f7edcf07b02ee2a6f85d667bce7089622dc43a7b1a46dc7e53141806f4",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第十一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 12,
+      "label": "第十二条",
+      "text": "第十二条　消费者享有依法成立维护自身合法权益的社会组织的权利。\n",
+      "versionId": "aa61b90e7368a93715f93e0c2bd172920e38bebead642a135723bba8800f7da3",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第十二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 13,
+      "label": "第十三条",
+      "text": "第十三条　消费者享有获得有关消费和消费者权益保护方面的知识的权利。\n消费者应当努力掌握所需商品或者服务的知识和使用技能，正确使用商品，提高自我保护意识。\n",
+      "versionId": "9caf34d4436b1cbe09a84dc5086a107d2ba912908a59a592dcd27252d5b7d6e5",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第十三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 14,
+      "label": "第十四条",
+      "text": "第十四条　消费者在购买、使用商品和接受服务时，享有人格尊严、民族风俗习惯得到尊重的权利，享有个人信息依法得到保护的权利。\n",
+      "versionId": "f10e37766366bce004b1a3225c7366f68a98d553f8280f8a4621404ae6058d2e",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第十四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 15,
+      "label": "第十五条",
+      "text": "第十五条　消费者享有对商品和服务以及保护消费者权益工作进行监督的权利。\n消费者有权检举、控告侵害消费者权益的行为和国家机关及其工作人员在保护消费者权益工作中的违法失职行为，有权对保护消费者权益工作提出批评、建议。\n",
+      "versionId": "82454b7b7f67a881b51b9ad41dab83a966853839077095818786823212651ce8",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第十五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 16,
+      "label": "第十六条",
+      "text": "第十六条　经营者向消费者提供商品或者服务，应当依照本法和其他有关法律、法规的规定履行义务。\n经营者和消费者有约定的，应当按照约定履行义务，但双方的约定不得违背法律、法规的规定。\n经营者向消费者提供商品或者服务，应当恪守社会公德，诚信经营，保障消费者的合法权益；不得设定不公平、不合理的交易条件，不得强制交易。\n",
+      "versionId": "e375b4e91e6ed0f756e2e02da98562286248995f7a51da99e4f0db1c0d0c1d62",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第十六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 17,
+      "label": "第十七条",
+      "text": "第十七条　经营者应当听取消费者对其提供的商品或者服务的意见，接受消费者的监督。\n",
+      "versionId": "b1aaccef5ba7d596769c431320e77f15d139d5721016b3c8d3f679042e7163ec",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第十七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 18,
+      "label": "第十八条",
+      "text": "第十八条　经营者应当保证其提供的商品或者服务符合保障人身、财产安全的要求。对可能危及人身、财产安全的商品和服务，应当向消费者作出真实的说明和明确的警示，并说明和标明正确使用商品或者接受服务的方法以及防止危害发生的方法。\n宾馆、商场、餐馆、银行、机场、车站、港口、影剧院等经营场所的经营者，应当对消费者尽到安全保障义务。\n",
+      "versionId": "ea67c04b297f2ba84643ba5d1bda2fb65157204ccc2da5d35c769402a84a1907",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第十八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 19,
+      "label": "第十九条",
+      "text": "第十九条　经营者发现其提供的商品或者服务存在缺陷，有危及人身、财产安全危险的，应当立即向有关行政部门报告和告知消费者，并采取停止销售、警示、召回、无害化处理、销毁、停止生产或者服务等措施。采取召回措施的，经营者应当承担消费者因商品被召回支出的必要费用。\n",
+      "versionId": "aabaadc4ae77ff5a4589f328f4f3e628e7bf0422c6735df0082fdd83ed3fc72c",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第十九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 20,
+      "label": "第二十条",
+      "text": "第二十条　经营者向消费者提供有关商品或者服务的质量、性能、用途、有效期限等信息，应当真实、全面，不得作虚假或者引人误解的宣传。\n经营者对消费者就其提供的商品或者服务的质量和使用方法等问题提出的询问，应当作出真实、明确的答复。\n经营者提供商品或者服务应当明码标价。\n",
+      "versionId": "22c5e5e23883910547629bc1491fe8a5d488855d4fcf5728ceed7bd738d27e46",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第二十条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 21,
+      "label": "第二十一条",
+      "text": "第二十一条　经营者应当标明其真实名称和标记。\n租赁他人柜台或者场地的经营者，应当标明其真实名称和标记。\n",
+      "versionId": "690c2750e3649dcb5660528482458af4b979f64591014bd2b11e97e158359a87",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第二十一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 22,
+      "label": "第二十二条",
+      "text": "第二十二条　经营者提供商品或者服务，应当按照国家有关规定或者商业惯例向消费者出具发票等购货凭证或者服务单据；消费者索要发票等购货凭证或者服务单据的，经营者必须出具。\n",
+      "versionId": "437d97750aa02653a78ac12d11913c8b6e966b214b373f5d46229228070fdeeb",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第二十二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 23,
+      "label": "第二十三条",
+      "text": "第二十三条　经营者应当保证在正常使用商品或者接受服务的情况下其提供的商品或者服务应当具有的质量、性能、用途和有效期限；但消费者在购买该商品或者接受该服务前已经知道其存在瑕疵，且存在该瑕疵不违反法律强制性规定的除外。\n经营者以广告、产品说明、实物样品或者其他方式表明商品或者服务的质量状况的，应当保证其提供的商品或者服务的实际质量与表明的质量状况相符。\n经营者提供的机动车、计算机、电视机、电冰箱、空调器、洗衣机等耐用商品或者装饰装修等服务，消费者自接受商品或者服务之日起六个月内发现瑕疵，发生争议的，由经营者承担有关瑕疵的举证责任。\n",
+      "versionId": "85e2b92640b5c947fb3d99c6e139f836894c742d2b8da19e769483086e403df6",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第二十三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 24,
+      "label": "第二十四条",
+      "text": "第二十四条　经营者提供的商品或者服务不符合质量要求的，消费者可以依照国家规定、当事人约定退货，或者要求经营者履行更换、修理等义务。没有国家规定和当事人约定的，消费者可以自收到商品之日起七日内退货；七日后符合法定解除合同条件的，消费者可以及时退货，不符合法定解除合同条件的，可以要求经营者履行更换、修理等义务。\n依照前款规定进行退货、更换、修理的，经营者应当承担运输等必要费用。\n",
+      "versionId": "5f3fe60eb142590545deb958896b73b6a29f9d68d5f96820594d1462914302b8",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第二十四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 25,
+      "label": "第二十五条",
+      "text": "第二十五条　经营者采用网络、电视、电话、邮购等方式销售商品，消费者有权自收到商品之日起七日内退货，且无需说明理由，但下列商品除外:\n（一）消费者定作的；\n（二）鲜活易腐的；\n（三）在线下载或者消费者拆封的音像制品、计算机软件等数字化商品；\n（四）交付的报纸、期刊。\n除前款所列商品外，其他根据商品性质并经消费者在购买时确认不宜退货的商品，不适用无理由退货。\n消费者退货的商品应当完好。经营者应当自收到退回商品之日起七日内返还消费者支付的商品价款。退回商品的运费由消费者承担；经营者和消费者另有约定的，按照约定。\n",
+      "versionId": "87c24974a6536a93fd89b9a4be920215f4db80aa607300c6c794f056fc03e9d7",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第二十五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 26,
+      "label": "第二十六条",
+      "text": "第二十六条　经营者在经营活动中使用格式条款的，应当以显著方式提请消费者注意商品或者服务的数量和质量、价款或者费用、履行期限和方式、安全注意事项和风险警示、售后服务、民事责任等与消费者有重大利害关系的内容，并按照消费者的要求予以说明。\n经营者不得以格式条款、通知、声明、店堂告示等方式，作出排除或者限制消费者权利、减轻或者免除经营者责任、加重消费者责任等对消费者不公平、不合理的规定，不得利用格式条款并借助技术手段强制交易。\n格式条款、通知、声明、店堂告示等含有前款所列内容的，其内容无效。\n",
+      "versionId": "eae1f22c396f527992622f63ff50bd4b39ba219b11d541cc2047f81c37c2119a",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第二十六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 27,
+      "label": "第二十七条",
+      "text": "第二十七条　经营者不得对消费者进行侮辱、诽谤，不得搜查消费者的身体及其携带的物品，不得侵犯消费者的人身自由。\n",
+      "versionId": "61cdb2d87880592a4bddab312d65dbca39046fd35498a2837fdee3612cbdd77a",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第二十七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 28,
+      "label": "第二十八条",
+      "text": "第二十八条　采用网络、电视、电话、邮购等方式提供商品或者服务的经营者，以及提供证券、保险、银行等金融服务的经营者，应当向消费者提供经营地址、联系方式、商品或者服务的数量和质量、价款或者费用、履行期限和方式、安全注意事项和风险警示、售后服务、民事责任等信息。\n",
+      "versionId": "4c55fd91e680832e2f5aab12ec7b6e5d6bbc82500ef025c4ee3f16f927194b5d",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第二十八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 29,
+      "label": "第二十九条",
+      "text": "第二十九条　经营者收集、使用消费者个人信息，应当遵循合法、正当、必要的原则，明示收集、使用信息的目的、方式和范围，并经消费者同意。经营者收集、使用消费者个人信息，应当公开其收集、使用规则，不得违反法律、法规的规定和双方的约定收集、使用信息。\n经营者及其工作人员对收集的消费者个人信息必须严格保密，不得泄露、出售或者非法向他人提供。经营者应当采取技术措施和其他必要措施，确保信息安全，防止消费者个人信息泄露、丢失。在发生或者可能发生信息泄露、丢失的情况时，应当立即采取补救措施。\n经营者未经消费者同意或者请求，或者消费者明确表示拒绝的，不得向其发送商业性信息。\n",
+      "versionId": "b9f709de2ff264c6cd41eabbbe48ed6abcff70856dd533f40052fc09a948700e",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第二十九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 30,
+      "label": "第三十条",
+      "text": "第三十条　国家制定有关消费者权益的法律、法规、规章和强制性标准，应当听取消费者和消费者协会等组织的意见。\n",
+      "versionId": "8d6c43023aeb04e63ba93e655c4196269f68bce39f28558c343bf4423042f37b",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第三十条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 31,
+      "label": "第三十一条",
+      "text": "第三十一条　各级人民政府应当加强领导，组织、协调、督促有关行政部门做好保护消费者合法权益的工作，落实保护消费者合法权益的职责。\n各级人民政府应当加强监督，预防危害消费者人身、财产安全行为的发生，及时制止危害消费者人身、财产安全的行为。\n",
+      "versionId": "0d22ac9f4872eff2dc173078f807c87a00b35007ea72557b2bfb3329bd63f0f6",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第三十一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 32,
+      "label": "第三十二条",
+      "text": "第三十二条　各级人民政府工商行政管理部门和其他有关行政部门应当依照法律、法规的规定，在各自的职责范围内，采取措施，保护消费者的合法权益。\n有关行政部门应当听取消费者和消费者协会等组织对经营者交易行为、商品和服务质量问题的意见，及时调查处理。\n",
+      "versionId": "0be9363be333dd258cbc4c3c2dada0537932090065497fa2f0e9abc3f9bc2d88",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第三十二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 33,
+      "label": "第三十三条",
+      "text": "第三十三条　有关行政部门在各自的职责范围内，应当定期或者不定期对经营者提供的商品和服务进行抽查检验，并及时向社会公布抽查检验结果。\n有关行政部门发现并认定经营者提供的商品或者服务存在缺陷，有危及人身、财产安全危险的，应当立即责令经营者采取停止销售、警示、召回、无害化处理、销毁、停止生产或者服务等措施。\n",
+      "versionId": "d37f04f86b2bdf2f76f7acf71cfce96ab90a12ce3614ff883b61762252fa0d81",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第三十三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 34,
+      "label": "第三十四条",
+      "text": "第三十四条　有关国家机关应当依照法律、法规的规定，惩处经营者在提供商品和服务中侵害消费者合法权益的违法犯罪行为。\n",
+      "versionId": "a68f85a165694ea9c21fdfaadbf98029348d9fb8224553b878401164465c6815",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第三十四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 35,
+      "label": "第三十五条",
+      "text": "第三十五条　人民法院应当采取措施，方便消费者提起诉讼。对符合《中华人民共和国民事诉讼法》起诉条件的消费者权益争议，必须受理，及时审理。\n",
+      "versionId": "78df7e21b7c9d8a577dc93392b245c3771fd4ccfeeaacdfeb21abdaead799446",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第三十五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 36,
+      "label": "第三十六条",
+      "text": "第三十六条　消费者协会和其他消费者组织是依法成立的对商品和服务进行社会监督的保护消费者合法权益的社会组织。\n",
+      "versionId": "faa81f13a3ba3e9f54ab24e198106ffdad89cb4b6a763ab948caf0a5d6b98487",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第三十六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 37,
+      "label": "第三十七条",
+      "text": "第三十七条　消费者协会履行下列公益性职责:\n（一）向消费者提供消费信息和咨询服务，提高消费者维护自身合法权益的能力，引导文明、健康、节约资源和保护环境的消费方式；\n（二）参与制定有关消费者权益的法律、法规、规章和强制性标准；\n（三）参与有关行政部门对商品和服务的监督、检查；\n（四）就有关消费者合法权益的问题，向有关部门反映、查询，提出建议；\n（五）受理消费者的投诉，并对投诉事项进行调查、调解；\n（六）投诉事项涉及商品和服务质量问题的，可以委托具备资格的鉴定人鉴定，鉴定人应当告知鉴定意见；\n（七）就损害消费者合法权益的行为，支持受损害的消费者提起诉讼或者依照本法提起诉讼；\n（八）对损害消费者合法权益的行为，通过大众传播媒介予以揭露、批评。\n各级人民政府对消费者协会履行职责应当予以必要的经费等支持。\n消费者协会应当认真履行保护消费者合法权益的职责，听取消费者的意见和建议，接受社会监督。\n依法成立的其他消费者组织依照法律、法规及其章程的规定，开展保护消费者合法权益的活动。\n",
+      "versionId": "4d16f1ab1b1ff1ce091731bf66b9f37db89fe4cfd560b252b5083561638f8536",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第三十七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 38,
+      "label": "第三十八条",
+      "text": "第三十八条　消费者组织不得从事商品经营和营利性服务，不得以收取费用或者其他牟取利益的方式向消费者推荐商品和服务。\n",
+      "versionId": "81c6d93da55dae70c9b570d0c52245736d8df972d0fc4e13ff93e860e6099a68",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第三十八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 39,
+      "label": "第三十九条",
+      "text": "第三十九条　消费者和经营者发生消费者权益争议的，可以通过下列途径解决:\n（一）与经营者协商和解；\n（二）请求消费者协会或者依法成立的其他调解组织调解；\n（三）向有关行政部门投诉；\n（四）根据与经营者达成的仲裁协议提请仲裁机构仲裁；\n（五）向人民法院提起诉讼。\n",
+      "versionId": "179dd961afc907fa17d24307ed3e34279579b0a1baa0f953b7d6e5011a58ba4b",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第三十九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 40,
+      "label": "第四十条",
+      "text": "第四十条　消费者在购买、使用商品时，其合法权益受到损害的，可以向销售者要求赔偿。销售者赔偿后，属于生产者的责任或者属于向销售者提供商品的其他销售者的责任的，销售者有权向生产者或者其他销售者追偿。\n消费者或者其他受害人因商品缺陷造成人身、财产损害的，可以向销售者要求赔偿，也可以向生产者要求赔偿。属于生产者责任的，销售者赔偿后，有权向生产者追偿。属于销售者责任的，生产者赔偿后，有权向销售者追偿。\n消费者在接受服务时，其合法权益受到损害的，可以向服务者要求赔偿。\n",
+      "versionId": "2031fa23f93821331eb52c0cd02f3825e9892357aab4665a11d19c95f03f7ff1",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第四十条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 41,
+      "label": "第四十一条",
+      "text": "第四十一条　消费者在购买、使用商品或者接受服务时，其合法权益受到损害，因原企业分立、合并的，可以向变更后承受其权利义务的企业要求赔偿。\n",
+      "versionId": "56b42ebc36f2ca3547253600c735cd1ca121c64f71db237f7d4f751982115016",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第四十一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 42,
+      "label": "第四十二条",
+      "text": "第四十二条　使用他人营业执照的违法经营者提供商品或者服务，损害消费者合法权益的，消费者可以向其要求赔偿，也可以向营业执照的持有人要求赔偿。\n",
+      "versionId": "042eaabdfb75d7a39750c7c7a7382424232c45470b8a5946f7a259884c053a84",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第四十二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 43,
+      "label": "第四十三条",
+      "text": "第四十三条　消费者在展销会、租赁柜台购买商品或者接受服务，其合法权益受到损害的，可以向销售者或者服务者要求赔偿。展销会结束或者柜台租赁期满后，也可以向展销会的举办者、柜台的出租者要求赔偿。展销会的举办者、柜台的出租者赔偿后，有权向销售者或者服务者追偿。\n",
+      "versionId": "ca4329ed958da28420a3292c6956b58c63c3e5d5142c50c49d659d5f7e22410b",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第四十三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 44,
+      "label": "第四十四条",
+      "text": "第四十四条　消费者通过网络交易平台购买商品或者接受服务，其合法权益受到损害的，可以向销售者或者服务者要求赔偿。网络交易平台提供者不能提供销售者或者服务者的真实名称、地址和有效联系方式的，消费者也可以向网络交易平台提供者要求赔偿；网络交易平台提供者作出更有利于消费者的承诺的，应当履行承诺。网络交易平台提供者赔偿后，有权向销售者或者服务者追偿。\n网络交易平台提供者明知或者应知销售者或者服务者利用其平台侵害消费者合法权益，未采取必要措施的，依法与该销售者或者服务者承担连带责任。\n",
+      "versionId": "d3e2078ded764eeb9bfeccf30cab8bd96d95b249fd804cd02048b34a02a2daa3",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第四十四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 45,
+      "label": "第四十五条",
+      "text": "第四十五条　消费者因经营者利用虚假广告或者其他虚假宣传方式提供商品或者服务，其合法权益受到损害的，可以向经营者要求赔偿。广告经营者、发布者发布虚假广告的，消费者可以请求行政主管部门予以惩处。广告经营者、发布者不能提供经营者的真实名称、地址和有效联系方式的，应当承担赔偿责任。\n广告经营者、发布者设计、制作、发布关系消费者生命健康商品或者服务的虚假广告，造成消费者损害的，应当与提供该商品或者服务的经营者承担连带责任。\n社会团体或者其他组织、个人在关系消费者生命健康商品或者服务的虚假广告或者其他虚假宣传中向消费者推荐商品或者服务，造成消费者损害的，应当与提供该商品或者服务的经营者承担连带责任。\n",
+      "versionId": "9ae75b4727821156a76778f32ed3e312c42077775af05cba342a28e05c02bba4",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第四十五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 46,
+      "label": "第四十六条",
+      "text": "第四十六条　消费者向有关行政部门投诉的，该部门应当自收到投诉之日起七个工作日内，予以处理并告知消费者。\n",
+      "versionId": "ded2bf36e22edc5ca33c756529e64cdf54d408f99e2e8072528043ff70a0e5ca",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第四十六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 47,
+      "label": "第四十七条",
+      "text": "第四十七条　对侵害众多消费者合法权益的行为，中国消费者协会以及在省、自治区、直辖市设立的消费者协会，可以向人民法院提起诉讼。\n",
+      "versionId": "3a5c8632a31a8a5c564041a1e94ca355d1892702fe0e99d64b065f0f90b9e4d1",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第四十七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 48,
+      "label": "第四十八条",
+      "text": "第四十八条　经营者提供商品或者服务有下列情形之一的，除本法另有规定外，应当依照其他有关法律、法规的规定，承担民事责任:\n（一）商品或者服务存在缺陷的；\n（二）不具备商品应当具备的使用性能而出售时未作说明的；\n（三）不符合在商品或者其包装上注明采用的商品标准的；\n（四）不符合商品说明、实物样品等方式表明的质量状况的；\n（五）生产国家明令淘汰的商品或者销售失效、变质的商品的；\n（六）销售的商品数量不足的；\n（七）服务的内容和费用违反约定的；\n（八）对消费者提出的修理、重作、更换、退货、补足商品数量、退还货款和服务费用或者赔偿损失的要求，故意拖延或者无理拒绝的；\n（九）法律、法规规定的其他损害消费者权益的情形。\n经营者对消费者未尽到安全保障义务，造成消费者损害的，应当承担侵权责任。\n",
+      "versionId": "eb370ae340536d61a25251b5e828290733fb0cc34a7cb879cfae8a005a4923d4",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第四十八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 49,
+      "label": "第四十九条",
+      "text": "第四十九条　经营者提供商品或者服务，造成消费者或者其他受害人人身伤害的，应当赔偿医疗费、护理费、交通费等为治疗和康复支出的合理费用，以及因误工减少的收入。造成残疾的，还应当赔偿残疾生活辅助具费和残疾赔偿金。造成死亡的，还应当赔偿丧葬费和死亡赔偿金。\n",
+      "versionId": "5ddd5fa311884f601594e742d4786be086b6f2607ea025b7a325f7b1bc8ec5f3",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第四十九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 50,
+      "label": "第五十条",
+      "text": "第五十条　经营者侵害消费者的人格尊严、侵犯消费者人身自由或者侵害消费者个人信息依法得到保护的权利的，应当停止侵害、恢复名誉、消除影响、赔礼道歉，并赔偿损失。\n",
+      "versionId": "fffad32a70b494381850ab2be27bdcbe1136de27a3fd1a69e6124f381c0ef3d0",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第五十条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 51,
+      "label": "第五十一条",
+      "text": "第五十一条　经营者有侮辱诽谤、搜查身体、侵犯人身自由等侵害消费者或者其他受害人人身权益的行为，造成严重精神损害的，受害人可以要求精神损害赔偿。\n",
+      "versionId": "3ac999beea38f5310df9ace65767dc438542370805a8662d147a0541a9fd5884",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第五十一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 52,
+      "label": "第五十二条",
+      "text": "第五十二条　经营者提供商品或者服务，造成消费者财产损害的，应当依照法律规定或者当事人约定承担修理、重作、更换、退货、补足商品数量、退还货款和服务费用或者赔偿损失等民事责任。\n",
+      "versionId": "73ce1a88cc1946c17e740629b68d9ca940b117a7d116c16e223bacb7c854e87b",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第五十二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 53,
+      "label": "第五十三条",
+      "text": "第五十三条　经营者以预收款方式提供商品或者服务的，应当按照约定提供。未按照约定提供的，应当按照消费者的要求履行约定或者退回预付款；并应当承担预付款的利息、消费者必须支付的合理费用。\n",
+      "versionId": "9ed4183241e7c953f40562f2b29bc5cf1f9e0e6c578e16daff003bba7cdab147",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第五十三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 54,
+      "label": "第五十四条",
+      "text": "第五十四条　依法经有关行政部门认定为不合格的商品，消费者要求退货的，经营者应当负责退货。\n",
+      "versionId": "c8b5d1f3af7b9749a2f1575a59d133b1b3c4122a02040b5b2fade6681bde6732",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第五十四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 55,
+      "label": "第五十五条",
+      "text": "第五十五条　经营者提供商品或者服务有欺诈行为的，应当按照消费者的要求增加赔偿其受到的损失，增加赔偿的金额为消费者购买商品的价款或者接受服务的费用的三倍；增加赔偿的金额不足五百元的，为五百元。法律另有规定的，依照其规定。\n经营者明知商品或者服务存在缺陷，仍然向消费者提供，造成消费者或者其他受害人死亡或者健康严重损害的，受害人有权要求经营者依照本法第四十九条、第五十一条等法律规定赔偿损失，并有权要求所受损失二倍以下的惩罚性赔偿。\n",
+      "versionId": "7d590c0c3976a05b4ed41a42b7220187e33789831b2784e73f5f8d1b08264ef4",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第五十五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 56,
+      "label": "第五十六条",
+      "text": "第五十六条　经营者有下列情形之一，除承担相应的民事责任外，其他有关法律、法规对处罚机关和处罚方式有规定的，依照法律、法规的规定执行；法律、法规未作规定的，由工商行政管理部门或者其他有关行政部门责令改正，可以根据情节单处或者并处警告、没收违法所得、处以违法所得一倍以上十倍以下的罚款，没有违法所得的，处以五十万元以下的罚款；情节严重的，责令停业整顿、吊销营业执照:\n（一）提供的商品或者服务不符合保障人身、财产安全要求的；\n（二）在商品中掺杂、掺假，以假充真，以次充好，或者以不合格商品冒充合格商品的；\n（三）生产国家明令淘汰的商品或者销售失效、变质的商品的；\n（四）伪造商品的产地，伪造或者冒用他人的厂名、厂址，篡改生产日期，伪造或者冒用认证标志等质量标志的；\n（五）销售的商品应当检验、检疫而未检验、检疫或者伪造检验、检疫结果的；\n（六）对商品或者服务作虚假或者引人误解的宣传的；\n（七）拒绝或者拖延有关行政部门责令对缺陷商品或者服务采取停止销售、警示、召回、无害化处理、销毁、停止生产或者服务等措施的；\n（八）对消费者提出的修理、重作、更换、退货、补足商品数量、退还货款和服务费用或者赔偿损失的要求，故意拖延或者无理拒绝的；\n（九）侵害消费者人格尊严、侵犯消费者人身自由或者侵害消费者个人信息依法得到保护的权利的；\n（十）法律、法规规定的对损害消费者权益应当予以处罚的其他情形。\n经营者有前款规定情形的，除依照法律、法规规定予以处罚外，处罚机关应当记入信用档案，向社会公布。\n",
+      "versionId": "66e57eb4b7779105d81ef323a1a0c3bfb6c71764d0ae84ec06d3e206a041b07b",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第五十六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 57,
+      "label": "第五十七条",
+      "text": "第五十七条　经营者违反本法规定提供商品或者服务，侵害消费者合法权益，构成犯罪的，依法追究刑事责任。\n",
+      "versionId": "f38679a2af305fc6560bee12ade1cbd9ab35eeabbe6fbf40a9aca6fa3dc0cdb6",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第五十七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 58,
+      "label": "第五十八条",
+      "text": "第五十八条　经营者违反本法规定，应当承担民事赔偿责任和缴纳罚款、罚金，其财产不足以同时支付的，先承担民事赔偿责任。\n",
+      "versionId": "d1e0fa57b37d10c081bcbf68992123c759484dc8fe0db26eaa815ca7d10fead1",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第五十八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 59,
+      "label": "第五十九条",
+      "text": "第五十九条　经营者对行政处罚决定不服的，可以依法申请行政复议或者提起行政诉讼。\n",
+      "versionId": "5783befe30c6c56e483f63ace3ad2dfd6a9f28a327b9b27f72654edd1c763106",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第五十九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 60,
+      "label": "第六十条",
+      "text": "第六十条　以暴力、威胁等方法阻碍有关行政部门工作人员依法执行职务的，依法追究刑事责任；拒绝、阻碍有关行政部门工作人员依法执行职务，未使用暴力、威胁方法的，由公安机关依照《中华人民共和国治安管理处罚法》的规定处罚。\n",
+      "versionId": "15411c8c046a45fcdfcbfa8198cba163bec4f22537dbaebc8830a1df485b2e2b",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第六十条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 61,
+      "label": "第六十一条",
+      "text": "第六十一条　国家机关工作人员玩忽职守或者包庇经营者侵害消费者合法权益的行为的，由其所在单位或者上级机关给予行政处分；情节严重，构成犯罪的，依法追究刑事责任。\n",
+      "versionId": "50bef95a4177e79bd027f4adba2a939c6ba54a73b49ed2ad05e8766c944c8400",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第六十一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 62,
+      "label": "第六十二条",
+      "text": "第六十二条　农民购买、使用直接用于农业生产的生产资料，参照本法执行。\n",
+      "versionId": "5a67c72fc4737c46439886d16e1d695f2d69e34158d5cb7b8b0345e172b83003",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第六十二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    },
+    {
+      "number": 63,
+      "label": "第六十三条",
+      "text": "第六十三条　本法自1994年1月1日起施行。\n",
+      "versionId": "60ad18b7c44985f65ec30f916c5b70ec4808959b3c3c8ca30d3e381d1c763f19",
+      "status": "draft",
+      "basis": "《中华人民共和国消费者权益保护法》第六十三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html"
+    }
+  ]
+}
