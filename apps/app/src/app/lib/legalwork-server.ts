@@ -1771,6 +1771,7 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
         hostToken,
         ...options,
         ...(path === "/ledger/import" || /^\/workspaces\/[^/]+\/(?:chronology(?:\/.*)?|evidence\/export|redaction\/(?:preview|apply|restore))$/.test(path)
+          || /^\/workspaces\/[^/]+\/sessions\/[^/]+\/cite-check\/workbench(?:\/(?:rows\/[^/]+|export))?(?:\?.*)?$/.test(path)
           ? { timeoutMs: 0 }
           : /^\/workspaces\/[^/]+\/(?:mail|wechat|correspondence)(?:\/|$)/.test(path)
             || /^\/mail\/accounts(?:\/|$)/.test(path)

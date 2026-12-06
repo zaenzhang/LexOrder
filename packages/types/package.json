@@ -100,6 +100,7 @@
     "./lexorder-dates": "./src/lexorder-dates.ts",
     "./lexorder-review-pack": "./src/lexorder-review-pack.ts",
     "./lexorder-cite-check": "./src/lexorder-cite-check.ts",
+    "./lexorder-cite-workbench": "./src/lexorder-cite-workbench.ts",
     "./lexorder-service": "./src/lexorder-service.ts",
     "./lexorder-matter-ledger": "./src/lexorder-matter-ledger.ts",
     "./lexorder-billing": "./src/lexorder-billing.ts",
