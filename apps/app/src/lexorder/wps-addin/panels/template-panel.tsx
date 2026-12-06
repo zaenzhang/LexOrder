@@ -1,0 +1,123 @@
+import { useRef, useState } from "react";
+import { LegalworkServerError, type LegalworkServerClient } from "@/app/lib/legalwork-server";
+import { Button } from "@/components/ui/button";
+import {
+  createDocumentDraft, type DocumentDraftResult, type DraftingCatalog,
+} from "@/lexorder/drafting/drafting-client";
+import { DraftFields, initialFormValues, missingFieldLabels, newDraftId, serializeFormValues, type FormValues } from "./draft-fields";
+import {
+  CatalogError, ChoiceField, DocumentResultSummary, panelError, useDraftingCatalog, usePanelLifetime,
+} from "./panel-shared";
+
+export type TemplatePanelProps = {
+  client: LegalworkServerClient;
+  workspaceId: string;
+  onOpenDocument: (relativePath: string) => Promise<void>;
+};
+
+export function TemplatePanel(props: TemplatePanelProps) {
+  return <TemplatePanelScope key={`${props.client.baseUrl}/${props.client.credentialScope}/${props.workspaceId}`} {...props} />;
+}
+
+function TemplatePanelScope(props: TemplatePanelProps) {
+  const catalog = useDraftingCatalog(props.client, props.workspaceId);
+  if (catalog.isPending) return <p role="status" className="text-sm text-muted-foreground">正在读取案件模板…</p>;
+  if (catalog.isError) return <CatalogError retrying={catalog.isFetching} onRetry={() => void catalog.refetch()} />;
+  if (!catalog.data.templates.length || !catalog.data.styles.length) {
+    return <p role="status" className="text-sm text-muted-foreground">服务端尚无可用模板或版式，请在律迹中检查随包资源。</p>;
+  }
+  return <TemplateForm {...props} catalog={catalog.data} />;
+}
+
+function TemplateForm({ client, workspaceId, onOpenDocument, catalog }: TemplatePanelProps & { catalog: DraftingCatalog }) {
+  const alive = usePanelLifetime();
+  const [templateId, setTemplateId] = useState<string | null>(null);
+  const [styleId, setStyleId] = useState(catalog.styles.find(style => style.id === "court-common")?.id ?? catalog.styles[0]?.id ?? null);
+  const [forms, setForms] = useState<Record<string, FormValues>>(() => {
+    const initial: Record<string, FormValues> = {};
+    for (const template of catalog.templates) initial[template.id] = initialFormValues(template.fields, template.prefill);
+    return initial;
+  });
+  const [operation, setOperation] = useState<"generating" | "opening" | null>(null);
+  const busy = useRef(false);
+  const attempt = useRef<{ fingerprint: string; draftId: string } | null>(null);
+  const [generated, setGenerated] = useState<{ fingerprint: string; result: DocumentDraftResult } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [openError, setOpenError] = useState<string | null>(null);
+  const template = catalog.templates.find(item => item.id === templateId);
+  const style = catalog.styles.find(item => item.id === styleId);
+  const values = template ? forms[template.id] ?? {} : {};
+  const missing = template ? missingFieldLabels(template.fields, values) : [];
+  const draft = template && style
+    ? { templateId: template.id, styleId: style.id, fields: serializeFormValues(values) }
+    : null;
+  const fingerprint = draft ? JSON.stringify(draft) : null;
+  const alreadyGenerated = generated !== null && generated.fingerprint === fingerprint;
+
+  async function openResult(result: DocumentDraftResult) {
+    if (busy.current) return;
+    busy.current = true;
+    setOperation("opening");
+    setOpenError(null);
+    try { await onOpenDocument(result.relativePath); }
+    catch (failure) { if (alive.current) setOpenError(panelError(failure, "请重试打开文书。")); }
+    finally {
+      busy.current = false;
+      if (alive.current) setOperation(null);
+    }
+  }
+
+  async function generate() {
+    if (busy.current || !draft || !fingerprint || missing.length) return;
+    if (alreadyGenerated && generated) { await openResult(generated.result); return; }
+    busy.current = true;
+    setOperation("generating");
+    setError(null);
+    setOpenError(null);
+    try {
+      if (attempt.current?.fingerprint !== fingerprint) attempt.current = { fingerprint, draftId: newDraftId() };
+      const result = await createDocumentDraft(client, workspaceId, { ...draft, draftId: attempt.current.draftId });
+      if (!alive.current) return;
+      setGenerated({ fingerprint, result });
+      setOperation("opening");
+      try { await onOpenDocument(result.relativePath); }
+      catch (failure) { if (alive.current) setOpenError(panelError(failure, "请重试打开文书。")); }
+    } catch (failure) {
+      // A transport retry keeps its ID. A reported input/file conflict needs a new attempt.
+      if (failure instanceof LegalworkServerError && failure.status === 409) attempt.current = null;
+      if (alive.current) setError(panelError(failure, "生成失败，请检查本地服务连接后重试。"));
+    } finally {
+      busy.current = false;
+      if (alive.current) setOperation(null);
+    }
+  }
+
+  return <section aria-label="选模板" className="grid min-w-0 gap-4">
+    <div className="grid gap-1">
+      <h2 className="text-base font-semibold">选模板</h2>
+      <p className="text-sm text-muted-foreground">使用案件模板和已保存的案件信息，生成完整 DOCX 并在 WPS 中打开。</p>
+      <p className="text-xs text-muted-foreground">模板为草稿，内容待律师复核。输入框中的示例仅作填写提示。</p>
+    </div>
+    <form className="grid min-w-0 gap-4" noValidate onSubmit={event => { event.preventDefault(); void generate(); }}>
+      <fieldset className="grid min-w-0 gap-4" disabled={operation !== null}>
+        <ChoiceField label="文书模板" value={templateId}
+          options={catalog.templates.map(item => ({ value: item.id, label: item.title }))}
+          placeholder="请选择模板" disabled={operation !== null} onChange={setTemplateId} />
+        <ChoiceField label="文书版式" value={styleId}
+          options={catalog.styles.map(item => ({ value: item.id, label: item.name }))}
+          disabled={operation !== null} onChange={setStyleId} />
+        {template?.description && <p className="text-sm text-muted-foreground">{template.description}</p>}
+        {template && <DraftFields fields={template.fields} values={values}
+          onChange={next => setForms(current => ({ ...current, [template.id]: next }))} />}
+        {missing.length > 0 && <p className="text-sm text-muted-foreground">还需填写：{missing.join("、")}</p>}
+      </fieldset>
+      {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
+      <Button type="submit" disabled={!draft || missing.length > 0 || operation !== null}>
+        {operation === "generating" ? "正在生成…" : operation === "opening" ? "正在打开…"
+          : alreadyGenerated ? "打开已生成文书" : "生成并打开文书"}
+      </Button>
+    </form>
+    {generated && <DocumentResultSummary result={generated.result} opening={operation !== null}
+      openError={openError} onOpen={() => void openResult(generated.result)} />}
+  </section>;
+}

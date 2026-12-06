@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- For an existing WPS OEM / repackaging integration only; not the default install method. -->
+<!-- Replace LOCAL_ADDIN_URL with the real local root URL, without credentials or a hash. -->
+<jsplugins>
+  <jspluginonline name="LexorderWps" type="wps" url="LOCAL_ADDIN_URL" />
+</jsplugins>

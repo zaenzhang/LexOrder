@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui" onLoad="LexorderOnLoad">
+  <ribbon startFromScratch="false">
+    <tabs>
+      <tab id="lexorder.wps.tab" label="律迹">
+        <group id="lexorder.wps.documents" label="文书工具">
+          <button id="lexorder.wps.open" label="律迹侧边栏" onAction="LexorderOpenTaskPane" />
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>
