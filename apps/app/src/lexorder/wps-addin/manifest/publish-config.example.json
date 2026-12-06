@@ -1,0 +1,8 @@
+[
+  {
+    "name": "LexorderWps",
+    "addonType": "wps",
+    "online": "true",
+    "url": "LOCAL_ADDIN_URL"
+  }
+]
