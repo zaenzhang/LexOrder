@@ -660,6 +660,80 @@
       ],
       "file": "专利法.json",
       "articleCount": 82
+    },
+    {
+      "id": "cn-civil-code-contract-general-interpretation-2023",
+      "title": "最高人民法院关于适用《中华人民共和国民法典》合同编通则若干问题的解释",
+      "shortName": "民法典合同编通则解释",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国民法典〉合同编通则若干问题的解释》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2023-12-04",
+      "effectiveFrom": "2023-12-05",
+      "versionId": "3ce1a296c219b9bc868d61d7765c9d9b53c0cd1fc9dbde7cb1a271691652138c",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/419382.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2023〕13号，2023年12月4日公布，第六十九条规定自2023年12月5日起施行。",
+      "aliases": [
+        "合同编通则解释",
+        "民法典合同编通则司法解释"
+      ],
+      "notes": [
+        "逐条正文取自所列官方来源，段落、分项及条号保留；仅移除网页导航、章节标题及文末非正文内容。",
+        "公布日采用最高人民法院公告落款2023年12月4日；官网页面发布时间为2023年12月5日。"
+      ],
+      "file": "民法典合同编通则解释.json",
+      "articleCount": 69
+    },
+    {
+      "id": "cn-civil-code-security-interpretation-2020",
+      "title": "最高人民法院关于适用《中华人民共和国民法典》有关担保制度的解释",
+      "shortName": "担保制度解释",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国民法典〉有关担保制度的解释》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-31",
+      "effectiveFrom": "2021-01-01",
+      "versionId": "f6151b1d1edba4fda5b8b3b48e63467f6afb96fffab19d570aeb8ed4fdd3e9f0",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282721.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2020〕28号，2020年12月31日公布，第七十一条规定自2021年1月1日起施行。",
+      "aliases": [
+        "民法典担保制度解释",
+        "担保制度司法解释"
+      ],
+      "notes": [
+        "逐条正文取自所列官方来源，段落、分项及条号保留；仅移除网页导航、章节标题及文末非正文内容。"
+      ],
+      "file": "担保制度解释.json",
+      "articleCount": 71
+    },
+    {
+      "id": "cn-private-lending-provisions-2020",
+      "title": "最高人民法院关于审理民间借贷案件适用法律若干问题的规定",
+      "shortName": "民间借贷规定",
+      "citationTitle": "《最高人民法院关于审理民间借贷案件适用法律若干问题的规定》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-29",
+      "effectiveFrom": "2021-01-01",
+      "versionId": "2aa566b64a3adcc6a4ca22a0934f1e5e1fd37f31d3072a2d9154798e04a4cc0c",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://cicc.court.gov.cn/html/1/380/385/12844.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2020〕17号所涉二十七件民事类司法解释修改决定于2020年12月29日公布，自2021年1月1日起施行，本版为2020年第二次修正。",
+      "aliases": [
+        "民间借贷司法解释"
+      ],
+      "notes": [
+        "逐条正文取自所列官方来源，段落、分项及条号保留；仅移除网页导航、章节标题及文末非正文内容。",
+        "来源为最高人民法院国际商事法庭公布的2020年第二次修正全文；该页面于2026年3月30日上网，法律版本日期以所载公布和施行日期为准。",
+        "正文保留该版本援引的民事诉讼法原条号，未擅自替换为后续修法后的条号。"
+      ],
+      "file": "民间借贷规定.json",
+      "articleCount": 31
     }
   ]
 }
