@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { DestinationSandboxSettings, DestinationState } from "@legalwork/types/lexorder-destinations";
@@ -47,7 +48,7 @@ export function DestinationsSection({ client, folderHost, workspaceId, model, mo
   };
 
   return <LayoutSection>
-    <LayoutSectionHeader><LayoutSectionTitle>数据去向</LayoutSectionTitle></LayoutSectionHeader>
+    <LayoutSectionHeader><LayoutSectionTitle>{t("lexorder.destinations.title")}</LayoutSectionTitle></LayoutSectionHeader>
     <LayoutSectionItem>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">查看当前配置会把哪些内容发往哪里，以及本地数据的保存位置。</p>

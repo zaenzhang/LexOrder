@@ -618,7 +618,7 @@ trial.notice_title
 | `packages/types/src/desktop-ipc.ts` | 1、439 |
 | `scripts/help-docs.mjs` | 110 |
 
-校验统一见 `integration/INT2-REPORT.md`；本任务不运行测试，不新增外发确认或门禁。
+LW-INT3 接续核对与校验见 `integration/INT3-REPORT.md`；本任务不运行测试，不新增外发确认或门禁。
 
 ## LW-INT2 · LW-P7A 已接入
 
@@ -652,7 +652,7 @@ trial.notice_title
 | `packages/types/src/audio.ts` | 1、15、117、159 |
 | `scripts/help-docs.mjs` | 111 |
 
-校验统一见 `integration/INT2-REPORT.md`；本任务不运行测试，不新增外发确认或门禁。
+LW-INT3 接续核对与校验见 `integration/INT3-REPORT.md`；本任务不运行测试，不新增外发确认或门禁。
 
 ## LW-INT2 · LW-P7BR 已接入
 
@@ -677,7 +677,7 @@ trial.notice_title
 | `packages/types/src/session-visibility.ts` | 16 |
 | `scripts/help-docs.mjs` | 111 |
 
-校验统一见 `integration/INT2-REPORT.md`；本任务不运行测试，不新增外发确认或门禁。
+LW-INT3 接续核对与校验见 `integration/INT3-REPORT.md`；本任务不运行测试，不新增外发确认或门禁。
 
 ## LW-INT2 · LW-P7BO 已接入
 
@@ -703,4 +703,8 @@ trial.notice_title
 | `docs/user-guide/screens.md` | 57 |
 | `scripts/help-docs.mjs` | 116 |
 
-校验统一见 `integration/INT2-REPORT.md`；本任务不运行测试，不新增外发确认或门禁。
+LW-INT3 接续核对与校验见 `integration/INT3-REPORT.md`；本任务不运行测试，不新增外发确认或门禁。
+
+## LW-INT3 · 上轮四包复核
+
+P3R、P7A、P7BR、P7BO 的现有路由、助手工具、首页/设置/录音入口、桌面接点、共享出口及帮助登记已逐项复核。补齐 P7A 数据去向和 P7BR 材料脱敏入口的 zh/en/de 实际消费词条；P3R 大事记和 P7BO OCR 词条已存在。后续本轮类型检查见 INT3-REPORT。

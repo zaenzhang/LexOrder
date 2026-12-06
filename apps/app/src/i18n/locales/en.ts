@@ -5,6 +5,8 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 export default {
+  "lexorder.destinations.title": "Data destinations",
+  "lexorder.redaction.open": "Redact materials",
   "lexorder.chronology.open": "Chronology",
   "lexorder.chronology.title": "Case chronology",
   "lexorder.ocr.high_accuracy": "Chinese high accuracy · Local",
