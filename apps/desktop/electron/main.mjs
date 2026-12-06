@@ -785,6 +785,7 @@ function recorderService() {
       powerSessions,
       pinProcessQoS: pinWindowsProcessQoS,
       resolveCloudConnection: (model) => recorderServerRequest("/transcription/connection", { model }),
+      requestCnTranscriptionChunk: (input, signal) => recorderServerRequest("/lexorder/transcription/chunk", input, signal),
       generateMeetingNotes: (input, signal) => recorderServerRequest("/transcription/summary", input, AbortSignal.any([signal, AbortSignal.timeout(100_000)])),
     });
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -2560,8 +2561,13 @@ const desktopCommandHandlers = {
       return undefined;
   },
   "audioRecorderBootstrap": async (event, ...args) => {
-      const cloud = await recorderServerRequest("/transcription/settings").catch(() => ({ models: [], error: "Cloud transcription availability could not be checked." }));
-      return { ...recorderService().bootstrap(), cloud };
+      const [cloud, cnTranscription] = await Promise.all([
+        recorderServerRequest("/transcription/settings")
+          .catch(() => ({ models: [], error: "Cloud transcription availability could not be checked." })),
+        recorderServerRequest("/lexorder/transcription/settings")
+          .catch(() => ({ services: [], error: "国内转写服务状态暂时无法读取，请刷新服务。" })),
+      ]);
+      return { ...recorderService().bootstrap(), cloud, cnTranscription };
   },
   "audioCapturePermissions": async (event, ...args) => {
       return captureAuthStatus(app);

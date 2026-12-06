@@ -206,7 +206,9 @@ async function handleLoad(message) {
     if (FAKE_ASR) {
       recognizer = { fake: true };
     } else {
-      const config = configureRecognizer(message.model, message.language, message.numThreads ?? 2);
+      const { lexorderRecognizerConfig } = await import("./lexorder-models.mjs");
+      const config = lexorderRecognizerConfig(message.model, message.language, message.numThreads ?? 2)
+        ?? configureRecognizer(message.model, message.language, message.numThreads ?? 2);
       recognizer = await sherpa.OfflineRecognizer.createAsync(config);
     }
     streams.clear();

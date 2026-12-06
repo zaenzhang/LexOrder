@@ -1,3 +1,6 @@
+import { DestinationsSection } from "@/lexorder/destinations-section";
+import { legalworkServerInfo, openDesktopPath } from "@/app/lib/desktop";
+import { isDesktopRuntime } from "@/app/lib/runtime-env";
 /** @jsxImportSource react */
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import type { McpStatusMap } from "@/app/types";
@@ -48,6 +51,11 @@ export function ShellCustomizationView({ client = null, workspaceId, connectorSt
       <DefaultLegalContextSection />
       {client && <StatuteLibrarySection client={client} />}
       {client && <ModelSourceSection client={client} />}
+      {client && <DestinationsSection
+        client={client}
+        workspaceId={workspaceId ?? undefined}
+        folderHost={isDesktopRuntime() ? { info: legalworkServerInfo, open: openDesktopPath } : undefined}
+      />}
 {client && <ResearchSourcesSection client={client} />}
 {client && workspaceId && <PacksSection client={client} workspaceId={workspaceId} connectorStatuses={connectorStatuses} />}
       {client && <MatterWatchSettings client={client} />}

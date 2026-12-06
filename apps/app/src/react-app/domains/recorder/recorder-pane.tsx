@@ -50,7 +50,7 @@ import { currentLocale, t } from "@/i18n";
 import { toast } from "@/components/ui/sonner";
 import type { AudioRecordingMeta } from "@legalwork/types/audio";
 
-import { ModelTierSelect } from "./model-tier-select";
+import { TranscriptionServiceSelect } from "@/lexorder/transcription-service-select";
 import { isCloudAvailabilityError, isTranscriptionReady } from "./recorder-store";
 import { PermissionsPanel } from "./permissions-panel";
 import {
@@ -424,7 +424,9 @@ export function RecorderPane(props: {
 
   const cloudAvailabilityError = isCloudAvailabilityError(store);
   const retryCloudAvailability = store.transcriptionSource === "cloud"
-    && (cloudAvailabilityError || !isTranscriptionReady(store) || Boolean(store.bootstrap?.cloud?.error));
+    && (cloudAvailabilityError || !isTranscriptionReady(store) || Boolean(
+      store.cloudModelId === "lexorder-dashscope-asr" ? store.bootstrap?.cnTranscription?.error : store.bootstrap?.cloud?.error,
+    ));
   useEffect(() => {
     if (!retryCloudAvailability) return;
     const timer = window.setInterval(() => { void store.refreshBootstrap(); }, 10_000);
@@ -713,16 +715,35 @@ export function RecorderPane(props: {
             </fieldset>
             <div>
               <div className="lw-recorder-field-label">{t("settings.language")}</div>
-              <Select value={store.language} items={[{ value: "auto", label: t("recorder.language_auto") }, { value: "en", label: "English" }, { value: "de", label: "Deutsch" }]} onValueChange={(value) => {
-                if (value === "auto" || value === "en" || value === "de") store.setLanguage(value);
+              <Select value={store.language} items={[
+                { value: "auto", label: t("recorder.language_auto") },
+                { value: "zh", label: "中文" },
+                { value: "en", label: "English" },
+                { value: "de", label: "Deutsch" },
+              ]} onValueChange={value => {
+                if (value === "auto" || value === "zh" || value === "en" || value === "de") store.setLanguage(value);
               }} disabled={isCaptureBusy || store.starting}>
                 <SelectTrigger size="sm" aria-label={t("settings.language")} className="w-full"><SelectValue /></SelectTrigger>
-                <SelectContent align="start" className="w-auto min-w-(--anchor-width)"><SelectItem value="auto">{t("recorder.language_auto")}</SelectItem><SelectItem value="en">English</SelectItem><SelectItem value="de">Deutsch</SelectItem></SelectContent>
+                <SelectContent align="start" className="w-auto min-w-(--anchor-width)">
+                  <SelectItem value="auto">{t("recorder.language_auto")}</SelectItem>
+                  <SelectItem value="zh">中文</SelectItem>
+                  <SelectItem value="en">English</SelectItem>
+                  <SelectItem value="de">Deutsch</SelectItem>
+                </SelectContent>
               </Select>
             </div>
-            <div role="group" aria-label={t("recorder.model_select_label")} className="lw-recorder-model-field">
-              <div className="lw-recorder-field-label">{t("recorder.model_select_label")}</div>
-              <ModelTierSelect disabled={isCaptureBusy || store.starting} />
+            <div role="group" aria-label="转写服务" className="lw-recorder-model-field">
+              <TranscriptionServiceSelect
+                localModels={store.bootstrap?.models ?? []}
+                remoteModels={store.bootstrap?.cloud?.models ?? []}
+                services={store.bootstrap?.cnTranscription?.services ?? []}
+                selection={{ source: store.transcriptionSource, modelId: store.transcriptionSource === "cloud" ? store.cloudModelId : store.modelId }}
+                disabled={isCaptureBusy || store.starting || store.finalizing || store.importing}
+                error={store.bootstrap?.cnTranscription?.error}
+                onSelect={({ source, modelId }) => source === "local" ? store.setModelId(modelId) : store.setTranscriptionSource("cloud", modelId)}
+                onManageModels={() => navigate("/settings/recorder")}
+                onRefresh={() => void store.refreshBootstrap()}
+              />
             </div>
           </div>
           {!selectedInstalled && !isCaptureBusy ? (

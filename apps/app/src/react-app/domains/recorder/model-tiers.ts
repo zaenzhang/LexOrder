@@ -7,7 +7,7 @@ import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { useSyncExternalStore } from "react";
 import { t } from "@/i18n";
 
-export type ModelTierKey = "basic" | "standard" | "premium" | "max";
+export type ModelTierKey = "basic" | "standard" | "premium" | "max" | "sensevoice-cn" | "paraformer-cn";
 
 export type ModelTier = {
   key: ModelTierKey;
@@ -20,6 +20,8 @@ export type ModelTier = {
 
 /** Order = how they render (good → better → best). */
 export const MODEL_TIERS: ModelTier[] = [
+  { key: "sensevoice-cn", modelId: "sensevoice-zh", premium: false },
+  { key: "paraformer-cn", modelId: "paraformer-zh", premium: false },
   { key: "basic", modelId: "whisper-tiny", premium: false },
   { key: "standard", modelId: "whisper-small", premium: false },
   { key: "premium", modelId: "parakeet-tdt-0.6b-v3", premium: true },
@@ -34,6 +36,10 @@ export function tierForModelId(modelId: string): ModelTier | null {
 // t() keys, and static cases stay greppable for the missing-key check.
 export function tierName(key: ModelTierKey): string {
   switch (key) {
+    case "sensevoice-cn":
+      return "SenseVoice 中文";
+    case "paraformer-cn":
+      return "Paraformer 中文";
     case "basic":
       return t("recorder.tier_basic_name");
     case "standard":
@@ -47,6 +53,10 @@ export function tierName(key: ModelTierKey): string {
 
 export function tierTagline(key: ModelTierKey): string {
   switch (key) {
+    case "sensevoice-cn":
+      return "本机识别普通话、粤语等语音，带标点和数字归一。";
+    case "paraformer-cn":
+      return "本机识别中文与夹杂的英语，音频留在本机。";
     case "basic":
       return t("recorder.tier_basic_tagline");
     case "standard":

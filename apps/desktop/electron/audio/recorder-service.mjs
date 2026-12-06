@@ -1,3 +1,4 @@
+import { LexorderCloudTranscriber, isLexorderCloudTranscriptionModel } from "./lexorder-cloud-transcriber.mjs";
 /**
  * Recorder service — the main-process hub for local recording + transcription.
  *
@@ -92,6 +93,7 @@ export class RecorderService {
    *   powerSessions?: { acquire: (key: string) => void, release: (key: string) => void },
    *   pinProcessQoS?: (pids: number[]) => void,
    *   resolveCloudConnection?: (modelId: string) => Promise<{ url: string, apiKey: string }>,
+   *   requestCnTranscriptionChunk?: (input: import("@legalwork/types/lexorder-transcription").CnTranscriptionChunk, signal: AbortSignal) => Promise<unknown>,
    *   generateMeetingNotes?: (input: { model: string, transcript: string, settings: import("@legalwork/types/audio").AudioMeetingNotesSettings, speakers: { id: number, label: string }[] }, signal: AbortSignal) => Promise<{ title?: string, summary?: string, speakerNames?: Record<string, string> }>,
    * }} options
    */
@@ -99,6 +101,7 @@ export class RecorderService {
     this.userDataDir = options.userDataDir;
     this.workdayRecordings = options.workdayRecordings;
     this.resolveCloudConnection = options.resolveCloudConnection;
+    this.requestCnTranscriptionChunk = options.requestCnTranscriptionChunk;
     this.generateMeetingNotes = options.generateMeetingNotes;
     this.modelsDir = path.join(options.userDataDir, "stt-models");
     this.recordingsDir = path.join(options.userDataDir, "recordings");
@@ -466,6 +469,21 @@ export class RecorderService {
   }
 
   async startTranscriber({ modelId, language }) {
+    if (isLexorderCloudTranscriptionModel(modelId)) {
+      if (this.loadedModel?.modelId === modelId && this.loadedModel?.language === language && this.workerReady) return this.transcriberStatus;
+      this.stopWorker();
+      if (!this.requestCnTranscriptionChunk) {
+        this.setTranscriberStatus({ state: "error", modelId, error: "国内转写服务尚未接入。" });
+        return this.transcriberStatus;
+      }
+      if (!["auto", "zh", "en", "de"].includes(language)) language = "auto";
+      this.loadedModel = { modelId, language };
+      this.worker = new LexorderCloudTranscriber({ modelId, language, requestChunk: this.requestCnTranscriptionChunk });
+      this.worker.on("message", message => this.handleWorkerMessage(message));
+      this.workerReady = true;
+      this.setTranscriberStatus({ state: "ready", modelId, error: null });
+      return this.transcriberStatus;
+    }
     if (isCloudTranscriptionModel(modelId)) {
       if (this.loadedModel?.modelId === modelId && this.loadedModel?.language === language && this.workerReady) return this.transcriberStatus;
       this.stopWorker();
@@ -899,7 +917,8 @@ export class RecorderService {
       projectIds: input?.ephemeral !== true && typeof input?.projectId === "string" && input.projectId.trim() ? [input.projectId.trim()] : [],
     };
 
-    const cloudDiarize = isCloudTranscriptionModel(input?.modelId) && input?.diarize !== false && !meta.ephemeral;
+    const cloudDiarize = isCloudTranscriptionModel(input?.modelId)
+      && !isLexorderCloudTranscriptionModel(input?.modelId) && input?.diarize !== false && !meta.ephemeral;
     const separateSources = input?.separateSources === true && !meta.ephemeral && meta.sources.length > 1;
     /** @type {Map<import("@legalwork/types/audio").AudioCaptureSourceKind, import('node:fs').WriteStream>} */
     const sourceStreams = new Map();
@@ -941,9 +960,11 @@ export class RecorderService {
       diarize,
       cloudSpeakers: new Map(),
       cloudDiarize,
-      meetingNotes: meta.transcriptionSource === "cloud" && !meta.ephemeral && input?.meetingNotes
+      meetingNotes: meta.transcriptionSource === "cloud" && !isLexorderCloudTranscriptionModel(meta.modelId)
+        && !meta.ephemeral && input?.meetingNotes
         ? { enabled: input.meetingNotes.enabled === true,
-          model: String(input.meetingNotes.model ?? "").slice(0, 200), instructions: String(input.meetingNotes.instructions ?? "").slice(0, 1000) } : undefined,
+          model: String(input.meetingNotes.model ?? "").slice(0, 200), instructions: String(input.meetingNotes.instructions ?? "").slice(0, 1000) }
+        : undefined,
       cloudSegments: new Map(),
       cloudPartials: new Map(),
       speakerTurns: null,
@@ -1126,6 +1147,9 @@ export class RecorderService {
     const controller = new AbortController();
     const started = Promise.resolve().then(() => this.updateSavedTranscript(recordingId, saved => {
       if (controller.signal.aborted) throw new Error("Meeting notes cancelled.");
+      if (isLexorderCloudTranscriptionModel(saved.meta.modelId)) {
+        throw new Error("请将百炼转写稿交给助手按 cn-transcript 技能整理笔录；此服务未启用 Gemini 会议总结。");
+      }
       if (saved.meta.transcriptionSource !== "cloud" || !isCloudTranscriptionModel(saved.meta.modelId)) throw new Error("Summarizing requires a cloud recording.");
       if (saved.meta.speakerProcessing) throw new Error("Wait for speaker detection to finish before generating the summary.");
       if (!saved.segments.some(segment => segment.text.trim())) throw new Error("This recording has no transcript to summarize.");

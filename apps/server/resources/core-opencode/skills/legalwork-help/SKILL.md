@@ -35,6 +35,8 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | 法条引文核对、历史法规版本与识别标记 | [07-cite-check.md](references/07-cite-check.md) |
 | 法院短信、送达和快递 | [08-sms-service.md](references/08-sms-service.md) |
 | 案件台账、今日事项与案件动态 | [09-ledger-watch.md](references/09-ledger-watch.md) |
+| 数据去向、远程模型与本机目录、沙箱默认值、系统密钥链和换机 | [10-destinations.md](references/10-destinations.md) |
+| 中文转写、SenseVoice、Paraformer、百炼和问答或庭审笔录 | [11-transcription.md](references/11-transcription.md) |
 | Files, document editors or saving outputs | [files-documents.md](references/files-documents.md) |
 | Mainland evidence catalog (证据目录), saved page maps, Word/Excel/PDF exports, claims and evidence (主张与证据), chronology (大事记), or local Word/WPS PDF conversion | [evidence-catalog.md](references/evidence-catalog.md) |
 | Cloud drives, network storage, or moving and copying connected files | [connected-storage.md](references/connected-storage.md) |
