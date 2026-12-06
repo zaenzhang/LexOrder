@@ -1,0 +1,468 @@
+{
+  "version": 1,
+  "status": "draft",
+  "profiles": [
+    {
+      "jurisdiction": "GB-EW",
+      "profileId": "uk-ew",
+      "version": "0.1.0",
+      "status": "draft",
+      "notes": "仅复用引注识别正则和格式归一模板；不迁移实体法、法条内容、法律效力、许可或来源启用结论。保留 Rust 命名组 (?P<name>)；运行方转换为 JavaScript 命名组后仅使用 gu 标志，不自动忽略大小写。来源固定于 zaenzhang/LexOrder@70bc32b2a24c30c43454cc6131397810a05dd415；profile.toml blob a6ba44a4e1b6c1ba59d7a5a2a7b2acecb0109767；sources.toml blob b82721852fbdaca1dde5f84333c410690febff24。仅收录此辖区文件自身规则，不假定已迁移原来的法系父档案。",
+      "rules": [
+        {
+          "id": "uk-act-section",
+          "kind": "statute",
+          "pattern": "(?P<title>[A-Z][A-Za-z -]+Act)\\s+(?P<year>[0-9]{4}),?\\s*s\\.?\\s*(?P<section>[0-9]+[A-Z]?(?:\\([0-9A-Za-z]+\\))*)",
+          "normalize": "${title} ${year}, s. ${section}",
+          "status": "draft",
+          "basis": {
+            "name": "英国 legislation.gov.uk 法案名称、年份及条款编号格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://www.legislation.gov.uk/ukpga/1998/42/contents",
+              "https://www.legislation.gov.uk/ukpga/2011/14/section/6/2011-09-15"
+            ]
+          },
+          "notes": "仅识别原档案所列的英文 Act 标题、四位年份及 s. 条款；保留括号子条款及标题中的连字符。2026-12-06 抽查官方 Human Rights Act 1998 目录的标题和条号；不判断具体条文是否现行适用。"
+        },
+        {
+          "id": "uk-neutral",
+          "kind": "case",
+          "pattern": "\\[(?P<year>[0-9]{4})\\]\\s*(?P<court>UKSC|UKHL|EWCA Civ|EWCA Crim|EWHC)\\s+(?P<number>[0-9]+)",
+          "normalize": "[${year}] ${court} ${number}",
+          "status": "draft",
+          "basis": {
+            "name": "英国国家档案馆 Find Case Law 中立引注格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://caselaw.nationalarchives.gov.uk/uksc/2024/1"
+            ]
+          },
+          "notes": "2026-12-06 抽查官方页面所示 [2024] UKSC 1。规则只覆盖原有法院代码；UKSC 的管辖范围不能由 GB-EW 档案标识推定。EWHC 后缀、其他法院及未列样式不在该模式覆盖范围。"
+        }
+      ],
+      "provenance": {
+        "repository": "zaenzhang/LexOrder",
+        "path": "lexorder/jurisdictions/uk-ew/citation.toml",
+        "blobSha": "d6180f44624882acbeeef7cd460be77bda257e07"
+      }
+    },
+    {
+      "jurisdiction": "SG",
+      "profileId": "sg",
+      "version": "0.1.0",
+      "status": "draft",
+      "notes": "仅复用引注识别正则和格式归一模板；不迁移实体法、法条内容、法律效力、许可或来源启用结论。保留 Rust 命名组 (?P<name>)；运行方转换为 JavaScript 命名组后仅使用 gu 标志，不自动忽略大小写。来源固定于 zaenzhang/LexOrder@70bc32b2a24c30c43454cc6131397810a05dd415；profile.toml blob daa548434294fc42d2aa0d3c99b77c77a89cb033；sources.toml blob 1b2e9f669e9f351eafde7e3a935657dd24753d5c。仅收录此辖区文件自身规则，不假定已迁移原来的法系父档案。",
+      "rules": [
+        {
+          "id": "sg-act-section",
+          "kind": "statute",
+          "pattern": "(?P<title>[A-Z][A-Za-z ]+Act)\\s+(?P<year>[0-9]{4}),?\\s*s\\.?\\s*(?P<section>[0-9]+[A-Z]?)",
+          "normalize": "${title} ${year}, s. ${section}",
+          "status": "draft",
+          "basis": {
+            "name": "新加坡 Singapore Statutes Online 法案标题、年份及条号格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://sso.agc.gov.sg/Act-Rev/CoA1967/",
+              "https://sso.agc.gov.sg/Act/CoA1967/"
+            ]
+          },
+          "notes": "保留原档案的 Act 标题、四位年份和 s. 条号语法，未扩展括号子条款。2026-12-06 通过 SSO 官方搜索结果核对 Companies Act 1967 标题及目录；原 Act-Rev 链接本次直接取回受限。该识别不验证汇编的法律效力。"
+        },
+        {
+          "id": "sg-neutral",
+          "kind": "case",
+          "pattern": "\\[(?P<year>[0-9]{4})\\]\\s*(?P<court>SGCA|SGHC|SGHC\\(A\\)|SGHCR|SGCA\\(I\\)|SGHC\\(I\\))\\s+(?P<number>[0-9]+)",
+          "normalize": "[${year}] ${court} ${number}",
+          "status": "draft",
+          "basis": {
+            "name": "新加坡司法机构 eLitigation 中立引注格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://www.elitigation.sg/gd/s/2024_SGCA_28"
+            ]
+          },
+          "notes": "2026-12-06 抽查官方页面所示 [2024] SGCA 28；仅覆盖原档案列明的法院代码，保持括号代码语法，不推定裁判效力或上诉状态。"
+        }
+      ],
+      "provenance": {
+        "repository": "zaenzhang/LexOrder",
+        "path": "lexorder/jurisdictions/sg/citation.toml",
+        "blobSha": "bc298165039d1e2a2d0758583fb46c902680d662"
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "profileId": "de",
+      "version": "0.1.2",
+      "status": "draft",
+      "notes": "仅复用引注识别正则和格式归一模板；不迁移实体法、法条内容、法律效力、许可或来源启用结论。保留 Rust 命名组 (?P<name>)；运行方转换为 JavaScript 命名组后仅使用 gu 标志，不自动忽略大小写。来源固定于 zaenzhang/LexOrder@70bc32b2a24c30c43454cc6131397810a05dd415；profile.toml blob 0bff05882886499cdd9a5ccaeb29c24998feb1a7；sources.toml blob 3a895b8db6d96ce4b7c9f94c7206c9f02c843f56。仅收录此辖区文件自身规则，不假定已迁移原来的法系父档案。",
+      "rules": [
+        {
+          "id": "de-bgb",
+          "kind": "statute",
+          "pattern": "§\\s*(?P<section>[0-9]+[a-z]?)\\s+BGB",
+          "normalize": "§ ${section} BGB",
+          "status": "draft",
+          "basis": {
+            "name": "德国 Gesetze im Internet 民法典条号及 BGB 简称格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://www.gesetze-im-internet.de/bgb/"
+            ]
+          },
+          "notes": "2026-12-06 抽查官方 BGB 目录的名称及 § 条号。仅支持原模式的阿拉伯数字和可选小写字母条号；不含款、项、句等引注层级，也不迁移旧档案中的实体法或期间规则。"
+        },
+        {
+          "id": "de-ecli",
+          "kind": "case",
+          "pattern": "ECLI:DE:(?P<court>[A-Z][A-Z0-9]*):(?P<year>[0-9]{4}):(?P<number>[A-Z0-9.]+)",
+          "normalize": "ECLI:DE:${court}:${year}:${number}",
+          "status": "draft",
+          "basis": {
+            "name": "德国联邦法院裁判 ECLI 标识例示及欧洲电子司法门户 ECLI 组成说明",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://juris.bundesgerichtshof.de/cgi-bin/rechtsprechung/document.py?Art=en&Blank=1.pdf&Datum=2024-10&Gericht=bgh&Seite=6&Sort=6&anz=288&nr=139796&pos=186",
+              "https://e-justice.europa.eu/topics/legislation-and-case-law/european-case-law-identifier-ecli_en?init=true"
+            ]
+          },
+          "notes": "保留德国原档案的法院代码与含点序号语法。2026-12-06 抽查 ECLI 官方组成说明；未逐一重新核验旧 BGH 样本。原模式限大写法院代码及大写字母、数字、点序号，不覆盖所有可能的德国 ECLI 写法。"
+        }
+      ],
+      "provenance": {
+        "repository": "zaenzhang/LexOrder",
+        "path": "lexorder/jurisdictions/de/citation.toml",
+        "blobSha": "5ed7b89358b083173c5a2b273bb65330f723b5bc"
+      }
+    },
+    {
+      "jurisdiction": "EU",
+      "profileId": "eu",
+      "version": "0.1.0",
+      "status": "draft",
+      "notes": "仅复用引注识别正则和格式归一模板；不迁移实体法、法条内容、法律效力、许可或来源启用结论。保留 Rust 命名组 (?P<name>)；运行方转换为 JavaScript 命名组后仅使用 gu 标志，不自动忽略大小写。来源固定于 zaenzhang/LexOrder@70bc32b2a24c30c43454cc6131397810a05dd415；profile.toml blob 4cb1be3bd0193ca1b5a25cb7efae6ce52b2dfaed；sources.toml blob c09f93c6f42b5881474db2ffd1592f1c4d4eadc4。仅收录此辖区文件自身规则，不假定已迁移原来的法系父档案。",
+      "rules": [
+        {
+          "id": "eu-regulation-article",
+          "kind": "statute",
+          "pattern": "Regulation\\s*\\(EU\\)\\s*(?P<year>[0-9]{4})/(?P<number>[0-9]+),?\\s*(?:Article|Art\\.)\\s*(?P<article>[0-9]+)",
+          "normalize": "Regulation (EU) ${year}/${number}, Article ${article}",
+          "status": "draft",
+          "basis": {
+            "name": "欧盟 EUR-Lex 法规编号及 Article 条号格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://eur-lex.europa.eu/eli/reg/2016/679/"
+            ]
+          },
+          "notes": "仅保留 Regulation (EU) 年份/编号和 Article 或 Art. 条号语法；沿用原 sources.toml 登记的官方编号示例，本次未重新核验法规全文。匹配不表示该法规适用、有效或已合并修订。"
+        },
+        {
+          "id": "eu-ecli",
+          "kind": "case",
+          "pattern": "ECLI:EU:(?P<court>C|T|F):(?P<year>[0-9]{4}):(?P<number>[0-9]+)",
+          "normalize": "ECLI:EU:${court}:${year}:${number}",
+          "status": "draft",
+          "basis": {
+            "name": "欧洲电子司法门户 ECLI 组成说明及 EUR-Lex 裁判标识例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://e-justice.europa.eu/topics/legislation-and-case-law/european-case-law-identifier-ecli_en?init=true",
+              "https://eur-lex.europa.eu/content/help/eurlex-content/ecli.html?locale=en",
+              "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:61962CJ0026"
+            ]
+          },
+          "notes": "2026-12-06 核对欧洲电子司法门户所述的五段冒号分隔组成；保留原档案的 EU、C/T/F 法院代码及数字序号语法。ECLI 与 CELEX 是不同标识，不能从 ECLI 序号推导 CELEX 或裁判效力。"
+        }
+      ],
+      "provenance": {
+        "repository": "zaenzhang/LexOrder",
+        "path": "lexorder/jurisdictions/eu/citation.toml",
+        "blobSha": "529e098a4cad60dd8bf2ed9d701aee313f32ef2f"
+      }
+    },
+    {
+      "jurisdiction": "FR",
+      "profileId": "fr",
+      "version": "0.1.0",
+      "status": "draft",
+      "notes": "仅复用引注识别正则和格式归一模板；不迁移实体法、法条内容、法律效力、许可或来源启用结论。保留 Rust 命名组 (?P<name>)；运行方转换为 JavaScript 命名组后仅使用 gu 标志，不自动忽略大小写。来源固定于 zaenzhang/LexOrder@70bc32b2a24c30c43454cc6131397810a05dd415；profile.toml blob 30e9a0151f569aa6b069666ae89a42c0544e11d0；sources.toml blob 6a2241d5d82843dcd3eb6d527dda9bd0d686273a。仅收录此辖区文件自身规则，不假定已迁移原来的法系父档案。",
+      "rules": [
+        {
+          "id": "fr-civil-code",
+          "kind": "statute",
+          "pattern": "Code\\s+civil,?\\s*(?:article|art\\.)\\s*(?P<article>[0-9]+(?:-[0-9]+)?)",
+          "normalize": "Code civil, article ${article}",
+          "status": "draft",
+          "basis": {
+            "name": "法国 Légifrance 民法典名称及 article 条号格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://www.legifrance.gouv.fr/loda/id/LEGITEXT000006070721/2026-06-13"
+            ]
+          },
+          "notes": "仅保留 Code civil、article 或 art. 以及数字或连字符条号语法；官方来源是旧档案固定的 2026-06-13 版本示例，本次未重新核验其全文。匹配不确认法条现行有效性。"
+        },
+        {
+          "id": "fr-ecli",
+          "kind": "case",
+          "pattern": "ECLI:FR:(?P<court>[A-Z][A-Z0-9]*):(?P<year>[0-9]{4}):(?P<number>[A-Z0-9]+)",
+          "normalize": "ECLI:FR:${court}:${year}:${number}",
+          "status": "draft",
+          "basis": {
+            "name": "法国 Légifrance 和最高司法法院公开裁判 ECLI 格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://www.legifrance.gouv.fr/juri/id/JURITEXT000050509905",
+              "https://www.courdecassation.fr/decision/6641ace2d441d20008f272da"
+            ]
+          },
+          "notes": "2026-12-06 从官方搜索结果核对 ECLI 元数据。原模式只匹配无空格的 ECLI:FR:…；Légifrance 显示的 ECLI : FR:… 含空格写法可能不能直接匹配，未静默扩展原正则。"
+        }
+      ],
+      "provenance": {
+        "repository": "zaenzhang/LexOrder",
+        "path": "lexorder/jurisdictions/fr/citation.toml",
+        "blobSha": "55736e445306a64438b03b870163f02322d77ff4"
+      }
+    },
+    {
+      "jurisdiction": "JP",
+      "profileId": "jp",
+      "version": "0.1.0",
+      "status": "draft",
+      "notes": "仅复用引注识别正则和格式归一模板；不迁移实体法、法条内容、法律效力、许可或来源启用结论。保留 Rust 命名组 (?P<name>)；运行方转换为 JavaScript 命名组后仅使用 gu 标志，不自动忽略大小写。来源固定于 zaenzhang/LexOrder@70bc32b2a24c30c43454cc6131397810a05dd415；profile.toml blob 182ac584637e9a905c1b515569dedbe11bf6e0fd；sources.toml blob 641c58d839aad88c02c5462e42cf798a80aafe82。仅收录此辖区文件自身规则，不假定已迁移原来的法系父档案。",
+      "rules": [
+        {
+          "id": "jp-civil-code",
+          "kind": "statute",
+          "pattern": "民法\\s*第\\s*(?P<article>[一二三四五六七八九十百千万零〇0-9]+)\\s*条",
+          "normalize": "民法第${article}条",
+          "status": "draft",
+          "basis": {
+            "name": "日本 e-Gov 民法名称及第…条编号格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://laws.e-gov.go.jp/law/129AC0000000089?occasion_date=20240913"
+            ]
+          },
+          "notes": "保留原有日文汉字数字或阿拉伯数字条号，仅压缩名称和条号周围空格，不进行数值换算。来源沿用旧档案登记的 2024-09-13 版本链接，本次未重新核验全文。"
+        },
+        {
+          "id": "jp-docket",
+          "kind": "case",
+          "pattern": "(?P<era>令和|平成|昭和)(?P<year>[0-9]+)年[（(](?P<type>行ツ|行ヒ|オ|受|あ|し|許|ク)[）)]第(?P<number>[0-9]+)号",
+          "normalize": "${era}${year}年(${type})第${number}号",
+          "status": "draft",
+          "basis": {
+            "name": "日本最高裁判所公开保管清单的年号、事件类别与事件编号格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://www.courts.go.jp/saikosai/vc-files/saikosai/2025/R6tokuhoninteiitiran.pdf"
+            ]
+          },
+          "notes": "仅识别完整年号令和、平成、昭和、阿拉伯数字年份及原列事件类别；不自动展开 H 等缩写。2026-12-06 可取回官方 PDF，但其文本层不可读，未宣称本次逐项核对；沿用旧 sources.toml 的元数据来源，不从保管清单推定判决日期或裁判结果。"
+        }
+      ],
+      "provenance": {
+        "repository": "zaenzhang/LexOrder",
+        "path": "lexorder/jurisdictions/jp/citation.toml",
+        "blobSha": "6b305e44110a63f67808c994bb86d41e1f521b1c"
+      }
+    },
+    {
+      "jurisdiction": "US-FED",
+      "profileId": "us",
+      "version": "0.1.0",
+      "status": "draft",
+      "notes": "仅复用引注识别正则和格式归一模板；不迁移实体法、法条内容、法律效力、许可或来源启用结论。保留 Rust 命名组 (?P<name>)；运行方转换为 JavaScript 命名组后仅使用 gu 标志，不自动忽略大小写。来源固定于 zaenzhang/LexOrder@70bc32b2a24c30c43454cc6131397810a05dd415；profile.toml blob b747a5a64af237802601710061185ac99588900d；sources.toml blob 2f9603a0d95d427c0893c2c992b00a8d86b56f86。仅收录此辖区文件自身规则，不假定已迁移原来的法系父档案。",
+      "rules": [
+        {
+          "id": "us-code",
+          "kind": "statute",
+          "pattern": "(?P<title>[0-9]+)\\s+U\\.?\\s*S\\.?\\s*C\\.?\\s*§\\s*(?P<section>[0-9]+[A-Za-z]?)",
+          "normalize": "${title} U.S.C. § ${section}",
+          "status": "draft",
+          "basis": {
+            "name": "美国政府出版局 GovInfo 的 United States Code 卷号及条号格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://www.govinfo.gov/content/pkg/USCODE-2023-title17/html/USCODE-2023-title17-chap1.htm"
+            ]
+          },
+          "notes": "2026-12-06 抽查官方 Title 17 Chapter 1 标题和目录条号。原规则只识别 U.S.C. 及单条编号，未扩展子款、范围或附录写法，不判断条文版本或适用性。"
+        },
+        {
+          "id": "us-reports",
+          "kind": "case",
+          "pattern": "(?P<volume>[0-9]+)\\s+U\\.?\\s*S\\.?\\s+(?P<page>[0-9]+)",
+          "normalize": "${volume} U.S. ${page}",
+          "status": "draft",
+          "basis": {
+            "name": "美国政府出版局 GovInfo 的 United States Reports 卷号及页码格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://www.govinfo.gov/content/pkg/USREPORTS-347/pdf/USREPORTS-347-483.pdf"
+            ]
+          },
+          "notes": "保留原档案的 U.S. 卷号和起始页码语法；来源为原 sources.toml 登记的官方报告 PDF，本次未逐一核对。页码匹配不验证裁判是否被推翻、引用处理或当前效力。"
+        }
+      ],
+      "provenance": {
+        "repository": "zaenzhang/LexOrder",
+        "path": "lexorder/jurisdictions/us/citation.toml",
+        "blobSha": "36d91246914b219ab961a6b764f832024986ea82"
+      }
+    },
+    {
+      "jurisdiction": "US-CA",
+      "profileId": "us-ca",
+      "version": "0.1.0",
+      "status": "draft",
+      "notes": "仅复用引注识别正则和格式归一模板；不迁移实体法、法条内容、法律效力、许可或来源启用结论。保留 Rust 命名组 (?P<name>)；运行方转换为 JavaScript 命名组后仅使用 gu 标志，不自动忽略大小写。来源固定于 zaenzhang/LexOrder@70bc32b2a24c30c43454cc6131397810a05dd415；profile.toml blob 59bfd3fed22eadd0d92c817f55cbb8e4999e749e；sources.toml blob e9edd18d1fa56103aa76ea58e690382081eea964。原档案继承 us@0.1.0；选择本州时须同时载入 US-FED 引注档案，州规则与联邦规则各自保留来源。",
+      "rules": [
+        {
+          "id": "california-civil-code",
+          "kind": "statute",
+          "pattern": "(?:Cal\\.\\s*)?Civ\\.\\s*Code,?\\s*§\\s*(?P<section>[0-9]+(?:\\.[0-9]+)?)",
+          "normalize": "Cal. Civ. Code § ${section}",
+          "status": "draft",
+          "basis": {
+            "name": "加利福尼亚州官方法院和司法委员会材料中的民法典引注格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://www.santabarbara.courts.ca.gov/tentative-ruling/26cv01252",
+              "https://courts.ca.gov/system/files/2024-08/Judicial_Council_of_California_Civil_Jury_Instructions_2022_edition.pdf"
+            ]
+          },
+          "notes": "保留可选 Cal. 前缀及 Civ. Code § 数字或小数条号语法。沿用旧 sources.toml 的官方材料引用标识，本次未逐一重取；不把暂定裁判或咨询材料视为实体法结论。"
+        },
+        {
+          "id": "california-civil-procedure",
+          "kind": "statute",
+          "pattern": "(?:Cal\\.\\s*)?Code\\s+Civ\\.\\s*Proc\\.,?\\s*§\\s*(?P<section>[0-9]+(?:\\.[0-9]+)?[a-z]?)",
+          "normalize": "Cal. Code Civ. Proc. § ${section}",
+          "status": "draft",
+          "basis": {
+            "name": "加利福尼亚州官方法院材料中的民事诉讼法典引注格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://www.santabarbara.courts.ca.gov/tentative-ruling/26cv01252"
+            ]
+          },
+          "notes": "保留原有 Code Civ. Proc. § 条号及可选 Cal. 前缀语法。来源是旧档案记录的官方暂定裁判引用标识，本次未重新核对；不推定暂定裁判最终生效。"
+        },
+        {
+          "id": "california-reporter",
+          "kind": "case",
+          "pattern": "(?P<volume>[0-9]+)\\s+Cal\\.\\s*(?P<appeal>App\\.)?\\s*(?P<series>2d|3d|4th|5th)\\s+(?P<page>[0-9]+)",
+          "normalize": "${volume} Cal.${appeal}${series} ${page}",
+          "status": "draft",
+          "basis": {
+            "name": "加利福尼亚州官方法院材料中的 Cal. 和 Cal.App. 报告集引注格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://www.santabarbara.courts.ca.gov/tentative-ruling/26cv01252"
+            ]
+          },
+          "notes": "保留原有 2d、3d、4th、5th 系列与可选 App. 组；调用方归一时未匹配的 appeal 组须替换为空串。来源沿用旧档案登记的法院材料，不验证所引案例的效力或后续处理。"
+        }
+      ],
+      "provenance": {
+        "repository": "zaenzhang/LexOrder",
+        "path": "lexorder/jurisdictions/us-ca/citation.toml",
+        "blobSha": "d2abb49a0ef2fd98cdfcfcd3803f20717dfa32da"
+      }
+    },
+    {
+      "jurisdiction": "US-NY",
+      "profileId": "us-ny",
+      "version": "0.1.0",
+      "status": "draft",
+      "notes": "仅复用引注识别正则和格式归一模板；不迁移实体法、法条内容、法律效力、许可或来源启用结论。保留 Rust 命名组 (?P<name>)；运行方转换为 JavaScript 命名组后仅使用 gu 标志，不自动忽略大小写。来源固定于 zaenzhang/LexOrder@70bc32b2a24c30c43454cc6131397810a05dd415；profile.toml blob 32b76855a585d2e3d410698585a1f4621bff33a4；sources.toml blob d8d45735ff73ad7088064373dfbd7e170439a0e3。原档案继承 us@0.1.0；选择本州时须同时载入 US-FED 引注档案，州规则与联邦规则各自保留来源。",
+      "rules": [
+        {
+          "id": "ny-general-construction",
+          "kind": "statute",
+          "pattern": "N\\.\\s*Y\\.\\s*Gen\\.\\s*Constr\\.\\s*Law\\s*§\\s*(?P<section>[0-9]+(?:-[A-Za-z])?)",
+          "normalize": "N.Y. Gen. Constr. Law § ${section}",
+          "status": "draft",
+          "basis": {
+            "name": "纽约州参议院公开 General Construction Law 条号格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://www.nysenate.gov/legislation/laws/GCN/A2"
+            ]
+          },
+          "notes": "保留原有 N.Y. Gen. Constr. Law § 简称及条号语法；沿用旧档案的官方目录来源，本次未重新核对其全文，不扩展其他纽约法典。"
+        },
+        {
+          "id": "ny-slip-opinion",
+          "kind": "case",
+          "pattern": "(?P<year>[0-9]{4})\\s+NY\\s+Slip\\s+Op\\s+(?P<number>[0-9]{5})(?P<unreported>\\(U\\))?",
+          "normalize": "${year} NY Slip Op ${number}${unreported}",
+          "status": "draft",
+          "basis": {
+            "name": "纽约州法院 Law Reporting Bureau 的 NY Slip Op 标识格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://www.nycourts.gov/reporter/3dseries/2024/2024_00002.htm"
+            ]
+          },
+          "notes": "2026-12-06 抽查官方页面所示 2024 NY Slip Op 00002。保留五位编号及可选 (U) 后缀；调用方归一时未匹配的 unreported 组须替换为空串。该后缀只作原始标识保存。"
+        }
+      ],
+      "provenance": {
+        "repository": "zaenzhang/LexOrder",
+        "path": "lexorder/jurisdictions/us-ny/citation.toml",
+        "blobSha": "02ad452ecf817413fdc373351f0fbe8716073230"
+      }
+    },
+    {
+      "jurisdiction": "US-DE",
+      "profileId": "us-de",
+      "version": "0.1.0",
+      "status": "draft",
+      "notes": "仅复用引注识别正则和格式归一模板；不迁移实体法、法条内容、法律效力、许可或来源启用结论。保留 Rust 命名组 (?P<name>)；运行方转换为 JavaScript 命名组后仅使用 gu 标志，不自动忽略大小写。来源固定于 zaenzhang/LexOrder@70bc32b2a24c30c43454cc6131397810a05dd415；profile.toml blob 166427d56c70a9113e2679c4522545443fded3b5；sources.toml blob 0f1f3f3544b7e04369abaa49ca65b4b8cea4f577。原档案继承 us@0.1.0；选择本州时须同时载入 US-FED 引注档案，州规则与联邦规则各自保留来源。",
+      "rules": [
+        {
+          "id": "delaware-code",
+          "kind": "statute",
+          "pattern": "(?P<title>[0-9]+)\\s+Del\\.\\s*C\\.\\s*§\\s*(?P<section>[0-9]+[A-Za-z]?)",
+          "normalize": "${title} Del. C. § ${section}",
+          "status": "draft",
+          "basis": {
+            "name": "特拉华州官方法典 Title 1 § 101(b) 的法典引注格式说明",
+            "article": "Title 1, § 101(b)（仅为法典引注格式）",
+            "officialUrls": [
+              "https://delcode.delaware.gov/title1/c001/index.html"
+            ]
+          },
+          "notes": "2026-12-06 核对官方 § 101(b) 给出的 1 Del. C. § 101 格式例示；规则仍仅执行原档案的卷号与条号识别，不判断其他条文的法律效力。"
+        },
+        {
+          "id": "delaware-atlantic-report",
+          "kind": "case",
+          "pattern": "(?P<volume>[0-9]+)\\s+A\\.\\s*(?P<series>2d|3d)\\s+(?P<page>[0-9]+)\\s*\\(Del\\.(?P<chancery>\\s+Ch\\.)?\\s+(?P<year>[0-9]{4})\\)",
+          "normalize": "${volume} A.${series} ${page} (Del.${chancery} ${year})",
+          "status": "draft",
+          "basis": {
+            "name": "特拉华州法院公开裁判中 Atlantic Reporter 引注格式例示",
+            "article": "不适用（引注格式，不是实体法规则）",
+            "officialUrls": [
+              "https://www.courts.delaware.gov/opinions/download.aspx?id=398860"
+            ]
+          },
+          "notes": "保留原档案的 A.2d/A.3d、页码、Del. 和可选 Ch. 以及年份语法；未匹配的 chancery 组归一为空串。沿用旧 sources.toml 中被引裁判的标识来源，未将其误作本案案号，本次未重核 PDF。"
+        }
+      ],
+      "provenance": {
+        "repository": "zaenzhang/LexOrder",
+        "path": "lexorder/jurisdictions/us-de/citation.toml",
+        "blobSha": "2e7c45cb1779edb128b861edbb5706551dec31e2"
+      }
+    }
+  ]
+}
