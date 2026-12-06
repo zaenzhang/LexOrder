@@ -62,11 +62,12 @@ export function DestinationsSection({ client, folderHost, workspaceId, model, mo
       {query.isPending && <p role="status">正在读取数据去向…</p>}
       {query.isError && <p role="alert" className="wrap-anywhere text-sm text-destructive">数据去向读取失败，请刷新。发送与录音仍沿用当前设置。</p>}
       {view && <>
-        {view.destinations.length === 0 && <p className="text-sm text-muted-foreground">当前没有可显示的外发通道。</p>}
-        <Table>
+        {view.destinations.length === 0 && <p role="status" className="text-sm text-muted-foreground">当前没有可显示的外发通道。</p>}
+        <div role="region" aria-label="数据去向通道表" tabIndex={0} className="min-w-0 overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40">
+        <Table containerClassName="overflow-visible">
           <TableHeader><TableRow>
-            <TableHead>通道</TableHead><TableHead>目的地</TableHead><TableHead>地域</TableHead>
-            <TableHead>发送内容</TableHead><TableHead>配置状态</TableHead>
+            <TableHead scope="col">通道</TableHead><TableHead scope="col">目的地</TableHead><TableHead scope="col">地域</TableHead>
+            <TableHead scope="col">发送内容</TableHead><TableHead scope="col">配置状态</TableHead>
           </TableRow></TableHeader>
           <TableBody>{view.destinations.map(item => <TableRow key={item.id}>
             <TableCell className="min-w-32 whitespace-normal align-top">
@@ -88,6 +89,7 @@ export function DestinationsSection({ client, folderHost, workspaceId, model, mo
             <TableCell className="whitespace-normal align-top">{stateLabels[item.state]}</TableCell>
           </TableRow>)}</TableBody>
         </Table>
+        </div>
         <div className="space-y-1 text-xs text-muted-foreground">
           {view.notices.map(notice => <p key={notice}>{notice}</p>)}
           <p>读取时间：{new Date(view.generatedAt).toLocaleString("zh-CN")}。</p>
@@ -102,18 +104,18 @@ export function DestinationsSection({ client, folderHost, workspaceId, model, mo
     </LayoutSectionItem>}
     {view && <LayoutSectionItem className="min-w-0 wrap-anywhere">
       <h4 className="text-sm font-medium">保存位置与删除办法</h4>
-      {!canOpenFolders && <p className="text-xs text-muted-foreground">
+      {!canOpenFolders && <p role={local.isError ? "alert" : "status"} className="text-xs text-muted-foreground">
         {!folderHost ? "请在桌面应用中打开本机文件夹；网页端保留路径供查看。"
           : local.isPending ? "正在确认当前服务是否属于本机桌面…"
           : local.isError ? "本机服务信息读取失败，请点击上方“刷新”重试；保存路径仍可查看。"
           : "尚未确认当前服务属于本机桌面。远程目录需要在运行服务的设备上打开。"}
       </p>}
       {folderError && <p role="alert" className="wrap-anywhere text-sm text-destructive">{folderError}</p>}
-      {view.storage.length === 0 && <p className="text-sm text-muted-foreground">当前没有可显示的保存位置。</p>}
+      {view.storage.length === 0 && <p role="status" className="text-sm text-muted-foreground">当前没有可显示的保存位置。</p>}
       <div className="divide-y divide-border">{view.storage.map(item => <div key={item.id} className="space-y-2 py-4 first:pt-0 last:pb-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h5 className="text-sm font-medium">{item.label}</h5>
-          <Button type="button" size="sm" variant="outline" disabled={!canOpenFolders || !item.openPath || opening !== null}
+          <Button type="button" size="sm" variant="outline" aria-label={`${item.label}：打开所在文件夹`} disabled={!canOpenFolders || !item.openPath || opening !== null}
             onClick={() => { if (item.openPath) void openFolder(item.id, item.openPath); }}>
             {opening === item.id ? "正在打开…" : "打开所在文件夹"}
           </Button>

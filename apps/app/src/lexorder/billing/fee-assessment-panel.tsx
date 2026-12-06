@@ -35,7 +35,7 @@ function ContingencyReference({ result }: { result: ContingencyCalculation }) {
       </div>
     </div>
     <BillingNotes notes={result.notes} />
-    <details className="space-y-2 text-sm"><summary className="cursor-pointer">风险代理适用范围与依据（草稿）</summary>
+    <details className="space-y-2 text-sm"><summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">风险代理适用范围与依据（草稿）</summary>
       {result.guidance.restrictions.map((item, index) => <div key={index} className="space-y-1"><p>{item.label}</p>
         {item.basis.map(basis => <p key={basis.law + basis.article}><SourceLink url={basis.url}>{basis.law} {basis.article}</SourceLink></p>)}
         <BillingNotes notes={item.notes} /></div>)}
@@ -47,10 +47,12 @@ function ContingencyReference({ result }: { result: ContingencyCalculation }) {
 function QuoteResult({ quote }: { quote: FeeQuote }) {
   return <section className="space-y-3" aria-label="收费计算过程">
     <p className="font-medium">累计应收 {moneyText(quote.total, quote.currency)}，已登记 {moneyText(quote.previouslyAssessed, quote.currency)}，本次新增 {moneyText(quote.incrementalAmount, quote.currency)}。</p>
-    <Table><TableHeader><TableRow><TableHead>项目</TableHead><TableHead>计算过程</TableHead><TableHead>金额</TableHead></TableRow></TableHeader>
+    <div tabIndex={0} role="region" aria-label="收费计算明细" className="min-w-0 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+    <Table containerClassName="overflow-visible"><TableHeader><TableRow><TableHead>项目</TableHead><TableHead>计算过程</TableHead><TableHead>金额</TableHead></TableRow></TableHeader>
       <TableBody>{quote.lines.map((line, index) => <TableRow key={index}><TableCell className="max-w-60 whitespace-normal wrap-anywhere">{line.label}</TableCell>
         <TableCell className="whitespace-normal wrap-anywhere">{line.formula}</TableCell><TableCell>{moneyText(line.amount, quote.currency)}</TableCell></TableRow>)}</TableBody>
     </Table>
+    </div>
     <BillingNotes notes={quote.notes} />
     {quote.contingency && <ContingencyReference result={quote.contingency} />}
   </section>;
@@ -135,7 +137,7 @@ function InvoiceExport({ client, workspaceId, view }: { client: LegalworkServerC
   const exportFile = useMutation({ mutationFn: () => exportBillingInvoice(client, workspaceId, {
     receivableIds: selected.filter(id => active.some(item => item.id === id)), number, date, clientName, clientAddress: address,
   }) });
-  return <details className="space-y-4"><summary className="cursor-pointer text-sm font-medium">导出中文 Word 账单</summary>
+  return <details className="space-y-4"><summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring text-sm font-medium">导出中文 Word 账单</summary>
     <form className="space-y-4" onSubmit={event => { event.preventDefault(); exportFile.mutate(); }}>
       <fieldset disabled={exportFile.isPending} className="min-w-0 space-y-4">
         <p className="text-sm text-[var(--lw-text-secondary)]">选择同一委托人、同一币种的应收事项。账单为服务明细，不是税务发票；抬头和收款账户来自收费设置。</p>
@@ -172,7 +174,7 @@ function ReceivableCorrection({ client, workspaceId, view, onSaved }: {
     return voidReceivable(client, workspaceId, { expectedRevision: view.state.revision, id: selected, reason });
   }, onSuccess: async () => { setSelected(""); setReason(""); await onSaved(); } });
   if (!active.length) return null;
-  return <details className="space-y-3"><summary className="cursor-pointer text-sm font-medium">更正尚未收付或开票的应收</summary>
+  return <details className="space-y-3"><summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring text-sm font-medium">更正尚未收付或开票的应收</summary>
     <form className="space-y-3" onSubmit={event => { event.preventDefault(); save.mutate(); }}>
       <p className="text-sm text-[var(--lw-text-secondary)]">选定记录将标记为作废并保留原计算。从同一约定最后一笔累计应收开始更正；如已关联票款，先核对并解除相关分配。更正后可按正确用量重新登记差额。</p>
       <fieldset disabled={save.isPending} className="min-w-0 grid gap-3 sm:grid-cols-2">
@@ -200,7 +202,8 @@ export function FeeAssessmentPanel({ client, workspaceId, view, onSaved }: {
       <AssessmentForm key={arrangement.id + ":" + arrangement.revision} client={client} workspaceId={workspaceId} view={view} arrangement={arrangement} onSaved={onSaved} />
     </> : <p className="text-sm">请先在“收费约定”登记本案收费方式。</p>}
     <h3 className="text-sm font-medium">已登记应收</h3>
-    {!view.state.receivables.length ? <p className="text-sm text-[var(--lw-text-secondary)]">暂无应收记录。</p> : <Table>
+    {!view.state.receivables.length ? <p className="text-sm text-[var(--lw-text-secondary)]">暂无应收记录。</p> : <div tabIndex={0} role="region" aria-label="已登记应收" className="min-w-0 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+    <Table containerClassName="overflow-visible">
       <TableHeader><TableRow>{["事项", "币种", "应收", "已分配收款", "未收", "到期日", "账龄"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
       <TableBody>{view.state.receivables.map(item => {
         const match = view.reconciliation.receivables.find(row => row.id === item.id);
@@ -208,7 +211,8 @@ export function FeeAssessmentPanel({ client, workspaceId, view, onSaved }: {
           <TableCell>{item.amount}</TableCell><TableCell>{match?.allocated ?? "0.00"}</TableCell><TableCell>{match?.outstanding ?? "—"}</TableCell>
           <TableCell>{item.dueOn ?? "未约定"}</TableCell><TableCell>{match?.overdueDays === null || match?.overdueDays === undefined ? "—" : match.overdueDays > 0 ? `逾期 ${match.overdueDays} 天` : "未逾期"}</TableCell></TableRow>;
       })}</TableBody>
-    </Table>}
+    </Table>
+    </div>}
     <ReceivableCorrection client={client} workspaceId={workspaceId} view={view} onSaved={onSaved} />
     <InvoiceExport client={client} workspaceId={workspaceId} view={view} />
   </BillingSection>;

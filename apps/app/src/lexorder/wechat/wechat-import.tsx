@@ -1,5 +1,5 @@
 import { t } from "@/i18n";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -21,6 +21,15 @@ function ImportPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProp
   const [title, setTitle] = useState("微信聊天记录");
   const [text, setText] = useState("");
   const [files, setFiles] = useState<SelectedFile[]>([]);
+  const fileInput = useRef<HTMLInputElement | null>(null);
+  const removeButtons = useRef(new Map<string, HTMLButtonElement>());
+  const nextFocus = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (nextFocus.current === undefined) return;
+    const target = nextFocus.current === null ? fileInput.current : removeButtons.current.get(nextFocus.current) ?? fileInput.current;
+    nextFocus.current = undefined;
+    target?.focus();
+  }, [files]);
   const [fileError, setFileError] = useState<Error | null>(null);
   const save = useMutation({
     retry: false,
@@ -47,13 +56,13 @@ function ImportPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProp
   };
   return <div className="min-w-0 space-y-5 wrap-anywhere">
     <p className="text-sm text-[var(--lw-text-secondary)]">保存聊天原文和原图，识别发言人与时间，并生成可追溯出处的整理草稿。支持文本、JSON/XML 合并转发消息和 PNG/JPEG 截图。</p>
-    <form className="space-y-4" onSubmit={event => { event.preventDefault(); if (!save.isPending) save.mutate(); }}>
+    <form aria-busy={save.isPending} className="space-y-4" onSubmit={event => { event.preventDefault(); if (!save.isPending) save.mutate(); }}>
       <fieldset disabled={save.isPending} className="min-w-0 space-y-4">
         <label className="grid min-w-0 gap-1 text-sm">整理稿标题<Input required maxLength={300} value={title} onChange={event => { setTitle(event.currentTarget.value); save.reset(); }} /></label>
         <label className="grid min-w-0 gap-2 text-sm">粘贴聊天文字（可选）<Textarea rows={7} maxLength={CORRESPONDENCE_MAX_TEXT_LENGTH} value={text}
           placeholder={"保留原始发言人、日期和时间。例如：\n2026-12-01 09:30 张某\n请确认收到附件。"}
           onChange={event => { setText(event.currentTarget.value); save.reset(); }} /></label>
-        <label className="grid min-w-0 gap-2 text-sm">添加原始文件<Input type="file" multiple accept=".txt,.json,.xml,.png,.jpg,.jpeg" onChange={event => {
+        <label className="grid min-w-0 gap-2 text-sm">添加原始文件<Input ref={fileInput} type="file" multiple accept=".txt,.json,.xml,.png,.jpg,.jpeg" onChange={event => {
           const chosen = Array.from(event.currentTarget.files ?? []);
           event.currentTarget.value = "";
           setFileError(null); save.reset();
@@ -64,12 +73,16 @@ function ImportPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProp
           } catch (error) { setFileError(error instanceof Error ? error : new Error("所选文件无法导入。")); }
         }} /></label>
         <p className="text-xs text-[var(--lw-text-secondary)]">一次最多 40 个文件，单个最多 24 MiB，合计最多 48 MiB。按下方顺序保存截图页码。微信数据库和迁移备份目录不属于此处的可读取文件。</p>
-        {files.length === 0 && <p className="text-sm text-[var(--lw-text-secondary)]">尚未添加文件。可选择聊天导出文件或截图，也可仅粘贴聊天文字后导入。</p>}
+        {files.length === 0 && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">尚未添加文件。可选择聊天导出文件或截图，也可仅粘贴聊天文字后导入。</p>}
         <ol className="space-y-3" aria-label="原始文件顺序">{files.map((item, index) => <li key={item.id} className="space-y-3 rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)] p-3">
           <div className="flex flex-wrap items-center gap-2"><span className="min-w-0 flex-1 break-all text-sm">{index + 1}. {item.file.name}（{(item.file.size / 1024).toFixed(1)} KiB）</span>
             <Button type="button" size="xs" variant="ghost" disabled={index === 0} aria-label={`上移 ${item.file.name}`} onClick={() => moveFile(item.id, -1)}>上移</Button>
             <Button type="button" size="xs" variant="ghost" disabled={index === files.length - 1} aria-label={`下移 ${item.file.name}`} onClick={() => moveFile(item.id, 1)}>下移</Button>
-            <Button type="button" size="xs" variant="ghost" aria-label={`移除 ${item.file.name}`} onClick={() => { setFiles(current => current.filter(file => file.id !== item.id)); setFileError(null); save.reset(); }}>移除</Button>
+            <Button ref={element => { if (element) removeButtons.current.set(item.id, element); else removeButtons.current.delete(item.id); }}
+              type="button" size="xs" variant="ghost" aria-label={`移除 ${item.file.name}`} onClick={() => {
+                nextFocus.current = files[index + 1]?.id ?? files[index - 1]?.id ?? null;
+                setFiles(current => current.filter(file => file.id !== item.id)); setFileError(null); save.reset();
+              }}>移除</Button>
           </div>
           {isScreenshot(item.file) && <details className="space-y-2 text-sm"><summary className="cursor-pointer">补充这张截图的转写文字（可选）</summary>
             <p className="text-xs text-[var(--lw-text-secondary)]">请保留图中发言人和时间。此处填写的内容标为“用户转写”，并与原图同时保留。未填写时按既有 OCR 配置自动识别；未配置可用服务或识别失败的原图保留为待识别。</p>

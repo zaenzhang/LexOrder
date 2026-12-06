@@ -58,7 +58,7 @@ export function WorkbenchReader({ document, selected, selection }: {
       {selected && !active && <p role="status" className="text-xs text-muted-foreground">{text("location_unavailable")}</p>}
     </header>
     <div ref={scroller} tabIndex={0} role="region" aria-label={text("document")}
-      className="min-h-64 max-h-[70dvh] space-y-3 overflow-y-auto overscroll-contain p-4 lg:h-[65dvh]">
+      className="min-h-64 max-h-[70dvh] space-y-3 overflow-y-auto overscroll-contain p-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40 lg:h-[65dvh]">
       {document.blocks.map((block, index) => {
         const previous = document.blocks[index - 1];
         const highlighted = selected && active?.id === block.id ? selected.citation.location : undefined;

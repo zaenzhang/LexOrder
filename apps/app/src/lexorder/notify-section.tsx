@@ -160,7 +160,7 @@ function NotifyChannelForm({ client, channel, revision, settingsReady, onSaved, 
           {destination && <> {edits.webhookUrl === undefined ? "数据去向" : "保存后数据去向"}：<span className="break-all">{destination}</span> 对应的群聊。</>}
         </LayoutSectionItemDescription>
       </LayoutSectionItemHeader>
-      <form className="space-y-4" autoComplete="off" onSubmit={event => {
+      <form aria-busy={busy} className="space-y-4" autoComplete="off" onSubmit={event => {
         event.preventDefault();
         void submit("save");
       }}>

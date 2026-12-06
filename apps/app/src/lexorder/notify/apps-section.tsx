@@ -136,7 +136,7 @@ function AppChannelForm({ client, channel, revision, onSaved, onRefresh }: {
         <LayoutSectionItemTitle>{name}自建应用</LayoutSectionItemTitle>
         <LayoutSectionItemDescription>{channel.configured ? "应用凭证已保存。" : "请先在平台创建自建应用并填入凭证。"}</LayoutSectionItemDescription>
       </LayoutSectionItemHeader>
-      <form className="space-y-4" autoComplete="off" onSubmit={event => { event.preventDefault(); void submit("save"); }}>
+      <form aria-busy={request.busy} className="space-y-4" autoComplete="off" onSubmit={event => { event.preventDefault(); void submit("save"); }}>
         <fieldset disabled={request.busy} className="min-w-0 space-y-4">
           <div className="flex items-center gap-3">
             <Switch id={`${id}-enabled`} checked={values.enabled} disabled={request.busy}
@@ -409,16 +409,16 @@ function MatterAppChannel({ client, workspaceId, channel, revision, onRefresh }:
           onClick={() => void readMessages(false)}>{notifyAppsText(request.operation === "preview" ? "lexorder.im_apps.working" : "lexorder.im_apps.read")}</Button>
       </fieldset>
       {preview?.status === "unsupported" && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">{preview.message}</p>}
-      {preview?.status === "ok" && <div className="space-y-3" aria-live="polite">
-        <p className="text-sm">第 {pageNumber} 页 · {preview.value.messages.length} 条消息。</p>
-        {preview.value.messages.length === 0 && <p className="text-sm text-[var(--lw-text-secondary)]">本页没有可读取的群消息。可调整查询时间，或在有后续页时继续读取。</p>}
+      {preview?.status === "ok" && <div className="space-y-3">
+        <p role="status" className="text-sm">第 {pageNumber} 页 · {preview.value.messages.length} 条消息。</p>
+        {preview.value.messages.length === 0 && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">本页没有可读取的群消息。可调整查询时间，或在有后续页时继续读取。</p>}
         <p className="text-sm text-[var(--lw-text-secondary)]">{preview.value.notice}</p>
-        <div className="max-h-96 space-y-3 overflow-auto">
+        <div role="region" aria-label="群消息预览" tabIndex={0} className="max-h-96 space-y-3 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40">
           {preview.value.messages.map(item => <article key={item.id} className="space-y-1 border-b border-[var(--lw-border)] pb-3 last:border-b-0">
             <p className="break-all text-xs text-[var(--lw-text-secondary)]">{formattedTime(item.sentAt)} · 发送人：{item.senderId ?? "平台未提供"} · {item.messageType}</p>
             <p className="whitespace-pre-wrap break-words text-sm">{item.text}</p>
             {item.rawContent && <details><summary className="cursor-pointer text-xs text-[var(--lw-text-secondary)]">查看原始消息内容</summary>
-              <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all text-xs text-[var(--lw-text-secondary)]">{item.rawContent}</pre></details>}
+              <pre aria-label="原始群消息内容" tabIndex={0} className="max-h-48 overflow-auto whitespace-pre-wrap break-all text-xs text-[var(--lw-text-secondary)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40">{item.rawContent}</pre></details>}
           </article>)}
         </div>
         <p className="text-xs text-[var(--lw-text-secondary)]">当前页预览有效至 {formattedTime(preview.value.expiresAt)}。保存会将本页文字及来源记录写入当前案件材料；换页不会自动保存上一页。</p>

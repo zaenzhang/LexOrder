@@ -76,7 +76,10 @@ export function WorkbenchCitation({ row, original, saved, value, revisions, dirt
     <section className="space-y-1">
       <h4 className="text-xs font-medium">{text(original === undefined && quote.expected !== undefined ? "expected_fragment" : "expected")}</h4>
       {original !== undefined || quote.expected !== undefined
-        ? <blockquote className={`${paragraphClass} max-h-64 overflow-y-auto rounded-[var(--lw-radius-lg)] bg-muted/40 p-3`}>{original ?? quote.expected}</blockquote>
+        ? <div tabIndex={0} role="region" aria-label={text("expected")}
+            className="max-h-64 overflow-y-auto rounded-[var(--lw-radius-lg)] bg-muted/40 p-3 outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
+            <blockquote className={paragraphClass}>{original ?? quote.expected}</blockquote>
+          </div>
         : <p className="text-xs text-muted-foreground">{text("expected_unavailable")}</p>}
     </section>
     {!!quote.differences?.length && <details className="space-y-2 text-xs">
@@ -103,7 +106,7 @@ export function WorkbenchCitation({ row, original, saved, value, revisions, dirt
         <h4 className="text-sm font-medium">{text("lawyer_mark")}</h4>
         <Badge variant="outline">{markLabel(saved?.status ?? null)}</Badge>
       </div>
-      <div className="flex flex-wrap gap-2" aria-label={text("lawyer_mark")}>
+      <div role="group" className="flex flex-wrap gap-2" aria-label={text("lawyer_mark")}>
         {statuses.map(status => <Button key={status} type="button" size="sm" variant="choice" aria-pressed={value.status === status}
           disabled={busy} onClick={() => onStatus(status)}>{text(status)}</Button>)}
         {value.status !== null && <Button type="button" size="xs" variant="ghost" disabled={busy} onClick={() => onStatus(null)}>{text("clear_mark")}</Button>}
@@ -129,7 +132,8 @@ export function WorkbenchCitation({ row, original, saved, value, revisions, dirt
     <details className="space-y-2 text-xs">
       <summary className="cursor-pointer font-medium">{text("revisions", { count: revisions.length })}</summary>
       {revisions.length === 0 ? <p className="text-muted-foreground">{text("no_revisions")}</p> :
-        <ol className="max-h-64 space-y-3 overflow-y-auto" reversed>
+        <ol tabIndex={0} aria-label={text("revisions", { count: revisions.length })}
+          className="max-h-64 space-y-3 overflow-y-auto rounded-[var(--lw-radius-sm)] outline-none focus-visible:ring-2 focus-visible:ring-ring/40" reversed>
           {revisions.slice().reverse().map(revision => <li key={revision.id} className="space-y-1 border-s-2 border-border ps-2">
             <p><time dateTime={revision.at}>{displayTime.format(new Date(revision.at))}</time> · {text(revision.actor === "lawyer" ? "actor_lawyer" : "actor_assistant")}</p>
             <p>{markLabel(revision.before.status)} → {markLabel(revision.after.status)}</p>

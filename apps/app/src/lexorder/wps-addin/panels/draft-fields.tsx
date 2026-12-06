@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -73,23 +73,36 @@ function DraftFieldEditor({ field, value, onChange }: {
   field: DraftingField; value: FieldValue | undefined; onChange: (value: FieldValue) => void;
 }) {
   const id = useId();
+  const addButton = useRef<HTMLButtonElement>(null);
+  const rowElements = useRef(new Map<string, HTMLFieldSetElement>());
+  const addedRow = useRef<string | null>(null);
+  useEffect(() => {
+    if (!addedRow.current) return;
+    rowElements.current.get(addedRow.current)?.querySelector<HTMLElement>("input, textarea, button")?.focus();
+    addedRow.current = null;
+  }, [value]);
   const caption = <>{field.label}{field.required && <span className="text-xs text-muted-foreground">（必填）</span>}</>;
   if (field.type === "list") {
     const rows = Array.isArray(value) ? value : [];
     return <fieldset className="grid min-w-0 gap-3 rounded-[var(--lw-radius-lg)] border p-3">
       <legend className="max-w-full px-1 text-sm font-medium">{caption}</legend>
       {field.description && <p className="text-xs text-muted-foreground">{field.description}</p>}
-      {rows.map((row, index) => <fieldset key={row.id} className="grid min-w-0 gap-3 border-s-2 ps-3">
+      {rows.map((row, index) => <fieldset key={row.id} className="grid min-w-0 gap-3 border-s-2 ps-3"
+        ref={node => { if (node) rowElements.current.set(row.id, node); else rowElements.current.delete(row.id); }}>
         <legend className="text-xs text-muted-foreground">第 {index + 1} 项</legend>
         <DraftFields fields={field.fields} values={row.values} onChange={values => {
           onChange(rows.map(item => item.id === row.id ? { ...item, values } : item));
         }} />
         <Button type="button" variant="ghost" size="sm" className="justify-self-end"
           aria-label={`移除${field.label}第 ${index + 1} 项`}
-          onClick={() => onChange(rows.filter(item => item.id !== row.id))}>移除此项</Button>
+          onClick={() => { onChange(rows.filter(item => item.id !== row.id)); addButton.current?.focus(); }}>移除此项</Button>
       </fieldset>)}
-      <Button type="button" variant="outline" size="sm" className="h-auto min-h-8 max-w-full justify-self-start whitespace-normal text-start"
-        onClick={() => onChange([...rows, { id: newDraftId(), values: initialFormValues(field.fields) }])}>
+      <Button ref={addButton} type="button" variant="outline" size="sm" className="h-auto min-h-8 max-w-full justify-self-start whitespace-normal text-start"
+        onClick={() => {
+          const row = { id: newDraftId(), values: initialFormValues(field.fields) };
+          addedRow.current = row.id;
+          onChange([...rows, row]);
+        }}>
         添加{field.label}
       </Button>
     </fieldset>;

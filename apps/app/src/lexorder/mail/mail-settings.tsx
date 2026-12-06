@@ -1,5 +1,5 @@
 import { t } from "@/i18n";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
@@ -62,7 +62,7 @@ function AccountEditor({ client, providers, initial, onDone }: {
       onDone(result.note || "邮箱账号已保存。");
     },
   });
-  return <form className="min-w-0 space-y-4 rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)] p-4"
+  return <form aria-busy={save.isPending} className="min-w-0 space-y-4 rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)] p-4"
     onSubmit={event => { event.preventDefault(); if (!save.isPending) save.mutate(); }}>
     <h3 className="font-medium">{initial ? "更新邮箱账号" : "添加邮箱账号"}</h3>
     <fieldset disabled={save.isPending} className="min-w-0 space-y-3">
@@ -80,7 +80,7 @@ function AccountEditor({ client, providers, initial, onDone }: {
             <SelectItem value="custom">其他邮箱（自定义服务器）</SelectItem>
           </SelectContent>
         </Select></div>
-        <label className="grid min-w-0 gap-1 text-sm">邮箱名称<Input maxLength={120} value={label} placeholder="例如：工作邮箱" onChange={event => setLabel(event.currentTarget.value)} /></label>
+        <label className="grid min-w-0 gap-1 text-sm">邮箱名称<Input autoFocus maxLength={120} value={label} placeholder="例如：工作邮箱" onChange={event => setLabel(event.currentTarget.value)} /></label>
         <label className="grid min-w-0 gap-1 text-sm">完整邮箱地址<Input required type="email" autoComplete="username" maxLength={254} value={email} onChange={event => setEmail(event.currentTarget.value)} /></label>
         <label className="grid min-w-0 gap-1 text-sm">授权码或客户端专用密码<Input required type="password" autoComplete="new-password" maxLength={4096}
           value={authorizationCode} onChange={event => setAuthorizationCode(event.currentTarget.value)} /></label>
@@ -103,8 +103,9 @@ function AccountEditor({ client, providers, initial, onDone }: {
   </form>;
 }
 
-function AccountRow({ client, account, editorOpen, onEdit, onNotice }: {
+function AccountRow({ client, account, editorOpen, onEdit, onNotice, editRef }: {
   client: LegalworkServerClient; account: MailAccountSummary; editorOpen: boolean; onEdit: () => void; onNotice: (notice: string) => void;
+  editRef: (element: HTMLButtonElement | null) => void;
 }) {
   const queries = useQueryClient();
   const check = useMutation({ retry: false, mutationFn: () => checkMailAccount(client, account.id) });
@@ -117,9 +118,9 @@ function AccountRow({ client, account, editorOpen, onEdit, onNotice }: {
   return <li className="space-y-2 rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)] p-4">
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div className="min-w-0"><p className="wrap-anywhere font-medium">{account.label}</p><p className="break-all text-sm">{account.email}</p></div>
-      <div className="flex flex-wrap gap-1"><Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => check.mutate()}>{check.isPending ? "正在检查…" : "检查连接"}</Button>
-        <Button type="button" size="sm" variant="ghost" disabled={busy || editorOpen} onClick={onEdit}>更新设置</Button>
-        <Button type="button" size="sm" variant="ghost" disabled={busy || editorOpen} onClick={() => remove.mutate()}>{remove.isPending ? "正在移除…" : "移除账号"}</Button></div>
+      <div className="flex flex-wrap gap-1"><Button type="button" size="sm" variant="outline" aria-label={`检查 ${account.label} 的邮箱连接`} disabled={busy} onClick={() => check.mutate()}>{check.isPending ? "正在检查…" : "检查连接"}</Button>
+        <Button ref={editRef} type="button" size="sm" variant="ghost" aria-label={`更新 ${account.label} 的邮箱设置`} disabled={busy || editorOpen} onClick={onEdit}>更新设置</Button>
+        <Button type="button" size="sm" variant="ghost" aria-label={`移除 ${account.label} 邮箱账号`} disabled={busy || editorOpen} onClick={() => remove.mutate()}>{remove.isPending ? "正在移除…" : "移除账号"}</Button></div>
     </div>
     <p className="break-all text-xs text-[var(--lw-text-secondary)]">数据去向：收信和草稿 → {account.imap.host}:{account.imap.port}；发信 → {account.smtp.host}:{account.smtp.port}。</p>
     {check.isSuccess && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">收信与发信连接均可用。</p>}
@@ -129,13 +130,24 @@ function AccountRow({ client, account, editorOpen, onEdit, onNotice }: {
 
 function Settings({ client }: { client: LegalworkServerClient }) {
   const titleId = useId();
+  const addButton = useRef<HTMLButtonElement | null>(null);
+  const editButtons = useRef(new Map<string, HTMLButtonElement>());
   const [editing, setEditing] = useState<MailAccountSummary | "new" | null>(null);
+  const previousEditing = useRef(editing);
+  useEffect(() => {
+    const previous = previousEditing.current;
+    previousEditing.current = editing;
+    if (editing === null && previous !== null) {
+      const target = previous === "new" ? addButton.current : editButtons.current.get(previous.id) ?? addButton.current;
+      target?.focus();
+    }
+  }, [editing]);
   const [notice, setNotice] = useState("");
   const accounts = useQuery({ queryKey: mailAccountStateKey(client), queryFn: ({ signal }) => getMailAccountState(client, signal), refetchOnWindowFocus: false });
   const providers = useQuery({ queryKey: mailProvidersKey(client), queryFn: ({ signal }) => listMailProviders(client, signal), refetchOnWindowFocus: false });
   return <section aria-labelledby={titleId} className="min-w-0 space-y-4 wrap-anywhere">
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 id={titleId} className="font-medium">{t("lexorder.mail.settings")}</h2>
-      <Button type="button" variant="outline" size="sm" disabled={editing !== null || !providers.data} onClick={() => { setNotice(""); setEditing("new"); }}>添加邮箱账号</Button></div>
+      <Button ref={addButton} type="button" variant="outline" size="sm" disabled={editing !== null || !providers.data} onClick={() => { setNotice(""); setEditing("new"); }}>添加邮箱账号</Button></div>
     <p className="text-sm text-[var(--lw-text-secondary)]">用于查找邮件、把原信和附件放进案件、保存邮件草稿及发信。移除账号只移除连接设置，已导入的案件材料保留。</p>
     <p className="text-sm text-[var(--lw-text-secondary)]">添加或移除后，重新进入案件会话可刷新邮箱工具。</p>
     {notice && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">{notice}</p>}
@@ -146,8 +158,9 @@ function Settings({ client }: { client: LegalworkServerClient }) {
     {editing && providers.data && <AccountEditor key={editing === "new" ? "new" : editing.id} client={client} providers={providers.data}
       initial={editing === "new" ? undefined : editing} onDone={message => { setEditing(null); if (message) setNotice(message); }} />}
     {accounts.data && <ul className="space-y-3">{accounts.data.accounts.map(account => <AccountRow key={account.id + "/" + accounts.dataUpdatedAt} client={client} account={account}
-      editorOpen={editing !== null} onEdit={() => { setNotice(""); setEditing(account); }} onNotice={setNotice} />)}</ul>}
-    {accounts.isSuccess && !accounts.data.accounts.length && <p className="text-sm text-[var(--lw-text-secondary)]">还没有邮箱账号。也可以在案件的“邮件”中直接导入已保存的 .eml 文件。</p>}
+      editRef={element => { if (element) editButtons.current.set(account.id, element); else editButtons.current.delete(account.id); }}
+      editorOpen={editing !== null} onEdit={() => { setNotice(""); setEditing(account); }} onNotice={message => { setNotice(message); addButton.current?.focus(); }} />)}</ul>}
+    {accounts.isSuccess && !accounts.data.accounts.length && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">还没有邮箱账号。也可以在案件的“邮件”中直接导入已保存的 .eml 文件。</p>}
   </section>;
 }
 
