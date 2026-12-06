@@ -181,6 +181,9 @@ def enforcement_objection_complaint():
         "有确权诉讼、第三人撤销之诉、再审、继续执行担保、拍卖成交或执行结案时写明；无则写无。",
         "暂无已知确权诉讼或原裁判再审申请，执行标的尚未拍卖交付。"))
     supporting_evidence(form, "异议裁定及送达凭证、权属证据、查封查询材料", "证明异议前置、起诉期间、当事人范围和实体权利")
+    form.optional_paragraph(narrative("objectionActionWitnesses", "证人信息",
+        "有证人证言的，列明证人姓名、住所、联系方式和拟证明的事实；没有证人的可留空。",
+        "王某，住所地某市示例区，联系方式另据真实材料填写，拟证明设备交付及保管经过。", False), "证人：{}")
     finish(form, recipient, "原告")
 
 
@@ -369,3 +372,4 @@ def build():
 
 if __name__ == "__main__":
     build()
+

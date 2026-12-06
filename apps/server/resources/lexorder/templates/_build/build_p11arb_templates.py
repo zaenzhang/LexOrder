@@ -8,10 +8,13 @@ the existing drafting service writes per-output AIGC metadata after AI drafting.
 import build_templates as base
 
 
-ARBITRATION_LAW = "https://zcb.jinan.gov.cn/col/col10350/art/2026/art_5de7a6c6d76342cf9452dea107bd5394.html"
+ARBITRATION_LAW = "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
 LABOR_ARBITRATION_LAW = "https://chinajob.mohrss.gov.cn/h5/c/2022-07-15/356212.shtml"
-CIVIL_CODE = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+LABOR_CASE_RULES = "https://www.shanghai.gov.cn/rcjygj/20250606/8f80874d90574693ac63c58af67a2dcd.html"
+CIVIL_CODE = base.CIVIL_CODE
 ENFORCEMENT_RULES = "https://www.court.gov.cn/zixun/xiangqing/81932.html"
+ARBITRATION_REVIEW_RULES = "https://www.court.gov.cn/zixun/xiangqing/75872.html"
+SET_ASIDE_FORM = "https://www.court.gov.cn/susongyangshi/xiangqing/560.html"
 CARD_RULES = "https://www.court.gov.cn/zixun/xiangqing/304771.html"
 AIGC_RULES = "https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm"
 FORM_INDEX = "https://www.zscourt.gov.cn/article/view/cateid/18405/id/89087.html"
@@ -49,12 +52,13 @@ def form(kind, title, description, sources, *, variant=None, notes=()):
     ], variant=variant, notes=[*COMMON_NOTES, *notes])
 
 
-def finish(document, role, signer, recipient=None, attachments="申请书副本、主体身份证明、授权委托书（有代理人时）及证据清单。"):
+def finish(document, role, signer, recipient=None, attachments="申请书副本、主体身份证明、授权委托书（有代理人时）及证据清单。", *,
+           signature_note="签名或盖章", signer_description="填写实际签署的自然人姓名或单位全称，按提交要求签名或者盖章。"):
     if recipient:
         document.paragraph("此致")
         document.paragraph(recipient)
-    signature = document.use(base.text("signer", "签署人", "填写实际签署的自然人姓名或单位全称，按提交要求签名或者盖章。", signer))
-    document.paragraph(f"{role}（签名或盖章）：{signature}", "LexorderSignature")
+    signature = document.use(base.text("signer", "签署人", signer_description, signer))
+    document.paragraph(f"{role}（{signature_note}）：{signature}", "LexorderSignature")
     document.paragraph(document.use(base.text("date", "落款日期", "填写实际落款日期。", "2026年12月6日")), "LexorderSignature")
     base.attachments(document, attachments)
 
@@ -79,6 +83,10 @@ def arbitration_parties(document, *, defense=False, labor=False):
     respondent = base.party_field("respondents", "答辩人（被申请人）" if defense else "被申请人", *BUSINESS_B)
     for descriptor in (applicant, respondent):
         descriptor["description"] = "按仲裁程序中的地位逐一填写，可增加多名自然人、法人或非法人组织。"
+        if labor:
+            for member in descriptor["fields"]:
+                if member["key"] == "details":
+                    member["description"] = "劳动者填写性别、出生日期、身份证件号码、住所、通讯地址和联系电话。用人单位填写住所、通讯地址、联系电话及法定代表人或者主要负责人的姓名、职务。对方信息以已知且本案需要的信息为限，缺失事项注明待核。"
     base.parties(document, [respondent, applicant] if defense else [applicant, respondent])
     representative(document)
 
@@ -93,7 +101,7 @@ def requested_items(document, label, example, *, amount_example="12000.00"):
 
 def arbitration_application():
     document = form("arbitration-application", "仲裁申请书（商事仲裁）", "按仲裁协议申请境内机构商事仲裁，列明请求、事实、理由和证据。", [
-        arb_law("第三条、第四条、第六条、第二十七条、第三十二条至第三十四条、第四十条、第四十一条、第九十条、第九十三条"),
+        arb_law("第三条、第四条、第六条、第二十七条、第三十二条至第三十四条、第三十九条至第四十四条、第九十条、第九十三条"),
     ], notes=[
         "适用于平等主体间可仲裁的合同及其他财产权益争议；劳动争议使用劳动仲裁申请书，婚姻等身份争议不适用本模板。",
         "受理、送达、语言、仲裁地、程序类别和费用按协议、机构适用版本规则及通知填写；不把机构所在地当成法定地域管辖依据。",
@@ -130,7 +138,7 @@ def arbitration_application():
 
 def arbitration_defense():
     document = form("arbitration-defense", "仲裁答辩书（商事仲裁）", "逐项答复商事仲裁请求，记录程序异议、事实理由及证据。", [
-        arb_law("第三十一条、第三十六条、第三十八条、第四十条、第四十三条、第四十四条、第五十五条"),
+        arb_law("第三十一条、第三十六条、第三十八条、第三十九条、第四十条、第四十三条、第四十四条、第五十五条"),
     ], notes=[
         "答辩和选定仲裁员期限由适用机构规则及通知确定；本模板不预设统一的15日或30日期限。",
         "仲裁协议效力异议应注意首次开庭前的提出要求；反请求、选定仲裁员及保全申请按机构要求单独办理，填写本模板不表示已提交这些申请。",
@@ -174,6 +182,9 @@ def review_parties(document, *, enforcement=False):
     respondents = base.party_field("reviewRespondents", "被申请人（申请执行人）" if enforcement else "被申请人", *BUSINESS_A)
     for descriptor in (applicants, respondents):
         descriptor["description"] = "按本次司法审查中的地位填写，并在基本信息中写明原仲裁地位；不要直接沿用原仲裁的申请人、被申请人顺序。"
+        for member in descriptor["fields"]:
+            if member["key"] == "details":
+                member["description"] = "自然人填写性别、出生日期、国籍、住所和联系方式，其他身份信息按提交要求补充。法人或非法人组织填写住所及法定代表人或者代表人的姓名、职务和联系方式。注明原仲裁中的地位；缺失信息说明待核。"
     base.parties(document, [applicants, respondents])
     representative(document)
 
@@ -189,6 +200,10 @@ def award_fields(document):
         rows.append((label, document.use(base.text(key, label, description, example))))
     document.heading("被申请审查的仲裁裁决")
     document.table(("事项", "记载"), (45, 111), rows)
+    document.section("裁决主要内容及生效日期", base.narrative(
+        "awardSummary", "裁决主要内容及生效日期", "概述裁决主文、给付或履行义务、费用负担及生效日期；境内商事仲裁裁决自作出之日起生效，不把申请人收到裁决书的日期写成生效日期。",
+        "裁决示例商贸有限公司支付所列货款并承担相应仲裁费用，具体主文及金额以随附裁决书为准；裁决于2026年10月15日作出并生效。",
+    ))
 
 
 def review_grounds(document):
@@ -202,11 +217,15 @@ def review_grounds(document):
 
 def arbitration_set_aside():
     document = form("arbitration-set-aside-application", "撤销仲裁裁决申请书（境内非涉外商事仲裁）", "向有管辖权的法院申请撤销境内非涉外商事仲裁裁决。", [
-        arb_law("第七十一条至第七十四条、第七十七条、第八十三条、第九十三条、第九十六条"),
+        arb_law("第七十条至第七十四条、第七十七条、第八十三条、第九十三条、第九十六条"),
+        base.source("最高人民法院关于审理仲裁司法审查案件若干问题的规定", ARBITRATION_REVIEW_RULES, "第六条、第七条"),
+        base.source("最高人民法院诉讼文书样式：申请书（申请撤销仲裁裁决用）", SET_ASIDE_FORM, "申请人、被申请人、请求事项、裁决结果、事实和理由、受文法院、附件及签署栏"),
     ], notes=[
         "本模板仅用于境内非涉外机构商事仲裁；涉外裁决、境外裁决、劳动仲裁和案外人救济应另行选择适用程序。",
         "现行仲裁法第七十二条为收到裁决书之日起三个月，不沿用旧法六个月。跨2026年3月1日的新旧法适用、历史裁决及过渡处理应逐案核对，不自动追溯缩短期限。",
         "法定撤销事由、管辖法院与原仲裁请求分开填写；本次审查申请人可能是原仲裁被申请人。",
+        "依仲裁司法审查规定第六条记载自然人的出生日期、国籍、住所，以及裁决主要内容和生效日期；附裁决书正本或者经证明无误的副本，外文材料附中文译本。",
+        "最高法2016年撤裁样式仅作为格式要素参照；其说明中的旧仲裁法第五十八条、第五十九条及六个月期间不作为本模板现行依据。",
     ])
     document.title("撤销仲裁裁决申请书")
     recipient = document.use(base.text("reviewCourt", "受理撤裁申请的法院", "核对仲裁机构所在地的中级人民法院及依法适用的集中管辖规定，填写实际受理法院全称。", "某市中级人民法院"))
@@ -230,13 +249,13 @@ def arbitration_set_aside():
         "执行案件是否立案及其案号以执行通知为准。", False,
     ), "执行情况：{}")
     base.evidence_section(document)
-    finish(document, "申请人", BUSINESS_B[0], recipient, "裁决书、送达凭证、仲裁协议、仲裁程序材料、证明法定撤销事由的证据及相应副本。")
+    finish(document, "申请人", BUSINESS_B[0], recipient, "裁决书正本或者经证明无误的副本、送达凭证、仲裁协议、仲裁程序材料、证明法定撤销事由的证据及相应副本；外文材料附中文译本。")
     return document
 
 
 def arbitration_non_enforcement():
     document = form("arbitration-non-enforcement-application", "不予执行仲裁裁决申请书（被执行人用）", "在执行程序中按法定事由申请不予执行境内非涉外商事仲裁裁决。", [
-        arb_law("第七十一条、第七十五条至第七十七条、第八十四条、第九十三条"),
+        arb_law("第七十条、第七十一条、第七十五条至第七十七条、第八十四条、第九十三条"),
         base.law("第二百四十八条"),
         base.source("最高人民法院关于人民法院办理仲裁裁决执行案件若干问题的规定", ENFORCEMENT_RULES, "第二条、第七条、第八条、第十条、第十六条、第十七条、第二十条"),
     ], notes=[
@@ -273,7 +292,8 @@ def arbitration_non_enforcement():
 
 def labor_arbitration_application():
     document = form("labor-arbitration-application", "劳动仲裁申请书", "按劳动争议仲裁程序提出请求并说明劳动关系、管辖、时效事实和证据。", [
-        labor_law("第二条、第六条、第二十一条至第二十四条、第二十七条、第二十八条、第四十七条至第五十二条"),
+        labor_law("第二条、第六条、第二十一条至第二十四条、第二十七条、第二十八条、第四十七条至第五十三条"),
+        base.source("劳动人事争议仲裁办案规则（人力资源和社会保障部令第33号）", LABOR_CASE_RULES, "第二十九条"),
         arb_law("第九十三条"),
     ], notes=[
         "劳动争议仲裁不以商事仲裁协议为前提；按劳动合同履行地或用人单位所在地及当地受理分工确定委员会。",
@@ -481,12 +501,17 @@ def elements_form(variant, *, defense):
     kind = "civil-defense" if defense else "civil-complaint"
     title = "民事答辩状" if defense else "民事起诉状"
     document = form(kind, f"{title}（{data['cause']}）", "按争议要素填写当事人、请求或答辩、事实理由和证据。", [
-        base.law("第一百二十八条" if defense else "第一百二十二条至第一百二十四条"),
+        base.law("第六十条、第一百二十八条" if defense else "第六十条、第一百二十二条至第一百二十四条"),
+        base.court_sample("民事答辩状（公民对民事起诉提出答辩用）" if defense else "民事起诉状（公民提起民事诉讼用）", 216 if defense else 181),
+        base.court_sample("民事答辩状（法人或者其他组织对民事起诉提出答辩用）" if defense else "民事起诉状（法人或者其他组织提起民事诉讼用）", 224 if defense else 187),
         base.ELEMENTS_SOURCE,
         base.source("法院发布的常用案件两状示范文本目录", FORM_INDEX, f"{data['cause']}两状；本资源为本地重编草稿"),
         *data["basis"],
     ], variant=variant, notes=[
         "参考现行示范文本的要素分类重新编写。未宣称逐字复刻官方表格；提交时按受诉法院提供的当期格式、材料和上传要求调整。",
+        "依法应由法定代理人代为诉讼的，在该当事人基本信息中另列法定代理人的姓名、身份、住所、联系方式及代理关系；委托诉讼代理人另填代理人栏目。",
+        "自然人按最高法样式签名；法人或其他组织按相应样式加盖公章，并由法定代表人或主要负责人签名。",
+        "2026-12-06核验已确认2025年两状示范文本发布通知；官方完整附件及目录所列分份表格本次未取得可读版本，与附件逐栏对应关系仍待核。保留草稿，提交前按受诉法院现行表格核对。",
         *data["notes"],
     ])
     document.title(title, f"（{data['cause']}）")
@@ -535,7 +560,8 @@ def elements_form(variant, *, defense):
     document.optional_paragraph(base.text(
         "mediationPreference", "纠纷解决意愿", "按当事人真实意愿填写，不预先替当事人同意调解。", "具体意愿由当事人填写。", False,
     ), "对纠纷解决方式的意愿：{}")
-    finish(document, "答辩人" if defense else "具状人", defendant[0] if defense else plaintiff[0], court, "文书副本、主体材料及按请求或答辩逐项整理的证据清单。")
+    finish(document, "答辩人" if defense else "具状人", defendant[0] if defense else plaintiff[0], court, "文书副本、主体材料及按请求或答辩逐项整理的证据清单。",
+           signature_note=base.CIVIL_SIGNATURE_NOTE, signer_description=base.CIVIL_SIGNER_DESCRIPTION)
     return document
 
 
@@ -552,3 +578,4 @@ def build():
 
 if __name__ == "__main__":
     build()
+
