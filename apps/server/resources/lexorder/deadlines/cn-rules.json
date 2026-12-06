@@ -1,0 +1,601 @@
+{
+  "jurisdiction": "cn-mainland",
+  "version": "2026.12.06",
+  "status": "draft",
+  "notes": [
+    "旧仓库种子表未读取到。本表以随附法域档案的规则和官方条文重建，保留档案中适用规则的编号。与旧表逐条对应关系待核。",
+    "有效期边界含当日。没有单列适用日期时按触发日核对，商事仲裁裁决撤销规则按裁决作出日选版。提醒天数为产品默认值。"
+  ],
+  "rules": [
+    {
+      "id": "civil-judgment-appeal-15d",
+      "name": "民事一审判决上诉期",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "本方收到可上诉的民事一审判决书的有效送达日",
+      "basis": [
+        { "law": "中华人民共和国民事诉讼法", "article": "第一百七十一条第一款", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第九十条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释", "article": "第一百三十五条", "url": "https://www.court.gov.cn/zixun/xiangqing/353651.html" },
+        { "law": "人民法院在线诉讼规则", "article": "第三十一条", "url": "https://www.court.gov.cn/zixun/xiangqing/309551.html" }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "逐方认定送达日期。先核对裁判是否可上诉，以及本方在中华人民共和国领域内是否有住所。",
+        "电子送达时，按送达凭证和适用规则核实生效日。已确认的电子地址一般按送达信息到达系统的日期，其他情形核实法定收悉证据。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "electronicServiceDate": "confirmed-receipt"
+      }
+    },
+    {
+      "id": "civil-order-appeal-10d",
+      "name": "民事一审裁定上诉期",
+      "status": "draft",
+      "amount": 10,
+      "unit": "day",
+      "trigger": "本方收到可上诉的民事一审裁定书的有效送达日",
+      "basis": [
+        { "law": "中华人民共和国民事诉讼法", "article": "第一百五十七条第二款", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第一百七十一条第二款", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第九十条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释", "article": "第一百三十五条", "url": "https://www.court.gov.cn/zixun/xiangqing/353651.html" },
+        { "law": "人民法院在线诉讼规则", "article": "第三十一条", "url": "https://www.court.gov.cn/zixun/xiangqing/309551.html" }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "第一百五十七条规定可以上诉的裁定包括不予受理、管辖权异议和驳回起诉。另有规定时核对具体裁定。",
+        "电子送达时，按送达凭证和适用规则核实生效日。已确认的电子地址一般按送达信息到达系统的日期，其他情形核实法定收悉证据。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "electronicServiceDate": "confirmed-receipt"
+      }
+    },
+    {
+      "id": "civil-defense-15d",
+      "name": "民事一审答辩期",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "被告收到起诉状副本的有效送达日",
+      "basis": [
+        { "law": "中华人民共和国民事诉讼法", "article": "第一百二十八条第一款", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第九十条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释", "article": "第一百三十五条", "url": "https://www.court.gov.cn/zixun/xiangqing/353651.html" },
+        { "law": "人民法院在线诉讼规则", "article": "第三十一条", "url": "https://www.court.gov.cn/zixun/xiangqing/309551.html" }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "适用于通常十五日答辩期。小额、简易程序或者法院依法另行确定答辩期间的，以适用程序和法院通知核对。",
+        "电子送达时，按送达凭证和适用规则核实生效日。已确认的电子地址一般按送达信息到达系统的日期，其他情形核实法定收悉证据。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "electronicServiceDate": "confirmed-receipt"
+      }
+    },
+    {
+      "id": "civil-jurisdiction-objection-15d",
+      "name": "民事管辖权异议期间（通常答辩期）",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "被告收到起诉状副本的有效送达日",
+      "basis": [
+        { "law": "中华人民共和国民事诉讼法", "article": "第一百二十八条第一款", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第一百三十条第一款", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第九十条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释", "article": "第一百三十五条", "url": "https://www.court.gov.cn/zixun/xiangqing/353651.html" },
+        { "law": "人民法院在线诉讼规则", "article": "第三十一条", "url": "https://www.court.gov.cn/zixun/xiangqing/309551.html" }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "管辖权异议随实际答辩期间计算。涉外、简易程序或法院另行确定答辩期间的案件，需复核实际期限。",
+        "电子送达时，按送达凭证和适用规则核实生效日。已确认的电子地址一般按送达信息到达系统的日期，其他情形核实法定收悉证据。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "electronicServiceDate": "confirmed-receipt"
+      }
+    },
+    {
+      "id": "civil-retrial-application-6m",
+      "name": "民事申请再审期间",
+      "status": "draft",
+      "amount": 6,
+      "unit": "month",
+      "trigger": "判决、裁定发生法律效力之日，或已核实的特别事由知悉日",
+      "basis": [
+        { "law": "中华人民共和国民事诉讼法", "article": "第二百一十一条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第二百一十六条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民法典", "article": "第二百零二条", "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html" }
+      ],
+      "remindDays": [
+        30,
+        7,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "第二百一十一条第一、三、十二、十三项事由，使用知道或应当知道相应事由之日。其余通常情形核实判决、裁定生效日。"
+      ]
+    },
+    {
+      "id": "civil-presuit-preservation-30d",
+      "name": "诉前保全后起诉或申请仲裁期间",
+      "status": "draft",
+      "amount": 30,
+      "unit": "day",
+      "trigger": "人民法院实际采取诉前保全措施之日",
+      "basis": [
+        { "law": "中华人民共和国民事诉讼法", "article": "第一百零四条第三款", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "核实法院实际采取保全措施的日期及有关特别规则。"
+      ]
+    },
+    {
+      "id": "execution-act-review-10d",
+      "name": "执行行为异议裁定复议期间",
+      "status": "draft",
+      "amount": 10,
+      "unit": "day",
+      "trigger": "当事人或利害关系人收到执行行为异议裁定的有效送达日",
+      "basis": [
+        { "law": "中华人民共和国民事诉讼法", "article": "第二百三十六条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第九十条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释", "article": "第一百三十五条", "url": "https://www.court.gov.cn/zixun/xiangqing/353651.html" },
+        { "law": "人民法院在线诉讼规则", "article": "第三十一条", "url": "https://www.court.gov.cn/zixun/xiangqing/309551.html" }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "向上一级人民法院申请复议。先区分针对执行行为的异议和案外人针对执行标的的异议。",
+        "电子送达时，按送达凭证和适用规则核实生效日。已确认的电子地址一般按送达信息到达系统的日期，其他情形核实法定收悉证据。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "electronicServiceDate": "confirmed-receipt"
+      }
+    },
+    {
+      "id": "execution-third-party-suit-15d",
+      "name": "执行标的异议裁定后起诉期间",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "案外人或当事人收到执行标的异议裁定的有效送达日",
+      "basis": [
+        { "law": "中华人民共和国民事诉讼法", "article": "第二百三十八条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第九十条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释", "article": "第一百三十五条", "url": "https://www.court.gov.cn/zixun/xiangqing/353651.html" },
+        { "law": "人民法院在线诉讼规则", "article": "第三十一条", "url": "https://www.court.gov.cn/zixun/xiangqing/309551.html" }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "限争议与原判决、裁定无关的情形。认为原判决、裁定错误的，核对审判监督程序。",
+        "电子送达时，按送达凭证和适用规则核实生效日。已确认的电子地址一般按送达信息到达系统的日期，其他情形核实法定收悉证据。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "electronicServiceDate": "confirmed-receipt"
+      }
+    },
+    {
+      "id": "execution-application-2y",
+      "name": "申请强制执行期间",
+      "status": "draft",
+      "amount": 2,
+      "unit": "year",
+      "trigger": "法律文书规定的履行期间最后一日、最后一期履行期限届满日，或未规定履行期间时的文书生效日",
+      "basis": [
+        { "law": "中华人民共和国民事诉讼法", "article": "第二百五十条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民法典", "article": "第二百零二条", "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html" }
+      ],
+      "remindDays": [
+        30,
+        7,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "根据文书内容核实实际履行条件和起算日。执行时效中止、中断须单独认定。"
+      ]
+    },
+    {
+      "id": "labor-nonfinal-suit-15d",
+      "name": "非终局劳动仲裁裁决后起诉期间",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "当事人收到非终局劳动争议仲裁裁决书之日",
+      "basis": [
+        { "law": "中华人民共和国劳动争议调解仲裁法", "article": "第四十七条", "url": "https://rsj.sh.gov.cn/tgjfl_17254/20200617/t0035_1388236.html" },
+        { "law": "中华人民共和国劳动争议调解仲裁法", "article": "第五十条", "url": "https://rsj.sh.gov.cn/tgjfl_17254/20200617/t0035_1388236.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2008-05-01",
+      "validTo": null,
+      "notes": [
+        "适用于劳动者和用人单位。先核实裁决性质及该当事人的有效收到日期。"
+      ]
+    },
+    {
+      "id": "labor-worker-final-suit-15d",
+      "name": "劳动者不服终局劳动仲裁裁决起诉期间",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "劳动者收到终局劳动争议仲裁裁决书之日",
+      "basis": [
+        { "law": "中华人民共和国劳动争议调解仲裁法", "article": "第四十七条", "url": "https://rsj.sh.gov.cn/tgjfl_17254/20200617/t0035_1388236.html" },
+        { "law": "中华人民共和国劳动争议调解仲裁法", "article": "第四十八条", "url": "https://rsj.sh.gov.cn/tgjfl_17254/20200617/t0035_1388236.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2008-05-01",
+      "validTo": null,
+      "notes": [
+        "先核实裁决性质和当事人身份。用人单位对终局裁决申请撤销适用单独规则。"
+      ]
+    },
+    {
+      "id": "labor-employer-annul-30d",
+      "name": "用人单位申请撤销终局劳动仲裁裁决期间",
+      "status": "draft",
+      "amount": 30,
+      "unit": "day",
+      "trigger": "用人单位收到终局劳动争议仲裁裁决书之日",
+      "basis": [
+        { "law": "中华人民共和国劳动争议调解仲裁法", "article": "第四十九条", "url": "https://rsj.sh.gov.cn/tgjfl_17254/20200617/t0035_1388236.html" },
+        { "law": "最高人民法院关于审理劳动争议案件适用法律问题的解释（一）", "article": "第十八条、第二十一条", "url": "https://www.court.gov.cn/zixun/xiangqing/282121.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2008-05-01",
+      "validTo": null,
+      "notes": [
+        "需核实第四十九条法定撤销事由。用人单位起诉后收到不予受理、驳回起诉的裁定，或劳动者先起诉后被驳回、撤诉等情形，应依相应规定另核三十日的起算日期。"
+      ]
+    },
+    {
+      "id": "admin-reconsideration-suit-15d",
+      "name": "行政复议后起诉期间",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "收到行政复议决定书之日，或复议机关逾期未作决定时的法定复议期满日",
+      "basis": [
+        { "law": "中华人民共和国行政诉讼法", "article": "第四十五条", "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html" },
+        { "law": "中华人民共和国行政诉讼法", "article": "第一百零一条", "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html" },
+        { "law": "最高人民法院关于适用《中华人民共和国行政诉讼法》的解释", "article": "第六十四条", "url": "https://www.court.gov.cn/zixun/xiangqing/80342.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2017-07-01",
+      "validTo": null,
+      "notes": [
+        "核对是否有特别期限规定，以及复议决定是否依法告知起诉权利和期限。未依法告知时另核司法解释。"
+      ]
+    },
+    {
+      "id": "admin-judgment-appeal-15d",
+      "name": "行政一审判决上诉期",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "本方收到行政一审判决书的有效送达日",
+      "basis": [
+        { "law": "中华人民共和国行政诉讼法", "article": "第八十五条", "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html" },
+        { "law": "中华人民共和国行政诉讼法", "article": "第一百零一条", "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第九十条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释", "article": "第一百三十五条", "url": "https://www.court.gov.cn/zixun/xiangqing/353651.html" },
+        { "law": "人民法院在线诉讼规则", "article": "第三十一条", "url": "https://www.court.gov.cn/zixun/xiangqing/309551.html" }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2017-07-01",
+      "validTo": null,
+      "notes": [
+        "按本方有效送达日期计算。",
+        "电子送达时，按送达凭证和适用规则核实生效日。已确认的电子地址一般按送达信息到达系统的日期，其他情形核实法定收悉证据。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "electronicServiceDate": "confirmed-receipt"
+      }
+    },
+    {
+      "id": "admin-order-appeal-10d",
+      "name": "行政一审裁定上诉期",
+      "status": "draft",
+      "amount": 10,
+      "unit": "day",
+      "trigger": "本方收到可上诉的行政一审裁定书的有效送达日",
+      "basis": [
+        { "law": "中华人民共和国行政诉讼法", "article": "第八十五条", "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html" },
+        { "law": "中华人民共和国行政诉讼法", "article": "第一百零一条", "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第九十条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释", "article": "第一百三十五条", "url": "https://www.court.gov.cn/zixun/xiangqing/353651.html" },
+        { "law": "人民法院在线诉讼规则", "article": "第三十一条", "url": "https://www.court.gov.cn/zixun/xiangqing/309551.html" }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2017-07-01",
+      "validTo": null,
+      "notes": [
+        "先核实有关裁定可以上诉。",
+        "电子送达时，按送达凭证和适用规则核实生效日。已确认的电子地址一般按送达信息到达系统的日期，其他情形核实法定收悉证据。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "electronicServiceDate": "confirmed-receipt"
+      }
+    },
+    {
+      "id": "arbitration-award-annulment-legacy",
+      "name": "申请撤销商事仲裁裁决期间（旧法）",
+      "status": "draft",
+      "amount": 6,
+      "unit": "month",
+      "trigger": "申请人收到商事仲裁裁决书之日",
+      "basis": [
+        { "law": "中华人民共和国仲裁法（2017年修正）", "article": "第五十九条", "url": "https://www.gjxfj.gov.cn/2017-09/01/c_139960585.htm" },
+        { "law": "中华人民共和国仲裁法（2025年修订）", "article": "第九十六条", "url": "https://cicc.court.gov.cn/html/1/218/62/83/12617.html" },
+        { "law": "中华人民共和国民法典", "article": "第二百零二条", "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" }
+      ],
+      "remindDays": [
+        30,
+        7,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2018-01-01",
+      "validTo": "2026-02-28",
+      "notes": [
+        "按裁决作出日选用新旧规则，从收到裁决书之日起计算期间。裁决作出、收到裁决书或提出申请的日期分处施行日前后时，需复核过渡适用。",
+        "撤销劳动仲裁裁决适用劳动争议专项规则。"
+      ],
+      "validityDate": "awardDate"
+    },
+    {
+      "id": "arbitration-award-annulment",
+      "name": "申请撤销商事仲裁裁决期间（新法）",
+      "status": "draft",
+      "amount": 3,
+      "unit": "month",
+      "trigger": "申请人收到商事仲裁裁决书之日",
+      "basis": [
+        { "law": "中华人民共和国仲裁法（2025年修订）", "article": "第七十二条", "url": "https://cicc.court.gov.cn/html/1/218/62/83/12617.html" },
+        { "law": "中华人民共和国仲裁法（2025年修订）", "article": "第九十六条", "url": "https://cicc.court.gov.cn/html/1/218/62/83/12617.html" },
+        { "law": "中华人民共和国民法典", "article": "第二百零二条", "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" }
+      ],
+      "remindDays": [
+        30,
+        7,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2026-03-01",
+      "validTo": null,
+      "notes": [
+        "按裁决作出日选用新旧规则，从收到裁决书之日起计算期间。跨施行日的案件需复核过渡适用。",
+        "撤销劳动仲裁裁决适用劳动争议专项规则。"
+      ],
+      "validityDate": "awardDate"
+    },
+    {
+      "id": "foreign-civil-appeal-30d",
+      "name": "涉外民事一审判决、裁定上诉期",
+      "status": "draft",
+      "amount": 30,
+      "unit": "day",
+      "trigger": "在中华人民共和国领域内没有住所的本方当事人收到可上诉的一审判决书或裁定书的有效送达日",
+      "basis": [
+        { "law": "中华人民共和国民事诉讼法", "article": "第二百八十六条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第二百八十三条第一款第九项", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": true,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "先核实本方在中华人民共和国领域内的住所情况和裁判是否可上诉。延期以人民法院决定为准。",
+        "境外电子送达须核实受送达人所在国法律和有效收悉凭证。仅凭通知短信或发件时间无法确定生效日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "electronicServiceDate": "confirmed-receipt"
+      }
+    },
+    {
+      "id": "foreign-civil-defense-30d",
+      "name": "涉外民事答辩期",
+      "status": "draft",
+      "amount": 30,
+      "unit": "day",
+      "trigger": "一审被告收到起诉状副本之日，或二审被上诉人收到上诉状副本之日",
+      "basis": [
+        { "law": "中华人民共和国民事诉讼法", "article": "第二百八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第二百八十六条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第二百八十三条第一款第九项", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": true,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "第285条用于在中华人民共和国领域内没有住所的一审被告。二审用第286条核实是否适用涉外三十日答辩。先确认本方实际有效收到的文书及审级，延期以人民法院决定为准。",
+        "境外电子送达须核实受送达人所在国法律和有效收悉凭证。仅凭通知短信或发件时间无法确定生效日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "electronicServiceDate": "confirmed-receipt"
+      }
+    },
+    {
+      "id": "labor-arbitration-limitation-1y",
+      "name": "劳动争议一般仲裁时效",
+      "status": "draft",
+      "amount": 1,
+      "unit": "year",
+      "trigger": "当事人知道或应当知道权利受到侵害之日",
+      "basis": [
+        { "law": "中华人民共和国劳动争议调解仲裁法", "article": "第二十七条", "url": "https://rsj.sh.gov.cn/tgjfl_17254/20200617/t0035_1388236.html" },
+        { "law": "劳动人事争议仲裁办案规则", "article": "第十九条", "url": "https://chinajob.mohrss.gov.cn/h5/c/2022-07-15/356204.shtml" },
+        { "law": "劳动人事争议仲裁办案规则", "article": "第二十六条", "url": "https://chinajob.mohrss.gov.cn/h5/c/2022-07-15/356204.shtml" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民法典", "article": "第二百零二条", "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html" }
+      ],
+      "remindDays": [
+        30,
+        7,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2008-05-01",
+      "validTo": null,
+      "notes": [
+        "办案规则第十九条规定仲裁委员会可以参照民事诉讼期间规则。本草案按该参照口径计算，需核对受理仲裁委员会适用的期间规则。",
+        "中止、中断须单独认定。劳动关系存续期间的拖欠劳动报酬，按第二十七条第四款核对特别起算，劳动关系终止后一般自终止日起一年内提出。"
+      ]
+    },
+    {
+      "id": "admin-direct-suit-6m",
+      "name": "直接提起行政诉讼的一般起诉期限",
+      "status": "draft",
+      "amount": 6,
+      "unit": "month",
+      "trigger": "知道或应当知道行政行为之日，按适用规定核实行政行为内容及实施主体",
+      "basis": [
+        { "law": "中华人民共和国行政诉讼法", "article": "第四十六条", "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html" },
+        { "law": "中华人民共和国行政诉讼法", "article": "第一百零一条", "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html" },
+        { "law": "最高人民法院关于适用《中华人民共和国行政诉讼法》的解释", "article": "第六十四条、第六十六条", "url": "https://www.court.gov.cn/zixun/xiangqing/80342.html" },
+        { "law": "最高人民法院关于适用行政诉讼起诉期限若干问题的解释", "article": "第二条（2026年5月1日起施行）", "url": "https://www.court.gov.cn/zixun/xiangqing/498801.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民法典", "article": "第二百零二条", "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html" }
+      ],
+      "remindDays": [
+        30,
+        7,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2017-07-01",
+      "validTo": null,
+      "notes": [
+        "只计算直接起诉的一般期间。核对行政行为是否已对外发生法律效力，以及复议前置、不履行法定职责、未告知或错告、扣除或延长、特别法，以及不动产二十年或其他案件五年的最长起诉期限。",
+        "2026年5月1日起施行的起诉期限司法解释细化了知悉内容与实施主体的认定。此前的情形需核对当时适用的规定。",
+        "未依法告知起诉期限，按《最高人民法院关于适用〈中华人民共和国行政诉讼法〉的解释》第六十四条另核起算日期和一年上限。"
+      ]
+    }
+  ]
+}
