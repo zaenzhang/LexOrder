@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useId } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -47,13 +48,13 @@ export function EngineStatusSection({ client, workspaceId }: { client: Legalwork
   });
 
   return <LayoutSection>
-    <LayoutSectionHeader><LayoutSectionTitle>律迹引擎</LayoutSectionTitle></LayoutSectionHeader>
+    <LayoutSectionHeader><LayoutSectionTitle>{t("lexorder.engine.title")}</LayoutSectionTitle></LayoutSectionHeader>
     <LayoutSectionItem>
       <LayoutSectionItemHeader>
-        <LayoutSectionItemTitle><label htmlFor={switchId}>启用律迹引擎</label></LayoutSectionItemTitle>
+        <LayoutSectionItemTitle><label htmlFor={switchId}>{t("lexorder.engine.enabled")}</label></LayoutSectionItemTitle>
         <LayoutSectionItemDescription>默认开启。使用引擎工具时，每个案件单独连接。</LayoutSectionItemDescription>
         <LayoutSectionItemHeaderActions>
-          <Switch id={switchId} aria-label="启用律迹引擎" checked={status?.enabled ?? true}
+          <Switch id={switchId} aria-label={t("lexorder.engine.enabled")} checked={status?.enabled ?? true}
             disabled={!status || save.isPending || rebuild.isPending}
             onCheckedChange={enabled => save.mutate(enabled)} />
         </LayoutSectionItemHeaderActions>
@@ -87,11 +88,11 @@ export function EngineStatusSection({ client, workspaceId }: { client: Legalwork
         {status.bindingState === "missing-local-case" && status.installation && status.enabled && <div className="space-y-2">
           <p className="text-sm text-[var(--lw-text-secondary)]">将在本机新建引擎案卷，案件原材料保留。</p>
           <Button type="button" variant="outline" className="h-auto min-h-9 max-w-full whitespace-normal" disabled={save.isPending || rebuild.isPending}
-            onClick={() => rebuild.mutate()}>{rebuild.isPending ? "正在重建…" : "在本机重建引擎案卷"}</Button>
+            onClick={() => rebuild.mutate()}>{rebuild.isPending ? t("lexorder.engine.rebuilding") : t("lexorder.engine.rebuild")}</Button>
         </div>}
       </div>}
       <div><Button type="button" size="sm" variant="outline" disabled={query.isFetching}
-        onClick={() => void query.refetch()}>{query.isFetching ? "正在刷新…" : "刷新状态"}</Button></div>
+        onClick={() => void query.refetch()}>{query.isFetching ? t("lexorder.engine.refreshing") : t("lexorder.engine.refresh")}</Button></div>
     </LayoutSectionItem>
   </LayoutSection>;
 }

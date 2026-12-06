@@ -15,6 +15,12 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 const de = {
+  "lexorder.engine.title": "Lexorder-Prüfmodul",
+  "lexorder.engine.enabled": "Lexorder-Prüfmodul aktivieren",
+  "lexorder.engine.rebuilding": "Wird neu angelegt…",
+  "lexorder.engine.rebuild": "Prüfmodulakte auf diesem Gerät neu anlegen",
+  "lexorder.engine.refreshing": "Wird aktualisiert…",
+  "lexorder.engine.refresh": "Status aktualisieren",
   "lexorder.cite_workbench.open": "Zitierprüfung öffnen",
   "lexorder.cite_workbench.title": "Zitierprüfung",
   "lexorder.cite_workbench.description": "Vergleichen Sie das Dokument mit den Vorschriften in der Gesetzesbibliothek und halten Sie für jede Fundstelle die anwaltliche Bewertung und Anmerkungen fest.",

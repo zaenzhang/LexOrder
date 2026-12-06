@@ -21,6 +21,7 @@ This manual is bundled with the app. Ask the assistant a question about LegalWor
 | How do I make a Chinese evidence catalog and matching PDF bundle? | [Evidence catalog](evidence-catalog.md) |
 | 如何批量脱敏材料、统一代称并还原副本？ | [材料脱敏与还原](13-redaction.md) |
 | Where are Lexorder's mainland deadlines, drafting, citation checks, SMS and ledger tools? | [Mainland matter tools](lexorder-mainland.md) |
+| 律迹引擎如何安装、查看状态、搬机和重建？ | [律迹引擎](engine.md) |
 | How do I set an arbitration institution, use commercial or labor arbitration templates, and check rule versions? | [Arbitration guide (Chinese)](18-arbitration.md) |
 | How do I connect cloud storage or a network share? | [Connected storage](connected-storage.md) |
 | How do I create, import, edit or share a reusable workflow? | [Skills and workflows](skills-workflows.md) |

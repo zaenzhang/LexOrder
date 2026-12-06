@@ -1,3 +1,5 @@
+import { EngineStatusSection } from "./engine-status";
+import { engineStatusQueryKey, getEngineStatus } from "./engine-client";
 import { useQuery } from "@tanstack/react-query";
 import type { ImportedPlugin } from "@/app/lib/extension-imports";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -40,11 +42,18 @@ export function PacksSection({ client, workspaceId, connectorStatuses, successfu
     queryKey: ["lexorder-installed-packs", client.baseUrl, workspaceId],
     queryFn: () => client.listCloudPlugins(workspaceId),
   });
+  const engine = useQuery({
+    queryKey: engineStatusQueryKey(client, workspaceId),
+    queryFn: ({ signal }) => getEngineStatus(client, workspaceId, signal),
+    refetchInterval: 5_000,
+  });
+  const enginePluginId = engine.isError ? undefined : engine.data?.installation?.pluginId;
   const packs = Object.values(query.data?.plugins ?? {}).filter(pack =>
     (pack.sourceKind === undefined || pack.sourceKind === "plugin")
     && (pack.pluginId.startsWith("lexorder:") || pack.name.startsWith("lexorder-")),
-  );
-  return <LayoutSection>
+  ).filter(pack => pack.pluginId !== enginePluginId);
+  return <>
+  <LayoutSection>
     <LayoutSectionHeader><LayoutSectionTitle>{t("lexorder.packs_title")}</LayoutSectionTitle></LayoutSectionHeader>
     {query.isPending && <p role="status" className="text-sm text-muted-foreground">{t("common.loading")}</p>}
     {query.isError && <div role="alert" className="flex items-center gap-2 text-sm text-destructive">
@@ -65,5 +74,7 @@ export function PacksSection({ client, workspaceId, connectorStatuses, successfu
         </LayoutSectionItemHeader>
       </LayoutSectionItem>;
     })}
-  </LayoutSection>;
+  </LayoutSection>
+  <EngineStatusSection key={workspaceId} client={client} workspaceId={workspaceId} />
+  </>;
 }

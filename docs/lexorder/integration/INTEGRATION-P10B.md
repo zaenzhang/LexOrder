@@ -1,6 +1,6 @@
 # LW-P10B：律迹引擎 TS 侧接线
 
-本包仅新增文件，未修改共享入口。本文给出完整接线块；集成者在当时的 `main` 保留其他包的所有改动后逐项插入。不要整文件覆盖 `routes/lexorder.ts`、运行时配置、工具插件或设置页。
+原交付仅新增叶模块。LW-INT4 已按本文接入共享入口，并同时应用 [FIXB3E](INTEGRATION-FIXB3E.md) 的可选执行配置和共用案件生命周期接点。以下代码块保留为接入合同；后续维护须保留其他包的路由、工具和长请求条件。实际验收见 INT4-REPORT.md。
 
 ## 1. 已实现的边界与目录
 
@@ -38,9 +38,10 @@
 | `LEXORDER_ENGINE_TOOLS_ROOT` | 引擎工具资源根。 |
 | `LEXORDER_ENGINE_JURISDICTIONS_ROOT` | 兼容老引擎的法域档案根。 |
 | `LEXORDER_ENGINE_LIBRARY_ROOT` | Rust 引擎的资料库根。与 TS `statutes/` 格式不同，不能直接混用。 |
-| `LEXORDER_ENGINE_TARGET_JSON` | 当前真实模型目标的 JSON 文本；包含非空 `provider`、`model` 以及布尔 `local`、`crossesBorder`。可附 `vendor`、`location`、`configurationHash`、`jurisdictionTransfers`，字段形状见 `EngineModelTargetSchema`。 |
+| `LEXORDER_ENGINE_TARGET_JSON` | 可选执行组中的真实模型目标；与 GOOSE_JSON 同时提供。包含非空 `provider`、`model` 以及布尔 `local`、`crossesBorder`，其余元数据形状见 `EngineModelTargetSchema`。provider 是实际 Goose provider ID，vendor 为独立厂商元数据。 |
+| `LEXORDER_ENGINE_GOOSE_JSON` | 同组真实执行配置：executable、expectedVersionOutput、workingDirectory、timeoutSeconds，可选 extractionConcurrency；详见 INTEGRATION-FIXB3E.md §2。 |
 
-这里不提供虚构的默认模型或处理地点。缺项显示“待配置”，不会阻断其他工具。元数据只展示/转交引擎；TS 侧没有新增跨境确认、供应商白名单、人工审批或摘要比对。
+模型目标与 Goose 执行设置是完整的可选组：同时省略仍可连接、提引、标记和导出已有结果；只提供一项或内容不完整时显示可操作的配置错误。四项资源目录仍需真实配置。这里不提供虚构模型或处理地点，元数据只展示/转交引擎；TS 侧没有新增跨境确认、供应商白名单、人工审批或摘要比对。
 
 版本未连接时来自包记录，连接后可使用引擎实际返回的版本。SHA-256 为当前可执行文件的观测摘要；读取不到就显示未提供，不把缺字段或摘要不匹配作为使用门槛。
 
@@ -103,7 +104,7 @@ import { getLexorderEngineRuntime } from "./lexorder/engine/runtime.js";
 await getLexorderEngineRuntime(config).closeAll();
 ```
 
-不要用不等待的定时清理代替退出关闭。包卸载、配置改变、案件移除的连接失效也由运行时投影/后续状态读取和调用检查处理；它们不删除任何案件文件。
+退出时等待 closeAll；插件卸载或配置变化仍由运行时同步释放旧连接。案件移除在共用 unregisterWorkspace 内先 await revokeCase；明确重新登记成功后调用 registerCase，不能依赖移除后的状态查询触发回收。详见 INTEGRATION-FIXB3E.md §3。
 
 ## 5. HTTP 路由（2 行）
 
@@ -268,7 +269,7 @@ return <>
 
 真正新增的渲染只有 `EngineStatusSection` 一行。其查询与外层使用同一个缓存键；键包含服务器、凭据范围和 workspaceId。
 
-UI 全部中文，复用 `Badge`、`Button`、`Switch`、`LayoutSection` 和现有 `--lw-*` 变量。本包不改全局翻译文件，不需要新增 i18n 键。
+原叶组件的状态说明沿用中文；LW-INT4 将引擎标题、开关、重建和刷新入口接入 zh/en/de 六个 lexorder.engine 词条。组件继续复用 `Badge`、`Button`、`Switch`、`LayoutSection` 和现有 `--lw-*` 变量。
 
 状态证据同时绑定 workspaceId、配置指纹和每次 stdio 重启的新 connectionId。`server/discover`、`tools/list`、`case.info`、建案与恢复请求均不算实际业务查询。更换包/配置、断开、失败或重连不能继承旧的查询成功标记。
 
