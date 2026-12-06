@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "jurisdiction": "cn-mainland",
+  "statutes": [
+    {
+      "id": "cn-civil-code-2020",
+      "title": "中华人民共和国民法典",
+      "shortName": "民法典",
+      "citationTitle": "《中华人民共和国民法典》",
+      "publisher": "全国人民代表大会",
+      "publishedOn": "2020-05-28",
+      "effectiveFrom": "2021-01-01",
+      "versionId": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+      "profileVersion": "0.1.2",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+      "file": "民法典.json",
+      "articleCount": 1260
+    },
+    {
+      "id": "cn-civil-procedure-law-2023",
+      "title": "中华人民共和国民事诉讼法",
+      "shortName": "民事诉讼法",
+      "citationTitle": "《中华人民共和国民事诉讼法》",
+      "publisher": "全国人民代表大会常务委员会",
+      "publishedOn": "2023-09-01",
+      "effectiveFrom": "2024-01-01",
+      "versionId": "b02b91f88bcb585ed8b7b01c48fd3ab030bcd8fe8cb8204f3de4903daa75853f",
+      "profileVersion": "0.1.2",
+      "sourceUrl": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html",
+      "file": "民事诉讼法.json",
+      "articleCount": 306
+    },
+    {
+      "id": "cn-civil-procedure-interpretation-2022",
+      "title": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释",
+      "shortName": "民诉法解释",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国民事诉讼法〉的解释》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2022-04-01",
+      "effectiveFrom": "2022-04-10",
+      "versionId": "f4f2f274f94a3c8837b66b09d0a4b3ca7b70de079480b4f2da17a56aeb9ecd69",
+      "profileVersion": "0.1.2",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/353651.html",
+      "file": "民诉法解释.json",
+      "articleCount": 550
+    },
+    {
+      "id": "cn-civil-evidence-provisions-2019",
+      "title": "最高人民法院关于民事诉讼证据的若干规定",
+      "shortName": "证据规定",
+      "citationTitle": "《最高人民法院关于民事诉讼证据的若干规定》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2019-12-25",
+      "effectiveFrom": "2020-05-01",
+      "versionId": "dd2ae039a0660014fb8974ca5f62763bca39923c2c07ff43d20dfe85fb5aafc8",
+      "profileVersion": "0.1.2",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/212721.html",
+      "file": "证据规定.json",
+      "articleCount": 100
+    }
+  ]
+}
