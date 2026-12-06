@@ -564,3 +564,76 @@ export function registerCorrespondenceDestinations(
 [judgment-redaction]: https://www.court.gov.cn/zixun/xiangqing/25321.html
 [integration-head]: https://github.com/zaenzhang/Lexorder-lw/commit/9b9f02b9bbf3c46f135dbce1ffd9ab554a68a0b8
 
+## 九、修复记录 · LW-FIX-B2（2026-12-06）
+
+执行范围：B2-01、B2-02、B2-03、B2-04、B2-05、B2-07。代码及集成说明已提交 `main`：[f7bbe9e36493bf799e054a13853dcf8583c7d357](https://github.com/zaenzhang/Lexorder-lw/commit/f7bbe9e36493bf799e054a13853dcf8583c7d357)。原审查发现与证据保持不变；以下是修复后的状态，不把原审查报告改写成运行通过报告。
+
+### 逐条修复
+
+| 编号 | 代码提交 | 修复内容与状态 |
+| --- | --- | --- |
+| B2-01 | `f7bbe9e36493bf799e054a13853dcf8583c7d357` | 已修复。表格标题/描述纳入属性候选并原位替换；页眉页脚沿用原段落流程；图片 alt、批注正文/作者、文档字符串属性进入候选，输出为安全可编辑的附加文字。清除原图片及附加 XML 载体，避免保留恢复通路。应用前核对冻结预览的片段，旧范围不能直接导出新增文字。 |
+| B2-02 | `f7bbe9e36493bf799e054a13853dcf8583c7d357` | 已修复。Webhook 与加签密钥随整份配置保存到既有 AES-GCM OAuthVault；旧明文在原设置锁内校验、写入、读回比对后删除。中断可重入，失败或双副本冲突时保留数据并报无凭据错误。手动/每日发送改用已持锁 helper，避免重复获取同一锁；保留 revision CAS 和公开脱敏投影。 |
+| B2-03 | `f7bbe9e36493bf799e054a13853dcf8583c7d357` | 已修复。搜索、读取、MCP 和案件导入统一读取原始 Date 头；缺少明确时区保留原文与“时区未知”，不写确定 UTC。收信时间单独显示。旧记录读投影重新判断原文日期，不能确定的 sentAt/大事记候选时间置空，历史文件不改写。 |
+| B2-04 | `f7bbe9e36493bf799e054a13853dcf8583c7d357` | 已修复代码。两侧解析统一调用 MCP 私有包固定 PostalMime 4.0.5，使用真实 `maxPartCount=1000`，覆盖无头同级节点，移除 Content-Type 行数伪预算。原体积、头大小、深度及附件/正文上限保留。工作区锁和安装版 runtime bundle 随原 P9AM 接入由 LW-INT3 完成，详见下文。 |
+| B2-05 | `f7bbe9e36493bf799e054a13853dcf8583c7d357` | 已修复代码。附件二进制缓冲区直接保存和计算摘要；异常字符串内容明确标“已转换”。新增解析版本、逐附件来源说明和版本化 ID；可从案件保存的完整 EML 核对摘要后重新提取，不覆盖旧材料、人工修改或已登记证据。旧附件读投影标“旧版·保真未核”，不把旧副本保证为原字节。依赖/打包与 B2-04 同一接点。 |
+| B2-07 | `f7bbe9e36493bf799e054a13853dcf8583c7d357` | 已修复。在读取 Options、修改任何全局设置或打开文档之前，跳过共享/无法确认独立的 Office 实例。该路径只释放引用，不关闭用户实例；自动模式尝试其他引擎，否则显示具体手工导出提示。120 秒超时及输出超限强杀不再依赖 finally 恢复既有实例的设置。 |
+
+B2-06 和 B2-08 依任务单继续由 LW-INT3 处理；本包不抢占它们的共享文件。
+
+### 文件清单
+
+| 文件 | 变更 |
+| --- | --- |
+| `apps/server/src/lexorder/redaction/apply-docx.ts` | 扩展属性/附加文字候选、替换与安全输出，核对冻结预览。 |
+| `apps/server/src/lexorder/redaction/service.ts` | 传入冻结片段并更新 DOCX 输出提示。 |
+| `apps/server/src/lexorder/notify/store.ts` | 配置整体入保管库，加入校验后迁移与异常保护。 |
+| `apps/server/src/lexorder/notify/index.ts` | 修正已持锁的发送路径，防止配置锁重入。 |
+| `apps/desktop/electron/lexorder-office-convert.mjs` | 共享实例在任何设置写入或打开前退出，复用现有失败类型提示。 |
+| `packages/lexorder-mail-mcp/src/mail-date.ts` | 新增原文日期提取、明确时区解析及中文状态说明。 |
+| `packages/lexorder-mail-mcp/src/parse-source.ts` | 新增统一 MIME 预算、附件字节处理和解析版本常量。 |
+| `packages/lexorder-mail-mcp/package.json` | 私有包固定 PostalMime 4.0.5。 |
+| `packages/lexorder-mail-mcp/src/client.ts` | IMAP 搜索/读取和附件导出统一使用新解析路径。 |
+| `packages/lexorder-mail-mcp/src/runtime.ts` | 从已有运行时边界导出日期与 MIME helper。 |
+| `packages/lexorder-mail-mcp/src/schemas.ts` | 新增原文时间/状态、附件摘要/状态及历史列表契约。 |
+| `packages/lexorder-mail-mcp/README.md` | 记录原字节、日期、历史重新提取及接入要求。 |
+| `apps/server/src/lexorder/mail/import.ts` | 保存解析说明并支持校验原 EML 后重新提取；旧长文件名沿用已有安全限长函数。 |
+| `apps/server/src/lexorder/mail/materials.ts` | 版本化 ID、旧材料读投影、历史关联与分页列表。 |
+| `apps/server/src/lexorder/mail/routes.ts` | 在模块自己的原注册函数中增加列表和重新提取端点。 |
+| `apps/app/src/lexorder/mail/client.ts` | 新请求及其 strict schema 校验。 |
+| `apps/app/src/lexorder/mail/mail-import-dialog.tsx` | 原文日期/附件状态和无需邮箱账号的重新提取界面，保留并行接入的翻译入口。 |
+| `docs/lexorder/integration/INTEGRATION-FIXB2.md` | 完整依赖/打包接点、版本约定、手册替换片段及来源。 |
+| `docs/lexorder/review/CODE-REVIEW-B2.md` | 在原报告末尾追加本修复记录、检查结果和代码提交链接。 |
+
+### 类型检查与复核证据
+
+全部检查只做类型检查；没有运行单个测试、测试套件、构建、应用、Office 自动化或真实邮件/通知发送。
+
+| 检查 | 命令 | 结果 |
+| --- | --- | --- |
+| 邮件 MCP | `node_modules/.bin/tsc -p packages/lexorder-mail-mcp/tsconfig.json --noEmit` | 退出 0。 |
+| 服务端本包及真实导入图 | `./node_modules/.bin/tsc -p server.focused.json --pretty false`（临时检查环境） | 退出 0，0 条诊断；包含 redaction 两个改动文件、notify 两个改动文件、mail import/materials/routes。 |
+| 前端本包及真实导入图 | `./node_modules/.bin/tsc -p app.focused.json --pretty false`（临时检查环境） | 退出 0，0 条诊断；覆盖邮件 dialog/client，以及脱敏预览兼容性入口。 |
+| Office JavaScript/JSDoc | `node_modules/.bin/tsc --noEmit --allowJs --checkJs --strict --skipLibCheck --target ES2022 --module NodeNext --moduleResolution NodeNext --types node apps/desktop/electron/lexorder-office-convert.mjs` | 退出 0。 |
+| 合入并行邮件翻译后的前端复查 | 同一 `app.focused.json`；同步读取 `main@1705d382e138f2674a28052e8ba38d90ec9f2b22` 的三语词表 | 再次退出 0，0 条诊断。 |
+
+服务端/前端临时配置采用 `strict: true`、`noEmit: true`，支持源码从固定基线 `521513a70d9fb7e34072f5b5f0841c7c5eb712c5` 拉取，静态导入图覆盖 433 个真实仓库路径；未用业务 stub 消除错误。依赖按仓库锁版本对齐并应用原 SMB 补丁，PostalMime 使用本次固定的 4.0.5。共享 workspace 包通过现有源码路径解析，检查模块契约，不代替 INT3 的发布出口/打包接入检查。
+
+唯一生成资源边界是未跟踪的 `apps/server/src/core-skills.ts`：只把 `scripts/gen-core-skills.mjs` 明确声明的 `CoreOpencodeFile`、`BundledWorkflowFile` 及两个 readonly 数组导出原样写成仓库外的 `.d.ts`，由 `rootDirs` 提供类型；没有生成或伪造运行时技能内容。真实 `pdf-worker.d.ts` 显式纳入。因而这里报告的是本包 focused 类型检查通过，**不是全仓构建或安装版验收通过**。
+
+第一轮静态复核检查提取/替换范围、凭据迁移与锁顺序、原日期、实际部件计数、附件字节及版本标识；第二轮检查前后端契约、真实导入路径、模块鉴权、旧材料不覆盖、Office 两条强杀路径，并交叉复核通知与邮件 helper。提交前比较最新远端树；邮件翻译与本包修改通过三方合并保留，并复跑前端类型检查。通过带 expected SHA 的 main 更新保护并行提交。
+
+### 我替你做的决定
+
+1. 图片、批注和文档属性的文字投影到“附加文字”，保留既有对图片本体/不透明部件的清理强度；表格替代文字和页眉页脚保持原位处理。未勾选的文字继续保留，界面明确说明。
+2. 通知配置整体加密，避免公开字段与秘密拆成两份存储后的事务不一致。旧明文与加密条目冲突时保留双方并报错，不默默丢弃任何一份。
+3. 使用官方已修复版本并统一解析入口，不另写 MIME 解析器；服务端邮件导入通过既有 runtime 叶边界使用 MCP 包的 4.0.5。
+4. 解析版本与来源状态使用已有 `generatedFiles` 保存为 `解析说明.json`，不改共享 strict schema；新旧派生使用不同目录，保留人工编辑。
+5. Office 采用报告建议的实例隔离修复；无法确认独立实例时提供具体手工导出说明，不引入审批或确认弹窗。
+
+### 尚存疑点与集成者要做的事
+
+- **必须随原 P9AM 集成完成：** `@lexorder/mail-mcp` 工作区依赖、共享 `pnpm-lock.yaml` 的 4.0.5 importer/包条目及 MCP/服务端 runtime 叶 bundle。完整插入位置、固定版本和锁摘要均在 [INTEGRATION-FIXB2.md](../integration/INTEGRATION-FIXB2.md)。这些共享文件按任务单未由本包修改，不能把本次类型检查理解为打包接入已完成。
+- **手册同步：** 按同一集成文档应用 DOCX 附加文字、邮件时间、重新提取、通知迁移及 Office 提示的完整片段；沿用原入口和帮助登记。
+- Windows Word/WPS 的真实 COM 行为、实际 DOCX/EML 输出及安装包运行没有本轮执行证据；遵守“只做类型检查、不跑测试”，未声称通过运行验收。
+- 本轮未新增实体法律数据。日期协议按 [RFC 5322 §3.3](https://www.rfc-editor.org/rfc/rfc5322#section-3.3)，附件和预算按 [PostalMime 4.0.5 官方修复说明](https://github.com/postalsys/postal-mime/blob/v4.0.5/CHANGELOG.md)、[官方选项](https://postal-mime.postalsys.com/docs/api/options/)与[附件语义](https://postal-mime.postalsys.com/docs/api/email/)核对；Open XML/Office 来源及仓库原接口详列集成文档第 5 节。

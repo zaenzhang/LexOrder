@@ -17,7 +17,7 @@
     "@xmldom/xmldom": "0.9.12",
     "imapflow": "2.12.2",
     "nodemailer": "10.6.3",
-    "postal-mime": "4.0.1",
+    "postal-mime": "4.0.5",
     "zod": "4.3.6"
   },
   "devDependencies": {

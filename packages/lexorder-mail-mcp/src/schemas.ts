@@ -39,8 +39,11 @@ export const MailMessageViewSchema = z.strictObject({
   ref: MailMessageRefSchema, messageId: z.string().max(2000).optional(), subject: z.string().max(10000),
   from: z.array(address), to: z.array(address), cc: z.array(address),
   date: z.string().max(1000).optional(), receivedAt: z.string().max(1000).optional(),
+  dateText: z.string().max(2000).optional(),
+  dateStatus: z.enum(["parsed", "timezone_unknown", "unparsed", "missing"]).optional(),
   text: z.string(), html: z.string().optional(), size: z.number().int().nonnegative(),
-  attachments: z.array(z.strictObject({ id: z.string(), name: z.string(), mimeType: z.string(), size: z.number().int().nonnegative() })),
+  attachments: z.array(z.strictObject({ id: z.string(), name: z.string(), mimeType: z.string(), size: z.number().int().nonnegative(),
+    byteStatus: z.enum(["original", "converted"]).optional(), sha256: z.string().regex(/^[a-f0-9]{64}$/).optional() })),
 });
 const outboundAttachment = z.strictObject({
   name: line(255).min(1), mimeType: line(200).min(1),
@@ -69,6 +72,11 @@ export const MailSendResultSchema = z.strictObject({
   accepted: z.array(z.string()), rejected: z.array(z.string()),
 });
 export const MailConnectionResultSchema = z.strictObject({ ok: z.literal(true), imap: z.literal(true), smtp: z.literal(true) });
+export const MailImportHistorySchema = z.strictObject({
+  imports: z.array(z.strictObject({ importId: z.string().regex(/^mail-[a-f0-9]{64}$/), title: z.string(),
+    createdAt: z.iso.datetime(), legacy: z.boolean() })),
+  nextCursor: z.string().regex(/^mail-[a-f0-9]{64}$/).nullable(),
+});
 
 export type MailProvider = z.infer<typeof MailProviderSchema>;
 export type MailAccountInput = z.input<typeof MailAccountInputSchema>;

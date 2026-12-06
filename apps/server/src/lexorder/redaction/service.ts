@@ -30,7 +30,7 @@ export type RedactionDependencies = {
 };
 type Source = { path: string; format: RedactionFormat; bytes: Buffer; sha256: string };
 const commonWarnings = [
-  "识别候选可能有误认或漏认；未勾选的可见文字通常保留，DOCX 附加内容和 PDF 批注、属性仍按格式说明统一清理。请逐页核对副本。",
+  "识别候选可能有误认或漏认；未勾选的文字通常保留。DOCX 图片替代文字、批注及字符串属性会转为副本末尾的附加文字；图片本体、不透明内容和 PDF 批注/属性仍按格式说明清理。请逐页核对副本。",
   "脱敏映射表及私有原始快照可还原材料，不要随脱敏副本对外发送；本功能不作不可还原匿名化承诺。",
 ];
 
@@ -256,7 +256,10 @@ export async function applyRedaction(workspace: WorkspaceRoots, raw: RedactionAp
       const edits = selected.filter(item => item.documentId === document.id).map(item => ({ segmentId: item.segmentId, start: item.start, end: item.end,
         original: item.original, replacement: overrides.get(item.mappingId) ?? item.replacement }));
       let bytes: Uint8Array;
-      if (document.format === "docx") { const applied = applyRedactionDocx(source.bytes, edits); bytes = applied.bytes; warnings.push(...applied.warnings); }
+      if (document.format === "docx") {
+        const applied = applyRedactionDocx(source.bytes, edits, { documentId: document.id, segments: document.segments });
+        bytes = applied.bytes; warnings.push(...applied.warnings);
+      }
       else if (document.format === "pdf") {
         const snapshot = plan.pdf.find(item => item.documentId === document.id);
         if (!snapshot) throw new ApiError(409, "lexorder_redaction_pdf", "PDF 预览数据不完整，请重新识别。" );

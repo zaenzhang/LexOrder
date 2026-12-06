@@ -9,7 +9,7 @@ import { collectNotificationDigest, formatNotificationDigest } from "./digest.js
 import { sendDingtalkNotification } from "./dingtalk.js";
 import { sendFeishuNotification } from "./feishu.js";
 import {
-  notifyPlatforms, notifySettingsPath, notifyStatePath, readNotifySettings, readNotifyState,
+  notifyPlatforms, notifySettingsPath, notifyStatePath, readNotifySettings, readNotifySettingsLocked, readNotifyState,
   writeNotifyState, type NotifyChannel,
 } from "./store.js";
 import { NotifyDeliveryError } from "./transport.js";
@@ -62,7 +62,7 @@ export async function sendNotifyTest(
   const attemptId = randomUUID();
   const claimed = await withFileWriteLocks([notifySettingsPath(config), notifyStatePath(config)], async () => {
     if (overall.aborted) throw new ApiError(408, "lexorder_notify_timeout", "本次测试尚未发送，请稍后重试。");
-    const settings = await readNotifySettings(config);
+    const settings = await readNotifySettingsLocked(config);
     if (settings.revision !== expectedRevision) {
       throw new ApiError(409, "lexorder_notify_revision", "设置已被更新，本次测试未发送，请重新加载后重试。");
     }
@@ -123,7 +123,7 @@ export function createLexorderDailyNotifier(config: ServerConfig, options: {
         signal.throwIfAborted();
         const claimed = await withFileWriteLocks([notifySettingsPath(config), notifyStatePath(config)], async () => {
           signal.throwIfAborted();
-          const latest = await readNotifySettings(config);
+          const latest = await readNotifySettingsLocked(config);
           // Do not deliver a stale snapshot after its content options, endpoint or secret changed.
           if (latest.revision !== settings.revision) return;
           const current = await readNotifyState(config);

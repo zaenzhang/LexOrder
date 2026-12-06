@@ -1,11 +1,14 @@
 import type {
   NotifyDeliveryView, NotifyPlatform, NotifySettingsPatch, NotifySettingsView,
 } from "@legalwork/types/lexorder-notify";
+import { unlink } from "node:fs/promises";
+import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { ApiError } from "../../errors.js";
+import { OAuthVault, oauthVaultPath } from "../../file-storage/oauth/vault.js";
 import { withFileWriteLock } from "../../file-write-lock.js";
 import type { ServerConfig } from "../../types.js";
-import { readJson, writeJson } from "../json-store.js";
+import { isMissingFile, readJson, writeJson } from "../json-store.js";
 import { lexorderSettingsPath } from "../settings-path.js";
 import { upcomingDays, watchTimeZone } from "../watch/feed.js";
 
@@ -51,6 +54,9 @@ export type NotifyState = z.infer<typeof stateSchema>;
 
 export const notifySettingsPath = (config: SettingsConfig) => lexorderSettingsPath(config, "notify-settings.json");
 export const notifyStatePath = (config: SettingsConfig) => lexorderSettingsPath(config, "notify-delivery-state.json");
+const notifySettingsEntry = "lexorder.notify.settings.v1";
+const settingsUnreadable = () => new ApiError(500, "lexorder_notify_settings",
+  "群机器人设置无法读取或迁移，请检查服务器保管库与原有加密密钥；原设置不会被重置。");
 
 function emptyChannel(): NotifyChannel {
   return {
@@ -59,18 +65,43 @@ function emptyChannel(): NotifyChannel {
   };
 }
 
-/** Use the existing private, atomic server settings store, never a case directory or sync payload. */
-export async function readNotifySettings(config: SettingsConfig): Promise<NotifySettings> {
-  const saved = await readJson(notifySettingsPath(config)).catch(() => {
-    throw new ApiError(500, "lexorder_notify_settings", "群机器人设置无法读取，请检查服务器设置文件。");
-  });
-  if (saved === undefined) return {
+function emptySettings(): NotifySettings {
+  return {
     version: 1, revision: 0,
     channels: { feishu: emptyChannel(), dingtalk: emptyChannel(), wecom: emptyChannel() },
   };
-  const parsed = settingsSchema.safeParse(saved);
-  if (!parsed.success) throw new ApiError(500, "lexorder_notify_settings", "群机器人设置无法读取，请检查服务器设置文件。");
-  return parsed.data;
+}
+
+/** Caller holds notifySettingsPath's lock. Never acquire that same lock recursively. */
+export async function readNotifySettingsLocked(config: SettingsConfig): Promise<NotifySettings> {
+  try {
+    const vault = new OAuthVault(oauthVaultPath(config));
+    await vault.ready();
+    const stored = await vault.getEntry(notifySettingsEntry, settingsSchema);
+    const legacy = await readJson(notifySettingsPath(config));
+    if (legacy === undefined) return stored ?? emptySettings();
+
+    const parsed = settingsSchema.parse(legacy);
+    // A crash after encryption can leave both copies. Only retire the plaintext when
+    // the authenticated, schema-checked vault entry is exactly the same configuration.
+    // A different copy may be a restored backup or a write by an older app: preserve it.
+    if (stored && !isDeepStrictEqual(stored, parsed)) throw settingsUnreadable();
+    if (!stored) await vault.setEntry(notifySettingsEntry, settingsSchema, parsed);
+    const verified = await vault.getEntry(notifySettingsEntry, settingsSchema);
+    if (!verified || !isDeepStrictEqual(verified, parsed)) throw settingsUnreadable();
+    await unlink(notifySettingsPath(config)).catch((error: unknown) => {
+      if (!isMissingFile(error)) throw error;
+    });
+    return verified;
+  } catch {
+    // Do not leak a webhook, secret or raw schema input in an error response.
+    throw settingsUnreadable();
+  }
+}
+
+/** Settings and migration share one lock; credentials live in the existing encrypted vault. */
+export function readNotifySettings(config: SettingsConfig): Promise<NotifySettings> {
+  return withFileWriteLock(notifySettingsPath(config), () => readNotifySettingsLocked(config));
 }
 
 export async function readNotifyState(config: SettingsConfig): Promise<NotifyState> {
@@ -96,6 +127,10 @@ function webhookHost(webhookUrl: string): string | null {
 
 export async function getNotifySettings(config: SettingsConfig): Promise<NotifySettingsView> {
   const [settings, state] = await Promise.all([readNotifySettings(config), readNotifyState(config)]);
+  return settingsView(settings, state);
+}
+
+function settingsView(settings: NotifySettings, state: NotifyState): NotifySettingsView {
   return {
     revision: settings.revision, timeZone: watchTimeZone, dailyTime: "09:00", upcomingDays,
     channels: notifyPlatforms.map(platform => {
@@ -132,7 +167,7 @@ export async function patchNotifySettings(config: SettingsConfig, input: NotifyS
   if (!parsed.success) throw new ApiError(400, "lexorder_notify_input", "群机器人设置格式不正确，请核对后重试。");
   const { expectedRevision, channel: { platform, ...patch } } = parsed.data;
   return withFileWriteLock(notifySettingsPath(config), async () => {
-    const settings = await readNotifySettings(config);
+    const settings = await readNotifySettingsLocked(config);
     if (expectedRevision !== settings.revision) {
       throw new ApiError(409, "lexorder_notify_revision", "设置已被更新，请重新加载后重试。");
     }
@@ -142,7 +177,13 @@ export async function patchNotifySettings(config: SettingsConfig, input: NotifyS
     validateChannel(platform, next);
     settings.channels[platform] = next;
     settings.revision += 1;
-    await writeJson(notifySettingsPath(config), settings);
-    return getNotifySettings(config);
+    try {
+      const vault = new OAuthVault(oauthVaultPath(config));
+      await vault.ready();
+      await vault.setEntry(notifySettingsEntry, settingsSchema, settings);
+    } catch {
+      throw new ApiError(500, "lexorder_notify_settings", "群机器人设置未能保存到保管库，请检查原有加密密钥和服务器配置目录。");
+    }
+    return settingsView(settings, await readNotifyState(config));
   });
 }

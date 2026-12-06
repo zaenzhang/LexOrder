@@ -2,8 +2,8 @@ import { z } from "zod";
 import { ApiError } from "../../errors.js";
 import { addRoute, type RequestContext, type Route } from "../../routes/registry.js";
 import type { ServerConfig, TokenScope, WorkspaceInfo } from "../../types.js";
-import { importMail } from "./import.js";
-import { addCorrespondenceEvidence, readCorrespondenceImport } from "./materials.js";
+import { importMail, reextractMail } from "./import.js";
+import { addCorrespondenceEvidence, listMailImports, readCorrespondenceImport } from "./materials.js";
 import { correspondenceRendering, createMailService, mailApiError } from "./service.js";
 import { mailMcpAvailability } from "./runtime-config.js";
 import { MailAccountInputSchema, MailOperationSchema, type MailOperation } from "./runtime.js";
@@ -97,6 +97,13 @@ export function registerCorrespondenceRoutes(options: Options) {
   caseRoute("POST", "mail/eml", async (ctx, selected) => {
     const result = await importMail(selected, await input(ctx, MailImportInputSchema, CORRESPONDENCE_MAX_REQUEST_BYTES),
       correspondenceRendering(config, ctx.request.signal));
+    options.onMaterialChange();
+    return result;
+  });
+  caseRoute("GET", "mail/imports", (ctx, selected) => listMailImports(selected, ctx.url.searchParams.get("cursor")));
+  caseRoute("POST", "mail/reextract", async (ctx, selected) => {
+    const { importId } = await input(ctx, z.strictObject({ importId: CorrespondenceImportIdSchema }));
+    const result = await reextractMail(selected, importId, correspondenceRendering(config, ctx.request.signal));
     options.onMaterialChange();
     return result;
   });

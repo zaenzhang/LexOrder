@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { PDFDocument } from "pdf-lib";
 import type { EvidenceItem, EvidenceList } from "@legalwork/types/lexorder-evidence";
@@ -15,6 +15,7 @@ import {
   type CorrespondenceEvidenceInput, type CorrespondenceImportResult, type CorrespondenceOriginal,
   type CorrespondenceRecord,
 } from "./schema.js";
+import { mailDateNote, parseMailDate, MailImportHistorySchema } from "./runtime.js";
 
 export type TranscriptPdfRenderer = (html: string) => Promise<Uint8Array>;
 export type CorrespondenceImportOptions = { renderTranscriptPdf?: TranscriptPdfRenderer };
@@ -138,22 +139,56 @@ async function validatePdf(bytes: Uint8Array): Promise<void> {
 const metadataPath = (workspace: WorkspaceRoots, importId: string) =>
   projectLexorderPath(workspace.path, "lexorder", "correspondence", `${importId}.json`);
 
+/** Small pages of existing case-local imports; mailbox credentials and other cases are never read. */
+export async function listMailImports(workspace: WorkspaceRoots, cursor: string | null = null) {
+  if (cursor) CorrespondenceImportIdSchema.parse(cursor);
+  let names: string[];
+  try { names = await readdir(await projectLexorderPath(workspace.path, "lexorder", "correspondence")); }
+  catch (error) { if (!isMissingFile(error)) throw error; names = []; }
+  const ids = names.filter(name => /^mail-[a-f0-9]{64}\.json$/.test(name)).map(name => name.slice(0, -5))
+    .filter(id => !cursor || id > cursor).sort();
+  const imports = await Promise.all(ids.slice(0, 50).map(async importId => {
+    const saved = await readCorrespondenceImport(workspace, importId);
+    return { importId, title: saved.title, createdAt: saved.createdAt,
+      legacy: !saved.generatedFiles.some(file => file.path === `${saved.folder}/解析说明.json`) };
+  }));
+  return MailImportHistorySchema.parse({ imports, nextCursor: ids.length > 50 ? ids[49] : null });
+}
+
 export async function readCorrespondenceImport(workspace: WorkspaceRoots, importId: string): Promise<CorrespondenceImportResult> {
   const id = CorrespondenceImportIdSchema.parse(importId);
   const saved = await readJson(await metadataPath(workspace, id));
   if (saved === undefined) throw new ApiError(404, "lexorder_correspondence_missing", "找不到本案的这次通信记录导入。");
   const parsed = CorrespondenceImportResultSchema.safeParse(saved);
   if (!parsed.success || parsed.data.importId !== id) throw new ApiError(503, "lexorder_correspondence_metadata", "导入记录无法读取，请恢复案件元数据后重试；原文件保留。");
-  return parsed.data;
+  const result = parsed.data;
+  if (result.kind !== "mail" || result.generatedFiles.some(file => file.path === `${result.folder}/解析说明.json`)) return result;
+  // Old snapshots stay immutable; the read projection makes their unverified derivation explicit.
+  const sourceDate = parseMailDate(result.mail?.dateText ?? result.records[0]?.sentAtText ?? "");
+  const dateNote = mailDateNote(sourceDate);
+  const notes = [...result.notes.filter(note => note !== "原始邮件按完整 RFC822 字节保存；附件按 MIME 解码后的原始字节保存，均记录 SHA-256。"),
+    "旧版邮件解析记录：原始 EML 保留，附件保真未核，可能经过文字或换行转换，当前摘要仅证明旧副本；请从保存的 EML 重新提取，不据此认定附件原字节。",
+    ...(dateNote ? [dateNote] : [])];
+  return { ...result, notes,
+    originals: result.originals.map(original => original.role === "attachment"
+      ? { ...original, name: `${original.name}（旧版·保真未核）` } : original),
+    records: result.records.map(record => ({ ...record, sentAt: sourceDate.date ?? null,
+      notes: [...record.notes, ...(dateNote ? [dateNote] : [])] })),
+    chronologyCandidates: result.chronologyCandidates.map(candidate => ({ ...candidate,
+      occurredAt: sourceDate.date ?? null, notes: [...candidate.notes, ...(dateNote ? [dateNote] : [])] })),
+    ...(result.mail ? { mail: { ...result.mail, date: sourceDate.date ?? null } } : {}),
+  };
 }
 
 export async function persistCorrespondenceImport(
   workspace: WorkspaceRoots,
-  input: { kind: "mail" | "wechat"; sourceHash: string; title: string },
-  build: (context: { folder: string; importId: string; createdAt: string }) => Promise<PreparedImport>,
+  input: { kind: "mail" | "wechat"; sourceHash: string; title: string; derivationVersion?: string; previousImportId?: string },
+  build: (context: { folder: string; importId: string; createdAt: string; previousImportId: string | null }) => Promise<PreparedImport>,
   options: CorrespondenceImportOptions = {},
 ): Promise<CorrespondenceImportResult> {
-  const importId = `${input.kind}-${input.sourceHash}`;
+  const legacyImportId = `${input.kind}-${input.sourceHash}`;
+  const importId = input.derivationVersion
+    ? `${input.kind}-${sha256(`${input.kind}\0${input.sourceHash}\0${input.derivationVersion}`)}` : legacyImportId;
   CorrespondenceImportIdSchema.parse(importId);
   const metadata = await metadataPath(workspace, importId);
   return withFileWriteLock(metadata, async () => {
@@ -176,8 +211,26 @@ export async function persistCorrespondenceImport(
     } catch (error) {
       if (!isMissingFile(error)) throw new ApiError(409, "lexorder_correspondence_recovery", "同名导入目录已存在但记录不能恢复。请保留该目录并检查导入记录后重试。");
     }
+    let previousImportId: string | null = null;
+    if (input.derivationVersion) {
+      const previousId = CorrespondenceImportIdSchema.parse(input.previousImportId ?? legacyImportId);
+      if (previousId !== importId) {
+        let prior = await readJson(await metadataPath(workspace, previousId));
+        if (prior === undefined) {
+          try { prior = JSON.parse(await readFile(resolveWorkspaceFile(workspace, `${parentName}/${previousId}/导入记录.json`).path, "utf8")); }
+          catch (error) { if (!isMissingFile(error)) throw new ApiError(409, "lexorder_mail_previous_import", "旧导入记录无法核对，请检查来源清单；旧材料保持不变。"); }
+        }
+        if (prior !== undefined) {
+          const previous = CorrespondenceImportResultSchema.safeParse(prior);
+          if (!previous.success || previous.data.importId !== previousId || previous.data.sourceHash !== input.sourceHash) {
+            throw new ApiError(409, "lexorder_mail_previous_import", "旧导入记录与原邮件摘要不符，请检查来源清单；旧材料保持不变。");
+          }
+          previousImportId = previousId;
+        }
+      }
+    }
     const createdAt = new Date().toISOString();
-    const prepared = await build({ folder, importId, createdAt });
+    const prepared = await build({ folder, importId, createdAt, previousImportId });
     if (prepared.originals.reduce((sum, file) => sum + file.byteLength, 0) > CORRESPONDENCE_MAX_TOTAL_BYTES) {
       throw new ApiError(413, "lexorder_correspondence_total", "本次原文件与附件合计超过 48 MiB，请分批导入。");
     }
