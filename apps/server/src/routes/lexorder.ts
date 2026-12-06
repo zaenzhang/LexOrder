@@ -20,7 +20,7 @@ import {
 } from "../lexorder/redaction/schema.js";
 import type { DestinationsView } from "@legalwork/types/lexorder-destinations";
 import type { DestinationContext } from "../lexorder/destinations.js";
-import { RescheduleDateCandidateInputSchema, LexorderReviewPackImportSchema, CITE_CHECK_MAX_REQUEST_BYTES, CiteCheckInputSchema, CiteCheckMarkInputSchema, ExpressTrackingInputSchema, ServiceRecordInputSchema, ServiceRecordPatchSchema, EvidenceListWriteSchema, LegalContextInputSchema, MatterFactsPatchSchema, type LegalContext, type LegalContextView } from "../lexorder/schema.js";
+import { RescheduleDateCandidateInputSchema, LexorderReviewPackImportSchema, CITE_CHECK_MAX_REQUEST_BYTES, CiteCheckInputSchema, CiteCheckMarkInputSchema, ExpressTrackingInputSchema, ServiceRecordInputSchema, ServiceRecordPatchSchema, EvidenceListWriteSchema, MatterFactsPatchSchema, type LegalContext, type LegalContextView } from "../lexorder/schema.js";
 import { announceSyncChange } from "../app-sync-events.js";
 import { calendarVisible } from "../calendar/service.js";
 import { calculateCourtFee, CourtFeeInputSchema } from "../lexorder/calc/court-fee.js";
@@ -67,6 +67,13 @@ import { z } from "zod";
 import { calendarStore } from "../calendar/store.js";
 import { ApiError } from "../errors.js";
 import { readLegalContext, writeLegalContext } from "../lexorder/legal-context-store.js";
+import { LegalContextUpdateSchema } from "../lexorder/multi-jurisdiction-schema.js";
+import {
+  ArbitrationInstitutionFilterSchema,
+  ReferenceQuerySchema,
+  readArbitrationInstitutions,
+  readChineseLegalGlossary,
+} from "../lexorder/arbitration/reference-data.js";
 import { ModelSourceSchema, readModelSource, writeModelSource } from "../lexorder/model-mirrors.js";
 import { readMatterFacts, writeMatterFacts } from "../lexorder/matter/store.js";
 import { exportEvidence, readEvidenceView, writeEvidenceList } from "../lexorder/evidence/store.js";
@@ -409,8 +416,11 @@ export function registerLexorderRoutes(options: RouteOptions) {
     config, workspace, await readLegalContext(workspace.path), ctx.url.searchParams.get("include") === "calculations",
   ));
   workspaceRoute("PUT", "legal-context", async (ctx, workspace) => {
-    const { forum } = await input(ctx, LegalContextInputSchema);
-    return legalContextView(config, workspace, await writeLegalContext(workspace.path, forum), false);
+    const change = await input(ctx, LegalContextUpdateSchema);
+    const context = await writeLegalContext(workspace.path, change);
+    announceSyncChange(config, "projects");
+    scheduleProjectSync(config, 500);
+    return legalContextView(config, workspace, context, false);
   });
   workspaceRoute("GET", "matter-facts", async (_ctx, workspace) => readMatterFacts(workspace.path));
   workspaceRoute("PUT", "matter-facts", async (ctx, workspace) => writeMatterFacts(workspace.path, await input(ctx, MatterFactsPatchSchema)));
@@ -477,6 +487,23 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
     response.headers.set("Cache-Control", "no-store");
     return response;
   };
+  addRoute(routes, "GET", "/lexorder/arbitration-institutions", "client", async ctx => {
+    requireClientScope(ctx, "viewer");
+    const parsed = ArbitrationInstitutionFilterSchema.safeParse(Object.fromEntries(ctx.url.searchParams));
+    if (!parsed.success) {
+      throw new ApiError(400, "lexorder_input", "请检查仲裁机构筛选条件。", { issues: parsed.error.issues });
+    }
+    return noStore(await readArbitrationInstitutions(parsed.data));
+  });
+  addRoute(routes, "GET", "/lexorder/legal-glossary", "client", async ctx => {
+    requireClientScope(ctx, "viewer");
+    const parsed = ReferenceQuerySchema.safeParse(Object.fromEntries(ctx.url.searchParams));
+    if (!parsed.success) {
+      throw new ApiError(400, "lexorder_input", "请检查法律术语检索条件。", { issues: parsed.error.issues });
+    }
+    return noStore(await readChineseLegalGlossary(parsed.data));
+  });
+
   const deadlineRoute = (
     method: "GET" | "POST" | "PUT", path: string,
     action: (ctx: RequestContext, workspace: WorkspaceInfo, store: Awaited<ReturnType<typeof calendarStore>>) => Promise<unknown>,

@@ -35,7 +35,7 @@ importers:
     dependencies:
       '@ai-sdk/react':
         specifier: ^3.0.148
-        version: 3.0.148(react@19.2.4)(zod@4.6.7)
+        version: 3.0.148(react@19.2.4)(zod@4.3.6)
       '@base-ui/react':
         specifier: ^1.4.1
         version: 1.4.1(@date-fns/tz@1.5.0)(@types/react@19.2.14)(date-fns@4.4.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -98,13 +98,13 @@ importers:
         version: 3.5.1(@luma.gl/core@9.3.6)(@luma.gl/engine@9.3.6(@luma.gl/core@9.3.6)(@luma.gl/shadertools@9.3.6(@luma.gl/core@9.3.6)))(@luma.gl/shadertools@9.3.6(@luma.gl/core@9.3.6))(@luma.gl/webgl@9.3.6(@luma.gl/core@9.3.6))
       '@eigenpal/docx-editor-agents':
         specifier: 1.8.3
-        version: 1.8.3(patch_hash=52c2093040a47cfc3376ed309b8eb188067bebe350a3af2824836f81fba9e291)(ai@6.0.146(zod@4.6.7))(react@19.2.4)
+        version: 1.8.3(patch_hash=52c2093040a47cfc3376ed309b8eb188067bebe350a3af2824836f81fba9e291)(ai@6.0.146(zod@4.3.6))(react@19.2.4)
       '@eigenpal/docx-editor-core':
         specifier: 1.8.3
         version: 1.8.3(patch_hash=7eeaa350ac71f9291bcd8adf6489f21ac27e5ed26cf2344482b5ad56c161f0a8)(prosemirror-commands@1.7.1)(prosemirror-dropcursor@1.8.2)(prosemirror-history@1.5.0)(prosemirror-keymap@1.2.3)(prosemirror-model@1.25.9)(prosemirror-state@1.4.4)(prosemirror-tables@1.8.5)(prosemirror-transform@1.12.0)(prosemirror-view@1.41.9)
       '@eigenpal/docx-editor-react':
         specifier: 1.8.3
-        version: 1.8.3(patch_hash=0d08ecc710bd4527a6d0c3627ff58df001629bdd3a64408dc1b956a7ef4d1457)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(ai@6.0.146(zod@4.6.7))(prosemirror-commands@1.7.1)(prosemirror-dropcursor@1.8.2)(prosemirror-history@1.5.0)(prosemirror-keymap@1.2.3)(prosemirror-model@1.25.9)(prosemirror-state@1.4.4)(prosemirror-tables@1.8.5)(prosemirror-transform@1.12.0)(prosemirror-view@1.41.9)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+        version: 1.8.3(patch_hash=0d08ecc710bd4527a6d0c3627ff58df001629bdd3a64408dc1b956a7ef4d1457)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(ai@6.0.146(zod@4.3.6))(prosemirror-commands@1.7.1)(prosemirror-dropcursor@1.8.2)(prosemirror-history@1.5.0)(prosemirror-keymap@1.2.3)(prosemirror-model@1.25.9)(prosemirror-state@1.4.4)(prosemirror-tables@1.8.5)(prosemirror-transform@1.12.0)(prosemirror-view@1.41.9)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@fontsource-variable/geist':
         specifier: ^5.2.8
         version: 5.2.8
@@ -224,7 +224,7 @@ importers:
         version: 6.0.0
       ai:
         specifier: ^6.0.146
-        version: 6.0.146(zod@4.6.7)
+        version: 6.0.146(zod@4.3.6)
       boring-avatars:
         specifier: ^2.0.4
         version: 2.0.4(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -287,7 +287,7 @@ importers:
         version: 12.38.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       pptx-react-viewer:
         specifier: 3.5.4
-        version: 3.5.4(patch_hash=ae71f58f97e49015c0b4704b0cc5e00a5f8c955a5005b6858407adee07e9e70b)(@ai-sdk/react@3.0.148(react@19.2.4)(zod@4.6.7))(@xmldom/xmldom@0.9.12)(ai@6.0.146(zod@4.6.7))(fast-xml-parser@5.11.1)(framer-motion@12.38.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(i18next@26.4.2(typescript@5.9.3))(jspdf@4.2.1)(jszip@3.10.1)(lucide-react@0.577.0(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react-i18next@17.0.13(i18next@26.4.2(typescript@5.9.3))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.9.3))(react-icons@5.7.0(react@19.2.4))(react@19.2.4)
+        version: 3.5.4(patch_hash=ae71f58f97e49015c0b4704b0cc5e00a5f8c955a5005b6858407adee07e9e70b)(@ai-sdk/react@3.0.148(react@19.2.4)(zod@4.3.6))(@xmldom/xmldom@0.9.12)(ai@6.0.146(zod@4.3.6))(fast-xml-parser@5.11.1)(framer-motion@12.38.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(i18next@26.4.2(typescript@5.9.3))(jspdf@4.2.1)(jszip@3.10.1)(lucide-react@0.577.0(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react-i18next@17.0.13(i18next@26.4.2(typescript@5.9.3))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.9.3))(react-icons@5.7.0(react@19.2.4))(react@19.2.4)
       prosemirror-commands:
         specifier: ^1.7.1
         version: 1.7.1
@@ -369,6 +369,9 @@ importers:
       yaml:
         specifier: 2.8.2
         version: 2.8.2
+      zod:
+        specifier: ^4.3.6
+        version: 4.3.6
       zustand:
         specifier: ^5.0.12
         version: 5.0.12(@types/react@19.2.14)(react@19.2.4)(use-sync-external-store@1.7.0(react@19.2.4))
@@ -849,8 +852,8 @@ importers:
         specifier: 10.6.3
         version: 10.6.3
       postal-mime:
-        specifier: 4.0.1
-        version: 4.0.1
+        specifier: 4.0.5
+        version: 4.0.5
       zod:
         specifier: 4.3.6
         version: 4.3.6
@@ -4601,12 +4604,16 @@ packages:
   '@smithy/core@3.33.3':
     resolution: {integrity: sha512-CsOeKq/9kA3y6VJHt+/+VTCtBaxJ4OTFpgrjIUhPpDIKxBci1k2bJaQASF2h/ELWrulGp+t97DZ0mevfAD8idg==}
     engines: {node: '>=18.0.0'}
-    deprecated: Deprecated due to a bug in custom logger data redaction. See https://github.com/aws/aws-sdk-js-v3/issues/8393.
+    deprecated: |-
+      Deprecated due to a bug in custom logger data redaction. Upgrade to the latest version. If you used a custom logger with this
+        version, review your logs and rotate any credentials or other secrets. See https://github.com/aws/aws-sdk-js-v3/issues/8393.
 
   '@smithy/core@3.36.1':
     resolution: {integrity: sha512-WC5W1Jrsfxu1y6LeqXMie7N14qmcdafij/Haye4feVlyMMXLGpYxBeOX6Ee1iRJbDzGG5LVman8U1rrt9MYFHA==}
     engines: {node: '>=18.0.0'}
-    deprecated: Deprecated due to a bug in custom logger data redaction. See https://github.com/aws/aws-sdk-js-v3/issues/8393.
+    deprecated: |-
+      Deprecated due to a bug in custom logger data redaction. Upgrade to the latest version. If you used a custom logger with this
+        version, review your logs and rotate any credentials or other secrets. See https://github.com/aws/aws-sdk-js-v3/issues/8393.
 
   '@smithy/credential-provider-imds@4.5.2':
     resolution: {integrity: sha512-A9uSdn72ozbRUSit0eib0TW7nXuNPlaeM0zcGkJ+nE6tFcSDbnmtwoxbTCFBukVQcszDAyvsd7+rTduPTXpygg==}
@@ -8571,6 +8578,10 @@ packages:
     resolution: {integrity: sha512-aGAOyImfOsJCbSWIhYMqlDQH7D78Ko63Re1pbY4fUoXV7l+eIN+Px6SOFebuPB59TaCsonMJviA0KUPeBUxAcw==}
     engines: {node: '>=20'}
 
+  postal-mime@4.0.5:
+    resolution: {integrity: sha512-fWu1Cmo2ef6LCwgHU1fVrqo55eyFP31F7hH0j/wMWkQYYdh+H8zz3nBf3EYRQelkmTfDrbDfTvPUQEBT8DS/jw==}
+    engines: {node: '>=20'}
+
   postcss-load-config@6.0.1:
     resolution: {integrity: sha512-oPtTM4oerL+UXmx+93ytZVN82RrlY/wPUV8IeDxFrzIjXOLF1pN+EmKPLbubvKHT2HC20xXsCAH2Z+CKV6Oz/g==}
     engines: {node: '>= 18'}
@@ -10230,7 +10241,7 @@ packages:
     engines: {node: '>=12'}
 
   xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz:
-    resolution: {integrity: sha512-oLDq3jw7AcLqKWH2AhCpVTZl8mf6X2YReP+Neh0SJUzV/BdZYjth94tG5toiMB1PPrYtxOCfaoUCkvtuH+3AJA==, tarball: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz}
+    resolution: {tarball: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz}
     version: 0.20.3
     engines: {node: '>=0.8'}
     hasBin: true
@@ -10345,9 +10356,6 @@ packages:
   zod@4.3.6:
     resolution: {integrity: sha512-rftlrkhHZOcjDwkGlnUtZZkvaPHCsDATp4pGpuOOMDaTdDDXF91wuVDJoWoPsKX/3YPQ5fHuF3STjcYyKr+Qhg==}
 
-  zod@4.4.3:
-    resolution: {integrity: sha512-ytENFjIJFl2UwYglde2jchW2Hwm4GJFLDiSXWdTrJQBIN9Fcyp7n4DhxJEiWNAJMV1/BqWfW/kkg71UDcHJyTQ==}
-
   zod@4.5.4:
     resolution: {integrity: sha512-sC95tT5iHHH9gtpj6A81kh+NEaRAUFN+qlUPDUbRfOMvNf5QCBqsb3WgvnpVtK5Y+4UfA6KqufotuTvMGiTlsA==}
 
@@ -10396,6 +10404,13 @@ snapshots:
     dependencies:
       zod: 3.25.76
 
+  '@ai-sdk/gateway@3.0.88(zod@4.3.6)':
+    dependencies:
+      '@ai-sdk/provider': 3.0.8
+      '@ai-sdk/provider-utils': 4.0.22(zod@4.3.6)
+      '@vercel/oidc': 3.1.0
+      zod: 4.3.6
+
   '@ai-sdk/gateway@3.0.88(zod@4.5.4)':
     dependencies:
       '@ai-sdk/provider': 3.0.8
@@ -10404,12 +10419,12 @@ snapshots:
       zod: 4.5.4
     optional: true
 
-  '@ai-sdk/gateway@3.0.88(zod@4.6.7)':
+  '@ai-sdk/provider-utils@4.0.22(zod@4.3.6)':
     dependencies:
       '@ai-sdk/provider': 3.0.8
-      '@ai-sdk/provider-utils': 4.0.22(zod@4.6.7)
-      '@vercel/oidc': 3.1.0
-      zod: 4.6.7
+      '@standard-schema/spec': 1.1.0
+      eventsource-parser: 3.0.6
+      zod: 4.3.6
 
   '@ai-sdk/provider-utils@4.0.22(zod@4.5.4)':
     dependencies:
@@ -10419,21 +10434,14 @@ snapshots:
       zod: 4.5.4
     optional: true
 
-  '@ai-sdk/provider-utils@4.0.22(zod@4.6.7)':
-    dependencies:
-      '@ai-sdk/provider': 3.0.8
-      '@standard-schema/spec': 1.1.0
-      eventsource-parser: 3.0.6
-      zod: 4.6.7
-
   '@ai-sdk/provider@3.0.8':
     dependencies:
       json-schema: 0.4.0
 
-  '@ai-sdk/react@3.0.148(react@19.2.4)(zod@4.6.7)':
+  '@ai-sdk/react@3.0.148(react@19.2.4)(zod@4.3.6)':
     dependencies:
-      '@ai-sdk/provider-utils': 4.0.22(zod@4.6.7)
-      ai: 6.0.146(zod@4.6.7)
+      '@ai-sdk/provider-utils': 4.0.22(zod@4.3.6)
+      ai: 6.0.146(zod@4.3.6)
       react: 19.2.4
       swr: 2.4.1(react@19.2.4)
       throttleit: 2.1.0
@@ -11574,14 +11582,14 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@eigenpal/docx-editor-agents@1.8.3(patch_hash=52c2093040a47cfc3376ed309b8eb188067bebe350a3af2824836f81fba9e291)(ai@6.0.146(zod@4.6.7))(react@19.2.4)':
+  '@eigenpal/docx-editor-agents@1.8.3(patch_hash=52c2093040a47cfc3376ed309b8eb188067bebe350a3af2824836f81fba9e291)(ai@6.0.146(zod@4.3.6))(react@19.2.4)':
     dependencies:
       docxtemplater: 3.69.0
       jszip: 3.10.1
       pizzip: 3.2.0
       xml-js: 1.6.11
     optionalDependencies:
-      ai: 6.0.146(zod@4.6.7)
+      ai: 6.0.146(zod@4.3.6)
       react: 19.2.4
 
   '@eigenpal/docx-editor-core@1.8.3(patch_hash=7eeaa350ac71f9291bcd8adf6489f21ac27e5ed26cf2344482b5ad56c161f0a8)(prosemirror-commands@1.7.1)(prosemirror-dropcursor@1.8.2)(prosemirror-history@1.5.0)(prosemirror-keymap@1.2.3)(prosemirror-model@1.25.9)(prosemirror-state@1.4.4)(prosemirror-tables@1.8.5)(prosemirror-transform@1.12.0)(prosemirror-view@1.41.9)':
@@ -11602,9 +11610,9 @@ snapshots:
 
   '@eigenpal/docx-editor-i18n@1.8.3': {}
 
-  '@eigenpal/docx-editor-react@1.8.3(patch_hash=0d08ecc710bd4527a6d0c3627ff58df001629bdd3a64408dc1b956a7ef4d1457)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(ai@6.0.146(zod@4.6.7))(prosemirror-commands@1.7.1)(prosemirror-dropcursor@1.8.2)(prosemirror-history@1.5.0)(prosemirror-keymap@1.2.3)(prosemirror-model@1.25.9)(prosemirror-state@1.4.4)(prosemirror-tables@1.8.5)(prosemirror-transform@1.12.0)(prosemirror-view@1.41.9)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
+  '@eigenpal/docx-editor-react@1.8.3(patch_hash=0d08ecc710bd4527a6d0c3627ff58df001629bdd3a64408dc1b956a7ef4d1457)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(ai@6.0.146(zod@4.3.6))(prosemirror-commands@1.7.1)(prosemirror-dropcursor@1.8.2)(prosemirror-history@1.5.0)(prosemirror-keymap@1.2.3)(prosemirror-model@1.25.9)(prosemirror-state@1.4.4)(prosemirror-tables@1.8.5)(prosemirror-transform@1.12.0)(prosemirror-view@1.41.9)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
     dependencies:
-      '@eigenpal/docx-editor-agents': 1.8.3(patch_hash=52c2093040a47cfc3376ed309b8eb188067bebe350a3af2824836f81fba9e291)(ai@6.0.146(zod@4.6.7))(react@19.2.4)
+      '@eigenpal/docx-editor-agents': 1.8.3(patch_hash=52c2093040a47cfc3376ed309b8eb188067bebe350a3af2824836f81fba9e291)(ai@6.0.146(zod@4.3.6))(react@19.2.4)
       '@eigenpal/docx-editor-core': 1.8.3(patch_hash=7eeaa350ac71f9291bcd8adf6489f21ac27e5ed26cf2344482b5ad56c161f0a8)(prosemirror-commands@1.7.1)(prosemirror-dropcursor@1.8.2)(prosemirror-history@1.5.0)(prosemirror-keymap@1.2.3)(prosemirror-model@1.25.9)(prosemirror-state@1.4.4)(prosemirror-tables@1.8.5)(prosemirror-transform@1.12.0)(prosemirror-view@1.41.9)
       '@eigenpal/docx-editor-i18n': 1.8.3
       '@radix-ui/react-select': 2.3.1(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -12826,28 +12834,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@modelcontextprotocol/sdk@1.30.0(zod@4.4.3)':
-    dependencies:
-      '@hono/node-server': 1.19.11(hono@4.12.12)
-      ajv: 8.20.0
-      ajv-formats: 3.0.1(ajv@8.20.0)
-      content-type: 1.0.5
-      cors: 2.8.6
-      cross-spawn: 7.0.6
-      eventsource: 3.0.7
-      eventsource-parser: 3.0.6
-      express: 5.2.1
-      express-rate-limit: 8.4.1(express@5.2.1)
-      hono: 4.12.12
-      jose: 6.1.3
-      json-schema-typed: 8.0.2
-      pkce-challenge: 5.0.1
-      raw-body: 3.0.2
-      zod: 4.4.3
-      zod-to-json-schema: 3.25.2(zod@4.4.3)
-    transitivePeerDependencies:
-      - supports-color
-
   '@modelcontextprotocol/sdk@1.30.0(zod@4.5.4)':
     dependencies:
       '@hono/node-server': 1.19.11(hono@4.12.12)
@@ -12867,6 +12853,28 @@ snapshots:
       raw-body: 3.0.2
       zod: 4.5.4
       zod-to-json-schema: 3.25.2(zod@4.5.4)
+    transitivePeerDependencies:
+      - supports-color
+
+  '@modelcontextprotocol/sdk@1.30.0(zod@4.6.7)':
+    dependencies:
+      '@hono/node-server': 1.19.11(hono@4.12.12)
+      ajv: 8.20.0
+      ajv-formats: 3.0.1(ajv@8.20.0)
+      content-type: 1.0.5
+      cors: 2.8.6
+      cross-spawn: 7.0.6
+      eventsource: 3.0.7
+      eventsource-parser: 3.0.6
+      express: 5.2.1
+      express-rate-limit: 8.4.1(express@5.2.1)
+      hono: 4.12.12
+      jose: 6.1.3
+      json-schema-typed: 8.0.2
+      pkce-challenge: 5.0.1
+      raw-body: 3.0.2
+      zod: 4.6.7
+      zod-to-json-schema: 3.25.2(zod@4.6.7)
     transitivePeerDependencies:
       - supports-color
 
@@ -15741,6 +15749,14 @@ snapshots:
 
   agent-base@7.1.4: {}
 
+  ai@6.0.146(zod@4.3.6):
+    dependencies:
+      '@ai-sdk/gateway': 3.0.88(zod@4.3.6)
+      '@ai-sdk/provider': 3.0.8
+      '@ai-sdk/provider-utils': 4.0.22(zod@4.3.6)
+      '@opentelemetry/api': 1.9.0
+      zod: 4.3.6
+
   ai@6.0.146(zod@4.5.4):
     dependencies:
       '@ai-sdk/gateway': 3.0.88(zod@4.5.4)
@@ -15749,14 +15765,6 @@ snapshots:
       '@opentelemetry/api': 1.9.0
       zod: 4.5.4
     optional: true
-
-  ai@6.0.146(zod@4.6.7):
-    dependencies:
-      '@ai-sdk/gateway': 3.0.88(zod@4.6.7)
-      '@ai-sdk/provider': 3.0.8
-      '@ai-sdk/provider-utils': 4.0.22(zod@4.6.7)
-      '@opentelemetry/api': 1.9.0
-      zod: 4.6.7
 
   ajv-formats@3.0.1(ajv@8.20.0):
     optionalDependencies:
@@ -19633,6 +19641,8 @@ snapshots:
 
   postal-mime@4.0.1: {}
 
+  postal-mime@4.0.5: {}
+
   postcss-load-config@6.0.1(jiti@2.6.1)(postcss@8.5.6)(yaml@2.8.2):
     dependencies:
       lilconfig: 3.1.3
@@ -19661,7 +19671,7 @@ snapshots:
 
   powershell-utils@0.2.1: {}
 
-  pptx-react-viewer@3.5.4(patch_hash=ae71f58f97e49015c0b4704b0cc5e00a5f8c955a5005b6858407adee07e9e70b)(@ai-sdk/react@3.0.148(react@19.2.4)(zod@4.6.7))(@xmldom/xmldom@0.9.12)(ai@6.0.146(zod@4.6.7))(fast-xml-parser@5.11.1)(framer-motion@12.38.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(i18next@26.4.2(typescript@5.9.3))(jspdf@4.2.1)(jszip@3.10.1)(lucide-react@0.577.0(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react-i18next@17.0.13(i18next@26.4.2(typescript@5.9.3))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.9.3))(react-icons@5.7.0(react@19.2.4))(react@19.2.4):
+  pptx-react-viewer@3.5.4(patch_hash=ae71f58f97e49015c0b4704b0cc5e00a5f8c955a5005b6858407adee07e9e70b)(@ai-sdk/react@3.0.148(react@19.2.4)(zod@4.3.6))(@xmldom/xmldom@0.9.12)(ai@6.0.146(zod@4.3.6))(fast-xml-parser@5.11.1)(framer-motion@12.38.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(i18next@26.4.2(typescript@5.9.3))(jspdf@4.2.1)(jszip@3.10.1)(lucide-react@0.577.0(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react-i18next@17.0.13(i18next@26.4.2(typescript@5.9.3))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.9.3))(react-icons@5.7.0(react@19.2.4))(react@19.2.4):
     dependencies:
       clsx: 2.1.1
       dompurify: 3.4.14
@@ -19679,8 +19689,8 @@ snapshots:
       react-icons: 5.7.0(react@19.2.4)
       tailwind-merge: 3.6.0
     optionalDependencies:
-      '@ai-sdk/react': 3.0.148(react@19.2.4)(zod@4.6.7)
-      ai: 6.0.146(zod@4.6.7)
+      '@ai-sdk/react': 3.0.148(react@19.2.4)(zod@4.3.6)
+      ai: 6.0.146(zod@4.3.6)
       three: 0.185.1
       y-webrtc: 10.3.0(yjs@13.6.32)
       y-websocket: 3.1.0(yjs@13.6.32)
@@ -19706,11 +19716,11 @@ snapshots:
 
   pptx-viewer-mcp@2.1.7(@xmldom/xmldom@0.9.12)(yjs@13.6.32):
     dependencies:
-      '@modelcontextprotocol/sdk': 1.30.0(zod@4.4.3)
+      '@modelcontextprotocol/sdk': 1.30.0(zod@4.6.7)
       fast-xml-parser: 5.11.1
       jszip: 3.10.1
       pptx-viewer-core: 3.3.4(@xmldom/xmldom@0.9.12)
-      zod: 4.4.3
+      zod: 4.6.7
     optionalDependencies:
       yjs: 13.6.32
     transitivePeerDependencies:
@@ -21579,19 +21589,17 @@ snapshots:
     dependencies:
       zod: 4.3.6
 
-  zod-to-json-schema@3.25.2(zod@4.4.3):
-    dependencies:
-      zod: 4.4.3
-
   zod-to-json-schema@3.25.2(zod@4.5.4):
     dependencies:
       zod: 4.5.4
 
+  zod-to-json-schema@3.25.2(zod@4.6.7):
+    dependencies:
+      zod: 4.6.7
+
   zod@3.25.76: {}
 
   zod@4.3.6: {}
-
-  zod@4.4.3: {}
 
   zod@4.5.4: {}
 

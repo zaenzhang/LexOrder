@@ -5,6 +5,9 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 export default {
+  "lexorder.arbitration.open": "Forum",
+  "lexorder.arbitration.title": "Forum and arbitration rules",
+  "lexorder.arbitration.save": "Save forum",
   "lexorder.notify.title": "Group bot notifications",
   "lexorder.mail.settings": "Mail accounts",
   "lexorder.mail.open": "Email",

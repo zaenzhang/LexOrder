@@ -6,6 +6,9 @@
  */
 
 export default {
+  "lexorder.arbitration.open": "受理机关",
+  "lexorder.arbitration.title": "受理机关与仲裁规则",
+  "lexorder.arbitration.save": "保存受理机关",
   "lexorder.notify.title": "群机器人推送",
   "lexorder.mail.settings": "邮箱账号",
   "lexorder.mail.open": "邮件",

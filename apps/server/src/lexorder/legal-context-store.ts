@@ -14,10 +14,11 @@ export async function readLegalContext(root: string): Promise<LegalContext> {
   return saved === undefined ? emptyContext() : LegalContextSchema.parse(saved);
 }
 
-type ContextFields = Pick<LegalContext, "forum" | "governingLaw" | "comparative" | "asOf">;
+type ContextFields = Pick<LegalContext, "forum" | "forumDetails" | "governingLaw" | "comparative" | "asOf">;
 
 function sameFields(left: ContextFields, right: ContextFields): boolean {
   return left.forum === right.forum && left.asOf === right.asOf
+    && JSON.stringify(left.forumDetails ?? null) === JSON.stringify(right.forumDetails ?? null)
     && JSON.stringify(left.governingLaw) === JSON.stringify(right.governingLaw)
     && JSON.stringify(left.comparative) === JSON.stringify(right.comparative);
 }
@@ -26,7 +27,10 @@ function changedContext(current: LegalContext, fields: ContextFields): LegalCont
   // Every context change invalidates earlier calculations, including a law-only change.
   const previous = current.history.at(-1)?.at;
   const at = new Date(Math.max(Date.now(), previous ? Date.parse(previous) + 1 : 0)).toISOString();
-  return { ...current, ...fields, history: [...current.history, { at, from: current.forum, to: fields.forum }] };
+  return LegalContextSchema.parse({ ...current, ...fields, history: [...current.history, {
+    at, from: current.forum, to: fields.forum,
+    fromForumDetails: current.forumDetails ?? null, toForumDetails: fields.forumDetails ?? null,
+  }] });
 }
 
 export async function writeLegalContext(
@@ -40,8 +44,13 @@ export async function writeLegalContext(
     if (input.expectedContext && JSON.stringify(input.expectedContext) !== JSON.stringify(current)) {
       throw new ApiError(409, "lexorder_legal_context_changed", "案件法域已更新。请重新加载后保存，当前编辑内容仍保留。");
     }
+    const selected = input.forumDetails === undefined
+      ? input.forum === current.forum ? current.forumDetails ?? null : null
+      : input.forumDetails;
+    const forumDetails: LegalContext["forumDetails"] = selected?.kind === "court" ? { kind: "court" } : selected;
     const fields: ContextFields = {
       forum: input.forum,
+      forumDetails,
       // Only a new legacy forum-only call gets the old single-law default.
       // Subsequent forum changes never silently replace the chosen governing laws.
       governingLaw: input.governingLaw ?? (saved === undefined && input.forum ? [input.forum] : current.governingLaw),
@@ -63,11 +72,10 @@ export async function initializeLegalContext(root: string, defaults: ContextFiel
     const saved = await readJson(path);
     if (saved !== undefined) return LegalContextSchema.parse(saved);
     const next = changedContext(emptyContext(), {
-      forum: input.forum, governingLaw: input.governingLaw ?? [],
+      forum: input.forum, forumDetails: input.forumDetails ?? null, governingLaw: input.governingLaw ?? [],
       comparative: input.comparative ?? [], asOf: input.asOf ?? null,
     });
     await writeJson(path, next);
     return next;
   });
 }
-

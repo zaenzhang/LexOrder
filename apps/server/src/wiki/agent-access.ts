@@ -183,6 +183,7 @@ function narrowWikiPath(method: string, pathname: string): boolean {
   if (method === "GET" && pathname === "/lexorder/deadline/rules") return true;
   if (method === "POST" && /^\/lexorder\/calc\/(?:court-fee|late-interest)$/.test(pathname)) return true;
   if (method === "GET" && pathname === "/lexorder/research-sources") return true;
+  if (method === "GET" && ["/lexorder/arbitration-institutions", "/lexorder/legal-glossary"].includes(pathname)) return true;
   if (method === "POST" && /^\/lexorder\/statutes\/(?:get|verify)$/.test(pathname)) return true;
   if (method === "POST" && /^\/assistant\/(?:delegate|follow-up|session-control|timekeeping-chat|save-report|scratchpad|briefing)$/.test(pathname)) return true;
   // Recording reads inherit the authenticated session's scope. The library

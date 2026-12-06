@@ -10,6 +10,7 @@ import { writeAigcLabelToDocx } from "../aigc-label/docx.js";
 import { readAigcLabel } from "../aigc-label/readback.js";
 import { isMissingFile, projectLexorderPath, readJson, writeJson } from "../json-store.js";
 import { readMatterFacts } from "../matter/store.js";
+import { readLegalContext } from "../legal-context-store.js";
 import { lexorderResources } from "../resources.js";
 import { applyDocxStyle, DEFAULT_DOCX_STYLE_ID, docxStyleSchema } from "./apply-style.js";
 import { draftFieldSchema, getMissingRequiredFields, renderDocxTemplate, type DraftValues } from "./render.js";
@@ -90,12 +91,13 @@ const partyFieldRoles = {
   appellants: "appellant", appellees: "appellee", applicants: "applicant", respondents: "respondent",
 } satisfies Record<string, MatterFacts["parties"][number]["role"]>;
 
-function matterPrefill(template: Template, matter: MatterFacts) {
+function matterPrefill(template: Template, matter: MatterFacts, arbitrationInstitution = "") {
   const candidates: DraftValues = {
     cause: matter.cause,
     caseNumber: matter.caseNumber,
     court: template.kind === "civil-appeal" ? "" : matter.court,
     lawyer: matter.lawyer,
+    arbitrationInstitution,
     ...Object.fromEntries(Object.entries(partyFieldRoles).map(([field, role]) => [
       field, matter.parties.filter(party => party.role === role)
         .map(party => ({ name: party.type === "person" ? party.name : party.organizationName })),
@@ -122,9 +124,14 @@ export async function listDocumentTemplates(workspace: WorkspaceRoots, options?:
   if (options?.summary) {
     return { templates: templates.map(({ id, title, kind, variant }) => ({ id, title, kind, variant })), styles };
   }
-  const matter = await readMatterFacts(workspace.path);
+  const [matter, legal] = await Promise.all([
+    readMatterFacts(workspace.path),
+    readLegalContext(workspace.path),
+  ]);
+  const institutionName = legal.forumDetails?.kind === "arbitration-institution"
+    ? legal.forumDetails.institutionName ?? "" : "";
   return {
-    templates: templates.map(template => ({ ...template, prefill: matterPrefill(template, matter) })),
+    templates: templates.map(template => ({ ...template, prefill: matterPrefill(template, matter, institutionName) })),
     styles,
   };
 }
@@ -206,10 +213,15 @@ export async function generateDocumentDraft(workspace: WorkspaceRoots, request: 
       throw new ApiError(409, "lexorder_draft_exists", "案件中已有同名文件或草稿已被修改，请为新草稿分配编号。");
     }
 
-    const [template, style, matter] = await Promise.all([
-      loadTemplate(input.templateId), loadStyle(input.styleId), readMatterFacts(workspace.path),
+    const [template, style, matter, legal] = await Promise.all([
+      loadTemplate(input.templateId),
+      loadStyle(input.styleId),
+      readMatterFacts(workspace.path),
+      readLegalContext(workspace.path),
     ]);
-    const values = { ...matterPrefill(template, matter), ...input.fields };
+    const institutionName = legal.forumDetails?.kind === "arbitration-institution"
+      ? legal.forumDetails.institutionName ?? "" : "";
+    const values = { ...matterPrefill(template, matter, institutionName), ...input.fields };
     const missingFields = getMissingRequiredFields(template.fields, values);
     if (missingFields.length) {
       throw new ApiError(422, "lexorder_draft_missing_fields", "请补齐文书必填字段。", { missingFields });

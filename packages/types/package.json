@@ -39,6 +39,8 @@
     "./lexorder-destinations": "./src/lexorder-destinations.ts",
     "./lexorder-transcription": "./src/lexorder-transcription.ts",
     "./lexorder-legal-context": "./src/lexorder-legal-context.ts",
+    "./lexorder-multi-jurisdiction": "./src/lexorder-multi-jurisdiction.ts",
+    "./lexorder-multi-cite-check": "./src/lexorder-multi-cite-check.ts",
     "./lexorder-matter": "./src/lexorder-matter.ts",
     "./lexorder-evidence": "./src/lexorder-evidence.ts",
     "./lexorder-claims": "./src/lexorder-claims.ts",

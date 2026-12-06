@@ -11,6 +11,7 @@ import { toast } from "@/components/ui/sonner";
 import { t } from "@/i18n";
 import { MatterPartyRoleSchema, type MatterFacts, type MatterFactsPatch, type MatterParty } from "@legalwork/types/lexorder-matter";
 import { getMatterFacts, putMatterFacts } from "../legal-context-client";
+import { MatterProcedureFields } from "../arbitration/procedure-fields";
 
 type CaseProps = { client: LegalworkServerClient; workspaceId: string };
 type FactField = Exclude<keyof MatterFacts, "version" | "parties" | "ledgerImport">;
@@ -104,6 +105,9 @@ function MatterFactsEditor({ initial, client, workspaceId, close }: CaseProps & 
       for (const field of factFields) {
         if (values[field] !== initial[field]) patch[field] = values[field];
       }
+      if ((values.procedureType ?? "") !== (initial.procedureType ?? "")) {
+        patch.procedureType = values.procedureType ?? "";
+      }
       const parties = rows.map(row => row.party);
       if (JSON.stringify(parties) !== JSON.stringify(initial.parties)) patch.parties = parties;
       if (Object.keys(patch).length) await putMatterFacts(client, workspaceId, patch);
@@ -126,6 +130,11 @@ function MatterFactsEditor({ initial, client, workspaceId, close }: CaseProps & 
         remove={() => setRows(current => current.filter(row => row.key !== key))} />)}
       <Button type="button" size="sm" variant="outline" onClick={addParty}><Plus />{t("lexorder.add_party")}</Button>
     </fieldset>
+    <MatterProcedureFields
+      value={values.procedureType}
+      disabled={submit.isPending}
+      onChange={procedureType => setValues(current => ({ ...current, procedureType }))}
+    />
     <div className="grid gap-4 sm:grid-cols-2">
       {lookups && <Label className="grid gap-2 sm:col-span-2">{t("lexorder.facts.court_region")}
         <Select value={region || "all"} disabled={submit.isPending} onValueChange={value => setRegion(value && value !== "all" ? value : "")}

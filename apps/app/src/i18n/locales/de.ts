@@ -15,6 +15,9 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 const de = {
+  "lexorder.arbitration.open": "Zuständige Stelle",
+  "lexorder.arbitration.title": "Zuständige Stelle und Schiedsregeln",
+  "lexorder.arbitration.save": "Stelle speichern",
   "lexorder.notify.title": "Benachrichtigungen an Gruppen-Bots",
   "lexorder.mail.settings": "E-Mail-Konten",
   "lexorder.mail.open": "E-Mail",
