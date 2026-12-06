@@ -253,12 +253,15 @@ async function convertSnapshot(projectRoot, input) {
   if (!isRecord(input) || typeof input.path !== "string" || !input.path.trim()
     || input.path.length > 8192 || /[\0:]/.test(input.path) || path.isAbsolute(input.path)
     || input.path.split(/[/\\]/).some(part => part === ".." || part === "")
-    || !/\.(docx|doc)$/i.test(input.path)
-    || (input.engine !== undefined && input.engine !== "auto" && input.engine !== "word" && input.engine !== "wps")) {
+    || !/\.(docx|doc)$/i.test(input.path)) {
     return { ok: false, status: "failed", code: "invalid_input",
       message: "请选择当前案件中的 DOC 或 DOCX 文件。" };
   }
-  const engine = input.engine ?? "auto";
+  const engine = input.engine === undefined ? "auto" : input.engine;
+  if (engine !== "auto" && engine !== "word" && engine !== "wps") {
+    return { ok: false, status: "failed", code: "invalid_input",
+      message: "请选择当前案件中的 DOC 或 DOCX 文件。" };
+  }
   let temporaryDirectory;
   /** @type {"source" | "conversion" | "destination"} */
   let stage = "source";
@@ -288,7 +291,7 @@ async function convertSnapshot(projectRoot, input) {
     await writeFile(snapshotPath, sourceBytes, { flag: "wx", mode: 0o600 });
     stage = "conversion";
     const result = await runWindowsOfficeConversion(snapshotPath, temporaryPdf, engine);
-    if (!result.ok) {
+    if (result.ok === false) {
       return { ok: false, status: result.reason === "office_unavailable" ? "unavailable" : "failed", code: result.reason,
         message: result.reason === "office_unavailable"
           ? "未检测到可调用的本机 Word 或 WPS。请安装带自动化组件的桌面版本，或在 Word/WPS 中手工导出 PDF。"

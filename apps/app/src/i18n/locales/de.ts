@@ -15,6 +15,8 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 const de = {
+  "lexorder.chronology.open": "Chronologie",
+  "lexorder.chronology.title": "Chronologie der Sache",
   "lexorder.evidence.no_matching_files": "Keine passenden Dateien oder Ordner. Ändern oder löschen Sie den Suchtext.",
   "lexorder.review_pack_empty": "Keine chinesischen Prüffragensätze zum Importieren verfügbar.",
   "lexorder.watch_settings.saving": "Diensteinstellungen werden gespeichert…",

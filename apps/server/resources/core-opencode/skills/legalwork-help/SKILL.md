@@ -36,7 +36,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | 法院短信、送达和快递 | [08-sms-service.md](references/08-sms-service.md) |
 | 案件台账、今日事项与案件动态 | [09-ledger-watch.md](references/09-ledger-watch.md) |
 | Files, document editors or saving outputs | [files-documents.md](references/files-documents.md) |
-| Mainland China evidence catalog (证据目录), saved evidence order, source changes or paired Chinese Word/PDF exports | [evidence-catalog.md](references/evidence-catalog.md) |
+| Mainland evidence catalog (证据目录), saved page maps, Word/Excel/PDF exports, claims and evidence (主张与证据), chronology (大事记), or local Word/WPS PDF conversion | [evidence-catalog.md](references/evidence-catalog.md) |
 | Cloud drives, network storage, or moving and copying connected files | [connected-storage.md](references/connected-storage.md) |
 | Website logins, the general legal-research skill, research databases, country suggestions, beck-online, Lexis, Westlaw, CourtListener setup or learned website experience | [integrations.md](references/integrations.md) |
 | Integration categories, installed connections, connector detail pages, multiple named connections, browser or Computer Use | [integrations.md](references/integrations.md) |

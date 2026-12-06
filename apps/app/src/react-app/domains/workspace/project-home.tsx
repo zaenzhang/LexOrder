@@ -1,3 +1,5 @@
+import { ChronologyEntry } from "@/lexorder/chronology/chronology-panel";
+import { desktopBridge } from "@/app/lib/desktop";
 import { DeadlineCandidatesPanel } from "@/lexorder/deadlines/deadline-candidates-panel";
 import { DraftingTemplatePicker } from "@/lexorder/drafting/template-picker";
 import { SmsInboxButton } from "@/lexorder/sms/sms-inbox";
@@ -179,7 +181,20 @@ export function ProjectHome(props: {
             <DraftingTemplatePicker key={workspaceId} client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />
             <SmsInboxButton client={client} workspaceId={workspaceId}
               onAskAssistant={props.onAskSmsAssistant && (input => props.onAskSmsAssistant?.({ ...input, workspaceId }))} />
-            <EvidenceButton client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />
+            <EvidenceButton
+              client={client}
+              workspaceId={workspaceId}
+              onOpenFile={props.onOpenFile}
+              convertOffice={!props.isRemoteWorkspace && window.__LEGALWORK_ELECTRON__?.invokeDesktop
+                ? desktopBridge.lexorderOfficeToPdf
+                : undefined}
+            />
+            <ChronologyEntry
+              key={client.baseUrl + "/" + client.credentialScope + "/" + workspaceId}
+              client={client}
+              workspaceId={workspaceId}
+              onOpenFile={props.onOpenFile}
+            />
             <Button variant="ghost" size="sm" className="shrink-0" aria-haspopup="dialog" onClick={() => openPersonalisation(props.projectId)}><WandSparkles />{t("personalisation.project_prompt_menu")}</Button>
             </div>
           </div>

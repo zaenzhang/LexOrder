@@ -77,6 +77,7 @@ import { getApplicationsForFile } from "./file-applications.mjs";
 import { composeAppleMailDraft, composeOutlookDraft } from "./mail-draft.mjs";
 import { createWorkspaceStore } from "./workspace-store.mjs";
 import { copyFilesIntoProject, resolveProjectFolder, dashboardFileImporter } from "./project-file-copy.mjs";
+import { convertLexorderOfficeToPdf } from "./lexorder-office-convert.mjs";
 import { exportSkillFolder, readSkillArchive } from "./workspace-archive.mjs";
 import { extractDescription } from "./skill-description.mjs";
 import { parseSkillFrontmatter } from "./skill-frontmatter.mjs";
@@ -1915,6 +1916,42 @@ const desktopCommandHandlers = {
       const server = await runtimeManager.legalworkServerInfo();
       const root = await resolveProjectFolder(input.workspaceId, state.workspaces, server);
       return copyFilesIntoProject(root, input.paths, undefined, input.folder, dashboardFileImporter(server, input.workspaceId));
+  },
+  "lexorderOfficeToPdf": async (event, input) => {
+    if (!event.senderFrame || event.senderFrame !== event.sender.mainFrame || !isAppUrl(event.senderFrame.url)) {
+      throw new Error("请从律迹案件窗口执行本机转换。");
+    }
+    if (!input || typeof input.workspaceId !== "string" || !input.workspaceId.trim()
+      || typeof input.serverBaseUrl !== "string") {
+      return {
+        ok: false,
+        status: "failed",
+        code: "invalid_input",
+        message: "请选择当前案件中的 Word 文档。",
+      };
+    }
+    const server = await runtimeManager.legalworkServerInfo();
+    if (!server.running || !server.baseUrl
+      || input.serverBaseUrl.replace(/\/+$/, "") !== server.baseUrl.replace(/\/+$/, "")) {
+      return {
+        ok: false,
+        status: "unavailable",
+        code: "local_project_required",
+        message: "本机转换仅适用于本机案件。请先将文档保存到本机案件，或在 Word/WPS 中导出 PDF 后上传。",
+      };
+    }
+    try {
+      const state = await workspaceStore.readWorkspaceState();
+      const root = await resolveProjectFolder(input.workspaceId, state.workspaces, server);
+      return await convertLexorderOfficeToPdf(root, input);
+    } catch {
+      return {
+        ok: false,
+        status: "unavailable",
+        code: "local_project_required",
+        message: "无法找到可用的本机案件目录。请打开本机案件后重试。",
+      };
+    }
   },
   "workspaceUpdateDisplayName": async (event, ...args) => {
       return workspaceStore.updateWorkspaceDisplayName(args[0] ?? {});

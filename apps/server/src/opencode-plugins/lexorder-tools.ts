@@ -1,3 +1,9 @@
+import {
+  ClaimEvidenceToolInputSchema,
+  ClaimEvidenceViewSchema,
+  deriveClaimEvidenceViews,
+} from "@legalwork/types/lexorder-claims";
+import { ChronologyToolInputSchema } from "@legalwork/types/lexorder-chronology";
 import { randomUUID } from "node:crypto";
 import { CourtFeeInputSchema } from "../lexorder/calc/court-fee.js";
 import { LateInterestInputSchema } from "../lexorder/calc/late-interest.js";
@@ -132,7 +138,7 @@ export default Plugin.define({
       }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_evidence_bundle",
-        description: "Export both the bookmarked, continuously numbered PDF bundle and editable Chinese Word catalog in one operation, from the saved evidence-list revision and the same material snapshot. Returns both file paths and the actual page map; older exports and originals are retained.",
+        description: "从已保存的证据清单修订和同一次材料快照生成连续页码、书签 PDF 合订本，以及可编辑中文 Word 和 Excel 目录。三个文档共享实际页码映射；返回文件路径、材料摘要和逐页对应，保留历史导出与原件。",
         schema: z.strictObject({ revision: z.number().int().nonnegative().describe("Revision of the saved list returned by lexorder_evidence_list.") }),
         permission: "domain",
         execute: (input, context) => toolResult(async () =>
@@ -140,12 +146,64 @@ export default Plugin.define({
       }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_evidence_catalog",
-        description: "Read the last paired evidence export, including its editable Word catalog path, PDF path and frozen page map. This does not recalculate page ranges. To produce a new pair after editing, use lexorder_evidence_bundle.",
+        description: "读取上次配套证据导出的 Word、Excel（旧记录可能尚无路径）、PDF 路径及冻结页码映射，不重新计算页码。目录面板可按旧映射下载 Word 或 Excel，来源改删不阻止下载；编辑顺序后要生成新合订本时使用 lexorder_evidence_bundle。",
         schema: z.strictObject({}),
         permission: "domain",
         execute: (_input, context) => toolResult(async () => {
           const result = await request("GET", await casePath(context) + "/evidence", undefined, context);
           return result;
+        }),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_claim_evidence",
+        description: "读取或保存当前案件的主张与证据关系草稿。两个视图来自同一关系表；原件页码和段落必须有材料依据，不得用合订本页码替代。没有证据的主张和未挂主张的证据只给提示。",
+        schema: ClaimEvidenceToolInputSchema,
+        permission: "domain",
+        execute: ({ update }, context) => toolResult(async () => {
+          const result = await request(
+            update === undefined ? "GET" : "PUT",
+            await casePath(context) + "/claim-evidence",
+            update,
+            context,
+          );
+          if (!result.ok) return result;
+          const view = ClaimEvidenceViewSchema.parse(result.referenceData);
+          return {
+            ...result,
+            referenceData: { ...view, views: deriveClaimEvidenceViews(view.table, view.evidence) },
+          };
+        }),
+      }));
+
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_chronology",
+        description: "读取、从当前案件材料提取、逐条取舍并导出中文 Word 大事记草稿。年月和年份不得补日，来源页码不明时保留文本段；按律师指示采用或排除。助手实质起草或改写事件说明、备注时传 generatedByAi:true。来源变化、待取舍或空范围只提示，不作为出件门槛。",
+        schema: ChronologyToolInputSchema,
+        permission: "domain",
+        execute: (input, context) => toolResult(async () => {
+          const path = await casePath(context) + "/chronology";
+          switch (input.action) {
+            case "read":
+              return request("GET", path, undefined, context, 300_000);
+            case "extract":
+              return request("POST", path + "/extract", {
+                revision: input.revision,
+                paths: input.paths,
+              }, context, 300_000);
+            case "review":
+              return request("PUT", path + "/events/" + encodeURIComponent(input.eventId), {
+                revision: input.revision,
+                decision: input.decision,
+                event: input.event,
+                note: input.note,
+                generatedByAi: input.generatedByAi,
+              }, context, 300_000);
+            case "export":
+              return request("POST", path + "/export", {
+                revision: input.revision,
+                selection: input.selection,
+              }, context, 300_000);
+          }
         }),
       }));
       editor.add(nativeTool(ctx, {

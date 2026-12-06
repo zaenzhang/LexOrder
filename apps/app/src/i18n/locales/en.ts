@@ -5,6 +5,8 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 export default {
+  "lexorder.chronology.open": "Chronology",
+  "lexorder.chronology.title": "Case chronology",
   "lexorder.evidence.no_matching_files": "No files or folders match. Try another search or clear it.",
   "lexorder.review_pack_empty": "No Chinese review sets are available to import.",
   "lexorder.watch_settings.saving": "Saving service settings…",

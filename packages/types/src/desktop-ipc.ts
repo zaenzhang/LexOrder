@@ -1,3 +1,7 @@
+import type {
+  LexorderOfficeConvertInput,
+  LexorderOfficeConvertResult,
+} from "./lexorder-office-convert.js";
 /**
  * Shared contract for the Electron desktop IPC bridge.
  *
@@ -431,6 +435,10 @@ export type DesktopCommandMap = {
   workspaceCopyFiles: {
     args: [input: { workspaceId: string; paths: string[]; folder?: string }];
     result: WorkspaceCopyFilesResult;
+  };
+  lexorderOfficeToPdf: {
+    args: [input: LexorderOfficeConvertInput];
+    result: LexorderOfficeConvertResult;
   };
   workspaceUpdateDisplayName: {
     args: [input: { workspaceId: string; displayName?: string | null }];

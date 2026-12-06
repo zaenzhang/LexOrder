@@ -61,6 +61,9 @@ export function useSyncEvents(client: LegalworkServerClient | null): void {
             if (poke.resync) useSyncEventsLive.setState({ live: true, metadata: poke.metadata === true, baseUrl });
             void syncBackOfficeCache(getReactQueryClient(), baseUrl, poke);
             const roots = [
+              ...(poke.projects || poke.resync
+                ? ["lexorder-chronology", "lexorder-chronology-files", "lexorder-evidence", "lexorder-evidence-files", "lexorder-office-files"]
+                : []),
               ...(poke.projects || poke.tasks || poke.policy || poke.hub || poke.sessions || poke.approvals || poke.reload || poke.resync ? ["calendar"] : []),
               ...(poke.reviews || poke.resync ? ["project-reviews", "review-library", "lexorder-review-packs"] : []),
 ...(poke.reload || poke.resync ? ["lexorder-installed-packs"] : []),
