@@ -1,0 +1,136 @@
+{
+  "id": "law-firm-letter",
+  "title": "律师事务所函",
+  "kind": "law-firm-letter",
+  "description": "证明律所受托并委派律师承办具体事项，与授权委托书和律师执业证明配套使用。",
+  "status": "draft",
+  "sources": [
+    {
+      "title": "中华人民共和国律师法（2026年修正）",
+      "url": "https://sfj.beijing.gov.cn/sfj/zwgk/2024zcwj/744120751/fl91/744123073/index.html",
+      "article": "第二十八条、第三十一条、第三十三条"
+    },
+    {
+      "title": "中华人民共和国民事诉讼法（2023年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html",
+      "article": "第六十一条、第六十二条"
+    },
+    {
+      "title": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释（2022年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6228.html",
+      "article": "第八十八条第一项、第八十九条"
+    }
+  ],
+  "notes": [
+    "用于民事、行政诉讼代理或通常非诉事项的律所委派证明，不替代委托人的授权委托书，不自动授予特别权限。",
+    "2026年9月1日起施行的律师法修正后，统一接受委托、业务范围、权限内履职分别对应第二十八条、第三十一条、第三十三条。",
+    "涉及行政、仲裁或具体非诉机构的收件和证明要求应按该程序核对；刑事辩护、法律援助等专用公函另行使用。",
+    "示例均为虚构；填写真实执业律师和有效证号，不以实习人员替代执业律师。"
+  ],
+  "fields": [
+    {
+      "key": "firm",
+      "label": "律师事务所全称",
+      "description": "填写实际接受委托并出函的律师事务所全称。",
+      "type": "text",
+      "required": true,
+      "example": "示例律师事务所"
+    },
+    {
+      "key": "referenceNumber",
+      "label": "律所文号",
+      "description": "填写本所实际登记的文号。",
+      "type": "text",
+      "required": false,
+      "example": "示律函〔2026〕10号"
+    },
+    {
+      "key": "recipientInstitution",
+      "label": "受函法院或机构",
+      "description": "按实际程序填写受函机构全称，不自动将原案件法院作为其他程序的受函机构。",
+      "type": "text",
+      "required": true,
+      "example": "某市示例区人民法院"
+    },
+    {
+      "key": "clientName",
+      "label": "委托人",
+      "description": "填写实际委托人的姓名或名称。",
+      "type": "text",
+      "required": true,
+      "example": "示例设备有限公司"
+    },
+    {
+      "key": "entrustedMatter",
+      "label": "案件或委托事项",
+      "description": "写明案由或非诉事项、相对方、案号（已有时）、代理身份和办理阶段。",
+      "type": "multiline",
+      "required": true,
+      "example": "委托人与示例商贸有限公司买卖合同纠纷一审案件，案号和代理地位依受理材料填写。"
+    },
+    {
+      "key": "assignedLawyers",
+      "label": "本次指派律师",
+      "description": "逐名填写真实执业信息，人数和资格依适用程序核对。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "赵某",
+          "licenseNumber": "填写经核对的实际律师执业证号",
+          "contact": "本所办公地址及电话见随附联系表。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "律师姓名",
+          "description": "填写实际指派的执业律师姓名。",
+          "type": "text",
+          "required": true,
+          "example": "赵某"
+        },
+        {
+          "key": "licenseNumber",
+          "label": "律师执业证号",
+          "description": "按有效执业证填写，示例仅为提示。",
+          "type": "text",
+          "required": true,
+          "example": "填写经核对的实际律师执业证号"
+        },
+        {
+          "key": "contact",
+          "label": "联系地址和方式",
+          "description": "填写业务联络地址、办公电话或邮箱。",
+          "type": "text",
+          "required": true,
+          "example": "本所办公地址及电话见随附联系表。"
+        }
+      ]
+    },
+    {
+      "key": "assignmentScope",
+      "label": "委派范围与期间",
+      "description": "与委托合同和授权委托书一致，写明事项、程序阶段及终止条件。",
+      "type": "multiline",
+      "required": true,
+      "example": "办理本案一审诉讼代理事务，代理权限以委托人另行签署的授权委托书载明内容为准。"
+    },
+    {
+      "key": "date",
+      "label": "落款日期",
+      "description": "填写文书落款日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年11月30日"
+    },
+    {
+      "key": "attachments",
+      "label": "附件及份数",
+      "description": "填写提交的副本及随附材料、份数。",
+      "type": "multiline",
+      "required": false,
+      "example": "授权委托书、律师执业证复印件及该程序依法要求的其他证明材料。"
+    }
+  ]
+}

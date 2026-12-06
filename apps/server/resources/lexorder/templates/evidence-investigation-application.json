@@ -1,0 +1,263 @@
+{
+  "id": "evidence-investigation-application",
+  "title": "调查取证申请书",
+  "kind": "evidence-investigation-application",
+  "description": "因客观障碍申请人民法院调查收集特定证据，逐项提供保管主体、明确线索和待证事实。",
+  "status": "draft",
+  "sources": [
+    {
+      "title": "中华人民共和国民事诉讼法（2023年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html",
+      "article": "第六十七条第二款、第七十条"
+    },
+    {
+      "title": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释（2022年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6228.html",
+      "article": "第九十四条、第九十五条"
+    },
+    {
+      "title": "最高人民法院关于民事诉讼证据的若干规定（2019年修正）",
+      "url": "https://www.court.gov.cn/fabu/xiangqing/212721.html",
+      "article": "第二十条至第二十四条"
+    },
+    {
+      "title": "申请书（申请人民法院调查收集证据用）",
+      "url": "https://www.court.gov.cn/susongyangshi/xiangqing/76.html"
+    }
+  ],
+  "notes": [
+    "本模板为中国内地民事程序草稿，字段示例均为虚构，不自动成为案件事实。",
+    "最高人民法院2016年文书样式仅作为结构参考；其说明中的旧民诉法条号已按2023年修正文本核对，本模板不是官方样式的逐页复刻。提交要求以受诉法院现行要求为准。",
+    "本模板用于申请法院调查收集证据，不等同于律师调查令或书证提出命令。",
+    "应在举证期限届满前书面提出；旧版服务指引中的提前七日要求不作为本模板统一规则。",
+    "说明无法自行取得的客观原因和已有取证行动，不能仅以希望法院代为搜集所有资料替代具体证据线索。"
+  ],
+  "fields": [
+    {
+      "key": "applicationParties",
+      "label": "申请人",
+      "description": "按诉讼地位逐一填写，可增加多名自然人、法人或非法人组织。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "张某",
+          "details": "女，1990年3月生，汉族，职员，工作单位为某公司，住所地为某市示例区某路，联系电话已核对。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "张某"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。",
+          "type": "multiline",
+          "required": true,
+          "example": "女，1990年3月生，汉族，职员，工作单位为某公司，住所地为某市示例区某路，联系电话已核对。"
+        }
+      ]
+    },
+    {
+      "key": "proceduralRole",
+      "label": "申请人诉讼地位",
+      "description": "据实填写原告、被告、第三人等当前诉讼地位。",
+      "type": "text",
+      "required": true,
+      "example": "被告"
+    },
+    {
+      "key": "agentDetails",
+      "label": "委托诉讼代理人",
+      "description": "有代理人的，按人填写姓名、单位、职务、联系方式和具体代理权限。",
+      "type": "multiline",
+      "required": false,
+      "example": "赵某，示例律师事务所律师，一般授权。"
+    },
+    {
+      "key": "caseNumber",
+      "label": "案号",
+      "description": "填写法院已登记的完整案号，保留括号和案件类型代字。",
+      "type": "text",
+      "required": true,
+      "example": "（2026）某0101民初123号"
+    },
+    {
+      "key": "caseSummary",
+      "label": "案由及当事人",
+      "description": "写明案件双方或多方主体及案由，与案号相对应。",
+      "type": "text",
+      "required": true,
+      "example": "张某与示例商贸有限公司买卖合同纠纷"
+    },
+    {
+      "key": "investigationRequest",
+      "label": "请求调取的范围",
+      "description": "写明请求法院调查的具体事项、时间段和证据形式，避免无关主体及过宽范围。",
+      "type": "multiline",
+      "required": true,
+      "example": "请求法院向下列保管单位调取与涉案交易有关的记录，并依法组织质证。"
+    },
+    {
+      "key": "investigationItems",
+      "label": "拟调取证据明细",
+      "description": "每项证据分别填写保管人和可执行的线索。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "涉案交易交付登记记录",
+          "holder": "示例仓储有限公司，住所及档案保管部门联系方式见附件。",
+          "clue": "2026年10月相关批次交付登记；批次号与仓单号见已经提交的合同附件。",
+          "purpose": "证明争议货物实际交付的时间和数量。",
+          "obstacle": "保管单位书面答复仅向法院提供原始登记，申请人此前申请及答复附后。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "证据名称",
+          "description": "能够识别拟调取的文书、记录或电子数据。",
+          "type": "text",
+          "required": true,
+          "example": "涉案交易交付登记记录"
+        },
+        {
+          "key": "holder",
+          "label": "被调查人基本情况",
+          "description": "姓名或单位全称、住所地、联系方式；信息不详时说明已知内容及查找线索。",
+          "type": "multiline",
+          "required": true,
+          "example": "示例仓储有限公司，住所及档案保管部门联系方式见附件。"
+        },
+        {
+          "key": "clue",
+          "label": "证据内容与明确线索",
+          "description": "列明时间范围、档案编号、业务单号、账号或其他准确定位信息及来源。",
+          "type": "multiline",
+          "required": true,
+          "example": "2026年10月相关批次交付登记；批次号与仓单号见已经提交的合同附件。"
+        },
+        {
+          "key": "purpose",
+          "label": "证明事实及关联性",
+          "description": "说明与哪一争议焦点有关，以及该证据预计能反映的事实。",
+          "type": "multiline",
+          "required": true,
+          "example": "证明争议货物实际交付的时间和数量。"
+        },
+        {
+          "key": "obstacle",
+          "label": "客观障碍及已作努力",
+          "description": "写明不能自行调取的原因、曾向谁何时申请及答复或其他凭证。",
+          "type": "multiline",
+          "required": true,
+          "example": "保管单位书面答复仅向法院提供原始登记，申请人此前申请及答复附后。"
+        }
+      ]
+    },
+    {
+      "key": "evidenceDeadline",
+      "label": "举证期限及申请时间",
+      "description": "根据举证通知、延期通知写明当前截止日与本次申请时间，不以最低天数替代实际通知。",
+      "type": "multiline",
+      "required": true,
+      "example": "本案当前举证期限至2026年12月10日，申请人在该期限届满前提出本申请。"
+    },
+    {
+      "key": "collectionRequirements",
+      "label": "调取方式与保密事项",
+      "description": "涉及电子数据、可能需要鉴定的材料或保密内容时，说明原始载体、记录制作过程及适当的查阅安排。",
+      "type": "multiline",
+      "required": false,
+      "example": "请求记录电子登记的提取来源和过程，并就无关第三人的个人信息采取必要的保护措施。"
+    },
+    {
+      "key": "supportingEvidence",
+      "label": "申请依据材料",
+      "description": "列明支持本申请的材料；不把尚待法院调取的证据写成已提交。",
+      "type": "list",
+      "required": false,
+      "example": [
+        {
+          "name": "合同及履行凭证",
+          "source": "由提交方从业务档案调取",
+          "content": "载明双方约定及履行记录",
+          "purpose": "证明双方约定及履行情况"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "证据名称",
+          "description": "填写证据标题或可识别的名称。",
+          "type": "text",
+          "required": true,
+          "example": "合同及履行凭证"
+        },
+        {
+          "key": "source",
+          "label": "来源",
+          "description": "填写制作人、形成途径或取得主体。",
+          "type": "text",
+          "required": true,
+          "example": "由提交方从业务档案调取"
+        },
+        {
+          "key": "content",
+          "label": "主要内容",
+          "description": "概括证据记载内容。",
+          "type": "multiline",
+          "required": true,
+          "example": "载明双方约定及履行记录"
+        },
+        {
+          "key": "purpose",
+          "label": "证明对象",
+          "description": "填写对应待证事实或争议焦点。",
+          "type": "multiline",
+          "required": true,
+          "example": "证明双方约定及履行情况"
+        }
+      ]
+    },
+    {
+      "key": "court",
+      "label": "本案受诉法院",
+      "description": "填写受文法院全称。",
+      "type": "text",
+      "required": true,
+      "example": "某市示例区人民法院"
+    },
+    {
+      "key": "signer",
+      "label": "签署人",
+      "description": "填写实际签署的自然人姓名或单位全称，按需签名或者盖章。",
+      "type": "text",
+      "required": true,
+      "example": "张某"
+    },
+    {
+      "key": "date",
+      "label": "落款日期",
+      "description": "填写文书落款日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年11月30日"
+    },
+    {
+      "key": "attachments",
+      "label": "附件及份数",
+      "description": "填写提交的副本及随附材料、份数。",
+      "type": "multiline",
+      "required": false,
+      "example": "举证通知、已申请调取及被拒绝的材料、具体证据线索清单。"
+    }
+  ]
+}

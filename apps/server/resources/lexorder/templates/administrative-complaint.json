@@ -1,0 +1,321 @@
+{
+  "id": "administrative-complaint",
+  "title": "行政起诉状",
+  "kind": "administrative-complaint",
+  "description": "提出行政诉讼请求，说明被诉行为、利害关系、复议前置及起诉期间事实。",
+  "status": "draft",
+  "sources": [
+    {
+      "title": "中华人民共和国行政诉讼法（2017年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-396.html",
+      "article": "第二十五条、第二十六条、第三十一条、第三十八条、第四十四条至第五十条、第五十三条"
+    },
+    {
+      "title": "最高人民法院关于适用《中华人民共和国行政诉讼法》的解释",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-397.html",
+      "article": "第五十四条、第六十四条、第六十五条、第六十八条、第一百四十六条"
+    },
+    {
+      "title": "最高人民法院关于适用行政诉讼起诉期限若干问题的解释",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/498801.html",
+      "article": "第二条至第七条、第十一条"
+    },
+    {
+      "title": "中华人民共和国行政复议法（2023年修订，2024年1月1日起施行）",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_70518816df484be18f6b38fa295750bb.html",
+      "article": "第二十三条、第二十九条、第三十四条"
+    },
+    {
+      "title": "最高人民法院诉讼文书样式：行政起诉状",
+      "url": "https://www.court.gov.cn/susongyangshi/xiangqing/752.html"
+    }
+  ],
+  "notes": [
+    "本模板按中国内地现行程序法及官方样式的必要要素重新编排，为草稿，不是官方表格的逐字逐页复刻；提交格式以受理机关的现行要求为准。",
+    "全部字段示例均为虚构，不作为案件预填值。案情、请求、证据及期间事实由实际材料填写。",
+    "行政机关、复议机关、受诉法院和各阶段当事人分别填写；不以原案件的法院、案号或民事诉讼地位推定本次地位。",
+    "AI 撰写或改写文书时沿用既有草稿生成流程的隐式标识；空白模板不预设虚构的生成内容编号。",
+    "起诉前核对行政复议前置及复议、诉讼的衔接；不能仅依据行政诉讼法第四十七条的两个月表述跳过现行行政复议法第二十三条的前置要求。",
+    "经复议维持的案件按行政诉讼法第二十六条核对共同被告；变更、逾期未作复议决定等情形分别确定被告。",
+    "2026年5月1日起适用的起诉期限解释明确行为内容和实施主体的知悉事实；未告知、告知错误、扣除或延长及最长期间须逐案核对，不自动认定未超期。",
+    "一般起诉、复议后起诉和特殊法定期间应分别选择既有期限规则；本模板只记载事实，不自行计算日期。"
+  ],
+  "fields": [
+    {
+      "key": "administrativePlaintiffs",
+      "label": "原告",
+      "description": "按本次程序地位逐一填写，可增加自然人、法人或其他组织；上诉时注明原审地位。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "张某",
+          "details": "女，1990年3月生，住某市示例区某路；身份及联系方式另附已核对的材料。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "张某"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。需要记载有效身份证件号码或统一社会信用代码的，按材料填写；不得以示例替代。",
+          "type": "multiline",
+          "required": true,
+          "example": "女，1990年3月生，住某市示例区某路；身份及联系方式另附已核对的材料。"
+        }
+      ]
+    },
+    {
+      "key": "administrativeDefendants",
+      "label": "被告",
+      "description": "逐一填写本次程序中的机关或者依法被授权组织，不自动沿用民事案件当事人。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "某市示例区某行政局",
+          "details": "住所地某市示例区某街；负责人李某，局长，联系方式已核对；系作出原行政行为的机关。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "机关或组织名称",
+          "description": "填写法定全称；委托、共同作出、撤销或职权变更等情形应依法律确定主体。",
+          "type": "text",
+          "required": true,
+          "example": "某市示例区某行政局"
+        },
+        {
+          "key": "details",
+          "label": "主体基本信息及本次地位",
+          "description": "填写住所、法定代表人或负责人、职务、联系方式和作出行政行为的身份；诉讼中有共同被告的，区分原行政行为机关和复议机关。",
+          "type": "multiline",
+          "required": true,
+          "example": "住所地某市示例区某街；负责人李某，局长，联系方式已核对；系作出原行政行为的机关。"
+        }
+      ]
+    },
+    {
+      "key": "administrativeThirdParties",
+      "label": "第三人",
+      "description": "按本次程序地位逐一填写，可增加自然人、法人或其他组织；上诉时注明原审地位。",
+      "type": "list",
+      "required": false,
+      "example": [
+        {
+          "name": "张某",
+          "details": "女，1990年3月生，住某市示例区某路；身份及联系方式另附已核对的材料。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "张某"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。需要记载有效身份证件号码或统一社会信用代码的，按材料填写；不得以示例替代。",
+          "type": "multiline",
+          "required": true,
+          "example": "女，1990年3月生，住某市示例区某路；身份及联系方式另附已核对的材料。"
+        }
+      ]
+    },
+    {
+      "key": "administrativeAgents",
+      "label": "诉讼代理人",
+      "description": "按人填写姓名、工作单位、身份、联系方式及授权事项；法定代理人与委托代理人分别注明。委托代理人限一至二名。",
+      "type": "multiline",
+      "required": false,
+      "example": "赵某，示例律师事务所律师；代理事项、权限及期限见随附授权委托书。"
+    },
+    {
+      "key": "challengedAdministrativeAct",
+      "label": "争议行政行为或不履职事项",
+      "description": "写明作出或应当履职的主体、行为名称、文号、作出日期和内容；无书面文号或不履职的，据实描述行为、法定职责和具体请求。",
+      "type": "multiline",
+      "required": true,
+      "example": "某市示例区某行政局于2026年11月10日作出示行处字〔2026〕10号行政处罚决定。"
+    },
+    {
+      "key": "administrativeClaims",
+      "label": "诉讼请求",
+      "description": "逐项写明请求对象、具体处置及范围；有主次或备位关系的应说明，不将互斥请求并列为必然结果。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "text": "撤销被告作出的示行处字〔2026〕10号行政处罚决定。",
+          "amount": "1200.00"
+        }
+      ],
+      "fields": [
+        {
+          "key": "text",
+          "label": "请求内容",
+          "description": "填写明确的撤销、变更、确认、履行、赔偿等请求及所针对的行为或裁判项。",
+          "type": "multiline",
+          "required": true,
+          "example": "撤销被告作出的示行处字〔2026〕10号行政处罚决定。"
+        },
+        {
+          "key": "amount",
+          "label": "人民币金额（元）",
+          "description": "仅可独立列明的人民币给付请求填金额；非金钱请求留空，其他币种直接在请求正文说明。",
+          "type": "amount",
+          "required": false,
+          "example": "1200.00"
+        }
+      ]
+    },
+    {
+      "key": "administrativeFacts",
+      "label": "事实和理由",
+      "description": "按时间说明争议形成、行政程序、被诉行为对权益的影响，以及事实、程序或法律适用方面的具体争议。",
+      "type": "multiline",
+      "required": true,
+      "example": "原告提交材料后收到所涉决定；对决定认定的事实和适用依据存在异议，具体以随附材料和逐项理由说明为准。"
+    },
+    {
+      "key": "standingAndJurisdiction",
+      "label": "原告资格与管辖事实",
+      "description": "说明原告与被诉行为的利害关系及受诉法院的级别、地域或集中管辖依据。",
+      "type": "multiline",
+      "required": true,
+      "example": "原告是所涉决定载明的相对人；被告所在地、受诉法院级别和集中管辖安排以已核对的现行规则为依据。"
+    },
+    {
+      "key": "priorReviewProceedings",
+      "label": "复议前置及既往处理",
+      "description": "说明是否依法应先复议、是否已经复议或诉讼受理；有复议的列明机关、案号、申请日、决定及送达或届满日，并据此确定被告。",
+      "type": "multiline",
+      "required": true,
+      "example": "已核对本案是否属于法定复议前置；本示例未经过行政复议，具体程序选择及理由另据实际案情填写。"
+    },
+    {
+      "key": "filingPeriodFacts",
+      "label": "知悉、送达与期间事实",
+      "description": "分别写明行政行为作出日、知道或应当知道行为内容及实施主体之日及证明、期限告知情况；经复议的列明决定送达日或复议期限届满日。主张扣除、延长或特殊期限的列事实、依据与材料。",
+      "type": "multiline",
+      "required": true,
+      "example": "2026年11月12日收到决定书并知悉其内容及实施主体，送达凭证附后；期限告知和是否存在特殊情形据实核对。"
+    },
+    {
+      "key": "dutyApplicationFacts",
+      "label": "不履职案件的先行申请",
+      "description": "不履职争议填写法定职责、先行申请内容、行政机关收到时间、履行期限及答复情况；依法无须申请或不能提供凭证的说明依据和理由。",
+      "type": "multiline",
+      "required": false,
+      "example": "曾书面请求履行特定职责，签收回执及后续答复附后。"
+    },
+    {
+      "key": "incidentalNormReview",
+      "label": "一并审查请求及理由",
+      "description": "提出该项请求时填写文件名称、文号、制定机关、被援引条款及违法理由；不把规章纳入行政诉讼法第五十三条的附带审查对象，并核对提出阶段。",
+      "type": "multiline",
+      "required": false,
+      "example": "请求一并审查被诉行为依据的某规范性文件具体条款，文件全文与争议条款说明附后。"
+    },
+    {
+      "key": "administrativeLosses",
+      "label": "损害及金额依据",
+      "description": "提出金钱请求时列具体项目、金额、计算口径、因果关系和证明材料；实体依据另按案件核对。",
+      "type": "multiline",
+      "required": false,
+      "example": "相关损失项目、计算明细与因果关系证据另列附件。"
+    },
+    {
+      "key": "administrativeEvidence",
+      "label": "证据清单",
+      "description": "逐项记载名称、来源、证明目的及对应材料位置；由被告举证的事项不转为原告当然承担。",
+      "type": "list",
+      "required": false,
+      "example": [
+        {
+          "name": "行政决定书及送达凭证",
+          "source": "示例区某行政局制作，申请人保存的纸质副本",
+          "purpose": "证明争议行政行为的内容、实施主体及送达时间。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "证据名称",
+          "description": "填写可识别的证据或卷宗材料名称。",
+          "type": "text",
+          "required": true,
+          "example": "行政决定书及送达凭证"
+        },
+        {
+          "key": "source",
+          "label": "证据来源",
+          "description": "填写制作、保管或取得主体，区分原件、复印件、电子件。",
+          "type": "text",
+          "required": true,
+          "example": "示例区某行政局制作，申请人保存的纸质副本"
+        },
+        {
+          "key": "purpose",
+          "label": "证明目的",
+          "description": "填写对应待证事实，必要时列明页码。",
+          "type": "multiline",
+          "required": true,
+          "example": "证明争议行政行为的内容、实施主体及送达时间。"
+        }
+      ]
+    },
+    {
+      "key": "administrativeWitnesses",
+      "label": "证人信息",
+      "description": "有证人的，写明姓名、住所、联系方式与拟证明的事实。",
+      "type": "multiline",
+      "required": false,
+      "example": "王某，住所地某市示例区，拟证明现场告知的经过，联系方式另附。"
+    },
+    {
+      "key": "administrativeCourt",
+      "label": "受诉法院",
+      "description": "填写本次行政诉讼有管辖权的法院全称，不自动沿用原案件法院。",
+      "type": "text",
+      "required": true,
+      "example": "某市示例区人民法院"
+    },
+    {
+      "key": "signer",
+      "label": "签署人",
+      "description": "填写实际签署的自然人姓名或单位全称，按需签名或者盖章。",
+      "type": "text",
+      "required": true,
+      "example": "张某"
+    },
+    {
+      "key": "date",
+      "label": "落款日期",
+      "description": "填写文书落款日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年11月30日"
+    },
+    {
+      "key": "attachments",
+      "label": "附件及份数",
+      "description": "填写提交的副本及随附材料、份数。",
+      "type": "multiline",
+      "required": false,
+      "example": "按被告人数提交的起诉状副本、主体身份证明、被诉行为及利害关系材料、送达凭证、授权委托材料和证据清单。"
+    }
+  ]
+}

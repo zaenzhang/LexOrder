@@ -1,0 +1,288 @@
+{
+  "jurisdiction": "cn-mainland",
+  "version": "2026.12.06-contentb.1",
+  "status": "draft",
+  "notes": [
+    "LW-CONTENT-B 补充规则；核对日为2026年12月6日。与中国内地既有规则配套使用，原有一般起诉、上诉、民事再审、执行和诉前保全期间继续适用各自条目。",
+    "本增量仅收录既有公历日、月、年计算核心可表达的固定期间。法院指定的举证期、执行程序或标的执行终结前等事件边界，见 CONTENTB-DEADLINE-COVERAGE.md，不伪装成统一日数。",
+    "中华人民共和国行政复议法于2023年9月1日修订，2024年1月1日起施行。六十日申请期限按公历日计算；该法第八十八条将三日、五日、七日、十日规定为工作日，这些工作日期间不进入本增量。",
+    "2026年行政诉讼起诉期限司法解释及2025年执行异议之诉司法解释的适用边界已在覆盖说明中核对；既有一般规则、最长限制、期间扣除和特别规定仍须结合案件事实判断。提醒天数为产品默认值。"
+  ],
+  "rules": [
+    {
+      "id": "admin-reconsideration-application-60d",
+      "name": "申请行政复议的一般期限（已依法告知）",
+      "status": "draft",
+      "amount": 60,
+      "unit": "day",
+      "trigger": "已依法告知复议权利、复议机关和申请期限时，申请人知道或者应当知道行政行为之日",
+      "basis": [
+        {
+          "law": "中华人民共和国行政复议法",
+          "article": "第二十条、第二十一条、第八十八条、第九十条",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_70518816df484be18f6b38fa295750bb.html"
+        },
+        {
+          "law": "中华人民共和国民事诉讼法",
+          "article": "第八十五条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        }
+      ],
+      "remindDays": [30, 7, 1],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "只计算已经依法告知且无法律规定更长期间、无障碍扣除情形的一般六十日申请期限；六十日不是六十个工作日。",
+        "未告知复议权利、复议机关或申请期限的，另核知道或者应当知道上述复议信息之日以及知道或者应当知道行政行为内容之日起一年的上限，不直接套用本条触发日。",
+        "不可抗力或者其他正当理由导致的耽误，须核对障碍发生、消除及剩余期间，不能把障碍消除日直接当作重新享有完整六十日的起算日。另核行政行为作出后不动产二十年、其他事项五年的最长限制。",
+        "本条是向行政复议机关提出申请的期间，不是复议机关审理期限，也不是复议决定后的十五日起诉期间；复议前置范围另按第二十三条认定。"
+      ],
+      "parameters": { "makeupWorkdayCounts": true }
+    },
+    {
+      "id": "admin-defense-evidence-15d",
+      "name": "行政一审普通程序被告答辩及举证期间",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "被告行政机关收到起诉状副本的有效送达日",
+      "basis": [
+        {
+          "law": "中华人民共和国行政诉讼法",
+          "article": "第三十四条、第三十六条、第六十七条、第一百零一条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-396.html"
+        },
+        {
+          "law": "最高人民法院关于适用《中华人民共和国行政诉讼法》的解释",
+          "article": "第一百零四条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-397.html"
+        },
+        {
+          "law": "中华人民共和国民事诉讼法",
+          "article": "第八十五条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        }
+      ],
+      "remindDays": [7, 3, 1],
+      "foreign": false,
+      "validFrom": "2017-07-01",
+      "validTo": null,
+      "notes": [
+        "本条限行政一审普通程序被告，期间内提交答辩状、作出被诉行政行为的证据和所依据的规范性文件；不能将民事举证期或行政原告举证期统一设为十五日。",
+        "不答辩不影响审理，不代表被告可以不履行举证责任。延期提供证据须符合第三十六条并经人民法院准许，申请本身不自动延长原期限。",
+        "简易程序的举证期限及书面答辩按行政诉讼法司法解释第一百零四条和法院通知另核，不套用本条固定日数。电子送达须按凭证核实有效送达日。"
+      ],
+      "parameters": { "makeupWorkdayCounts": true, "electronicServiceDate": "confirmed-receipt" }
+    },
+    {
+      "id": "admin-jurisdiction-objection-15d",
+      "name": "行政被告提出管辖权异议期间",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "行政诉讼被告收到起诉状副本的有效送达日",
+      "basis": [
+        {
+          "law": "最高人民法院关于适用《中华人民共和国行政诉讼法》的解释",
+          "article": "第十条、第十一条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-397.html"
+        },
+        {
+          "law": "中华人民共和国行政诉讼法",
+          "article": "第一百零一条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-396.html"
+        },
+        {
+          "law": "中华人民共和国民事诉讼法",
+          "article": "第八十五条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        }
+      ],
+      "remindDays": [7, 3, 1],
+      "foreign": false,
+      "validFrom": "2018-02-08",
+      "validTo": null,
+      "notes": [
+        "本条是行政诉讼被告在法院受理后提出管辖异议的期间；民事案件使用既有 civil-jurisdiction-objection-15d，不能只因日数相同互换法律依据。",
+        "发回重审、按第一审程序再审以及一审未依法提出而到二审才提出等情形，应按司法解释第十一条核对是否不予审查。",
+        "本条不计算对管辖异议裁定的上诉；符合上诉条件时，另用既有 admin-order-appeal-10d 并核实该裁定的送达日。"
+      ],
+      "parameters": { "makeupWorkdayCounts": true, "electronicServiceDate": "confirmed-receipt" }
+    },
+    {
+      "id": "admin-appeal-defense-15d",
+      "name": "行政二审答辩期间",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "本方收到对方上诉状副本的有效送达日",
+      "basis": [
+        {
+          "law": "最高人民法院关于适用《中华人民共和国行政诉讼法》的解释",
+          "article": "第一百零八条第二款、第三款",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-397.html"
+        },
+        {
+          "law": "中华人民共和国行政诉讼法",
+          "article": "第一百零一条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-396.html"
+        },
+        {
+          "law": "中华人民共和国民事诉讼法",
+          "article": "第八十五条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        }
+      ],
+      "remindDays": [7, 3, 1],
+      "foreign": false,
+      "validFrom": "2018-02-08",
+      "validTo": null,
+      "notes": [
+        "触发文书为对方上诉状副本，不是原审判决书、裁定书或本方提交上诉状之日。双方均上诉时，逐方分别核实收件日期。",
+        "对方当事人不提出答辩状，不影响人民法院审理。此期间不替代既有行政判决十五日或裁定十日上诉期间。"
+      ],
+      "parameters": { "makeupWorkdayCounts": true, "electronicServiceDate": "confirmed-receipt" }
+    },
+    {
+      "id": "admin-retrial-application-6m",
+      "name": "行政申请再审期间",
+      "status": "draft",
+      "amount": 6,
+      "unit": "month",
+      "trigger": "行政判决、裁定或者调解书发生法律效力之日，或已核实的法定特别事由知道或者应当知道之日",
+      "basis": [
+        {
+          "law": "最高人民法院关于适用《中华人民共和国行政诉讼法》的解释",
+          "article": "第一百一十条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-397.html"
+        },
+        {
+          "law": "中华人民共和国行政诉讼法",
+          "article": "第九十条、第九十一条、第一百零一条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-396.html"
+        },
+        {
+          "law": "中华人民共和国民事诉讼法",
+          "article": "第八十五条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        }
+      ],
+      "remindDays": [30, 7, 1],
+      "foreign": false,
+      "validFrom": "2018-02-08",
+      "validTo": null,
+      "notes": [
+        "通常以裁判或调解书生效日为起算事实，不能未经核实直接用收件日。六个月为公历月，不换算成一百八十日。",
+        "仅新证据足以推翻原判决、裁定，主要证据伪造，据以裁判的法律文书撤销或变更，以及审判人员贪污受贿、徇私舞弊、枉法裁判四类事由，按知道或者应当知道相应事由之日另起算。",
+        "民事再审使用既有 civil-retrial-application-6m；申请再审不自动停止原行政判决、裁定执行。此处不计算法院再审审查或再审审理期限。"
+      ],
+      "parameters": { "makeupWorkdayCounts": true }
+    },
+    {
+      "id": "admin-suit-extension-request-10d",
+      "name": "行政起诉期限因特殊情况耽误后的延长申请期间",
+      "status": "draft",
+      "amount": 10,
+      "unit": "day",
+      "trigger": "属于行政诉讼法第四十八条第二款特殊情况的起诉障碍消除之日",
+      "basis": [
+        {
+          "law": "中华人民共和国行政诉讼法",
+          "article": "第四十八条第二款、第一百零一条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-396.html"
+        },
+        {
+          "law": "最高人民法院关于适用行政诉讼起诉期限若干问题的解释",
+          "article": "第四条第二款、第三款、第十一条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/498801.html"
+        },
+        {
+          "law": "中华人民共和国民事诉讼法",
+          "article": "第八十五条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        }
+      ],
+      "remindDays": [3, 1],
+      "foreign": false,
+      "validFrom": "2026-05-01",
+      "validTo": null,
+      "notes": [
+        "本条是请求法院延长起诉期限的申请窗口，不是自动新增十日起诉期限，也不代表原起诉期限已被延长。是否满足法定特殊情况及障碍消除事实由人民法院认定。",
+        "第四十八条第一款的不可抗力或其他不属于自身原因的耽误适用扣除规则，不直接套用本条；2026年司法解释第四条细化了扣除与申请延长的不同情形。",
+        "这里的十日属于行政诉讼法期间，按公历日累计并依法处理末日；不得套用行政复议法第八十八条对复议法十日工作日的规定。"
+      ],
+      "parameters": { "makeupWorkdayCounts": true }
+    },
+    {
+      "id": "civil-preservation-review-5d",
+      "name": "当事人不服保全或先予执行裁定的复议期间",
+      "status": "draft",
+      "amount": 5,
+      "unit": "day",
+      "trigger": "当事人收到保全或者先予执行裁定书的有效送达日",
+      "basis": [
+        {
+          "law": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释",
+          "article": "第一百七十一条",
+          "url": "https://www.court.gov.cn/fabu/xiangqing/353651.html"
+        },
+        {
+          "law": "中华人民共和国民事诉讼法",
+          "article": "第一百一十一条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        },
+        {
+          "law": "中华人民共和国民事诉讼法",
+          "article": "第八十五条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        }
+      ],
+      "remindDays": [3, 1],
+      "foreign": false,
+      "validFrom": "2022-04-10",
+      "validTo": null,
+      "notes": [
+        "向作出保全或者先予执行裁定的人民法院申请复议一次，复议期间不停止裁定执行；不是向上一级人民法院提出普通上诉。",
+        "本条针对裁定本身。认为执行保全裁定的实施行为违法，或案外人主张实体权利排除保全，应区分执行行为异议、案外人异议等救济，不能统一套用五日。",
+        "法院收到复议申请后的审查期间不属于本条计算结果；诉前保全后起诉或申请仲裁仍使用既有 civil-presuit-preservation-30d。"
+      ],
+      "parameters": { "makeupWorkdayCounts": true, "electronicServiceDate": "confirmed-receipt" }
+    },
+    {
+      "id": "execution-objection-nonacceptance-review-10d",
+      "name": "执行异议不予受理或驳回申请裁定的复议期间",
+      "status": "draft",
+      "amount": 10,
+      "unit": "day",
+      "trigger": "异议人收到执行异议不予受理或者因不符合受理条件驳回申请裁定的有效送达日",
+      "basis": [
+        {
+          "law": "最高人民法院关于人民法院办理执行异议和复议案件若干问题的规定",
+          "article": "第二条第三款（2020年修正）",
+          "url": "https://www.sdcourt.gov.cn/ytlzfy/zxsj/9027455/index.html"
+        },
+        {
+          "law": "最高人民法院关于审理执行异议之诉案件适用法律问题的解释",
+          "article": "第一条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/471731.html"
+        },
+        {
+          "law": "中华人民共和国民事诉讼法",
+          "article": "第八十五条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        }
+      ],
+      "remindDays": [3, 1],
+      "foreign": false,
+      "validFrom": "2021-01-01",
+      "validTo": null,
+      "notes": [
+        "本条针对不符合受理条件的程序裁定，向上一级人民法院申请复议；与实体审查后驳回执行异议的救济分开选择。",
+        "执行行为异议实体裁定复议沿用 execution-act-review-10d；案外人对执行标的异议实体裁定后的起诉沿用 execution-third-party-suit-15d，不能因为名称都有驳回就混用期限。",
+        "2020年修正文本引用的民事诉讼法第二百二十五条、第二百二十七条，在现行2023年修正民事诉讼法中对应第二百三十六条、第二百三十八条。2025年执行异议之诉解释第一条另明确超过异议提出阶段而不予受理时依法另行主张权利。"
+      ],
+      "parameters": { "makeupWorkdayCounts": true, "electronicServiceDate": "confirmed-receipt" }
+    }
+  ]
+}
