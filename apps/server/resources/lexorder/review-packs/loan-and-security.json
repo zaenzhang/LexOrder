@@ -1,0 +1,396 @@
+{
+  "id": "loan-and-security",
+  "version": "1.0.0",
+  "jurisdiction": "cn-mainland",
+  "jurisdictionVersion": "0.1.4",
+  "language": "zh-Hans",
+  "status": "draft",
+  "title": "借款与担保",
+  "description": "从借款、保证、抵押、质押合同及所提供的附件中提取借款条件和担保安排。",
+  "columns": [
+    {
+      "key": "parties",
+      "title": "借款相关主体",
+      "question": "文件如何列明贷款人、借款人、保证人、抵押人或出质人？摘录载明的主体及其角色。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第470条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第667条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第681条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第400条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第427条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "principal",
+      "title": "本金及币种",
+      "question": "文件列明的借款种类、本金数额和币种是什么？授信额度与单笔借款并列时分别摘录。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第668条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "purpose",
+      "title": "用途及监督",
+      "question": "文件限定的借款用途是什么？摘录其写明的用途证明、用款监督和改变用途时的处理。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第668条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第672条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第673条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "disbursement",
+      "title": "放款安排",
+      "question": "文件列明的放款日期、金额、方式或前提条件分别是什么？涉及分批放款时分批摘录。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第668条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第671条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "repayment",
+      "title": "期限及本金偿还",
+      "question": "文件写明的借款期限和本金偿还时间、方式或分期安排是什么？",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第668条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第675条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "interest",
+      "title": "利息条款",
+      "question": "文件约定的正常利率、计息基数、起止点及付息时间是什么？无息或浮动计息的表述按原文摘录。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第668条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第674条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第680条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "default",
+      "title": "逾期或提前到期",
+      "question": "文件对逾期利息或提前到期写明了什么？摘录所列触发条件、计算方式、通知期限或程序。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第673条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第676条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第470条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "guarantee-mode",
+      "title": "保证方式及主债权",
+      "question": "文件如何表述保证方式和启动保证责任的条件？摘录所指向的主债权、债务人履行期限及合同编号。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第681条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第684条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第686条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "guarantee-period",
+      "title": "保证范围及期间",
+      "question": "文件列出哪些保证责任项目、最高额或例外？保证期间的起算点和期限是怎样写的？",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第684条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第690条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第691条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第692条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "collateral",
+      "title": "抵押或质押",
+      "question": "文件列明了哪些抵押物或质物、担保范围及办理登记或交付的约定？摘录财产标识、数量以及约定的负责方或时点。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第389条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第400条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第402条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第403条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第427条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第429条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    }
+  ],
+  "reviewHistory": [
+    {
+      "date": "2026-12-06",
+      "status": "draft",
+      "notes": "初稿。对照最高人民法院公开的《中华人民共和国民法典》核对引注及其对应的摘录范围，待专业复核。"
+    }
+  ],
+  "notes": "合同与单列担保文件分别指明出处。保证方式、责任范围和期间均按文件记载摘录。"
+}

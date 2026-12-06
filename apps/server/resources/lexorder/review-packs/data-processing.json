@@ -1,0 +1,460 @@
+{
+  "id": "data-processing",
+  "version": "1.0.0",
+  "jurisdiction": "cn-mainland",
+  "jurisdictionVersion": "0.1.4",
+  "language": "zh-Hans",
+  "status": "draft",
+  "title": "数据处理条款",
+  "description": "从数据处理协议、合同附件及所提供的数据政策中提取数据处理安排。",
+  "columns": [
+    {
+      "key": "roles",
+      "title": "参与方及处理角色",
+      "question": "文件如何列明参与方及其角色？摘录个人信息处理者、共同处理方、受托人、接收方或其他明示角色及分工。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第17条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第20条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第21条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第23条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "data-scope",
+      "title": "数据类别和范围",
+      "question": "文件列出哪些数据类别、字段、涉及的个人类别或处理范围？敏感个人信息和重要数据按文件的原有标识摘录。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第17条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第28条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "网络数据安全管理条例",
+          "article": "第12条",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1734",
+          "effectiveDate": "2025-01-01",
+          "version": "国务院令第790号公布本",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "purpose-and-basis",
+      "title": "处理目的、方式及所列依据",
+      "question": "文件对处理目的及方式写了什么？摘录其明示的同意、合同履行或其他处理依据表述。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第13条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第17条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第21条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "网络数据安全管理条例",
+          "article": "第12条",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1734",
+          "effectiveDate": "2025-01-01",
+          "version": "国务院令第790号公布本",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "retention",
+      "title": "处理与保存期限",
+      "question": "文件分别约定了怎样的委托处理期限和数据保存期限？摘录起算事件、期限或确定期限的方法。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第17条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第19条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第21条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "transfer-domestic",
+      "title": "境内共享及转委托",
+      "question": "文件列明哪些境内接收方或次级受托方？摘录约定的数据范围、用途、告知或同意、转委托授权和监督安排。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第21条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第23条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "网络数据安全管理条例",
+          "article": "第12条",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1734",
+          "effectiveDate": "2025-01-01",
+          "version": "国务院令第790号公布本",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "cross-border",
+      "title": "向境外提供",
+      "question": "文件写明的境外接收方、目的地、提供的数据类别及采用的出境安排是什么？摘录约定的告知、同意及联系人。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第38条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第39条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "sensitive",
+      "title": "敏感个人信息安排",
+      "question": "文件对其列明的敏感个人信息写明了哪些处理目的、必要性、权益影响、告知、同意或保护措施？",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第28条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第29条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第30条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "individual-rights",
+      "title": "个人权利请求",
+      "question": "文件规定通过何种渠道提出查阅、复制、更正或删除等请求？摘录受理人、核实、转交或答复的安排。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第45条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第46条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第47条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第50条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "safeguards",
+      "title": "安全措施及监督",
+      "question": "文件具体约定了哪些技术或管理措施？摘录负责方、监督或核查方式以及文件写明的记录要求。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第21条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第51条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "网络数据安全管理条例",
+          "article": "第9条",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1734",
+          "effectiveDate": "2025-01-01",
+          "version": "国务院令第790号公布本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "网络数据安全管理条例",
+          "article": "第12条",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1734",
+          "effectiveDate": "2025-01-01",
+          "version": "国务院令第790号公布本",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "incident-response",
+      "title": "安全事件响应",
+      "question": "文件对安全事件的发现、处置、内部通报和对外通知有何安排？摘录通知对象、时限、联系方式和内容。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第57条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "网络数据安全管理条例",
+          "article": "第11条",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1734",
+          "effectiveDate": "2025-01-01",
+          "version": "国务院令第790号公布本",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "return-delete",
+      "title": "返还、删除及留存例外",
+      "question": "文件对委托结束或保存期限届满后的返还、删除、备份清理、证明或留存例外写了什么？",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第19条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第21条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第47条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "impact-assessment",
+      "title": "影响评估与记录",
+      "question": "文件对个人信息保护影响评估、提供协助和保存评估或处理记录写了什么？摘录约定的触发条件、负责人和期限。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第55条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国个人信息保护法",
+          "article": "第56条",
+          "url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+          "effectiveDate": "2021-11-01",
+          "version": "2021-08-20 通过本",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    }
+  ],
+  "reviewHistory": [
+    {
+      "date": "2026-12-06",
+      "status": "draft",
+      "notes": "初稿。对照中国网信网公开的《中华人民共和国个人信息保护法》及司法部国家行政法规库的《网络数据安全管理条例》核对引注及对应的摘录范围，待专业复核。"
+    }
+  ],
+  "notes": "覆盖个人信息和网络数据处理条款。分开摘录文件中明示的处理活动、角色和义务，保留文件所用术语。"
+}

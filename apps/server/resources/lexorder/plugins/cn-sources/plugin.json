@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "lexorder-cn-sources",
+  "version": "1.0.0",
+  "description": "中国内地法律来源登记表、来源导航和人工导入正文。",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Lexorder 国内资料源"
+      }
+    },
+    "org.lexorder": {
+      "jurisdiction": "cn-mainland",
+      "language": "zh-Hans",
+      "status": "draft",
+      "verifiedOn": "2026-12-06",
+      "sourceRegistryVersion": "1.0.0"
+    }
+  }
+}

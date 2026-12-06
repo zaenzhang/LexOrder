@@ -1,0 +1,321 @@
+{
+  "id": "lease",
+  "version": "1.0.0",
+  "jurisdiction": "cn-mainland",
+  "jurisdictionVersion": "0.1.4",
+  "language": "zh-Hans",
+  "status": "draft",
+  "title": "租赁",
+  "description": "从财产租赁合同及所提供的附件中提取租赁物、租金、使用、维修与返还安排。",
+  "columns": [
+    {
+      "key": "parties",
+      "title": "租赁双方",
+      "question": "文件将谁列为出租人及承租人？摘录双方的名称或姓名及文件所列住所。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第470条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第703条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "asset",
+      "title": "租赁物及用途",
+      "question": "文件如何描述租赁物的名称、数量、位置、标识及允许的用途？",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第704条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第709条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "term",
+      "title": "租赁期限及续租",
+      "question": "文件载明的起止日期、计租起点、续租条件或提出续租的期限分别是什么？",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第704条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第705条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第734条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "delivery",
+      "title": "交付及交接",
+      "question": "文件约定何时何地交付租赁物？摘录约定的交付状态、随附物品及交接手续。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第704条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第708条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "rent",
+      "title": "租金及支付",
+      "question": "文件写明的租金、计价单位、调整方法、支付周期及支付方式分别是什么？",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第704条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第721条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "deposit-fees",
+      "title": "押金及其他费用",
+      "question": "文件写明的租赁押金金额、支付时点、扣减或退还条件是什么？摘录约定的水电费、物业费等其他费用及承担方。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第470条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06",
+          "notes": "合同一般条款依据，提问仅摘录文件写明的费用和履行安排。"
+        }
+      ]
+    },
+    {
+      "key": "maintenance",
+      "title": "维修和费用",
+      "question": "文件如何分配维修义务和费用？摘录报修渠道、维修时限及维修期间租金或租期调整的约定。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第712条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第713条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "alterations",
+      "title": "装修或改造",
+      "question": "文件对装修、改造、增设物件分别约定了哪些同意手续、费用承担及恢复原状要求？",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第715条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "sublease",
+      "title": "转租安排",
+      "question": "文件如何表述转租是否允许、需取得的同意、转租期限及违反约定的处理？",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第716条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第717条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "termination",
+      "title": "解除及通知",
+      "question": "文件约定哪些提前解除事由、通知方式或期限？摘录欠租等情形中写明的催告及解除条件。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第562条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第722条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "key": "return",
+      "title": "返还及验收",
+      "question": "文件规定在何时、何地、以何种状态返还租赁物？摘录约定的交接、验收及逾期返还处理。",
+      "options": [
+        "未找到",
+        "不适用",
+        "不明确"
+      ],
+      "citations": [
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第733条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        },
+        {
+          "law": "中华人民共和国民法典",
+          "article": "第470条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "effectiveDate": "2021-01-01",
+          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "retrievedDate": "2026-12-06"
+        }
+      ]
+    }
+  ],
+  "reviewHistory": [
+    {
+      "date": "2026-12-06",
+      "status": "draft",
+      "notes": "初稿。对照最高人民法院公开的《中华人民共和国民法典》核对引注及其对应的摘录范围，待专业复核。"
+    }
+  ],
+  "notes": "适用于一般财产租赁。租赁清单、交接单和补充协议在已提供时与主合同一并摘录。"
+}
