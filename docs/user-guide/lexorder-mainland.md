@@ -1,0 +1,18 @@
+# Lexorder mainland matter tools
+
+Select the intended project before using matter tools. The project's forum and governing-law settings are independent of the interface language. Mainland templates and legal sources remain Chinese even when the interface is English; a content-language note identifies this.
+
+| Entry | Operation | Detailed Chinese guide |
+| --- | --- | --- |
+| Project Home → jurisdiction badge / case details | Set the forum, governing law, parties, court, cause, region and received date. Review existing deadline candidates after a forum change. | [Case context](01-jurisdiction.md) |
+| Project Home → deadline candidates | Calculate a candidate with its rule and date basis, edit its label, and confirm it for Calendar. Imported mainland calendars use China time when no explicit timezone is provided. | [Deadlines](03-deadlines.md) |
+| Project Home → document template | Choose a mainland template, fill fields, and generate a draft. The assistant's drafting/restyling tools use the same service and attach the required generated-content mark. | [Drafting and marks](05-drafting.md) |
+| Project Home → Evidence catalog | Save an ordered material list and generate matching Word/PDF documents. | [Evidence catalog](evidence-catalog.md) |
+| Review library → import review pack | Import a pack, inspect its contents and use its prompts in reviews. Settings → Customization also lists installed packs. | [Review packs and sources](06-reviews-research.md) |
+| Settings → Customization → research sources | Inspect the enabled mainland source directory and configure available research connections. Existing upstream sources and connectors remain available. | [Research](06-reviews-research.md) |
+| Project chat → Cite check | Extract and verify citations from the selected session, inspect source/version/quote results and export the report. The bundled library describes its coverage; missing material is reported rather than inferred. | [Citation verification](07-cite-check.md) |
+| Navigation rail → SMS inbox | Paste or import court messages, review parsed candidates, select a matter and record delivery information. Project Home also opens SMS import for the current matter. | [SMS and delivery](08-sms-service.md) |
+| Navigation rail → matter ledger | Inspect matter fields, import a spreadsheet with a preview, edit records and export the ledger. Clicking a matter opens its project. | [Ledger](09-ledger-watch.md) |
+| Navigation rail → Today; Project Home → delivery and feed panels | Inspect deadlines and recorded delivery/case changes. Settings → Customization configures tracking/research service credentials; external requests use those services when enabled. | [Today and watch](09-ledger-watch.md) |
+
+Assistant tools are scoped to the current session/project using the existing access rules. These entries are available in the integrated trial; their GUI, external-service and legal-content acceptance remains separate from typechecking and packaging.

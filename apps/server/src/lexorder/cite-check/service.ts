@@ -8,7 +8,7 @@ import {
   type CiteCheckMarkInput,
   type CiteCheckReport,
   type CiteCheckRow,
-} from "@legalwork/types/lexorder-cite-check";
+} from "../schema.js";
 import { ApiError } from "../../errors.js";
 import { withFileWriteLock } from "../../file-write-lock.js";
 import { projectLexorderPath, readJson, writeJson } from "../json-store.js";

@@ -1,3 +1,7 @@
+import { LedgerPage } from "@/lexorder/ledger/ledger-page";
+import { SmsInbox } from "@/lexorder/sms/sms-inbox";
+import { TodayPage } from "@/lexorder/watch/today-page";
+import { p6Text } from "@/lexorder/p6-ui";
 import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { workspaceFileRoot } from "@legalwork/types/workspace";
 import { timePage } from "../domains/back-office/time-routes";
@@ -2461,6 +2465,22 @@ export function SessionRoute() {
   const scheduledPage = mainPage === "scheduled";
   const calendarPage = mainPage === "calendar";
   const homePage = location.pathname === "/home" || (!selectedSessionId && isSessionIndexRoute(location.pathname) && new URLSearchParams(location.search).get("view") !== "workspace");
+  const lexorderPage = location.pathname === "/home" ? new URLSearchParams(location.search).get("lexorder") : null;
+  const openLexorderMatter = (workspaceId: string) => {
+    const workspace = workspaces.find(item => workspaceServerId(item) === workspaceId || item.id === workspaceId);
+    if (workspace) navigate(workspaceProjectRoute(workspace.id));
+  };
+  const askSmsAssistant = async ({ rawText, workspaceId }: { rawText: string; workspaceId?: string }) => {
+    const workspace = projectPickerWorkspaces.find(item => item.preset !== "wiki" && item.preset !== "main-assistant" &&
+      (workspaceId ? workspaceServerId(item) === workspaceId || item.id === workspaceId : item.id === selectedWorkspaceId));
+    if (!workspace) {
+      toast.error(t("lexorder.p6.sms.choose_case_first"));
+      return;
+    }
+    const id = await handleCreateChatInWorkspace(workspace.id);
+    if (id) useComposerStateStore.getState().setDraft(id,
+      `请按 cn-court-sms 技能识别以下法院短信，给出供我核对的字段和依据。短信原文如下。\n\n${rawText}`);
+  };
   const homeEntryProjectId = routeWorkspaceId || homeProjectIdFromSearch(location.search);
   const homeDefaultProjectId = sidebarWorkspaces.find(workspace => workspace.id === selectedWorkspaceId)?.id
     ?? sidebarWorkspaces.find(workspace => workspace.id === readLastProjectId())?.id
@@ -2748,6 +2768,7 @@ export function SessionRoute() {
       </Dialog>
     )}
     <SessionPage
+      onAskSmsAssistant={input => void askSmsAssistant(input)}
       selectEmbeddedWorkspace={selectEmbeddedWorkspace}
       timeWorkspaceId={timeChatWorkspace?.id}
       fileWorkspaceGroups={fileWorkspaceGroups}
@@ -2902,6 +2923,16 @@ export function SessionRoute() {
           <CalendarView client={client}
             projects={projectPickerWorkspaces.flatMap(workspace => { const endpoint = resolveWorkspaceEndpoint(workspace, { baseUrl, token, hostToken }); return endpoint ? [{ id: workspace.id, name: workspace.displayNameResolved || workspace.name || workspace.id, workspaceId: endpoint.workspaceId, client: endpoint.client }] : []; })}
             remoteSources={[]} />
+        ) : lexorderPage === "ledger" || lexorderPage === "today" || lexorderPage === "sms" ? (
+          client ? lexorderPage === "ledger" ? <LedgerPage client={client} onOpenMatter={openLexorderMatter} />
+            : lexorderPage === "today" ? <TodayPage client={client} onOpenMatter={openLexorderMatter} />
+            : <main className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-8">
+                <div className="mx-auto max-w-3xl space-y-4">
+                  <h1 className="font-heading text-2xl font-semibold">{p6Text("lexorder.p6.sms.title")}</h1>
+                  <SmsInbox client={client} onAskAssistant={input => void askSmsAssistant(input)} />
+                </div>
+              </main>
+          : <PageLoading><PageLoadingSpinner /></PageLoading>
         ) : homePage ? (
           <AppHome
             workspaces={sidebarWorkspaces}

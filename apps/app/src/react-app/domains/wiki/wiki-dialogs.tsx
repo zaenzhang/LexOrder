@@ -1,3 +1,5 @@
+import { resolveContentLocale } from "@/lexorder/content-locale";
+
 import { WikiDiffStats } from "./wiki-diff";
 import { WikiRevisionDialog } from "./wiki-revision-dialog";
 import { useEffect, useState, type FormEvent } from "react";
@@ -67,7 +69,8 @@ function LocalFolderField(props: { value: string; onChange: (value: string) => v
 }
 
 export function CreateWikiDialog(props: { client: LegalworkServerClient; serverUrl: string; wikis: WikiVault[]; onClose: () => void; onCreate: (input: WikiCreateInput) => Promise<void>; onJoin: (input: { wikiId: string; root?: string }) => Promise<void> }) {
-  const language = useLocale() === "de" ? "de" : "en";
+  const interfaceLanguage = useLocale();
+const { contentLanguage: language } = resolveContentLocale("research-wiki", { interfaceLanguage });
   const { prefs } = useLocal();
   const [tab, setTab] = useState<"create" | "join">("create");
   const [shared, setShared] = useState(false);

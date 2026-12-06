@@ -3,7 +3,7 @@ import { posix } from "node:path";
 import { DOMParser, type Document, type Element } from "@xmldom/xmldom";
 import { strFromU8, unzipSync } from "fflate";
 import { z } from "zod";
-import { MatterPartySchema, type MatterParty } from "@legalwork/types/lexorder-matter";
+import { MatterPartySchema, type MatterParty } from "../schema.js";
 import type { MatterLedgerImportResult, MatterLedgerImportRow } from "@legalwork/types/lexorder-matter-ledger";
 import { ApiError } from "../../errors.js";
 import { withFileWriteLock } from "../../file-write-lock.js";

@@ -12,7 +12,7 @@ import {
   type RegisteredDeadline,
   type RescheduleDateCandidateInput,
   type RescheduleDateCandidateResult,
-} from "@legalwork/types/lexorder-dates";
+} from "../schema.js";
 import { z } from "zod";
 import type { CalendarStore } from "../../calendar/store.js";
 import { ApiError } from "../../errors.js";

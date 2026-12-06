@@ -1,3 +1,7 @@
+import { useLocale } from "@/i18n/use-locale";
+import { ContentLanguageNote } from "@/lexorder/content-language-note";
+import { resolveContentLocale } from "@/lexorder/content-locale";
+
 import { reviewColumnLabel } from "./review-labels";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -7,7 +11,7 @@ import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { contentLocale, t } from "@/i18n";
+import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { HubTabs } from "../settings/segmented-tabs";
 import { ReviewError, ReviewSelect } from "./review-ui";
@@ -16,7 +20,9 @@ import { ReviewLibraryEditor } from "./review-library-editor";
 export function ReviewLibraryDialog({ client, workspaceId, review, onClose, onWrite }: {
   client: LegalworkServerClient; workspaceId: string; review?: SavedReview; onClose: () => void; onWrite?: () => void;
 }) {
-  const cache = useQueryClient(), language = contentLocale();
+const interfaceLanguage = useLocale();
+const { contentLanguage: language } = resolveContentLocale("builtin-review", { interfaceLanguage });
+  const cache = useQueryClient();
   const query = useQuery({ queryKey: ["review-library", workspaceId, language], queryFn: () => client.reviewLibrary(workspaceId, language) });
   const [view, setView] = useState<"sets" | "prompts">("sets");
   const [search, setSearch] = useState("");
@@ -51,7 +57,7 @@ export function ReviewLibraryDialog({ client, workspaceId, review, onClose, onWr
       </div>
       <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
         <div className="max-h-48 min-h-0 overflow-y-auto border-b p-2 sm:max-h-none sm:w-[42%] sm:shrink-0 sm:border-b-0 sm:border-r">
-          {choices.map(item => <button key={item.id} type="button" aria-pressed={choice?.id === item.id} disabled={add.isPending} onClick={() => setSelected(item.id)} className={cn("mb-1 block w-full rounded-lg px-3 py-3 text-left hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring", choice?.id === item.id && "bg-muted/60")}><span className="block text-sm font-medium">{item.title}</span><span className="mt-1 block text-xs text-muted-foreground">{view === "sets" ? t("review.prompt_count", { count: item.columns.length }) : reviewColumnLabel(item.columns[0].kind)}</span></button>)}
+          {choices.map(item => <button key={item.id} type="button" aria-pressed={choice?.id === item.id} disabled={add.isPending} onClick={() => setSelected(item.id)} className={cn("mb-1 block w-full rounded-lg px-3 py-3 text-left hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring", choice?.id === item.id && "bg-muted/60")}><span className="block text-sm font-medium">{item.title}</span>{item.entry.source === "builtin" && <ContentLanguageNote contentLanguage={item.entry.language} className="block" />}<span className="mt-1 block text-xs text-muted-foreground">{view === "sets" ? t("review.prompt_count", { count: item.columns.length }) : reviewColumnLabel(item.columns[0].kind)}</span></button>)}
           {!choices.length && <p className="p-4 text-sm text-muted-foreground">{t(query.isPending ? "review.loading" : "review.library_empty")}</p>}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-6" aria-label={t("review.inspect_prompt")}>

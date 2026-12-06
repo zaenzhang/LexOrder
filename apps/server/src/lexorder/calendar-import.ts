@@ -1,4 +1,4 @@
-import { CN_DEADLINE_TIME_ZONE } from "@legalwork/types/lexorder-dates";
+import { CN_DEADLINE_TIME_ZONE } from "./schema.js";
 import type { CalendarStore } from "../calendar/store.js";
 
 export function importCnCalendar(

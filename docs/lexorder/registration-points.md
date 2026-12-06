@@ -1,5 +1,23 @@
 # Lexorder 上游文件接入点
 
+## 首位大陆律师内测 · 证据目录（2026-12-06）
+
+| 文件与行号 | 行数 | 用途 |
+| --- | ---: | --- |
+| `packages/types/package.json:41` | 1 | 导出证据清单、导出快照及实际页码映射共享类型。 |
+| `apps/app/src/react-app/domains/workspace/project-home.tsx:7、172` | 2 | 在普通案件标题旁挂载证据目录入口，沿用文件打开动作。 |
+| `apps/app/src/i18n/locales/zh.ts:9`、`en.ts:8` | 各 51 | 证据选择、保存、排序、来源和导出状态文案。 |
+| `apps/server/src/routes/lexorder.ts:3、10、45、48、64` | 新增 10，调整 2 | 沿用案件范围与写权限，登记清单读写及一次配套导出；元数据根和材料根分别传递。 |
+| `apps/server/src/opencode-plugins/lexorder-tools.ts:5、11、17、41、93` | 新增 32，调整 2 | 登记证据清单、配套合订和上次目录读取工具；导出沿用同一页码映射。 |
+| `scripts/help-docs.mjs:110` | 1 处追加 | 证据弹窗与帮助页对应，不改现有路由映射。 |
+| `apps/server/package.json`；`lexorder/{legal-context-store,model-mirrors,matter/store}.ts`；`ocr/runtime.ts` | 构建追加 1 项，4 处 import | 沿用 schema bundle 把共享 TS 运行时值内联成 JS；安装版不依赖开发期 types 包。证据 store 和 route 使用同一叶模块。 |
+| `packages/opencode-release/build/prepare.mjs:14、18、71、124` | 来源校验接入 | 固定生产者及已审阅消费端包装脚本，完整生产 manifest 和单平台接收范围分别保留；声明纳入准备身份。 |
+| `.gitignore` | 1 | 忽略本地内测下载缓存，不让固定引擎/构建工具归档进入源码交付。 |
+| `apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md:33` | 1 | 证据目录问题路由至对应帮助页。 |
+| `docs/user-guide/index.md`、`screens.md`、`projects-sharing.md` | 4 | 普通入口和证据帮助索引；`screens.json` 由 `docs:generate` 生成。 |
+
+其余证据服务、面板、技能、中文手册、合成案件、生产交接声明及专用本地打包入口均为新增文件。没有改 Rust、既有数据归属、应用标识或开关。开发版、实际导出及干净机器核对仍由张执行，typecheck 和打包记录见 [release.md](release.md)。
+
 ## 0A 第一步 · 独立发行
 
 | 文件与起始行 | 行数 | 用途 |
@@ -517,3 +535,55 @@ trial.notice_title
 | `apps/app/src/react-app/domains/recorder/recorder-setup.tsx:32、528` | 2 | 在首次录音设置里显示同样的来源错误。 |
 | `apps/app/src/i18n/locales/zh.ts:51–80` | 30 | 登记简体中文模型与下载源文案。 |
 | `apps/app/src/i18n/locales/en.ts:50–79` | 30 | 登记英文模型与下载源文案。 |
+
+## LW-3T-R + P2/P4/P5/P5C/P6 集成（2026-12-06）
+
+本轮仅主对话编码。先核对 162 个上游新增路径与 62 个本地路径无重叠，再无冲突合入 origin/main；保持 main、MERGE_HEAD 与全部未提交修改。下表为本轮对已有文件的注册或契约接线点，行号对应当前源码；新功能集中在 lexorder 命名空间。
+
+| 已有文件与注册行号 | 本轮接线用途 |
+| --- | --- |
+| `apps/app/src/app/lib/legalwork-server.ts:1768、1769、2044` | 台账导入超时；沿用客户端及会话凭据 |
+| `apps/app/src/i18n/locales/de.ts:18、19、85、86、87` | 补入阶段提供的德文翻译 |
+| `apps/app/src/i18n/locales/en.ts:8、9、439、440、441` | 英文新入口/状态/设置/错误及文书操作翻译 |
+| `apps/app/src/i18n/locales/zh.ts:9、10、440、441、442` | 中文新入口/状态/设置/错误及文书操作翻译 |
+| `apps/app/src/lexorder/legal-context-badge.tsx:14、29、33、34` | 法域切换复核期限，与期限面板使用同一查询键 |
+| `apps/app/src/lexorder/matter/matter-facts-form.tsx:12、51、180、184、185` | 法院/案由/区域及台账字段；排除 ledgerImport 对输入类型的污染 |
+| `apps/app/src/lexorder/statute-library-section.tsx:18、19、36、37、50` | 法规库覆盖说明 |
+| `apps/app/src/react-app/domains/reviews/review-library-picker.tsx:2、3、24、60` | 库选择器实际内容语言及英文内置内容说明 |
+| `apps/app/src/react-app/domains/reviews/review-prompt-library.tsx:1、3、36、87、91` | 审阅包导入、实际内容语言及说明 |
+| `apps/app/src/react-app/domains/session/chat/session-page.tsx:214、1251` | 向案件首页传递 SMS 助手动作 |
+| `apps/app/src/react-app/domains/session/sidebar/main-action-rail.tsx:3、4、116、117、122` | 短信、台账、今日三个普通导航入口 |
+| `apps/app/src/react-app/domains/session/surface/session-surface.tsx:1、3、2019、2143、2150` | 普通项目会话头追加核引入口 |
+| `apps/app/src/react-app/domains/settings/pages/shell-view.tsx:4、5、23、24、25` | 自定义页追加研究来源、资料包及服务凭据设置 |
+| `apps/app/src/react-app/domains/wiki/use-research-wiki.ts:1、13` | 研究 Wiki 内容语言统一解析 |
+| `apps/app/src/react-app/domains/wiki/wiki-dialogs.tsx:1、73` | 研究 Wiki 创建使用同一内容语言 |
+| `apps/app/src/react-app/domains/wiki/wiki-pane.tsx:1、403` | 研究 Wiki 英文内容说明 |
+| `apps/app/src/react-app/domains/workspace/create-project-modal.tsx:2、8、76、84、161` | 项目模板内容语言独立于案件法域及界面语言 |
+| `apps/app/src/react-app/domains/workspace/project-home.tsx:1、2、13、91、181` | 期限、文书、短信、送达和动态共用同一首页；保留证据和既有内容 |
+| `apps/app/src/react-app/domains/workspace/project-template-select.tsx:1、2、19、34` | 模板名称实际内容语言及英文内容说明 |
+| `apps/app/src/react-app/kernel/sync-events.ts:65、66` | 资料包/审阅库变化时刷新根查询 |
+| `apps/app/src/react-app/shell/session-route.tsx:1、2、2931、3233、3236` | 查询参数主视图与案件导航/SMS 助手会话入口统一 |
+| `apps/app/src/react-app/shell/settings-route.tsx:1、1855、2029、2565` | 仅实际 ShellCustomizationView 渲染处追加案件/连接状态参数 |
+| `apps/desktop/electron-builder.lexorder.yml:2、8、27、28、34` | 固定样例过滤，拒绝历史案件文件进入安装器；保留 Lexorder 标识 |
+| `apps/server/package.json:15、33` | 阶段资源随服务端分发；继续用 schema 叶 bundle 构建运行时校验器 |
+| `apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md:1` | 助手帮助主题映射 |
+| `apps/server/resources/lexorder/statutes/index.json:1` | 法规索引保留既有条目并追加 P5C 版本 |
+| `apps/server/src/lexorder/skills-install.ts:11、27、31、43、49` | 首次技能及资料源包复用原导入器及锁，不覆盖既有安装 |
+| `apps/server/src/opencode-plugins/lexorder-tools.ts:2、3、284、292、299` | 统一追加五阶段工具，旧法规工具补齐会话上下文，保留证据及上游工具 |
+| `apps/server/src/request-resource-change.ts:4` | 审阅包导入映射到 reviews 资源变更 |
+| `apps/server/src/routes/calendar.ts:1、2` | 无显式时区的内地案件日历导入使用中国时区 |
+| `apps/server/src/routes/lexorder.ts:1、4、402、413、416` | 统一注册 P2/P4/P5/P5C/P6 路由；原有证据路由保留 |
+| `apps/server/src/server.ts:34、177、2984、2985、3222` | 挂载五阶段路由回调、可见案件集合、启动安装资源、scheduled runner 追加日检 |
+| `apps/server/src/wiki/agent-access.ts:183、184、225、230、233` | 合并五阶段当前案件/无案件工具路径，补齐证据工具，沿用原会话和范围校验 |
+| `docs/user-guide/index.md:21` | 统一大陆工具手册入口 |
+| `docs/user-guide/screens.json:7、8、104、105、106` | 由生成器重建完整屏幕清单 |
+| `docs/user-guide/screens.md:27、28、29、67` | 补普通入口与设置位置 |
+| `packages/types/package.json:38、39、93、94、95` | 追加 dates/review-pack/cite-check/service/matter-ledger 共享导出 |
+| `packages/types/src/lexorder-matter.ts:2` | 五项台账字段和导入来源；补丁表单排除导入元数据 |
+| `scripts/help-docs.mjs:110、111` | 新增面板/对话框屏幕清单及九篇中文帮助打包 |
+
+重复接线统一为一套首页/设置/助手工具注册，不覆盖上游功能。新云端模块 apps/server/src/lexorder/review-packs.ts:8 另改用现有 reviews/schema.js 的通用审阅校验器，避免在安装版加载开发期共享 TS 包。现有共享 schema 构建入口继续汇总新阶段校验器，服务端阶段模块的运行时引用改为本地 schema.js；新增模块属于独立文件。证据的路径、界面修订、来源状态和资源预算修复见 VERIFICATION.md。
+
+打包专属维护脚本位于 scripts/lexorder/：trial-samples.mjs 固定八个数据文件及两个说明文件；trial-delivery.mjs 留存实际检查、封包/来源、工作区快照和摘要；package-trial.mjs 固定 trial.2、三端检查及原构建链。旧引擎暂存清理严格限定到 apps/desktop/resources/opencode-engine 下已解析的生成目录。
+
+依赖沿用各阶段说明中的已有包，无锁文件改动。确定性证据 Word 目录不含 AI 说明，P4 的条件式标识调用不适用；不伪造内容编号。原有四个生成文件及 .planning 保留，检查日志不将它们计作本轮功能源码。

@@ -1,4 +1,4 @@
-import { LegalContextSchema, type LegalContext, type LegalJurisdiction } from "@legalwork/types/lexorder-legal-context";
+import { LegalContextSchema, type LegalContext, type LegalJurisdiction } from "./schema.js";
 import { withFileWriteLock } from "../file-write-lock.js";
 import { projectLexorderPath, readJson, writeJson } from "./json-store.js";
 

@@ -211,6 +211,7 @@ export type SessionPageSurfaceProps = Omit<
 >;
 
 export type SessionPageProps = {
+  onAskSmsAssistant?: (input: { sourceId: string; rawText: string; workspaceId?: string }) => void;
   timeWorkspaceId?: string;
   selectEmbeddedWorkspace?: (workspace: WorkspaceInfo | null) => void;
   selectedSessionId: string | null;
@@ -1247,6 +1248,7 @@ export function SessionPage(props: SessionPageProps) {
       active={active}
       name={props.selectedWorkspaceDisplay.displayName || props.selectedWorkspaceDisplay.name || props.selectedWorkspaceId}
       onOpenFile={openWorkspaceFileEntry}
+      onAskSmsAssistant={props.onAskSmsAssistant}
       onBeforeDeleteNote={(entry) => {
         const tabs = usePanelTabStore.getState().sessions[panelStateSessionId]?.tabs ?? [];
         for (const tab of tabs) {

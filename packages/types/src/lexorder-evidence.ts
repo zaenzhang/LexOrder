@@ -1,0 +1,88 @@
+import { z } from "zod";
+import { MatterFactsSchema } from "./lexorder-matter.js";
+
+const text = z.string().trim();
+const revision = z.int().nonnegative();
+export const EvidencePageNumberPositionSchema = z.enum(["center", "right"]);
+
+export const EvidenceItemSchema = z.strictObject({
+  id: text.min(1).max(200),
+  path: z.string().min(1).max(8192).refine(value => !value.includes("\0"), "材料路径不能包含空字符。"),
+  name: text.min(1, "请填写证据名称。").max(500),
+  source: text.max(2000),
+  purpose: text.max(12000),
+  isOriginal: z.boolean(),
+  group: text.max(500),
+});
+export type EvidenceItem = z.infer<typeof EvidenceItemSchema>;
+
+const items = z.array(EvidenceItemSchema).refine(
+  value => new Set(value.map(item => item.id)).size === value.length,
+  "证据编号不能重复。",
+);
+export const EvidenceListInputSchema = z.strictObject({
+  items,
+  pageNumberPosition: EvidencePageNumberPositionSchema,
+});
+export type EvidenceListInput = z.infer<typeof EvidenceListInputSchema>;
+
+export const EvidenceListSchema = EvidenceListInputSchema.extend({
+  version: z.literal(1),
+  revision,
+  updatedAt: z.union([z.literal(""), z.iso.datetime()]),
+});
+export type EvidenceList = z.infer<typeof EvidenceListSchema>;
+
+export const EvidenceListWriteSchema = EvidenceListInputSchema.extend({ revision });
+export type EvidenceListWrite = z.infer<typeof EvidenceListWriteSchema>;
+
+export const EvidenceBundleEntrySchema = EvidenceItemSchema.extend({
+  sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  byteLength: z.int().nonnegative(),
+  pageCount: z.int().positive(),
+  startPage: z.int().positive(),
+  endPage: z.int().positive(),
+  pages: z.array(z.strictObject({ sourcePage: z.int().positive(), bundlePage: z.int().positive() })),
+});
+export type EvidenceBundleEntry = z.infer<typeof EvidenceBundleEntrySchema>;
+
+export const EvidenceBundleMapSchema = z.strictObject({
+  version: z.literal(1),
+  exportId: z.string().min(1),
+  createdAt: z.iso.datetime(),
+  listRevision: revision,
+  pageCount: z.int().positive(),
+  pageNumberPosition: EvidencePageNumberPositionSchema,
+  pdfPath: z.string().min(1),
+  catalogPath: z.string().min(1),
+  mapPath: z.string().min(1),
+  matter: MatterFactsSchema,
+  entries: z.array(EvidenceBundleEntrySchema).min(1),
+}).superRefine((map, context) => {
+  let nextPage = 1;
+  const ids = new Set<string>();
+  for (const [index, entry] of map.entries.entries()) {
+    if (ids.has(entry.id) || entry.startPage !== nextPage || entry.endPage !== nextPage + entry.pageCount - 1
+      || entry.pages.length !== entry.pageCount
+      || entry.pages.some((page, offset) => page.sourcePage !== offset + 1 || page.bundlePage !== nextPage + offset)) {
+      context.addIssue({ code: "custom", path: ["entries", index], message: "证据页码映射不连续或不完整。" });
+    }
+    ids.add(entry.id);
+    nextPage += entry.pageCount;
+  }
+  if (map.pageCount !== nextPage - 1) {
+    context.addIssue({ code: "custom", path: ["pageCount"], message: "合订本总页数与页码映射不一致。" });
+  }
+});
+export type EvidenceBundleMap = z.infer<typeof EvidenceBundleMapSchema>;
+
+export const EvidenceViewSchema = z.strictObject({
+  list: EvidenceListSchema,
+  latestBundle: EvidenceBundleMapSchema.nullable(),
+  sources: z.array(z.strictObject({
+    id: z.string(),
+    status: z.enum(["current", "changed", "missing", "unexported"]),
+    message: z.string().optional(),
+  })),
+});
+export type EvidenceView = z.infer<typeof EvidenceViewSchema>;

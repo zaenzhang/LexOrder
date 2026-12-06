@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { DeadlineCalculation } from "@legalwork/types/calendar";
-import { CN_DEADLINE_TIME_ZONE, DeadlineBasisSchema, type DeadlineCandidateDetails, type DeadlineStep } from "@legalwork/types/lexorder-dates";
+import { CN_DEADLINE_TIME_ZONE, DeadlineBasisSchema, type DeadlineCandidateDetails, type DeadlineStep } from "../schema.js";
 import { parse as parseToml, TomlError } from "smol-toml";
 import { z } from "zod";
 import type { CalendarStore } from "../../calendar/store.js";

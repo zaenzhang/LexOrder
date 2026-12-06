@@ -4,6 +4,8 @@ Open in LegalWork: [Projects](legalwork://app/projects).
 
 A project is the working context for a matter or other body of work: its files, details, notes, tasks, reviews, calendar and chats. Use the visible project navigation to choose the available surface.
 
+For mainland Chinese litigation, **Project Home > Evidence catalog** opens the saved evidence list and paired Word/PDF export. See [Evidence catalog](evidence-catalog.md) for material selection, reordering and output locations.
+
 ## Create and set up a project
 
 Choose **Add Matter** to search by matter name, client or file number. Each result shows its clients and file number below the matter name. Recently selected matters appear first when you open the picker; other matches are alphabetical. These local preferences are separate for each account and directory. Use the arrow keys and Enter to select a result, or click it. Select several matters when the template allows it; selections are applied immediately to the project draft. Remove one with its small remove button.

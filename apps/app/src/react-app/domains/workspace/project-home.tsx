@@ -1,9 +1,16 @@
+import { DeadlineCandidatesPanel } from "@/lexorder/deadlines/deadline-candidates-panel";
+import { DraftingTemplatePicker } from "@/lexorder/drafting/template-picker";
+import { SmsInboxButton } from "@/lexorder/sms/sms-inbox";
+import { ServiceRecordsPanel } from "@/lexorder/sms/service-records-panel";
+import { MatterFeedPanel } from "@/lexorder/watch/feed-panel";
+
 import { projectFieldsSchema, type ProjectDetails, type ProjectField } from "@legalwork/types/workspace";
 import { ProjectRemoteFolders } from "./project-remote-folders";
 import { ProjectScheduledTasks } from "./project-scheduled-tasks";
 import { useProjectPersonalisation } from "./project-personalisation-modal";
 import { LegalContextBadge } from "@/lexorder/legal-context-badge";
 import { MatterFactsButton } from "@/lexorder/matter/matter-facts-form";
+import { EvidenceButton } from "@/lexorder/evidence/evidence-panel";
 import { useEffect, useState, type ReactNode } from "react";
 import type { AudioRecordingMeta } from "@legalwork/types/audio";
 import { useNavigate } from "react-router-dom";
@@ -81,6 +88,7 @@ export function ProjectHome(props: {
   onStartRecording: () => void;
   name: string;
   onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry) => void;
+  onAskSmsAssistant?: (input: { sourceId: string; rawText: string; workspaceId?: string }) => void;
   onBeforeDeleteNote: (entry: LegalworkWorkspaceDirectoryEntry) => boolean;
   onNewSession: (shareRecording: boolean) => void | Promise<void>;
   tasksView: ReactNode;
@@ -168,6 +176,10 @@ export function ProjectHome(props: {
             {props.isRemoteWorkspace ? null : <ProjectShareButton client={client} workspaceId={workspaceId} projectName={props.name} />}
             <LegalContextBadge client={client} workspaceId={workspaceId} />
             <MatterFactsButton client={client} workspaceId={workspaceId} />
+            <DraftingTemplatePicker key={workspaceId} client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />
+            <SmsInboxButton client={client} workspaceId={workspaceId}
+              onAskAssistant={props.onAskSmsAssistant && (input => props.onAskSmsAssistant?.({ ...input, workspaceId }))} />
+            <EvidenceButton client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />
             <Button variant="ghost" size="sm" className="shrink-0" aria-haspopup="dialog" onClick={() => openPersonalisation(props.projectId)}><WandSparkles />{t("personalisation.project_prompt_menu")}</Button>
             </div>
           </div>
@@ -257,6 +269,10 @@ export function ProjectHome(props: {
           <div className="min-w-0">{props.tasksView}</div>
           <UpcomingDeadlines onViewAll={props.onViewAllDeadlines} client={client} workspaceId={workspaceId} projectId={props.projectId} projectName={props.name} />
         </div>
+
+        <DeadlineCandidatesPanel key={workspaceId} client={client} workspaceId={workspaceId} active={props.active} />
+        <ServiceRecordsPanel client={client} workspaceId={workspaceId} />
+        <MatterFeedPanel client={client} workspaceId={workspaceId} />
 
         <ContextMenu>
         <ContextMenuTrigger render={<section aria-label={t("projects.notes")} />}>

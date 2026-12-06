@@ -1,4 +1,4 @@
-import { MatterFactsSchema, type MatterFacts, type MatterFactsPatch } from "@legalwork/types/lexorder-matter";
+import { MatterFactsSchema, type MatterFacts, type MatterFactsPatch } from "../schema.js";
 import { withFileWriteLock } from "../../file-write-lock.js";
 import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
 

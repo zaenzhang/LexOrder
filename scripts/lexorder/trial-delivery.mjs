@@ -1,0 +1,204 @@
+import { createHash } from "node:crypto";
+import { execFileSync, spawn } from "node:child_process";
+import { createWriteStream } from "node:fs";
+import { copyFile, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { copyTrialSamples, trialSampleFiles } from "./trial-samples.mjs";
+
+const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
+const json = value => JSON.stringify(value, null, 2) + "\n";
+export const preservedGeneratedFiles = [
+  "apps/server/src/agent-sandbox/raw-http-node-code.ts",
+  "apps/server/src/agent-sandbox/web-worker-code.ts",
+  "apps/server/src/calendar/calculator-code.ts",
+  "apps/server/src/tool-image-raster-code.ts",
+];
+
+export async function fileDigests(root, files) {
+  return Object.fromEntries(await Promise.all(files.map(async file => [file, sha256(await readFile(path.join(root, file)))])));
+}
+
+// Record actual exit status and output. These are typechecks/builds only; this
+// entry never invokes a test runner or publishes a package.
+export async function runRecorded(command, args, { cwd, env, log }) {
+  const startedAt = new Date().toISOString();
+  const stream = createWriteStream(log, { flags: "a" });
+  stream.write(`$ ${command} ${args.join(" ")}\n`);
+  const exitCode = await new Promise((resolve, reject) => {
+    const child = spawn(command, args, { cwd, env, windowsHide: true,
+      shell: /\.(cmd|bat)$/i.test(command), stdio: ["ignore", "pipe", "pipe"] });
+    child.stdout.on("data", chunk => { process.stdout.write(chunk); stream.write(chunk); });
+    child.stderr.on("data", chunk => { process.stderr.write(chunk); stream.write(chunk); });
+    child.on("error", reject);
+    child.on("close", resolve);
+  });
+  await new Promise((resolve, reject) => { stream.on("error", reject); stream.end(resolve); });
+  const record = { command, args, exitCode, startedAt, finishedAt: new Date().toISOString(),
+    log: path.basename(log), logSha256: sha256(await readFile(log)) };
+  if (exitCode !== 0) throw new Error(`${command} exited with ${exitCode}; see ${log}`);
+  return record;
+}
+
+async function allFiles(directory, prefix = "") {
+  const result = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const relative = prefix + entry.name;
+    if (entry.isDirectory()) result.push(...await allFiles(path.join(directory, entry.name), relative + "/"));
+    else if (entry.isFile()) result.push(relative);
+    else throw new Error(`Unexpected linked resource: ${relative}`);
+  }
+  return result.sort();
+}
+
+export async function verifyTrialResourceConfig(repository) {
+  const require = createRequire(path.join(repository, "apps/server/package.json"));
+  const config = require("yaml").parse(await readFile(path.join(repository, "apps/desktop/electron-builder.lexorder.yml"), "utf8"));
+  const sample = config.extraResources.find(entry => entry.to === "lexorder/samples/trial-case");
+  const resources = config.extraResources.find(entry => entry.to === "lexorder");
+  if (config.appId !== "com.lexorder.app" || config.productName !== "Lexorder" || config.publish !== null
+    || !resources?.filter?.includes("!samples{,/**/*}")
+    || JSON.stringify(sample?.filter) !== JSON.stringify(trialSampleFiles)) {
+    throw new Error("Trial identity/resource configuration differs from the fixed delivery contract.");
+  }
+}
+
+export async function pruneTrialEngineResources(repository, manifestSha256, target) {
+  const root = path.resolve(repository, "apps/desktop/resources/opencode-engine");
+  await mkdir(root, { recursive: true });
+  const resolvedRoot = await realpath(root);
+  async function removeEntry(parent, entry) {
+    const absolute = path.resolve(parent, entry.name);
+    const resolved = await realpath(absolute);
+    if (!entry.isDirectory() || !absolute.startsWith(root + path.sep)
+      || !resolved.startsWith(resolvedRoot + path.sep)) throw new Error(`Unexpected engine staging path: ${absolute}`);
+    console.log(`Removing obsolete generated engine staging: ${absolute}`);
+    await rm(absolute, { recursive: true });
+  }
+  for (const entry of await readdir(root, { withFileTypes: true })) {
+    if (entry.name !== manifestSha256) await removeEntry(root, entry);
+    else for (const platform of await readdir(path.join(root, entry.name), { withFileTypes: true })) {
+      if (platform.name !== target) await removeEntry(path.join(root, entry.name), platform);
+    }
+  }
+}
+
+async function inspectPackage(repository, output, version, samples, engine) {
+  const require = createRequire(path.join(repository, "apps/desktop/package.json"));
+  const builderRequire = createRequire(require.resolve("electron-builder"));
+  const asar = createRequire(builderRequire.resolve("app-builder-lib"))("@electron/asar");
+  const resources = path.join(output, "win-unpacked/resources");
+  const archive = path.join(resources, "app.asar");
+  const entries = new Set(asar.listPackage(archive).map(file => file.replaceAll("\\", "/").replace(/^\//, "")));
+  const extract = file => asar.extractFile(archive, file.split("/").join(path.sep)).toString("utf8");
+  const modules = ["schema", "evidence/store", "evidence/sources", "evidence/bundle", "evidence/catalog-export",
+    "deadlines/service", "drafting/service", "review-packs", "cite-check/service", "sms/parser", "ledger/matters", "watch/daily-check"];
+  const lexorderEntries = [...entries].filter(file => /^server\/dist\/lexorder\/.*\.js$/.test(file));
+  const sharedTypesRuntimeImports = lexorderEntries.filter(file => /(?:from\s*|import\s*\()["']@legalwork\/types\//.test(extract(file)));
+  const plugin = await readFile(path.join(resources, "opencode-plugins/lexorder-tools/index.js"), "utf8");
+  const toolNames = [...(await readFile(path.join(repository, "apps/server/src/opencode-plugins/lexorder-tools.ts"), "utf8"))
+    .matchAll(/name:\s*"(lexorder_[^"]+)"/g)].map(match => match[1]);
+  const missingTools = toolNames.filter(name => !plugin.includes(name));
+  const packageVersion = JSON.parse(extract("package.json")).version;
+  const actualSamples = await allFiles(path.join(resources, "lexorder/samples/trial-case"));
+  if (JSON.stringify(actualSamples) !== JSON.stringify([...trialSampleFiles].sort())) throw new Error("Packaged sample contains missing or extra files.");
+  const packagedSampleDigests = await fileDigests(path.join(resources, "lexorder/samples/trial-case"), actualSamples);
+  for (const file of samples) if (packagedSampleDigests[file.path] !== file.sha256) throw new Error(`Packaged sample changed: ${file.path}`);
+  const requiredResources = ["statutes/index.json", "templates", "skills", "review-packs", "research-sources"];
+  for (const name of requiredResources) await stat(path.join(resources, "lexorder", name));
+  const engineDirectories = await readdir(path.join(resources, "opencode-engine"));
+  if (engineDirectories.length !== 1 || engineDirectories[0] !== engine.manifestSha256) throw new Error("Unexpected engine distribution in package.");
+  const engineTargets = await readdir(path.join(resources, "opencode-engine", engine.manifestSha256));
+  if (JSON.stringify(engineTargets) !== JSON.stringify(engine.archiveTargets)) throw new Error("Unexpected engine platform archive.");
+  const runtime = extract("electron/lexorder-distribution.mjs");
+  const updater = extract("electron/updater.mjs");
+  const routes = extract("server/dist/routes/lexorder.js");
+  const sourceModules = modules.map(name => ({ path: `server/dist/lexorder/${name}.js`, present: entries.has(`server/dist/lexorder/${name}.js`) }));
+  const result = { kind: "static-package-content-inspection", executedApplication: false, version: packageVersion,
+    packagedModules: sourceModules, sharedTypesRuntimeImports, toolCount: toolNames.length, missingTools,
+    routeMarkers: ["evidence/export", "document-draft", "review-packs/import", "cite-check", "sms/parse", "ledger", "watch/settings", "deadline/"].map(name => ({ name, present: routes.includes(name) })),
+    identity: { appId: "com.lexorder.app", productName: "Lexorder", protocol: "lexorder",
+      runtimeConstantsPresent: runtime.includes('"com.lexorder.app"') && runtime.includes('"lexorder"'),
+      updaterUsesLexorderSwitch: updater.includes("lexorderUpdateEnabled") },
+    samples: samples.map(file => ({ ...file, packagedSha256: packagedSampleDigests[file.path] })),
+    resources: requiredResources, engineMode: engine.mode, manifestSha256: engine.manifestSha256, engineTargets };
+  if (packageVersion !== version || sharedTypesRuntimeImports.length || missingTools.length
+    || sourceModules.some(file => !file.present) || result.routeMarkers.some(item => !item.present)
+    || !result.identity.runtimeConstantsPresent || !result.identity.updaterUsesLexorderSwitch) {
+    throw new Error(`Static package inspection failed: ${json(result)}`);
+  }
+  return result;
+}
+
+async function snapshotSource(repository, review, source) {
+  const git = args => execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd: repository, maxBuffer: 128 * 1024 * 1024 });
+  const changed = git(["diff", "--name-only", "-z", "HEAD"]).toString().split("\0").filter(Boolean);
+  const added = git(["ls-files", "--others", "--exclude-standard", "-z"]).toString().split("\0").filter(Boolean);
+  const included = [...new Set([...changed, ...added])].filter(file => !preservedGeneratedFiles.includes(file)
+    && !file.startsWith(".planning/") && (/^(apps|packages|scripts|docs)\//.test(file) || file === ".gitignore")).sort();
+  const require = createRequire(path.join(repository, "apps/server/package.json"));
+  const entries = {};
+  const manifest = { ...source, files: [], deleted: [], excluded: [...preservedGeneratedFiles, ".planning/**"] };
+  for (const file of included) {
+    try { const bytes = await readFile(path.join(repository, file)); entries[file] = bytes;
+      manifest.files.push({ path: file, bytes: bytes.length, sha256: sha256(bytes) });
+    } catch (error) { if (error.code !== "ENOENT") throw error; manifest.deleted.push(file); }
+  }
+  entries["SOURCE-STATE.json"] = Buffer.from(json(manifest));
+  const bytes = require("fflate").zipSync(entries, { level: 6 });
+  await writeFile(path.join(review, "source-snapshot.zip"), bytes);
+  await writeFile(path.join(review, "source-snapshot.json"), json(manifest));
+  const exclusions = [...preservedGeneratedFiles, ".planning"].map(file => `:(exclude)${file}`);
+  // A binary patch must use repository bytes, never host textconv helpers
+  // (Git for Windows' astextplain cannot convert these DOCX templates).
+  await writeFile(path.join(review, "source-delta.patch"), git(["diff", "HEAD", "--binary", "--no-textconv", "--no-ext-diff", "--", ".", ...exclusions]));
+  return { file: "source-snapshot.zip", sha256: sha256(bytes), includedFiles: manifest.files.length };
+}
+
+export async function assembleTrialDelivery({ repository, output, version, engine, checks, preservedBefore }) {
+  const delivery = await mkdtemp(path.join(output, "delivery-staging-")), review = path.join(output, "source-review");
+  const samples = await copyTrialSamples(path.join(repository, "apps/server/resources/lexorder/samples/trial-case"), path.join(delivery, "trial-case"));
+  const inspection = await inspectPackage(repository, output, version, samples, engine);
+  const installer = `lexorder-win-x64-${version}.exe`;
+  const installerPath = path.join(output, installer);
+  const installerBytes = (await stat(installerPath)).size;
+  const installerSha256 = sha256(await readFile(installerPath));
+  const gitText = args => execFileSync("git", args, { cwd: repository, encoding: "utf8" }).trim();
+  const source = { branch: gitText(["branch", "--show-current"]), baseCommit: gitText(["rev-parse", "HEAD"]),
+    mergeParent: gitText(["rev-parse", "MERGE_HEAD"]), state: "pending-uncommitted-merge-and-worktree-changes" };
+  const preservedAfter = await fileDigests(repository, preservedGeneratedFiles);
+  if (JSON.stringify(preservedBefore) !== JSON.stringify(preservedAfter)) throw new Error("Existing generated-file edits changed during build.");
+  await writeFile(path.join(review, "package-inspection.json"), json(inspection));
+  await writeFile(path.join(review, "typecheck-results.json"), json(checks));
+  await writeFile(path.join(review, "preserved-worktree.json"), json({ before: preservedBefore, after: preservedAfter, unchanged: true }));
+  await copyFile(path.join(repository, ".cache/lexorder-trial/production-source.json"), path.join(review, "engine-production-source.json"));
+  await copyFile(path.join(repository, ".cache/lexorder-trial/sandbox-source.json"), path.join(review, "sandbox-source.json"));
+  for (const file of ["LW-3T-R1-findings.md", "LW-3T-R2-findings.md", "integration-path-check.json"]) {
+    await copyFile(path.join(repository, "tmp/review-bundles", file), path.join(review, file));
+  }
+  const block = `<!-- trial-artifact:start -->\n\n| 本次产物 | 实际记录 |\n| --- | --- |\n| 版本 | ${version}；Windows x64 NSIS；未签名 |\n| 安装器 | ${installer} |\n| 大小 | ${installerBytes.toLocaleString("en-US")} 字节 |\n| SHA-256 | \`${installerSha256}\` |\n| 交付目录 | \`apps/desktop/dist-electron/lexorder-trial-${version}/delivery/\` |\n| 三端 typecheck | app、server、desktop 均退出 0；记录 source-review/typecheck-results.json 和对应日志 |\n| 封包检查 | 静态通过；${inspection.toolCount} 个助手工具、阶段服务和固定 10 文件样例齐全；未执行应用 |\n| 源码状态 | main@${source.baseCommit} + 待提交合并 ${source.mergeParent} + 工作区修改；未 commit/push |\n\n<!-- trial-artifact:end -->`;
+  for (const relative of ["docs/lexorder/VERIFICATION.md", "docs/lexorder/release.md"]) {
+    const file = path.join(repository, relative), content = await readFile(file, "utf8");
+    if (!content.includes("<!-- trial-artifact:start -->")) throw new Error(`Missing artifact record marker: ${relative}`);
+    await writeFile(file, content.replace(/<!-- trial-artifact:start -->[\s\S]*?<!-- trial-artifact:end -->/, block));
+  }
+  await copyFile(path.join(repository, "docs/lexorder/VERIFICATION.md"), path.join(review, "VERIFICATION.md"));
+  const snapshot = await snapshotSource(repository, review, source);
+  const versionRecord = { product: "律迹 / Lexorder", version, platform: "Windows x64", installer, installerBytes, installerSha256,
+    signed: false, automaticUpdatesConfigured: false, source, sourceSnapshot: snapshot, engine,
+    checked: checks.map(check => ({ command: [check.command, ...check.args].join(" "), exitCode: check.exitCode, log: `../source-review/${check.log}`, logSha256: check.logSha256 })),
+    staticInspection: "../source-review/package-inspection.json", sampleManifest: samples,
+    pending: ["开发版普通入口与保存重开", "两轮实际 Word/PDF 页码、书签与逐项对应", "Word/WPS 整篇渲染及编辑", "替换来源和界面竞态操作", "干净 Windows 安装启动、隔离及实际更新行为", "P2/P4/P5/P5C/P6 GUI、外部服务及法律内容验收"],
+    testsRun: false, uploaded: false, builtAt: new Date().toISOString() };
+  // A later cleanup can remove the builder's intermediate installer copy.
+  await copyFile(installerPath, path.join(delivery, installer));
+  await copyFile(path.join(repository, "docs/lexorder/first-trial-guide.md"), path.join(delivery, "first-trial-guide.md"));
+  await writeFile(path.join(delivery, "VERSION.json"), json(versionRecord));
+  const sums = [`${installerSha256}  ${installer}`];
+  for (const file of ["first-trial-guide.md", "VERSION.json"]) sums.push(`${sha256(await readFile(path.join(delivery, file)))}  ${file}`);
+  sums.push(...samples.map(file => `${file.sha256}  trial-case/${file.path}`));
+  await writeFile(path.join(delivery, "SHA256SUMS.txt"), sums.join("\n") + "\n");
+  const finalDelivery = path.join(output, "delivery");
+  await rename(delivery, finalDelivery);
+  return { delivery: finalDelivery, installer, installerBytes, installerSha256, snapshot };
+}

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { CN_DEADLINE_TIME_ZONE, DateCandidateSchema, type DateCandidate } from "@legalwork/types/lexorder-dates";
+import { CN_DEADLINE_TIME_ZONE, DateCandidateSchema, type DateCandidate } from "../schema.js";
 import { z } from "zod";
 import { announceSyncChange } from "../../app-sync-events.js";
 import { calendarVisible } from "../../calendar/service.js";

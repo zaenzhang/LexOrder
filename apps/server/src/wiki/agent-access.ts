@@ -180,6 +180,10 @@ async function inheritedOrigin(config: ServerConfig, access: RuntimeAccess, sess
 }
 
 function narrowWikiPath(method: string, pathname: string): boolean {
+  if (method === "GET" && pathname === "/lexorder/deadline/rules") return true;
+  if (method === "POST" && /^\/lexorder\/calc\/(?:court-fee|late-interest)$/.test(pathname)) return true;
+  if (method === "GET" && pathname === "/lexorder/research-sources") return true;
+  if (method === "POST" && /^\/lexorder\/statutes\/(?:get|verify)$/.test(pathname)) return true;
   if (method === "POST" && /^\/assistant\/(?:delegate|follow-up|session-control|timekeeping-chat|save-report|scratchpad|briefing)$/.test(pathname)) return true;
   // Recording reads inherit the authenticated session's scope. The library
   // routes separately require owner access, including after a scope downgrade.
@@ -216,8 +220,19 @@ async function fileWorkspace(config: ServerConfig, origin: Pick<SessionOrigin, "
 
 /** First-party tools retain the originating member's access to their own workspace. */
 function workspaceToolPath(method: string, pathname: string): string | null {
-  const lexorder = ["GET", "PUT"].includes(method) ? pathname.match(/^\/lexorder\/workspaces\/([^/]+)\/(?:legal-context|matter-facts)$/) : null;
-  if (lexorder) return decodeURIComponent(lexorder[1]!);
+  const lexorder = pathname.match(/^\/lexorder\/workspaces\/([^/]+)\/(.+)$/);
+  if (lexorder) {
+    const route = lexorder[2];
+    const allowed = /^(?:legal-context|matter-facts|evidence)$/.test(route) ? method === "GET" || method === "PUT"
+      : /^(?:document-templates|drafting-lookups|review-packs|ledger)$/.test(route) ? method === "GET"
+      : route === "service-records" ? method === "GET" || method === "POST"
+      : /^(?:evidence\/export|document-draft|document-restyle|review-packs\/import|sms\/parse|express\/track|sessions\/[^/]+\/cite-check)$/.test(route) && method === "POST";
+    return allowed ? decodeURIComponent(lexorder[1]) : null;
+  }
+  const deadline = method === "POST"
+    ? pathname.match(/^\/lexorder\/workspace\/([^/]+)\/deadline\/(?:calculate|candidates\/[^/]+\/register)$/)
+    : null;
+  if (deadline) return decodeURIComponent(deadline[1]);
   const match = pathname.match(/^\/workspace\/([^/]+)\/(.+)$/);
   if (!match) return null;
   const route = match[2]!;

@@ -4,6 +4,26 @@
   "note": "Source-defined routes and visible settings for the build that bundles this file. Runtime, platform, account and permissions can restrict them.",
   "dialogs": [
     {
+      "id": "lexorder-drafting",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/drafting/template-picker.tsx"
+    },
+    {
+      "id": "lexorder-cite-check",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/cite-check/cite-check-panel.tsx"
+    },
+    {
+      "id": "lexorder-sms-import",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/sms/sms-inbox.tsx"
+    },
+    {
+      "id": "lexorder-evidence",
+      "guide": "evidence-catalog.md",
+      "source": "apps/app/src/lexorder/evidence/evidence-panel.tsx"
+    },
+    {
       "id": "help-menu",
       "guide": "troubleshooting.md",
       "source": "apps/app/src/react-app/domains/session/sidebar/support-menu.tsx"
@@ -45,6 +65,46 @@
     }
   ],
   "panels": [
+    {
+      "id": "lexorder-deadlines",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/deadlines/deadline-candidates-panel.tsx"
+    },
+    {
+      "id": "lexorder-review-packs",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/review-pack-import.tsx"
+    },
+    {
+      "id": "lexorder-research-sources",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/research-sources-section.tsx"
+    },
+    {
+      "id": "lexorder-ledger",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/ledger/ledger-page.tsx"
+    },
+    {
+      "id": "lexorder-today",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/watch/today-page.tsx"
+    },
+    {
+      "id": "lexorder-services",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/sms/service-records-panel.tsx"
+    },
+    {
+      "id": "lexorder-matter-feed",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/watch/feed-panel.tsx"
+    },
+    {
+      "id": "lexorder-watch-settings",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/watch/watch-settings.tsx"
+    },
     {
       "id": "session-costs",
       "guide": "settings-privacy.md",

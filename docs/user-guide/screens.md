@@ -23,6 +23,10 @@ Use this map when you know what you want to do but not where to start. The assis
 | Back Office > Data model > object > Settings | Choose which fields appear immediately in short creation forms | [Short forms](back-office.md#choose-the-fields-in-short-forms) |
 | Back Office > record > History | Inspect changes, compare previous values, check attribution and download signed history | [Back Office history](back-office.md#history-and-verification) |
 | Project Home | Link matters, clients, people or organisations directly; see clients via linked matters, notes and upcoming deadlines | [Projects](projects-sharing.md) |
+| Project Home > Evidence catalog | Select case materials, edit and save an evidence list, then export a matching Chinese Word catalog and numbered, bookmarked PDF | [Evidence catalog](evidence-catalog.md) |
+| Project Home > deadlines, templates, SMS, delivery and matter feed | Calculate and confirm candidates, create drafts, import messages and inspect recorded changes | [Mainland matter tools](lexorder-mainland.md) |
+| Project chat > Cite check; Review library > Import pack | Verify session citations and import reusable review prompts | [Mainland matter tools](lexorder-mainland.md) |
+| Navigation rail > SMS inbox / matter ledger / Today | Review message imports, matter fields and current deadlines or changes | [Mainland matter tools](lexorder-mainland.md) |
 | Create project > Template | Choose which quick actions and project details are available | [Projects](projects-sharing.md) |
 | Project Home / Create project > Customize fields | Edit field names, types, quick actions and record selection rules | [Projects](projects-sharing.md) |
 | Project Files | Local files and linked storage, with import and document panels | [Files](files-documents.md), [Storage](connected-storage.md) |
@@ -60,6 +64,7 @@ Opening a project or changing a filter can reveal items hidden in an aggregate l
 | Notifications | Which task events produce notifications or badges? | [Tasks](tasks-intake.md) |
 | Tool Permissions | What can the assistant do automatically? | [Settings](settings-privacy.md) |
 | Customization | How do I change language, appearance, project defaults and Show costs? | [Settings](settings-privacy.md), [Localization](localization.md) |
+| Customization > Lexorder research, packs and watch settings | Inspect source coverage and installed packs; configure tracking and research services | [Mainland matter tools](lexorder-mainland.md) |
 | Secrets | How do I save browser passwords, use automatic filling and apply environment changes? | [Settings](settings-privacy.md) |
 | Privacy | How do usage analytics and online catalog updates work? | [Settings](settings-privacy.md) |
 | Unsaved changes before closing or restarting | Save or discard pending workflow and file edits, or open an affected file | [Unsaved changes](settings-privacy.md#unsaved-changes-when-closing-or-restarting) |

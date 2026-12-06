@@ -1,6 +1,6 @@
 import { isAbsolute } from "node:path";
 import { z } from "zod";
-import { DEFAULT_MODEL_MIRROR, type ModelSourceSettings } from "@legalwork/types/lexorder-model-source";
+import { DEFAULT_MODEL_MIRROR, type ModelSourceSettings } from "./schema.js";
 import { withFileWriteLock } from "../file-write-lock.js";
 import type { ServerConfig } from "../types.js";
 import { readJson, writeJson } from "./json-store.js";

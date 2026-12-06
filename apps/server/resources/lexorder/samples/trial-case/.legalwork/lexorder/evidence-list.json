@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "revision": 1,
+  "updatedAt": "2026-12-06T00:00:00.000Z",
+  "pageNumberPosition": "center",
+  "items": [
+    {
+      "id": "trial-contract",
+      "path": "材料/01-设备买卖合同（合成）.pdf",
+      "name": "设备买卖合同（合成）",
+      "source": "双方合同留存件（合成）",
+      "purpose": "证明双方订立买卖合同，约定标的、总价及付款时间。",
+      "isOriginal": false,
+      "group": "合同与履行"
+    },
+    {
+      "id": "trial-payments",
+      "path": "材料/02-三次付款记录（合成）.pdf",
+      "name": "三次付款记录（合成）",
+      "source": "付款记录演练件（合成）",
+      "purpose": "证明已分三次支付共 80,000 元，尚余 40,000 元。",
+      "isOriginal": false,
+      "group": "合同与履行"
+    },
+    {
+      "id": "trial-receipt",
+      "path": "材料/03-货物签收单（合成）.pdf",
+      "name": "货物签收单（合成）",
+      "source": "交付签收演练件（合成）",
+      "purpose": "证明约定设备和配件于 2026 年 9 月 20 日交付。",
+      "isOriginal": false,
+      "group": "合同与履行"
+    },
+    {
+      "id": "trial-chat",
+      "path": "材料/04-业务聊天记录（合成）.png",
+      "name": "业务聊天记录（合成）",
+      "source": "人为绘制的聊天记录图片（合成）",
+      "purpose": "证明买受人认可收货，并在演练中承认尚欠 40,000 元。",
+      "isOriginal": false,
+      "group": "履行补充材料"
+    },
+    {
+      "id": "trial-photo",
+      "path": "材料/05-交付现场示意（合成）.png",
+      "name": "交付现场示意（合成）",
+      "source": "人为绘制的交付现场图片（合成）",
+      "purpose": "辅助说明交付货物的包装外观及现场示意。",
+      "isOriginal": false,
+      "group": "履行补充材料"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { stat } from "node:fs/promises";
-import { MatterFactsSchema } from "@legalwork/types/lexorder-matter";
+import { MatterFactsSchema } from "../schema.js";
 import {
   MatterLedgerFieldsSchema,
   type MatterLedgerDeadline,
@@ -7,7 +7,7 @@ import {
   type MatterLedgerIssue,
   type MatterLedgerResponse,
   type MatterLedgerRow,
-} from "@legalwork/types/lexorder-matter-ledger";
+} from "../schema.js";
 import { dayInZone, zonedInstant } from "../../calendar/dates.js";
 import { calendarVisible } from "../../calendar/service.js";
 import { calendarStore } from "../../calendar/store.js";

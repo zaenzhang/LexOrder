@@ -1,3 +1,6 @@
+import { useLocale } from "@/i18n/use-locale";
+import { resolveContentLocale } from "@/lexorder/content-locale";
+
 import { RemoteFolderPicker, useRemoteFolderSources, type SelectedRemoteFolder } from "./remote-folder-picker";
 import { applyProjectTemplate, localizedTemplateFields, useProjectDefaultsStore } from "./project-defaults-store";
 import { useProjectTemplateCatalog } from "./project-template-catalog";
@@ -30,7 +33,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
-import { contentLocale, t } from "@/i18n";
+import { t } from "@/i18n";
 
 export type CreateProjectInput = {
   name: string;
@@ -69,13 +72,16 @@ export function CreateProjectModal(props: {
   const defaultForum = useDefaultLegalContext(state => state.forum);
   const [jurisdiction, setJurisdiction] = useState<LegalJurisdiction | null | undefined>();
   const forum = jurisdiction === undefined ? defaultForum : jurisdiction;
+const interfaceLanguage = useLocale();
+const { contentLanguage: templateLanguage } = resolveContentLocale("project-template", { interfaceLanguage, jurisdiction: forum });
+
   const [editedFields, setEditedFields] = useState<ProjectField[] | null>(null);
   const [customizing, setCustomizing] = useState(false);
   const [creatingRecord, setCreatingRecord] = useState<string | null>(null);
   const onCreatingChange = useCallback((fieldId: string, creating: boolean) => {
     setCreatingRecord(current => creating ? fieldId : current === fieldId ? null : current);
   }, []);
-  const templateFields = localizedTemplateFields(selectedTemplate?.fields ?? []);
+  const templateFields = localizedTemplateFields(selectedTemplate?.fields ?? [], templateLanguage);
   const fields = editedFields ?? templateFields;
   const quickFields = fields.filter(isProjectQuickAction);
   const detailFields = fields.filter(field => !isProjectQuickAction(field));
@@ -152,7 +158,7 @@ export function CreateProjectModal(props: {
             void props.onConfirm({
               name: (name.trim() || (folder.trim() ? folderNameFromPath(folder.trim()) : remoteFolders[0]?.name) || "Project").slice(0, 120),
               ...(editedFields !== null ? { projectFields: editedFields } : { templateId }),
-              templateLanguage: contentLocale(),
+              templateLanguage,
               legalJurisdiction: forum,
               initializeFromFolders: setup,
               remoteFolders: remoteFolders.map(({ sourceWorkspaceId, connectionId, path }) => ({ sourceWorkspaceId, connectionId, path })),

@@ -34,6 +34,8 @@ export function StatuteLibrarySection({ client }: { client: LegalworkServerClien
       <LayoutSectionItemHeader>
         <LayoutSectionItemTitle>{title}</LayoutSectionItemTitle>
         <LayoutSectionItemDescription>{t("lexorder.statutes_directory_description")}</LayoutSectionItemDescription>
+        <LayoutSectionItemDescription>{t("lexorder.cite_check.library")}</LayoutSectionItemDescription>
+
         <LayoutSectionItemHeaderActions>
           <form className="flex items-center gap-2" onSubmit={event => {
             event.preventDefault();

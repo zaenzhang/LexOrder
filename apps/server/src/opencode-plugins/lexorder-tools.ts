@@ -1,18 +1,27 @@
+import { randomUUID } from "node:crypto";
+import { CourtFeeInputSchema } from "../lexorder/calc/court-fee.js";
+import { LateInterestInputSchema } from "../lexorder/calc/late-interest.js";
+import { CnDeadlineRequestSchema } from "../lexorder/deadlines/service.js";
+import { LexorderReviewPackImportSchema } from "@legalwork/types/lexorder-review-pack";
+import { ResearchSourcesFilterSchema } from "../lexorder/research-sources.js";
+import { CiteCheckReportSchema, CiteCheckToolInputSchema } from "@legalwork/types/lexorder-cite-check";
+import { ExpressTrackingInputSchema, ServiceRecordInputSchema } from "@legalwork/types/lexorder-service";
 import { Plugin } from "@opencode/plugin";
 import { z } from "zod";
 import { LegalContextViewSchema } from "@legalwork/types/lexorder-legal-context";
 import { MatterFactsPatchSchema } from "@legalwork/types/lexorder-matter";
+import { EvidenceListWriteSchema } from "@legalwork/types/lexorder-evidence";
 import { StatuteLookupSchema, StatuteVerifySchema } from "../lexorder/statute-library.js";
 import { registerAppStateReminders } from "./native-app-state-reminders.js";
 import { nativeTool, nativeToolSignal } from "./native-tool.js";
 import { resolveWorkspaceId, serverUrl, workspaceToolHeaders, type OpenCodeContext } from "./office-plugin-shared.js";
 
-async function request(method: "GET" | "POST" | "PUT", path: string, data?: unknown, context?: OpenCodeContext) {
+async function request(method: "GET" | "POST" | "PUT", path: string, data?: unknown, context?: OpenCodeContext, timeoutMs?: number) {
   const response = await fetch(serverUrl() + "/lexorder/" + path, {
     method,
     headers: { ...await workspaceToolHeaders(context), "Content-Type": "application/json" },
     body: data === undefined ? undefined : JSON.stringify(data),
-    signal: nativeToolSignal(context?.abort ? 30_000 : 8_000, context),
+    signal: nativeToolSignal(timeoutMs ?? (context?.abort ? 30_000 : 8_000), context),
   });
   const result: unknown = await response.json();
   return { ok: response.ok, referenceData: result };
@@ -37,6 +46,33 @@ async function toolResult(action: () => Promise<{ ok: boolean; referenceData: un
 const matterOperation = z.object({
   update: MatterFactsPatchSchema.optional().describe("Omit to read. Set only fields that should change. parties replaces the list."),
 });
+const evidenceOperation = z.object({
+  update: EvidenceListWriteSchema.optional().describe("Omit to read the saved evidence list, last export and source status. To save, use the revision from the read result and replace items in the desired order. Removing an item never deletes its source file."),
+});
+
+async function caseDeadlinePath(context: OpenCodeContext) {
+  const id = await resolveWorkspaceId(context, { requireDirectory: true });
+  return "workspace/" + encodeURIComponent(id) + "/deadline/";
+}
+
+const deadlineOperation = CnDeadlineRequestSchema.extend({
+  register: z.boolean().optional().describe("律师明确要求写进案件日历时设为 true。"),
+  candidateId: z.uuid().optional().describe("登记已存在的候选时，提供其候选编号。"),
+});
+const deadlineCandidate = z.object({ candidate: z.object({ id: z.uuid() }) });
+
+const draftingStyle = z.enum(["court-common", "gbt9704"]);
+const documentDraftOperation = z.strictObject({
+  draftId: z.uuid().describe("从 lexorder_document_templates 获取。相同输入重试时复用。"),
+  templateId: z.string().describe("模板目录中选定的 ID。"),
+  styleId: draftingStyle.optional(),
+  fields: z.record(z.string(), z.json()).describe("按模板字段传值。重复字段传对象数组。"),
+  generatedByAi: z.boolean().describe("由助手撰写或改写内容填 true。手工内容套模板和确定性证据目录填 false。"),
+});
+const documentRestyleOperation = z.strictObject({
+  sourcePath: z.string().min(1).describe("案件中的 DOCX 文件引用。"),
+  styleId: draftingStyle.optional(),
+});
 
 export default Plugin.define({
   id: "lexorder.tools",
@@ -53,7 +89,7 @@ export default Plugin.define({
           const { context: legal } = LegalContextViewSchema.parse(result.referenceData);
           if (legal.forum === "cn-hk") return "香港内容尚未提供，不要套用内地法";
           const message = legal.forum === "cn-mainland"
-            ? "本案适用中国内地法，使用中国内地的法律和期限规则。"
+            ? "本案适用中国内地法。内地案件用 lexorder_deadline_rules 确定期限规则，用 lexorder_deadline_calculate 计算并按律师明确要求登记。"
             : "本案未设置法域。请结合已知案情确定适用法，避免从界面语言推断。";
           const switchedAt = legal.history.at(-1)?.at;
           return switchedAt ? message + "\n法域变更时间：" + switchedAt + "。此时间前的案件计算结果需复核。" : message;
@@ -69,14 +105,14 @@ export default Plugin.define({
         description: "Retrieve the original text, dates, source and version IDs of a mainland Chinese statute article.",
         schema: StatuteLookupSchema,
         permission: "domain",
-        execute: input => toolResult(() => request("POST", "statutes/get", input)),
+        execute: (input, context) => toolResult(() => request("POST", "statutes/get", input, context)),
       }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_statute_verify",
         description: "Check whether a quotation appears in the specified mainland Chinese statute article.",
         schema: StatuteVerifySchema,
         permission: "domain",
-        execute: input => toolResult(() => request("POST", "statutes/verify", input)),
+        execute: (input, context) => toolResult(() => request("POST", "statutes/verify", input, context)),
       }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_matter_facts",
@@ -85,6 +121,186 @@ export default Plugin.define({
         permission: "domain",
         execute: ({ update }, context) => toolResult(async () =>
           request(update === undefined ? "GET" : "PUT", await casePath(context) + "/matter-facts", update, context)),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_evidence_list",
+        description: "Read or save this case's evidence catalog draft. Names and purposes are editable; source paths are case-relative PDF, JPEG or PNG files. The items array defines the evidence order.",
+        schema: evidenceOperation,
+        permission: "domain",
+        execute: ({ update }, context) => toolResult(async () =>
+          request(update === undefined ? "GET" : "PUT", await casePath(context) + "/evidence", update, context)),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_evidence_bundle",
+        description: "Export both the bookmarked, continuously numbered PDF bundle and editable Chinese Word catalog in one operation, from the saved evidence-list revision and the same material snapshot. Returns both file paths and the actual page map; older exports and originals are retained.",
+        schema: z.strictObject({ revision: z.number().int().nonnegative().describe("Revision of the saved list returned by lexorder_evidence_list.") }),
+        permission: "domain",
+        execute: (input, context) => toolResult(async () =>
+          request("POST", await casePath(context) + "/evidence/export", input, context, 300_000)),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_evidence_catalog",
+        description: "Read the last paired evidence export, including its editable Word catalog path, PDF path and frozen page map. This does not recalculate page ranges. To produce a new pair after editing, use lexorder_evidence_bundle.",
+        schema: z.strictObject({}),
+        permission: "domain",
+        execute: (_input, context) => toolResult(async () => {
+          const result = await request("GET", await casePath(context) + "/evidence", undefined, context);
+          return result;
+        }),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_deadline_rules",
+        description: "查看中国内地期限规则、适用日期、触发事实、条文依据和版本。",
+        schema: z.strictObject({}),
+        permission: "domain",
+        execute: (_input, context) => toolResult(() => request("GET", "deadline/rules", undefined, context)),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_deadline_calculate",
+        description: "按已确认的触发事实计算中国内地期限并保存候选。律师明确要求时登记到案件日历。",
+        schema: deadlineOperation,
+        permission: "domain",
+        execute: ({ register, candidateId, ...facts }, context) => toolResult(async () => {
+          if (candidateId && register !== true) {
+            return { ok: false, referenceData: { message: "登记已有候选时，请在律师明确要求登记后传 register: true。" } };
+          }
+          const path = await caseDeadlinePath(context);
+          if (candidateId) {
+            return request("POST", path + "candidates/" + encodeURIComponent(candidateId) + "/register", {}, context);
+          }
+          const calculation = await request("POST", path + "calculate", facts, context);
+          if (register !== true || !calculation.ok) return calculation;
+          const parsed = deadlineCandidate.safeParse(calculation.referenceData);
+          if (!parsed.success) return calculation;
+          const registration = await request(
+            "POST", path + "candidates/" + encodeURIComponent(parsed.data.candidate.id) + "/register", {}, context,
+          );
+          return { ok: registration.ok, referenceData: {
+            calculation: calculation.referenceData, registration: registration.referenceData,
+          } };
+        }),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_court_fee",
+        description: "按中国内地诉讼费用交纳办法计算案件受理、保全和执行申请等费用。",
+        schema: CourtFeeInputSchema,
+        permission: "domain",
+        execute: (value, context) => toolResult(() => request("POST", "calc/court-fee", value, context)),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_late_interest",
+        description: "按已确定的计息区间计算迟延履行加倍部分债务利息和一般债务利息。",
+        schema: LateInterestInputSchema,
+        permission: "domain",
+        execute: (value, context) => toolResult(() => request("POST", "calc/late-interest", value, context)),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_document_templates",
+        description: "列出中文法律文书模板和版式。指定 templateId 时返回该模板的字段、案件预填值和起草用 draftId。",
+        schema: z.strictObject({ templateId: z.string().optional() }),
+        permission: "domain",
+        execute: ({ templateId }, context) => toolResult(async () => {
+          const query = templateId ? "?template=" + encodeURIComponent(templateId) : "?summary=1";
+          const result = await request("GET", await casePath(context) + "/document-templates" + query, undefined, context);
+          return result.ok
+            ? { ok: true, referenceData: { ...z.record(z.string(), z.unknown()).parse(result.referenceData), draftId: randomUUID() } }
+            : result;
+        }),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_document_draft",
+        description: "按案件资料起草 DOCX，在案件中交付。向用户展示返回的文件路径、message 和 warnings。",
+        schema: documentDraftOperation,
+        permission: "domain",
+        execute: (input, context) => toolResult(async () =>
+          request("POST", await casePath(context) + "/document-draft", input, context)),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_document_restyle",
+        description: "应用中文法律文书版式并保存 DOCX 副本，返回文件路径和字体。",
+        schema: documentRestyleOperation,
+        permission: "domain",
+        execute: (input, context) => toolResult(async () =>
+          request("POST", await casePath(context) + "/document-restyle", input, context)),
+      }));
+editor.add(nativeTool(ctx, {
+  name: "lexorder_research_sources",
+  description: "Find registered mainland Chinese legislation, cases, fee guidance and commercial research portals. Returns URLs and dated evidence for entry, search and access to official text. Omit filters for nationwide entries. Use region with the full Chinese name for provincial entries.",
+  schema: ResearchSourcesFilterSchema,
+  permission: "domain",
+  execute: (input, context) => toolResult(() => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(input)) {
+      if (typeof value === "string") params.set(key, value);
+    }
+    if (!params.size) params.set("scope", "national");
+    return request("GET", "research-sources?" + params, undefined, context);
+  }),
+}));
+editor.add(nativeTool(ctx, {
+  name: "lexorder_review_pack_import",
+  description: "Import mainland Chinese document-extraction review packs into the personal library at the user's request. Omit packId to import all bundled packs.",
+  schema: LexorderReviewPackImportSchema,
+  permission: "domain",
+  execute: (input, context) => toolResult(async () =>
+    request("POST", await casePath(context) + "/review-packs/import", input, context)),
+}));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_cite_check",
+        description: "核对当前对话稿件中的中国内地法条、引文和版本，并定位识别出的案号。请传入原文，asOf 可指定核对日期。法条能否支持论点由律师判断。",
+        schema: CiteCheckToolInputSchema,
+        permission: "domain",
+        execute: (input, context) => toolResult(async () => {
+          if (!context.sessionID) throw new Error("引文核对需要当前对话。");
+          const path = `${await casePath(context)}/sessions/${encodeURIComponent(context.sessionID)}/cite-check`;
+          const result = await request("POST", path, { kind: "text", ...input }, context);
+          if (!result.ok) return result;
+          const report = CiteCheckReportSchema.parse(result.referenceData);
+          const excerpt = (text: string) => text.length > 160 ? text.slice(0, 159) + "…" : text;
+          const rows = report.rows.slice(0, 30).map(({ id, citation, verification }) => ({
+            id,
+            citation: citation.kind === "statute"
+              ? { ...citation, raw: excerpt(citation.raw), quote: citation.quote && excerpt(citation.quote) }
+              : { ...citation, raw: excerpt(citation.raw) },
+            ...verification,
+            quote: {
+              status: verification.quote.status,
+              differences: verification.quote.differences?.slice(0, 3).map(({ expected, actual }) => ({
+                expected: excerpt(expected), actual: excerpt(actual),
+              })),
+            },
+          }));
+          return { ok: true, referenceData: { ...report, totalRows: report.rows.length, rows } };
+        }),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_sms_parse",
+        description: "Preview extraction of pasted court SMS in the current case. Items with needsAssistant require human review. This tool does not register reminders.",
+        schema: z.strictObject({ text: z.string().min(1).max(64_000) }),
+        permission: "domain",
+        execute: (input, context) => toolResult(async () => request("POST", await casePath(context) + "/sms/parse", input, context)),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_service_record",
+        description: "Read or record service of a document in the current case. Save only dates or details the user provided.",
+        schema: z.strictObject({ record: ServiceRecordInputSchema.optional() }),
+        permission: "domain",
+        execute: ({ record }, context) => toolResult(async () =>
+          request(record ? "POST" : "GET", await casePath(context) + "/service-records", record, context)),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_express_track",
+        description: "Request shipment tracking for a user-provided waybill with configured express providers.",
+        schema: ExpressTrackingInputSchema,
+        permission: "domain",
+        execute: (input, context) => toolResult(async () => request("POST", await casePath(context) + "/express/track", input, context)),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_ledger",
+        description: "Read the current case's ledger row and nearest deadline.",
+        schema: z.strictObject({}),
+        permission: "domain",
+        execute: (_input, context) => toolResult(async () => request("GET", await casePath(context) + "/ledger", undefined, context)),
       }));
     });
     return dispose;

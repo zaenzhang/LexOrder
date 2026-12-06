@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { MatterLedgerFieldsSchema } from "./lexorder-matter-ledger.js";
+
 
 export const MatterPartyRoleSchema = z.enum([
   "plaintiff", "defendant", "third-party", "appellant",
@@ -21,10 +23,12 @@ const MatterFactsFieldsSchema = z.strictObject({
   instance: field,
   judge: field,
   lawyer: field,
+  ...MatterLedgerFieldsSchema.omit({ ledgerImport: true }).shape,
 });
 export const MatterFactsPatchSchema = MatterFactsFieldsSchema.partial();
 export type MatterFactsPatch = z.infer<typeof MatterFactsPatchSchema>;
 export const MatterFactsSchema = MatterFactsFieldsSchema.extend({
   version: z.literal(1),
+  ledgerImport: MatterLedgerFieldsSchema.shape.ledgerImport,
 });
 export type MatterFacts = z.infer<typeof MatterFactsSchema>;

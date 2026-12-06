@@ -12,10 +12,11 @@ import { sha256, verifyInputs } from "./candidate.mjs";
 import { developerIdRequirement, macEntitlementsSha256 } from "./mac-signing.mjs";
 import { buildOpencodeDistribution, validateSourceBuildRequest } from "./producer.mjs";
 import recipe from "./recipe.json" with { type: "json" };
+import productionHandoff from "./production-handoff.json" with { type: "json" };
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repository = path.resolve(packageRoot, "../..");
-const inputs = ["selection.json", "release.json", "build/recipe.json", "build/producer.mjs", "build/prepare.mjs", "build/candidate.mjs", "build/distribution.mjs", "build/mac-signing.mjs", "build/macos-entitlements.plist", "build-policy.mjs", "candidate.mjs", "derivative.mjs", "index.mjs"];
+const inputs = ["selection.json", "release.json", "build/recipe.json", "build/production-handoff.json", "build/producer.mjs", "build/prepare.mjs", "build/candidate.mjs", "build/distribution.mjs", "build/mac-signing.mjs", "build/macos-entitlements.plist", "build-policy.mjs", "candidate.mjs", "derivative.mjs", "index.mjs"];
 const validHash = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
 
 export async function sourceBuildIdentity({ mode, targets = mode === "production" ? recipe.targets : [opencodeReleaseTarget()] }) {
@@ -67,11 +68,22 @@ async function command(executable, args) {
 }
 
 /** Independent archive/provenance pins are checked against current source policy. */
-export function validatePreparedProvenance(value, target, mode, files) {
+export function validatePreparedProvenance(value, target, mode, files, manifestSha256) {
+  // A verified, fixed producer handoff records its producer's wrapper, rather
+  // than claiming it ran the consumer's later Windows-only symlink repair.
+  // All other source/compiler/recipe/signing checks remain identical. An
+  // arbitrary manifest or a local build still requires the current wrapper.
+  const released = mode === "production" && manifestSha256 === productionHandoff.manifestSha256;
+  if (released && (productionHandoff.schemaVersion !== 1 || productionHandoff.version !== recipe.version
+    || !validHash(productionHandoff.manifestSha256) || !validHash(productionHandoff.wrapperSha256)
+    || files["build/candidate.mjs"] !== productionHandoff.consumerWrapperSha256)) {
+    throw new Error("The reviewed production handoff does not match the current engine recipe.");
+  }
+  const wrapperSha256 = released ? productionHandoff.wrapperSha256 : files["build/candidate.mjs"];
   if (value.target !== target || value.version !== recipe.version || value.baseVersion !== recipe.baseVersion || value.channel !== recipe.channel
     || value.kind !== recipe.kind || value.upstream?.commit !== recipe.upstream.commit || value.upstream?.repository !== recipe.upstream.repository
     || value.compiler?.version !== recipe.toolchain.bun || !Object.values(recipe.toolchain.executables).some(pin => pin.sha256 === value.compiler?.sha256)
-    || value.build?.wrapperSha256 !== files["build/candidate.mjs"] || value.build?.signingHelperSha256 !== files["build/mac-signing.mjs"]
+    || value.build?.wrapperSha256 !== wrapperSha256 || value.build?.signingHelperSha256 !== files["build/mac-signing.mjs"]
     || value.build?.signingEntitlementsSha256 !== macEntitlementsSha256 || value.build?.recipeSha256 !== files["build/recipe.json"]) {
     throw new Error(`Prepared engine provenance does not match current source/compiler/build helpers: ${target}`);
   }
@@ -111,7 +123,7 @@ async function verifyArchives({ manifestPath, manifestSha256, archiveDirectory, 
     const provenance = JSON.parse(provenanceText);
     const binary = target.startsWith("windows-") ? "opencode.exe" : "opencode";
     if (provenance.binary?.sha256 !== artifact.files[binary].sha256) throw new Error("Prepared archive and binary provenance disagree.");
-    validatePreparedProvenance(provenance, target, mode, identity.files);
+    validatePreparedProvenance(provenance, target, mode, identity.files, manifestSha256);
     if (mode === "production" && process.platform === "darwin" && target.startsWith("darwin-")) {
       const directory = await mkdtemp(path.join(tmpdir(), "legalwork-engine-signature-"));
       // Only our fresh temporary extraction is removed; corrupt archives remain.

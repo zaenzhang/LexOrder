@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
+import { t } from "@/i18n";
 import {
   createDocumentDraft, listDraftingTemplates, type DocumentDraftInput, type DraftingCatalog,
   type DraftingField, type DraftingValues,
@@ -57,7 +58,7 @@ function missingFields(fields: DraftingField[], values: FormValues, prefix = "")
       const rows = Array.isArray(value) ? value : [];
       if (field.required && !rows.length) missing.push(label);
       rows.forEach((row, index) => {
-        missing.push(...missingFields(field.fields, row.values, label + "第 " + (index + 1) + " 项 / "));
+        missing.push(...missingFields(field.fields, row.values, label + " / " + t("lexorder.drafting.item", { number: index + 1 }) + " / "));
       });
     } else if (field.required && (typeof value !== "string" || !value.trim())) {
       missing.push(label);
@@ -102,24 +103,24 @@ function DraftFieldEditor({ field, value, onChange }: {
   field: DraftingField; value: FieldValue | undefined; onChange: (value: FieldValue) => void;
 }) {
   const id = useId();
-  const caption = <>{field.label}{field.required && <span className="ms-2 text-xs text-muted-foreground">必填</span>}</>;
+  const caption = <>{field.label}{field.required && <span className="ms-2 text-xs text-muted-foreground">{t("lexorder.drafting.required")}</span>}</>;
   if (field.type === "list") {
     const rows = Array.isArray(value) ? value : [];
     return <FieldSet className="min-w-0 gap-3">
       <FieldLegend variant="label">{caption}</FieldLegend>
       {field.description && <FieldDescription>{field.description}</FieldDescription>}
       {rows.map((row, index) => <FieldSet key={row.id} className="gap-2 rounded-[var(--lw-radius-lg)] border p-3">
-        <FieldLegend variant="label" className="mb-0 px-1">第 {index + 1} 项</FieldLegend>
+        <FieldLegend variant="label" className="mb-0 px-1">{t("lexorder.drafting.item", { number: index + 1 })}</FieldLegend>
         <DraftFields fields={field.fields} values={row.values} onChange={values => {
           onChange(rows.map(item => item.id === row.id ? { ...item, values } : item));
         }} />
         <Button type="button" variant="ghost" size="sm" className="self-end" onClick={() => {
           onChange(rows.filter(item => item.id !== row.id));
-        }} aria-label={"移除" + field.label + "第 " + (index + 1) + " 项"}><X />移除</Button>
+        }} aria-label={t("lexorder.drafting.remove_item", { label: field.label, number: index + 1 })}><X />{t("lexorder.drafting.remove")}</Button>
       </FieldSet>)}
       <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => {
         onChange([...rows, { id: newDraftingId(), values: initialValues(field.fields) }]);
-      }}><Plus />{"添加" + field.label}</Button>
+      }}><Plus />{t("lexorder.drafting.add", { label: field.label })}</Button>
     </FieldSet>;
   }
 
@@ -167,23 +168,23 @@ function DraftingForm({ catalog, pending, error, onSubmit, onCancel }: {
   }}>
     <fieldset className="grid min-w-0 gap-4" disabled={pending}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <ChoiceField label="文书模板" value={templateId}
+        <ChoiceField label={t("lexorder.drafting.template")} value={templateId}
           options={catalog.templates.map(item => ({ value: item.id, label: item.title }))}
-          placeholder="选择文书模板" onChange={setTemplateId} />
-        <ChoiceField label="排版版式" value={styleId}
+          placeholder={t("lexorder.drafting.choose_template")} onChange={setTemplateId} />
+        <ChoiceField label={t("lexorder.drafting.style")} value={styleId}
           options={catalog.styles.map(item => ({ value: item.id, label: item.name }))}
           onChange={setStyleId} />
       </div>
       {template?.description && <FieldDescription>{template.description}</FieldDescription>}
-      {missing.length > 0 && <p className="break-words text-sm text-destructive">请填写必填项{"　"}{missing.join("、")}</p>}
+      {missing.length > 0 && <p className="break-words text-sm text-destructive">{t("lexorder.drafting.missing", { fields: missing.join("、") })}</p>}
       {template && <DraftFields key={template.id} fields={template.fields} values={values}
         onChange={next => setForms(current => ({ ...current, [template.id]: next }))} />}
     </fieldset>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     <DialogFooter>
-      <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>取消</Button>
+      <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>{t("lexorder.drafting.cancel")}</Button>
       <Button type="submit" disabled={!template || !style || missing.length > 0 || pending}>
-        {pending ? "正在生成文书…" : "生成并打开"}
+        {t(pending ? "lexorder.drafting.generating" : "lexorder.drafting.generate_open")}
       </Button>
     </DialogFooter>
   </form>;
@@ -214,30 +215,30 @@ export function DraftingTemplatePicker({ client, workspaceId, onOpenFile }: {
       const notes = [...new Set([result.message, ...result.warnings])]
         .filter(note => note && note !== "标识未写入" && note !== "文书已生成");
       const options = { description: notes.join(" · ") || undefined };
-      if (result.labelStatus === "not-written") toast.warning("文书已生成，标识未写入", options);
-      else toast.success("文书已生成", options);
+      if (result.labelStatus === "not-written") toast.warning(t("lexorder.drafting.label_missing"), options);
+      else toast.success(t("lexorder.drafting.generated"), options);
       try {
         onOpenFile({ kind: "file", name, path });
       } catch {
-        toast.error("打开文书失败", { description: path });
+        toast.error(t("lexorder.drafting.open_failed"), { description: path });
       }
     },
   });
   const error = generate.error instanceof LegalworkServerError && [400, 409, 422].includes(generate.error.status)
     ? generate.error.message
-    : generate.error ? "无法生成文书，请重试。" : undefined;
+    : generate.error ? t("lexorder.drafting.generate_failed") : undefined;
   const data = catalog.data;
-  let content = <p role="status" className="text-muted-foreground">正在加载文书模板…</p>;
+  let content = <p role="status" className="text-muted-foreground">{t("lexorder.drafting.loading")}</p>;
   if (catalog.isError) {
     content = <div className="flex items-center justify-between gap-3">
-      <p role="alert" className="text-destructive">无法加载文书模板。</p>
-      <Button type="button" variant="outline" onClick={() => void catalog.refetch()} disabled={catalog.isFetching}>重试</Button>
+      <p role="alert" className="text-destructive">{t("lexorder.drafting.load_failed")}</p>
+      <Button type="button" variant="outline" onClick={() => void catalog.refetch()} disabled={catalog.isFetching}>{t("lexorder.drafting.retry")}</Button>
     </div>;
   } else if (data && !catalog.isFetching) {
     content = data.templates.length && data.styles.length
       ? <DraftingForm key={client.credentialScope + "/" + workspaceId} catalog={data}
           pending={generate.isPending} error={error} onSubmit={generate.mutate} onCancel={() => setOpen(false)} />
-      : <p role="status" className="text-muted-foreground">当前没有可用的文书模板或版式。</p>;
+      : <p role="status" className="text-muted-foreground">{t("lexorder.drafting.empty")}</p>;
   }
 
   return <Dialog open={open} onOpenChange={next => {
@@ -246,13 +247,14 @@ export function DraftingTemplatePicker({ client, workspaceId, onOpenFile }: {
     setOpen(next);
   }}>
     <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0">
-      <FilePlus2 />新建文书
+      <FilePlus2 />{t("lexorder.drafting.new")}
     </Button>} />
     <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl" showCloseButton={!generate.isPending}>
       <DialogHeader>
-        <DialogTitle>新建文书</DialogTitle>
-        <DialogDescription>选择模板和版式。文书生成后保存在当前案件文件夹。</DialogDescription>
+        <DialogTitle>{t("lexorder.drafting.new")}</DialogTitle>
+        <DialogDescription>{t("lexorder.drafting.description")}</DialogDescription>
       </DialogHeader>
+      <p className="text-xs text-muted-foreground">{t("lexorder.drafting.chinese_templates")}</p>
       {open && content}
     </DialogContent>
   </Dialog>;
