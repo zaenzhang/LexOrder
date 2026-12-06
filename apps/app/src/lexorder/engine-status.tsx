@@ -1,0 +1,93 @@
+import { useId } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
+import type { LexorderEnginePhase } from "@legalwork/types/lexorder-engine";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import {
+  LayoutSection, LayoutSectionHeader, LayoutSectionItem, LayoutSectionItemDescription,
+  LayoutSectionItemHeader, LayoutSectionItemHeaderActions, LayoutSectionItemTitle, LayoutSectionTitle,
+} from "@/react-app/domains/settings/settings-layout";
+import {
+  engineStatusQueryKey, engineStatusQueryPrefix, getEngineStatus, rebuildEngineCase, saveEngineSettings,
+} from "./engine-client";
+
+const phaseLabels: Record<LexorderEnginePhase, string> = {
+  "not-installed": "未安装",
+  installed: "已安装",
+  "needs-configuration": "待配置",
+  connected: "已连接",
+  "query-succeeded": "实际查询成功",
+};
+
+function displayTime(value: string): string {
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? date.toLocaleString("zh-CN") : value;
+}
+
+/** Mount beside PacksSection's existing package rows; it uses the same server client. */
+export function EngineStatusSection({ client, workspaceId }: { client: LegalworkServerClient; workspaceId: string }) {
+  const switchId = useId();
+  const queryClient = useQueryClient();
+  const query = useQuery({
+    queryKey: engineStatusQueryKey(client, workspaceId),
+    queryFn: ({ signal }) => getEngineStatus(client, workspaceId, signal),
+    refetchInterval: 5_000,
+  });
+  // A failed refresh must not keep presenting an earlier successful connection as current.
+  const status = query.isError ? undefined : query.data;
+  const save = useMutation({
+    mutationFn: (enabled: boolean) => saveEngineSettings(client, enabled),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: engineStatusQueryPrefix(client) }),
+  });
+  const rebuild = useMutation({
+    mutationFn: () => rebuildEngineCase(client, workspaceId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: engineStatusQueryKey(client, workspaceId) }),
+  });
+
+  return <LayoutSection>
+    <LayoutSectionHeader><LayoutSectionTitle>律迹引擎</LayoutSectionTitle></LayoutSectionHeader>
+    <LayoutSectionItem>
+      <LayoutSectionItemHeader>
+        <LayoutSectionItemTitle><label htmlFor={switchId}>启用律迹引擎</label></LayoutSectionItemTitle>
+        <LayoutSectionItemDescription>默认开启。使用引擎工具时，每个案件单独连接。</LayoutSectionItemDescription>
+        <LayoutSectionItemHeaderActions>
+          <Switch id={switchId} aria-label="启用律迹引擎" checked={status?.enabled ?? true}
+            disabled={!status || save.isPending || rebuild.isPending}
+            onCheckedChange={enabled => save.mutate(enabled)} />
+        </LayoutSectionItemHeaderActions>
+      </LayoutSectionItemHeader>
+      {query.isPending && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在读取引擎状态…</p>}
+      {query.isError && <p role="alert" className="text-sm text-destructive">读取引擎状态失败。其他功能可以照常使用。</p>}
+      {save.isError && <p role="alert" className="text-sm text-destructive">保存引擎开关失败，请重试。</p>}
+      {rebuild.isError && <p role="alert" className="text-sm text-destructive">重建引擎案卷未完成，请刷新状态后重试。</p>}
+      {status && <div className="space-y-3" aria-live="polite">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="outline">{phaseLabels[status.phase]}</Badge>
+          {!status.enabled && <Badge variant="outline">已关闭</Badge>}
+        </div>
+        <p className="text-sm text-[var(--lw-text-secondary)]">{status.message}</p>
+        {status.installation && <>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt className="text-[var(--lw-text-secondary)]">安装</dt><dd>已安装</dd>
+            <dt className="text-[var(--lw-text-secondary)]">配置</dt><dd>{status.configured ? "已配置" : "待配置"}</dd>
+            <dt className="text-[var(--lw-text-secondary)]">连接</dt><dd>{status.connected ? "已连接" : "未连接"}</dd>
+            <dt className="text-[var(--lw-text-secondary)]">查询</dt><dd>{status.querySucceeded ? "实际查询成功" : "尚未完成实际查询"}</dd>
+            <dt className="text-[var(--lw-text-secondary)]">版本（包 / 引擎返回）</dt><dd className="break-all">{status.installation.version ?? "未提供"}</dd>
+            <dt className="text-[var(--lw-text-secondary)]">SHA-256</dt><dd className="break-all font-mono text-xs">{status.installation.sha256 ?? "未提供"}</dd>
+          </dl>
+          {status.lastQueryAt && <p className="text-xs text-[var(--lw-text-secondary)]">本次连接最近查询：{displayTime(status.lastQueryAt)}</p>}
+          <p className="text-xs text-[var(--lw-text-secondary)]">连接前显示包版本，连接后显示引擎返回的版本。SHA-256 用于查看当前程序信息。</p>
+        </>}
+        {status.bindingState === "missing-local-case" && status.installation && status.enabled && <div className="space-y-2">
+          <p className="text-sm text-[var(--lw-text-secondary)]">将在本机新建引擎案卷，案件原材料保留。</p>
+          <Button type="button" variant="outline" disabled={save.isPending || rebuild.isPending}
+            onClick={() => rebuild.mutate()}>{rebuild.isPending ? "正在重建…" : "在本机重建引擎案卷"}</Button>
+        </div>}
+      </div>}
+      <div><Button type="button" size="sm" variant="outline" disabled={query.isFetching}
+        onClick={() => void query.refetch()}>刷新状态</Button></div>
+    </LayoutSectionItem>
+  </LayoutSection>;
+}
