@@ -4,6 +4,9 @@ import {
   deriveClaimEvidenceViews,
 } from "@legalwork/types/lexorder-claims";
 import { ChronologyToolInputSchema } from "@legalwork/types/lexorder-chronology";
+import {
+  RedactionApplyRequestSchema, RedactionPreviewRequestSchema, RedactionRestoreRequestSchema,
+} from "../lexorder/redaction/schema.js";
 import { randomUUID } from "node:crypto";
 import { CourtFeeInputSchema } from "../lexorder/calc/court-fee.js";
 import { LateInterestInputSchema } from "../lexorder/calc/late-interest.js";
@@ -48,6 +51,13 @@ async function toolResult(action: () => Promise<{ ok: boolean; referenceData: un
     return JSON.stringify({ ok: false, error: error instanceof Error ? error.message : String(error) });
   }
 }
+
+const redactionOperation = z.discriminatedUnion("operation", [
+  z.strictObject({ operation: z.literal("options") }),
+  z.strictObject({ operation: z.literal("preview"), input: RedactionPreviewRequestSchema }),
+  z.strictObject({ operation: z.literal("apply"), input: RedactionApplyRequestSchema }),
+  z.strictObject({ operation: z.literal("restore"), input: RedactionRestoreRequestSchema }),
+]);
 
 const matterOperation = z.object({
   update: MatterFactsPatchSchema.optional().describe("Omit to read. Set only fields that should change. parties replaces the list."),
@@ -106,6 +116,32 @@ export default Plugin.define({
     });
 
     await ctx.tool.transform(editor => {
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_redact",
+        description: "对本案一份或一批 TXT/Markdown、DOCX、PDF 生成脱敏副本。先用 options 查看名称与OCR目的地，使用远程服务时先把目的地展示给用户；preview返回候选与同主体代称，apply提交全部候选的选择，restore按批次还原为新副本。原件不变；映射表和私有原始快照仍可还原，结果不能称为不可逆匿名化。展示返回的warnings和副本路径。",
+        schema: redactionOperation,
+        permission: "domain",
+        execute: (operation, context) => toolResult(async () => {
+          const base = await casePath(context) + "/redaction";
+          if (operation.operation === "options") {
+            const query = context.sessionID ? "?sessionId=" + encodeURIComponent(context.sessionID) : "";
+            return request("GET", base + "/options" + query, undefined, context, 60_000);
+          }
+          if (operation.operation === "preview") {
+            const result = await request("POST", base + "/preview", {
+              ...operation.input, sessionId: context.sessionID,
+            }, context, 30 * 60_000);
+            if (!result.ok) return result;
+            const preview = z.object({ previewId: z.string(), mapRevision: z.number(),
+              documents: z.array(z.object({ id: z.string(), path: z.string(), format: z.string(), warnings: z.array(z.string()) })),
+              candidates: z.array(z.unknown()), destinations: z.array(z.unknown()), warnings: z.array(z.string()),
+            }).parse(result.referenceData);
+            // 不把整份原文重复送回聊天；候选包含后续apply所需的原文、位置、mappingId和代称。
+            return { ok: true, referenceData: preview };
+          }
+          return request("POST", base + "/" + operation.operation, operation.input, context, 30 * 60_000);
+        }),
+      }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_statute_get",
         description: "Retrieve the original text, dates, source and version IDs of a mainland Chinese statute article.",

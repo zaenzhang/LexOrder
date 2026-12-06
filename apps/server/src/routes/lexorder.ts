@@ -2,6 +2,17 @@ import type { DocumentPreparation } from "../document-preparation/service.js";
 import { downloadEvidenceCatalog } from "../lexorder/evidence/catalog-download.js";
 import { registerClaimEvidenceRoutes } from "../lexorder/evidence/claims-routes.js";
 import { registerChronologyRoutes } from "../lexorder/chronology/routes.js";
+import type { OcrManager } from "../ocr/manager.js";
+import { OcrError } from "../ocr/types.js";
+import { createRedactionNameModelCatalog } from "../lexorder/redaction/name-model.js";
+import {
+  applyRedaction, previewRedaction, readRedactionOptions, restoreRedaction,
+  type RedactionDependencies,
+} from "../lexorder/redaction/service.js";
+import {
+  REDACTION_MAX_REQUEST_BYTES, RedactionApplyRequestSchema,
+  RedactionPreviewRequestSchema, RedactionRestoreRequestSchema,
+} from "../lexorder/redaction/schema.js";
 import type { DestinationsView } from "@legalwork/types/lexorder-destinations";
 import type { DestinationContext } from "../lexorder/destinations.js";
 import { RescheduleDateCandidateInputSchema, LexorderReviewPackImportSchema, CITE_CHECK_MAX_REQUEST_BYTES, CiteCheckInputSchema, CiteCheckMarkInputSchema, ExpressTrackingInputSchema, ServiceRecordInputSchema, ServiceRecordPatchSchema, EvidenceListWriteSchema, LegalContextInputSchema, MatterFactsPatchSchema, type LegalContext, type LegalContextView } from "../lexorder/schema.js";
@@ -27,7 +38,7 @@ import { importReviewPacks, listReviewPacks } from "../lexorder/review-packs.js"
 import { readLexorderResearchSources, ResearchSourcesFilterSchema } from "../lexorder/research-sources.js";
 
 import { isInternalSession } from "../native-shared-values.js";
-import { createEngineClient, getWorkspaceEngineSession } from "../engine-client.js";
+import { createEngineClient, getWorkspaceEngineSession, workspaceEngineLocation } from "../engine-client.js";
 
 import { exportCiteCheck, markCiteCheckRow, readCiteCheck, runCiteCheck } from "../lexorder/cite-check/service.js";
 
@@ -62,6 +73,7 @@ import type { ServerConfig, TokenScope, WorkspaceInfo } from "../types.js";
 import { addRoute, type RequestContext, type Route } from "./registry.js";
 
 type RouteOptions = {
+  redactionOcr: OcrManager;
   readDestinations: (
     ctx: RequestContext,
     selection: Pick<DestinationContext, "workspaceId" | "selectedModel">,
@@ -315,6 +327,78 @@ export function registerLexorderRoutes(options: RouteOptions) {
       return response;
     });
   };
+  function assertRedactionWorkspace(ctx: RequestContext, workspace: WorkspaceInfo) {
+    if (ctx.agentAccess && ctx.agentAccess.workspace?.id !== workspace.id) {
+      throw new ApiError(403, "lexorder_redaction_workspace", "请在当前案件中使用脱敏工具。");
+    }
+  }
+  const redactionSessionId = z.string().min(1).max(200).optional();
+  async function withRedactionServices<T>(
+    ctx: RequestContext,
+    workspace: WorkspaceInfo,
+    requestedSessionId: string | undefined,
+    action: (dependencies: RedactionDependencies) => Promise<T>,
+  ): Promise<T> {
+    assertRedactionWorkspace(ctx, workspace);
+    const sessionId = redactionSessionId.parse(requestedSessionId);
+    if (ctx.agentAccess && sessionId && sessionId !== ctx.agentAccess.sessionId) {
+      throw new ApiError(403, "lexorder_redaction_session", "名称识别须使用当前案件对话。");
+    }
+    let nameModels: RedactionDependencies["nameModels"];
+    if (sessionId) {
+      const client = createEngineClient(config, workspace);
+      const session = await getWorkspaceEngineSession(client, workspace, sessionId, ctx.request.signal);
+      if (isInternalSession(session)) throw new ApiError(404, "session_not_found", "找不到该对话。");
+      nameModels = createRedactionNameModelCatalog(client, workspaceEngineLocation(workspace), session);
+    } else {
+      // 无引擎连接仍可用名单/号码规则。选定模型后的失败不会降级换模型。
+      try {
+        nameModels = createRedactionNameModelCatalog(createEngineClient(config, workspace), workspaceEngineLocation(workspace));
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.code !== "opencode_unavailable") throw error;
+      }
+    }
+    const ocrService = await options.redactionOcr.service();
+    try {
+      const view = await options.redactionOcr.view(config.readOnly);
+      const ocrDestinations = ocrService.listEngines().map(engine => {
+        const configured = view.engines.find(item => item.id === engine.id);
+        let destination = engine.execution === "local" ? "当前服务设备" : engine.label;
+        if (configured?.endpoint) {
+          try { destination = new URL(configured.endpoint).origin; } catch { destination = engine.label; }
+        }
+        return { id: engine.id, label: engine.label, execution: engine.execution,
+          destination, model: engine.model, regions: engine.regions };
+      });
+      return await action({ nameModels, ocr: ocrService, ocrDestinations });
+    } finally { ocrService.close(); }
+  }
+  async function redactionResponse<T>(action: () => Promise<T>): Promise<T> {
+    try { return await action(); }
+    catch (error) {
+      if (error instanceof ApiError) throw error;
+      if (error instanceof OcrError) throw new ApiError(422, "lexorder_redaction_ocr", "OCR 未完成：" + error.message);
+      if (error instanceof z.ZodError) throw new ApiError(400, "lexorder_redaction_input", "脱敏数据格式不正确，请重新识别材料。", { issues: error.issues });
+      if (error instanceof Error && error.name === "AbortError") throw error;
+      throw new ApiError(422, "lexorder_redaction_document", error instanceof Error ? error.message : "材料处理未完成，请核对文件格式后重试。");
+    }
+  }
+  workspaceRoute("GET", "redaction/options", (ctx, workspace) => redactionResponse(() =>
+    withRedactionServices(ctx, workspace, ctx.url.searchParams.get("sessionId") || undefined,
+      dependencies => readRedactionOptions(workspace, dependencies, ctx.request.signal))));
+  workspaceRoute("POST", "redaction/preview", async (ctx, workspace) => redactionResponse(async () => {
+    const request = await input(ctx, RedactionPreviewRequestSchema);
+    return withRedactionServices(ctx, workspace, request.sessionId,
+      dependencies => previewRedaction(workspace, request, dependencies, ctx.request.signal));
+  }));
+  workspaceRoute("POST", "redaction/apply", async (ctx, workspace) => redactionResponse(async () => {
+    assertRedactionWorkspace(ctx, workspace);
+    return applyRedaction(workspace, await input(ctx, RedactionApplyRequestSchema, REDACTION_MAX_REQUEST_BYTES), ctx.request.signal);
+  }));
+  workspaceRoute("POST", "redaction/restore", async (ctx, workspace) => redactionResponse(async () => {
+    assertRedactionWorkspace(ctx, workspace);
+    return restoreRedaction(workspace, await input(ctx, RedactionRestoreRequestSchema), ctx.request.signal);
+  }));
   workspaceRoute("GET", "legal-context", async (ctx, workspace) => legalContextView(
     config, workspace, await readLegalContext(workspace.path), ctx.url.searchParams.get("include") === "calculations",
   ));

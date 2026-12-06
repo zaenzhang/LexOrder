@@ -18,6 +18,7 @@ This manual is bundled with the app. Ask the assistant a question about LegalWor
 | How do I connect a model, change reasoning, or use Fusion? | [Models and Fusion](models-fusion.md) |
 | How do I open, edit, redline or export files? | [Files and document editors](files-documents.md) |
 | How do I make a Chinese evidence catalog and matching PDF bundle? | [Evidence catalog](evidence-catalog.md) |
+| 如何批量脱敏材料、统一代称并还原副本？ | [材料脱敏与还原](13-redaction.md) |
 | Where are Lexorder's mainland deadlines, drafting, citation checks, SMS and ledger tools? | [Mainland matter tools](lexorder-mainland.md) |
 | How do I connect cloud storage or a network share? | [Connected storage](connected-storage.md) |
 | How do I create, import, edit or share a reusable workflow? | [Skills and workflows](skills-workflows.md) |

@@ -653,3 +653,28 @@ trial.notice_title
 | `scripts/help-docs.mjs` | 111 |
 
 校验统一见 `integration/INT2-REPORT.md`；本任务不运行测试，不新增外发确认或门禁。
+
+## LW-INT2 · LW-P7BR 已接入
+
+脱敏路由、助手工具、现有 OCR、内部识别会话隐藏、首页/会话入口、请求取消、共享出口及帮助。
+
+由 LW-INT2 接入现有 main；保留 P2/P4/P5/P5C/P6 与先前已接包。下列行号对应本包接入提交，后续包可能使位置移动。
+
+| 实际修改文件 | 接点所在行 |
+| --- | --- |
+| `apps/app/src/app/lib/legalwork-server.ts` | 1773 |
+| `apps/app/src/react-app/domains/session/surface/session-surface.tsx` | 1、2014、2022 |
+| `apps/app/src/react-app/domains/workspace/project-home.tsx` | 3、199 |
+| `apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md` | 38 |
+| `apps/server/src/opencode-plugins/lexorder-tools.ts` | 7、55、119 |
+| `apps/server/src/routes/lexorder.ts` | 5、41、76、330 |
+| `apps/server/src/server.ts` | 2085 |
+| `apps/server/src/wiki/agent-access.ts` | 241 |
+| `docs/user-guide/index.md` | 21 |
+| `docs/user-guide/screens.json` | 26 |
+| `docs/user-guide/screens.md` | 29 |
+| `packages/types/package.json` | 47 |
+| `packages/types/src/session-visibility.ts` | 16 |
+| `scripts/help-docs.mjs` | 111 |
+
+校验统一见 `integration/INT2-REPORT.md`；本任务不运行测试，不新增外发确认或门禁。
