@@ -1,0 +1,2572 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "jurisdiction": "cn-mainland",
+  "jurisdictionProfileVersion": "0.1.4",
+  "verifiedOn": "2026-12-06",
+  "status": "draft",
+  "provenance": {
+    "inheritedManifest": "apps/server/resources/lexorder/jurisdictions/cn-mainland/sources.toml",
+    "inheritedSourceVersion": "0.1.3",
+    "sourceUrl": "https://github.com/zaenzhang/LexOrder/blob/401526e50767600d7c25da05486671d78066953e/lexorder/jurisdictions/cn-mainland/quality-review.md"
+  },
+  "notes": "旧仓库 HTTPS 克隆需要授权，本表采用主仓库注明继承 0.1.3 来源记录的 sources.toml 作底稿。各条能力说明面向人工通过官网使用。verified 表示核到该项，documented 表示官网、主管机关或发布方资料载明，unverified 表示待核实，unavailable 表示该入口不提供该项，login-required 表示该能力须登录或有相应授权。取原文包含查看发布者提供的完整网页正文。附件下载与网页正文分别以备注记录。收费历史文件、政府文件和协会指引需分别核对效力与适用范围。所有记录均为草稿。",
+  "sources": [
+    {
+      "id": "npc-laws",
+      "name": "国家法律法规数据库",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "legislation",
+      "url": "https://flk.npc.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "documented",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://flk.npc.gov.cn/",
+        "https://www.sdcourt.gov.cn/jntlfy/380143/380121/6856958/index.html"
+      ],
+      "notes": "全国人大常委会办公厅制作。官网入口可打开，官方资料列有地方性法规和原文电子文本。未从律迹提交查询或下载。"
+    },
+    {
+      "id": "moj-administrative-regulations",
+      "name": "国家行政法规库",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "legislation",
+      "url": "https://xzfg.moj.gov.cn/SearchFront",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "documented",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://xzfg.moj.gov.cn/SearchFront",
+        "https://www.moj.gov.cn/pub/sfbgw/gwxw/xwyw/202307/t20230724_483307.html",
+        "https://xzfg.moj.gov.cn/front/law/detail?LawID=629"
+      ],
+      "notes": "页面展示行政法规正文，司法部说明数据库还收录历次修订文本。确认网页正文范例，未实测下载附件。"
+    },
+    {
+      "id": "state-council-policies",
+      "name": "国务院政策文件库",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "government",
+      "url": "https://sousuo.www.gov.cn/zcwjk/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "documented",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://sousuo.www.gov.cn/zcwjk/",
+        "https://sousuo.www.gov.cn/zcwjk/policyRetrieval",
+        "https://www.beijing.gov.cn/zhengce/gwywj/"
+      ],
+      "notes": "中国政府网的政策检索入口，列有国务院和部门文件。部分原文直链在核对环境访问受限。"
+    },
+    {
+      "id": "supreme-court",
+      "name": "最高人民法院官网",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "cases",
+      "url": "https://www.court.gov.cn/index.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://www.court.gov.cn/index.html",
+        "https://www.court.gov.cn/zixun/xiangqing/426222.html",
+        "https://www.court.gov.cn/shenpan/gengduo/77_15.html"
+      ],
+      "notes": "可访问官网及公开案例发布正文，并可从首页进入相关案例库。未提交官网站内查询。"
+    },
+    {
+      "id": "people-court-case-library",
+      "name": "人民法院案例库",
+      "category": "official-login",
+      "scope": "national",
+      "kind": "cases",
+      "url": "https://rmfyalk.court.gov.cn/",
+      "requiresLogin": true,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "login-required",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://rmfyalk.court.gov.cn/",
+        "https://www.court.gov.cn/zixun/xiangqing/426222.html",
+        "https://rmfyalk.court.gov.cn/helper.html",
+        "https://www.thepaper.cn/newsDetail_forward_26499991"
+      ],
+      "notes": "最高人民法院上线的公共案例平台。公开帮助描述登录后的案例检索和案例条目下载。所载案例文本与生效裁判文书原件应分别核对，原文取得未实测。"
+    },
+    {
+      "id": "china-judgments-online",
+      "name": "中国裁判文书网",
+      "category": "official-login",
+      "scope": "national",
+      "kind": "cases",
+      "url": "https://wenshu.court.gov.cn/",
+      "requiresLogin": true,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "login-required",
+        "fullText": "login-required"
+      },
+      "evidenceUrls": [
+        "https://wenshu.court.gov.cn/",
+        "https://www.court.gov.cn/zixun/xiangqing/250581.html",
+        "https://wenshu.court.gov.cn/website/wenshu/181109AWZA70BFK4/index.html"
+      ],
+      "notes": "最高人民法院说明须手机验证注册并登录才能查询、下载裁判文书。本次打开入口和官网使用说明，未登录或下载。"
+    },
+    {
+      "id": "national-lawyers-fees",
+      "name": "司法部等三部门关于进一步规范律师服务收费的意见（政府网转载）",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "justice-administration",
+      "url": "https://www.huining.gov.cn/xxgk/bmxxgk/sfj/fdzdgknr/ggflfw/art/2023/art_5cf50fe642b742a0a9c44dc2cca25826.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://www.huining.gov.cn/xxgk/bmxxgk/sfj/fdzdgknr/ggflfw/art/2023/art_5cf50fe642b742a0a9c44dc2cca25826.html",
+        "https://www.moj.gov.cn/pub/sfbgw/zwxxgk/fdzdgknr/fdzdgknrtzwj/202203/t20220324_451428.html",
+        "https://sft.fujian.gov.cn/zwgk/zfxxgkzl/zfxxgkml/lsglgb/202203/t20220309_5855180.htm"
+      ],
+      "notes": "司法部通知司发通〔2021〕87号。会宁县人民政府转载通知完整正文，司法部发布页保留作对照。"
+    },
+    {
+      "id": "pkulaw",
+      "name": "北大法宝",
+      "category": "commercial",
+      "scope": "national",
+      "kind": "commercial-database",
+      "url": "https://www.pkulaw.com/",
+      "requiresLogin": true,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "login-required",
+        "fullText": "login-required"
+      },
+      "evidenceUrls": [
+        "https://www.pkulaw.com/",
+        "https://hdipp.pku.edu.cn/info/1023/1381.htm",
+        "https://library.suda.edu.cn/cb/96/c4858a52118/page.htm"
+      ],
+      "notes": "访问时遇到官网安全验证。北大法宝提供个人或机构登录，检索及原文范围取决于账号权益。请在自定义数据库选“其他”，填写供应方授权的配置。"
+    },
+    {
+      "id": "wolters-kluwer",
+      "name": "威科先行·法律信息库",
+      "category": "commercial",
+      "scope": "national",
+      "kind": "commercial-database",
+      "url": "https://www.wkinfo.com.cn/login/index",
+      "requiresLogin": true,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "login-required",
+        "fullText": "login-required"
+      },
+      "evidenceUrls": [
+        "https://www.wkinfo.com.cn/login/index",
+        "https://law.wkinfo.com.cn/",
+        "https://library.sysu.edu.cn/article/4754"
+      ],
+      "notes": "威科官方系列库入口提供登录，直接访问未核实。法律库访问地址 law.wkinfo.com.cn，检索和原文权限取决于机构或账号配置。在自定义数据库选择“其他”。"
+    },
+    {
+      "id": "yuandian",
+      "name": "元典智库",
+      "category": "commercial",
+      "scope": "national",
+      "kind": "commercial-database",
+      "url": "https://www.chineselaw.com/",
+      "requiresLogin": true,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "documented",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.chineselaw.com/",
+        "https://libproxy.ruc.edu.cn/ermsClient/eresourceInfo.do?rid=1115"
+      ],
+      "notes": "运营方官网展示登录和法律检索入口，本次仅核主页及产品说明。请在自定义数据库选“其他”，仅填写供应方授权的配置，匿名访问范围和下载权限待核。"
+    },
+    {
+      "id": "cn-spc-citation-metadata",
+      "name": "最高人民法院指导性案例目录",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "cases",
+      "url": "https://www.court.gov.cn/shenpan/gengduo/77_15.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-11-28",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.court.gov.cn/shenpan/gengduo/77_15.html"
+      ],
+      "notes": "沿用旧版来源记录，核实日期为 2026-11-28。目录用于定位案例编号。原档案仅复核编号，原文需按案例单独核对。"
+    },
+    {
+      "id": "cn-spc-ipc-citation-metadata",
+      "name": "最高人民法院知识产权法庭公开案例发布",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "cases",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-3433.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-11-28",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://ipc.court.gov.cn/zh-cn/news/view-3433.html"
+      ],
+      "notes": "沿用旧版来源记录，核实日期为 2026-11-28。官方发布页保留原档案的案号核对范围。原裁判文书获取待核。"
+    },
+    {
+      "id": "cn-state-council-calendar-origin",
+      "name": "国务院办公厅节假日安排通知",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "government",
+      "url": "https://www.gov.cn/zhengce/content/202411/content_6986382.htm",
+      "requiresLogin": false,
+      "verifiedOn": "2026-11-28",
+      "status": "draft",
+      "capabilities": {
+        "open": "unverified",
+        "search": "unavailable",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.gov.cn/zhengce/content/202411/content_6986382.htm",
+        "https://www.gov.cn/zhengce/zhengceku/202511/content_7047091.htm",
+        "https://www.gov.cn/gongbao/2024/issue_11726/material/gwygb202433.pdf",
+        "https://zwfw.gansu.gov.cn/kangle/sbqd/gg/art/2024/art_8696745e0a5d4ae5aacb6077ae344bc6.html"
+      ],
+      "notes": "沿用旧版来源记录，核实日期为 2026-11-28。原档案在核对环境直开受阻。可由甘肃和北京政府网站的公开转载交叉核对。"
+    },
+    {
+      "id": "cn-state-council-calendar-gansu",
+      "name": "国务院办公厅节假日安排通知（甘肃政务服务网转载）",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "government",
+      "url": "https://zwfw.gansu.gov.cn/kangle/sbqd/gg/art/2024/art_8696745e0a5d4ae5aacb6077ae344bc6.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-11-28",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://zwfw.gansu.gov.cn/kangle/sbqd/gg/art/2024/art_8696745e0a5d4ae5aacb6077ae344bc6.html",
+        "https://zwfw.gansu.gov.cn/huixian/zczx/tzgg/art/2025/art_715c16a75e4d4c289c295e77772c7274.html"
+      ],
+      "notes": "沿用旧版来源记录，核实日期为 2026-11-28。原档案核到两年度转载正文，按年核对原发布日期和文号。"
+    },
+    {
+      "id": "cn-state-council-calendar-beijing",
+      "name": "国务院办公厅节假日安排通知（北京市人民政府网站转载）",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "government",
+      "url": "https://www.beijing.gov.cn/fwcj/calendar/shts/690abd58091e1a7398401381.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-11-28",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://www.beijing.gov.cn/fwcj/calendar/shts/690abd58091e1a7398401381.html"
+      ],
+      "notes": "沿用旧版来源记录，核实日期为 2026-11-28。原档案核到 2026 年转载正文，可与甘肃政务服务网交叉核对。"
+    },
+    {
+      "id": "cn-state-organ-weekend-1995",
+      "name": "国务院关于职工工作时间的规定（1995 年修订）",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "legislation",
+      "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=629&Query=%E8%81%8C%E5%B7%A5%E5%B7%A5",
+      "requiresLogin": false,
+      "verifiedOn": "2026-11-28",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://xzfg.moj.gov.cn/front/law/detail?LawID=629&Query=%E8%81%8C%E5%B7%A5%E5%B7%A5"
+      ],
+      "notes": "沿用旧版来源记录，核实日期为 2026-11-28。原档案核对国家行政法规库正文及当前合并版本，原附件下载未核。"
+    },
+    {
+      "id": "cn-copyright-law-npc-reference",
+      "name": "中华人民共和国著作权法（全国人大常委会公报 PDF）",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "legislation",
+      "url": "https://wb.flk.npc.gov.cn/flfg/PDF/3d00c03d87cf4863878081a3e1b54638.pdf",
+      "requiresLogin": false,
+      "verifiedOn": "2026-11-27",
+      "status": "draft",
+      "capabilities": {
+        "open": "unverified",
+        "search": "unavailable",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://wb.flk.npc.gov.cn/flfg/PDF/3d00c03d87cf4863878081a3e1b54638.pdf",
+        "https://www.ncac.gov.cn/xxfb/flfg/flfg_532/202103/t20210309_50530.html"
+      ],
+      "notes": "沿用旧版来源记录，核实日期为 2026-11-27。原档案直开受阻，使用国家版权局公开刊载页交叉核对。"
+    },
+    {
+      "id": "cn-civil-code-2020",
+      "name": "中华人民共和国民法典（最高人民法院刊载）",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "legislation",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-11-28",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+      ],
+      "notes": "沿用旧版来源记录，核实日期为 2026-11-28。原档案核到官方刊载的完整文本，附件取得未核。"
+    },
+    {
+      "id": "cn-civil-procedure-law-2023",
+      "name": "中华人民共和国民事诉讼法（2023 年修正）",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "legislation",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-11-28",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+      ],
+      "notes": "沿用旧版来源记录，核实日期为 2026-11-28。原档案核到最高人民法院知识产权法庭刊载的法律文本。"
+    },
+    {
+      "id": "cn-civil-procedure-interpretation-2022",
+      "name": "最高人民法院关于适用〈中华人民共和国民事诉讼法〉的解释（2022 年修正）",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "legislation",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/353651.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-11-28",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://www.court.gov.cn/zixun/xiangqing/353651.html"
+      ],
+      "notes": "沿用旧版来源记录，核实日期为 2026-11-28。原档案核到最高人民法院刊载的司法解释正文。"
+    },
+    {
+      "id": "cn-civil-evidence-provisions-2019",
+      "name": "最高人民法院关于民事诉讼证据的若干规定（2019 年修正）",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "legislation",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/212721.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-11-28",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://www.court.gov.cn/zixun/xiangqing/212721.html"
+      ],
+      "notes": "沿用旧版来源记录，核实日期为 2026-11-28。原档案核到最高人民法院刊载的规定正文。"
+    },
+    {
+      "id": "cn-copyright-law-2020",
+      "name": "中华人民共和国著作权法（2020 年修正，国家版权局刊载）",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "legislation",
+      "url": "https://www.ncac.gov.cn/xxfb/flfg/flfg_532/202103/t20210309_50530.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-11-28",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://www.ncac.gov.cn/xxfb/flfg/flfg_532/202103/t20210309_50530.html"
+      ],
+      "notes": "沿用旧版来源记录，核实日期为 2026-11-28。原档案核到国家版权局公开的法条正文。"
+    },
+    {
+      "id": "cn-general-principles-hunan-reference",
+      "name": "中华人民共和国民法通则（湖南官方刊载，历史）",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "legislation",
+      "url": "https://zrzyt.hunan.gov.cn/zrzyt/falvn/201909/t20190930_10469646.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-11-28",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://zrzyt.hunan.gov.cn/zrzyt/falvn/201909/t20190930_10469646.html"
+      ],
+      "notes": "沿用旧版来源记录，核实日期为 2026-11-28。原档案仅核到历史条文版本。该法自 2021 年 1 月 1 日起废止。"
+    },
+    {
+      "id": "cn-general-principles-original-reference",
+      "name": "中华人民共和国民法通则（国家能源局官方刊载，历史）",
+      "category": "official-free",
+      "scope": "national",
+      "kind": "legislation",
+      "url": "https://xbj.nea.gov.cn/xxgk/zcfg/gjfl/202311/t20231102_193722.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-11-28",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://xbj.nea.gov.cn/xxgk/zcfg/gjfl/202311/t20231102_193722.html"
+      ],
+      "notes": "沿用旧版来源记录，核实日期为 2026-11-28。原档案复核 1986 年公布版本的历史条文，现已废止。"
+    },
+    {
+      "id": "beijing-legislation",
+      "name": "北京市地方性法规库",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "北京市",
+      "url": "https://www.bjrd.gov.cn/rdzl/dfxfgk/dfxfg/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.bjrd.gov.cn/rdzl/dfxfgk/dfxfg/",
+        "https://www.bjrd.gov.cn/rdzl/dfxfgk/dfxfg/202612/t20261201_4961790.html"
+      ],
+      "notes": "目录列出公布日期和施行日期，法规正文从条目进入。"
+    },
+    {
+      "id": "beijing-justice",
+      "name": "北京市司法局律师收费政策",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "北京市",
+      "url": "https://sfj.beijing.gov.cn/sfj/zwgk/tzgg75/382699/index.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://sfj.beijing.gov.cn/sfj/zwgk/tzgg75/382699/index.html"
+      ],
+      "notes": "司法局与律协联合发布的放开律师法律服务收费通知，使用时核对适用时间。"
+    },
+    {
+      "id": "beijing-lawyers-association",
+      "name": "北京市律师协会收费指引",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "北京市",
+      "url": "https://www.beijinglawyers.org.cn/cac/1436497766090.htm",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://www.beijinglawyers.org.cn/cac/1436497766090.htm"
+      ],
+      "notes": "协会公布的计时收费指引，发布较早，需核对现行规则和适用范围。"
+    },
+    {
+      "id": "tianjin-legislation",
+      "name": "天津市人大法规规章规范性文件数据库入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "天津市",
+      "url": "https://www.tjrd.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "documented",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.tjrd.gov.cn/",
+        "https://www.tj.gov.cn/sy/tjxw/202401/t20240117_6510925.html",
+        "https://www.cctaa.cn/gfzyflfgk/",
+        "https://www.tjrd.gov.cn/flfg/sjk/index.shtml"
+      ],
+      "notes": "官方上线报道记载可从天津人大网进入数据库并检索、下载，当前访问情况以官网为准。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "tianjin-justice",
+      "name": "天津市司法局收费政策查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "天津市",
+      "url": "https://sf.tj.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sf.tj.gov.cn/",
+        "https://sft.hubei.gov.cn/zfxxgk/zc/qtzdgkwj/202110/t20211011_3801547.shtml"
+      ],
+      "notes": "从政务公开查询律师收费现行规定，尚未实测收费文件查询。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "tianjin-lawyers-association",
+      "name": "天津市律师协会收费指引查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "天津市",
+      "url": "https://china-lawfirm.com/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://china-lawfirm.com/"
+      ],
+      "notes": "从协会通知或行业规则查询，未核实独立的现行收费指引。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "hebei-legislation",
+      "name": "河北省人大地方法规公开入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "河北省",
+      "url": "https://www.hbrd.gov.cn/system/2024/02/01/101274640.shtml",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://www.hbrd.gov.cn/system/2024/02/01/101274640.shtml",
+        "https://www.hbrd.gov.cn/wzdt/index.shtml",
+        "https://www.cctaa.cn/gfzyflfgk/",
+        "https://fgwj.hbrd.gov.cn/"
+      ],
+      "notes": "河北人大法律法规栏目内可读公开法规样本，完整的地方性法规目录或数据库待核。"
+    },
+    {
+      "id": "hebei-justice",
+      "name": "河北省司法厅律师收费政策答复",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "河北省",
+      "url": "https://sft.hebei.gov.cn/system/2023/05/06/030225406.shtml",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://sft.hebei.gov.cn/system/2023/05/06/030225406.shtml"
+      ],
+      "notes": "司法厅公开答复，核对答复时间和涉及的具体市场定价事项。"
+    },
+    {
+      "id": "hebei-lawyers-association",
+      "name": "河北省律师协会工作规范",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "河北省",
+      "url": "https://hbls.hebei.com.cn/gzgf/index.shtml",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://hbls.hebei.com.cn/gzgf/index.shtml"
+      ],
+      "notes": "去工作规范或协会通知查收费指引，现行专页待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "shanxi-legislation",
+      "name": "山西省人大地方性法规查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "山西省",
+      "url": "https://www.sxpc.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.sxpc.gov.cn/",
+        "https://www.cdsrd.gov.cn/yqlj/qggsrd",
+        "https://www.cctaa.cn/gfzyflfgk/",
+        "https://www.shanxi.gov.cn/zcwjkweb/"
+      ],
+      "notes": "人大官网入口由常德市人大目录交叉核对，地方性法规专页及全文可用性待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "shanxi-justice",
+      "name": "山西省司法厅收费政策查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "山西省",
+      "url": "https://sft.shanxi.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.shanxi.gov.cn/"
+      ],
+      "notes": "从司法行政网政务公开查价格相关文件，现行律师收费文件待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "shanxi-lawyers-association",
+      "name": "山西省律师协会收费政策导航",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "山西省",
+      "url": "https://www.sxlsw.org/index.php?c=show&id=4025",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unavailable",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.sxlsw.org/index.php?c=show&id=4025"
+      ],
+      "notes": "山西律师网转载全国收费政策消息，省级现行专门指引待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "inner-mongolia-legislation",
+      "name": "内蒙古自治区人大地方性法规查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "内蒙古自治区",
+      "url": "https://www.nmgrd.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.nmgrd.gov.cn/",
+        "https://www.cdsrd.gov.cn/yqlj/qggsrd",
+        "https://www.cctaa.cn/gfzyflfgk/",
+        "https://www.nmg.gov.cn/zcwjk/"
+      ],
+      "notes": "人大官网入口由常德市人大目录交叉核对，独立地方性法规库待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "inner-mongolia-justice",
+      "name": "内蒙古自治区司法厅收费政策查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "内蒙古自治区",
+      "url": "https://sft.nmg.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.nmg.gov.cn/",
+        "https://sft.nmg.gov.cn/zwgk/zfxxgk/fdzdgknr/ysjs/202409/P020240906559582348517.pdf"
+      ],
+      "notes": "从司法厅政务公开查律师工作政策，现行收费文件待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "inner-mongolia-lawyers-association",
+      "name": "内蒙古自治区律师协会官方联系入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "内蒙古自治区",
+      "url": "https://sft.nmg.gov.cn/zwgk/jgzn/zsdw/zzqlsxh/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.nmg.gov.cn/zwgk/jgzn/zsdw/zzqlsxh/",
+        "https://www.lawyers.org.cn/info/e9f5b57b57e74d0380f4f9dc077debb2"
+      ],
+      "notes": "由主管司法厅发布的自治区律协入口，独立收费指引待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "liaoning-legislation",
+      "name": "辽宁省地方性法规目录（辽宁省政府刊载）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "辽宁省",
+      "url": "https://gxt.ln.gov.cn/gxt/zfxxgk/fdzdgknr/lzyj/dfxfg/index.shtml",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://gxt.ln.gov.cn/gxt/zfxxgk/fdzdgknr/lzyj/dfxfg/index.shtml",
+        "https://www.ln.gov.cn/web/lnszcwjk/index.shtml",
+        "https://www.cctaa.cn/gfzyflfgk/",
+        "https://lnszrd.lnrd.gov.cn/"
+      ],
+      "notes": "辽宁省工信厅依法公开的地方性法规目录可用作导航，覆盖该厅业务范围。辽宁人大独立法规入口待核。"
+    },
+    {
+      "id": "liaoning-justice",
+      "name": "辽宁省司法厅律师收费政策答复",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "辽宁省",
+      "url": "https://sft.ln.gov.cn/sft/zwgk/fdzdgknr/jyta/srddbjy/sssjrdwchy2026n/2026080515202458862/index.shtml",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://sft.ln.gov.cn/sft/zwgk/fdzdgknr/jyta/srddbjy/sssjrdwchy2026n/2026080515202458862/index.shtml"
+      ],
+      "notes": "司法厅对重新制订律师服务收费标准建议的答复，核对答复日期和所列文件。"
+    },
+    {
+      "id": "liaoning-lawyers-association",
+      "name": "辽宁省律师协会行业规则",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "辽宁省",
+      "url": "https://lnlawyers.net/xhjs/hygz",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://lnlawyers.net/xhjs/hygz"
+      ],
+      "notes": "协会行业规则栏目，现行收费指引专页待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "jilin-legislation",
+      "name": "吉林省人大法规规章规范性文件数据库",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "吉林省",
+      "url": "https://www.jlrd.gov.cn/jlsjk/fgklb/?wjlx=1%2C2%2C3%2C4",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "documented",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.jlrd.gov.cn/jlsjk/fgklb/?wjlx=1%2C2%2C3%2C4"
+      ],
+      "notes": "官网法规数据库，页面的在线检索和原文入口以实际文件为准。"
+    },
+    {
+      "id": "jilin-justice",
+      "name": "吉林省司法厅收费政策查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "吉林省",
+      "url": "https://sft.jl.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.jl.gov.cn/"
+      ],
+      "notes": "从司法厅政务公开浏览律师工作和收费政策，现行律师收费文件待核。"
+    },
+    {
+      "id": "jilin-lawyers-association",
+      "name": "吉林省律师协会业内通知",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "吉林省",
+      "url": "https://www.jllawyer.com/yntz/index.jhtml",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.jllawyer.com/yntz/index.jhtml",
+        "https://www.lawyers.org.cn/info/e9f5b57b57e74d0380f4f9dc077debb2"
+      ],
+      "notes": "协会业内通知栏目，现行收费指引专页待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "heilongjiang-legislation",
+      "name": "黑龙江省人大地方性法规库",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "黑龙江省",
+      "url": "https://www.hljrd.gov.cn/content_list_double.html?id=45",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.hljrd.gov.cn/content_list_double.html?id=45"
+      ],
+      "notes": "省人大地方性法规栏目可按目录浏览。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "heilongjiang-justice",
+      "name": "黑龙江省司法厅律师服务收费文件",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "黑龙江省",
+      "url": "https://sft.hlj.gov.cn/sft/c112652/201709/c00_30777433.shtml",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://sft.hlj.gov.cn/sft/c112652/201709/c00_30777433.shtml"
+      ],
+      "notes": "历史司法厅收费通知入口，核对是否有替代文件。"
+    },
+    {
+      "id": "heilongjiang-lawyers-association",
+      "name": "黑龙江省律师协会行业规范入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "黑龙江省",
+      "url": "https://www.hljlsxh.org.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.hljlsxh.org.cn/",
+        "https://www.lawyers.org.cn/info/e9f5b57b57e74d0380f4f9dc077debb2"
+      ],
+      "notes": "到协会行业规范或通知查收费指引，专页待核。"
+    },
+    {
+      "id": "shanghai-legislation",
+      "name": "上海市人大法规规章规范性文件数据库",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "上海市",
+      "url": "https://fgk.shrd.gov.cn/web/index",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "documented",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://fgk.shrd.gov.cn/web/index",
+        "https://www.shanghai.gov.cn/nw4411/20240114/241d5f65042347d080b2801a8eae31a7.html"
+      ],
+      "notes": "上海市政府上线公告记载公众可免费查询、下载，附原文入口以具体记录为准。"
+    },
+    {
+      "id": "shanghai-justice",
+      "name": "上海市司法局律师收费答问",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "上海市",
+      "url": "https://sfj.sh.gov.cn/zsk_lsgz/20221212/b0bed18178854e9bb34d1326057b92e6.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://sfj.sh.gov.cn/zsk_lsgz/20221212/b0bed18178854e9bb34d1326057b92e6.html"
+      ],
+      "notes": "司法局面向公众的律师服务收费答问，核对答问时点及关联文件。"
+    },
+    {
+      "id": "shanghai-lawyers-association",
+      "name": "上海市律师协会收费规章",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "上海市",
+      "url": "https://www.lawyers.org.cn/aboutus/regulation/5dd2899266dd4ce8bceddf29f49c2d88",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.lawyers.org.cn/aboutus/regulation/5dd2899266dd4ce8bceddf29f49c2d88",
+        "https://www.lawyers.org.cn/info/c05800981e2e467eb21b17bd27479987"
+      ],
+      "notes": "协会收费规章栏目，条目施行及更新以正文为准。"
+    },
+    {
+      "id": "jiangsu-legislation",
+      "name": "江苏省人大省级法规",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "江苏省",
+      "url": "https://www.jsrd.gov.cn/qwfb/sjfg/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.jsrd.gov.cn/qwfb/sjfg/",
+        "https://www.jsrd.gov.cn/qwfb/sjfg/202401/t20240126_1221280.shtml"
+      ],
+      "notes": "权威发布栏目按标题浏览省级法规。"
+    },
+    {
+      "id": "jiangsu-justice",
+      "name": "江苏省司法厅律师服务收费文件",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "江苏省",
+      "url": "https://sft.jiangsu.gov.cn/art/2016/11/3/art_48585_4140119.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://sft.jiangsu.gov.cn/art/2016/11/3/art_48585_4140119.html"
+      ],
+      "notes": "历史司法厅收费通知，核对现行口径和后续文件。"
+    },
+    {
+      "id": "jiangsu-lawyers-association",
+      "name": "江苏省律师协会收费指引（南京律协转载）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "江苏省",
+      "url": "https://www.njslawyers.org/info/a138b6d6e52441e38b2c637afd79f8ac",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.njslawyers.org/info/a138b6d6e52441e38b2c637afd79f8ac"
+      ],
+      "notes": "南京市律师协会官网刊载江苏省律协 2023 年试行指引，保留转载来源并核对版本。"
+    },
+    {
+      "id": "zhejiang-legislation",
+      "name": "浙江省人大地方性法规查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "浙江省",
+      "url": "https://www.zjrd.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.zjrd.gov.cn/",
+        "https://www.cdsrd.gov.cn/yqlj/qggsrd",
+        "https://www.cctaa.cn/gfzyflfgk/",
+        "https://zcfg.zjrd.gov.cn/"
+      ],
+      "notes": "从浙江人大网查询法规，地方性法规专页可用性待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "zhejiang-justice",
+      "name": "浙江省司法厅收费政策查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "浙江省",
+      "url": "https://sft.zj.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.zj.gov.cn/",
+        "https://ls.sft.zj.gov.cn/"
+      ],
+      "notes": "从司法厅政务公开查收费或律师工作政策，现行收费文件待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "zhejiang-lawyers-association",
+      "name": "浙江省律师协会行业规则",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "浙江省",
+      "url": "https://www.zjbar.com/cn/rule/b977439096894ef39ab52d64f262e525?currentPageNo=0",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.zjbar.com/cn/rule/b977439096894ef39ab52d64f262e525?currentPageNo=0"
+      ],
+      "notes": "协会规则入口，收费条目请核对文件名称、发布日期和效力。"
+    },
+    {
+      "id": "anhui-legislation",
+      "name": "安徽省人大地方性法规查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "安徽省",
+      "url": "https://www.ahrd.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.ahrd.gov.cn/",
+        "https://www.ahjd.gov.cn/Content/show/1518055.html",
+        "https://www.cctaa.cn/gfzyflfgk/",
+        "https://fgk.ahrd.gov.cn:7005/"
+      ],
+      "notes": "官方试运行报道介绍省数据库，公众数据库入口待核。"
+    },
+    {
+      "id": "anhui-justice",
+      "name": "安徽省司法厅收费政策查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "安徽省",
+      "url": "https://sft.ah.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.ah.gov.cn/",
+        "https://www.ahjd.gov.cn/OpennessContent/show/2689992.html"
+      ],
+      "notes": "从司法厅政务公开查律师工作和收费文件，现行收费文件待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "anhui-lawyers-association",
+      "name": "安徽省律师协会收费指引发布情况（司法部刊载）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "安徽省",
+      "url": "https://www.moj.gov.cn/pub/sfbgw/fzgz/fzgzggflfwx/fzgzlsgz/202604/t20260428_534375.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unavailable",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.moj.gov.cn/pub/sfbgw/fzgz/fzgzggflfwx/fzgzlsgz/202604/t20260428_534375.html",
+        "https://www.acla.org.cn/info/f3c634e011bb4185a607e48c75c29b11",
+        "https://www.ahjd.gov.cn/OpennessContent/show/2689992.html"
+      ],
+      "notes": "司法部和全国律协报道证实安徽省律协制定律师服务费标准制定指引，原文公开入口待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "fujian-legislation",
+      "name": "福建省地方性法规目录（福建省政府刊载）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "福建省",
+      "url": "https://www.fujian.gov.cn/zwgk/flfg/dfxfg/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.fujian.gov.cn/zwgk/flfg/dfxfg/",
+        "https://www.fujian.gov.cn/zwgk/flfg/dfxfg/202402/t20240226_6399055.htm",
+        "https://www.cdsrd.gov.cn/yqlj/qggsrd"
+      ],
+      "notes": "采用福建省政府发布的地方性法规目录。人大独立法规入口待核。"
+    },
+    {
+      "id": "fujian-justice",
+      "name": "福建省司法厅律师服务收费政策",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "福建省",
+      "url": "https://sft.fujian.gov.cn/zwgk/zfxxgkzl/zfxxgkml/lsglgb/202203/t20220309_5855180.htm",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://sft.fujian.gov.cn/zwgk/zfxxgkzl/zfxxgkml/lsglgb/202203/t20220309_5855180.htm",
+        "https://sft.fujian.gov.cn/zwgk/zfxxgkzl/zfxxgkml/xzgfxwj/202111/t20211104_5764678.htm"
+      ],
+      "notes": "司法厅转发规范律师服务收费意见，可从同栏目查后续文件。"
+    },
+    {
+      "id": "fujian-lawyers-association",
+      "name": "福建省律师协会收费指引（厦门市）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "福建省",
+      "url": "https://www.xmls.cn/Details.aspx?c=EA7403CB64CD04474B93BB1E35AB6E03",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.xmls.cn/Details.aspx?c=EA7403CB64CD04474B93BB1E35AB6E03",
+        "https://www.xmls.cn/Regulations.aspx?ID=37",
+        "https://www.acla.org.cn/info/6074eef134fd471795e5214724f56f41"
+      ],
+      "notes": "厦门市律协列有市级律师服务收费指引。福建省律协专页和现行收费规则仍待核。"
+    },
+    {
+      "id": "jiangxi-legislation",
+      "name": "江西省人大地方性法规栏目",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "江西省",
+      "url": "https://jxrd.jxnews.com.cn/lfjj/flfg/qst/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://jxrd.jxnews.com.cn/lfjj/flfg/qst/",
+        "https://www.cctaa.cn/gfzyflfgk/",
+        "https://basc.jxrd.gov.cn/"
+      ],
+      "notes": "江西人大新闻网法规栏目，正文和版本以相应发布页为准。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "jiangxi-justice",
+      "name": "江西省律师收费服务指南（南昌市司法局刊载）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "江西省",
+      "url": "https://sfj.nc.gov.cn/ncsfj/lsgz/202311/eef78d50bd4a4c02b0cef5ff6c89928f.shtml",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unavailable",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://sfj.nc.gov.cn/ncsfj/lsgz/202311/eef78d50bd4a4c02b0cef5ff6c89928f.shtml",
+        "https://www.ganzhou.gov.cn/zfxxgk/c143815/201602/33fab7d5d3a14094ae756529ebd2d0d1.shtml"
+      ],
+      "notes": "南昌市司法局发布律师服务指南，含收费提示及历史政策变化，省级现行文件应另查。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "jiangxi-lawyers-association",
+      "name": "江西省律师协会联系入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "江西省",
+      "url": "https://www.jxlawyer.com/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.jxlawyer.com/",
+        "https://www.lawyers.org.cn/info/e9f5b57b57e74d0380f4f9dc077debb2"
+      ],
+      "notes": "上海市律师协会目录列为省律协网址，直接访问及现行收费指引待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "shandong-legislation",
+      "name": "山东省人大地方性法规查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "山东省",
+      "url": "https://www.sdrd.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.sdrd.gov.cn/",
+        "https://www.cdsrd.gov.cn/yqlj/qggsrd"
+      ],
+      "notes": "人大官网入口由常德市人大目录交叉核对，地方性法规专页待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "shandong-justice",
+      "name": "山东省司法厅律师服务收费文件（法院转载）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "山东省",
+      "url": "https://www.sdcourt.gov.cn/jinanzy/376238/376211/4201695/index.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.sdcourt.gov.cn/jinanzy/376238/376211/4201695/index.html"
+      ],
+      "notes": "法院官网转载山东省物价局、司法厅联合文件，核对历史版本和现行效力。"
+    },
+    {
+      "id": "shandong-lawyers-association",
+      "name": "山东省律师协会收费备案导航（济南律协）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "山东省",
+      "url": "https://www.jinanlawyer.cn/news/6140.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.jinanlawyer.cn/news/6140.html",
+        "https://www.lawyers.org.cn/info/e9f5b57b57e74d0380f4f9dc077debb2"
+      ],
+      "notes": "济南市律协通知列出省律协收费标准制定指引和备案管理办法下载入口。已核附件名称，实际下载未测。"
+    },
+    {
+      "id": "henan-legislation",
+      "name": "河南省人大法律法规",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "河南省",
+      "url": "https://www.henanrd.gov.cn/flfg/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.henanrd.gov.cn/flfg/"
+      ],
+      "notes": "省人大法律法规栏目，以相关条目所列法规版本为准。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "henan-justice",
+      "name": "河南省司法厅收费政策查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "河南省",
+      "url": "https://sft.henan.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.henan.gov.cn/",
+        "https://sfj.jiaozuo.gov.cn/2023/02-23/256268.html"
+      ],
+      "notes": "从司法厅政务公开查询；焦作市司法局另有省律协收费行业指导意见转载。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "henan-lawyers-association",
+      "name": "河南省律师协会收费指引",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "河南省",
+      "url": "https://www.hnlawyer.org/tzgg/2598.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.hnlawyer.org/tzgg/2598.html"
+      ],
+      "notes": "省律协关于收费标准制定、备案和风险代理示范文本的通知。"
+    },
+    {
+      "id": "hubei-legislation",
+      "name": "湖北省人大法规规章规范性文件数据库入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "湖北省",
+      "url": "https://www.hppc.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "documented",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.hppc.gov.cn/",
+        "https://www.hppc.gov.cn/rdwx/1859404285377687554.html",
+        "https://www.cctaa.cn/gfzyflfgk/",
+        "https://www.hubei.gov.cn/pdb/"
+      ],
+      "notes": "省人大正式上线公告记载收录地方性法规，首页入口和具体下载以站点显示为准。"
+    },
+    {
+      "id": "hubei-justice",
+      "name": "湖北省司法厅律师收费政策",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "湖北省",
+      "url": "https://sft.hubei.gov.cn/zfxxgk/zc/qtzdgkwj/202110/t20211011_3801547.shtml",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://sft.hubei.gov.cn/zfxxgk/zc/qtzdgkwj/202110/t20211011_3801547.shtml"
+      ],
+      "notes": "司法厅通知载明当时的律师服务定价安排，核对后续文件。"
+    },
+    {
+      "id": "hubei-lawyers-association",
+      "name": "湖北省律师协会官方联系入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "湖北省",
+      "url": "https://sft.hubei.gov.cn/zfxxgk/fdzdgknr/jgjj/zsdw/202008/t20200805_2740247.shtml",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.hubei.gov.cn/zfxxgk/fdzdgknr/jgjj/zsdw/202008/t20200805_2740247.shtml"
+      ],
+      "notes": "主管司法厅发布的湖北省律师协会条目，收费指引原文待核。"
+    },
+    {
+      "id": "hunan-legislation",
+      "name": "湖南省人大法律法规库",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "湖南省",
+      "url": "https://www.hnrd.gov.cn/channel/16170.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.hnrd.gov.cn/channel/16170.html",
+        "https://www.hnrd.gov.cn/content/646043/67/16310680.html"
+      ],
+      "notes": "官方法规库入口，正文和版本从具体条目核对。"
+    },
+    {
+      "id": "hunan-justice",
+      "name": "湖南省司法厅律师收费政策答复",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "湖南省",
+      "url": "https://sft.hunan.gov.cn/sft/xxgk_71079/jytabl/202501/t20250106_33556041.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://sft.hunan.gov.cn/sft/xxgk_71079/jytabl/202501/t20250106_33556041.html"
+      ],
+      "notes": "省司法厅公开提案答复，按答复所指规则和后续政策核对。"
+    },
+    {
+      "id": "hunan-lawyers-association",
+      "name": "湖南省律师协会收费规则",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "湖南省",
+      "url": "https://hnlx.org.cn/show_n.php?id=2450&t=2",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://hnlx.org.cn/show_n.php?id=2450&t=2"
+      ],
+      "notes": "省协会律师事务所收费程序规则，现行收费标准制定指引另行核对。"
+    },
+    {
+      "id": "guangdong-legislation",
+      "name": "广东省人大法规规章规范性文件数据库",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "广东省",
+      "url": "https://www.gdpc.gov.cn/bascdata/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "documented",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.gdpc.gov.cn/bascdata/",
+        "https://www.gdpc.gov.cn/gdrdw/"
+      ],
+      "notes": "页面提供地方性法规入口和高级检索表单，未提交查询或下载。"
+    },
+    {
+      "id": "guangdong-justice",
+      "name": "广东省司法厅律师服务收费政策（云安区司法局转载）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "广东省",
+      "url": "https://www.yunan.gov.cn/yfyasfj/gkmlpt/content/1/1576/mpost_1576050.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.yunan.gov.cn/yfyasfj/gkmlpt/content/1/1576/mpost_1576050.html",
+        "https://sf.sz.gov.cn/xxgk/xxgkml/zcfg/content/post_2980094.html"
+      ],
+      "notes": "云安区司法局转载省司法厅、省发展改革委、省市场监管局转发全国律师服务收费意见的通知，核对配套规定和版本。"
+    },
+    {
+      "id": "guangdong-lawyers-association",
+      "name": "广东省律师协会律师服务收费指引（深圳市律协转载）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "广东省",
+      "url": "https://www.szlawyers.com/file/upload/20250526/file/20250526103614_ec25be18dc3c460cb048ce85a74ae450.pdf",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unavailable",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.szlawyers.com/file/upload/20250526/file/20250526103614_ec25be18dc3c460cb048ce85a74ae450.pdf",
+        "https://www.gdla.org.cn/",
+        "https://www.gzlawyer.org/file/upload/20200928/file/20200928092225_dccfd5ea23bc46b3b517d22989437b7a.pdf"
+      ],
+      "notes": "深圳市律协收录广东省律协粤律协〔2023〕111号收费标准文件，核对后续规定。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "guangxi-legislation",
+      "name": "广西壮族自治区人大法规发布",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "广西壮族自治区",
+      "url": "https://www.gxrd.gov.cn/html/more916.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.gxrd.gov.cn/html/more916.html",
+        "https://www.gxrd.gov.cn/html/art192538.html",
+        "https://www.cctaa.cn/gfzyflfgk/",
+        "https://gxfgwjk.gxrd.gov.cn/"
+      ],
+      "notes": "自治区人大法规发布栏目，按条目到对应正文。"
+    },
+    {
+      "id": "guangxi-justice",
+      "name": "广西壮族自治区司法厅收费政策查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "广西壮族自治区",
+      "url": "https://sft.gxzf.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.gxzf.gov.cn/",
+        "https://www.12348.sft.gxzf.gov.cn/"
+      ],
+      "notes": "从司法厅政务公开查收费政策；广西法律服务网可辅助找律师。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "guangxi-lawyers-association",
+      "name": "广西壮族自治区律师协会规章",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "广西壮族自治区",
+      "url": "https://www.gxlawyer.org.cn/cn/brief/4d8a5e17811e45f29b317e90c6e11a04",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.gxlawyer.org.cn/cn/brief/4d8a5e17811e45f29b317e90c6e11a04"
+      ],
+      "notes": "协会规章可按标题浏览，具体收费指引及现行状态待核。"
+    },
+    {
+      "id": "hainan-legislation",
+      "name": "海南省人大地方性法规查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "海南省",
+      "url": "https://hainanpc.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://hainanpc.gov.cn/",
+        "https://www.hainanpc.gov.cn/hainanpc/xxgk/xfsd/2024032715071275189/index.html",
+        "https://www.cctaa.cn/gfzyflfgk/",
+        "https://wjk.hnftp.gov.cn/"
+      ],
+      "notes": "从海南人大网信息公开查地方性法规与自贸港法规。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "hainan-justice",
+      "name": "海南省司法厅收费政策查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "海南省",
+      "url": "https://sft.hainan.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.hainan.gov.cn/"
+      ],
+      "notes": "从司法厅政务公开查收费相关文件，现行司法行政专页待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "hainan-lawyers-association",
+      "name": "海南省律师协会收费指引",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "海南省",
+      "url": "https://www.hainanlawyer.org/news_show-4716.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unavailable",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.hainanlawyer.org/news_show-4716.html",
+        "https://www.hainanlawyer.org/news_show-3729.html"
+      ],
+      "notes": "省律协公布收费标准制定指引和示范文本，核对发布日期、范围及后续更正。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "chongqing-legislation",
+      "name": "重庆市人大地方性法规规范性文件入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "重庆市",
+      "url": "https://www.cqrd.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "documented",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.cqrd.gov.cn/",
+        "https://www.cqrd.gov.cn/site/article/1211426857582874624/web/content_1211426857582874624.html",
+        "https://www.cctaa.cn/gfzyflfgk/",
+        "https://fggs.cqrd.gov.cn/"
+      ],
+      "notes": "重庆人大官网公告提供“地方性法规规范性文件”数据库导航，记录可搜索、下载。"
+    },
+    {
+      "id": "chongqing-justice",
+      "name": "重庆市司法局律师收费政策答问",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "重庆市",
+      "url": "https://sfj.cq.gov.cn/zwgk_243/zfxxgkml1/zcjd/zczxwdk/202407/t20240719_13387731_wap.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://sfj.cq.gov.cn/zwgk_243/zfxxgkml1/zcjd/zczxwdk/202407/t20240719_13387731_wap.html",
+        "https://fzggw.cq.gov.cn/zwxx/bmdt/202002/t20200212_5190551.html"
+      ],
+      "notes": "市司法局发布的公开答问，可查收费政策和后续调整。"
+    },
+    {
+      "id": "chongqing-lawyers-association",
+      "name": "重庆市律师协会收费指引查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "重庆市",
+      "url": "https://www.xblaw.com/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.xblaw.com/",
+        "https://www.lawyers.org.cn/info/e9f5b57b57e74d0380f4f9dc077debb2"
+      ],
+      "notes": "由上海市律师协会目录交叉核对的独立域名，官网直达和现行收费指引待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "sichuan-legislation",
+      "name": "四川省人大地方性法规查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "四川省",
+      "url": "https://www.scspc.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.scspc.gov.cn/",
+        "https://www.scspc.gov.cn/1416/202412/167779.html",
+        "https://www.cctaa.cn/gfzyflfgk/",
+        "https://rhpt.scspc.gov.cn/flfgkgzd"
+      ],
+      "notes": "省人大常委会公告刊载地方性法规，法规库在线检索另行核对。"
+    },
+    {
+      "id": "sichuan-justice",
+      "name": "四川省司法厅律师收费文件（通江县人民政府转载）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "四川省",
+      "url": "https://tjxzf.gov.cn/xxgk/zdxxgk/jghsf/8682541.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://tjxzf.gov.cn/xxgk/zdxxgk/jghsf/8682541.html"
+      ],
+      "notes": "官方转载四川省发展改革委、司法厅关于规范律师服务收费管理的通知，应核对该文件的适用时间。"
+    },
+    {
+      "id": "sichuan-lawyers-association",
+      "name": "四川省律师协会收费备案导航（成都律协）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "四川省",
+      "url": "https://www.cdslsxh.com/390/34408/2197895",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.cdslsxh.com/390/34408/2197895",
+        "https://www.lawyers.org.cn/info/e9f5b57b57e74d0380f4f9dc077debb2"
+      ],
+      "notes": "成都律协官网刊载律师服务收费标准备案通知，省律协现行收费指引专页待核。"
+    },
+    {
+      "id": "guizhou-legislation",
+      "name": "贵州省人大法规规章规范性文件数据库",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "贵州省",
+      "url": "https://gzfg.gzrd.gov.cn/home",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://gzfg.gzrd.gov.cn/home",
+        "https://www.gzrd.gov.cn/cwhgb_0/",
+        "https://www.cdsrd.gov.cn/yqlj/qggsrd",
+        "https://www.cctaa.cn/gfzyflfgk/"
+      ],
+      "notes": "人大域名经官方链接核对，数据库直达和功能待核，可由省人大常委会公报查发布文件。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "guizhou-justice",
+      "name": "贵州省司法厅收费政策查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "贵州省",
+      "url": "https://sft.guizhou.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.guizhou.gov.cn/",
+        "https://www.moj.gov.cn/pub/sfbgw/fzgz/fzgzggflfwx/fzgzlsgz/202408/t20240829_504864.html",
+        "https://sft.qinghai.gov.cn/zwgk/zcwjjzcjd"
+      ],
+      "notes": "从贵州省司法厅政务公开查现行收费政策，尚未核实收费原文。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "guizhou-lawyers-association",
+      "name": "贵州省律师协会收费指导工作导航（全国律协刊载）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "贵州省",
+      "url": "https://www.acla.org.cn/info/01a1e873532d7b828c6d6efa8ef45935",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.acla.org.cn/info/01a1e873532d7b828c6d6efa8ef45935"
+      ],
+      "notes": "全国律协发布有关省律协承办的收费指导委员会会议资料，省级指引原文待核。"
+    },
+    {
+      "id": "yunnan-legislation",
+      "name": "云南省人大常委会公告",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "云南省",
+      "url": "https://www.ynrd.gov.cn/html/2025new/qwfb2025/changweihuigonggao/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://www.ynrd.gov.cn/html/2025new/qwfb2025/changweihuigonggao/",
+        "https://www.ynrd.gov.cn/html/2026/jueyijueding_0918/4047373.html?show=2025new"
+      ],
+      "notes": "公告目录含地方性法规的发布和修改，全文从公告进入。"
+    },
+    {
+      "id": "yunnan-justice",
+      "name": "云南省司法厅收费政策查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "云南省",
+      "url": "https://sft.yn.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.yn.gov.cn/",
+        "https://sft.yn.gov.cn/bsznn/index.jhtml",
+        "https://sft.qinghai.gov.cn/zwgk/zcwjjzcjd"
+      ],
+      "notes": "通过云南司法行政网政务公开查收费文件，现行专页待核。"
+    },
+    {
+      "id": "yunnan-lawyers-association",
+      "name": "云南省律师协会导航（全国律协刊载）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "云南省",
+      "url": "https://www.acla.org.cn/info/36674ced91d740b4a434d32efa6947d3",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.acla.org.cn/info/36674ced91d740b4a434d32efa6947d3"
+      ],
+      "notes": "全国律协刊载云南省律协供稿，仍需查省级收费指引原文。"
+    },
+    {
+      "id": "tibet-legislation",
+      "name": "西藏自治区人大地方性法规查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "西藏自治区",
+      "url": "https://www.xizangrd.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "documented",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.xizangrd.gov.cn/",
+        "https://www.xizang.gov.cn/xwzx_406/bmkx/202411/t20241129_449507.html",
+        "https://www.cdsrd.gov.cn/yqlj/qggsrd"
+      ],
+      "notes": "自治区政府网说明可通过自治区人大入口查询下载数据库材料，直达可用性待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "tibet-justice",
+      "name": "西藏自治区司法厅律师服务收费文件（自治区发展改革委刊载）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "西藏自治区",
+      "url": "https://drc.xizang.gov.cn/zwgk_1941/tz/201806/t20180629_174118.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://drc.xizang.gov.cn/zwgk_1941/tz/201806/t20180629_174118.html"
+      ],
+      "notes": "自治区发展改革委官网刊载与司法厅联合印发的收费通知原文，核对日期和后续文件。"
+    },
+    {
+      "id": "tibet-lawyers-association",
+      "name": "西藏自治区律师协会导航（全国律协刊载）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "西藏自治区",
+      "url": "https://www.acla.org.cn/info/01a1e24a524a7cb3abd1de63cbff362e",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.acla.org.cn/info/01a1e24a524a7cb3abd1de63cbff362e",
+        "https://sft.xizang.gov.cn/xwzx/zcjd/201909/t20190923_95751.html"
+      ],
+      "notes": "全国律协刊有自治区律协资料，专门的律师服务收费指引待核。"
+    },
+    {
+      "id": "shaanxi-legislation",
+      "name": "陕西省人大法规规章规范性文件数据库",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "陕西省",
+      "url": "https://lfgl.sxrd.gov.cn:8013/web/#/home?pidLevel=SY01",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "documented",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://lfgl.sxrd.gov.cn:8013/web/#/home?pidLevel=SY01",
+        "https://www.shaanxi.gov.cn/zfxxgk/zcwjk/dfxfg/",
+        "https://www.cctaa.cn/gfzyflfgk/"
+      ],
+      "notes": "数据库直达待核，可用省政府地方性法规入口交叉查找公开文本。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "shaanxi-justice",
+      "name": "陕西省司法厅收费政策查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "陕西省",
+      "url": "https://sft.shaanxi.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.shaanxi.gov.cn/",
+        "https://www.shaanxi.gov.cn/zfxxgk/fdzdgknr/zcwj/gfxwj/202208/W020220825356310499186.pdf"
+      ],
+      "notes": "从省司法厅政策公开查现行规则。省政府公开文件作为历史线索。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "shaanxi-lawyers-association",
+      "name": "陕西省律师协会导航（全国律协刊载）",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "陕西省",
+      "url": "https://www.acla.org.cn/info/01a2455308ba77b499f854ac2da2f805",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.acla.org.cn/info/01a2455308ba77b499f854ac2da2f805"
+      ],
+      "notes": "全国律协刊载陕西省律协动态，省律协现行收费指引的官方正文待核。"
+    },
+    {
+      "id": "gansu-legislation",
+      "name": "甘肃省人大地方性法规库",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "甘肃省",
+      "url": "https://www.gsrdw.gov.cn/html/dffg/index.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://www.gsrdw.gov.cn/html/dffg/index.html",
+        "https://www.gsrdw.gov.cn/html/2023/gg_0531/22505.html"
+      ],
+      "notes": "甘肃人大网地方性法规目录，可进入相应正文。"
+    },
+    {
+      "id": "gansu-justice",
+      "name": "甘肃省司法厅收费政策查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "甘肃省",
+      "url": "https://sft.gansu.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.gansu.gov.cn/",
+        "https://www.huining.gov.cn/xxgk/bmxxgk/sfj/fdzdgknr/ggflfw/art/2023/art_5cf50fe642b742a0a9c44dc2cca25826.html"
+      ],
+      "notes": "请从司法厅政务公开查现行省级文件，县司法局公开全国收费规范可辅助定位。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "gansu-lawyers-association",
+      "name": "甘肃省律师协会收费指引查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "甘肃省",
+      "url": "http://www.gslawyer.com/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "http://www.gslawyer.com/",
+        "https://www.lawyers.org.cn/info/e9f5b57b57e74d0380f4f9dc077debb2",
+        "https://gansu.gscn.com.cn/system/2016/07/27/011437520.shtml"
+      ],
+      "notes": "上海市律协目录列为省律协入口，直达与现行指引原文待核。"
+    },
+    {
+      "id": "qinghai-legislation",
+      "name": "青海省人大省级地方性法规",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "青海省",
+      "url": "https://www.qhrd.gov.cn/qhsdfxfg_0/sjdfxfg_79/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://www.qhrd.gov.cn/qhsdfxfg_0/sjdfxfg_79/",
+        "https://www.qhrd.gov.cn/qhsrd/qhsdfxfg_0/sjdfxfg_79/202401/t20240131_216441.html"
+      ],
+      "notes": "人大省级地方性法规目录，正文从发布条目进入。"
+    },
+    {
+      "id": "qinghai-justice",
+      "name": "青海省司法厅政策文件",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "青海省",
+      "url": "https://sft.qinghai.gov.cn/zwgk/zcwjjzcjd/zcwj",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.qinghai.gov.cn/zwgk/zcwjjzcjd/zcwj",
+        "https://www.qhnews.com/newscenter/system/2022/06/17/013588859.shtml"
+      ],
+      "notes": "在司法厅政策文件目录查律师服务收费，现行条目待核。"
+    },
+    {
+      "id": "qinghai-lawyers-association",
+      "name": "青海省律师协会官方联系入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "青海省",
+      "url": "https://sft.qinghai.gov.cn/jgsz1/zsdw/content_809",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unavailable",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.qinghai.gov.cn/jgsz1/zsdw/content_809",
+        "https://www.qhnews.com/newscenter/system/2022/06/17/013588842.shtml"
+      ],
+      "notes": "司法厅直属单位页列出青海省律协。公开报道列有 2022 年收费指引和备案办法，指引正文待核。"
+    },
+    {
+      "id": "ningxia-legislation",
+      "name": "宁夏回族自治区人大法规速递",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "宁夏回族自治区",
+      "url": "https://www.nxrd.gov.cn/rdlz/lfgz/fglb/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "verified"
+      },
+      "evidenceUrls": [
+        "https://www.nxrd.gov.cn/rdlz/lfgz/fglb/",
+        "https://www.nxrd.gov.cn/rdlz/lfgz/fglb/202608/t20260819_1148825.html"
+      ],
+      "notes": "人大法规速递栏目，按条目查原发布和版本。"
+    },
+    {
+      "id": "ningxia-justice",
+      "name": "宁夏回族自治区司法厅政策文件",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "宁夏回族自治区",
+      "url": "https://sft.nx.gov.cn/xxgk/wjzx/sftwj/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.nx.gov.cn/xxgk/wjzx/sftwj/"
+      ],
+      "notes": "司法厅文件栏目，现行收费文件待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "ningxia-lawyers-association",
+      "name": "宁夏回族自治区律师协会收费指引查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "宁夏回族自治区",
+      "url": "http://www.nxyclawyer.com/Lawyer/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "http://www.nxyclawyer.com/Lawyer/",
+        "https://www.lawyers.org.cn/info/e9f5b57b57e74d0380f4f9dc077debb2",
+        "https://www.pingluo.gov.cn/zzb/zfbwj_66626/202206/t20220630_3593280.html"
+      ],
+      "notes": "上海市律协目录列有协会网址，平罗县政府文书确认收费指引名称，协会入口和原文仍待核。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "xinjiang-legislation",
+      "name": "新疆维吾尔自治区人大法规规章规范性文件数据库入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "legislation",
+      "region": "新疆维吾尔自治区",
+      "url": "https://www.xjpcsc.gov.cn/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "documented",
+        "fullText": "documented"
+      },
+      "evidenceUrls": [
+        "https://www.xjpcsc.gov.cn/",
+        "https://www.gsrdw.gov.cn/html/2024/gdrd_0302/23545.html"
+      ],
+      "notes": "官方报道称数据库提供地方性法规检索和下载，当前入口以人大官网导航为准。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "xinjiang-justice",
+      "name": "新疆维吾尔自治区司法厅收费政策查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "justice-administration",
+      "region": "新疆维吾尔自治区",
+      "url": "https://sft.xinjiang.gov.cn/xjsft/xzgfxwj/",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "documented",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://sft.xinjiang.gov.cn/xjsft/xzgfxwj/",
+        "https://www.xjbz.gov.cn/xjbz/c101480/200809/a98602801c1a42debfb442e054283fee.shtml"
+      ],
+      "notes": "在司法厅行政规范性文件栏目查现行收费规则，旧收费文件供定位。 本次根据官方链接或索引确认入口，直接打开未核实。"
+    },
+    {
+      "id": "xinjiang-lawyers-association",
+      "name": "新疆维吾尔自治区律师协会收费指引查询入口",
+      "category": "official-free",
+      "scope": "provincial",
+      "kind": "lawyers-association",
+      "region": "新疆维吾尔自治区",
+      "url": "https://www.xjlx.org/index.html",
+      "requiresLogin": false,
+      "verifiedOn": "2026-12-06",
+      "status": "draft",
+      "capabilities": {
+        "open": "verified",
+        "search": "unverified",
+        "fullText": "unverified"
+      },
+      "evidenceUrls": [
+        "https://www.xjlx.org/index.html",
+        "https://www.lawyers.org.cn/info/e9f5b57b57e74d0380f4f9dc077debb2",
+        "https://sft.xinjiang.gov.cn/xjsft/xzgfxwj/202511/114036611e914f10bbdc118dc42197b9.shtml"
+      ],
+      "notes": "已打开新疆维吾尔自治区律师协会官网首页，现行收费指引原文待核。"
+    }
+  ]
+}
