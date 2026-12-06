@@ -20,7 +20,7 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
   return (
     <SelectPrimitive.Value
       data-slot="select-value"
-      className={cn("flex flex-1 text-start", className)}
+      className={cn("flex min-w-0 flex-1 overflow-hidden text-start", className)}
       {...props}
     />
   )
@@ -39,7 +39,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "group/select flex w-fit items-center justify-between gap-1.5 rounded-2xl border border-border bg-input/50 px-3 py-2 text-sm whitespace-nowrap transition-[color,box-shadow,background-color] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/select flex w-fit min-w-0 max-w-full items-center justify-between gap-1.5 rounded-2xl border border-border bg-input/50 px-3 py-2 text-sm whitespace-nowrap transition-[color,box-shadow,background-color] duration-[var(--lw-duration-fast)] ease-[var(--lw-ease-standard)] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -82,7 +82,7 @@ function SelectContent({
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
           className={cn(
-            "lw-popover isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[var(--lw-radius-2xl)] border border-border bg-[var(--lw-glass-strong)] text-popover-foreground outline-none transition-[opacity,transform,scale] duration-[var(--lw-duration-base)] ease-[var(--lw-ease-out)] data-starting-style:opacity-0 data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:scale-[0.98] data-[align-trigger=true]:transition-none motion-reduce:transition-none",
+            "lw-popover isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 max-w-(--available-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-[var(--lw-radius-2xl)] border border-border bg-[var(--lw-glass-strong)] text-popover-foreground outline-none transition-[opacity,transform,scale] duration-[var(--lw-duration-base)] ease-[var(--lw-ease-out)] data-starting-style:opacity-0 data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:scale-[0.98] data-[align-trigger=true]:transition-none motion-reduce:transition-none",
             className
           )}
           {...props}
@@ -124,7 +124,7 @@ function SelectItem({
       )}
       {...props}
     >
-      <SelectPrimitive.ItemText className={cn("flex flex-1 shrink-0 gap-2 whitespace-nowrap", textClassName)}>
+      <SelectPrimitive.ItemText className={cn("flex min-w-0 flex-1 gap-2 whitespace-normal wrap-anywhere", textClassName)}>
         {children}
       </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator

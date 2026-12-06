@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PackageSearch, Plus } from "lucide-react";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -62,7 +62,7 @@ function ServiceEditor({ client, workspaceId, initial, onSaved, onCancel }: Case
     }}>
     <fieldset disabled={save.isPending} className="grid gap-3 sm:grid-cols-2">
       <Label className="grid gap-2">{p6Text("lexorder.p6.service.document")}
-        <Input required maxLength={500} value={documentName} onChange={event => setDocumentName(event.currentTarget.value)} />
+        <Input autoFocus required maxLength={500} value={documentName} onChange={event => setDocumentName(event.currentTarget.value)} />
       </Label>
       <div className="space-y-2">
         <Label htmlFor={methodId}>{p6Text("lexorder.p6.service.method")}</Label>
@@ -162,7 +162,11 @@ function TrackingForm({ client, workspaceId, record }: CaseProps & { record: Ser
   </div>;
 }
 
-function RecordCard({ client, workspaceId, record, onEdit }: CaseProps & { record: ServiceRecord; onEdit?: () => void }) {
+function RecordCard({ client, workspaceId, record, onEdit, editing }: CaseProps & {
+  record: ServiceRecord;
+  onEdit: (trigger: HTMLButtonElement) => void;
+  editing: boolean;
+}) {
   const fields = [
     { label: p6Text("lexorder.p6.service.service_date"), value: record.serviceDate },
     { label: p6Text("lexorder.p6.service.signed_date"), value: record.signedDate },
@@ -173,18 +177,18 @@ function RecordCard({ client, workspaceId, record, onEdit }: CaseProps & { recor
   ];
   return <Card variant="outline" size="sm">
     <CardHeader>
-      <div className="flex flex-wrap items-center gap-2">
-        <CardTitle role="heading" aria-level={3}>{record.documentName}</CardTitle>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <CardTitle className="min-w-0 max-w-full break-words" role="heading" aria-level={3}>{record.documentName}</CardTitle>
         <Badge variant="outline">{methodLabel(record.method)}</Badge>
         <Badge variant="secondary">{p6Text("lexorder.p6.draft")}</Badge>
       </div>
-      {onEdit && <CardAction><Button type="button" variant="ghost" size="sm" onClick={onEdit}>
+      <CardAction><Button type="button" variant="ghost" size="sm" disabled={editing} onClick={event => onEdit(event.currentTarget)}>
         {p6Text("lexorder.p6.service.edit")}
-      </Button></CardAction>}
+      </Button></CardAction>
     </CardHeader>
     <CardContent className="space-y-3">
       <dl className="grid gap-2 sm:grid-cols-2">
-        {fields.map(field => <div key={field.label}>
+        {fields.map(field => <div key={field.label} className="min-w-0">
           <dt className="text-xs text-[var(--lw-text-secondary)]">{field.label}</dt>
           <dd className="break-words">{field.value || "—"}</dd>
         </div>)}
@@ -204,6 +208,14 @@ function RecordCard({ client, workspaceId, record, onEdit }: CaseProps & { recor
 function RecordsPanel({ client, workspaceId }: CaseProps) {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<ServiceRecord | "new" | null>(null);
+  const editTrigger = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (editing === null && editTrigger.current) {
+      editTrigger.current.focus();
+      editTrigger.current = null;
+    }
+  }, [editing]);
+  const closeEditor = () => setEditing(null);
   const records = useQuery({
     queryKey: p6QueryKey(client, "service", workspaceId),
     queryFn: ({ signal }) => getServiceRecords(client, workspaceId, signal),
@@ -212,15 +224,18 @@ function RecordsPanel({ client, workspaceId }: CaseProps) {
   return <Card variant="outline">
     <CardHeader>
       <CardTitle role="heading" aria-level={2}>{p6Text("lexorder.p6.service.title")}</CardTitle>
-      <CardAction><Button size="sm" type="button" variant="outline" disabled={editing !== null} onClick={() => setEditing("new")}>
+      <CardAction><Button size="sm" type="button" variant="outline" disabled={editing !== null} onClick={event => {
+        editTrigger.current = event.currentTarget;
+        setEditing("new");
+      }}>
         <Plus />{p6Text("lexorder.p6.service.new")}
       </Button></CardAction>
     </CardHeader>
     <CardContent className="space-y-3">
       {editing && <ServiceEditor client={client} workspaceId={workspaceId} initial={editing === "new" ? undefined : editing}
         key={editing === "new" ? editing : editing.id}
-        onCancel={() => setEditing(null)} onSaved={() => {
-          setEditing(null);
+        onCancel={closeEditor} onSaved={() => {
+          closeEditor();
           void queryClient.invalidateQueries({ queryKey: p6QueryKey(client) });
         }} />}
       {records.isPending && <P6Loading>{p6Text("lexorder.p6.service.loading")}</P6Loading>}
@@ -228,7 +243,10 @@ function RecordsPanel({ client, workspaceId }: CaseProps) {
       {records.isSuccess && (!records.data.records.length
         ? <p className="text-sm text-[var(--lw-text-secondary)]">{p6Text("lexorder.p6.service.empty")}</p>
         : records.data.records.map(record => <RecordCard key={record.id} client={client} workspaceId={workspaceId} record={record}
-          onEdit={!editing ? () => setEditing(record) : undefined} />))}
+          editing={editing !== null} onEdit={trigger => {
+            editTrigger.current = trigger;
+            setEditing(record);
+          }} />))}
     </CardContent>
   </Card>;
 }

@@ -2,7 +2,9 @@
 
 On **Project Home**, choose **Evidence catalog** (**证据目录**) beside the case details. Select existing PDF, JPEG or PNG files from this project's document folder, including its subfolders. A model connection is optional; the ordinary panel works without one.
 
-Edit each evidence name, source, purpose and original status. A group is optional. Drag items or use **Move up** / **Move down** to set their order. Removing an item keeps the source file. Choose **Save** before closing so the same list can be continued when the case reopens.
+In **Add materials** → **Choose case materials**, the search field filters the current folder. If no files or folders match, edit or clear the search text, or enter another folder. If **Failed to load this folder.** appears, check the server connection and that the case folder is accessible, then choose the **Refresh** icon to the right of the folder path to retry.
+
+Edit each evidence name, source, purpose and original status. A group is optional. Drag items or use **Move up** / **Move down** to set their order. Removing an item keeps the source file. Choose **Save list** before closing so the same list can be continued when the case reopens.
 
 Choose the bottom-center or bottom-right page-number position, then **Export Word and PDF**. This saves the current list and creates both documents from one material snapshot and the actual PDF page map. The editable Chinese Word table contains evidence numbers, names, sources, purposes, page ranges, page counts and original status, with the case information saved at export time. The PDF has continuous page numbers and an evidence-name bookmark for each item; each image fits proportionally on an A4 page. The draft label is a review reminder and does not prevent use.
 

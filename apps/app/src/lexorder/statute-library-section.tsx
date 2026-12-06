@@ -36,18 +36,23 @@ export function StatuteLibrarySection({ client }: { client: LegalworkServerClien
         <LayoutSectionItemDescription>{t("lexorder.statutes_directory_description")}</LayoutSectionItemDescription>
         <LayoutSectionItemDescription>{t("lexorder.cite_check.library")}</LayoutSectionItemDescription>
 
-        <LayoutSectionItemHeaderActions>
-          <form className="flex items-center gap-2" onSubmit={event => {
+        <LayoutSectionItemHeaderActions className="min-w-0 max-w-full">
+          <form aria-busy={query.isPending || save.isPending} className="flex min-w-0 max-w-full flex-wrap items-center gap-2" onSubmit={event => {
             event.preventDefault();
-            if (!save.isPending) save.mutate();
+            if (!query.isPending && !save.isPending) save.mutate();
           }}>
-            <Input aria-label={title} className="w-64 max-w-full" value={directory} disabled={save.isPending}
+            <Input aria-label={title} className="w-64 min-w-0 max-w-full" value={directory} disabled={query.isPending || save.isPending}
               onChange={event => setDraft(event.target.value)} />
-            <Button type="submit" variant="secondary" disabled={save.isPending}>{t("common.save")}</Button>
+            <Button type="submit" variant="secondary" disabled={query.isPending || save.isPending}>{t(save.isPending ? "common.saving" : "common.save")}</Button>
           </form>
         </LayoutSectionItemHeaderActions>
       </LayoutSectionItemHeader>
-      {query.isError && <p role="alert" className="text-sm text-destructive">{t("lexorder.statutes_load_error")}</p>}
+      {query.isPending && <p role="status" className="text-sm text-muted-foreground">{t("common.loading")}</p>}
+      {query.isError && <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">
+        {t("lexorder.statutes_load_error")}
+        <Button type="button" size="sm" variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>{t("common.refresh")}</Button>
+      </div>}
+      {save.isSuccess && draft === null && <p role="status" className="text-sm text-muted-foreground">{t("common.saved")}</p>}
     </LayoutSectionItem>
   </LayoutSection>;
 }
