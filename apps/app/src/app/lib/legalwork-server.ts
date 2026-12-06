@@ -1770,6 +1770,9 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
         token,
         hostToken,
         ...options,
+        ...(/^\/workspaces\/[^/]+\/engine\/(?:case|call|rebuild)$/.test(path)
+          ? { timeoutMs: 180_000 }
+          : {}),
         ...(path === "/ledger/import" || /^\/workspaces\/[^/]+\/(?:chronology(?:\/.*)?|evidence\/export|redaction\/(?:preview|apply|restore))$/.test(path)
           || /^\/workspaces\/[^/]+\/sessions\/[^/]+\/cite-check\/workbench(?:\/(?:rows\/[^/]+|export))?(?:\?.*)?$/.test(path)
           ? { timeoutMs: 0 }

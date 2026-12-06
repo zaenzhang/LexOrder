@@ -808,3 +808,26 @@ INT3/B2-06：PUT、助手更新和兼容仲裁接口统一使用 `LegalContextUp
 | `scripts/help-docs.mjs`；`legalwork-help/SKILL.md`；英文工具/屏幕索引；中文第 07/16 章、总索引、屏幕表及 lexorder-help 副本 | 登记工作屏与真实入口，删除本包过期“未挂载”说明；独立引擎状态仍由 P10B 接入。 |
 
 当前工作屏结果来源仍为 `ts`；P10B 引擎连接不会自动替换核引工作屏实现。类型检查、相关测试与帮助生成结果由 INT4-REPORT 记录，不以本登记代替运行验收。
+
+## LW-P10B · 引擎 TS 宿主（LW-INT4 接入）
+
+| 既有文件与定位 | 接入内容 |
+| --- | --- |
+| `packages/types/package.json` / exports | 导出 type-only 的 lexorder-engine；运行时 schema 留在本地引擎模块，无需新增叶 bundle 或运行依赖。 |
+| `apps/server/src/legalwork-runtime-config.ts` / buildLegalworkRuntimeSettings；`apps/server/src/mcp.ts` / runtimeMcpMapForWorkspace | 最终 MCP 配置和热恢复都调用 projectLexorderEngineConnectors，保留邮件和其他连接器，避免同一个引擎由原生 OpenCode 再启动。 |
+| `apps/server/src/routes/lexorder.ts` / registerLexorderRoutes | 注册引擎状态、开关、案卷、工具目录、透传和重建六个路由。 |
+| `apps/server/src/wiki/agent-access.ts` / workspaceToolPath；`apps/server/src/opencode-plugins/lexorder-tools.ts` | 当前案件访问及 lexorder_engine_status/case/call 三工具。 |
+| `apps/app/src/app/lib/legalwork-server.ts` / lexorder | case/call/rebuild 等待 180 秒，保留已接工作屏、邮件及其他长任务。 |
+| `apps/app/src/lexorder/packs-section.tsx` / PacksSection；`engine-status.tsx`；三语 locales | 实际安装 pluginId 精确去重和独立状态区；标题、开关、重建、刷新六个静态入口词条。 |
+| `docs/user-guide/index.md`、`screens.md`、两个帮助技能；中文第 16 章、engine-connection、总索引、屏幕表及帮助副本 | 当前入口与模型执行条件说明，保留工作屏 source=ts 和真实引擎验收边界。 |
+
+## LW-FIX-B3-E · 引擎宿主与单案生命周期接线（随 P10B 接入）
+
+| 既有文件与定位 | 接入内容 |
+| --- | --- |
+| `apps/server/src/routes/workspaces.ts` / unregisterWorkspace | 首步 await revokeCase，清理完成后再修改注册列表；覆盖 HTTP 删除与 project-sync 的共用移除。 |
+| `apps/server/src/routes/workspaces.ts` / registerLocalProject | 完成注册持久化和配置发布后 await registerCase，解除旧单案撤销标记。 |
+| `apps/server/src/server.ts` / startedServer.stop | 停止后台回调后 await closeAll，再关闭其他资源。 |
+| `docs/lexorder/integration/INTEGRATION-P10B.md`；第 16 章及 engine-connection 正本/帮助副本 | 模型目标和 Goose 作为完整可选组；删除案件移除依赖后续状态读取的旧说明。 |
+
+B3-01/02 继续使用 f46da18a 的 host 角色/可选执行配置及旧仓 685602e9 的受理前检查。这里补齐 B3-04 的实际生命周期调用，不增加审批、确认弹窗或业务白名单；真实引擎、模型和 Windows Job 行为不以静态接线宣称通过。

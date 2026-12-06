@@ -1,3 +1,4 @@
+import { getLexorderEngineRuntime } from "../lexorder/engine/runtime.js";
 import { initializeMatterLegalContext } from "../lexorder/org-defaults.js";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
@@ -170,6 +171,7 @@ export async function registerLocalProject(
     config.authorizedRoots = [...config.authorizedRoots, workspace.path];
   }
   const persisted = await commitRegisteredEngineProjects(config, () => persistServerWorkspaceState(config, [workspace]), workspace);
+  await getLexorderEngineRuntime(config).registerCase(workspace.id);
   return { workspace, persisted };
 }
 
@@ -195,6 +197,7 @@ export async function renameRegisteredWorkspace(config: ServerConfig, id: string
 
 /** Take a workspace out of the registry (its folder stays) and persist it. */
 export async function unregisterWorkspace(config: ServerConfig, workspace: WorkspaceInfo): Promise<{ deleted: boolean; persisted: boolean }> {
+  await getLexorderEngineRuntime(config).revokeCase(workspace.id);
   const before = config.workspaces.length;
   revokeWikiProjectEverywhere(config, workspace.id);
   config.workspaces = config.workspaces.filter((entry) => entry.id !== workspace.id);
