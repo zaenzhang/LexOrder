@@ -10,6 +10,25 @@ const MATH = new Set(["http://schemas.openxmlformats.org/officeDocument/2006/mat
 const XML_NS = "http://www.w3.org/XML/1998/namespace";
 const REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships";
 const TYPE_NS = "http://schemas.openxmlformats.org/package/2006/content-types";
+const CORE_NS = "http://schemas.openxmlformats.org/package/2006/metadata/core-properties";
+const DC_NS = "http://purl.org/dc/elements/1.1/";
+const CUSTOM_NS = new Set(["http://schemas.openxmlformats.org/officeDocument/2006/custom-properties", "http://purl.oclc.org/ooxml/officeDocument/customProperties"]);
+const EXTENDED_NS = new Set(["http://schemas.openxmlformats.org/officeDocument/2006/extended-properties", "http://purl.oclc.org/ooxml/officeDocument/extendedProperties"]);
+const VALUE_NS = new Set(["http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes", "http://purl.oclc.org/ooxml/officeDocument/docPropsVTypes"]);
+const DRAWING_NS = new Set([
+  "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing",
+  "http://schemas.openxmlformats.org/drawingml/2006/picture",
+  "http://schemas.openxmlformats.org/drawingml/2006/main",
+  "http://purl.oclc.org/ooxml/drawingml/wordprocessingDrawing",
+  "http://purl.oclc.org/ooxml/drawingml/picture",
+  "http://purl.oclc.org/ooxml/drawingml/main",
+]);
+const PROPERTY_LABELS = new Map<string, string>([
+  ["title", "标题"], ["subject", "主题"], ["creator", "作者"], ["description", "说明"], ["identifier", "标识"], ["language", "语言"],
+  ["keywords", "关键词"], ["lastModifiedBy", "最后修改人"], ["category", "类别"], ["contentStatus", "内容状态"], ["version", "版本"],
+  ["Manager", "经理"], ["Company", "公司"], ["Application", "应用程序"], ["AppVersion", "应用版本"], ["PresentationFormat", "展示格式"],
+  ["TitlesOfParts", "部件标题"], ["HeadingPairs", "标题分组"],
+]);
 const MAX_BYTES = 64 * 1024 * 1024;
 const MAX_TEXT = 2_000_000;
 const CONTROL = /[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u;
@@ -17,8 +36,11 @@ const AIGC_FIELDS = ["ContentProducer", "ProduceID", "ReservedCode1", "ContentPr
 type Parts = Record<string, Uint8Array>;
 type Token = { node: Element; text: string; kind: "text" | "tab" | "break" | "character" };
 type Paragraph = { part: string; index: number; tokens: Token[]; text: string };
-type AttributeText = { part: string; index: number; node: Element; text: string; namespace: string };
-type PreparedDocx = { parts: Parts; documents: Map<string, Document>; paragraphs: Paragraph[]; attributes: AttributeText[]; label: AigcLabel | null; warnings: string[] };
+type AttributeText = { part: string; index: number; node: Element; text: string; namespace: string; label: string };
+type AdditionalText = { part: string; text: string; label: string };
+type MetadataProjection = { fields: AdditionalText[]; length: number; images: number; seen: Set<Element> };
+type PreparedDocx = { parts: Parts; documents: Map<string, Document>; paragraphs: Paragraph[]; attributes: AttributeText[];
+  additional: AdditionalText[]; label: AigcLabel | null; warnings: string[] };
 
 function element(node: Node): node is Element { return node.nodeType === 1; }
 function word(node: Node, name?: string): boolean {
@@ -77,14 +99,47 @@ function unwrap(node: Element, keep = Array.from(node.childNodes)) {
 function remove(node: Node) { node.parentNode?.removeChild(node); }
 function enabled(node: Element): boolean { return !["false", "0", "off"].includes(wordAttribute(node, "val") ?? "true"); }
 
+function addText(projection: MetadataProjection, part: string, label: string, text: string | null) {
+  if (!text?.trim()) return;
+  if ((projection.length += text.length) > MAX_TEXT || projection.fields.length >= 10_000)
+    throw new Error("DOCX 附加文字超过处理范围，请拆分材料。");
+  projection.fields.push({ part, label, text });
+}
+function projectImageText(node: Element, part: string, projection: MetadataProjection) {
+  const image = ++projection.images, seenText = new Set<string>();
+  for (const property of [node, ...Array.from(node.getElementsByTagName("*"))]) {
+    if (projection.seen.has(property)) continue;
+    const drawing = DRAWING_NS.has(property.namespaceURI ?? "") && ["docPr", "cNvPr"].includes(property.localName ?? "");
+    const vml = property.namespaceURI === "urn:schemas-microsoft-com:vml";
+    if (!drawing && !vml) continue;
+    projection.seen.add(property);
+    const values = drawing
+      ? [property.getAttribute("title"), property.getAttribute("descr"), property.getAttribute("name")]
+      : [property.getAttribute("alt"), property.getAttribute("title"), property.getAttributeNS("urn:schemas-microsoft-com:office:office", "title")];
+    for (const value of values) if (value && !seenText.has(value)) {
+      seenText.add(value);
+      addText(projection, part, `${partLabel(part)} · 图片 ${image} 替代文字 ${seenText.size}`, value);
+    }
+  }
+}
+
 /** Old revisions and opaque objects must not survive as recoverable ZIP parts. */
-function sanitizeTree(root: Element, hiddenStyles: ReadonlySet<string>) {
+function sanitizeTree(root: Element, hiddenStyles: ReadonlySet<string>, part: string, projection: MetadataProjection) {
   for (const child of Array.from(root.childNodes)) {
     if (child.nodeType === 7 || child.nodeType === 8) { remove(child); continue; }
     if (!element(child)) continue;
     if (child.localName === "AlternateContent") {
       const branches = children(child), branch = branches.find(item => item.localName === "Fallback") ?? branches[0];
-      if (branch) { sanitizeTree(branch, hiddenStyles); unwrap(child, Array.from(branch.childNodes)); }
+      const start = projection.fields.length;
+      // Alternative image representations may store different descriptions. Extract
+      // each after the same visibility cleanup, then keep one copy of equal text.
+      for (const alternative of branches) sanitizeTree(alternative, hiddenStyles, part, projection);
+      const seenText = new Set<string>();
+      for (const field of projection.fields.splice(start)) {
+        if (seenText.has(field.text)) projection.length -= field.text.length;
+        else { seenText.add(field.text); projection.fields.push(field); }
+      }
+      if (branch) unwrap(child, Array.from(branch.childNodes));
       else remove(child);
       continue;
     }
@@ -108,7 +163,8 @@ function sanitizeTree(root: Element, hiddenStyles: ReadonlySet<string>) {
       }
       if (name === "drawing" || name === "pict") {
         // Text boxes become editable text. Images/objects themselves are never copied.
-        sanitizeTree(child, hiddenStyles);
+        sanitizeTree(child, hiddenStyles, part, projection);
+        projectImageText(child, part, projection);
         const textboxes = Array.from(child.getElementsByTagNameNS("*", "txbxContent")).filter(item => word(item));
         const text = textboxes.flatMap(box => descendants(box, "p").map(paragraph => paragraphTokens(paragraph).map(token => token.text).join(""))).join(" ");
         if (text && child.ownerDocument) {
@@ -120,12 +176,12 @@ function sanitizeTree(root: Element, hiddenStyles: ReadonlySet<string>) {
       }
       if (name === "sdt") {
         const content = children(child).find(item => word(item, "sdtContent"));
-        if (content) { sanitizeTree(content, hiddenStyles); unwrap(child, Array.from(content.childNodes)); }
+        if (content) { sanitizeTree(content, hiddenStyles, part, projection); unwrap(child, Array.from(content.childNodes)); }
         else remove(child);
         continue;
       }
     }
-    sanitizeTree(child, hiddenStyles);
+    sanitizeTree(child, hiddenStyles, part, projection);
     if (word(child) && ["ins", "moveTo", "fldSimple", "hyperlink", "smartTag", "customXml"].includes(child.localName ?? "")) unwrap(child);
   }
   for (const attribute of Array.from(root.attributes)) {
@@ -190,7 +246,64 @@ function partLabel(part: string) {
   if (part === "word/footnotes.xml") return "脚注";
   if (part === "word/endnotes.xml") return "尾注";
   if (part === "word/numbering.xml") return "自动编号";
+  if (part === "word/comments.xml") return "批注";
   return "文书文字";
+}
+function projectComments(parts: Parts, hiddenStyles: ReadonlySet<string>, projection: MetadataProjection) {
+  const part = "word/comments.xml", bytes = parts[part];
+  if (!bytes) return;
+  const document = parseXml(bytes), root = document.documentElement;
+  if (!root || !word(root, "comments")) throw new Error("DOCX 批注部件格式无效。");
+  for (const [index, comment] of children(root).filter(node => word(node, "comment")).entries()) {
+    const label = `批注 ${index + 1}`;
+    addText(projection, part, `${label} · 作者`, wordAttribute(comment, "author"));
+    addText(projection, part, `${label} · 作者缩写`, wordAttribute(comment, "initials"));
+    // Keep only current, visible comment text. The original comments XML is never repacked.
+    sanitizeTree(comment, hiddenStyles, part, projection);
+    for (const [paragraphIndex, paragraph] of descendants(comment, "p").entries())
+      addText(projection, part, `${label} · 第 ${paragraphIndex + 1} 段`, paragraphTokens(paragraph).map(token => token.text).join(""));
+    for (const node of Array.from(comment.getElementsByTagName("*")))
+      if (word(node, "tblCaption") || word(node, "tblDescription"))
+        addText(projection, part, `${label} · 表格${word(node, "tblCaption") ? "标题" : "描述"}`, wordAttribute(node, "val"));
+  }
+}
+function projectDocumentProperties(parts: Parts, projection: MetadataProjection) {
+  const core = parts["docProps/core.xml"];
+  if (core) {
+    const root = parseXml(core).documentElement;
+    if (root?.namespaceURI === CORE_NS && root.localName === "coreProperties") for (const node of children(root)) {
+      const textProperty = node.namespaceURI === DC_NS && ["title", "subject", "creator", "description", "identifier", "language"].includes(node.localName ?? "")
+        || node.namespaceURI === CORE_NS && ["keywords", "lastModifiedBy", "category", "contentStatus", "version"].includes(node.localName ?? "");
+      if (textProperty && !children(node).length)
+        addText(projection, "docProps/core.xml", `文档属性 · ${PROPERTY_LABELS.get(node.localName ?? "") ?? "文字"}`, node.textContent);
+    }
+  }
+  const extended = parts["docProps/app.xml"];
+  if (extended) {
+    const root = parseXml(extended).documentElement;
+    if (root && EXTENDED_NS.has(root.namespaceURI ?? "") && root.localName === "Properties") for (const node of children(root)) {
+      if (node.namespaceURI !== root.namespaceURI) continue;
+      if (["Manager", "Company", "Application", "AppVersion", "PresentationFormat"].includes(node.localName ?? "") && !children(node).length)
+        addText(projection, "docProps/app.xml", `应用属性 · ${PROPERTY_LABELS.get(node.localName ?? "") ?? "文字"}`, node.textContent);
+      if (["TitlesOfParts", "HeadingPairs"].includes(node.localName ?? ""))
+        for (const [index, value] of Array.from(node.getElementsByTagName("*")).filter(item =>
+          VALUE_NS.has(item.namespaceURI ?? "") && ["lpstr", "lpwstr", "bstr"].includes(item.localName ?? "") && !children(item).length).entries())
+          addText(projection, "docProps/app.xml", `应用属性 · ${PROPERTY_LABELS.get(node.localName ?? "") ?? "文字"} · 第 ${index + 1} 项`, value.textContent);
+    }
+  }
+  const custom = parts["docProps/custom.xml"];
+  if (custom) {
+    const root = parseXml(custom).documentElement;
+    if (root && CUSTOM_NS.has(root.namespaceURI ?? "") && root.localName === "Properties") for (const [index, property] of children(root).entries()) {
+      if (property.namespaceURI !== root.namespaceURI || property.localName !== "property" || property.getAttribute("name") === "AIGC"
+        || property.hasAttribute("linkTarget")) continue;
+      const values = children(property), value = values[0];
+      if (values.length !== 1 || !value || !VALUE_NS.has(value.namespaceURI ?? "") ||
+        !["lpstr", "lpwstr", "bstr"].includes(value.localName ?? "") || children(value).length) continue;
+      addText(projection, "docProps/custom.xml", `自定义属性 ${index + 1} · 名称`, property.getAttribute("name"));
+      addText(projection, "docProps/custom.xml", `自定义属性 ${index + 1} · 内容`, value.textContent);
+    }
+  }
 }
 function safePart(path: string): boolean {
   return path === "[Content_Types].xml" || path === "_rels/.rels" ||
@@ -247,14 +360,20 @@ function prepare(bytes: Uint8Array): PreparedDocx {
     if (!Object.hasOwn(parts, owner)) { delete parts[path]; documents.delete(path); }
   }
   const hidden = hiddenStyleIds(documents.get("word/styles.xml"));
-  for (const document of documents.values()) if (document.documentElement) sanitizeTree(document.documentElement, hidden);
+  const projection: MetadataProjection = { fields: [], length: 0, images: 0, seen: new Set<Element>() };
+  for (const [part, document] of [...documents].sort(([a], [b]) => a.localeCompare(b)))
+    if (document.documentElement) sanitizeTree(document.documentElement, hidden, part, projection);
+  projectComments(originalParts, hidden, projection);
+  projectDocumentProperties(originalParts, projection);
   neutralStyleMetadata(documents);
   cleanRegistrations(parts, documents);
-  const paragraphs: Paragraph[] = [], attributes: AttributeText[] = []; let length = 0;
+  const paragraphs: Paragraph[] = [], attributes: AttributeText[] = []; let length = projection.length;
   for (const [part, document] of [...documents].sort(([a], [b]) => a.localeCompare(b))) {
-    if (part === "word/numbering.xml") for (const [index, node] of Array.from(document.getElementsByTagNameNS("*", "lvlText")).filter(item => word(item)).entries()) {
-      const text = wordAttribute(node, "val");
-      if (text && node.namespaceURI) { attributes.push({ part, index, node, text, namespace: node.namespaceURI }); length += text.length; }
+    const fields = Array.from(document.getElementsByTagName("*")).filter(node =>
+      part === "word/numbering.xml" && word(node, "lvlText") || word(node, "tblCaption") || word(node, "tblDescription"));
+    for (const [index, node] of fields.entries()) {
+      const text = wordAttribute(node, "val"), label = word(node, "tblCaption") ? "表格标题" : word(node, "tblDescription") ? "表格描述" : "自动编号";
+      if (text && node.namespaceURI) { attributes.push({ part, index, node, text, namespace: node.namespaceURI, label }); length += text.length; }
     }
     if (!/^word\/(?:document|header\d*|footer\d*|footnotes|endnotes)\.xml$/.test(part)) continue;
     for (const [index, paragraph] of Array.from(document.getElementsByTagNameNS("*", "p")).filter(item => word(item)).entries()) {
@@ -265,26 +384,32 @@ function prepare(bytes: Uint8Array): PreparedDocx {
     }
   }
   if (length > MAX_TEXT || attributes.length > 10_000) throw new Error("DOCX 文字数量超过处理范围，请拆分材料。");
-  return { parts, documents, paragraphs, attributes, label, warnings: [
-    "DOCX 副本保留可编辑文字和基础排版；移除嵌入图片、对象、缩略图、批注、旧修订、隐藏文字、外链及其他私有附加部件。文本框转为普通文字。",
+  return { parts, documents, paragraphs, attributes, additional: projection.fields, label, warnings: [
+    "DOCX 正文、表格替代文字、页眉页脚进入逐项脱敏。图片替代文字、批注正文/作者及文档字符串属性进入候选，并作为可编辑的“附加文字”放在副本末尾；未勾选的文字会保留。",
+    "DOCX 副本保留基础排版；移除图片本体、嵌入对象、缩略图、原批注/属性部件、非字符串及链接属性、旧修订、隐藏文字、外链和其他私有附加部件。文本框转为普通文字。",
     "需要保留图片或复杂版面的材料，请先另存为 PDF 后再脱敏。",
-    ...(label ? ["已保留原文件经校验的 AIGC 隐式标识；其他文档属性已清除。"] : []),
+    ...(label ? ["已保留原文件经校验的 AIGC 隐式标识；其文本字段也进入逐项脱敏。"] : []),
   ] };
 }
 
-export function readRedactionDocx(bytes: Uint8Array, documentId: string): { segments: RedactionSegment[]; warnings: string[] } {
-  const prepared = prepare(bytes);
+function docxSegments(prepared: PreparedDocx, documentId: string): RedactionSegment[] {
   const segments: RedactionSegment[] = prepared.paragraphs.filter(paragraph => paragraph.text.length > 0).map(paragraph => ({
     id: `${documentId}:docx:${paragraph.part}:${paragraph.index}`, documentId, text: paragraph.text,
     label: `${partLabel(paragraph.part)} · 第 ${paragraph.index + 1} 段`, part: paragraph.part, source: "docx",
   }));
   for (const attribute of prepared.attributes) segments.push({ id: `${documentId}:docx:attribute:${attribute.part}:${attribute.index}`,
-    documentId, text: attribute.text, label: `${partLabel(attribute.part)} · 第 ${attribute.index + 1} 项`, part: attribute.part, source: "docx" });
+    documentId, text: attribute.text, label: `${partLabel(attribute.part)} · ${attribute.label} · 第 ${attribute.index + 1} 项`, part: attribute.part, source: "docx" });
+  for (const [index, field] of prepared.additional.entries()) segments.push({ id: `${documentId}:docx:additional:${index}`,
+    documentId, text: field.text, label: `${field.label}（输出到附加文字）`, part: field.part, source: "metadata" });
   if (prepared.label) for (const field of AIGC_FIELDS) if (prepared.label[field]) segments.push({
     id: `${documentId}:docx:aigc:${field}`, documentId, text: prepared.label[field],
     label: `AIGC 标识 · ${field}`, part: "docProps/custom.xml", source: "metadata",
   });
-  return { segments, warnings: prepared.warnings };
+  return segments;
+}
+export function readRedactionDocx(bytes: Uint8Array, documentId: string): { segments: RedactionSegment[]; warnings: string[] } {
+  const prepared = prepare(bytes);
+  return { segments: docxSegments(prepared, documentId), warnings: prepared.warnings };
 }
 
 function checkedEdits(text: string, edits: readonly RedactionEdit[]): RedactionEdit[] {
@@ -325,10 +450,37 @@ function replaceParagraph(paragraph: Paragraph, edits: readonly RedactionEdit[])
     }
   }
 }
+function appendAdditionalText(document: Document | undefined, fields: readonly AdditionalText[]) {
+  if (!fields.length) return;
+  const root = document?.documentElement, body = root && children(root).find(node => word(node, "body"));
+  if (!document || !body || !body.namespaceURI) throw new Error("DOCX 缺少有效正文，无法写入附加文字。");
+  const namespace = body.namespaceURI, prefix = body.prefix ?? "w", section = children(body).find(node => word(node, "sectPr"));
+  const paragraph = (text: string) => {
+    const node = document.createElementNS(namespace, `${prefix}:p`), run = document.createElementNS(namespace, `${prefix}:r`);
+    for (const value of text.split(/(\r\n|\r|\n|\t)/)) {
+      if (!value) continue;
+      const kind = value === "\t" ? "tab" : /^[\r\n]+$/.test(value) ? "br" : "t";
+      const token = document.createElementNS(namespace, `${prefix}:${kind}`);
+      if (kind === "t") { token.setAttributeNS(XML_NS, "xml:space", "preserve"); token.textContent = value; }
+      run.appendChild(token);
+    }
+    node.appendChild(run); body.insertBefore(node, section ?? null);
+  };
+  paragraph("附加文字（脱敏副本）");
+  for (const field of fields) { paragraph(field.label); paragraph(field.text); }
+}
 
 /** Returns new bytes only. The caller owns source snapshots, authorization and atomic writes. */
-export function applyRedactionDocx(bytes: Uint8Array, edits: readonly RedactionEdit[]): { bytes: Uint8Array; warnings: string[] } {
+export function applyRedactionDocx(bytes: Uint8Array, edits: readonly RedactionEdit[],
+  preview?: { documentId: string; segments: readonly RedactionSegment[] }): { bytes: Uint8Array; warnings: string[] } {
   const prepared = prepare(bytes), byLocation = new Map<string, RedactionEdit[]>();
+  if (preview) {
+    const current = docxSegments(prepared, preview.documentId);
+    if (current.length !== preview.segments.length || current.some((segment, index) => {
+      const prior = preview.segments[index];
+      return !prior || segment.id !== prior.id || segment.text !== prior.text || segment.label !== prior.label || segment.source !== prior.source || segment.part !== prior.part;
+    })) throw new Error("DOCX 文字提取范围已更新，请重新识别材料并核对表格替代文字和附加文字；尚未生成副本。");
+  }
   for (const edit of edits) {
     const marker = edit.segmentId.lastIndexOf(":docx:");
     if (marker < 1) throw new Error("DOCX 脱敏片段标识无效。");
@@ -346,6 +498,10 @@ export function applyRedactionDocx(bytes: Uint8Array, edits: readonly RedactionE
       byLocation.delete(location);
     }
   }
+  for (const [index, field] of prepared.additional.entries()) {
+    const location = `additional:${index}`, selected = byLocation.get(location);
+    if (selected) { field.text = replaceText(field.text, selected); byLocation.delete(location); }
+  }
   let label = prepared.label;
   if (label) {
     const current = label;
@@ -357,6 +513,7 @@ export function applyRedactionDocx(bytes: Uint8Array, edits: readonly RedactionE
       ContentPropagator: value("ContentPropagator"), PropagateID: value("PropagateID"), ReservedCode2: value("ReservedCode2") };
   }
   if (byLocation.size) throw new Error("DOCX 脱敏片段已变化，请重新预览。");
+  appendAdditionalText(prepared.documents.get("word/document.xml"), prepared.additional);
   for (const [path, document] of prepared.documents) prepared.parts[path] = serialize(document);
   let output: Uint8Array = zipSync(prepared.parts, { mtime: new Date(1980, 0, 1) });
   if (label) output = writeAigcLabelToDocx(output, label);

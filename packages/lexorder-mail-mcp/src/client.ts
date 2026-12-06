@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import { ImapFlow, type MessageAddressObject, type SearchObject } from "imapflow";
 import { createTransport } from "nodemailer";
-import PostalMime, { type Address, type Attachment } from "postal-mime";
 import { plainMailHtml } from "./plain-html.js";
+import { attachmentBytes, parseMailSource, type Address } from "./parse-source.js";
+import { readMailDate } from "./mail-date.js";
 import {
   MAX_ATTACHMENT_BYTES, MAX_MAIL_BYTES, MailAccountSecretSchema, MailComposeInputSchema,
   MailMessageRefSchema, MailSearchInputSchema, MailError,
@@ -10,7 +11,8 @@ import {
   type MailMessageRef, type MailMessageView, type MailSearchInput, type MailSearchResult, type MailSendResult,
 } from "./schemas.js";
 
-export type MailAttachmentBytes = { id: string; name: string; mimeType: string; content: Buffer };
+export type MailAttachmentBytes = { id: string; name: string; mimeType: string; content: Buffer;
+  byteStatus: "original" | "converted"; sha256: string };
 export type MailExport = { message: MailMessageView; raw: Buffer; attachments: MailAttachmentBytes[] };
 export type MailAccountResolver = (id: string) => Promise<MailAccountSecret>;
 
@@ -79,12 +81,6 @@ function parsedAddresses(values: Address[]) {
   return values.flatMap(item => item.group ?? [{ name: item.name, address: item.address }]);
 }
 
-function attachmentBuffer(attachment: Attachment) {
-  if (typeof attachment.content === "string") return Buffer.from(attachment.content, attachment.encoding === "base64" ? "base64" : "utf8");
-  if (attachment.content instanceof ArrayBuffer) return Buffer.from(attachment.content);
-  return Buffer.from(attachment.content);
-}
-
 async function openReference(client: ImapFlow, ref: MailMessageRef) {
   const opened = await client.mailboxOpen(ref.mailbox, { readOnly: true });
   if (opened.uidValidity.toString() !== ref.uidValidity) {
@@ -114,22 +110,19 @@ async function exportFromImap(client: ImapFlow, ref: MailMessageRef): Promise<Ma
     chunks.push(bytes);
   }
   const raw = Buffer.concat(chunks);
-  if ((raw.toString("latin1").match(/(?:^|\r?\n)Content-Type:/gi)?.length ?? 0) > 1000) {
-    throw new MailError("mail_parts_limit", "这封邮件的 MIME 部件过多，请在邮箱客户端拆分导出。");
-  }
-  const parsed = await PostalMime.parse(raw, { attachmentEncoding: "arraybuffer", maxNestingDepth: 32,
-    maxHeadersSize: 512 * 1024, forceRfc822Attachments: true, maxRfc822NestingDepth: 0 });
-  if (parsed.attachments.length > 200) throw new MailError("mail_attachments_limit", "这封邮件包含超过 200 个附件，请在邮箱客户端拆分导出。");
+  const { mail: parsed, sourceDate } = await parseMailSource(raw);
   const attachments = parsed.attachments.map((item, index) => {
-    const content = attachmentBuffer(item);
-    return { id: `${index + 1}-${createHash("sha256").update(content).digest("hex").slice(0,16)}`,
-      name: item.filename || `附件-${index + 1}`, mimeType: item.mimeType, content };
+    const { bytes: content, byteStatus } = attachmentBytes(item);
+    const sha256 = createHash("sha256").update(content).digest("hex");
+    const name = item.filename || `附件-${index + 1}`;
+    return { id: `${index + 1}-${sha256.slice(0,16)}`, name: byteStatus === "converted" ? `${name}（已转换）` : name,
+      mimeType: item.mimeType, content, byteStatus, sha256 };
   });
   const message: MailMessageView = {
     ref, messageId: parsed.messageId, subject: parsed.subject ?? "（无主题）",
     from: parsedAddresses(parsed.from ? [parsed.from] : []), to: parsedAddresses(parsed.to ?? []), cc: parsedAddresses(parsed.cc ?? []),
-    date: parsed.date, receivedAt: dateText(metadata.internalDate), text: parsed.text ?? (parsed.html ? plainMailHtml(parsed.html) : ""), html: parsed.html, size: raw.length,
-    attachments: attachments.map(({ id, name, mimeType, content }) => ({ id, name, mimeType, size: content.length })),
+    ...sourceDate, receivedAt: dateText(metadata.internalDate), text: parsed.text ?? (parsed.html ? plainMailHtml(parsed.html) : ""), html: parsed.html, size: raw.length,
+    attachments: attachments.map(({ id, name, mimeType, content, byteStatus, sha256 }) => ({ id, name, mimeType, size: content.length, byteStatus, sha256 })),
   };
   return { message, raw, attachments };
 }
@@ -179,11 +172,17 @@ export function createMailClient(resolveAccount: MailAccountResolver) {
         const selected = matches.sort((a,b) => b - a).slice(0, parsed.limit);
         if (!selected.length) return { messages: [], totalMatches: 0 };
         const messages: MailMessageView[] = [];
-        for await (const item of client.fetch(selected, { envelope: true, internalDate: true, size: true }, { uid: true })) {
+        for await (const item of client.fetch(selected, { envelope: true, headers: ["date"], internalDate: true, size: true }, { uid: true })) {
+          const sourceDate = readMailDate(item.headers ?? new Uint8Array());
+          if (sourceDate.dateText.length > 2000) {
+            sourceDate.dateText = sourceDate.dateText.slice(0, 1980) + "（过长，完整原文见 EML）";
+            sourceDate.dateStatus = "unparsed";
+            delete sourceDate.date;
+          }
           messages.push({ ref: { accountId: parsed.accountId, mailbox: parsed.mailbox, uidValidity: opened.uidValidity.toString(), uid: item.uid },
             messageId: item.envelope?.messageId, subject: item.envelope?.subject ?? "（无主题）",
             from: envelopeAddresses(item.envelope?.from), to: envelopeAddresses(item.envelope?.to), cc: envelopeAddresses(item.envelope?.cc),
-            date: dateText(item.envelope?.date), receivedAt: dateText(item.internalDate),
+            ...sourceDate, receivedAt: dateText(item.internalDate),
             text: "", attachments: [], size: item.size ?? 0 });
         }
         messages.sort((a,b) => b.ref.uid - a.ref.uid);

@@ -5,10 +5,11 @@ import {
   MailConnectionResultSchema, MailDraftResultSchema, MailMailboxSchema,
   MailMessageRefSchema, MailMessageViewSchema, MailSearchInputSchema,
   MailSearchResultSchema, MailSendResultSchema,
+  MailImportHistorySchema,
   type MailAccountInput, type MailComposeInput, type MailMessageRef, type MailSearchInput,
 } from "../../../../../packages/lexorder-mail-mcp/src/schemas";
 import type { MailProviderPreset } from "../../../../../packages/lexorder-mail-mcp/src/providers";
-import { CorrespondenceImportResultSchema, MailImportInputSchema, type MailImportInput } from "../../../../../packages/types/src/lexorder-correspondence";
+import { CorrespondenceImportResultSchema, CorrespondenceImportIdSchema, MailImportInputSchema, type MailImportInput } from "../../../../../packages/types/src/lexorder-correspondence";
 import { correspondencePath, correspondenceQueryKey } from "../correspondence/client";
 
 export const mailAccountsKey = (client: LegalworkServerClient) => correspondenceQueryKey(client, "mail-accounts");
@@ -73,6 +74,17 @@ export async function importMail(client: LegalworkServerClient, workspaceId: str
 export async function importEml(client: LegalworkServerClient, workspaceId: string, input: MailImportInput) {
   return CorrespondenceImportResultSchema.parse(await client.lexorder(correspondencePath(workspaceId) + "/mail/eml", {
     method: "POST", body: MailImportInputSchema.parse(input),
+  }));
+}
+
+export async function listSavedMail(client: LegalworkServerClient, workspaceId: string, cursor: string | null = null) {
+  return MailImportHistorySchema.parse(await client.lexorder(correspondencePath(workspaceId) + "/mail/imports"
+    + (cursor ? "?cursor=" + encodeURIComponent(cursor) : "")));
+}
+
+export async function reextractMail(client: LegalworkServerClient, workspaceId: string, importId: string) {
+  return CorrespondenceImportResultSchema.parse(await client.lexorder(correspondencePath(workspaceId) + "/mail/reextract", {
+    method: "POST", body: { importId: CorrespondenceImportIdSchema.parse(importId) },
   }));
 }
 
