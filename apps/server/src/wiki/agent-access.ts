@@ -223,6 +223,15 @@ function workspaceToolPath(method: string, pathname: string): string | null {
   const lexorder = pathname.match(/^\/lexorder\/workspaces\/([^/]+)\/(.+)$/);
   if (lexorder) {
     const route = lexorder[2];
+    if (route === "billing" || route === "billing/finance-ledger") {
+      return method === "GET" ? decodeURIComponent(lexorder[1]) : null;
+    }
+    if (route === "billing/reconciliation") {
+      return method === "PUT" ? decodeURIComponent(lexorder[1]) : null;
+    }
+    if (/^billing\/(?:arrangements|quote|assess|contingency|receivables\/void|fapiao|fapiao\/action|payments|invoice)$/.test(route)) {
+      return method === "POST" ? decodeURIComponent(lexorder[1]) : null;
+    }
     if (route === "claim-evidence") {
       return method === "GET" || method === "PUT" ? decodeURIComponent(lexorder[1]) : null;
     }

@@ -1,3 +1,4 @@
+import { registerP8BillingRoutes } from "../lexorder/billing/routes.js";
 import type { DocumentPreparation } from "../document-preparation/service.js";
 import { downloadEvidenceCatalog } from "../lexorder/evidence/catalog-download.js";
 import { registerClaimEvidenceRoutes } from "../lexorder/evidence/claims-routes.js";
@@ -575,6 +576,13 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
   ));
 
   registerP6Routes(options);
+  registerP8BillingRoutes({
+    ...options,
+    onBillingChanged: () => {
+      announceSyncChange(options.config, "projects");
+      scheduleProjectSync(options.config, 500);
+    },
+  });
   registerClaimEvidenceRoutes(options);
   registerChronologyRoutes(options);
 }

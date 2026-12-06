@@ -15,6 +15,9 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 const de = {
+  "lexorder.billing.title": "Honorare und Rechnungen",
+  "lexorder.billing.settings": "Kanzleihonorare und Zahlungskonto",
+  "lexorder.billing.finance": "Honorarübersicht",
   "lexorder.destinations.title": "Datenziele",
   "lexorder.redaction.open": "Unterlagen schwärzen",
   "lexorder.chronology.open": "Chronologie",

@@ -5,6 +5,9 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 export default {
+  "lexorder.billing.title": "Fees and invoices",
+  "lexorder.billing.settings": "Firm billing and payment account",
+  "lexorder.billing.finance": "Fee ledger",
   "lexorder.destinations.title": "Data destinations",
   "lexorder.redaction.open": "Redact materials",
   "lexorder.chronology.open": "Chronology",

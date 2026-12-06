@@ -1,3 +1,4 @@
+import { FinanceLedgerPage } from "@/lexorder/ledger/finance-ledger-page";
 import { LedgerPage } from "@/lexorder/ledger/ledger-page";
 import { SmsInbox } from "@/lexorder/sms/sms-inbox";
 import { TodayPage } from "@/lexorder/watch/today-page";
@@ -2923,6 +2924,10 @@ export function SessionRoute() {
           <CalendarView client={client}
             projects={projectPickerWorkspaces.flatMap(workspace => { const endpoint = resolveWorkspaceEndpoint(workspace, { baseUrl, token, hostToken }); return endpoint ? [{ id: workspace.id, name: workspace.displayNameResolved || workspace.name || workspace.id, workspaceId: endpoint.workspaceId, client: endpoint.client }] : []; })}
             remoteSources={[]} />
+        ) : lexorderPage === "finance" ? (
+          client
+            ? <FinanceLedgerPage client={client} onOpenMatter={openLexorderMatter} />
+            : <PageLoading><PageLoadingSpinner /></PageLoading>
         ) : lexorderPage === "ledger" || lexorderPage === "today" || lexorderPage === "sms" ? (
           client ? lexorderPage === "ledger" ? <LedgerPage client={client} onOpenMatter={openLexorderMatter} />
             : lexorderPage === "today" ? <TodayPage client={client} onOpenMatter={openLexorderMatter} />
