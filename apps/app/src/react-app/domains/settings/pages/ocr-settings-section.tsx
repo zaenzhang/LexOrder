@@ -53,7 +53,11 @@ const ocrInstallLabels: Record<NonNullable<OcrSettingsView["installation"]>["sta
 const ocrInstallLabel = (stage: NonNullable<OcrSettingsView["installation"]>["stage"]) => ocrInstallLabels[stage]();
 const activeInstall = (settings: OcrSettingsView | null) => Boolean(settings?.installation && !["complete", "failed", "cancelled"].includes(settings.installation.stage));
 const engineLabel = (engine: Engine) => engine.kind === "local"
-  ? t(engine.model === "pp-ocrv6-small" ? "ocr.fast" : "ocr.quality") : engine.label;
+  ? t(engine.model === "pp-ocrv6-small" ? "ocr.fast"
+    : engine.model === "pp-ocrv5-server-rec" ? "lexorder.ocr.high_accuracy" : "ocr.quality")
+  : engine.label;
+const engineDescription = (engine: Engine) => t(engine.model === "pp-ocrv6-small" ? "ocr.fast_description"
+  : engine.model === "pp-ocrv5-server-rec" ? "lexorder.ocr.high_accuracy_description" : "ocr.quality_description");
 
 function downloadSize(bytes: number) {
   const gigabytes = bytes >= 1_000_000_000;
@@ -177,7 +181,7 @@ export function OcrSettingsSection({ client }: { client: Pick<LegalworkServerCli
             {selected ? <SettingsStatusBadge tone={engine.status === "ready" ? "ready" : "neutral"} label={t("ocr.default")} className="min-h-6 px-2" /> : null}
           </div>
           <p className="text-xs text-dls-secondary">{ocrStatusLabel(engine.status)}</p>
-          {engine.kind === "local" ? <p className="mt-1 text-xs text-dls-secondary">{t(engine.model === "pp-ocrv6-small" ? "ocr.fast_description" : "ocr.quality_description")}</p> : null}
+          {engine.kind === "local" ? <p className="mt-1 text-xs text-dls-secondary">{engineDescription(engine)}</p> : null}
           {engine.kind === "local" && engine.status === "not-installed" && engine.downloadBytes !== undefined ? <p className="mt-1 text-xs text-dls-secondary">{t("ocr.download_size", undefined, { size: downloadSize(engine.downloadBytes) })}</p> : null}
         </div>
         <ProviderActionsMenu name={engine.kind === "local" ? engineLabel(engine) : engine.model} disabled={disabled}>

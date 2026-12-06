@@ -678,3 +678,29 @@ trial.notice_title
 | `scripts/help-docs.mjs` | 111 |
 
 校验统一见 `integration/INT2-REPORT.md`；本任务不运行测试，不新增外发确认或门禁。
+
+## LW-INT2 · LW-P7BO 已接入
+
+高精度 OCR 枚举/默认值、工厂、下载/安装/就绪、所选引擎语言、设置及三语帮助。资源沿用既有整包收录。
+
+由 LW-INT2 接入现有 main；保留 P2/P4/P5/P5C/P6 与先前已接包。下列行号对应本包接入提交，后续包可能使位置移动。
+
+| 实际修改文件 | 接点所在行 |
+| --- | --- |
+| `apps/app/src/i18n/locales/de.ts` | 20 |
+| `apps/app/src/i18n/locales/en.ts` | 10 |
+| `apps/app/src/i18n/locales/zh.ts` | 11 |
+| `apps/app/src/react-app/domains/recorder/recorder-pane.tsx` | 741 |
+| `apps/app/src/react-app/domains/settings/pages/ocr-settings-section.tsx` | 56、184 |
+| `apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md` | 38 |
+| `apps/server/src/ocr/local.ts` | 1、53 |
+| `apps/server/src/ocr/models.ts` | 108 |
+| `apps/server/src/ocr/runtime.ts` | 11、44、47、55、114、125 |
+| `apps/server/src/ocr/settings.ts` | 1、14、47、55 |
+| `docs/user-guide/index.md` | 19 |
+| `docs/user-guide/models-fusion.md` | 103 |
+| `docs/user-guide/screens.json` | 93 |
+| `docs/user-guide/screens.md` | 57 |
+| `scripts/help-docs.mjs` | 116 |
+
+校验统一见 `integration/INT2-REPORT.md`；本任务不运行测试，不新增外发确认或门禁。

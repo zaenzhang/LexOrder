@@ -8,7 +8,10 @@ import { createLocalOcrEngine, type LocalOcrRuntime } from "./local.js";
 import type { LocalEngineSettings } from "./settings.js";
 import { ApiError } from "../errors.js";
 import { LayoutRuntime } from "../document-preparation/layout-runtime.js";
-import { prepareSmallModel, prepareLayoutModel, layoutModelReady, smallModelAssets, type ModelDownloadFetch } from "./models.js";
+import {
+  prepareSmallModel, prepareLayoutModel, layoutModelReady, smallModelAssets, type ModelDownloadFetch,
+  HIGH_ACCURACY_OCR_MODEL, highAccuracyDownloadBytes, highAccuracyModelReady, prepareHighAccuracyModel,
+} from "./models.js";
 import { llamaSupported, prepareQualityModel, qualityModelReady, qualityDownloadBytes } from "./llama.js";
 
 const exists = async (path: string) => access(path).then(() => true, () => false);
@@ -38,9 +41,10 @@ export class OcrRuntime {
     };
   }
   supported(model: LocalEngineSettings["model"]) {
-    return model === "pp-ocrv6-small" || llamaSupported();
+    return model === "pp-ocrv6-small" || model === HIGH_ACCURACY_OCR_MODEL || llamaSupported();
   }
   downloadBytes(model: LocalEngineSettings["model"]) {
+    if (model === HIGH_ACCURACY_OCR_MODEL) return highAccuracyDownloadBytes();
     return model === "pp-ocrv6-small" ? smallModelAssets.reduce((total, asset) => total + asset.bytes, 0) : qualityDownloadBytes();
   }
   private readonly progress = (received: number, total: number) => {
@@ -48,9 +52,9 @@ export class OcrRuntime {
   };
   async available() { return existsSync(join(ocrResources, "native-worker.cjs")); }
   async ready(model: LocalEngineSettings["model"]) {
-    if (!await exists(join(this.root, `${model}.ready`)) || !await this.smallModelReady()) return false;
-    // The quality model uses the fast model's line detector to find text outside layout blocks.
-    // Earlier installs that ran it in Python have no llama.cpp files and are prepared again.
+    if (!await exists(join(this.root, `${model}.ready`))) return false;
+    if (model === HIGH_ACCURACY_OCR_MODEL) return highAccuracyModelReady(this.local.modelDirectory);
+    if (!await this.smallModelReady()) return false;
     return model === "pp-ocrv6-small" || qualityModelReady(this.local.modelDirectory);
   }
   private async smallModelReady() {
@@ -107,6 +111,9 @@ export class OcrRuntime {
       if (engine.model === "pp-ocrv6-small") {
         stage("models");
         await prepareSmallModel(this.local.modelDirectory, signal, this.download, this.progress);
+      } else if (engine.model === HIGH_ACCURACY_OCR_MODEL) {
+        stage("models");
+        await prepareHighAccuracyModel(this.local.modelDirectory, signal, this.download ?? fetch, this.progress);
       } else {
         stage("models");
         await prepareQualityModel(this.local.modelDirectory, signal, this.download, this.progress);
@@ -115,7 +122,7 @@ export class OcrRuntime {
       stage("checking");
       const check = createLocalOcrEngine(engine, this.local);
       const result = await check.recognize(await ocrTestPage(), {
-        languages: ["en", "de"], signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
+        languages: check.info.languages?.slice(0, 1) ?? ["en"], signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
       }).finally(() => check.close?.());
       if (!result.text.trim()) throw new Error("Empty test result");
       signal.throwIfAborted();

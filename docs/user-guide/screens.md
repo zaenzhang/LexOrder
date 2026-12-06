@@ -54,6 +54,7 @@ Opening a project or changing a filter can reveal items hidden in an aggregate l
 | Overview | Where is the setting I need? | [Settings](settings-privacy.md) |
 | Account | Which firm am I signed into? What plan, models and usage are available? | [Settings](settings-privacy.md) |
 | AI Providers | How do I connect a chat model, set up Fusion, OCR or JEV? | [Models](models-fusion.md) |
+| 中文 OCR、本机版面解析及高精度识别 | Settings → AI providers → Document recognition providers (OCR) | [中文 OCR](12-ocr.md) |
 | Tabular Review | Which inference mode, models and probability threshold apply to new reviews? | [Tabular Review](reviews.md) |
 | Recorder: Models | Which transcription source, language and downloaded model should I use? | [Recorder settings](recorder-settings.md) |
 | Recorder: Dictate anywhere | How do I set the shortcut, microphone, activation mode and startup behavior? | [Recorder settings](recorder-settings.md) |

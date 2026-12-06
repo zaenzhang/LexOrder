@@ -35,6 +35,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | 法条引文核对、历史法规版本与识别标记 | [07-cite-check.md](references/07-cite-check.md) |
 | 法院短信、送达和快递 | [08-sms-service.md](references/08-sms-service.md) |
 | 案件台账、今日事项与案件动态 | [09-ledger-watch.md](references/09-ledger-watch.md) |
+| 中文 OCR、高精度本地识别、PaddleOCR/MinerU 本机服务、虚构样张与字符准确率对比 | [12-ocr.md](references/12-ocr.md) |
 | 材料脱敏、个人信息隐藏、统一代称与脱敏副本还原 | [13-redaction.md](references/13-redaction.md) |
 | 数据去向、远程模型与本机目录、沙箱默认值、系统密钥链和换机 | [10-destinations.md](references/10-destinations.md) |
 | 中文转写、SenseVoice、Paraformer、百炼和问答或庭审笔录 | [11-transcription.md](references/11-transcription.md) |

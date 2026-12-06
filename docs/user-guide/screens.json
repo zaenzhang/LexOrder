@@ -91,6 +91,11 @@
   ],
   "panels": [
     {
+      "id": "lexorder-cn-ocr",
+      "guide": "models-fusion.md",
+      "source": "apps/app/src/react-app/domains/settings/pages/ocr-settings-section.tsx"
+    },
+    {
       "id": "lexorder-claim-evidence",
       "guide": "evidence-catalog.md",
       "source": "apps/app/src/lexorder/evidence/claim-evidence-panel.tsx"
