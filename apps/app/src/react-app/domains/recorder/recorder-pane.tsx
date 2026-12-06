@@ -738,7 +738,7 @@ export function RecorderPane(props: {
                 remoteModels={store.bootstrap?.cloud?.models ?? []}
                 services={store.bootstrap?.cnTranscription?.services ?? []}
                 selection={{ source: store.transcriptionSource, modelId: store.transcriptionSource === "cloud" ? store.cloudModelId : store.modelId }}
-                disabled={isCaptureBusy || store.starting || store.finalizing || store.importing}
+                disabled={Boolean(isCaptureBusy || store.starting || store.finalizing || store.importing)}
                 error={store.bootstrap?.cnTranscription?.error}
                 onSelect={({ source, modelId }) => source === "local" ? store.setModelId(modelId) : store.setTranscriptionSource("cloud", modelId)}
                 onManageModels={() => navigate("/settings/recorder")}

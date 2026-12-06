@@ -105,3 +105,6 @@ export async function prepareLayoutModel(directory: string, signal: AbortSignal,
 export async function layoutModelReady(directory: string, signal?: AbortSignal): Promise<boolean> {
   return assetReady(join(directory, "pp-doclayout-v3-onnx", layoutModelAsset.name), layoutModelAsset, signal);
 }
+
+// Lexorder optional Chinese server recognizer; asset helpers above remain the single download implementation.
+export { HIGH_ACCURACY_OCR_MODEL, highAccuracyDownloadBytes, highAccuracyModelReady, prepareHighAccuracyModel } from "../lexorder/ocr-models.js";

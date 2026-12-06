@@ -1,3 +1,4 @@
+import { HIGH_ACCURACY_OCR_MODEL, createHighAccuracyOcrEngine } from "../lexorder/ocr-models.js";
 import { execFile } from "node:child_process";
 import { z } from "zod";
 import { boxSchema, contentSchema, OCR_MAX_RESPONSE_BYTES, OcrError } from "./types.js";
@@ -49,6 +50,7 @@ function runWorker(executable: string, args: string[], env: NodeJS.ProcessEnv, i
 
 export function createLocalOcrEngine(input: LocalEngineSettings, runtime: LocalOcrRuntime, reader?: VlReader): OcrEngine {
   const settings = localEngineSchema.parse(input);
+  if (settings.model === HIGH_ACCURACY_OCR_MODEL) return createHighAccuracyOcrEngine(settings, runtime);
   const info: OcrEngineInfo = {
     id: settings.id, label: settings.label, model: settings.model, execution: "local",
     regions: settings.model === "pp-ocrv6-small",
