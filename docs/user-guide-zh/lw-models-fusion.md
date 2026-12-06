@@ -1,6 +1,6 @@
 # 模型与 Fusion
 
-在律迹中打开：[AI 提供商](legalwork://app/settings/ai)、[表格审阅设置](legalwork://app/settings/tabular-review)。
+应用内快捷入口（在律迹内点击；浏览器阅读请按正文菜单操作）：[AI 提供商](legalwork://app/settings/ai)、[表格审阅设置](legalwork://app/settings/tabular-review)。
 
 ## 网络搜索
 

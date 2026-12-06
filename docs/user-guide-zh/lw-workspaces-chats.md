@@ -1,6 +1,6 @@
 # 工作区与会话
 
-在律迹中打开：[主页](legalwork://app/home)、[项目](legalwork://app/projects)。
+应用内快捷入口（在律迹内点击；浏览器阅读请按正文菜单操作）：[主页](legalwork://app/home)、[项目](legalwork://app/projects)。
 
 ## 文件夹与工作区
 

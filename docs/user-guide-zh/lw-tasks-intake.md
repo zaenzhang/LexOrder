@@ -1,6 +1,6 @@
 # 任务与收件
 
-在律迹中打开：[任务](legalwork://app/tasks)、[通知](legalwork://app/settings/notifications)。
+应用内快捷入口（在律迹内点击；浏览器阅读请按正文菜单操作）：[任务](legalwork://app/tasks)、[通知](legalwork://app/settings/notifications)。
 
 ## 管理任务列表
 

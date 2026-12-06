@@ -1,4 +1,4 @@
-# 中文 OCR：模型、版面解析服务与质量对比
+# 12 · 中文 OCR：模型、版面解析服务与质量对比
 
 OCR 用于读取扫描页面和图片。打开 **设置 → AI 提供商 → 文档识别提供商（OCR）**，可以下载本地模型、添加 OCR 服务或更换默认模型。这里的模型独立于聊天模型。
 
@@ -16,7 +16,7 @@ OCR 用于读取扫描页面和图片。打开 **设置 → AI 提供商 → 文
 
 “服务器版识别模型”描述的是模型规格。**中文高精度 · 本地**仍在本机运行，不会因此把页面发送到网络服务。这个档位只替换识别模型；印章文字检测、表格结构、竖排阅读顺序仍可能需要版面解析服务或人工核对。[官方模型说明](https://huggingface.co/PaddlePaddle/PP-OCRv5_server_rec_onnx)
 
-新增本地档位的界面入口随 LW-P7B-O 集成发布。若当前安装包仍只有原来的两档，可先使用下面的自定义服务配置。开发者的接线说明见 [LW-P7B-O 集成文档](https://github.com/zaenzhang/Lexorder-lw/blob/main/docs/lexorder/integration/INTEGRATION-P7BO.md)。
+本次手册核对的版本已接入 **中文高精度 · 本地** 档位。较旧安装包仍可能只有原来的两档，可更新到包含该档位的版本，或使用下面的自定义服务配置。入口与条件见[界面覆盖表](lw-screens.md)。
 
 ## 2. 下载、切换本地模型
 
@@ -166,7 +166,7 @@ node scripts/lexorder/ocr-samples-generate.mjs --out ./ocr-samples-local --font 
 
 ### 7.1 先准备模型目录
 
-在已完成 LW-P7B-O 集成的应用中分别下载 **快速 · 本地**和**中文高精度 · 本地**。传给脚本的 `models` 目录应同时包含 `pp-ocrv6-small.json` 与 `pp-ocrv5-server-rec.json`，清单指向的模型和字典文件也必须存在。不要把上述离线下载源文件夹误当作已经准备完成的 `models` 目录。
+在已显示上述档位的应用中分别下载 **快速 · 本地**和**中文高精度 · 本地**。传给脚本的 `models` 目录应同时包含 `pp-ocrv6-small.json` 与 `pp-ocrv5-server-rec.json`，清单指向的模型和字典文件也必须存在。不要把上述离线下载源文件夹误当作已经准备完成的 `models` 目录。
 
 开发环境也可按集成文档调用提供的模型准备函数；下载源仍使用律迹已保存的官方、镜像或本地设置。候选模型准备完成后，再决定是否采集对比数据。
 
@@ -227,3 +227,9 @@ node scripts/lexorder/ocr-compare.mjs --model-dir "<已准备的 OCR models 目�
 - [MinerU 4.3.0 Python 入口](https://github.com/opendatalab/MinerU/blob/a42ef86cf9a92406685607ace87eb953891b1d16/mineru/parser/__init__.py)、[ParseResult.markdown 实现](https://github.com/opendatalab/MinerU/blob/a42ef86cf9a92406685607ace87eb953891b1d16/mineru/parser/base.py)与 [版本要求](https://github.com/opendatalab/MinerU/blob/a42ef86cf9a92406685607ace87eb953891b1d16/pyproject.toml)。
 - MinerU [进程内配置](https://github.com/opendatalab/MinerU/blob/a42ef86cf9a92406685607ace87eb953891b1d16/mineru/config.py)与 [可选 LLM 后处理](https://github.com/opendatalab/MinerU/blob/a42ef86cf9a92406685607ace87eb953891b1d16/mineru/backend/postprocess/llm_aided.py)。
 - [旧仓本机 MinerU 工作进程](https://github.com/zaenzhang/LexOrder/blob/main/tools/material-ocr/mineru-worker.py)，仅借鉴本机解析与临时文件处理，不把其不同的 HTTP 格式当作直接兼容。
+
+<!-- manual-navigation -->
+
+---
+
+[上一章：中文录音转写和笔录整理](11-transcription.md) · [总索引](00-index.md) · [下一章：材料脱敏](13-redaction.md)

@@ -1,4 +1,4 @@
-# 国内模型与模型下载
+# 02 · 国内模型与模型下载
 
 ## 连接国内模型
 
@@ -50,3 +50,9 @@
 把 **模型下载源** 设为 **本地文件夹**，保存后到对应模型点击 **下载**。安装程序会读取本地文件，按相同的模型版本检查大小和 SHA-256。看到文件不一致时，可以换一个来源重新获取。缺少文件时，界面会给出所缺文件的路径后缀。
 
 语音模型及相关文件的固定版本取自 Sherpa 发布者的模型仓库。 [Whisper large-v3 固定版本](https://huggingface.co/csukuangfj/sherpa-onnx-whisper-large-v3/tree/2a6507094dd6020d939d78e3f1834a1d06267fca) · [Silero VAD 固定版本](https://huggingface.co/csukuangfj/vad/tree/fba88cd2e921609e7675c3aaf51e0b9b295da4bc)
+
+<!-- manual-navigation -->
+
+---
+
+[上一章：案件法域、案件信息和法条查引](01-jurisdiction.md) · [总索引](00-index.md) · [下一章：中国内地案件期限与费用计算](03-deadlines.md)

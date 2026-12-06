@@ -1,6 +1,6 @@
 # 表格审阅
 
-在律迹中打开：[表格审阅设置](legalwork://app/settings/tabular-review)、[工作流](legalwork://app/workflows)。
+应用内快捷入口（在律迹内点击；浏览器阅读请按正文菜单操作）：[表格审阅设置](legalwork://app/settings/tabular-review)、[工作流](legalwork://app/workflows)。
 
 表格审阅把同一组问题应用到一批文档上。文档构成行，问题构成列。原生的项目页面会保存表格、答案和证据，方便你重新打开并继续。可以让助手使用内置的 `start-tabular-review` 技能来创建原生审阅。
 

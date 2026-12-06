@@ -1,6 +1,6 @@
 # 设置与隐私
 
-在律迹中打开：[设置](legalwork://app/settings)、[自定义](legalwork://app/settings/shell)、[隐私](legalwork://app/settings/preferences)。
+应用内快捷入口（在律迹内点击；浏览器阅读请按正文菜单操作）：[设置](legalwork://app/settings)、[自定义](legalwork://app/settings/shell)、[隐私](legalwork://app/settings/preferences)。
 
 点击左下角的齿轮（就在你的账户按钮上方），或者从原生应用菜单打开 **设置**。侧边栏收起时，齿轮仍然可用。总览页链接到各个可用的设置分区。所选工作区会影响文件夹权限；其他很多设置对全局生效。
 
