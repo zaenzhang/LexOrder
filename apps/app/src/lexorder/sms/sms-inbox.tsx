@@ -1,0 +1,268 @@
+import { useId, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CalendarPlus, ClipboardList } from "lucide-react";
+import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { formatP6Date, P6Error, P6Loading, P6Notes, p6QueryKey, P6SourceLink, P6Sources, p6Text } from "../p6-ui";
+import { assignSms, getSmsInbox, parseSms, registerSms, type ParsedCourtSms, type SmsCandidate, type SmsMessage } from "./client";
+
+type RequestAssistant = (input: { sourceId: string; rawText: string; workspaceId?: string }) => void;
+type SmsInboxProps = { client: LegalworkServerClient; workspaceId?: string; onAskAssistant?: RequestAssistant };
+
+const platformLabels: Record<ParsedCourtSms["platform"], string> = {
+  "12368": "12368",
+  "court-online-service": "人民法院在线服务",
+  "local-court-delivery": "法院电子送达",
+  unknown: "",
+};
+
+export function SmsRegisterButton({ client, candidateId, workspaceId, disabled, onRegistered }: {
+  client: LegalworkServerClient;
+  candidateId: string;
+  workspaceId: string;
+  disabled?: boolean;
+  onRegistered?: (candidate: SmsCandidate) => void;
+}) {
+  const queryClient = useQueryClient();
+  const register = useMutation({
+    mutationFn: () => registerSms(client, candidateId, workspaceId),
+    onSuccess: ({ candidate }) => {
+      onRegistered?.(candidate);
+      void queryClient.invalidateQueries({ queryKey: p6QueryKey(client) });
+      void queryClient.invalidateQueries({ queryKey: ["calendar"] });
+    },
+  });
+  return <div className="space-y-2">
+    <Button size="sm" type="button" disabled={disabled || register.isPending} onClick={() => register.mutate()}>
+      <CalendarPlus />{p6Text(register.isPending ? "lexorder.p6.sms.registering" : "lexorder.p6.sms.register")}
+    </Button>
+    {register.isError && <P6Error title={p6Text("lexorder.p6.sms.register_failed")} error={register.error} />}
+  </div>;
+}
+
+function CaseSelection({ client, message, onAssigned }: {
+  client: LegalworkServerClient;
+  message: SmsMessage;
+  onAssigned: (messages: SmsMessage[]) => void;
+}) {
+  const selectId = useId();
+  const [selected, setSelected] = useState<string | null>(null);
+  const assign = useMutation({
+    mutationFn: (id: string) => assignSms(client, message.sms.sourceId, id),
+    onSuccess: data => onAssigned(data.messages),
+  });
+  const prospects = message.match.candidates.map(item => ({
+    value: item.workspaceId,
+    label: [item.name, item.caseNumber, item.court].filter(Boolean).join(" · "),
+  }));
+  if (!prospects.length) return null;
+  return <div className="space-y-2">
+    <Label htmlFor={selectId}>{p6Text("lexorder.p6.sms.choose_case")}</Label>
+    <div className="flex flex-wrap gap-2">
+      <Select items={prospects} value={selected} onValueChange={setSelected} disabled={assign.isPending}>
+        <SelectTrigger id={selectId} className="max-w-full"><SelectValue placeholder={p6Text("lexorder.p6.sms.choose_case")} /></SelectTrigger>
+        <SelectContent>
+          {prospects.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
+        </SelectContent>
+      </Select>
+      <Button size="sm" type="button" disabled={!selected || assign.isPending}
+        onClick={() => { if (selected) assign.mutate(selected); }}>
+        {p6Text(assign.isPending ? "lexorder.p6.sms.assigning" : "lexorder.p6.sms.assign")}
+      </Button>
+    </div>
+    {assign.isError && <P6Error title={p6Text("lexorder.p6.sms.assign_failed")} error={assign.error} />}
+  </div>;
+}
+
+function CandidateCard({ client, candidate, onRegistered }: {
+  client: LegalworkServerClient;
+  candidate: SmsCandidate;
+  onRegistered: (candidate: SmsCandidate) => void;
+}) {
+  return <li className="space-y-2 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] bg-[var(--lw-surface)] p-3">
+    <div className="flex flex-wrap items-center gap-2">
+      <p className="font-medium">{candidate.title}</p>
+      <Badge variant={candidate.state === "registered" ? "secondary" : "outline"}>
+        {p6Text(candidate.state === "registered" ? "lexorder.p6.sms.registered" : "lexorder.p6.draft")}
+      </Badge>
+    </div>
+    <div className="flex flex-wrap gap-x-3 gap-y-1">
+      {candidate.date
+        ? <time className="tabular-nums" dateTime={candidate.date}>{formatP6Date(candidate.date)}</time>
+        : <span className="text-[var(--lw-text-secondary)]">{p6Text("lexorder.p6.pending_date")}</span>}
+      {candidate.location && <span>{candidate.location}</span>}
+    </div>
+    {candidate.history.length > 0 && <div className="space-y-1 text-[var(--lw-text-secondary)]">
+      <p>{p6Text(candidate.kind === "hearing" ? "lexorder.p6.sms.original_time" : "lexorder.p6.sms.previous_dates")}</p>
+      <P6Notes notes={candidate.history.map(item => [
+        item.date ? formatP6Date(item.date) : p6Text("lexorder.p6.pending_date"), item.location,
+      ].filter(Boolean).join(" · "))} />
+    </div>}
+    <P6Notes notes={candidate.notes} />
+    <P6Sources basis={candidate.basis} links={candidate.sourceLinks} />
+    {candidate.state !== "registered" && <SmsRegisterButton client={client} candidateId={candidate.id}
+      workspaceId={candidate.workspaceId} disabled={!candidate.date} onRegistered={onRegistered} />}
+  </li>;
+}
+
+function SmsMessageCard({ client, message, onAssigned, onRegistered, onAskAssistant }: {
+  client: LegalworkServerClient;
+  message: SmsMessage;
+  onAssigned: (messages: SmsMessage[]) => void;
+  onRegistered: (candidate: SmsCandidate) => void;
+  onAskAssistant?: RequestAssistant;
+}) {
+  const { sms } = message;
+  const cases = sms.caseNumbers.length ? sms.caseNumbers.join("、") : sms.caseNumber;
+  const blocks = [
+    { label: p6Text("lexorder.p6.sms.case_number"), value: cases },
+    { label: p6Text("lexorder.p6.sms.court"), value: sms.court },
+    { label: p6Text("lexorder.p6.sms.hearing_time"), value: sms.hearing?.startsAt && formatP6Date(sms.hearing.startsAt) },
+    { label: p6Text("lexorder.p6.sms.original_time"), value: sms.hearing?.previousStartsAt && formatP6Date(sms.hearing.previousStartsAt) },
+    { label: p6Text("lexorder.p6.sms.hearing_location"), value: sms.hearing?.location },
+    { label: p6Text("lexorder.p6.sms.documents"), value: sms.documentNames.join("、") },
+    { label: p6Text("lexorder.p6.sms.pickup_code"), value: sms.delivery?.pickupCode },
+    { label: p6Text("lexorder.p6.service.service_date"), value: sms.delivery?.servedOn },
+    { label: p6Text("lexorder.p6.service.signed_date"), value: sms.delivery?.signedOn },
+  ].filter(field => field.value);
+  const title = sms.hearing?.isRescheduled ? p6Text("lexorder.p6.sms.rescheduled") : p6Text(`lexorder.p6.sms.${sms.kind}`);
+  const platform = platformLabels[sms.platform] || sms.sender || p6Text("lexorder.p6.sms.unidentified");
+  const assignedCase = message.match.candidates.find(item => item.workspaceId === message.workspaceId);
+  return <Card variant="outline" size="sm">
+    <CardHeader>
+      <div className="flex flex-wrap items-center gap-2">
+        <CardTitle role="heading" aria-level={3}>{title}</CardTitle>
+        <Badge variant="outline">{platform}</Badge>
+        {sms.needsAssistant && <Badge variant="secondary">{p6Text("lexorder.p6.sms.assistant")}</Badge>}
+      </div>
+    </CardHeader>
+    <CardContent className="space-y-3">
+      {blocks.length > 0 && <dl className="grid gap-2 sm:grid-cols-2">
+        {blocks.map(field => <div key={field.label} className="min-w-0">
+          <dt className="text-xs text-[var(--lw-text-secondary)]">{field.label}</dt>
+          <dd className="break-words">{field.value}</dd>
+        </div>)}
+      </dl>}
+      {sms.delivery?.url && <P6SourceLink url={sms.delivery.url} label={p6Text("lexorder.p6.sms.delivery_link")} />}
+      <P6Notes notes={[...message.match.notes, ...sms.notes, ...message.notes]} />
+      {message.workspaceId
+        ? <p className="text-[var(--lw-text-secondary)]">
+          {p6Text("lexorder.p6.sms.chosen_case")}{assignedCase?.name ? " · " + assignedCase.name : ""}
+        </p>
+        : <CaseSelection client={client} message={message} onAssigned={onAssigned} />}
+      {message.candidates.length > 0 && <ul className="space-y-2">
+        {message.candidates.map(candidate => <CandidateCard client={client} candidate={candidate} key={candidate.id} onRegistered={onRegistered} />)}
+      </ul>}
+      <P6Sources basis={sms.basis} links={sms.sourceLinks} />
+      <details className="space-y-2">
+        <summary className="cursor-pointer text-[var(--lw-text-secondary)]">{p6Text("lexorder.p6.sms.raw")}</summary>
+        <p className="whitespace-pre-wrap break-all rounded-[var(--lw-radius-lg)] bg-[var(--lw-sunken)] p-3">{sms.rawText}</p>
+        {sms.needsAssistant && onAskAssistant && <Button type="button" size="sm" variant="outline"
+          onClick={() => onAskAssistant({ sourceId: sms.sourceId, rawText: sms.rawText, workspaceId: message.workspaceId })}>
+          {p6Text("lexorder.p6.sms.open_assistant")}
+        </Button>}
+      </details>
+    </CardContent>
+  </Card>;
+}
+
+function uniqueCandidates(messages: SmsMessage[]) {
+  const used = new Set<string>();
+  return messages.map(message => ({
+    ...message,
+    candidates: message.candidates.filter(candidate => {
+      if (used.has(candidate.dedupeKey)) return false;
+      used.add(candidate.dedupeKey);
+      return true;
+    }),
+  }));
+}
+
+export function SmsInbox({ client, workspaceId, onAskAssistant }: SmsInboxProps) {
+  const queryClient = useQueryClient();
+  const [text, setText] = useState("");
+  const [active, setActive] = useState<SmsMessage[]>([]);
+  const inbox = useQuery({
+    queryKey: p6QueryKey(client, "sms", workspaceId ?? "all"),
+    queryFn: ({ signal }) => getSmsInbox(client, workspaceId, signal),
+    retry: false,
+  });
+  const refresh = () => { void queryClient.invalidateQueries({ queryKey: p6QueryKey(client) }); };
+  const parse = useMutation({
+    mutationFn: (raw: string) => parseSms(client, raw, workspaceId),
+    onSuccess: (data, submittedText) => {
+      setActive(data.messages);
+      setText(current => current === submittedText ? "" : current);
+      refresh();
+    },
+  });
+  const activeIds = new Set(active.map(message => message.sms.sourceId));
+  const history = (inbox.data?.messages ?? []).filter(message => !activeIds.has(message.sms.sourceId));
+  const withUniqueCandidates = uniqueCandidates([...active, ...history]);
+  const onAssigned = (messages: SmsMessage[]) => {
+    const changed = new Map(messages.map(message => [message.sms.sourceId, message]));
+    setActive(current => current.map(message => changed.get(message.sms.sourceId) ?? message));
+    queryClient.setQueryData<{ messages: SmsMessage[] }>(p6QueryKey(client, "sms", workspaceId ?? "all"), current =>
+      current && { messages: current.messages.map(message => changed.get(message.sms.sourceId) ?? message) }
+    );
+    refresh();
+  };
+  const onRegistered = (candidate: SmsCandidate) => {
+    setActive(current => current.map(message => ({
+      ...message, candidates: message.candidates.map(item => item.id === candidate.id ? candidate : item),
+    })));
+  };
+  const renderMessage = (message: SmsMessage) => <SmsMessageCard key={message.sms.sourceId} client={client} message={message}
+    onAssigned={onAssigned} onRegistered={onRegistered} onAskAssistant={onAskAssistant} />;
+  return <div className="space-y-4">
+    <form className="space-y-3" onSubmit={event => {
+      event.preventDefault();
+      if (text.trim() && !parse.isPending) parse.mutate(text);
+    }}>
+      <Label className="grid gap-2">{p6Text("lexorder.p6.sms.field")}
+        <Textarea className="min-h-32" value={text} onChange={event => setText(event.currentTarget.value)}
+          disabled={parse.isPending} maxLength={64_000} required />
+      </Label>
+      <Button type="submit" disabled={!text.trim() || parse.isPending}>
+        {p6Text(parse.isPending ? "lexorder.p6.sms.parsing" : "lexorder.p6.sms.parse")}
+      </Button>
+      {parse.isError && <P6Error title={p6Text("lexorder.p6.sms.parse_failed")} error={parse.error} />}
+    </form>
+    {active.length > 0 && <section className="space-y-2">
+      <h2 className="font-heading text-base font-medium">{p6Text("lexorder.p6.sms.results")}</h2>
+      {withUniqueCandidates.slice(0, active.length).map(renderMessage)}
+    </section>}
+    <details className="space-y-2">
+      <summary className="cursor-pointer font-medium">{p6Text("lexorder.p6.sms.inbox")}</summary>
+      {inbox.isPending && <P6Loading>{p6Text("lexorder.p6.sms.inbox_loading")}</P6Loading>}
+      {inbox.isError && <P6Error title={p6Text("lexorder.p6.sms.inbox_failed")} error={inbox.error} retry={() => void inbox.refetch()} />}
+      {inbox.isSuccess && (!history.length
+        ? <p className="text-sm text-[var(--lw-text-secondary)]">{p6Text("lexorder.p6.sms.empty")}</p>
+        : withUniqueCandidates.slice(active.length).map(renderMessage))}
+    </details>
+  </div>;
+}
+
+export function SmsInboxButton({ client, workspaceId, onAskAssistant }: SmsInboxProps) {
+  const [open, setOpen] = useState(false);
+  return <Dialog open={open} onOpenChange={setOpen}>
+    <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0">
+      <ClipboardList />{p6Text("lexorder.p6.sms.title")}
+    </Button>} />
+    <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl">
+      <DialogHeader className="pe-8">
+        <DialogTitle>{p6Text("lexorder.p6.sms.title")}</DialogTitle>
+        <DialogDescription>{p6Text("lexorder.p6.sms.description")}</DialogDescription>
+      </DialogHeader>
+      {open && <SmsInbox key={client.baseUrl + "/" + client.credentialScope + "/" + (workspaceId ?? "")}
+        client={client} workspaceId={workspaceId}
+        onAskAssistant={onAskAssistant && (input => { setOpen(false); onAskAssistant(input); })} />}
+    </DialogContent>
+  </Dialog>;
+}
