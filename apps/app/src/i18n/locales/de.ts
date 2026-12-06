@@ -17,6 +17,8 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
 const de = {
   "lexorder.chronology.open": "Chronologie",
   "lexorder.chronology.title": "Chronologie der Sache",
+  "lexorder.ocr.high_accuracy": "Chinesisch, hohe Genauigkeit · Lokal",
+  "lexorder.ocr.high_accuracy_description": "PaddleOCR-Server-Erkennungsmodell mit dem vorhandenen kompakten Detektor. Ergebnisse anhand der Muster prüfen; Laden und Erkennen können länger dauern.",
   "lexorder.evidence.no_matching_files": "Keine passenden Dateien oder Ordner. Ändern oder löschen Sie den Suchtext.",
   "lexorder.review_pack_empty": "Keine chinesischen Prüffragensätze zum Importieren verfügbar.",
   "lexorder.watch_settings.saving": "Diensteinstellungen werden gespeichert…",

@@ -8,6 +8,8 @@
 export default {
   "lexorder.chronology.open": "大事记",
   "lexorder.chronology.title": "案件大事记",
+  "lexorder.ocr.high_accuracy": "中文高精度 · 本地",
+  "lexorder.ocr.high_accuracy_description": "PaddleOCR 服务器版中文识别，复用轻量检测模型。效果以样张核对为准，首次加载和识别可能更慢。",
   "lexorder.evidence.no_matching_files": "没有匹配的文件或文件夹，请更换关键词或清空搜索。",
   "lexorder.review_pack_empty": "没有可导入的中文问题集。",
   "lexorder.watch_settings.saving": "正在保存服务设置…",

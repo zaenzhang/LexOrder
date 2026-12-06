@@ -1,3 +1,4 @@
+import { HIGH_ACCURACY_OCR_MODEL, highAccuracyLocalEngine } from "../lexorder/ocr-models.js";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -10,7 +11,7 @@ export function isLoopbackOcrEndpoint(value: string): boolean {
   catch { return false; }
 }
 export const localEngineSchema = z.strictObject({
-  ...identity, kind: z.literal("local"), model: z.enum(["pp-ocrv6-small", "paddleocr-vl-1.6"]),
+  ...identity, kind: z.literal("local"), model: z.enum(["pp-ocrv6-small", "paddleocr-vl-1.6", HIGH_ACCURACY_OCR_MODEL]),
 });
 export const serverEngineSchema = z.strictObject({
   ...identity, kind: z.enum(["chat-completions", "mistral-ocr", "paddleocr"]), model: z.string().trim().min(1).max(200),
@@ -43,6 +44,7 @@ export function defaultOcrSettings(): OcrSettings {
   return settingsSchema.parse({ version: 1, defaultEngineId: "local-fast", engines: [
     { id: "local-fast", label: "Fast · Local", kind: "local", model: "pp-ocrv6-small" },
     { id: "local-quality", label: "Higher quality · Local", kind: "local", model: "paddleocr-vl-1.6" },
+    highAccuracyLocalEngine,
   ] });
 }
 
@@ -50,8 +52,14 @@ export function defaultOcrSettings(): OcrSettings {
 export class OcrSettingsStore {
   constructor(readonly path: string) {}
   async read(): Promise<OcrSettings> {
-    try { return settingsSchema.parse(JSON.parse(await readFile(this.path, "utf8"))); }
-    catch (error) {
+    try {
+      const settings = settingsSchema.parse(JSON.parse(await readFile(this.path, "utf8")));
+      if (settings.engines.some(engine => engine.kind === "local" && engine.model === HIGH_ACCURACY_OCR_MODEL) || settings.engines.length >= 32) return settings;
+      const ids = new Set(settings.engines.map(engine => engine.id));
+      let id = highAccuracyLocalEngine.id;
+      for (let suffix = 2; ids.has(id); suffix++) id = `${highAccuracyLocalEngine.id}-${suffix}`;
+      return { ...settings, engines: [...settings.engines, { ...highAccuracyLocalEngine, id }] };
+    } catch (error) {
       if (error instanceof Error && "code" in error && error.code === "ENOENT") return defaultOcrSettings();
       throw new OcrError("invalid-input", "The saved OCR configuration could not be read.");
     }

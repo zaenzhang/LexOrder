@@ -16,6 +16,7 @@ This manual is bundled with the app. Ask the assistant a question about LegalWor
 | How do I record time for myself or colleagues, use the stopwatch, review fees or invoice a client? | [Time tracking and billing](time-tracking.md) |
 | How do I create a matter, link folders, set project details or share it? | [Projects and sharing](projects-sharing.md) |
 | How do I connect a model, change reasoning, or use Fusion? | [Models and Fusion](models-fusion.md) |
+| 如何选择中文 OCR、本机版面解析服务并比较样张？ | [中文 OCR 使用说明](12-ocr.md) |
 | How do I open, edit, redline or export files? | [Files and document editors](files-documents.md) |
 | How do I make a Chinese evidence catalog and matching PDF bundle? | [Evidence catalog](evidence-catalog.md) |
 | 如何批量脱敏材料、统一代称并还原副本？ | [材料脱敏与还原](13-redaction.md) |
