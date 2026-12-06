@@ -587,3 +587,35 @@ trial.notice_title
 打包专属维护脚本位于 scripts/lexorder/：trial-samples.mjs 固定八个数据文件及两个说明文件；trial-delivery.mjs 留存实际检查、封包/来源、工作区快照和摘要；package-trial.mjs 固定 trial.2、三端检查及原构建链。旧引擎暂存清理严格限定到 apps/desktop/resources/opencode-engine 下已解析的生成目录。
 
 依赖沿用各阶段说明中的已有包，无锁文件改动。确定性证据 Word 目录不含 AI 说明，P4 的条件式标识调用不适用；不伪造内容编号。原有四个生成文件及 .planning 保留，检查日志不将它们计作本轮功能源码。
+
+## LW-INT2 · LW-P3R 已接入
+
+证据目录历史下载、主张关系、大事记、同实例材料提取器、助手工具、首页、桌面 Word/WPS 转 PDF、共享类型与帮助；大事记入口/标题三语。
+
+由 LW-INT2 接入现有 main；保留 P2/P4/P5/P5C/P6 与先前已接包。下列行号对应本包接入提交，后续包可能使位置移动。
+
+| 实际修改文件 | 接点所在行 |
+| --- | --- |
+| `apps/app/src/app/lib/legalwork-server.ts` | 1769 |
+| `apps/app/src/i18n/locales/de.ts` | 18 |
+| `apps/app/src/i18n/locales/en.ts` | 8 |
+| `apps/app/src/i18n/locales/zh.ts` | 9 |
+| `apps/app/src/lexorder/chronology/chronology-panel.tsx` | 1、263、265 |
+| `apps/app/src/react-app/domains/workspace/project-home.tsx` | 1、184 |
+| `apps/app/src/react-app/kernel/sync-events.ts` | 64 |
+| `apps/desktop/electron/lexorder-office-convert.mjs` | 256、264、294 |
+| `apps/desktop/electron/main.mjs` | 80、1920 |
+| `apps/server/package.json` | 15 |
+| `apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md` | 39 |
+| `apps/server/src/opencode-plugins/lexorder-tools.ts` | 1、141、149、157 |
+| `apps/server/src/routes/lexorder.ts` | 1、67、295、456 |
+| `apps/server/src/server.ts` | 2071 |
+| `apps/server/src/wiki/agent-access.ts` | 226 |
+| `docs/user-guide/evidence-catalog.md` | 1、3、5、7、9、11、13、15 |
+| `docs/user-guide/screens.json` | 26、78 |
+| `docs/user-guide/screens.md` | 26 |
+| `packages/types/package.json` | 42 |
+| `packages/types/src/desktop-ipc.ts` | 1、439 |
+| `scripts/help-docs.mjs` | 110 |
+
+校验统一见 `integration/INT2-REPORT.md`；本任务不运行测试，不新增外发确认或门禁。

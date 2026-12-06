@@ -1,3 +1,7 @@
+import type { DocumentPreparation } from "../document-preparation/service.js";
+import { downloadEvidenceCatalog } from "../lexorder/evidence/catalog-download.js";
+import { registerClaimEvidenceRoutes } from "../lexorder/evidence/claims-routes.js";
+import { registerChronologyRoutes } from "../lexorder/chronology/routes.js";
 import { RescheduleDateCandidateInputSchema, LexorderReviewPackImportSchema, CITE_CHECK_MAX_REQUEST_BYTES, CiteCheckInputSchema, CiteCheckMarkInputSchema, ExpressTrackingInputSchema, ServiceRecordInputSchema, ServiceRecordPatchSchema, EvidenceListWriteSchema, LegalContextInputSchema, MatterFactsPatchSchema, type LegalContext, type LegalContextView } from "../lexorder/schema.js";
 import { announceSyncChange } from "../app-sync-events.js";
 import { calendarVisible } from "../calendar/service.js";
@@ -60,6 +64,7 @@ type RouteOptions = {
   listP6Workspaces: (ctx: RequestContext) => Promise<WorkspaceInfo[]>;
   onWorkspacesChanged: () => void;
   config: ServerConfig;
+  preparation: DocumentPreparation;
   jsonResponse: (data: unknown, status?: number) => Response;
   readJsonBodyLimited: (request: Request, maxBytes: number) => Promise<Record<string, unknown>>;
   ensureWritable: (config: ServerConfig) => void;
@@ -287,6 +292,18 @@ export function registerLexorderRoutes(options: RouteOptions) {
     const { revision } = await input(ctx, z.strictObject({ revision: z.number().int().nonnegative() }));
     return exportEvidence(workspace, revision);
   });
+  workspaceRoute("GET", "evidence/catalog", async (ctx, workspace) => {
+    const parsed = z.strictObject({
+      format: z.enum(["docx", "xlsx"]).default("docx"),
+      exportId: z.string().min(1).max(300).optional(),
+    }).safeParse(Object.fromEntries(ctx.url.searchParams));
+    if (!parsed.success) {
+      throw new ApiError(400, "lexorder_evidence_catalog_input", "请选择 Word 或 Excel 目录格式。", {
+        issues: parsed.error.issues,
+      });
+    }
+    return downloadEvidenceCatalog(workspace, parsed.data.format, parsed.data.exportId);
+  });
   addRoute(routes, "GET", "/lexorder/model-source", "host", async () => jsonResponse(await readModelSource(config)));
   addRoute(routes, "PUT", "/lexorder/model-source", "host", async ctx => {
     ensureWritable(config);
@@ -436,4 +453,6 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
   ));
 
   registerP6Routes(options);
+  registerClaimEvidenceRoutes(options);
+  registerChronologyRoutes(options);
 }

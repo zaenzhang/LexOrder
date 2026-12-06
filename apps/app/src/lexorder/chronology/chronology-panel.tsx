@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarRange, FileText, Loader2, Plus, RefreshCw, X } from "lucide-react";
@@ -259,9 +260,9 @@ export function ChronologyPanel(props: Props & { active?: boolean }) {
 export function ChronologyEntry(props: Props) {
   const [open, setOpen] = useState(false);
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger render={<Button type="button" variant="outline" size="sm" />}><CalendarRange />大事记</DialogTrigger>
+    <DialogTrigger render={<Button type="button" variant="outline" size="sm" />}><CalendarRange />{t("lexorder.chronology.open")}</DialogTrigger>
     <DialogContent keepMounted className="flex max-h-[90dvh] flex-col gap-4 overflow-hidden sm:max-w-5xl">
-      <DialogHeader><DialogTitle>案件大事记</DialogTitle>
+      <DialogHeader><DialogTitle>{t("lexorder.chronology.title")}</DialogTitle>
         <DialogDescription>从材料里的日期与事件生成草稿，对照出处逐条采用或排除，再导出 Word。</DialogDescription></DialogHeader>
       <div className="min-h-0 flex-1 overflow-y-auto pe-1">
         <ChronologyPanel {...props} active={open} onOpenFile={entry => { props.onOpenFile(entry); setOpen(false); }} />

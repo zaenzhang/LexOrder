@@ -2068,7 +2068,7 @@ function createRoutes(
     return jsonResponse({ok:true});
   });
   registerLexorderRoutes({
-    routes, config, jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, resolveWorkspace, onWorkspacesChanged,
+    routes, config, preparation, jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, resolveWorkspace, onWorkspacesChanged,
     listP6Workspaces: async ctx => {
       const visible = await p6MatterWorkspaces(config, wikiStore, ctx.actor);
       return ctx.agentAccess ? visible.filter(workspace => workspace.id === ctx.agentAccess?.workspace?.id) : visible;

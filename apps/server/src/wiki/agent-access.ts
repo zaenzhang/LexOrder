@@ -223,6 +223,21 @@ function workspaceToolPath(method: string, pathname: string): string | null {
   const lexorder = pathname.match(/^\/lexorder\/workspaces\/([^/]+)\/(.+)$/);
   if (lexorder) {
     const route = lexorder[2];
+    if (route === "claim-evidence") {
+      return method === "GET" || method === "PUT" ? decodeURIComponent(lexorder[1]) : null;
+    }
+    if (route === "evidence/catalog") {
+      return method === "GET" ? decodeURIComponent(lexorder[1]) : null;
+    }
+    if (route === "chronology") {
+      return method === "GET" ? decodeURIComponent(lexorder[1]) : null;
+    }
+    if (/^chronology\/(?:extract|export)$/.test(route)) {
+      return method === "POST" ? decodeURIComponent(lexorder[1]) : null;
+    }
+    if (/^chronology\/events\/[a-f0-9]{64}$/.test(route)) {
+      return method === "PUT" ? decodeURIComponent(lexorder[1]) : null;
+    }
     const allowed = /^(?:legal-context|matter-facts|evidence)$/.test(route) ? method === "GET" || method === "PUT"
       : /^(?:document-templates|drafting-lookups|review-packs|ledger)$/.test(route) ? method === "GET"
       : route === "service-records" ? method === "GET" || method === "POST"

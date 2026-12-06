@@ -24,6 +24,16 @@
       "source": "apps/app/src/lexorder/evidence/evidence-panel.tsx"
     },
     {
+      "id": "lexorder-chronology",
+      "guide": "evidence-catalog.md",
+      "source": "apps/app/src/lexorder/chronology/chronology-panel.tsx"
+    },
+    {
+      "id": "lexorder-office-convert",
+      "guide": "evidence-catalog.md",
+      "source": "apps/app/src/lexorder/evidence/office-convert.tsx"
+    },
+    {
       "id": "help-menu",
       "guide": "troubleshooting.md",
       "source": "apps/app/src/react-app/domains/session/sidebar/support-menu.tsx"
@@ -65,6 +75,11 @@
     }
   ],
   "panels": [
+    {
+      "id": "lexorder-claim-evidence",
+      "guide": "evidence-catalog.md",
+      "source": "apps/app/src/lexorder/evidence/claim-evidence-panel.tsx"
+    },
     {
       "id": "lexorder-deadlines",
       "guide": "lexorder-mainland.md",
