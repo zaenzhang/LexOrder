@@ -1086,6 +1086,97 @@
       ],
       "file": "民事执行中财产调查规定.json",
       "articleCount": 26
+    },
+    {
+      "id": "cn-criminal-law-2023",
+      "title": "中华人民共和国刑法",
+      "shortName": "刑法",
+      "citationTitle": "《中华人民共和国刑法》",
+      "publisher": "全国人民代表大会及其常务委员会",
+      "publishedOn": "2023-12-29",
+      "effectiveFrom": "2024-03-01",
+      "versionId": "02d9ff280c866a80f167f0cd17cf7ec460530bf8632e0afdea95fbc2479e0d04",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2023年12月29日通过刑法修正案（十二），中华人民共和国主席令第十八号公布，自2024年3月1日起施行；本版本包含截至该修正案的现行整合正文。",
+      "notes": [
+        "以国家税务总局政策法规库所载2023年12月29日整合全文为底本，包含1998年决定、刑法修正案（一）至（十二）和2009年修法决定。",
+        "第四百五十二条载1997年修订原法施行日，本版effectiveFrom依刑法修正案（十二）第八条记为2024年3月1日。公布与施行依据：https://www.spp.gov.cn/spp/tt/202312/t20231229_638793.shtml",
+        "正文条号为第一条至第四百五十二条，另有53条带“之一”等后缀，共505个条号记录；第一百九十九条保留官方（删去）标记，不能作为现行实体规则。两份原法附件另存appendices，不计入articleCount。",
+        "附录原文另存appendices，现有法规读取器按schema仅读取articles，附录尚不能通过条号查询；刑法第一百九十九条为删去记录，不代表可适用规则。",
+        "与辽宁省财政厅公布的刑法2023修正本PDF按条及附件交叉对照：剔除PDF编者提示、页码和排版空白后，505个条号正文及附件一15项、附件二8项全部一致。交叉来源：https://czt.ln.gov.cn/czt/attachDir/2026/05/2026050715041524122.pdf"
+      ],
+      "file": "刑法.json",
+      "articleCount": 505
+    },
+    {
+      "id": "cn-criminal-procedure-law-2018",
+      "title": "中华人民共和国刑事诉讼法",
+      "shortName": "刑事诉讼法",
+      "citationTitle": "《中华人民共和国刑事诉讼法》",
+      "publisher": "全国人民代表大会常务委员会",
+      "publishedOn": "2018-10-26",
+      "effectiveFrom": "2018-10-26",
+      "versionId": "33dcc293368f24fc66cb365cf627f93e1f07effc86408cf945645ff72228a56d",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=91353",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2018年10月26日全国人大常委会修法决定第三次修正，中华人民共和国主席令第十号公布，自公布之日起施行。",
+      "aliases": [
+        "刑诉法"
+      ],
+      "notes": [
+        "以商务部全球法规网转载中国人大网的2018年第三次修正全文为底本。",
+        "公布与施行依据：https://www.spp.gov.cn/spp/zdgz/201810/t20181026_396789.shtml",
+        "来源第一百二十八条的标签原排版为“第一百二十八　条”，本文保留原文排版；label已由既有导入器归一为“第一百二十八条”。第一条至第三百零八条齐备，未因该全角空格漏条。"
+      ],
+      "file": "刑事诉讼法.json",
+      "articleCount": 308
+    },
+    {
+      "id": "cn-administrative-reconsideration-law-2023",
+      "title": "中华人民共和国行政复议法",
+      "shortName": "行政复议法",
+      "citationTitle": "《中华人民共和国行政复议法》",
+      "publisher": "全国人民代表大会常务委员会",
+      "publishedOn": "2023-09-01",
+      "effectiveFrom": "2024-01-01",
+      "versionId": "295bcddb138487be05c16abe519b936819cf36c25aa687ea07f2ca1b8e7b7ec9",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_70518816df484be18f6b38fa295750bb.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2023年9月1日全国人大常委会修订通过，中华人民共和国主席令第九号公布，第九十条规定自2024年1月1日起施行。",
+      "notes": [
+        "以国家市场监督管理总局公布的2023年修订全文为底本；全国人大常委会公报2023年第6号所附主席令及全文：https://wb.flk.npc.gov.cn/flfg/PDF/5c541dd08bec4b6c9d24896f4a54f79e.pdf"
+      ],
+      "file": "行政复议法.json",
+      "articleCount": 90
+    },
+    {
+      "id": "cn-urban-real-estate-administration-law-2019",
+      "title": "中华人民共和国城市房地产管理法",
+      "shortName": "城市房地产管理法",
+      "citationTitle": "《中华人民共和国城市房地产管理法》",
+      "publisher": "全国人民代表大会常务委员会",
+      "publishedOn": "2019-08-26",
+      "effectiveFrom": "2020-01-01",
+      "versionId": "b9fb8601afed7be10265822fd6c80611f38ad1fc945b2eb1df76895fba1e0303",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2019年8月26日全国人大常委会《关于修改〈中华人民共和国土地管理法〉、〈中华人民共和国城市房地产管理法〉的决定》第三次修正，中华人民共和国主席令第三十二号公布，自2020年1月1日起施行。",
+      "notes": [
+        "正文取自商务部全球法规网转载的全国人大网2019年修正全文。第七十三条保留原法施行日1995年1月1日，本版生效日按2019年修改决定确定。",
+        "修改决定及主席令：https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68137",
+        "与国家市场监督管理总局公开的2019年修正全文逐条交叉核对，去除排版空白后73条全部一致：https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/zfjcs/art/2023/art_4f2801aad61c4e44b2d65ac46811b29f.html"
+      ],
+      "file": "城市房地产管理法.json",
+      "articleCount": 73
     }
   ]
 }

@@ -1,0 +1,680 @@
+{
+  "schemaVersion": 1,
+  "id": "cn-urban-real-estate-administration-law-2019",
+  "title": "中华人民共和国城市房地产管理法",
+  "shortName": "城市房地产管理法",
+  "citationTitle": "《中华人民共和国城市房地产管理法》",
+  "publisher": "全国人民代表大会常务委员会",
+  "publishedOn": "2019-08-26",
+  "effectiveFrom": "2020-01-01",
+  "versionId": "b9fb8601afed7be10265822fd6c80611f38ad1fc945b2eb1df76895fba1e0303",
+  "profileVersion": "0.1.4",
+  "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160",
+  "status": "draft",
+  "validity": "current",
+  "basis": "2019年8月26日全国人大常委会《关于修改〈中华人民共和国土地管理法〉、〈中华人民共和国城市房地产管理法〉的决定》第三次修正，中华人民共和国主席令第三十二号公布，自2020年1月1日起施行。",
+  "notes": [
+    "正文取自商务部全球法规网转载的全国人大网2019年修正全文。第七十三条保留原法施行日1995年1月1日，本版生效日按2019年修改决定确定。",
+    "修改决定及主席令：https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68137",
+    "与国家市场监督管理总局公开的2019年修正全文逐条交叉核对，去除排版空白后73条全部一致：https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/zfjcs/art/2023/art_4f2801aad61c4e44b2d65ac46811b29f.html"
+  ],
+  "articles": [
+    {
+      "number": 1,
+      "label": "第一条",
+      "text": "第一条 为了加强对城市房地产的管理，维护房地产市场秩序，保障房地产权利人的合法权益，促进房地产业的健康发展，制定本法。\n",
+      "versionId": "0d896c42c051e90277f158f1995193b89dc147f0547daf187291079f10567aba",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第一条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 2,
+      "label": "第二条",
+      "text": "第二条 在中华人民共和国城市规划区国有土地（以下简称国有土地）范围内取得房地产开发用地的土地使用权，从事房地产开发、房地产交易，实施房地产管理，应当遵守本法。\n本法所称房屋，是指土地上的房屋等建筑物及构筑物。\n本法所称房地产开发，是指在依据本法取得国有土地使用权的土地上进行基础设施、房屋建设的行为。\n本法所称房地产交易，包括房地产转让、房地产抵押和房屋租赁。\n",
+      "versionId": "0830e3148a02f5373cdf3f305f0712422b45ce4e236f7a091d2ebcfa05966726",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第二条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 3,
+      "label": "第三条",
+      "text": "第三条 国家依法实行国有土地有偿、有限期使用制度。但是，国家在本法规定的范围内划拨国有土地使用权的除外。\n",
+      "versionId": "1ef4586815d8bfb523c4955e3ef8a719809682c7556de85c272651c9bdfc749b",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第三条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 4,
+      "label": "第四条",
+      "text": "第四条 国家根据社会、经济发展水平，扶持发展居民住宅建设，逐步改善居民的居住条件。\n",
+      "versionId": "3961f7ccaa6ce8e3bbdafb188fd98c2987e8205c2b3348fe542ad194275c30e7",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第四条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 5,
+      "label": "第五条",
+      "text": "第五条 房地产权利人应当遵守法律和行政法规，依法纳税。房地产权利人的合法权益受法律保护，任何单位和个人不得侵犯。\n",
+      "versionId": "883a98f84cd4c54ef0324a054122bf5b39707f5741420304c9662b355947b0db",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第五条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 6,
+      "label": "第六条",
+      "text": "第六条 为了公共利益的需要，国家可以征收国有土地上单位和个人的房屋，并依法给予拆迁补偿，维护被征收人的合法权益；征收个人住宅的，还应当保障被征收人的居住条件。具体办法由国务院规定。\n",
+      "versionId": "638a02f96e16fcc23c23d729ebf006b7d0a1065ea5914931cb608884b6a73671",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第六条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 7,
+      "label": "第七条",
+      "text": "第七条 国务院建设行政主管部门、土地管理部门依照国务院规定的职权划分，各司其职，密切配合，管理全国房地产工作。\n县级以上地方人民政府房产管理、土地管理部门的机构设置及其职权由省、自治区、直辖市人民政府确定。\n",
+      "versionId": "b65a80a6ec5c8997ed1a93e4dc3ac31c4d552ae1a88bb66b38c2ca04ab31818d",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第七条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 8,
+      "label": "第八条",
+      "text": "第八条 土地使用权出让，是指国家将国有土地使用权（以下简称土地使用权）在一定年限内出让给土地使用者，由土地使用者向国家支付土地使用权出让金的行为。\n",
+      "versionId": "12828888b026548101a4b82d4bb32a58aaf97ceb1795771d4f2a667fd6861a4b",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第八条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 9,
+      "label": "第九条",
+      "text": "第九条 城市规划区内的集体所有的土地，经依法征收转为国有土地后，该幅国有土地的使用权方可有偿出让，但法律另有规定的除外。\n",
+      "versionId": "b95ba3174adf616bac94f6286d8a5b911dada20f90d9f62ce8c2b043a43ee66e",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第九条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 10,
+      "label": "第十条",
+      "text": "第十条 土地使用权出让，必须符合土地利用总体规划、城市规划和年度建设用地计划。\n",
+      "versionId": "10d1f30835135dd249a30535df706515ae9aac883e47f63e9429e121e4195d4b",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第十条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 11,
+      "label": "第十一条",
+      "text": "第十一条 县级以上地方人民政府出让土地使用权用于房地产开发的，须根据省级以上人民政府下达的控制指标拟订年度出让土地使用权总面积方案，按照国务院规定，报国务院或者省级人民政府批准。\n",
+      "versionId": "1853a1ddfa9a559359552e72c1462c34d8b3b24731ea4fa7e9d823255cc1d2af",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第十一条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 12,
+      "label": "第十二条",
+      "text": "第十二条 土地使用权出让，由市、县人民政府有计划、有步骤地进行。出让的每幅地块、用途、年限和其他条件，由市、县人民政府土地管理部门会同城市规划、建设、房产管理部门共同拟定方案，按照国务院规定，报经有批准权的人民政府批准后，由市、县人民政府土地管理部门实施。\n直辖市的县人民政府及其有关部门行使前款规定的权限，由直辖市人民政府规定。\n",
+      "versionId": "17ea4fdebf739cd8794f654e3f495be7750373aad0e4d90034f89419a7a5ae27",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第十二条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 13,
+      "label": "第十三条",
+      "text": "第十三条 土地使用权出让，可以采取拍卖、招标或者双方协议的方式。\n商业、旅游、娱乐和豪华住宅用地，有条件的，必须采取拍卖、招标方式；没有条件，不能采取拍卖、招标方式的，可以采取双方协议的方式。\n采取双方协议方式出让土地使用权的出让金不得低于按国家规定所确定的最低价。\n",
+      "versionId": "a449ca12a61bdb9f534f1f2ff2a332c3a74755968fcdea0ce3e82e5ecac45470",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第十三条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 14,
+      "label": "第十四条",
+      "text": "第十四条 土地使用权出让最高年限由国务院规定。\n",
+      "versionId": "f9142b1f27cc946beb120b0978697fc6391fd2785600ff8829525705da436301",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第十四条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 15,
+      "label": "第十五条",
+      "text": "第十五条 土地使用权出让，应当签订书面出让合同。\n土地使用权出让合同由市、县人民政府土地管理部门与土地使用者签订。\n",
+      "versionId": "6dcefb33d0f725a49161c3c052445c6e30262b475fe30f00275ccca752b6d806",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第十五条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 16,
+      "label": "第十六条",
+      "text": "第十六条 土地使用者必须按照出让合同约定，支付土地使用权出让金；未按照出让合同约定支付土地使用权出让金的，土地管理部门有权解除合同，并可以请求违约赔偿。\n",
+      "versionId": "cc1d16e43129ef8711e7565e701f93a5bfad4f4f26fdc9a464a006cd28ce898e",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第十六条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 17,
+      "label": "第十七条",
+      "text": "第十七条 土地使用者按照出让合同约定支付土地使用权出让金的，市、县人民政府土地管理部门必须按照出让合同约定，提供出让的土地；未按照出让合同约定提供出让的土地的，土地使用者有权解除合同，由土地管理部门返还土地使用权出让金，土地使用者并可以请求违约赔偿。\n",
+      "versionId": "d076ab7025c774c4936a0afedbce8f119616f6fa109a47df75d4d5c2a68476c7",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第十七条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 18,
+      "label": "第十八条",
+      "text": "第十八条 土地使用者需要改变土地使用权出让合同约定的土地用途的，必须取得出让方和市、县人民政府城市规划行政主管部门的同意，签订土地使用权出让合同变更协议或者重新签订土地使用权出让合同，相应调整土地使用权出让金。\n",
+      "versionId": "c9afb7b9adfb1070eaa547e33f65c92e8ba463984d8ee2ebcf679df3bbc1bb0e",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第十八条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 19,
+      "label": "第十九条",
+      "text": "第十九条 土地使用权出让金应当全部上缴财政，列入预算，用于城市基础设施建设和土地开发。土地使用权出让金上缴和使用的具体办法由国务院规定。\n",
+      "versionId": "13ed7784de3ac8f5a4ca824062b281d53609778495fa11e9f7cd9de3db51cb40",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第十九条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 20,
+      "label": "第二十条",
+      "text": "第二十条 国家对土地使用者依法取得的土地使用权，在出让合同约定的使用年限届满前不收回；在特殊情况下，根据社会公共利益的需要，可以依照法律程序提前收回，并根据土地使用者使用土地的实际年限和开发土地的实际情况给予相应的补偿。\n",
+      "versionId": "5cba2e4bbdc09e7dab2a953d8d5942823a17718dd756968be42b0549bf6b40a6",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第二十条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 21,
+      "label": "第二十一条",
+      "text": "第二十一条 土地使用权因土地灭失而终止。\n",
+      "versionId": "821bc9c7e1c23173f8ad4c61918bf477d14f2a7c2aa6f55b5e4eb18eb50e90dc",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第二十一条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 22,
+      "label": "第二十二条",
+      "text": "第二十二条 土地使用权出让合同约定的使用年限届满，土地使用者需要继续使用土地的，应当至迟于届满前一年申请续期，除根据社会公共利益需要收回该幅土地的，应当予以批准。经批准准予续期的，应当重新签订土地使用权出让合同，依照规定支付土地使用权出让金。\n土地使用权出让合同约定的使用年限届满，土地使用者未申请续期或者虽申请续期但依照前款规定未获批准的，土地使用权由国家无偿收回。\n",
+      "versionId": "b49c7f9be24dc44f2f09ad65a5df9ad245a8cb85c50688da9092758a73d4e7cd",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第二十二条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 23,
+      "label": "第二十三条",
+      "text": "第二十三条 土地使用权划拨，是指县级以上人民政府依法批准，在土地使用者缴纳补偿、安置等费用后将该幅土地交付其使用，或者将土地使用权无偿交付给土地使用者使用的行为。\n依照本法规定以划拨方式取得土地使用权的，除法律、行政法规另有规定外，没有使用期限的限制。\n",
+      "versionId": "45a956fa725968bdb43b18bbde4758cb94b041edfaa46557fcbfc75bbc548e68",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第二十三条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 24,
+      "label": "第二十四条",
+      "text": "第二十四条 下列建设用地的土地使用权，确属必需的，可以由县级以上人民政府依法批准划拨：\n（一）国家机关用地和军事用地；\n（二）城市基础设施用地和公益事业用地；\n（三）国家重点扶持的能源、交通、水利等项目用地；\n（四）法律、行政法规规定的其他用地。\n",
+      "versionId": "948634aec663c38dfa4e46a48f99ee3ce25f8373260df38d1cef910fa26ff92a",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第二十四条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 25,
+      "label": "第二十五条",
+      "text": "第二十五条 房地产开发必须严格执行城市规划，按照经济效益、社会效益、环境效益相统一的原则，实行全面规划、合理布局、综合开发、配套建设。\n",
+      "versionId": "e35022e06b32f33e234e1528f9811b0d2c0dc6ca9b30dc7bf32a1519fd51928d",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第二十五条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 26,
+      "label": "第二十六条",
+      "text": "第二十六条 以出让方式取得土地使用权进行房地产开发的，必须按照土地使用权出让合同约定的土地用途、动工开发期限开发土地。超过出让合同约定的动工开发日期满一年未动工开发的，可以征收相当于土地使用权出让金百分之二十以下的土地闲置费；满二年未动工开发的，可以无偿收回土地使用权；但是，因不可抗力或者政府、政府有关部门的行为或者动工开发必需的前期工作造成动工开发迟延的除外。\n",
+      "versionId": "f9ebae419c7e2803eb358bde17b91bb4b9da3612660ed36981688a784a3e90fc",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第二十六条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 27,
+      "label": "第二十七条",
+      "text": "第二十七条 房地产开发项目的设计、施工，必须符合国家的有关标准和规范。\n房地产开发项目竣工，经验收合格后，方可交付使用。\n",
+      "versionId": "880b4c56c11efab1c654beb99b3b7a13ac1dd703f7800288948e5302f4a6fc95",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第二十七条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 28,
+      "label": "第二十八条",
+      "text": "第二十八条 依法取得的土地使用权，可以依照本法和有关法律、行政法规的规定，作价入股，合资、合作开发经营房地产。\n",
+      "versionId": "73d9e41d646fc19924a01543dc9193fa48a4e74b72e8cbc2fe7f7865ccdf5a28",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第二十八条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 29,
+      "label": "第二十九条",
+      "text": "第二十九条 国家采取税收等方面的优惠措施鼓励和扶持房地产开发企业开发建设居民住宅。\n",
+      "versionId": "2c1d2e72a477f9291b68b776428e1d52ba62b520d449065f655b515d8b477a89",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第二十九条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 30,
+      "label": "第三十条",
+      "text": "第三十条 房地产开发企业是以营利为目的，从事房地产开发和经营的企业。设立房地产开发企业，应当具备下列条件：\n（一）有自己的名称和组织机构；\n（二）有固定的经营场所；\n（三）有符合国务院规定的注册资本；\n（四）有足够的专业技术人员；\n（五）法律、行政法规规定的其他条件。\n设立房地产开发企业，应当向工商行政管理部门申请设立登记。工商行政管理部门对符合本法规定条件的，应当予以登记，发给营业执照；对不符合本法规定条件的，不予登记。\n设立有限责任公司、股份有限公司，从事房地产开发经营的，还应当执行公司法的有关规定。\n房地产开发企业在领取营业执照后的一个月内，应当到登记机关所在地的县级以上地方人民政府规定的部门备案。\n",
+      "versionId": "1a20308f07503b454fe143249f4df193a5d97b58996d4d5d5fc578e919ce3d89",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第三十条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 31,
+      "label": "第三十一条",
+      "text": "第三十一条 房地产开发企业的注册资本与投资总额的比例应当符合国家有关规定。\n房地产开发企业分期开发房地产的，分期投资额应当与项目规模相适应，并按照土地使用权出让合同的约定，按期投入资金，用于项目建设。\n",
+      "versionId": "09ae73b965d0e557a8f84efae0a0dda0c19ae754fd74aa832acfe587ab665def",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第三十一条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 32,
+      "label": "第三十二条",
+      "text": "第三十二条 房地产转让、抵押时，房屋的所有权和该房屋占用范围内的土地使用权同时转让、抵押。\n",
+      "versionId": "0052360e168d2f371da34db6ebfb59dcdece521d07032b53c0de1723b830f998",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第三十二条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 33,
+      "label": "第三十三条",
+      "text": "第三十三条 基准地价、标定地价和各类房屋的重置价格应当定期确定并公布。具体办法由国务院规定。\n",
+      "versionId": "2d4e3d14648f9007233d55e36b1c6ed7bfd45a5d09f25bde834ccf49c0023ad6",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第三十三条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 34,
+      "label": "第三十四条",
+      "text": "第三十四条 国家实行房地产价格评估制度。\n房地产价格评估，应当遵循公正、公平、公开的原则，按照国家规定的技术标准和评估程序，以基准地价、标定地价和各类房屋的重置价格为基础，参照当地的市场价格进行评估。\n",
+      "versionId": "45d75fee86daa2c2c474c28646fc136c2f236ed1ef827f802512be8517f53604",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第三十四条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 35,
+      "label": "第三十五条",
+      "text": "第三十五条 国家实行房地产成交价格申报制度。\n房地产权利人转让房地产，应当向县级以上地方人民政府规定的部门如实申报成交价，不得瞒报或者作不实的申报。\n",
+      "versionId": "8f1c7f4a5da244acc7fbe0c9e90751ec71082ca5b07344c3c761468437c61616",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第三十五条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 36,
+      "label": "第三十六条",
+      "text": "第三十六条 房地产转让、抵押，当事人应当依照本法第五章的规定办理权属登记。\n",
+      "versionId": "56f0b16153ac3e11266ffeea6846e85e5abdd9372f92c859cf718a377bfc5e57",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第三十六条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 37,
+      "label": "第三十七条",
+      "text": "第三十七条 房地产转让，是指房地产权利人通过买卖、赠与或者其他合法方式将其房地产转移给他人的行为。\n",
+      "versionId": "9636cc0899514d6b55ebbc3f1c9b9ee5ad68e1f11af73682d4138fe821fda43f",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第三十七条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 38,
+      "label": "第三十八条",
+      "text": "第三十八条 下列房地产，不得转让：\n（一）以出让方式取得土地使用权的，不符合本法第三十九条规定的条件的；\n（二）司法机关和行政机关依法裁定、决定查封或者以其他形式限制房地产权利的；\n（三）依法收回土地使用权的；\n（四）共有房地产，未经其他共有人书面同意的；\n（五）权属有争议的；\n（六）未依法登记领取权属证书的；\n（七）法律、行政法规规定禁止转让的其他情形。\n",
+      "versionId": "ebb81bcb0606a810838c934fab304280382c4e993f212f50b937f36e038cf1c8",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第三十八条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 39,
+      "label": "第三十九条",
+      "text": "第三十九条 以出让方式取得土地使用权的，转让房地产时，应当符合下列条件：\n（一）按照出让合同约定已经支付全部土地使用权出让金，并取得土地使用权证书；\n（二）按照出让合同约定进行投资开发，属于房屋建设工程的，完成开发投资总额的百分之二十五以上，属于成片开发土地的，形成工业用地或者其他建设用地条件。\n转让房地产时房屋已经建成的，还应当持有房屋所有权证书。\n",
+      "versionId": "129b737811c6433ae130862ea9c9d2dca0807c6b2373bb3f972b738730b19935",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第三十九条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 40,
+      "label": "第四十条",
+      "text": "第四十条 以划拨方式取得土地使用权的，转让房地产时，应当按照国务院规定，报有批准权的人民政府审批。有批准权的人民政府准予转让的，应当由受让方办理土地使用权出让手续，并依照国家有关规定缴纳土地使用权出让金。\n以划拨方式取得土地使用权的，转让房地产报批时，有批准权的人民政府按照国务院规定决定可以不办理土地使用权出让手续的，转让方应当按照国务院规定将转让房地产所获收益中的土地收益上缴国家或者作其他处理。\n",
+      "versionId": "90b0486ae147641c195a844d67d71bb2f46048ccd05392314c4b8f1bd9e090df",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第四十条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 41,
+      "label": "第四十一条",
+      "text": "第四十一条 房地产转让，应当签订书面转让合同，合同中应当载明土地使用权取得的方式。\n",
+      "versionId": "d18600c76d43610aca17cce958a1affa05bcb0fbb02a3fbd32f5bb86a11b1687",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第四十一条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 42,
+      "label": "第四十二条",
+      "text": "第四十二条 房地产转让时，土地使用权出让合同载明的权利、义务随之转移。\n",
+      "versionId": "af82d17b0ebddad29720be8231dedd151513a9f56c13f402e24a341214c3b85c",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第四十二条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 43,
+      "label": "第四十三条",
+      "text": "第四十三条 以出让方式取得土地使用权的，转让房地产后，其土地使用权的使用年限为原土地使用权出让合同约定的使用年限减去原土地使用者已经使用年限后的剩余年限。\n",
+      "versionId": "497be6e147e5253c562d21e8b5412d48ccd24f06b475c4548a5d3096bd16f91d",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第四十三条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 44,
+      "label": "第四十四条",
+      "text": "第四十四条 以出让方式取得土地使用权的，转让房地产后，受让人改变原土地使用权出让合同约定的土地用途的，必须取得原出让方和市、县人民政府城市规划行政主管部门的同意，签订土地使用权出让合同变更协议或者重新签订土地使用权出让合同，相应调整土地使用权出让金。\n",
+      "versionId": "6c3436a7b657582fd0cb12b20ebc041562adc5aabd6ace95373725f40a6049b8",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第四十四条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 45,
+      "label": "第四十五条",
+      "text": "第四十五条 商品房预售，应当符合下列条件：\n（一）已交付全部土地使用权出让金，取得土地使用权证书；\n（二）持有建设工程规划许可证；\n（三）按提供预售的商品房计算，投入开发建设的资金达到工程建设总投资的百分之二十五以上，并已经确定施工进度和竣工交付日期；\n（四）向县级以上人民政府房产管理部门办理预售登记，取得商品房预售许可证明。\n商品房预售人应当按照国家有关规定将预售合同报县级以上人民政府房产管理部门和土地管理部门登记备案。\n商品房预售所得款项，必须用于有关的工程建设。\n",
+      "versionId": "6b11eabe0c4079d60e8c37d7e4d121d559e765775a1c46f2ad9f7b314c722fcf",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第四十五条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 46,
+      "label": "第四十六条",
+      "text": "第四十六条 商品房预售的，商品房预购人将购买的未竣工的预售商品房再行转让的问题，由国务院规定。\n",
+      "versionId": "cdd760e1f274471089c4dee34569c66e947761f104f7137dca8cc0350e646853",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第四十六条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 47,
+      "label": "第四十七条",
+      "text": "第四十七条 房地产抵押，是指抵押人以其合法的房地产以不转移占有的方式向抵押权人提供债务履行担保的行为。债务人不履行债务时，抵押权人有权依法以抵押的房地产拍卖所得的价款优先受偿。\n",
+      "versionId": "d0aee88f6364f5006e6e75b3359756cd479d0271d1d024dfb1d466cd88a3ce28",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第四十七条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 48,
+      "label": "第四十八条",
+      "text": "第四十八条 依法取得的房屋所有权连同该房屋占用范围内的土地使用权，可以设定抵押权。\n以出让方式取得的土地使用权，可以设定抵押权。\n",
+      "versionId": "4c7e80700f9774304dd9fa9e5a845270f7d6af2aaf114ae6cc23ff213fd52315",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第四十八条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 49,
+      "label": "第四十九条",
+      "text": "第四十九条 房地产抵押，应当凭土地使用权证书、房屋所有权证书办理。\n",
+      "versionId": "6fa43035a6f290aeed0d55629fab6a4879897cabbb37b8bb9a7c40d4991ee193",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第四十九条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 50,
+      "label": "第五十条",
+      "text": "第五十条 房地产抵押，抵押人和抵押权人应当签订书面抵押合同。\n",
+      "versionId": "df256496e2b90cd7ffc6dfb00fe3daee44965cb00542293c9ed123a99b939b11",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第五十条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 51,
+      "label": "第五十一条",
+      "text": "第五十一条 设定房地产抵押权的土地使用权是以划拨方式取得的，依法拍卖该房地产后，应当从拍卖所得的价款中缴纳相当于应缴纳的土地使用权出让金的款额后，抵押权人方可优先受偿。\n",
+      "versionId": "fe5808b85422219c10678726a797567f9a85adc907d05fe7795742dc4f963fe1",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第五十一条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 52,
+      "label": "第五十二条",
+      "text": "第五十二条 房地产抵押合同签订后，土地上新增的房屋不属于抵押财产。需要拍卖该抵押的房地产时，可以依法将土地上新增的房屋与抵押财产一同拍卖，但对拍卖新增房屋所得，抵押权人无权优先受偿。\n",
+      "versionId": "79929b18cf291cb7e2183be03179fc07738d453674b8667f0e1f85b58b63b749",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第五十二条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 53,
+      "label": "第五十三条",
+      "text": "第五十三条 房屋租赁，是指房屋所有权人作为出租人将其房屋出租给承租人使用，由承租人向出租人支付租金的行为。\n",
+      "versionId": "ad3d9ff4e4cdfce84e5d65d9db0ebfed969b101f0391b0875343ed742c3f4a51",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第五十三条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 54,
+      "label": "第五十四条",
+      "text": "第五十四条 房屋租赁，出租人和承租人应当签订书面租赁合同，约定租赁期限、租赁用途、租赁价格、修缮责任等条款，以及双方的其他权利和义务，并向房产管理部门登记备案。\n",
+      "versionId": "649e3da005b944550066895ee69f7ddecdc9dd028b66ea91aa8c1eefe4e6e8f9",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第五十四条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 55,
+      "label": "第五十五条",
+      "text": "第五十五条 住宅用房的租赁，应当执行国家和房屋所在城市人民政府规定的租赁政策。租用房屋从事生产、经营活动的，由租赁双方协商议定租金和其他租赁条款。\n",
+      "versionId": "75b4c6217045a53c208d3dfe5355025259bd23b6cd1a5f92366aae3be365f58e",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第五十五条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 56,
+      "label": "第五十六条",
+      "text": "第五十六条 以营利为目的，房屋所有权人将以划拨方式取得使用权的国有土地上建成的房屋出租的，应当将租金中所含土地收益上缴国家。具体办法由国务院规定。\n",
+      "versionId": "69594924723a337bc77a5b1413cd7dfa8e4fc981a762bae3904e83d599357e64",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第五十六条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 57,
+      "label": "第五十七条",
+      "text": "第五十七条 房地产中介服务机构包括房地产咨询机构、房地产价格评估机构、房地产经纪机构等。\n",
+      "versionId": "b247e31cd07dd102ae62dfac45865a8192cb5ac9437ccb4f38377af1a8dfdfae",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第五十七条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 58,
+      "label": "第五十八条",
+      "text": "第五十八条 房地产中介服务机构应当具备下列条件：\n（一）有自己的名称和组织机构；\n（二）有固定的服务场所；\n（三）有必要的财产和经费；\n（四）有足够数量的专业人员；\n（五）法律、行政法规规定的其他条件。\n设立房地产中介服务机构，应当向工商行政管理部门申请设立登记，领取营业执照后，方可开业。\n",
+      "versionId": "a598ab58f0447b1fd9028463e6d1a1d284e400e5a33d1db4180a413a5e84e2c3",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第五十八条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 59,
+      "label": "第五十九条",
+      "text": "第五十九条 国家实行房地产价格评估人员资格认证制度。\n",
+      "versionId": "cf6e0e2f81571a0150d9130c6195de6e9ee0770849eea718392c675dc02de3ea",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第五十九条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 60,
+      "label": "第六十条",
+      "text": "第六十条 国家实行土地使用权和房屋所有权登记发证制度。\n",
+      "versionId": "cf71cea9d29987e891a0d9ff4874882a83a2f0f1c4041d90d44cc93b51292285",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第六十条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 61,
+      "label": "第六十一条",
+      "text": "第六十一条 以出让或者划拨方式取得土地使用权，应当向县级以上地方人民政府土地管理部门申请登记，经县级以上地方人民政府土地管理部门核实，由同级人民政府颁发土地使用权证书。\n在依法取得的房地产开发用地上建成房屋的，应当凭土地使用权证书向县级以上地方人民政府房产管理部门申请登记，由县级以上地方人民政府房产管理部门核实并颁发房屋所有权证书。\n房地产转让或者变更时，应当向县级以上地方人民政府房产管理部门申请房产变更登记，并凭变更后的房屋所有权证书向同级人民政府土地管理部门申请土地使用权变更登记，经同级人民政府土地管理部门核实，由同级人民政府更换或者更改土地使用权证书。\n法律另有规定的，依照有关法律的规定办理。\n",
+      "versionId": "96b2996c13986d496820adea94fc1c078ae7591a5469dfd56b4483eafd987348",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第六十一条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 62,
+      "label": "第六十二条",
+      "text": "第六十二条 房地产抵押时，应当向县级以上地方人民政府规定的部门办理抵押登记。\n因处分抵押房地产而取得土地使用权和房屋所有权的，应当依照本章规定办理过户登记。\n",
+      "versionId": "a31a7d3f5b269f36e4faaa26afb81111c9aa5971454cefe9275be52f841d6294",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第六十二条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 63,
+      "label": "第六十三条",
+      "text": "第六十三条 经省、自治区、直辖市人民政府确定，县级以上地方人民政府由一个部门统一负责房产管理和土地管理工作的，可以制作、颁发统一的房地产权证书，依照本法第六十一条的规定，将房屋的所有权和该房屋占用范围内的土地使用权的确认和变更，分别载入房地产权证书。\n",
+      "versionId": "e83107d4ca43ff28ff6debe36ac0cf4c6b702a2ffee1aa14d760a6642182ef32",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第六十三条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 64,
+      "label": "第六十四条",
+      "text": "第六十四条 违反本法第十一条、第十二条的规定，擅自批准出让或者擅自出让土地使用权用于房地产开发的，由上级机关或者所在单位给予有关责任人员行政处分。\n",
+      "versionId": "fc56b9945ba913fbed7198888d7707259217ed4021dcb7eed83611dbdcee6358",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第六十四条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 65,
+      "label": "第六十五条",
+      "text": "第六十五条 违反本法第三十条的规定，未取得营业执照擅自从事房地产开发业务的，由县级以上人民政府工商行政管理部门责令停止房地产开发业务活动，没收违法所得，可以并处罚款。\n",
+      "versionId": "a3b65a021c24cbbfc27d2eb495c8dc636ebbfe21c7b21a0a4edbd7289304609c",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第六十五条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 66,
+      "label": "第六十六条",
+      "text": "第六十六条 违反本法第三十九条第一款的规定转让土地使用权的，由县级以上人民政府土地管理部门没收违法所得，可以并处罚款。\n",
+      "versionId": "64dc1b5a3cc43d1108c9db7ac6f86ae2721349620a2cfeda4051ede40c87324a",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第六十六条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 67,
+      "label": "第六十七条",
+      "text": "第六十七条 违反本法第四十条第一款的规定转让房地产的，由县级以上人民政府土地管理部门责令缴纳土地使用权出让金，没收违法所得，可以并处罚款。\n",
+      "versionId": "0e74c006c752d7105a7a7248bf72361ded0be07971c432430f94f2a5cb904067",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第六十七条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 68,
+      "label": "第六十八条",
+      "text": "第六十八条 违反本法第四十五条第一款的规定预售商品房的，由县级以上人民政府房产管理部门责令停止预售活动，没收违法所得，可以并处罚款。\n",
+      "versionId": "15989cb0bb8a5c08cfd9805e6c7832ea8b23bb2bddc764a561f67f93a44155ac",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第六十八条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 69,
+      "label": "第六十九条",
+      "text": "第六十九条 违反本法第五十八条的规定，未取得营业执照擅自从事房地产中介服务业务的，由县级以上人民政府工商行政管理部门责令停止房地产中介服务业务活动，没收违法所得，可以并处罚款。\n",
+      "versionId": "8ab3ce76b55861db69499fb4b25fdab810b829464dac69f0339dd167e1c65fa0",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第六十九条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 70,
+      "label": "第七十条",
+      "text": "第七十条 没有法律、法规的依据，向房地产开发企业收费的，上级机关应当责令退回所收取的钱款；情节严重的，由上级机关或者所在单位给予直接责任人员行政处分。\n",
+      "versionId": "711fcbd5db1d12cf6be0be0491e56d70390be5055dffeb119214dcd0b1202ee9",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第七十条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 71,
+      "label": "第七十一条",
+      "text": "第七十一条 房产管理部门、土地管理部门工作人员玩忽职守、滥用职权，构成犯罪的，依法追究刑事责任；不构成犯罪的，给予行政处分。\n房产管理部门、土地管理部门工作人员利用职务上的便利，索取他人财物，或者非法收受他人财物为他人谋取利益，构成犯罪的，依法追究刑事责任；不构成犯罪的，给予行政处分。\n",
+      "versionId": "acdae6c33fe378e723732b9dbbc506e86b30166a22417b4767270193c943b74e",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第七十一条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 72,
+      "label": "第七十二条",
+      "text": "第七十二条 在城市规划区外的国有土地范围内取得房地产开发用地的土地使用权，从事房地产开发、交易活动以及实施房地产管理，参照本法执行。\n",
+      "versionId": "3613b797593c740820052cc46b0d95c2e38fd5b781aad5fb134e72dce218b3ab",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第七十二条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    },
+    {
+      "number": 73,
+      "label": "第七十三条",
+      "text": "第七十三条 本法自1995年1月1日起施行。\n",
+      "versionId": "64ae67a8853805c65ce08aaf5e1c9abe120d06353e9e6ee7f48eb21d8da5f2d0",
+      "status": "draft",
+      "basis": "《中华人民共和国城市房地产管理法》第七十三条",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=68160"
+    }
+  ]
+}
