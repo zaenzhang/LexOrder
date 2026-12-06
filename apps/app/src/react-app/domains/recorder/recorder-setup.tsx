@@ -135,7 +135,7 @@ export function StepStatusBubble(props: { done: boolean; active: boolean; index:
   return (
     <span
       className={cn(
-        "flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-medium transition-colors duration-200",
+        "flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-medium transition-colors duration-[var(--lw-duration-base)]",
         props.done
           ? "bg-success text-white"
           : props.active
@@ -161,7 +161,7 @@ export function SetupStep(props: {
   return (
     <div
       className={cn(
-        "flex items-start gap-3.5 px-5 py-4 transition-opacity duration-200",
+        "flex items-start gap-3.5 px-5 py-4 transition-opacity duration-[var(--lw-duration-base)]",
         !props.done && !props.active && "opacity-50",
       )}
     >
@@ -174,7 +174,7 @@ export function SetupStep(props: {
           ) : null}
         </div>
         {props.active && props.children ? (
-          <div className="mt-1 animate-in fade-in-0 duration-200">{props.children}</div>
+          <div className="mt-1 lw-fade-enter">{props.children}</div>
         ) : null}
       </div>
     </div>
@@ -438,7 +438,7 @@ export function RecorderSetup(props: { demo: boolean; onFinished: () => void }) 
                   </button>
                 </div>
                 {waitingForSettings ? (
-                  <p className="mt-2.5 flex items-center gap-1.5 text-xs text-subtext animate-in fade-in-0">
+                  <p className="mt-2.5 flex items-center gap-1.5 text-xs text-subtext lw-fade-enter">
                     <Loader2 className="size-3 animate-spin text-brand" />
                     {t("recorder.setup_sys_waiting")}
                   </p>
