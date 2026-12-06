@@ -2,6 +2,8 @@ import { projectFieldsSchema, type ProjectDetails, type ProjectField } from "@le
 import { ProjectRemoteFolders } from "./project-remote-folders";
 import { ProjectScheduledTasks } from "./project-scheduled-tasks";
 import { useProjectPersonalisation } from "./project-personalisation-modal";
+import { LegalContextBadge } from "@/lexorder/legal-context-badge";
+import { MatterFactsButton } from "@/lexorder/matter/matter-facts-form";
 import { useEffect, useState, type ReactNode } from "react";
 import type { AudioRecordingMeta } from "@legalwork/types/audio";
 import { useNavigate } from "react-router-dom";
@@ -164,6 +166,8 @@ export function ProjectHome(props: {
             <div className="flex min-w-0 flex-wrap items-center gap-1 @min-[680px]/project-page:shrink-0">
             <Tooltip><TooltipTrigger render={<Button variant="ghost" size="icon-sm" className="shrink-0" aria-label={favoriteLabel} aria-pressed={isFavorite} onClick={() => toggleFavorite(workspaceId)}><Pin className={cn("size-4", isFavorite && "fill-current text-foreground")} /></Button>} /><TooltipContent>{favoriteLabel}</TooltipContent></Tooltip>
             {props.isRemoteWorkspace ? null : <ProjectShareButton client={client} workspaceId={workspaceId} projectName={props.name} />}
+            <LegalContextBadge client={client} workspaceId={workspaceId} />
+            <MatterFactsButton client={client} workspaceId={workspaceId} />
             <Button variant="ghost" size="sm" className="shrink-0" aria-haspopup="dialog" onClick={() => openPersonalisation(props.projectId)}><WandSparkles />{t("personalisation.project_prompt_menu")}</Button>
             </div>
           </div>
