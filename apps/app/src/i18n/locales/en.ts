@@ -5,6 +5,19 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 export default {
+  "lexorder.multi_cite_date_hint": "Leave blank to use the matter’s verification date, or today in Beijing if none is set.",
+  "lexorder.multi_cite_no_profiles": "No citation profiles are available for verification",
+  "lexorder.multi_cite_no_references": "No citations recognized within the selected profiles",
+  "lexorder.research_all_jurisdictions": "All sources (matter jurisdictions first)",
+  "lexorder.use_firm_jurisdiction_defaults": "Use firm defaults",
+  "lexorder.set_personal_jurisdiction_default": "Set a personal default",
+  "lexorder.firm_jurisdiction_default_description": "New matters use the target server’s firm defaults, or the product default if none are set.",
+  "lexorder.firm_jurisdiction_loading": "Loading firm jurisdiction defaults…",
+  "lexorder.firm_jurisdiction_unavailable": "Firm defaults could not be loaded. Creation will use the server’s current policy; you can also choose this matter’s forum now.",
+  "lexorder.firm_jurisdiction_origin": "Firm defaults come from {organization}; this selection and personal preferences take precedence.",
+  "lexorder.current_server_firm": "the firm associated with this server",
+  "lexorder.new_matter_laws_preview": "New matter governing law: {governingLaw}; comparison jurisdictions: {comparative}. You can edit these in the matter’s jurisdiction settings after creation.",
+  "lexorder.jurisdiction_unset": "Not set",
   "lexorder.arbitration.open": "Forum",
   "lexorder.arbitration.title": "Forum and arbitration rules",
   "lexorder.arbitration.save": "Save forum",

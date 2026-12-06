@@ -1,4 +1,9 @@
-import { canonicalFilePath } from "./file-write-lock.js";
+import {
+  documentFileBase, lexorderSyncFileRoot, lexorderSyncPath, pendingLexorderChanges,
+  resolveLexorderSyncFile, syncLexorderProjectFiles,
+} from "./lexorder/sync.js";
+import { projectLexorderPath } from "./lexorder/json-store.js";
+import { canonicalFilePath, withFileWriteLocks } from "./file-write-lock.js";
 import { isSigningOut, syncDownloadSignal, syncUploadSignal } from "./signout-sync.js";
 import { retainDownloadedCopyOwnership } from "./project-sync-ownership.js";
 import { workspaceContentPath, projectHome } from "./project-storage.js";
@@ -36,7 +41,7 @@ import { ensureFreshPlatformToken } from "./eigenwelt-refresh.js";
 import { syncCalendarSubscriptions } from "./calendar/subscriptions.js";
 import { ApiError } from "./errors.js";
 import type { StorageAdapter } from "./file-storage/common.js";
-import { fileKey, hashFile, moveToSyncTrash, syncExcluded, syncProjectFiles } from "./project-file-sync.js";
+import { fileKey, hashFile, moveToSyncTrash, syncExcluded } from "./project-file-sync.js";
 import { pendingReviewChanges, reviewDocumentKeys, syncProjectReviews } from "./project-review-sync.js";
 import {
   defaultProjectRoot,
@@ -492,6 +497,12 @@ async function applyRemote(config: ServerConfig, store: ProjectSyncStore, link: 
   const settings = pending.some((op) => op.kind === "settings")
     ? link.settings
     : { access: remote.access, memberIds: remote.memberIds, scope: remote.scope };
+  if (!settings.scope.metadata || settings.scope.metadata !== link.settings.scope.metadata) {
+    const metadataBase = store.fileBase(link.projectId);
+    for (const [key, entry] of metadataBase.entries()) {
+      if (lexorderSyncPath(entry.path)) metadataBase.drop(key);
+    }
+  }
   const tasks = await taskStore(config);
   if (settings.scope.tasks && !link.settings.scope.tasks) tasks.publishProjectTasks(link.workspaceId);
   if (link.state === "revoked") {
@@ -534,7 +545,8 @@ async function localChanges(config: ServerConfig, store: ProjectSyncStore, link:
   root = workspace ? workspaceContentPath(workspace) : root;
   const supportAvailable = await folderAvailable(stateRoot);
   const pending = store.pendingOps(link.projectId).length + (await calendarStore(config)).pending(link.workspaceId).length
-    + (supportAvailable && link.settings.scope.reviews ? await pendingReviewChanges(stateRoot, store.reviewBase(link.projectId)) : 0);
+    + (supportAvailable && link.settings.scope.reviews ? await pendingReviewChanges(stateRoot, store.reviewBase(link.projectId)) : 0)
+    + (supportAvailable ? await pendingLexorderChanges(stateRoot, store.fileBase(link.projectId)) : 0);
   const owned = store.ownedCopy(link.workspaceId);
   // After a successful content deletion, missing files are the completed cleanup
   // phase, not an offline drive. Retain any newly queued support changes.
@@ -542,7 +554,7 @@ async function localChanges(config: ServerConfig, store: ProjectSyncStore, link:
   if (!supportAvailable || !await folderAvailable(root)) return { pending, available: false };
   const cloud = await isCloudFolder(root);
   const scope = folderSettings(link.settings, cloud).scope;
-  const base = store.fileBase(link.projectId).entries();
+  const base = documentFileBase(store.fileBase(link.projectId)).entries();
   const reviewed = cloud ? undefined : await reviewedDocuments(scope, stateRoot);
   const attached = cloud ? undefined : new Set((await calendarStore(config)).list(link.workspaceId).flatMap(item => item.attachmentPaths.map(fileKey)));
   const seen = new Set<string>();
@@ -732,7 +744,7 @@ async function syncDocuments(
   if (!workspace || !(await folderAvailable(workspaceContentPath(workspace)))) return;
   const cloud = await isCloudFolder(workspaceContentPath(workspace));
   const scope = folderSettings(link.settings, cloud).scope;
-  if (!scope.documents && !scope.notes && !scope.recordings && !scope.reviews && scope.calendar === false) {
+  if (!scope.documents && !scope.notes && !scope.recordings && !scope.reviews && scope.calendar === false && !scope.metadata) {
     store.updateLink(link.workspaceId, { lastSyncAt: Date.now(), lastError: null, report: null });
     return;
   }
@@ -770,8 +782,9 @@ async function syncDocuments(
     // Reviews and calendar attachments must not re-enable document copying.
     const reviewed = cloud ? undefined : await reviewedDocuments(scope, workspace.path);
     const attached = cloud ? undefined : new Set((await calendarStore(config)).list(link.workspaceId).flatMap(item => item.attachmentPaths.map(fileKey)));
-    const files = await syncProjectFiles({
+    const files = await syncLexorderProjectFiles({
       enabled: !cloud || scope.notes || scope.recordings,
+      metadata: scope.metadata,
       root: resolve(workspaceContentPath(workspace)),
       stateRoot: workspace.path,
       remote,
@@ -976,6 +989,7 @@ function refreshWatchers(config: ServerConfig, links: ProjectLink[]): void {
         // Sync's own bookkeeping and hidden files are not changes to carry; reviews are.
         const parts = String(name ?? "").split(/[\\/]/);
         if (parts[0] && !syncExcluded(parts[0])) scheduleProjectSync(config);
+        else if (lexorderSyncPath(parts.join("/")) || parts.join("/") === ".legalwork/lexorder") scheduleProjectSync(config);
         else if (parts.slice(0, 3).join("/") === ".opencode/legalwork/reviews") scheduleProjectSync(config, REVIEW_DEBOUNCE_MS);
       });
       watcher.on("error", () => {
@@ -1185,6 +1199,12 @@ export async function saveProjectSyncSettings(
     store.enqueue(projectId, { kind: "create" });
     if (settings.scope.tasks) tasks.publishProjectTasks(workspace.id);
   } else {
+    if (!settings.scope.metadata || settings.scope.metadata !== link.settings.scope.metadata) {
+      const metadataBase = store.fileBase(link.projectId);
+      for (const [key, entry] of metadataBase.entries()) {
+        if (lexorderSyncPath(entry.path)) metadataBase.drop(key);
+      }
+    }
     store.updateLink(workspace.id, { settings, lastError: null });
     store.enqueue(link.projectId, { kind: "settings", settings: { ...settings, scope: { ...settings.scope, calendar: settings.scope.calendar !== false } } });
     if (!link.settings.scope.metadata && settings.scope.metadata && await folderAvailable(workspace.path)) {
@@ -1286,8 +1306,12 @@ export async function resolveProjectSync(
       // finds them only at the firm, and brings them back.
       const base = store.fileBase(link.projectId);
       for (const [key, entry] of base.entries()) {
-        const present = await stat(join(workspaceContentPath(workspace), ...entry.path.split("/"))).catch(() => null);
-        if (!present) base.drop(key);
+        const target = await resolveLexorderSyncFile(workspace.path, workspaceContentPath(workspace), entry.path);
+        await withFileWriteLocks([target], async () => {
+          await resolveLexorderSyncFile(workspace.path, workspaceContentPath(workspace), entry.path);
+          const present = await stat(target).catch(() => null);
+          if (!present) base.drop(key);
+        });
       }
       store.updateLink(workspace.id, {
         filesReconciledAt: null,
@@ -1304,16 +1328,26 @@ export async function resolveProjectSync(
       // The paths come from the conflict as sync recorded it, never from the request.
       const conflict = store.conflicts(link.projectId).find((entry) => entry.copyPath === input.copyPath);
       if (!conflict) throw new ApiError(404, "project_conflict_not_found", "There is no such conflicting copy.");
-      const root = resolve(workspaceContentPath(workspace));
-      const copy = join(root, ...conflict.copyPath.split("/"));
-      const present = await stat(copy).catch(() => null);
-      if (input.action === "keep_mine") {
-        if (!present) throw new ApiError(409, "project_conflict_copy_missing", "Your version is no longer there.");
-        // An edit here like any other: the next round takes it to the firm.
-        await copyFile(copy, join(root, ...conflict.path.split("/")));
-      }
-      // Recoverable for a while, like everything sync removes; the next round removes it at the firm too.
-      if (present) await moveToSyncTrash(root, conflict.copyPath, undefined, workspace.path);
+      const root = lexorderSyncFileRoot(workspace.path, workspaceContentPath(workspace), conflict.copyPath);
+      const copy = await resolveLexorderSyncFile(workspace.path, workspaceContentPath(workspace), conflict.copyPath);
+      const target = await resolveLexorderSyncFile(workspace.path, workspaceContentPath(workspace), conflict.path);
+      await withFileWriteLocks([copy, target], async () => {
+        await resolveLexorderSyncFile(workspace.path, workspaceContentPath(workspace), conflict.copyPath);
+        await resolveLexorderSyncFile(workspace.path, workspaceContentPath(workspace), conflict.path);
+        const present = await stat(copy).catch(() => null);
+        if (input.action === "keep_mine") {
+          if (!present) throw new ApiError(409, "project_conflict_copy_missing", "Your version is no longer there.");
+          await copyFile(copy, target);
+        }
+        if (present) {
+          const at = new Date();
+          if (lexorderSyncPath(conflict.copyPath)) {
+            await projectLexorderPath(workspace.path, "sync-trash", at.toISOString().replace(/[:.]/g, "-"),
+              ...conflict.copyPath.split("/"));
+          }
+          await moveToSyncTrash(root, conflict.copyPath, at, workspace.path);
+        }
+      });
       store.dismissConflict(link.projectId, conflict.copyPath);
       break;
     }

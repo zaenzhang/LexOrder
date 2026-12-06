@@ -1,3 +1,4 @@
+import { initializeMatterLegalContext } from "../lexorder/org-defaults.js";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { localProjectIdForContent, markLocalProjectPublished, prepareLocalProject, projectHome, recoverLocalProject, workspaceContentPath } from "../project-storage.js";
@@ -360,6 +361,7 @@ export function registerWorkspaceRoutes(options: RegisterWorkspaceRoutesOptions)
     }
 
     const { workspace, persisted } = await registerLocalProject(config, { folderPath, id: newProjectId, name, preset, projectFields });
+    if (newProjectOnly) await initializeMatterLegalContext(config, workspace.path);
     if (preparedFolders?.length || initializeFromFolders)
       await options.projectFolders?.attach(workspace, preparedFolders ?? [], initializeFromFolders);
     onWorkspacesChanged();

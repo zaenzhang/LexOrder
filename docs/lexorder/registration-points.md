@@ -776,3 +776,20 @@ INT3：全部接点已接；通知复用同一个分钟 runner 并在 P6 检查�
 完整变更、法源及边界见 `docs/lexorder/integration/INTEGRATION-P11ARB.md`。
 
 INT3/B2-06：PUT、助手更新和兼容仲裁接口统一使用 `LegalContextUpdateSchema` / `writeLegalContext`；`forumDetails` 参与同值比较、CAS 与历史，改变法院地不改写已选准据法。编辑器捕获打开时快照，后台刷新保留草稿，409 可主动重读。接入 `lexorder.arbitration.*` 三语入口词条与第 18 章帮助。
+
+## LW-P11-MJ · 多法域、组织默认、律所同步与案件卡
+
+详细接入代码见 [INTEGRATION-P11MJ.md](integration/INTEGRATION-P11MJ.md)。LW-INT3 已接入以下共享入口；沿用 P11ARB 的统一 LegalContextUpdateSchema 与 writeLegalContext，保留 forumDetails、完整并发快照和历史。安装版与双机运行验收另行记录。
+
+| 文件或入口 | 用途 |
+| --- | --- |
+| packages/types/package.json；apps/server/package.json | 三个共享子路径、两个服务端 schema 叶 bundle。 |
+| routes/lexorder.ts；opencode-plugins/lexorder-tools.ts；wiki/agent-access.ts | 完整法域保存、组织默认、原子初始化、案件卡只读路由与工具、每轮法域提醒。 |
+| lexorder/cite-check/{extract,service,export}.ts；前端 cite-check-client.ts / cite-check-panel.tsx | 复用原安全分段器，按法域取档案并集，并保留报告、标记、助手输出和 Excel 的覆盖快照。 |
+| packages/types/src/org-policy.ts；data-service/core/src/contract/org-policy.ts | language 增加 zh、登记仅 default 模式的 lexorder.defaults。 |
+| default-legal-context-store.ts；default-legal-context-section.tsx；create-project-modal.tsx；legal-context-client.ts；session-route.tsx；welcome-route.tsx；routes/workspaces.ts | 个人偏好迁移、恢复律所默认、目标服务器预填、仅新案件初始化。 |
+| review-library-picker.tsx；review-prompt-library.tsx；connector-browser.tsx；onboarding/research-databases.tsx；sync-events.ts | 保持提示词身份的相关性排序、主动国家筛选和案件法域缓存刷新。 |
+| eigenwelt-project-storage.ts；project-sync.ts | 同步记录索引、metadata 通道、范围变化基线、未上传计数、watcher、正确根目录的冲突恢复。 |
+| data-service/core/src/projects/wire.ts；routes/projects/[id]/route.ts | 案件隐藏路径分类、metadata 范围约束及关闭范围后的平台副本清理。 |
+| project-home.tsx | 标题旁挂载只读案件卡。 |
+| scripts/help-docs.mjs；legalwork-help/SKILL.md；两份既有用户指南 | 新弹窗、帮助主题和第一章法域说明；第十八章自动进入帮助资源。 |
