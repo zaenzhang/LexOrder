@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ClipboardList, Plus, X } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -13,10 +13,27 @@ import { MatterPartyRoleSchema, type MatterFacts, type MatterFactsPatch, type Ma
 import { getMatterFacts, putMatterFacts } from "../legal-context-client";
 
 type CaseProps = { client: LegalworkServerClient; workspaceId: string };
-type FactField = keyof Omit<MatterFacts, "version" | "parties">;
+type FactField = Exclude<keyof MatterFacts, "version" | "parties" | "ledgerImport">;
 type PartyRow = { key: number; party: MatterParty };
 
-const factFields: FactField[] = ["caseNumber", "court", "cause", "instance", "judge", "lawyer"];
+const factFields: FactField[] = ["caseNumber", "court", "cause", "instance", "judge", "lawyer", "receivedDate", "stage", "assignee", "internalNumber", "archiveNumber"];
+
+type CauseOption = { id: string; name: string; children: CauseOption[] };
+type DraftingLookups = {
+  courts: { courts: { id: string; name: string; regionCode: string | null }[] };
+  causes: { causes: CauseOption[] };
+  regions: { regions: { code: string; name: string }[] };
+};
+function causeOptions(nodes: readonly CauseOption[], parent = ""): { id: string; name: string; label: string }[] {
+  return nodes.flatMap(node => {
+    const label = parent ? parent + " / " + node.name : node.name;
+    return [
+      { id: node.id, name: node.name, label },
+      ...causeOptions(node.children, label),
+    ];
+  });
+}
+
 
 function partyName(party: MatterParty): string {
   return party.type === "person" ? party.name : party.organizationName;
@@ -63,6 +80,22 @@ function PartyFields({ party, update, remove }: {
 
 function MatterFactsEditor({ initial, client, workspaceId, close }: CaseProps & { initial: MatterFacts; close: () => void }) {
   const [values, setValues] = useState(initial);
+  const lookupId = useId();
+  const [region, setRegion] = useState("");
+  const [lookups, setLookups] = useState<DraftingLookups | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    setLookups(null);
+    const path = "/workspaces/" + encodeURIComponent(workspaceId) + "/drafting-lookups";
+    void client.lexorder<DraftingLookups>(path, { signal: controller.signal }).then(value => {
+      if (!controller.signal.aborted) setLookups(value);
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [client, workspaceId]);
+  const courts = (lookups?.courts.courts ?? []).filter(court =>
+    !region || court.regionCode === null || court.regionCode.startsWith(region.slice(0, 2)));
+  const causes = causeOptions(lookups?.causes.causes ?? []);
+
   const [rows, setRows] = useState<PartyRow[]>(() => initial.parties.map((party, key) => ({ key, party })));
   const nextId = useRef(initial.parties.length);
   const submit = useMutation({
@@ -94,10 +127,27 @@ function MatterFactsEditor({ initial, client, workspaceId, close }: CaseProps & 
       <Button type="button" size="sm" variant="outline" onClick={addParty}><Plus />{t("lexorder.add_party")}</Button>
     </fieldset>
     <div className="grid gap-4 sm:grid-cols-2">
+      {lookups && <Label className="grid gap-2 sm:col-span-2">{t("lexorder.facts.court_region")}
+        <Select value={region || "all"} disabled={submit.isPending} onValueChange={value => setRegion(value && value !== "all" ? value : "")}
+          items={[{ value: "all", label: t("lexorder.facts.all_regions") }, ...lookups.regions.regions.map(item => ({ value: item.code, label: item.name }))]}>
+          <SelectTrigger aria-label={t("lexorder.facts.court_region")} className="w-full"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t("lexorder.facts.all_regions")}</SelectItem>
+            {lookups.regions.regions.map(item => <SelectItem key={item.code} value={item.code}>{item.name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </Label>}
       {factFields.map(field => <Label className="grid gap-2" key={field}>{t("lexorder.facts." + field)}
-        <Input value={values[field]} maxLength={500} disabled={submit.isPending}
+        <Input type={field === "receivedDate" ? "date" : "text"} value={values[field] ?? ""} maxLength={500} disabled={submit.isPending}
+          list={lookups && (field === "court" || field === "cause") ? lookupId + "-" + field : undefined}
           onChange={event => setValues(current => ({ ...current, [field]: event.target.value }))} />
       </Label>)}
+      <datalist id={lookupId + "-court"}>
+        {courts.map(item => <option key={item.id} value={item.name} />)}
+      </datalist>
+      <datalist id={lookupId + "-cause"}>
+        {causes.map(item => <option key={item.id} value={item.name} label={item.label} />)}
+      </datalist>
     </div>
     <DialogFooter>
       <Button type="button" variant="outline" onClick={close}>{t("common.cancel")}</Button>

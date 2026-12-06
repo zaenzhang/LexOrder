@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import {
   ExpressCompanySchema, ExpressTrackingInputSchema, type ExpressCompany, type ExpressTrackingInput,
   type ExpressTrackingResult, type ExpressTrackingSuccess,
-} from "@legalwork/types/lexorder-service";
+} from "../schema.js";
 import { z } from "zod";
 import { expressProviderCode, findExpressCompany, guessExpressCompany, type ExpressProvider } from "./companies.js";
 

@@ -1,3 +1,5 @@
+import { CiteCheckButton } from "@/lexorder/cite-check/cite-check-panel";
+
 import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { readMcpStatuses } from "@/react-app/domains/connections/native-mcp";
 import { browserPasswordRequest } from "@legalwork/types/browser-password-request";
@@ -2007,6 +2009,17 @@ export function SessionSurface(props: SessionSurfaceProps) {
     <SessionCostProvider client={props.client} workspaceId={props.workspaceId} sessionId={props.sessionId} busy={chatStreaming}>
     <div className="lw-session-typography relative flex h-full min-h-0 flex-col" data-assistant-chat={props.assistantDate ? "" : undefined}>
       <SessionSandbox key={`${props.workspaceId}:${props.sessionId}`} client={props.client} workspaceId={props.workspaceId} sessionId={props.sessionId} />
+      {chatWorkspace === "project" && !props.assistantDate && (
+        <div className="flex shrink-0 justify-end px-4 pt-2 md:px-8">
+          <CiteCheckButton
+            key={`${props.workspaceId}:${props.sessionId}`}
+            client={props.client}
+            workspaceId={props.workspaceId}
+            sessionId={props.sessionId}
+            label={t("lexorder.cite_check.open")}
+          />
+        </div>
+      )}
       {chatWorkspace === "wiki" && <WikiProjectFilesDialog open={projectPickerOpen} onOpenChange={setProjectPickerOpen} client={props.client} wikiId={chatWiki?.id} workspaceId={props.workspaceId} sessionId={props.sessionId} />}
       <SessionSubagents key={`subagents:${props.workspaceId}:${props.sessionId}`} workspaceId={props.workspaceId} workspaceRoot={props.workspaceRoot} sessionId={props.sessionId} client={opencodeClient} serverClient={props.client} waiting={props.pendingInteractionSessionIds} onOpen={props.onOpenInteractionSession} />
       <MarkdownStreamLinks workspaceId={props.workspaceId} sessionId={props.sessionId} onOpen={target => props.onOpenTarget?.(target, undefined, props.sessionId)} />

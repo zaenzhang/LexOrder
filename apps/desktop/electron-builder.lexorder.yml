@@ -11,6 +11,23 @@ publish: null
 extraResources:
   - from: ../server/resources/lexorder
     to: lexorder
+    filter:
+      - "**/*"
+      - "!samples{,/**/*}"
+  # Must match scripts/lexorder/trial-samples.mjs; the trial entry checks it.
+  - from: ../server/resources/lexorder/samples/trial-case
+    to: lexorder/samples/trial-case
+    filter:
+      - "材料/01-设备买卖合同（合成）.pdf"
+      - "材料/02-三次付款记录（合成）.pdf"
+      - "材料/03-货物签收单（合成）.pdf"
+      - "材料/04-业务聊天记录（合成）.png"
+      - "材料/05-交付现场示意（合成）.png"
+      - ".legalwork/legal-context.json"
+      - ".legalwork/lexorder/matter-facts.json"
+      - ".legalwork/lexorder/evidence-list.json"
+      - "README.md"
+      - ".gitignore"
 mac:
   identity: null
 linux:

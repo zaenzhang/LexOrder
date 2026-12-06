@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useRef, type ReactNode } from "react";
-import { Settings } from "lucide-react";
+import { CalendarDays, ClipboardList, Settings, Table2, type LucideIcon } from "lucide-react";
+import { p6Text } from "@/lexorder/p6-ui";
+import type { LexorderP6CopyKey } from "@/lexorder/p6-copy";
 import { toast } from "sonner";
 import { desktopBridge } from "@/app/lib/desktop";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -19,6 +21,12 @@ import { SupportMenu } from "./support-menu";
 import { AssistantAvatar } from "./assistant-appearance";
 import { SIDEBAR_ITEMS } from "./sidebar-customization";
 import { useControlAction, type LegalworkControlAction } from "../../../shell/control/control-provider";
+
+const lexorderNavItems = [
+  { page: "today", key: "lexorder.p6.watch.today", Icon: CalendarDays },
+  { page: "ledger", key: "lexorder.p6.ledger.title", Icon: Table2 },
+  { page: "sms", key: "lexorder.p6.sms.title", Icon: ClipboardList },
+] satisfies { page: string; key: LexorderP6CopyKey; Icon: LucideIcon }[];
 
 const RAIL_BUTTON_CLASS = "relative size-9 cursor-pointer rounded-lg text-muted-foreground hover:bg-foreground/10 hover:text-foreground active:bg-foreground/15";
 const RAIL_BUTTON_ACTIVE_CLASS = "bg-sidebar-accent text-foreground";
@@ -104,6 +112,18 @@ export function MainActionRail({ client, workspaceId, actions, onOpenSettings, s
             <TooltipContent side="right" sideOffset={10}>{label}</TooltipContent>
           </Tooltip>
         );
+      })}
+      {lexorderNavItems.map(({ page, key, Icon }) => {
+        const active = location.pathname === "/home" && new URLSearchParams(location.search).get("lexorder") === page;
+        return <Tooltip key={page}>
+          <TooltipTrigger render={<Button type="button" variant="ghost" size="icon"
+            className={cn(RAIL_BUTTON_CLASS, active && RAIL_BUTTON_ACTIVE_CLASS)}
+            aria-label={p6Text(key)} aria-current={active ? "page" : undefined}
+            onClick={() => navigate(`/home?lexorder=${page}`)} />}>
+            <Icon className="size-[18px]" strokeWidth={1.6} />
+          </TooltipTrigger>
+          <TooltipContent side="right" sideOffset={10}>{p6Text(key)}</TooltipContent>
+        </Tooltip>;
       })}
       <div className="mt-auto flex shrink-0 flex-col items-center gap-1.5 pt-4">
         <SupportMenu client={client} workspaceId={workspaceId} onAsk={() => navigate("/home", { state: { askLegalWork: true } })} />
