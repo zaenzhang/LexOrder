@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "status": "draft",
+  "reviewedAt": "2026-12-06",
+  "purpose": "材料脱敏功能的法律依据草稿与技术校验来源；不自动判定具体材料的公开、保密或提供条件。",
+  "rules": [
+    {
+      "id": "personal-information",
+      "status": "draft",
+      "authority": "中华人民共和国个人信息保护法",
+      "article": "第四条",
+      "officialSource": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+      "summary": "个人信息包括与已识别或可识别的自然人有关的信息，匿名化处理后的信息另作区分。",
+      "notes": "本功能的候选类别不是个人信息范围的穷尽清单；剩余上下文、案号等仍可能使人被识别。"
+    },
+    {
+      "id": "sensitive-personal-information",
+      "status": "draft",
+      "authority": "中华人民共和国个人信息保护法",
+      "article": "第二十八条",
+      "officialSource": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+      "summary": "敏感个人信息涵盖特定身份、金融账户等类别，判断需结合泄露或非法使用可能造成的危害。",
+      "notes": "规则识别并非敏感性法律判断；生物识别、健康、行踪及未成年人信息等需要另外核对。"
+    },
+    {
+      "id": "reversible-deidentification",
+      "status": "draft",
+      "authority": "中华人民共和国个人信息保护法",
+      "article": "第七十三条第三项、第四项",
+      "officialSource": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+      "summary": "去标识化与不能复原的匿名化有区别。映射和恢复资料仍可识别原主体时，不应把副本宣称为不可还原匿名化数据。",
+      "notes": "身份证保留前6后4等部分掩码为可调整的产品策略，并非法定匿名化标准。"
+    },
+    {
+      "id": "court-name-convention",
+      "status": "draft",
+      "authority": "最高人民法院关于人民法院在互联网公布裁判文书的规定（法释〔2016〕19号）",
+      "article": "第八条、第九条",
+      "officialSource": "https://www.court.gov.cn/zixun/xiangqing/25321.html",
+      "summary": "对规定范围的人员作隐名处理，按姓名类型采取保留姓氏或首字等办法；重复隐名结果可增加数字区分。",
+      "notes": "借鉴中文姓名使用某和重复结果加数字的做法，不将所有律师材料等同于法院互联网公布裁判文书，也不据此认定所有人员都须隐名。"
+    },
+    {
+      "id": "court-delete-and-retain",
+      "status": "draft",
+      "authority": "最高人民法院关于人民法院在互联网公布裁判文书的规定（法释〔2016〕19号）",
+      "article": "第十条、第十一条",
+      "officialSource": "https://www.court.gov.cn/zixun/xiangqing/25321.html",
+      "summary": "规定家庭住址、通讯方式、身份证号码、银行账号等应删除的信息，同时规定相应主体身份信息的保留范围。",
+      "notes": "本产品可按用户选择对公司名称设代称；这不是上述规定要求所有法人名称一律隐名。案号和法院名称默认保留属于本任务约定，仍需结合具体用途复核。"
+    }
+  ],
+  "technicalSources": [
+    {
+      "id": "unified-social-credit-code-checksum",
+      "status": "draft",
+      "authority": "法人和其他组织统一社会信用代码编码规则（GB 32100—2015）",
+      "article": "第4.2.5条、附录B",
+      "officialSource": "https://std.samr.gov.cn/gb/search/gbDetailed?id=71F772D808D6D3A7E05397BE0A0AB82A",
+      "officialTextSource": "https://www.shandan.gov.cn/zfxxgk/fdzdgknr/qtfdxx/shzz/202402/W020240220405892314500.pdf",
+      "notes": "使用字符集与校验权重识别代码，不查询登记状态；校验通过不证明主体存在或证件真实有效。"
+    }
+  ]
+}
