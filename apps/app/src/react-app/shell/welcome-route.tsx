@@ -9,6 +9,7 @@ import { isDesktopRuntime } from "../../app/utils";
 import { useLocal } from "../kernel/local-provider";
 import { WelcomePage, type ProjectCreatePhase } from "../domains/onboarding/welcome-page";
 import type { CreateProjectInput } from "../domains/workspace/create-project-modal";
+import { saveCreatedProjectJurisdiction } from "@/lexorder/legal-context-client";
 import { projectErrorMessage } from "../domains/workspace/project-errors";
 import { resolveLegalworkConnection } from "./legalwork-connection";
 import { analyticsSurface, captureAnalyticsEvent, discardPendingAnalytics, getStoredAnalyticsConsent } from "../../app/lib/analytics";
@@ -72,10 +73,12 @@ export function WelcomeRoute() {
     captureAnalyticsEvent("onboarding_started", { surface: analyticsSurface() });
     try {
       if (!client) throw new Error(t("welcome.project_server_unavailable"));
-      const list = await client.createLocalWorkspace({ ...input, preset: "starter" });
+      const { legalJurisdiction, ...createInput } = input;
+      const list = await client.createLocalWorkspace({ ...createInput, preset: "starter" });
       const createdId = resolveWorkspaceListSelectedId(list);
       const workspace = list.workspaces.find((item) => item.id === createdId);
       if (!createdId || !workspace) throw new Error("Created project missing from server response");
+      await saveCreatedProjectJurisdiction(client, createdId, legalJurisdiction);
       writeActiveWorkspaceId(createdId);
       if (isDesktopRuntime()) {
         setCreatePhase("engine");

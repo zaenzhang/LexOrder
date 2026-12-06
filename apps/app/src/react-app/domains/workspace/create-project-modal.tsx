@@ -2,6 +2,9 @@ import { RemoteFolderPicker, useRemoteFolderSources, type SelectedRemoteFolder }
 import { applyProjectTemplate, localizedTemplateFields, useProjectDefaultsStore } from "./project-defaults-store";
 import { useProjectTemplateCatalog } from "./project-template-catalog";
 import { ProjectTemplateSelect } from "./project-template-select";
+import type { LegalJurisdiction } from "@legalwork/types/lexorder-legal-context";
+import { useDefaultLegalContext } from "@/lexorder/default-legal-context-store";
+import { CreateProjectJurisdiction } from "@/lexorder/create-project-jurisdiction";
 import { projectFieldsSchema, type ProjectField, type ProjectRecordReference, type RemoteFolderSelection } from "@legalwork/types/workspace";
 import { ProjectCreationRecordPicker } from "./project-creation-record-picker";
 import { useProjectBackOffice } from "./project-record-field";
@@ -31,6 +34,7 @@ import { contentLocale, t } from "@/i18n";
 
 export type CreateProjectInput = {
   name: string;
+  legalJurisdiction?: LegalJurisdiction | null;
   templateId?: string | null;
   projectFields?: ProjectField[];
   templateLanguage: "en" | "de";
@@ -62,6 +66,9 @@ export function CreateProjectModal(props: {
   const [initializeFromFolders, setInitializeFromFolders] = useState(false);
   const [remotePicker, setRemotePicker] = useState(false);
   const [name, setName] = useState("");
+  const defaultForum = useDefaultLegalContext(state => state.forum);
+  const [jurisdiction, setJurisdiction] = useState<LegalJurisdiction | null | undefined>();
+  const forum = jurisdiction === undefined ? defaultForum : jurisdiction;
   const [editedFields, setEditedFields] = useState<ProjectField[] | null>(null);
   const [customizing, setCustomizing] = useState(false);
   const [creatingRecord, setCreatingRecord] = useState<string | null>(null);
@@ -88,6 +95,7 @@ export function CreateProjectModal(props: {
   useEffect(() => {
     if (props.open) {
       setName("");
+      setJurisdiction(undefined);
       setEditedFields(null);
       setCustomizing(false);
       setCreatingRecord(null);
@@ -145,6 +153,7 @@ export function CreateProjectModal(props: {
               name: (name.trim() || (folder.trim() ? folderNameFromPath(folder.trim()) : remoteFolders[0]?.name) || "Project").slice(0, 120),
               ...(editedFields !== null ? { projectFields: editedFields } : { templateId }),
               templateLanguage: contentLocale(),
+              legalJurisdiction: forum,
               initializeFromFolders: setup,
               remoteFolders: remoteFolders.map(({ sourceWorkspaceId, connectionId, path }) => ({ sourceWorkspaceId, connectionId, path })),
               folderMode: folder.trim() ? "selected" : "default",
@@ -156,6 +165,7 @@ export function CreateProjectModal(props: {
             <InputGroupAddon className="h-full border-r border-border px-4 text-foreground"><Folder className="size-5" /></InputGroupAddon>
             <InputGroupInput autoFocus required={!setup} maxLength={120} aria-label={t("projects.name")} placeholder={t(setup ? "projects.setup.name_placeholder" : "projects.name")} value={name} disabled={props.submitting} className="h-full px-4 text-base" onChange={(event) => setName(event.target.value)} />
           </InputGroup>
+          <CreateProjectJurisdiction value={forum} onChange={setJurisdiction} disabled={props.submitting} />
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-x-3">
               <ProjectTemplateSelect compact value={templateId} onChange={changeTemplate} disabled={props.submitting || !catalog.ready} />

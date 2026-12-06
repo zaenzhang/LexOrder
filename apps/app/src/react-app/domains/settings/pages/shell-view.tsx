@@ -15,6 +15,8 @@ import {
 } from "../settings-layout";
 import { ProjectDefaultsSection } from "./project-defaults-section";
 import { LanguageSection } from "../appearance/language-section";
+import { DefaultLegalContextSection } from "@/lexorder/default-legal-context-section";
+import { StatuteLibrarySection } from "@/lexorder/statute-library-section";
 import { ThemeSection } from "../appearance/theme-section";
 import { useShellConfig } from "../../../shell/shell-config";
 import { useLocal } from "@/react-app/kernel/local-provider";
@@ -33,6 +35,8 @@ export function ShellCustomizationView({ client = null }: { client?: import("@/a
       <ThemeSection />
       {/* ---- Language ---- carries its own section header and card. */}
       <LanguageSection />
+      <DefaultLegalContextSection />
+      {client && <StatuteLibrarySection client={client} />}
       <ProjectDefaultsSection client={client} />
 
       <NewWindowPreference />

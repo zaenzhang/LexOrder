@@ -484,3 +484,16 @@ trial.notice_title
 | `apps/server/src/legalwork-extensions-plugin-path.ts:55` | 1 | 解析开发版和安装包的插件入口。 |
 | `apps/server/src/legalwork-runtime-config.ts:57、373` | 2 | 在运行时加载三个工具和法域提醒。 |
 | `apps/server/src/wiki/agent-access.ts:219、220` | 2 | 复用现有会话所属案件和访问范围，供案件工具读写。 |
+
+## 阶段 1 · 案件底座界面
+
+| 文件与行号 | 行数 | 用途 |
+| --- | ---: | --- |
+| `apps/app/src/app/lib/legalwork-server.ts:1768` | 1 | 沿用已有服务器客户端和凭据发送 Lexorder 请求。 |
+| `apps/app/src/react-app/domains/workspace/project-home.tsx:5、6、169、170` | 4 | 把法域和案件信息入口放在项目标题旁。 |
+| `apps/app/src/react-app/domains/settings/pages/shell-view.tsx:18、19、38、39` | 4 | 在语言下方挂载默认法域和外部法规目录。 |
+| `apps/app/src/react-app/domains/workspace/create-project-modal.tsx:5、6、7、37、69、70、71、98、156、168` | 10 | 预填并传递本次新建项目的法域。 |
+| `apps/app/src/react-app/shell/session-route.tsx:183、2407、2408、2412` | 4 | 创建项目成功后独立保存法域，随后进入项目。 |
+| `apps/app/src/react-app/shell/welcome-route.tsx:12、76、77、81` | 4 | 首次创建项目成功后保存默认适用法域。 |
+| `apps/app/src/i18n/locales/zh.ts:9–50` | 42 | 登记简体中文案件界面文案。 |
+| `apps/app/src/i18n/locales/en.ts:8–49` | 42 | 登记英文案件界面文案。 |
