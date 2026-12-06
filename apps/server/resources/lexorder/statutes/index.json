@@ -862,6 +862,69 @@
       ],
       "file": "保险法.json",
       "articleCount": 185
+    },
+    {
+      "id": "cn-negotiable-instruments-law-2004",
+      "title": "中华人民共和国票据法",
+      "shortName": "票据法",
+      "citationTitle": "《中华人民共和国票据法》",
+      "publisher": "全国人民代表大会常务委员会",
+      "publishedOn": "2004-08-28",
+      "effectiveFrom": "2004-08-28",
+      "versionId": "7f5061a28ee5493cbbbe0607dd443fdae98ddb8b0f5c3c44e5491040882ff1b3",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://fgk.chinatax.gov.cn/zcfgk/c100009/c5211816/content.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2004年8月28日全国人大常委会《关于修改〈中华人民共和国票据法〉的决定》修正，中华人民共和国主席令第二十二号公布，自公布之日起施行。",
+      "notes": [
+        "第一百一十条保留原法施行日，本版施行日以2004年修改决定为准；公布令、决定及全文：https://www.ssf.gov.cn/portal/zcfg/zcfg/webinfo/2008/06/1632636003824004.htm"
+      ],
+      "file": "票据法.json",
+      "articleCount": 110
+    },
+    {
+      "id": "cn-partnership-enterprise-law-2006",
+      "title": "中华人民共和国合伙企业法",
+      "shortName": "合伙企业法",
+      "citationTitle": "《中华人民共和国合伙企业法》",
+      "publisher": "全国人民代表大会常务委员会",
+      "publishedOn": "2006-08-27",
+      "effectiveFrom": "2007-06-01",
+      "versionId": "135fecf788b5168f0c2dd91c718fba7b46170fca0aeddc4871691da7ccd38c61",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2006年8月27日第十届全国人民代表大会常务委员会第二十三次会议修订，中华人民共和国主席令第五十五号公布，第一百零九条规定自2007年6月1日起施行。",
+      "notes": [
+        "主席令及全文：https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201503/t20150304_776548.html"
+      ],
+      "file": "合伙企业法.json",
+      "articleCount": 109
+    },
+    {
+      "id": "cn-bidding-law-2017",
+      "title": "中华人民共和国招标投标法",
+      "shortName": "招标投标法",
+      "citationTitle": "《中华人民共和国招标投标法》",
+      "publisher": "全国人民代表大会常务委员会",
+      "publishedOn": "2017-12-27",
+      "effectiveFrom": "2017-12-28",
+      "versionId": "c838baf721aea91fe4dc0f70f889a091fe31f26014d822f12ef5a480b0c80616",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_1f79dd79321441a0831f3aed697b4535.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2017年12月27日全国人大常委会《关于修改〈中华人民共和国招标投标法〉、〈中华人民共和国计量法〉的决定》修正，中华人民共和国主席令第八十六号公布，自2017年12月28日起施行。",
+      "notes": [
+        "正文采自国家市场监督管理总局公布的2017年修正全文。第六十八条保留原法施行日2000年1月1日，本版生效日按2017年修改决定确定。",
+        "修改决定及主席令：https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=63557",
+        "2026年6月提请审议的修订草案不属于现行有效文本，未收入本版：https://v.npc.gov.cn/2026/06/24/VIDEHBbutKMhcS8bo4idAYie260624.shtml",
+        "与北京市发展和改革委员会公开的2017年修正全文逐条交叉核对，去除排版空白并统一全半角后68条全部一致：https://fgw.beijing.gov.cn/fgwzwgk/2024zcwj/flfggz/fl/202004/t20200415_3727780.htm"
+      ],
+      "file": "招标投标法.json",
+      "articleCount": 68
     }
   ]
 }

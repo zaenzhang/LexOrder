@@ -1,0 +1,1002 @@
+{
+  "schemaVersion": 1,
+  "id": "cn-partnership-enterprise-law-2006",
+  "title": "中华人民共和国合伙企业法",
+  "shortName": "合伙企业法",
+  "citationTitle": "《中华人民共和国合伙企业法》",
+  "publisher": "全国人民代表大会常务委员会",
+  "publishedOn": "2006-08-27",
+  "effectiveFrom": "2007-06-01",
+  "versionId": "135fecf788b5168f0c2dd91c718fba7b46170fca0aeddc4871691da7ccd38c61",
+  "profileVersion": "0.1.4",
+  "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html",
+  "status": "draft",
+  "validity": "current",
+  "basis": "2006年8月27日第十届全国人民代表大会常务委员会第二十三次会议修订，中华人民共和国主席令第五十五号公布，第一百零九条规定自2007年6月1日起施行。",
+  "notes": [
+    "主席令及全文：https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201503/t20150304_776548.html"
+  ],
+  "articles": [
+    {
+      "number": 1,
+      "label": "第一条",
+      "text": "第一条　为了规范合伙企业的行为，保护合伙企业及其合伙人、债权人的合法权益，维护社会经济秩序，促进社会主义市场经济的发展，制定本法。\n",
+      "versionId": "77dfb6ae93f4fe711053dede14db8ab423e94dff31aa91ec5b72b272fd4d5c5e",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 2,
+      "label": "第二条",
+      "text": "第二条　本法所称合伙企业，是指自然人、法人和其他组织依照本法在中国境内设立的普通合伙企业和有限合伙企业。\n普通合伙企业由普通合伙人组成，合伙人对合伙企业债务承担无限连带责任。本法对普通合伙人承担责任的形式有特别规定的，从其规定。\n有限合伙企业由普通合伙人和有限合伙人组成，普通合伙人对合伙企业债务承担无限连带责任，有限合伙人以其认缴的出资额为限对合伙企业债务承担责任。\n",
+      "versionId": "d16eb762c7e8f486b14b8a7d2a8d30a20a581e6819fbdaf9651ba6e5489eac01",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 3,
+      "label": "第三条",
+      "text": "第三条　国有独资公司、国有企业、上市公司以及公益性的事业单位、社会团体不得成为普通合伙人。\n",
+      "versionId": "0c05187f768b8db5a047a029c3c1e3b7be911a3ca9431a9f03f0f45525d1df58",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 4,
+      "label": "第四条",
+      "text": "第四条　合伙协议依法由全体合伙人协商一致、以书面形式订立。\n",
+      "versionId": "8476fd319008d485c6119c8790fc4887d6db0c7ffb41a64733809fca658e54d2",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 5,
+      "label": "第五条",
+      "text": "第五条　订立合伙协议、设立合伙企业，应当遵循自愿、平等、公平、诚实信用原则。\n",
+      "versionId": "06b3a1f7c6e94386926554c587d3d68c535e5fcdba8c2dd11eac0eef14b1bf80",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 6,
+      "label": "第六条",
+      "text": "第六条　合伙企业的生产经营所得和其他所得，按照国家有关税收规定，由合伙人分别缴纳所得税。\n",
+      "versionId": "2f34fde7747e6b316b0878e6a00e2092b62163ed99116964ab0eb57febf0ed0b",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 7,
+      "label": "第七条",
+      "text": "第七条　合伙企业及其合伙人必须遵守法律、行政法规，遵守社会公德、商业道德，承担社会责任。\n",
+      "versionId": "6dfffeb95a53e8d68b144c1cdfe88c7b4fa18abf339bcab45c0f633e505f4fe0",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 8,
+      "label": "第八条",
+      "text": "第八条　合伙企业及其合伙人的合法财产及其权益受法律保护。\n",
+      "versionId": "ff802b0b6042e133a58db05ed5e471e6ee56db603880731be1995304a909731a",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 9,
+      "label": "第九条",
+      "text": "第九条　申请设立合伙企业，应当向企业登记机关提交登记申请书、合伙协议书、合伙人身份证明等文件。\n合伙企业的经营范围中有属于法律、行政法规规定在登记前须经批准的项目的，该项经营业务应当依法经过批准，并在登记时提交批准文件。\n",
+      "versionId": "34b837d070feaeeae8de36dad61b08a901bfbe0bc71ed785ef9e8bf370a344a5",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 10,
+      "label": "第十条",
+      "text": "第十条　申请人提交的登记申请材料齐全、符合法定形式，企业登记机关能够当场登记的，应予当场登记，发给营业执照。\n除前款规定情形外，企业登记机关应当自受理申请之日起二十日内，作出是否登记的决定。予以登记的，发给营业执照；不予登记的，应当给予书面答复，并说明理由。\n",
+      "versionId": "42af5ed2cc2ef8bd1fab3912c8187d51dac63fa326bf14c095776762745f61d2",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第十条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 11,
+      "label": "第十一条",
+      "text": "第十一条　合伙企业的营业执照签发日期，为合伙企业成立日期。\n合伙企业领取营业执照前，合伙人不得以合伙企业名义从事合伙业务。\n",
+      "versionId": "a254f3ec24c8942adbed78d69c5b53d4274507654536b3d0969df270c1ecd175",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第十一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 12,
+      "label": "第十二条",
+      "text": "第十二条　合伙企业设立分支机构，应当向分支机构所在地的企业登记机关申请登记，领取营业执照。\n",
+      "versionId": "0e574e3f2631ed56e66af6c07504e157ad18998e98f1e48ff4220bd7bd9f36f8",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第十二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 13,
+      "label": "第十三条",
+      "text": "第十三条　合伙企业登记事项发生变更的，执行合伙事务的合伙人应当自作出变更决定或者发生变更事由之日起十五日内，向企业登记机关申请办理变更登记。\n",
+      "versionId": "c26ddc276eac59248e2154f9b39fe879487da29c7c83e01534369e34352eb8d1",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第十三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 14,
+      "label": "第十四条",
+      "text": "第十四条　设立合伙企业，应当具备下列条件：\n（一）有二个以上合伙人。合伙人为自然人的，应当具有完全民事行为能力；\n（二）有书面合伙协议；\n（三）有合伙人认缴或者实际缴付的出资；\n（四）有合伙企业的名称和生产经营场所；\n（五）法律、行政法规规定的其他条件。\n",
+      "versionId": "938138e4d902291ae8d2e29645aa0be8dfcfbff3012350580363bfc61baa4ca3",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第十四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 15,
+      "label": "第十五条",
+      "text": "第十五条　合伙企业名称中应当标明“普通合伙”字样。\n",
+      "versionId": "161f5940ff45797b1c62da0d445651fe15aa0771f952bccfd1f16b176d27a437",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第十五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 16,
+      "label": "第十六条",
+      "text": "第十六条　合伙人可以用货币、实物、知识产权、土地使用权或者其他财产权利出资，也可以用劳务出资。\n合伙人以实物、知识产权、土地使用权或者其他财产权利出资，需要评估作价的，可以由全体合伙人协商确定，也可以由全体合伙人委托法定评估机构评估。\n合伙人以劳务出资的，其评估办法由全体合伙人协商确定，并在合伙协议中载明。\n",
+      "versionId": "152acd53e3abf3c0086d5185aa224dcadef5a676ca7342a6e1aa5e247d647e79",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第十六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 17,
+      "label": "第十七条",
+      "text": "第十七条　合伙人应当按照合伙协议约定的出资方式、数额和缴付期限，履行出资义务。\n以非货币财产出资的，依照法律、行政法规的规定，需要办理财产权转移手续的，应当依法办理。\n",
+      "versionId": "5dfbbe320618e753300af69423bc1f9850845fbbe8d637ef6bb26b80e2b81a61",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第十七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 18,
+      "label": "第十八条",
+      "text": "第十八条　合伙协议应当载明下列事项：\n（一）合伙企业的名称和主要经营场所的地点；\n（二）合伙目的和合伙经营范围；\n（三）合伙人的姓名或者名称、住所；\n（四）合伙人的出资方式、数额和缴付期限；\n（五）利润分配、亏损分担方式；\n（六）合伙事务的执行；\n（七）入伙与退伙；\n（八）争议解决办法；\n（九）合伙企业的解散与清算；\n（十）违约责任。\n",
+      "versionId": "173f714ac02e125f29afe194494554df79bdb1b2ed7d3964a6255ed9f82d1fd9",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第十八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 19,
+      "label": "第十九条",
+      "text": "第十九条　合伙协议经全体合伙人签名、盖章后生效。合伙人按照合伙协议享有权利，履行义务。\n修改或者补充合伙协议，应当经全体合伙人一致同意；但是，合伙协议另有约定的除外。\n合伙协议未约定或者约定不明确的事项，由合伙人协商决定；协商不成的，依照本法和其他有关法律、行政法规的规定处理。\n",
+      "versionId": "3d938f42ea4741cfb13658999b8de3e7085778a89b4fc2b4ee0fbb011e90340c",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第十九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 20,
+      "label": "第二十条",
+      "text": "第二十条　合伙人的出资、以合伙企业名义取得的收益和依法取得的其他财产，均为合伙企业的财产。\n",
+      "versionId": "aac43c082a89679022bfb1a4be597fa0a9758479e7fe728a85b883f7a1c83887",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第二十条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 21,
+      "label": "第二十一条",
+      "text": "第二十一条　合伙人在合伙企业清算前，不得请求分割合伙企业的财产；但是，本法另有规定的除外。\n合伙人在合伙企业清算前私自转移或者处分合伙企业财产的，合伙企业不得以此对抗善意第三人。\n",
+      "versionId": "1e6c4f97bae86fade17810afa78b35e808d3152112e79609d3ef05edc4143831",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第二十一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 22,
+      "label": "第二十二条",
+      "text": "第二十二条　除合伙协议另有约定外，合伙人向合伙人以外的人转让其在合伙企业中的全部或者部分财产份额时，须经其他合伙人一致同意。\n合伙人之间转让在合伙企业中的全部或者部分财产份额时，应当通知其他合伙人。\n",
+      "versionId": "a69c40e36ff847d4c6a9bb732869e009936db1bc0bc60618790d8c8ac15bc7bb",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第二十二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 23,
+      "label": "第二十三条",
+      "text": "第二十三条　合伙人向合伙人以外的人转让其在合伙企业中的财产份额的，在同等条件下，其他合伙人有优先购买权；但是，合伙协议另有约定的除外。\n",
+      "versionId": "038cbdd7c4989d370eb1e03cc896581ef2d41d7d5e03e101f8ef65bd0d8c05c9",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第二十三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 24,
+      "label": "第二十四条",
+      "text": "第二十四条　合伙人以外的人依法受让合伙人在合伙企业中的财产份额的，经修改合伙协议即成为合伙企业的合伙人，依照本法和修改后的合伙协议享有权利，履行义务。\n",
+      "versionId": "444b4f05e864b9b32ec1836ff424ce23616be484409e73b5e2a725138de7437c",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第二十四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 25,
+      "label": "第二十五条",
+      "text": "第二十五条　合伙人以其在合伙企业中的财产份额出质的，须经其他合伙人一致同意；未经其他合伙人一致同意，其行为无效，由此给善意第三人造成损失的，由行为人依法承担赔偿责任。\n",
+      "versionId": "5edffa60a031ee039560e34584e00e8c72d5ca59626a803977c8c7caecc18b59",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第二十五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 26,
+      "label": "第二十六条",
+      "text": "第二十六条　合伙人对执行合伙事务享有同等的权利。\n按照合伙协议的约定或者经全体合伙人决定，可以委托一个或者数个合伙人对外代表合伙企业，执行合伙事务。\n作为合伙人的法人、其他组织执行合伙事务的，由其委派的代表执行。\n",
+      "versionId": "6e3450b4f8bf53caf093f1daba6134f07ec26edb937feb05f90f7318ffcc95d2",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第二十六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 27,
+      "label": "第二十七条",
+      "text": "第二十七条　依照本法第二十六条第二款规定委托一个或者数个合伙人执行合伙事务的，其他合伙人不再执行合伙事务。\n不执行合伙事务的合伙人有权监督执行事务合伙人执行合伙事务的情况。\n",
+      "versionId": "971ab16c25c435b42a0480d4d783b8c840a69290a3fb7dda945d62361986df4d",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第二十七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 28,
+      "label": "第二十八条",
+      "text": "第二十八条　由一个或者数个合伙人执行合伙事务的，执行事务合伙人应当定期向其他合伙人报告事务执行情况以及合伙企业的经营和财务状况，其执行合伙事务所产生的收益归合伙企业，所产生的费用和亏损由合伙企业承担。\n合伙人为了解合伙企业的经营状况和财务状况，有权查阅合伙企业会计账簿等财务资料。\n",
+      "versionId": "26c210a745cbb5a7abe2037fb67806bda71fb6dd4c3bd369497de400a13ddf88",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第二十八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 29,
+      "label": "第二十九条",
+      "text": "第二十九条　合伙人分别执行合伙事务的，执行事务合伙人可以对其他合伙人执行的事务提出异议。提出异议时，应当暂停该项事务的执行。如果发生争议，依照本法第三十条规定作出决定。\n受委托执行合伙事务的合伙人不按照合伙协议或者全体合伙人的决定执行事务的，其他合伙人可以决定撤销该委托。\n",
+      "versionId": "cb2e50c27e1039268ad07a0f2d5e2d3f219c83bd75c2864e5c6a3e2012f76a6a",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第二十九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 30,
+      "label": "第三十条",
+      "text": "第三十条　合伙人对合伙企业有关事项作出决议，按照合伙协议约定的表决办法办理。合伙协议未约定或者约定不明确的，实行合伙人一人一票并经全体合伙人过半数通过的表决办法。\n本法对合伙企业的表决办法另有规定的，从其规定。\n",
+      "versionId": "5af2fadf7f71296cb195b75335d4c57cdebb494de71c1af5dc1f33534e6b8c7d",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第三十条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 31,
+      "label": "第三十一条",
+      "text": "第三十一条　除合伙协议另有约定外，合伙企业的下列事项应当经全体合伙人一致同意：\n（一）改变合伙企业的名称；\n（二）改变合伙企业的经营范围、主要经营场所的地点；\n（三）处分合伙企业的不动产；\n（四）转让或者处分合伙企业的知识产权和其他财产权利；\n（五）以合伙企业名义为他人提供担保；\n（六）聘任合伙人以外的人担任合伙企业的经营管理人员。\n",
+      "versionId": "d879734627cba0d921de67eac25a4e993bb350fb294a88e7825b678f39eae960",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第三十一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 32,
+      "label": "第三十二条",
+      "text": "第三十二条　合伙人不得自营或者同他人合作经营与本合伙企业相竞争的业务。\n除合伙协议另有约定或者经全体合伙人一致同意外，合伙人不得同本合伙企业进行交易。\n合伙人不得从事损害本合伙企业利益的活动。\n",
+      "versionId": "73dcedd35229a4e653ce893cb4757e460d4d245fc8e2eb1f833b783860537fe3",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第三十二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 33,
+      "label": "第三十三条",
+      "text": "第三十三条　合伙企业的利润分配、亏损分担，按照合伙协议的约定办理；合伙协议未约定或者约定不明确的，由合伙人协商决定；协商不成的，由合伙人按照实缴出资比例分配、分担；无法确定出资比例的，由合伙人平均分配、分担。\n合伙协议不得约定将全部利润分配给部分合伙人或者由部分合伙人承担全部亏损。\n",
+      "versionId": "96fa3d534c92d05b7595d37e0fca7c91bc0c63fdb66d8db4b29171ed2d86a1bd",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第三十三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 34,
+      "label": "第三十四条",
+      "text": "第三十四条　合伙人按照合伙协议的约定或者经全体合伙人决定，可以增加或者减少对合伙企业的出资。\n",
+      "versionId": "151793aba962e704322016527ed49aa612c4b43e802d20641c322e3a084f86f1",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第三十四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 35,
+      "label": "第三十五条",
+      "text": "第三十五条　被聘任的合伙企业的经营管理人员应当在合伙企业授权范围内履行职务。\n被聘任的合伙企业的经营管理人员，超越合伙企业授权范围履行职务，或者在履行职务过程中因故意或者重大过失给合伙企业造成损失的，依法承担赔偿责任。\n",
+      "versionId": "638f930a80d25b08d53e8b0c1b2ccb56797790cd1dc0e7615060ca36ede90322",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第三十五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 36,
+      "label": "第三十六条",
+      "text": "第三十六条　合伙企业应当依照法律、行政法规的规定建立企业财务、会计制度。\n",
+      "versionId": "038cfe34c6261c11a514c2edc24d2f5f1196e4692537a7d1dca9372b112276d2",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第三十六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 37,
+      "label": "第三十七条",
+      "text": "第三十七条　合伙企业对合伙人执行合伙事务以及对外代表合伙企业权利的限制，不得对抗善意第三人。\n",
+      "versionId": "516123997d1717b862f6d1113d559339205250c969cffa70c2c68b480ade7062",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第三十七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 38,
+      "label": "第三十八条",
+      "text": "第三十八条　合伙企业对其债务，应先以其全部财产进行清偿。\n",
+      "versionId": "69bbb18f16e07919a265fc3271de09755ec5d0f005d8ce25666bf3f351760bb3",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第三十八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 39,
+      "label": "第三十九条",
+      "text": "第三十九条　合伙企业不能清偿到期债务的，合伙人承担无限连带责任。\n",
+      "versionId": "a16ea80fc1ad372591fe94d18ebc1377302a2aedbd922b913b46614a4cd6b60b",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第三十九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 40,
+      "label": "第四十条",
+      "text": "第四十条　合伙人由于承担无限连带责任，清偿数额超过本法第三十三条第一款规定的其亏损分担比例的，有权向其他合伙人追偿。\n",
+      "versionId": "2e6a542bfa9fc55d173b7cf5e4a61f4a3e1345d0be58d878039db0770d72564b",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第四十条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 41,
+      "label": "第四十一条",
+      "text": "第四十一条　合伙人发生与合伙企业无关的债务，相关债权人不得以其债权抵销其对合伙企业的债务；也不得代位行使合伙人在合伙企业中的权利。\n",
+      "versionId": "29cae90cc49f3ef6e66aeaf3059c1a600735d56fdb68a73d7ffbd8027e647ee2",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第四十一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 42,
+      "label": "第四十二条",
+      "text": "第四十二条　合伙人的自有财产不足清偿其与合伙企业无关的债务的，该合伙人可以以其从合伙企业中分取的收益用于清偿；债权人也可以依法请求人民法院强制执行该合伙人在合伙企业中的财产份额用于清偿。\n人民法院强制执行合伙人的财产份额时，应当通知全体合伙人，其他合伙人有优先购买权；其他合伙人未购买，又不同意将该财产份额转让给他人的，依照本法第五十一条的规定为该合伙人办理退伙结算，或者办理削减该合伙人相应财产份额的结算。\n",
+      "versionId": "064c06c5b4006875072471cbe7c7b349c8f85c4c2f27cf875c3e02982d8b89ae",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第四十二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 43,
+      "label": "第四十三条",
+      "text": "第四十三条　新合伙人入伙，除合伙协议另有约定外，应当经全体合伙人一致同意，并依法订立书面入伙协议。\n订立入伙协议时，原合伙人应当向新合伙人如实告知原合伙企业的经营状况和财务状况。\n",
+      "versionId": "723b0f731f8a0a2377cc4d0f1eb8a82d1cfdc8f445651ab44fc2efa7048e4e2c",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第四十三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 44,
+      "label": "第四十四条",
+      "text": "第四十四条　入伙的新合伙人与原合伙人享有同等权利，承担同等责任。入伙协议另有约定的，从其约定。\n新合伙人对入伙前合伙企业的债务承担无限连带责任。\n",
+      "versionId": "76f857aadf13ce2471d9aee1f6a0a79b18e3caf887409f62c688286303304b5a",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第四十四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 45,
+      "label": "第四十五条",
+      "text": "第四十五条　合伙协议约定合伙期限的，在合伙企业存续期间，有下列情形之一的，合伙人可以退伙：\n（一）合伙协议约定的退伙事由出现；\n（二）经全体合伙人一致同意；\n（三）发生合伙人难以继续参加合伙的事由；\n（四）其他合伙人严重违反合伙协议约定的义务。\n",
+      "versionId": "ae403f1d615c5e331ffd54d2bab4affc8be02b8d7bb4f5d7da8b03eb928c3193",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第四十五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 46,
+      "label": "第四十六条",
+      "text": "第四十六条　合伙协议未约定合伙期限的，合伙人在不给合伙企业事务执行造成不利影响的情况下，可以退伙，但应当提前三十日通知其他合伙人。\n",
+      "versionId": "e4331a1665c20b1408007adec0d9d6ba412ce3f6b25c6d37a452254d00044fb0",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第四十六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 47,
+      "label": "第四十七条",
+      "text": "第四十七条　合伙人违反本法第四十五条、第四十六条的规定退伙的，应当赔偿由此给合伙企业造成的损失。\n",
+      "versionId": "76a3882cc4c0cd368a1845a46f7e8b6623d06dd9208ca2ce5246f5fd53fac78d",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第四十七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 48,
+      "label": "第四十八条",
+      "text": "第四十八条　合伙人有下列情形之一的，当然退伙：\n（一）作为合伙人的自然人死亡或者被依法宣告死亡；\n（二）个人丧失偿债能力；\n（三）作为合伙人的法人或者其他组织依法被吊销营业执照、责令关闭、撤销，或者被宣告破产；\n（四）法律规定或者合伙协议约定合伙人必须具有相关资格而丧失该资格；\n（五）合伙人在合伙企业中的全部财产份额被人民法院强制执行。\n合伙人被依法认定为无民事行为能力人或者限制民事行为能力人的，经其他合伙人一致同意，可以依法转为有限合伙人，普通合伙企业依法转为有限合伙企业。其他合伙人未能一致同意的，该无民事行为能力或者限制民事行为能力的合伙人退伙。\n退伙事由实际发生之日为退伙生效日。\n",
+      "versionId": "21e1c69c55fdbb9b3098b2bd9cb9bd774942a5464bf5917c51d4a81edd2efef5",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第四十八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 49,
+      "label": "第四十九条",
+      "text": "第四十九条　合伙人有下列情形之一的，经其他合伙人一致同意，可以决议将其除名：\n（一）未履行出资义务；\n（二）因故意或者重大过失给合伙企业造成损失；\n（三）执行合伙事务时有不正当行为；\n（四）发生合伙协议约定的事由。\n对合伙人的除名决议应当书面通知被除名人。被除名人接到除名通知之日，除名生效，被除名人退伙。\n被除名人对除名决议有异议的，可以自接到除名通知之日起三十日内，向人民法院起诉。\n",
+      "versionId": "3cc0010892863f75631101bc98fd11dda49c68386c7eed291d108af6d6461e0c",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第四十九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 50,
+      "label": "第五十条",
+      "text": "第五十条　合伙人死亡或者被依法宣告死亡的，对该合伙人在合伙企业中的财产份额享有合法继承权的继承人，按照合伙协议的约定或者经全体合伙人一致同意，从继承开始之日起，取得该合伙企业的合伙人资格。\n有下列情形之一的，合伙企业应当向合伙人的继承人退还被继承合伙人的财产份额：\n（一）继承人不愿意成为合伙人；\n（二）法律规定或者合伙协议约定合伙人必须具有相关资格，而该继承人未取得该资格；\n（三）合伙协议约定不能成为合伙人的其他情形。\n合伙人的继承人为无民事行为能力人或者限制民事行为能力人的，经全体合伙人一致同意，可以依法成为有限合伙人，普通合伙企业依法转为有限合伙企业。全体合伙人未能一致同意的，合伙企业应当将被继承合伙人的财产份额退还该继承人。\n",
+      "versionId": "83a2407132446d3946d2c404e23527d412b5fb80bd7fb0576bb02ac46758c374",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第五十条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 51,
+      "label": "第五十一条",
+      "text": "第五十一条　合伙人退伙，其他合伙人应当与该退伙人按照退伙时的合伙企业财产状况进行结算，退还退伙人的财产份额。退伙人对给合伙企业造成的损失负有赔偿责任的，相应扣减其应当赔偿的数额。\n退伙时有未了结的合伙企业事务的，待该事务了结后进行结算。\n",
+      "versionId": "cd486f4b388e6e73f407ef42c39538495039b7fd9c2ce50b641f70abf9b5e80d",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第五十一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 52,
+      "label": "第五十二条",
+      "text": "第五十二条　退伙人在合伙企业中财产份额的退还办法，由合伙协议约定或者由全体合伙人决定，可以退还货币，也可以退还实物。\n",
+      "versionId": "0ab41a22d87889851aa5d2cb9544dd149ce8a7cfba7fb9ced204c5259b704416",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第五十二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 53,
+      "label": "第五十三条",
+      "text": "第五十三条　退伙人对基于其退伙前的原因发生的合伙企业债务，承担无限连带责任。\n",
+      "versionId": "c768a5024e0a54350cb293c8a24456fb649fdbb501299dbd5b2157fa1e545585",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第五十三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 54,
+      "label": "第五十四条",
+      "text": "第五十四条　合伙人退伙时，合伙企业财产少于合伙企业债务的，退伙人应当依照本法第三十三条第一款的规定分担亏损。\n",
+      "versionId": "f1ad796887c4b0fc45ac20c8bf1f469eaf387798fc0479c22ca93e8f519c0ec3",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第五十四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 55,
+      "label": "第五十五条",
+      "text": "第五十五条　以专业知识和专门技能为客户提供有偿服务的专业服务机构，可以设立为特殊的普通合伙企业。\n特殊的普通合伙企业是指合伙人依照本法第五十七条的规定承担责任的普通合伙企业。\n特殊的普通合伙企业适用本节规定；本节未作规定的，适用本章第一节至第五节的规定。\n",
+      "versionId": "334a9460ab41883ef9ff55e327e93a4807ccb0f6d9165ae3db6ba91b5ec83e13",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第五十五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 56,
+      "label": "第五十六条",
+      "text": "第五十六条　特殊的普通合伙企业名称中应当标明“特殊普通合伙”字样。\n",
+      "versionId": "fe005352893834d79068d8a19503e9976b7dab489fc0df3ca4d49e1abd1a3251",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第五十六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 57,
+      "label": "第五十七条",
+      "text": "第五十七条　一个合伙人或者数个合伙人在执业活动中因故意或者重大过失造成合伙企业债务的，应当承担无限责任或者无限连带责任，其他合伙人以其在合伙企业中的财产份额为限承担责任。\n合伙人在执业活动中非因故意或者重大过失造成的合伙企业债务以及合伙企业的其他债务，由全体合伙人承担无限连带责任。\n",
+      "versionId": "4d12fc5f363cf0705ab6c2288921faa234ac6bd7bd5dc81b0b55eed00a42bd2f",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第五十七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 58,
+      "label": "第五十八条",
+      "text": "第五十八条　合伙人执业活动中因故意或者重大过失造成的合伙企业债务，以合伙企业财产对外承担责任后，该合伙人应当按照合伙协议的约定对给合伙企业造成的损失承担赔偿责任。\n",
+      "versionId": "f8dca1171687d16e245106952421b7487b7c8ed35739afd090c40a6e04cc4869",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第五十八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 59,
+      "label": "第五十九条",
+      "text": "第五十九条　特殊的普通合伙企业应当建立执业风险基金、办理职业保险。\n执业风险基金用于偿付合伙人执业活动造成的债务。执业风险基金应当单独立户管理。具体管理办法由国务院规定。\n",
+      "versionId": "c98139688c09656bc71b02ce380ccd01cc0ba04f6727298c2b1c6f681241056d",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第五十九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 60,
+      "label": "第六十条",
+      "text": "第六十条　有限合伙企业及其合伙人适用本章规定；本章未作规定的，适用本法第二章第一节至第五节关于普通合伙企业及其合伙人的规定。\n",
+      "versionId": "157084c4f272819153c5a7f9638cb9ecad773b8ae834928f0e22d7d65bdf8912",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第六十条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 61,
+      "label": "第六十一条",
+      "text": "第六十一条　有限合伙企业由二个以上五十个以下合伙人设立；但是，法律另有规定的除外。\n有限合伙企业至少应当有一个普通合伙人。\n",
+      "versionId": "c742986480527bf5c78125775e030ceb5f635ab9f81742538ae05adf548b8e5e",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第六十一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 62,
+      "label": "第六十二条",
+      "text": "第六十二条　有限合伙企业名称中应当标明“有限合伙”字样。\n",
+      "versionId": "4979ca0e485cd6645c58d4177049f0df1ef325fc56c2a3c2168547f723792b05",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第六十二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 63,
+      "label": "第六十三条",
+      "text": "第六十三条　合伙协议除符合本法第十八条的规定外，还应当载明下列事项：\n（一）普通合伙人和有限合伙人的姓名或者名称、住所；\n（二）执行事务合伙人应具备的条件和选择程序；\n（三）执行事务合伙人权限与违约处理办法；\n（四）执行事务合伙人的除名条件和更换程序；\n（五）有限合伙人入伙、退伙的条件、程序以及相关责任；\n（六）有限合伙人和普通合伙人相互转变程序。\n",
+      "versionId": "1efce36ecd35f65138f4f5559a3ba431b4cf39e78ea69183c82c0c8672d5d6a3",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第六十三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 64,
+      "label": "第六十四条",
+      "text": "第六十四条　有限合伙人可以用货币、实物、知识产权、土地使用权或者其他财产权利作价出资。\n有限合伙人不得以劳务出资。\n",
+      "versionId": "e8bf0b1d4b98eb10832e4ca01d9dbf0234599f3464b60347b98b4f367fac75d3",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第六十四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 65,
+      "label": "第六十五条",
+      "text": "第六十五条　有限合伙人应当按照合伙协议的约定按期足额缴纳出资；未按期足额缴纳的，应当承担补缴义务，并对其他合伙人承担违约责任。\n",
+      "versionId": "6cd3a906759722ab877bb99dbaa1ec3812f1264da430f70bed5c34e9ef8c8d0c",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第六十五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 66,
+      "label": "第六十六条",
+      "text": "第六十六条　有限合伙企业登记事项中应当载明有限合伙人的姓名或者名称及认缴的出资数额。\n",
+      "versionId": "bbc521624c829d9caf825a66e9f5f4b05f5f6e04873c0556fae4757c87eae3e6",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第六十六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 67,
+      "label": "第六十七条",
+      "text": "第六十七条　有限合伙企业由普通合伙人执行合伙事务。执行事务合伙人可以要求在合伙协议中确定执行事务的报酬及报酬提取方式。\n",
+      "versionId": "41094751bf92d8668a027acb18950a25f55c8b4236a017e89f7a72b00498a14a",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第六十七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 68,
+      "label": "第六十八条",
+      "text": "第六十八条　有限合伙人不执行合伙事务，不得对外代表有限合伙企业。\n有限合伙人的下列行为，不视为执行合伙事务：\n（一）参与决定普通合伙人入伙、退伙；\n（二）对企业的经营管理提出建议；\n（三）参与选择承办有限合伙企业审计业务的会计师事务所；\n（四）获取经审计的有限合伙企业财务会计报告；\n（五）对涉及自身利益的情况，查阅有限合伙企业财务会计账簿等财务资料；\n（六）在有限合伙企业中的利益受到侵害时，向有责任的合伙人主张权利或者提起诉讼；\n（七）执行事务合伙人怠于行使权利时，督促其行使权利或者为了本企业的利益以自己的名义提起诉讼；\n（八）依法为本企业提供担保。\n",
+      "versionId": "2d5a472e245ad71a3786d39f89fecc339b7531b509451ea065cc18972bc85597",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第六十八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 69,
+      "label": "第六十九条",
+      "text": "第六十九条　有限合伙企业不得将全部利润分配给部分合伙人；但是，合伙协议另有约定的除外。\n",
+      "versionId": "d4750cf41728d58b01e013af1d9dee3a182eaafe101e538de2604eb126903e67",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第六十九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 70,
+      "label": "第七十条",
+      "text": "第七十条　有限合伙人可以同本有限合伙企业进行交易；但是，合伙协议另有约定的除外。\n",
+      "versionId": "95f22d892f6fcaa7c6d9212a9ae0cee8e7ade7620747a3007a1b98e4d475ec0c",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第七十条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 71,
+      "label": "第七十一条",
+      "text": "第七十一条　有限合伙人可以自营或者同他人合作经营与本有限合伙企业相竞争的业务；但是，合伙协议另有约定的除外。\n",
+      "versionId": "b2afffaf688243d569397599eae5ed8c9f9818979a06c1ae91c8076e7ca541ab",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第七十一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 72,
+      "label": "第七十二条",
+      "text": "第七十二条　有限合伙人可以将其在有限合伙企业中的财产份额出质；但是，合伙协议另有约定的除外。\n",
+      "versionId": "ef61339012094be37bbb0de55d13aeee9628f956bbc014fc78b358ac31c6a08c",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第七十二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 73,
+      "label": "第七十三条",
+      "text": "第七十三条　有限合伙人可以按照合伙协议的约定向合伙人以外的人转让其在有限合伙企业中的财产份额，但应当提前三十日通知其他合伙人。\n",
+      "versionId": "81fe0f53e43040b305d09cd30202a55680262ffb6c72a10c3e8138b5c94d8860",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第七十三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 74,
+      "label": "第七十四条",
+      "text": "第七十四条　有限合伙人的自有财产不足清偿其与合伙企业无关的债务的，该合伙人可以以其从有限合伙企业中分取的收益用于清偿；债权人也可以依法请求人民法院强制执行该合伙人在有限合伙企业中的财产份额用于清偿。\n人民法院强制执行有限合伙人的财产份额时，应当通知全体合伙人。在同等条件下，其他合伙人有优先购买权。\n",
+      "versionId": "25b8e371b547e0e0374230aa5929fd6f2a91e6faa3037982f687cbd0f64f4e9d",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第七十四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 75,
+      "label": "第七十五条",
+      "text": "第七十五条　有限合伙企业仅剩有限合伙人的，应当解散；有限合伙企业仅剩普通合伙人的，转为普通合伙企业。\n",
+      "versionId": "45a413e4cfc595d9671ab45b73ac8043c93a33e48c21fd2548808b95956ec415",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第七十五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 76,
+      "label": "第七十六条",
+      "text": "第七十六条　　第三人有理由相信有限合伙人为普通合伙人并与其交易的，该有限合伙人对该笔交易承担与普通合伙人同样的责任。\n有限合伙人未经授权以有限合伙企业名义与他人进行交易，给有限合伙企业或者其他合伙人造成损失的，该有限合伙人应当承担赔偿责任。\n",
+      "versionId": "7f89ba42670db6014eae7d1f60f5f5e54b3b5e3f558e8e673871e10d928005e4",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第七十六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 77,
+      "label": "第七十七条",
+      "text": "第七十七条　新入伙的有限合伙人对入伙前有限合伙企业的债务，以其认缴的出资额为限承担责任。\n",
+      "versionId": "6850528a4a8cac471539213b38c8235d2a614d6d3c590c34aec1f6fcc3722963",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第七十七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 78,
+      "label": "第七十八条",
+      "text": "第七十八条　有限合伙人有本法第四十八条第一款第一项、第三项至第五项所列情形之一的，当然退伙。\n",
+      "versionId": "c7f409970df2df146798d235602fbddcb4fe14be71c9b8bce40063828bcfa40b",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第七十八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 79,
+      "label": "第七十九条",
+      "text": "第七十九条　作为有限合伙人的自然人在有限合伙企业存续期间丧失民事行为能力的，其他合伙人不得因此要求其退伙。\n",
+      "versionId": "db0c71d07d7ab6991ec401c9e111d5d236769aaaad7b3a0f2c5dde1703e9a79f",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第七十九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 80,
+      "label": "第八十条",
+      "text": "第八十条　作为有限合伙人的自然人死亡、被依法宣告死亡或者作为有限合伙人的法人及其他组织终止时，其继承人或者权利承受人可以依法取得该有限合伙人在有限合伙企业中的资格。\n",
+      "versionId": "d6b52bbc85ebf454bcdf4d0b6f0975a714b3f730b65d9a5cbcec16b895580f50",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第八十条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 81,
+      "label": "第八十一条",
+      "text": "第八十一条　有限合伙人退伙后，对基于其退伙前的原因发生的有限合伙企业债务，以其退伙时从有限合伙企业中取回的财产承担责任。\n",
+      "versionId": "79876b6381329b5ef137c196500b2385f6efce67d36add2fe9f123eaa13516da",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第八十一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 82,
+      "label": "第八十二条",
+      "text": "第八十二条　除合伙协议另有约定外，普通合伙人转变为有限合伙人，或者有限合伙人转变为普通合伙人，应当经全体合伙人一致同意。\n",
+      "versionId": "977748eecffb59f55a027449991024906a1601a4f3df8fd897a91307b9ce6341",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第八十二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 83,
+      "label": "第八十三条",
+      "text": "第八十三条　有限合伙人转变为普通合伙人的，对其作为有限合伙人期间有限合伙企业发生的债务承担无限连带责任。\n",
+      "versionId": "c21093e3b3fd27066df14537636a999ce4c18d340925ec177a291952ae08b318",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第八十三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 84,
+      "label": "第八十四条",
+      "text": "第八十四条　普通合伙人转变为有限合伙人的，对其作为普通合伙人期间合伙企业发生的债务承担无限连带责任。\n",
+      "versionId": "9ba6bab93e6cb3c1b108fd0a5957bcbfbcff6ea561c9a74347e244a792b69aa6",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第八十四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 85,
+      "label": "第八十五条",
+      "text": "第八十五条　合伙企业有下列情形之一的，应当解散：\n（一）合伙期限届满，合伙人决定不再经营；\n（二）合伙协议约定的解散事由出现；\n（三）全体合伙人决定解散；\n（四）合伙人已不具备法定人数满三十天；\n（五）合伙协议约定的合伙目的已经实现或者无法实现；\n（六）依法被吊销营业执照、责令关闭或者被撤销；\n（七）法律、行政法规规定的其他原因。\n",
+      "versionId": "8b0de634b9d4e58a976cba2756c558318f8f2ff0e82deaa3e4bf6a307ac21132",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第八十五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 86,
+      "label": "第八十六条",
+      "text": "第八十六条　合伙企业解散，应当由清算人进行清算。\n清算人由全体合伙人担任；经全体合伙人过半数同意，可以自合伙企业解散事由出现后十五日内指定一个或者数个合伙人，或者委托第三人，担任清算人。\n自合伙企业解散事由出现之日起十五日内未确定清算人的，合伙人或者其他利害关系人可以申请人民法院指定清算人。\n",
+      "versionId": "4565502bc6813cdec4b2d89a570126a0175c88e6cc404a8105ff76b23926a3a5",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第八十六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 87,
+      "label": "第八十七条",
+      "text": "第八十七条　清算人在清算期间执行下列事务：\n（一）清理合伙企业财产，分别编制资产负债表和财产清单；\n（二）处理与清算有关的合伙企业未了结事务；\n（三）清缴所欠税款；\n（四）清理债权、债务；\n（五）处理合伙企业清偿债务后的剩余财产；\n（六）代表合伙企业参加诉讼或者仲裁活动。\n",
+      "versionId": "e55c4c1f35d3f9ce5fabecee31380ad596b19ca8e8a78fbde9206d48c0ba3c52",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第八十七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 88,
+      "label": "第八十八条",
+      "text": "第八十八条　清算人自被确定之日起十日内将合伙企业解散事项通知债权人，并于六十日内在报纸上公告。债权人应当自接到通知书之日起三十日内，未接到通知书的自公告之日起四十五日内，向清算人申报债权。\n债权人申报债权，应当说明债权的有关事项，并提供证明材料。清算人应当对债权进行登记。\n清算期间，合伙企业存续，但不得开展与清算无关的经营活动。\n",
+      "versionId": "01b716134c7e3be45c0bf4699c561cf4e81b16e013e7c9492983d2629b766ae6",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第八十八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 89,
+      "label": "第八十九条",
+      "text": "第八十九条　合伙企业财产在支付清算费用和职工工资、社会保险费用、法定补偿金以及缴纳所欠税款、清偿债务后的剩余财产，依照本法第三十三条第一款的规定进行分配。\n",
+      "versionId": "27aae6d4b1f61d7640e598fa8b67cff62ed90cb0339b02d37b5c3df04aff490f",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第八十九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 90,
+      "label": "第九十条",
+      "text": "第九十条　清算结束，清算人应当编制清算报告，经全体合伙人签名、盖章后，在十五日内向企业登记机关报送清算报告，申请办理合伙企业注销登记。\n",
+      "versionId": "9b4c42a17a28ec747db572de0347bcac5f1bafd33860b6cdf1c6aa8b63155223",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第九十条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 91,
+      "label": "第九十一条",
+      "text": "第九十一条　合伙企业注销后，原普通合伙人对合伙企业存续期间的债务仍应承担无限连带责任。\n",
+      "versionId": "829e458a762bd6c290f705cfca817aedd3a5de16430c9c0ce629e6a07fcc3b30",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第九十一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 92,
+      "label": "第九十二条",
+      "text": "第九十二条　合伙企业不能清偿到期债务的，债权人可以依法向人民法院提出破产清算申请，也可以要求普通合伙人清偿。\n合伙企业依法被宣告破产的，普通合伙人对合伙企业债务仍应承担无限连带责任。\n",
+      "versionId": "0ca92842b071c98929e3a4cbdbe31ceb589fbc00f8f2efd3d02c9ab9b909ff83",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第九十二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 93,
+      "label": "第九十三条",
+      "text": "第九十三条　违反本法规定，提交虚假文件或者采取其他欺骗手段，取得合伙企业登记的，由企业登记机关责令改正，处以五千元以上五万元以下的罚款；情节严重的，撤销企业登记，并处以五万元以上二十万元以下的罚款。\n",
+      "versionId": "0e5953823cdbdb7390507b418756a16e2b826450c19f1e1e86246403c8de8c1c",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第九十三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 94,
+      "label": "第九十四条",
+      "text": "第九十四条　违反本法规定，合伙企业未在其名称中标明“普通合伙”、“特殊普通合伙”或者“有限合伙”字样的，由企业登记机关责令限期改正，处以二千元以上一万元以下的罚款。\n",
+      "versionId": "1a0ef9921e84436c5146034b3a831b5aba46f739c67fed21b4ca6f1951a866e6",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第九十四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 95,
+      "label": "第九十五条",
+      "text": "第九十五条　违反本法规定，未领取营业执照，而以合伙企业或者合伙企业分支机构名义从事合伙业务的，由企业登记机关责令停止，处以五千元以上五万元以下的罚款。\n合伙企业登记事项发生变更时，未依照本法规定办理变更登记的，由企业登记机关责令限期登记；逾期不登记的，处以二千元以上二万元以下的罚款。\n合伙企业登记事项发生变更，执行合伙事务的合伙人未按期申请办理变更登记的，应当赔偿由此给合伙企业、其他合伙人或者善意第三人造成的损失。\n",
+      "versionId": "79abac83f91a9193a8dafe2b7b127268312bb507633b4cf26dce6ca04c4be5d5",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第九十五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 96,
+      "label": "第九十六条",
+      "text": "第九十六条　合伙人执行合伙事务，或者合伙企业从业人员利用职务上的便利，将应当归合伙企业的利益据为己有的，或者采取其他手段侵占合伙企业财产的，应当将该利益和财产退还合伙企业；给合伙企业或者其他合伙人造成损失的，依法承担赔偿责任。\n",
+      "versionId": "89e759e42d3d017b77a85a5754045e69a1097f5ca7f0956bb81cecec767412ee",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第九十六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 97,
+      "label": "第九十七条",
+      "text": "第九十七条　合伙人对本法规定或者合伙协议约定必须经全体合伙人一致同意始得执行的事务擅自处理，给合伙企业或者其他合伙人造成损失的，依法承担赔偿责任。\n",
+      "versionId": "0f87c7340a915f328a47a5f629f198cc5ebb741121c220abfb64f4c2ee950d44",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第九十七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 98,
+      "label": "第九十八条",
+      "text": "第九十八条　不具有事务执行权的合伙人擅自执行合伙事务，给合伙企业或者其他合伙人造成损失的，依法承担赔偿责任。\n",
+      "versionId": "407c7be00c687e664a4c19df32b76d633cc0ef654f2fa8ddb16e36749a1c5afd",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第九十八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 99,
+      "label": "第九十九条",
+      "text": "第九十九条　合伙人违反本法规定或者合伙协议的约定，从事与本合伙企业相竞争的业务或者与本合伙企业进行交易的，该收益归合伙企业所有；给合伙企业或者其他合伙人造成损失的，依法承担赔偿责任。\n",
+      "versionId": "6f7dd807ceb226016b98d048d4bda0e2eb937bf8e2a8427c7adf167d0303d0c4",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第九十九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 100,
+      "label": "第一百条",
+      "text": "第一百条　清算人未依照本法规定向企业登记机关报送清算报告，或者报送清算报告隐瞒重要事实，或者有重大遗漏的，由企业登记机关责令改正。由此产生的费用和损失，由清算人承担和赔偿。\n",
+      "versionId": "eb8410c4018a26281cb24c9e959c1ce6f68b35547119aa77854e8fe0eec6fb61",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第一百条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 101,
+      "label": "第一百零一条",
+      "text": "第一百零一条　清算人执行清算事务，牟取非法收入或者侵占合伙企业财产的，应当将该收入和侵占的财产退还合伙企业；给合伙企业或者其他合伙人造成损失的，依法承担赔偿责任。\n",
+      "versionId": "c8837535ae605969a7657dd7efe45069af00fb0e8df12387035c9a62789d0aa3",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第一百零一条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 102,
+      "label": "第一百零二条",
+      "text": "第一百零二条　清算人违反本法规定，隐匿、转移合伙企业财产，对资产负债表或者财产清单作虚假记载，或者在未清偿债务前分配财产，损害债权人利益的，依法承担赔偿责任。\n",
+      "versionId": "368e1fa34ec8a5de1207003187dd6eb20938a115d344446f209ae2091032db6a",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第一百零二条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 103,
+      "label": "第一百零三条",
+      "text": "第一百零三条　合伙人违反合伙协议的，应当依法承担违约责任。\n合伙人履行合伙协议发生争议的，合伙人可以通过协商或者调解解决。不愿通过协商、调解解决或者协商、调解不成的，可以按照合伙协议约定的仲裁条款或者事后达成的书面仲裁协议，向仲裁机构申请仲裁。合伙协议中未订立仲裁条款，事后又没有达成书面仲裁协议的，可以向人民法院起诉。\n",
+      "versionId": "e280b4f691d6b19f45d191a7adfbc93360dce2e96f3b0f08166ad420df4bd34d",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第一百零三条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 104,
+      "label": "第一百零四条",
+      "text": "第一百零四条　有关行政管理机关的工作人员违反本法规定，滥用职权、徇私舞弊、收受贿赂、侵害合伙企业合法权益的，依法给予行政处分。\n",
+      "versionId": "03db591cad75ebd9f20305b5b779a50ef57cbbbd670254acf0a9eebfe8970fb6",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第一百零四条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 105,
+      "label": "第一百零五条",
+      "text": "第一百零五条　违反本法规定，构成犯罪的，依法追究刑事责任。\n",
+      "versionId": "84f827464f2678e20f714b1b0e8267cd64776f4397fe4ff57b0e6bfe0a7e4026",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第一百零五条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 106,
+      "label": "第一百零六条",
+      "text": "第一百零六条　违反本法规定，应当承担民事赔偿责任和缴纳罚款、罚金，其财产不足以同时支付的，先承担民事赔偿责任。\n",
+      "versionId": "f09feb203f18b097c552566929021a0d19fa53e32c436e5e7120ffa601d1ea6a",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第一百零六条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 107,
+      "label": "第一百零七条",
+      "text": "第一百零七条　非企业专业服务机构依据有关法律采取合伙制的，其合伙人承担责任的形式可以适用本法关于特殊的普通合伙企业合伙人承担责任的规定。\n",
+      "versionId": "dcd0f9ff3f9ddba9f4ce8e0602893360315e424ea8460af6d50180f3f9ea34d4",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第一百零七条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 108,
+      "label": "第一百零八条",
+      "text": "第一百零八条　外国企业或者个人在中国境内设立合伙企业的管理办法由国务院规定。\n",
+      "versionId": "dbddc82adbee60b965acc68314d7822ee384fb2b15477a295f689c75d28dc701",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第一百零八条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    },
+    {
+      "number": 109,
+      "label": "第一百零九条",
+      "text": "第一百零九条　本法自2007年6月1日起施行。\n",
+      "versionId": "6bee8cdf580cffd9f70cc82c59f9ec89010ec5c5e401420ab23a119711a7e7cb",
+      "status": "draft",
+      "basis": "《中华人民共和国合伙企业法》第一百零九条",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_28f19c7b1d204e69a131292d0b793078.html"
+    }
+  ]
+}
