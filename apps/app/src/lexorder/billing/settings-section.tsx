@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -41,7 +42,7 @@ function SettingsEditor({ client, initial }: { client: LegalworkServerClient; in
 
 export function BillingSettingsSection({ client }: { client: LegalworkServerClient }) {
   const settings = useQuery({ queryKey: billingQueryKey(client, "settings"), queryFn: ({ signal }) => getBillingSettings(client, signal) });
-  return <BillingSection title="律所收费与收款账户">
+  return <BillingSection title={t("lexorder.billing.settings")}>
     {settings.isPending && <p role="status">正在加载收费设置…</p>}
     <BillingError error={settings.error} retry={() => void settings.refetch()} />
     {settings.data && <SettingsEditor key={client.baseUrl + ":" + client.credentialScope} client={client} initial={settings.data} />}

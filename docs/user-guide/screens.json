@@ -91,6 +91,21 @@
   ],
   "panels": [
     {
+      "id": "lexorder-billing",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/billing/billing-panel.tsx"
+    },
+    {
+      "id": "lexorder-finance",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/ledger/finance-ledger-page.tsx"
+    },
+    {
+      "id": "lexorder-billing-settings",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/billing/settings-section.tsx"
+    },
+    {
       "id": "lexorder-cn-ocr",
       "guide": "models-fusion.md",
       "source": "apps/app/src/react-app/domains/settings/pages/ocr-settings-section.tsx"

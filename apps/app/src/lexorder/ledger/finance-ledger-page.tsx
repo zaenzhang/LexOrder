@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useDeferredValue, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -46,7 +47,7 @@ function FinanceLedgerContent({ client, onOpenMatter }: { client: LegalworkServe
   return <main className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-8">
     <section className="mx-auto max-w-7xl space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div><h1 className="font-heading text-2xl font-semibold">财务台账</h1>
+        <div><h1 className="font-heading text-2xl font-semibold">{t("lexorder.billing.finance")}</h1>
           <p className="mt-2 text-sm text-[var(--lw-text-secondary)]">按案件查看应收、发票、收款和账龄。各币种分别汇总，未收按尚未分配收款的应收余额计算。</p>
         </div>
         <div className="flex flex-wrap gap-2">

@@ -1,3 +1,4 @@
+import { BillingPanel } from "@/lexorder/billing/billing-panel";
 import { ChronologyEntry } from "@/lexorder/chronology/chronology-panel";
 import { desktopBridge } from "@/app/lib/desktop";
 import { RedactionButton } from "@/lexorder/redaction/redaction-preview";
@@ -290,6 +291,7 @@ export function ProjectHome(props: {
         <DeadlineCandidatesPanel key={workspaceId} client={client} workspaceId={workspaceId} active={props.active} />
         <ServiceRecordsPanel client={client} workspaceId={workspaceId} />
         <MatterFeedPanel client={client} workspaceId={workspaceId} />
+        <BillingPanel key={workspaceId} client={client} workspaceId={workspaceId} />
 
         <ContextMenu>
         <ContextMenuTrigger render={<section aria-label={t("projects.notes")} />}>
