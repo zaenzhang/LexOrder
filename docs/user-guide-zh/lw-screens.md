@@ -1,79 +1,187 @@
-# 找到某个界面，了解它的用途
+# 界面覆盖表：入口、使用条件与手册
 
-当你知道想做什么、却不知道从哪里开始时，请看这张导览表。助手可以查阅随应用附带的[界面清单](../user-guide/screens.json)，了解当前版本的路由和设置，再到运行中的应用里确认能否访问。手册里提到某个可选界面，不代表它已安装或已启用。
+不知道某项功能在哪里时，先查下面的入口，再打开对应指南。按办案目标查阅可用[总索引](00-index.md)，常用问题见[常见问题](23-faq.md)。
 
-## 主导航与项目页面
+**核对范围：**本表按 2026-12-06 的 [`main@886cb4f`](https://github.com/zaenzhang/Lexorder-lw/commit/886cb4f9f90be5c51bf53d72c165a7367753ab4b) 静态源码逐项核对，覆盖 `apps/app/src/lexorder/` 的页面与弹窗，以及主导航、项目首页、会话和设置的挂载位置，已纳入收费与发票、邮箱与微信、群机器人及 Windows WPS 外部打开接入。它不是安装包实机验收记录。并行集成、安装版本、平台与组织设置都可能改变可见入口；以当前应用显示和本表注明的条件为准。
 
-| 界面 | 用途 | 指南 |
-| --- | --- | --- |
-| 欢迎页 | 首次运行时设置账户、文件夹、音频和集成 | [快速上手](lw-getting-started.md) |
-| 为应用内浏览器保存登录信息 | 保存你在法律检索网站的登录信息，供你和你的智能体使用 | [检索数据库](lw-integrations.md#研究数据库) |
-| 设置上方的 帮助 | 在你最近使用的项目中打开空白会话；登录后可联系值班的支持人员 | [在会话中获取支持](lw-troubleshooting.md#在会话中获取支持) |
-| 主页 / 新对话 | 开始与助手对话、添加输入材料并选择模型 | [会话](lw-workspaces-chats.md) |
-| 会话和文档标签页，查看 > 选择标签页 | 继续工作，用 Cmd/Ctrl+1–9 切换标签页，处理审批请求，查看文件并使用终端 | [会话](lw-workspaces-chats.md)、[文件](lw-files-documents.md) |
-| 会话右上角的盾牌图标 | 选择该会话的沙盒和网络设置，恢复继承，或重试状态检查 | [沙盒](lw-settings-privacy.md#沙盒) |
-| 会话右上角或回复下方的费用金额 | 查看估算的提示词和会话费用、模型用量和令牌详情；在 设置 > 自定义 > 显示费用 中启用 | [费用](lw-settings-privacy.md#显示提示词和会话费用) |
-| 输入框上方的消息队列 | 编辑或调整待发送消息的顺序；用 引导 让某条消息在下一步发出，而不中断当前工作 | [用排队消息引导助手](lw-workspaces-chats.md#用排队消息引导) |
-| 需要登录信息 卡片 | 直接在会话中保存缺少的网站登录信息，让浏览器任务继续 | [浏览器密码](lw-settings-privacy.md#浏览器密码) |
-| 管理已保存的登录 | 编辑已有账户，并用 添加 URL 管理它的起始页面和登录网站 | [已保存的登录 URL](lw-integrations.md#为已有登录添加-url) |
-| 填充已保存的登录信息 | 在浏览器登录栏中选择已保存的账户，并填入其用户名和密码 | [浏览器密码](lw-settings-privacy.md#浏览器密码) |
-| 项目 | 从项目目录中选择案件或工作上下文 | [项目](lw-projects-sharing.md) |
-| 工作区标签栏 > + > 后台 | 在工作区标签页中打开通讯录及其已保存的视图 | [后台](lw-back-office.md) |
-| 后台 > 创建 | 用与项目和关联选择器相同的简短表单创建记录 | [后台](lw-back-office.md) |
-| 后台 > 数据模型 > 对象 > 设置 | 选择哪些字段直接显示在简短创建表单中 | [简短表单](lw-back-office.md#选择简短表单中的字段) |
-| 后台 > 记录 > 历史 | 查看更改、对比之前的值、核对归属，并下载带签名的历史记录 | [后台历史](lw-back-office.md#历史与验证) |
-| 项目首页 | 直接关联案件、客户、人员或机构；通过关联案件查看客户、备注和即将到来的期限 | [项目](lw-projects-sharing.md) |
-| 项目首页 > 证据目录 | 选择案件材料，编辑并保存证据清单，然后导出对应的中文 Word 目录和带编号、书签的 PDF | [证据目录](lw-evidence-catalog.md) |
-| 项目首页 > 期限、模板、短信、送达和案件动态 | 计算并确认候选期限、生成文书草稿、导入短信，并查看已记录的变更 | [大陆办案工具](lw-lexorder-mainland.md) |
-| 项目会话 > 引注核对；审阅库 > 导入审阅包 | 核对会话中的引注，并导入可复用的审阅提示词 | [大陆办案工具](lw-lexorder-mainland.md) |
-| 导航栏 > 短信收件箱 / 案件台账 / 今日 | 查看短信导入、案件字段以及当前期限或变更 | [大陆办案工具](lw-lexorder-mainland.md) |
-| 创建项目 > 模板 | 选择可用的快捷操作和项目详情 | [项目](lw-projects-sharing.md) |
-| 项目首页 / 创建项目 > 自定义字段 | 编辑字段名称、类型、快捷操作和记录选择规则 | [项目](lw-projects-sharing.md) |
-| 项目文件 | 本地文件和已关联的存储，附带导入和文档面板 | [文件](lw-files-documents.md)、[存储](lw-connected-storage.md) |
-| 项目会话 | 属于某个项目的对话 | [会话](lw-workspaces-chats.md) |
-| 任务 / 收件箱 与 项目任务 | 管理有负责人、状态、截止日期和附件的工作 | [任务](lw-tasks-intake.md) |
-| 日历 与 项目日历 | 查看任务、期限和已连接的日程；按周滚动并阅读日程详情 | [日历](lw-calendar.md) |
-| 定时任务 | 在指定时间或按重复周期运行提示词 | [定时任务](lw-scheduled-tasks.md) |
-| 工作流 | 维护工作流、审阅提示词集和技能 | [工作流](lw-skills-workflows.md) |
-| 项目表格审阅 | 对多份文档提出同样的问题，并查看带引注的回答 | [表格审阅](lw-reviews.md) |
-| 项目仪表板和仪表板文件 | 保存预览、复制到项目或 Wiki、重命名、导出并重新打开仪表板 | [仪表板](lw-dashboards.md) |
-| Wiki、设置 > 智能体访问、源文件标签页 | 维护可复用的知识；控制智能体审批；在单独的查看器标签页中打开源文档 | [Wiki](lw-wiki.md) |
-| Wiki：法律研究 / Rechtliche Recherche、初始结构选择器、法律领域和适用法域索引 | 自动或通过 添加 Wiki 创建研究 Wiki；自动整理法律发现和来源；审阅草稿或允许后台归档 | [法律研究知识库](lw-wiki.md#你的法律研究知识库) |
-| 录音 / 录音记录 | 录制音频、导入录音并查看转写稿 | [音频](lw-audio.md) |
-| 评测 | 对照基准任务和评判标准比较模型表现 | [评测](lw-evaluations.md) |
+最新增量已复核加载与空态、币种字段文字、保存与下载提示及重试操作。此次界面反馈调整没有新增页面挂载，下表的开放与待接入状态保持不变。
 
-打开某个项目或更改筛选条件，可能会显示汇总列表中隐藏的内容。
+| 标记 | 本表的含义 |
+| --- | --- |
+| 已开放 | 已找到路由或被用户入口挂载的组件。表示存在入口，不保证当前服务器、外部账号和运行依赖都可用。 |
+| 条件开放 | 入口或操作需要桌面环境、案件、会话、连接、组织设置或文件类型等条件。 |
+| 待接入 | 已有组件或使用说明，但本次核对的共享入口尚未接上；不能按已有菜单指导用户操作。 |
+| 隐藏 / 保留入口 | 默认不在导航列出、被发行开关关闭，或仅保留兼容路由。 |
+| 动态界面 | 根据案件、文件、插件、表单定义或运行结果生成，只覆盖通用操作，不能逐个预先列出。 |
 
-## 设置
+“源码依据”编号用于维护者复核，完整路径列在文末。普通使用者只需阅读“入口”和“手册”。
 
-| 界面 | 它回答的问题 | 指南 |
-| --- | --- | --- |
-| 概览 | 我要找的设置在哪里？ | [设置](lw-settings-privacy.md) |
-| 账户 | 我登录的是哪家律所？有哪些套餐、模型和用量？ | [设置](lw-settings-privacy.md) |
-| AI 提供商 | 如何连接聊天模型、设置 Fusion、OCR 或 JEV？ | [模型](lw-models-fusion.md) |
-| 表格审阅 | 新建审阅使用哪种推理模式、模型和概率阈值？ | [表格审阅](lw-reviews.md) |
-| 录音：模型 | 应该用哪个转写来源、语言和已下载的模型？ | [录音设置](lw-recorder-settings.md) |
-| 录音：随处听写 | 如何设置快捷键、麦克风、触发方式和启动行为？ | [录音设置](lw-recorder-settings.md) |
-| 录音：会议 | 会议检测、会议摘要、迷你栏显示和屏幕共享时的可见性如何运作？ | [录音设置](lw-recorder-settings.md) |
-| Office 加载项 | 如何安装并连接 Office 侧边栏？ | [Office 加载项](lw-office-addins.md) |
-| 集成：分类目录和连接器详情 | 如何连接外部服务、直接用 Microsoft 登录，或管理 OAuth 应用覆盖设置？ | [集成](lw-integrations.md)、[邮件](lw-email.md) |
-| 集成：奥地利 RIS | 如何启用奥地利法律检索、测试访问或停用本地 API 工具？ | [奥地利 RIS](lw-integrations.md#奥地利-ris) |
-| 集成：文件与存储 | 云盘和网络共享在哪里配置？ | [存储](lw-connected-storage.md) |
-| 工作流：技能 | 如何安装、查看或共享可复用的指令？ | [工作流](lw-skills-workflows.md)、[集成](lw-integrations.md) |
-| 个性化 | 写作指令、语气和旧版记忆控制在哪里？ | [设置](lw-settings-privacy.md) |
-| 通知 | 哪些任务事件会产生通知或角标？ | [任务](lw-tasks-intake.md) |
-| 工具权限 | 助手可以自动做哪些事？ | [设置](lw-settings-privacy.md) |
-| 自定义 | 如何更改语言、外观、项目默认值和 显示费用？ | [设置](lw-settings-privacy.md)、[本地化](lw-localization.md) |
-| 自定义 > Lexorder 研究、规则包和监测设置 | 查看来源覆盖范围和已安装的规则包；配置追踪和检索服务 | [大陆办案工具](lw-lexorder-mainland.md) |
-| 环境变量 | 如何保存浏览器密码、使用自动填充并应用环境变更？ | [设置](lw-settings-privacy.md) |
-| 隐私 | 使用统计和在线目录更新如何运作？ | [设置](lw-settings-privacy.md) |
-| 关闭或重启前的 有未保存的更改 | 保存或放弃待处理的工作流和文件修改，或打开受影响的文件 | [未保存的更改](lw-settings-privacy.md#关闭或重启时有未保存的更改) |
-| 更新 | 当前运行的是哪个版本/通道？如何安装更新？ | [故障排查](lw-troubleshooting.md) |
-| 工作区权限 | 这个工作区可以访问哪些文件夹？ | [设置](lw-settings-privacy.md) |
-| 高级 / 恢复 / 调试 | 当这些诊断界面可用时，如何检查或修复运行环境？ | [故障排查](lw-troubleshooting.md) |
+## 一、主导航与项目页面
 
-> 国内版说明：账户页中的套餐，以及隐私页中的使用统计，在律迹国内版默认关闭。
+| 实际界面或入口 | 状态与使用条件 | 手册 | 源码依据 |
+| --- | --- | --- | --- |
+| 欢迎页 | 条件开放：首次运行或进入欢迎流程；国内版不显示使用统计同意项。 | [快速上手](00-quick-start.md)、[初次使用](lw-getting-started.md) | R、F |
+| 主页 / 新对话 | 已开放；主页为 `/home`，发送需要可用模型与服务连接。 | [会话](lw-workspaces-chats.md)、[模型](02-models.md) | R |
+| 助手 | 条件开放：由已注册的助手动作和个人导航设置决定，使用独立助手上下文。 | [助手](lw-assistant.md) | R |
+| 项目 / 新建项目 | 已开放；创建时可选默认适用法域。 | [项目](lw-projects-sharing.md)、[法域与案件信息](01-jurisdiction.md) | R、B |
+| 项目首页 | 已开放；选中案件后查看案件信息、任务、期限、笔记和录音等。 | [项目](lw-projects-sharing.md)、[大陆案件工具](lw-lexorder-mainland.md) | P |
+| 项目文件 | 已开放；本地材料、关联存储与随文件类型变化的预览。 | [文件与文档](lw-files-documents.md)、[关联存储](lw-connected-storage.md) | R、P |
+| 本地文件链接菜单 → 打开方式 → WPS | 条件开放：Windows 桌面已接入 WPS 发现与实际启动；仅在发现适合当前文件类型的已安装组件时显示。远程文件需先取得本地可访问副本。这是外部打开入口，独立 WPS 侧边栏见待接入表。 | [用 WPS 打开文件](15-integrations.md)、[文件与文档](lw-files-documents.md) | X |
+| 项目会话、会话列表、文档标签页 | 已开放；文件、终端和会话工具在工作区内打开，不是新的案件。 | [会话](lw-workspaces-chats.md)、[文件与文档](lw-files-documents.md) | R、C |
+| 任务 / 项目任务 | 已开放；分别提供跨案件及案件内的范围。 | [任务与收件箱](lw-tasks-intake.md) | R、P |
+| 日历 / 项目日历 | 已开放；创建订阅链接仍取决于账号服务能力。 | [日历](lw-calendar.md)、[中国期限](03-deadlines.md)、[日历订阅](15-integrations.md) | R |
+| 定时任务 | 已开放；运行需要对应服务器在线及任务所需模型、连接可用。 | [定时任务](lw-scheduled-tasks.md) | R、P |
+| 工作流 / 提示词 / 技能 | 已开放；资源列表随安装情况变化。 | [工作流与技能](lw-skills-workflows.md) | R、S |
+| 项目表格审阅 | 已开放；先进入案件，再选择材料、审阅集或提示词。 | [表格审阅](lw-reviews.md)、[审查包与来源](06-reviews-research.md) | R、B |
+| 项目仪表板 | 已开放；具体图表和页面由文件内容生成。 | [仪表板](lw-dashboards.md) | R |
+| Wiki / Wiki 会话 | 已开放；知识库列表、源文件和编辑页面随已有 Wiki 变化。 | [Wiki](lw-wiki.md) | R |
+| 后台 | 已开放；主导航可进入案件后台，通讯录、对象和记录界面由后台数据模型决定。 | [后台](lw-back-office.md) | R |
+| 后台顶部 → 收费台账 | 已开放；按钮进入 `/home?lexorder=finance`，按案件查看应收、发票、收款、账龄及导出 Excel。按钮位于普通后台导航，计时页及嵌入记录页不显示；这与“案件台账”是不同页面。 | [收费台账与账龄](14-billing.md#7-看收费台账与账龄)、[案件台账](09-ledger-watch.md) | R、O、L、A |
+| 工时跟踪 | 条件开放：计时配置未停用时显示；这是上游计时功能。 | [时间记录](lw-time-tracking.md) | R、S |
+| 录音 / 录音记录 | 条件开放：受桌面运行能力、设备权限、转写模型和组织配置影响。 | [录音](lw-audio.md)、[转写](11-transcription.md) | R、S |
+| 评测 | 条件开放：主导航中有入口，可被组织设置关闭，任务和运行报告动态生成。 | [评测](lw-evaluations.md) | R、S |
+| 导航栏 → 今日 | 已开放；`/home?lexorder=today`，汇总已登记期限、任务日期和候选事项。 | [台账与今日](09-ledger-watch.md) | R、L |
+| 导航栏 → 案件台账 | 已开放；`/home?lexorder=ledger`，筛选案件、导入 CSV / Excel、导出 Excel。 | [案件台账](09-ledger-watch.md) | R、L |
+| 导航栏 → 粘贴法院短信 | 已开放；`/home?lexorder=sms`。按钮实际叫“粘贴法院短信”，历史记录在其中查看。 | [短信与送达](08-sms-service.md) | R、L |
+| 导航栏底部 → 帮助 | 已开放；可打开帮助会话。联系支持人员等选项另受账号和服务状态影响。 | [故障排除](lw-troubleshooting.md) | R |
 
-## 选对类型
+主导航可以在自定义布局中调整，项目导航也会随当前案件变化。没有显示某个导航项时，应先区分个人隐藏、组织停用、平台限制和待接入。
 
-**项目**承载一个案件的上下文。**会话**是在该上下文中的一段对话。**任务**记录待办的工作。**工作流**描述如何完成一项可重复的工作。**日历期限**记录需要留意的日期。**定时任务**会启动一次助手运行。**审阅**保存对多份文档的回答。**Wiki**存放可复用的知识。保存其中一种，不会自动创建其他几种。
+## 二、案件工具与会话内入口
+
+| 实际界面或入口 | 状态与当前边界 | 手册 | 源码依据 |
+| --- | --- | --- | --- |
+| 新建项目 → 适用法域 | 已开放；创建时使用当前选择，不由界面语言推断。 | [法域与案件信息](01-jurisdiction.md) | B、L |
+| 案件标题旁 → 法院地、准据法摘要 → 编辑案件法域 | 界面已开放，已挂载多法域编辑器；基线服务端保存接点仍只消费 `forum`，准据法、比较法、核对日期和并发校验的完整保存尚待集成。 | [法域与案件信息](01-jurisdiction.md)、[多法域与同步](19-jurisdictions-sync.md) | P、L、A |
+| 项目首页 → 案件信息 | 已开放；填写当事人、法院、案由等已接入字段。程序类型和仲裁机构扩展见待接入表。 | [案件信息](01-jurisdiction.md) | P、L |
+| 项目首页 → 新建文书 | 已开放；选项由模板目录返回。已随包的委托代理合同、收费确认书、仲裁及行政、执行、程序申请模板可由现有模板列表出现，不以收费或仲裁设置页挂载为前提。 | [文书起草与标识](05-drafting.md)、[收费](14-billing.md)、[仲裁](18-arbitration.md)、[程序模板](contentb-procedure-templates.md) | P、L、A |
+| 项目首页 → 收费与发票 → 收费约定 | 已开放；收费区块在首页内容中，向下滚动可见，不是标题栏按钮。可登记和编辑计时、按件、风险或混合收费约定。 | [收费约定](14-billing.md) | P、L、A |
+| 收费与发票 → 应收与账单 | 已开放；选择收费约定后预览计算、登记应收、冲销更正及生成中文账单。页签正文标题为“应收与中文账单”。 | [应收与中文账单](14-billing.md) | P、L、A |
+| 收费与发票 → 开票登记 | 已开放；记录开票申请、实际开票、红冲和作废。页面维护票据记录，不代替外部开票系统。 | [开票登记](14-billing.md) | P、L、A |
+| 收费与发票 → 收款与对账 | 已开放；登记收款、退款及应收和发票分配，核对已保存的分配关系。 | [收款与对账](14-billing.md) | P、L、A |
+| 案件对话 → 请助手读取或登记账务 | 已开放；已有收费、票据及收费台账工具。需明确提供实际业务事实，保存后可在上述页面核对。 | [收费、回款与发票](14-billing.md) | A |
+| 项目首页 → 证据目录 → 添加材料 | 已开放；文件选择器只列支持的材料，可进入子文件夹。 | [证据目录与出件](04-evidence.md)、[证据操作详解](lw-evidence-catalog.md) | P、L |
+| 证据目录 → 主张与证据 | 已开放；在同一窗口切换视图，保存主张、证据与证明关系。 | [主张与证据](04-evidence.md#主张与证据) | L |
+| 证据目录 → Word/WPS 转 PDF | 条件开放：按钮已挂载；实际转换需要本机桌面转换能力和相应 Office/WPS 组件，远程案件不提供本机转换函数。 | [证据与转换](04-evidence.md) | P、L |
+| 项目首页 → 大事记 | 已开放；弹窗标题为“案件大事记”，可选材料、提取草稿、逐条取舍并导出。 | [大事记](04-evidence.md) | P、L |
+| 项目首页 → 邮件 → 查找邮件 | 条件开放：标题栏“邮件”打开“邮件与案件材料”；查找、阅读及“原信与全部附件存入案件”需要已配置邮箱和可用连接。 | [邮箱与案件材料](17-mail-wechat.md) | P、L、A |
+| 邮件 → 导入 .eml 文件 | 已开放；可直接把原始 `.eml` 存入当前案件，不要求先配置邮箱账号。同页“读取已保存的邮件”后可选“从原始 EML 重新提取”。 | [原始邮件导入](17-mail-wechat.md) | P、L、A |
+| 邮件 → 写邮件 | 条件开放：需选定已配置邮箱；提供“保存到邮箱草稿箱”和“发送邮件”，分别使用相应邮箱连接。 | [邮件草稿与发送](17-mail-wechat.md) | P、L、A |
+| 项目首页 → 微信记录 | 已开放；打开“导入微信聊天记录”，支持文字、TXT、JSON/XML 和 PNG/JPEG。截图自动识别沿用当前 OCR 配置；不能读取手机或加密备份。 | [微信聊天记录](17-mail-wechat.md) | P、L、A |
+| 邮件 / 微信导入结果 → 整理草稿、来源与加入证据清单 | 条件开放：导入成功后显示；可打开整理稿、原件、来源清单及生成的 PDF，有可用证据候选时可加入证据清单。大事记候选随来源清单保存，仍需核对。 | [通信材料整理](17-mail-wechat.md)、[证据目录](04-evidence.md) | L、A |
+| 案件对话 → 请助手导入或读取通信材料 | 已开放；原始 EML、微信、已保存整理结果和追加证据的工具已注册。邮箱收发工具仅为当前服务的本地案件生成，还要求账号及 MCP 运行资源可用；账号变更后重新进入会话刷新。 | [邮箱与微信](17-mail-wechat.md) | A |
+| 项目首页 → 材料脱敏 | 已开放；打开预览，核对命中、代称和输出副本。 | [材料脱敏](13-redaction.md) | P、L |
+| 普通案件会话 → 材料脱敏 | 条件开放：普通项目会话且宿主提供文件打开动作；助手专属会话和 Wiki 不显示同一入口。 | [材料脱敏](13-redaction.md) | C、L |
+| 案件对话 → 请助手计算期限；项目首页 → 案件期限 | 已开放；计算从对话请求发起，首页仅展示“候选期限”“已登记期限”、依据和登记操作，没有独立期限计算表单。 | [中国期限计算](03-deadlines.md) | P、L、A |
+| 项目首页 → 粘贴法院短信 | 已开放；使用当前案件范围，解析结果和短信历史在弹窗内查看。 | [短信与送达](08-sms-service.md) | P、L |
+| 项目首页 → 送达记录 | 已开放；物流查询另需对应服务配置。 | [送达记录](08-sms-service.md) | P、L |
+| 项目首页 → 案件动态 | 已开放；按已有检查与案件记录展示，不等于接通所有外部案件查询。 | [案件动态](09-ledger-watch.md) | P、L |
+| 普通案件会话 → 引文核对 | 条件开放：普通项目会话显示；Wiki 和助手专属会话不显示此按钮。旧面板与待接入的核引工作屏是两个入口层级。 | [引文核对](07-cite-check.md) | C、L |
+| 会话输入区 → 数据去向 | 条件开放：已有服务器客户端和案件标识时显示，展开后读取当前配置。 | [数据去向](10-destinations.md) | C、L |
+| 审阅提示词库 → 导入 Lexorder 中文问题集 | 已开放；这是审查包的实际导入按钮，审阅选择器另显示内置内容语言提示。 | [审查包与来源](06-reviews-research.md) | B、L |
+
+## 三、设置页与嵌入区块
+
+| 实际界面或入口 | 状态与使用条件 | 手册 | 源码依据 |
+| --- | --- | --- | --- |
+| 设置概览 | 已开放；基线仍可能保留不可用的“账户”卡片，见隐藏项说明。 | [设置与隐私](lw-settings-privacy.md) | S、F |
+| 权限 | 已开放；针对所选工作区管理授权文件夹。 | [设置与隐私](lw-settings-privacy.md) | S |
+| AI 提供商 → 添加提供商 | 已开放；供应商列表包含国内模板及数据处理位置提示，连接和模型可用性需分别核对。 | [模型配置](02-models.md)、[模型与 Fusion](lw-models-fusion.md) | S、B、L |
+| AI 提供商 → Fusion、JEV 等模型设置 | 条件开放：随已连接模型、服务配置和组织设置变化。 | [模型与 Fusion](lw-models-fusion.md) | S |
+| AI 提供商 → OCR | 设置区块已开放；识别操作需要已配置服务或已安装本地模型。 | [文字识别](12-ocr.md) | S |
+| 助手 | 已开放；选择助手使用的项目、资源、行为与浏览器模型。 | [助手](lw-assistant.md) | S |
+| 通知 | 已开放；配置应用内任务通知，不是飞书、钉钉、企业微信群机器人设置。 | [任务](lw-tasks-intake.md)、[设置](lw-settings-privacy.md) | S |
+| 表格审阅 | 已开放；设置默认模型、推理方式与概率阈值。 | [表格审阅](lw-reviews.md) | S |
+| 工时跟踪 / 计费设置 | 上游设置已开放；国内收费账户资料另在“自定义 → 律所收费与收款账户”，案件账务在首页“收费与发票”。 | [时间记录](lw-time-tracking.md)、[收费](14-billing.md) | S、U、P |
+| 集成 → 连接器、插件、文件与存储 | 已开放；具体卡片和连接表单随目录、已安装插件与环境变化。 | [集成](lw-integrations.md)、[关联存储](lw-connected-storage.md)、[邮件](lw-email.md) | S |
+| 工作流中的技能、提示词库 | 已开放；旧技能路径会转到工作流的技能区。 | [技能与工作流](lw-skills-workflows.md)、[审查包](06-reviews-research.md) | S、B |
+| 个性化 | 已开放；配置写作指令、语气等个人偏好。 | [设置与隐私](lw-settings-privacy.md) | S |
+| 工具权限 | 已开放；沿用应用现有工具与沙箱配置。 | [设置与隐私](lw-settings-privacy.md)、[数据去向](10-destinations.md) | S |
+| 自定义 → 主题、语言、项目默认值 | 已开放；语言与案件法域分别设置，导航布局另见侧栏说明。 | [侧栏](00-sidebar.md)、[本地化](lw-localization.md)、[设置](lw-settings-privacy.md) | S、U |
+| 自定义 → 默认适用法域 | 已开放；影响新建案件时的初始选择，不批量改写已有案件。 | [法域与案件信息](01-jurisdiction.md) | U、L |
+| 自定义 → 法规库 | 条件开放：连接服务器后挂载，设置目录与查看资料覆盖。 | [引文核对与法规库](07-cite-check.md) | U、L |
+| 自定义 → 模型下载源 | 条件开放：连接服务器后挂载；浏览本地目录按钮仅桌面显示。 | [模型](02-models.md)、[转写](11-transcription.md)、[OCR](12-ocr.md) | U、L |
+| 自定义 → 律所收费与收款账户 | 条件开放：连接服务器后挂载；填写默认币种、律所所在地、开票资料及收款账户，供收费约定和中文账单使用。 | [律所收费设置](14-billing.md) | U、L、A |
+| 自定义 → 数据去向 | 条件开放：连接服务器后挂载；“打开所在文件夹”还要求确认连接的是本机服务。 | [数据去向](10-destinations.md) | U、L |
+| 自定义 → 国内检索来源 | 条件开放：连接服务器后挂载；分别显示打开、搜索、全文获取能力。 | [审查包与检索来源](06-reviews-research.md) | U、L |
+| 自定义 → Lexorder 包 | 条件开放：已有服务器和当前案件才显示；列出已安装包、待配置或连接状态。独立引擎状态区仍见待接入表。 | [审查包与规则包](06-reviews-research.md)、[引擎](16-engine-workbench.md) | U、L |
+| 自定义 → 案件动态与物流服务 | 条件开放：连接服务器后挂载，分别配置快递鸟、快递 100、元典等已有适配器。 | [短信与送达](08-sms-service.md)、[案件动态](09-ledger-watch.md) | U、L |
+| 自定义 → 邮箱账号 → 添加邮箱账号 / 更新设置 / 检查连接 | 条件开放：连接服务器后挂载，账号管理需要当前服务的管理权限。可配置邮箱、移除连接；已导入的案件材料保留。 | [邮箱账号](17-mail-wechat.md) | U、L、A |
+| 自定义 → 群机器人推送 | 条件开放：连接服务器后挂载，设置管理需要当前服务的管理权限；分别提供飞书、钉钉、企业微信群机器人卡片、内容选择、保存及测试消息。每日推送已接入服务器的每日检查，需要服务器在线且已启用相应通道。 | [群机器人推送](15-integrations.md) | U、L、A |
+| 环境变量 / 浏览器密码 | 已开放；保存与应用配置依赖当前运行环境。 | [设置与隐私](lw-settings-privacy.md)、[集成](lw-integrations.md) | S |
+| 隐私 → 在线模型目录更新 | 已开放；使用统计开关在国内版关闭，不与在线目录更新混为一项。 | [设置与隐私](lw-settings-privacy.md) | S、F |
+| 更新 | 已开放；版本、渠道、检查和安装能力依运行平台及发布配置而定。 | [故障排除](lw-troubleshooting.md) | S、D |
+| 更新 → 详细支持日志 → 导出诊断轨迹 | 条件开放：桌面版提供；可选 1–365 天。导出文件可能含路径和文档摘录，分享前先查看文件。 | [日志与故障排除](lw-troubleshooting.md) | D |
+| 录音 → 模型 / 随处听写 / 会议 | 条件开放：设置导航仅桌面显示，并受组织录音设置影响；模型页已接入国内转写来源选择。 | [录音设置](lw-recorder-settings.md)、[国内转写](11-transcription.md) | S、L |
+| Office 加载项 | 条件开放：设置导航仅桌面显示；这是现有 Office 加载项设置，WPS 新侧边栏另见下表。 | [Office 加载项](lw-office-addins.md) | S |
+
+## 四、已有组件但尚待接入的界面
+
+以下判断来自基线中的实际消费者，而非根据文件名猜测。手册保留这些功能的操作说明供后续版本使用；用户看不到入口时，不能要求其继续寻找不存在的按钮。入口接入后仍要分别核对服务端路由、打包和运行条件。
+
+| 组件或功能 | 基线中缺少的入口 / 接入状态 | 手册 | 源码依据 |
+| --- | --- | --- | --- |
+| 受理机关与仲裁规则、案件程序类型 | `LegalForumPicker`、`MatterProcedureFields` 已存在，尚未接到案件首页及案件信息表单。仲裁文书模板按现有资源目录提供。 | [仲裁](18-arbitration.md) | P、L |
+| 只读案件卡 | `CaseCardButton` 已存在，项目首页尚未挂载。多法域编辑器本身已开放，但保存边界见上表。 | [多法域、同步与案件卡](19-jurisdictions-sync.md) | P、L |
+| 律迹引擎状态 | `EngineStatusSection` 已存在，尚未接到“Lexorder 包”旁；普通包列表不能证明引擎已连接。 | [引擎](16-engine-workbench.md) | U、L |
+| 核引工作屏、原文对照、律师标记与 Word / Excel 清单 | `CiteCheckWorkbenchButton` 与工作屏组件已存在，但旧 `CiteCheckPanel` 尚未挂载“打开核引工作屏”。现有“引文核对”入口不能证明此工作屏已接入。 | [核引工作屏](16-engine-workbench.md) | C、L |
+| OA 连接与同步设置 | `OaSettings` 已存在，设置页尚未挂载。 | [OA 接入](21-oa.md) | U、L |
+| 企业应用设置、案件日程同步与群消息导入 | `NotifyAppsSection`、`NotifyAppsMatterPanel` 已存在，设置和项目首页尚未挂载；与群 Webhook 是不同功能。 | [飞书、钉钉与企业微信应用](22-im-apps.md) | P、U、L |
+| WPS 文字侧边栏：选模板、套版式、核对引文 | 有独立加载项入口、连接页和三个面板，不属于主应用路由。需要独立构建、服务端静态分发、WPS 清单部署并在 WPS 中打开，基线不能证明安装包已提供此入口。 | [WPS 加载项](20-wps-addin.md) | W |
+
+## 五、隐藏、兼容及条件显示的界面
+
+| 界面 | 为什么不能算默认可用 | 对应说明 | 源码依据 |
+| --- | --- | --- | --- |
+| 账户、套餐、升级与订阅相关页面 | 国内版 `subscription=false`，账户侧栏和订阅内容不渲染；基线设置概览仍可能显示残留“账户”卡片，点击没有可用账户正文。 | [功能可用性](lw-feature-availability.md)、[设置](lw-settings-privacy.md) | F、S |
+| 使用统计同意项与隐私页使用统计开关 | 国内版 `telemetry=false`；在线模型目录更新是独立设置。 | [设置与隐私](lw-settings-privacy.md) | F、S |
+| 高级、恢复、独立外观页 | 路由解析仍保留，但默认设置导航不列出；日常外观和语言已在“自定义”。恢复页面不能当作排障第一步。 | [故障排除](lw-troubleshooting.md)、[本地化](lw-localization.md) | S |
+| 调试 | 设置导航仅开发者模式显示，调试页本身也在非开发者模式返回空内容；普通用户优先使用“更新 → 详细支持日志”。 | [故障排除](lw-troubleshooting.md) | S、D |
+| 独立“评测”设置标签 | 不列在设置侧栏；由主应用评测页使用嵌入设置视图。组织可关闭评测。 | [评测](lw-evaluations.md) | R、S |
+| 旧技能与集成技能地址 | 保留为转到工作流技能区的兼容入口；不能据此再列一套独立技能页。 | [工作流与技能](lw-skills-workflows.md) | S |
+| 录音、Office、本机目录和外部应用打开 | 受桌面环境、宿主函数、设备权限或安装组件限制；网页端或远程服务不自动具有这些本机能力。 | [录音](lw-audio.md)、[Office](lw-office-addins.md)、[WPS 打开方式](15-integrations.md) | S、P、L |
+| 个人隐藏的导航、组织关闭的功能 | 导航配置、计时启用状态及组织录音/评测设置可隐藏现有入口，应核对设置。 | [侧栏](00-sidebar.md)、[功能可用性](lw-feature-availability.md) | R、S |
+| Wiki、助手和模板生成的内部工作区 | 有特定用途；项目目录会过滤这些工作区，不能把内部运行数当成普通案件数。 | [项目](lw-projects-sharing.md)、[Wiki](lw-wiki.md)、[助手](lw-assistant.md) | R |
+| `*-preview.tsx` 等开发预览 | 开发用途，不是发布版主路由入口，本表不将其视为用户页面。 | 本表仅覆盖用户入口。 | R |
+
+## 六、动态生成的界面单独记录
+
+这些界面的容器和通用动作有手册，具体内容随输入变化。本次没有逐个操作每个插件、每个文档、每个案件或每次模型运行，也不声称覆盖所有动态页面。
+
+| 动态界面 | 本手册已覆盖的部分 | 仍需针对实际内容核对的部分 | 手册 |
+| --- | --- | --- | --- |
+| 插件、连接器、模型和技能目录 / 详情 / 配置表单 | 查找、添加、连接、查看来源和管理资源。 | 安装资源带来的字段、认证流程、服务能力与外部页面。 | [集成](lw-integrations.md)、[技能](lw-skills-workflows.md)、[模型](02-models.md) |
+| 案件自定义字段、后台对象、记录、保存视图和创建表单 | 编辑字段、关联记录、查看历史和切换视图。 | 组织新增的对象、字段含义和每条记录的业务内容。 | [项目](lw-projects-sharing.md)、[后台](lw-back-office.md) |
+| 文档预览、源文件标签、终端和仪表板 | 打开、切换、导出、重新载入和保存。 | 文件内容、交互式仪表板、第三方网页及每种排版效果。 | [文件](lw-files-documents.md)、[仪表板](lw-dashboards.md) |
+| 文书模板表单、审阅列、提示词集 | 选择模板或提示词、填写输入、生成与复核结果。 | 每个资源版本的字段、法律文本、审阅问题及生成结果。 | [起草](05-drafting.md)、[表格审阅](lw-reviews.md) |
+| 核引结果、大事记候选、证据主张、脱敏命中、短信解析 | 查看出处、逐条取舍、保存和导出。 | 未识别内容、识别准确率、材料完整性与法律适用判断。 | [证据与大事记](04-evidence.md)、[核引](07-cite-check.md)、[脱敏](13-redaction.md)、[短信](08-sms-service.md) |
+| 收费计算过程、票据与收退款明细、账龄汇总 | 预览计算、登记事实、核对应收与分配、切换币种和导出。 | 每份约定的条款、各次实际开票与收退款事实、当前筛选和读取失败的案件。 | [收费、回款与发票](14-billing.md) |
+| 邮箱文件夹、邮件列表、通信整理结果及群推送状态 | 查找与导入、保留原件和出处、人工加入证据、查看保存和发送结果。 | 每封邮件和截图内容、识别结果、原件时区、外部邮箱权限以及当次平台收发状态。 | [邮箱与微信](17-mail-wechat.md)、[群机器人](15-integrations.md) |
+| 会话工具卡片、浏览器登录卡片、提问、权限请求与错误 | 解释请求、恢复操作、查连接与日志。 | 工具或服务当次返回的字段、外部登录步骤和错误分支。 | [会话](lw-workspaces-chats.md)、[设置](lw-settings-privacy.md)、[故障排除](lw-troubleshooting.md) |
+| 日历、任务、通知、评测运行和 Wiki 结构 | 进入相应视图、筛选、打开详情和维护记录。 | 每条事件、运行报告、生成结构和来源内容。 | [日历](lw-calendar.md)、[任务](lw-tasks-intake.md)、[评测](lw-evaluations.md)、[Wiki](lw-wiki.md) |
+
+`client.ts`、查询钩子、类型、错误文案、共享字段和按钮样式等辅助文件不独立算作页面；其行为归入挂载它们的页面。`billing/ui.tsx`、`p6-ui.tsx`、`jurisdiction-select.tsx`、`correspondence/import-result.tsx`、核引阅读器/引用卡片以及 WPS 子面板均按这个口径归类。
+
+## 源码核对依据
+
+所有路径均相对仓库根目录；基线链接在本文开头。界面是否开放以消费者和路由为准，集成说明中的代码块不是已挂载证据。下表 R、C、S、B、D 内省略前缀的路径均延续同格首个 `apps/app/src/react-app/` 前缀。
+
+| 编号 | 复核文件与定位点 |
+| --- | --- |
+| R | `apps/app/src/react-app/shell/app-root.tsx` 的 `Routes`；`shell/session-route.tsx` 的 `lexorderPage` 分发、项目过滤和主页面分发；`shell/workspace-routes.ts`；`shell/shell-config.tsx`；`domains/session/sidebar/main-action-rail.tsx` 的 `lexorderNavItems`、`firmOff`；`domains/session/sidebar/app-sidebar.tsx` 的导航动作。 |
+| P | `apps/app/src/react-app/domains/workspace/project-home.tsx` 的标题栏按钮、`MailImportDialog`、`WechatImport`、`DeadlineCandidatesPanel`、`ServiceRecordsPanel`、`MatterFeedPanel`、`BillingPanel` 及 `convertOffice` 条件。 |
+| O | `apps/app/src/react-app/domains/back-office/back-office-page.tsx` 的 `!timesheet && !embeddedObject` 导航条件，以及链接到 `/home?lexorder=finance` 的“收费台账”按钮。 |
+| C | `apps/app/src/react-app/domains/session/surface/session-surface.tsx` 的普通项目会话工具区；`domains/session/surface/composer/composer.tsx` 的 `DestinationChip` 挂载。 |
+| S | `apps/app/src/react-app/shell/settings-route.tsx` 的 `parseSettingsPath` 和各页分支；`domains/settings/shell/settings-page.tsx` 的 `getGlobalSettingsTabs`；`domains/settings/pages/general-view.tsx`、`domains/settings/pages/preferences-view.tsx`、`domains/settings/pages/recorder-view.tsx`、`domains/settings/pages/ocr-settings-section.tsx`。 |
+| U | `apps/app/src/react-app/domains/settings/pages/shell-view.tsx` 的 `ShellCustomizationView`，逐项核对自定义页实际挂载，包括 `MailSettings` 与 `NotifySection`。 |
+| B | `apps/app/src/react-app/domains/workspace/create-project-modal.tsx` 的 `CreateProjectJurisdiction`；`domains/connections/provider-auth/provider-auth-modal.tsx` 的 `ProviderDestinationLabel`；`domains/reviews/review-prompt-library.tsx` 的 `ReviewPackImport`；`domains/reviews/review-library-picker.tsx` 的语言提示。 |
+| L | `apps/app/src/lexorder/` 中表内具名组件及其内部调用；重点包括 `legal-context-badge.tsx`、`matter/matter-facts-form.tsx`、`evidence/evidence-panel.tsx`、`cite-check/cite-check-panel.tsx`、`cite-check/workbench.tsx`、`deadlines/deadline-candidates-panel.tsx`、`billing/billing-panel.tsx` 的四页签及子页面、`billing/settings-section.tsx`、`ledger/finance-ledger-page.tsx`、`mail/mail-settings.tsx`、`mail/mail-import-dialog.tsx`、`wechat/wechat-import.tsx`、`correspondence/import-result.tsx`、`notify-section.tsx`。 |
+| A | `apps/server/src/routes/lexorder.ts` 的案件 `legal-context` 保存、期限路由及 `registerP8BillingRoutes`、`registerCorrespondenceRoutes`、`registerLexorderNotifyRoutes`；`apps/server/src/opencode-plugins/lexorder-tools.ts` 的期限、账务及通信工具；`apps/server/src/lexorder/billing/routes.ts`、`apps/server/src/lexorder/mail/routes.ts`、`apps/server/src/lexorder/notify/routes.ts` 的实际路由；`apps/server/src/lexorder/mail/runtime-config.ts` 的邮箱 MCP 条件；`apps/server/src/server.ts` 的通信 OCR 注入及 `checkLexorderAndNotify` 调度；`apps/server/src/lexorder/drafting/service.ts` 的模板目录扫描。用于区分界面已挂载与服务端完整接入。 |
+| F | `packages/types/src/lexorder-flags.ts` 的 `subscription`、`telemetry`；设置和会话消费者中的对应条件。 |
+| W | `apps/app/src/lexorder/wps-addin/` 目录内的 `index.tsx`、`wps-addin-root.tsx`、`server-connection.ts`、`taskpane.html`、`vite.config.ts`、`manifest/` 和 `panels/`。独立加载项资源不等于主应用已有入口。 |
+| X | `apps/app/src/components/markdown/link-action-menu.tsx` 的桌面文件条件、应用发现和“打开方式”菜单；`apps/desktop/electron/file-applications.mjs` 的 Windows 分支；`apps/desktop/electron/main.mjs` 的 `__getApplicationsForFile` 与 `__openWithApp`；`apps/desktop/electron/lexorder-wps.mjs` 的文件类型匹配、安装发现与实际启动。 |
+| D | `apps/app/src/react-app/domains/settings/pages/updates-view.tsx` 的 `DetailedSupportLogsSection` 及桌面条件；`domains/settings/pages/debug-view.tsx` 的开发者模式条件；`apps/app/src/i18n/locales/zh.ts` 的实际按钮文字。 |
+
+维护本表时，先在最新入口源码中找到调用，再更新相应状态。需要新增共享入口的工作仍由集成任务完成；本页不会把尚未接入的组件写成已经可点击的功能。
+
+[返回手册总索引](00-index.md) · [常见问题](23-faq.md)

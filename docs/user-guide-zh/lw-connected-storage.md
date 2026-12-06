@@ -1,6 +1,6 @@
 # 已连接的存储
 
-在律迹中打开：[文件存储](legalwork://app/settings/extensions/storage)。
+应用内快捷入口（在律迹内点击；浏览器阅读请按正文菜单操作）：[文件存储](legalwork://app/settings/extensions/storage)。
 
 ## 添加连接
 

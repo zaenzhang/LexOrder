@@ -1,6 +1,6 @@
 # 技能与工作流
 
-在律迹中打开：[工作流](legalwork://app/workflows)、[技能](legalwork://app/settings/workflows/skills)。
+应用内快捷入口（在律迹内点击；浏览器阅读请按正文菜单操作）：[工作流](legalwork://app/workflows)、[技能](legalwork://app/settings/workflows/skills)。
 
 ## 选对可复用的资源
 
