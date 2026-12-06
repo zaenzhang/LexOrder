@@ -15,6 +15,12 @@ export const MatterPartySchema = z.discriminatedUnion("type", [
 ]);
 export type MatterParty = z.infer<typeof MatterPartySchema>;
 
+export const MatterProcedureTypeSchema = z.enum([
+  "civil-litigation", "commercial-arbitration", "labor-arbitration",
+  "administrative-litigation", "enforcement",
+]);
+export type MatterProcedureType = z.infer<typeof MatterProcedureTypeSchema>;
+
 const MatterFactsFieldsSchema = z.strictObject({
   parties: z.array(MatterPartySchema),
   caseNumber: field,
@@ -23,6 +29,11 @@ const MatterFactsFieldsSchema = z.strictObject({
   instance: field,
   judge: field,
   lawyer: field,
+  // Keep the existing scalar-field editor's string inference, with enum validation at runtime.
+  procedureType: field.refine(value => value === "" || MatterProcedureTypeSchema.safeParse(value).success,
+    "请选择有效的程序类型。")
+    .describe("程序类型：civil-litigation（民事诉讼）、commercial-arbitration（商事仲裁）、labor-arbitration（劳动仲裁）、administrative-litigation（行政诉讼）、enforcement（执行）；空串清空，省略保留。")
+    .optional(),
   ...MatterLedgerFieldsSchema.omit({ ledgerImport: true }).shape,
 });
 export const MatterFactsPatchSchema = MatterFactsFieldsSchema.partial();

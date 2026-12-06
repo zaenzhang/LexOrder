@@ -1,0 +1,10 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "typeRoots": ["../../../node_modules/@types", "../../../node_modules"]
+  },
+  "files": ["forum-picker.tsx", "procedure-fields.tsx", "../../../globals.d.ts"],
+  "include": [],
+  "exclude": []
+}

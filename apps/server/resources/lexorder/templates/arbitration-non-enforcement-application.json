@@ -1,0 +1,321 @@
+{
+  "id": "arbitration-non-enforcement-application",
+  "title": "不予执行仲裁裁决申请书（被执行人用）",
+  "kind": "arbitration-non-enforcement-application",
+  "description": "在执行程序中按法定事由申请不予执行境内非涉外商事仲裁裁决。",
+  "status": "draft",
+  "sources": [
+    {
+      "title": "中华人民共和国仲裁法（2025年修订，2026年3月1日起施行）",
+      "url": "https://zcb.jinan.gov.cn/col/col10350/art/2026/art_5de7a6c6d76342cf9452dea107bd5394.html",
+      "article": "第七十一条、第七十五条至第七十七条、第八十四条、第九十三条"
+    },
+    {
+      "title": "中华人民共和国民事诉讼法（2023年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html",
+      "article": "第二百四十八条"
+    },
+    {
+      "title": "最高人民法院关于人民法院办理仲裁裁决执行案件若干问题的规定",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/81932.html",
+      "article": "第二条、第七条、第八条、第十条、第十六条、第十七条、第二十条"
+    },
+    {
+      "title": "人工智能生成合成内容标识办法",
+      "url": "https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm",
+      "article": "第五条"
+    }
+  ],
+  "notes": [
+    "法源核对日：2026-12-06；本资源状态为 draft，内容为律迹编排草稿，不是受理机关的原版示范表格。",
+    "字段 example 均为虚构示例，只说明填写方式，不是案件事实，也不应直接代入真实案件。",
+    "AI 撰写或改写的文书沿用既有导出流程写入 AIGC 隐式标识，生成时提示“草稿，待律师复核”。",
+    "空白模板不预置某次生成的内容编号；手工填写、仅套版式和确定性编排不新增 AI 标识。导出标识未写入时会提示“标识未写入”。",
+    "本模板限被执行人对境内非涉外商事仲裁裁决提出申请；案外人、涉外裁决、劳动仲裁裁决和仲裁调解书不得直接套用。",
+    "对于根据当事人和解或调解协议作出的仲裁裁决，另核对司法解释第十七条的特别限制及公共利益例外。",
+    "一般期限为执行通知书送达之日起十五日；伪造证据或仲裁员违法等例外、撤裁申请已受理导致的重新起算须逐项符合司法解释第八条，不能笼统按裁决收件日起算。",
+    "2018年司法解释网页保留旧民事诉讼法条号；本模板实体依据并列现行仲裁法第七十六条与民事诉讼法第二百四十八条，适用时核对后续司法解释及新旧法衔接。",
+    "撤裁请求已被驳回后，再以相同事由请求不予执行，法院不予支持；多个不予执行事由原则上一并提出。本次请求、事由和此前裁判应完整披露。申请本身不等于执行已中止。"
+  ],
+  "fields": [
+    {
+      "key": "reviewCourt",
+      "label": "负责不予执行审查的法院",
+      "description": "原则上为负责执行的中级人民法院；已指定基层法院执行的，核对移送审查的中级法院及实际提交要求。",
+      "type": "text",
+      "required": true,
+      "example": "某市中级人民法院"
+    },
+    {
+      "key": "reviewApplicants",
+      "label": "申请人（被执行人）",
+      "description": "按本次司法审查中的地位填写，并在基本信息中写明原仲裁地位；不要直接沿用原仲裁的申请人、被申请人顺序。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "示例商贸有限公司",
+          "details": "住所地为某市示例区。法定代表人王某，经理，联系方式已核对。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "示例商贸有限公司"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。",
+          "type": "multiline",
+          "required": true,
+          "example": "住所地为某市示例区。法定代表人王某，经理，联系方式已核对。"
+        }
+      ]
+    },
+    {
+      "key": "reviewRespondents",
+      "label": "被申请人（申请执行人）",
+      "description": "按本次司法审查中的地位填写，并在基本信息中写明原仲裁地位；不要直接沿用原仲裁的申请人、被申请人顺序。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "示例设备有限公司",
+          "details": "住所地为某市示例区。法定代表人赵某，经理，联系方式已核对。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "示例设备有限公司"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。",
+          "type": "multiline",
+          "required": true,
+          "example": "住所地为某市示例区。法定代表人赵某，经理，联系方式已核对。"
+        }
+      ]
+    },
+    {
+      "key": "agentDetails",
+      "label": "委托代理人",
+      "description": "逐名填写代理人姓名、单位、联系方式和具体授权事项；有代理人时另附授权委托书。",
+      "type": "multiline",
+      "required": false,
+      "example": "赵某，示例律师事务所律师，代理权限以授权委托书为准。"
+    },
+    {
+      "key": "executionCaseNumber",
+      "label": "执行案号",
+      "description": "填写执行通知载明的执行案号。",
+      "type": "text",
+      "required": true,
+      "example": "（2026）某01执123号"
+    },
+    {
+      "key": "executionCourt",
+      "label": "实际执行法院",
+      "description": "按执行通知填写实际执行法院全称，可能与负责审查的法院不同。",
+      "type": "text",
+      "required": true,
+      "example": "某市中级人民法院"
+    },
+    {
+      "key": "executionNoticeReceivedOn",
+      "label": "执行通知书送达日期",
+      "description": "填写执行通知书送达之日并附凭证；该日期不同于仲裁裁决收到日。",
+      "type": "text",
+      "required": true,
+      "example": "2026年11月25日"
+    },
+    {
+      "key": "awardInstitution",
+      "label": "作出裁决的仲裁机构",
+      "description": "填写裁决书载明的仲裁机构全称。",
+      "type": "text",
+      "required": true,
+      "example": "某仲裁委员会"
+    },
+    {
+      "key": "awardNumber",
+      "label": "仲裁裁决书编号",
+      "description": "填写完整裁决书编号及需审查的裁决主文项。",
+      "type": "text",
+      "required": true,
+      "example": "（2026）某仲裁字第123号"
+    },
+    {
+      "key": "awardMadeOn",
+      "label": "裁决作出日",
+      "description": "填写裁决书载明的作出日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年10月15日"
+    },
+    {
+      "key": "awardReceivedOn",
+      "label": "申请人收到裁决书日期",
+      "description": "填写申请人实际收到裁决书的日期，并附送达证明。",
+      "type": "text",
+      "required": true,
+      "example": "2026年10月20日"
+    },
+    {
+      "key": "relief",
+      "label": "不予执行请求及范围",
+      "description": "写明请求不予执行的裁决编号、全部或可分的裁决项；不将执行异议或实体再审请求混在此项。",
+      "type": "multiline",
+      "required": true,
+      "example": "请求依法裁定对所列仲裁裁决的相关裁决项不予执行。"
+    },
+    {
+      "key": "timelinessAndPriorReview",
+      "label": "期间起算及既往撤裁情况",
+      "description": "一般写明执行通知送达日和提出申请日；依例外起算的，写明知悉日期、证据和执行尚未终结的事实；有撤裁受理或驳回裁判时写明日期、理由与生效情况。",
+      "type": "multiline",
+      "required": true,
+      "example": "按执行通知送达凭证核对十五日期间，此前撤裁及不予执行申请情况如实列明。"
+    },
+    {
+      "key": "grounds",
+      "label": "法定事由及证据",
+      "description": "选择实际主张的法定事由逐项说明，不能只写对实体结果不服。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "legalGround": "中华人民共和国仲裁法第七十一条第一款第二项",
+          "facts": "裁决中一项争议是否超出仲裁协议范围，应结合协议和请求记录说明。",
+          "evidence": "仲裁协议、申请书及裁决书相关页，见证据1至3。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "legalGround",
+          "label": "法定事由和条款",
+          "description": "写明适用的法条款项及对应事由；涉外、劳动等裁决须另用相应规则。",
+          "type": "text",
+          "required": true,
+          "example": "中华人民共和国仲裁法第七十一条第一款第二项"
+        },
+        {
+          "key": "facts",
+          "label": "对应事实",
+          "description": "说明本案具体事实、争议事项、关键时间及影响。",
+          "type": "multiline",
+          "required": true,
+          "example": "裁决中一项争议是否超出仲裁协议范围，应结合协议和请求记录说明。"
+        },
+        {
+          "key": "evidence",
+          "label": "证据及对应位置",
+          "description": "填写能够证明该事由的材料编号、页码、笔录或裁决段落。",
+          "type": "multiline",
+          "required": true,
+          "example": "仲裁协议、申请书及裁决书相关页，见证据1至3。"
+        }
+      ]
+    },
+    {
+      "key": "stayAndSecurity",
+      "label": "中止执行与担保",
+      "description": "确需申请中止执行时另列请求、法定条件及可提供的担保；是否准许由法院依法决定。",
+      "type": "multiline",
+      "required": false,
+      "example": "拟另行提交中止执行申请，并根据法院要求提供相应材料。"
+    },
+    {
+      "key": "evidence",
+      "label": "证据清单",
+      "description": "按项填写名称、来源、内容和证明对象。",
+      "type": "list",
+      "required": false,
+      "example": [
+        {
+          "name": "合同及履行凭证",
+          "source": "由提交方从业务档案调取",
+          "content": "载明双方约定及履行记录",
+          "purpose": "证明双方约定及履行情况"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "证据名称",
+          "description": "填写证据标题或可识别的名称。",
+          "type": "text",
+          "required": true,
+          "example": "合同及履行凭证"
+        },
+        {
+          "key": "source",
+          "label": "来源",
+          "description": "填写制作人、形成途径或取得主体。",
+          "type": "text",
+          "required": true,
+          "example": "由提交方从业务档案调取"
+        },
+        {
+          "key": "content",
+          "label": "主要内容",
+          "description": "概括证据记载内容。",
+          "type": "multiline",
+          "required": true,
+          "example": "载明双方约定及履行记录"
+        },
+        {
+          "key": "purpose",
+          "label": "证明对象",
+          "description": "填写对应待证事实或争议焦点。",
+          "type": "multiline",
+          "required": true,
+          "example": "证明双方约定及履行情况"
+        }
+      ]
+    },
+    {
+      "key": "witnesses",
+      "label": "证人姓名和住所",
+      "description": "据实填写证人姓名、住所、能证明的事实及联系方式。",
+      "type": "multiline",
+      "required": false,
+      "example": "证人王某，住所地为某市示例区，拟证明交付时的现场情况。"
+    },
+    {
+      "key": "signer",
+      "label": "签署人",
+      "description": "填写实际签署的自然人姓名或单位全称，按提交要求签名或者盖章。",
+      "type": "text",
+      "required": true,
+      "example": "示例商贸有限公司"
+    },
+    {
+      "key": "date",
+      "label": "落款日期",
+      "description": "填写实际落款日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年12月6日"
+    },
+    {
+      "key": "attachments",
+      "label": "附件及份数",
+      "description": "填写提交的副本及随附材料、份数。",
+      "type": "multiline",
+      "required": false,
+      "example": "执行通知及送达证明、裁决书、仲裁协议、相关仲裁卷宗、法定事由证据、已有司法审查裁判及副本。"
+    }
+  ]
+}

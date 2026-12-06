@@ -615,3 +615,1622 @@ source_version = "最高人民法院关于民事诉讼证据的若干规定，20
 verified_on = "2026-11-30"
 translation_status = "author-translation"
 review_status = "pending-lawyer-review"
+
+# LW-P11-ARB：追加复核记录及实体法/仲裁术语；原47条保留，现行显示由term_reviews覆盖定位。
+
+[[term_reviews]]
+term_id = "civil-proceedings"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第3条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "jurisdiction"
+status = "draft"
+checked_on = "2026-12-06"
+result = "locator-qualified"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第二章（第18—39条）"
+notes = ["原第18条仅说明基层人民法院的一审管辖；术语总出处补为管辖章，不能由单条推导所有管辖规则。"]
+
+[[term_reviews]]
+term_id = "tier-jurisdiction"
+status = "draft"
+checked_on = "2026-12-06"
+result = "locator-qualified"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第二章第一节（第18—21条）；第35条"
+notes = ["原第35条是协议选择法院不得违反级别管辖的限制；级别管辖的直接出处补为第18—21条。"]
+
+[[term_reviews]]
+term_id = "territorial-jurisdiction"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第二章第二节（第22—36条）"
+notes = ["补出章节条文范围；地域管辖与仲裁机构选定不是同一制度。"]
+
+[[term_reviews]]
+term_id = "exclusive-jurisdiction"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第34条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "transfer-of-jurisdiction"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第二章第三节、第37条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "designated-jurisdiction"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第38条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "collegiate-bench"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第40条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "single-judge-hearing"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第40条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "recusal"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第47条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "party"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第51条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "plaintiff"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第54条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "defendant"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第54条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "relief-sought"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第54条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "counterclaim"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第54条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "joint-litigation"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第55条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "litigation-representative"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第56条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "third-party"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第59条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "statutory-representative"
+status = "draft"
+checked_on = "2026-12-06"
+result = "working-label-qualified"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第60条"
+notes = ["保留 statutory litigation representative；此处是无诉讼行为能力人的法定代理人，与第51条法人法定代表人不同。"]
+
+[[term_reviews]]
+term_id = "litigation-agent"
+status = "draft"
+checked_on = "2026-12-06"
+result = "working-label-qualified"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第61条"
+notes = ["litigation agent 是工作译法；范围包括律师及条文允许的其他代理人，不一律翻译为 attorney。"]
+
+[[term_reviews]]
+term_id = "power-of-attorney"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第62条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "evidence"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第66条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "documentary-evidence"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第66条第2项"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "physical-evidence"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第66条第3项"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "audiovisual-material"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第66条第4项"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "electronic-data"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第66条第5项"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "witness-testimony"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第66条第6项"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "expert-opinion"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第66条第7项"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "inspection-record"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第66条第8项"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "period"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第85条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "statutory-period"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第85条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "service"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第87条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "service-receipt"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第87条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "mediation"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第96条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "mediation-document"
+status = "draft"
+checked_on = "2026-12-06"
+result = "working-label-qualified"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第100条"
+notes = ["court mediation document 指法院民事调解书；不要用于仲裁调解书或普通和解协议。"]
+
+[[term_reviews]]
+term_id = "property-preservation"
+status = "draft"
+checked_on = "2026-12-06"
+result = "locator-qualified"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第103—106条"
+notes = ["第106条规定查封、扣押、冻结等方法；补充诉中、诉前保全及保全范围，不与行为保全混同。"]
+
+[[term_reviews]]
+term_id = "advance-execution"
+status = "draft"
+checked_on = "2026-12-06"
+result = "locator-qualified"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第109—110条"
+notes = ["补充先予执行的适用条件；advance execution 是工作译法，不等于终局判决的强制执行。"]
+
+[[term_reviews]]
+term_id = "judgment"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第155条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "ruling"
+status = "draft"
+checked_on = "2026-12-06"
+result = "working-label-qualified"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第157条"
+notes = ["ruling 保留为工作译法；部分语境可译 order，须保留裁定与判决的区别。"]
+
+[[term_reviews]]
+term_id = "appeal"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第171条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "appeal-petition"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第172条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "statement-of-defence"
+status = "draft"
+checked_on = "2026-12-06"
+result = "locator-qualified"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第128条；第174条"
+notes = ["原第174条限于第二审答辩；补充第一审第128条，不把二审收件程序当成所有答辩。"]
+
+[[term_reviews]]
+term_id = "summary-procedure"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第160条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "ordinary-procedure"
+status = "draft"
+checked_on = "2026-12-06"
+result = "locator-qualified"
+source_instrument = "中华人民共和国民事诉讼法"
+source_url = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+source_locator = "第十二章（第122—159条）；第170条"
+notes = ["原第170条只涉及简易程序转为普通程序；普通程序的直接制度出处补为第十二章。"]
+
+[[term_reviews]]
+term_id = "evidence-exchange"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "最高人民法院关于民事诉讼证据的若干规定"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/212721.html"
+source_locator = "第56–58条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[term_reviews]]
+term_id = "evidence-examination-comments"
+status = "draft"
+checked_on = "2026-12-06"
+result = "working-label-qualified"
+source_instrument = "最高人民法院关于民事诉讼证据的若干规定"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/212721.html"
+source_locator = "第60条"
+notes = ["保留 comments on examination of evidence，覆盖书面质证；不窄化为只对证人的 cross-examination。"]
+
+[[term_reviews]]
+term_id = "court-evidence-collection-application"
+status = "draft"
+checked_on = "2026-12-06"
+result = "source-confirmed"
+source_instrument = "最高人民法院关于民事诉讼证据的若干规定"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/212721.html"
+source_locator = "第20条"
+notes = ["已对照官方中文出处复核术语与条文定位；英文为独立工作译法，仍待律师复核。"]
+
+[[terms]]
+id = "natural-person"
+original = "自然人"
+original_language = "zh-Hans"
+zh = "自然人"
+en = "natural person"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第13条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "主体"
+notes = ["英文为独立工作译法；中文条文是适用依据，待律师复核。"]
+
+[[terms]]
+id = "legal-person"
+original = "法人"
+original_language = "zh-Hans"
+zh = "法人"
+en = "legal person"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第57条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "主体"
+notes = ["不得与法定代表人混同。"]
+
+[[terms]]
+id = "unincorporated-organization"
+original = "非法人组织"
+original_language = "zh-Hans"
+zh = "非法人组织"
+en = "unincorporated organization"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第102条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "主体"
+notes = ["包括条文列举的组织；不据英文判断外国组织的法律地位。"]
+
+[[terms]]
+id = "capacity-for-civil-conduct"
+original = "民事行为能力"
+original_language = "zh-Hans"
+zh = "民事行为能力"
+en = "capacity for civil juridical acts"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第18—24条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "主体"
+notes = ["与民事权利能力、诉讼行为能力分别判断。"]
+
+[[terms]]
+id = "civil-juridical-act"
+original = "民事法律行为"
+original_language = "zh-Hans"
+zh = "民事法律行为"
+en = "civil juridical act"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第133条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "法律行为"
+notes = ["英文为独立工作译法；中文条文是适用依据，待律师复核。"]
+
+[[terms]]
+id = "expression-of-intent"
+original = "意思表示"
+original_language = "zh-Hans"
+zh = "意思表示"
+en = "expression of intent"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第140条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "法律行为"
+notes = ["英文为独立工作译法；中文条文是适用依据，待律师复核。"]
+
+[[terms]]
+id = "material-misunderstanding"
+original = "重大误解"
+original_language = "zh-Hans"
+zh = "重大误解"
+en = "material misunderstanding"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第147条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "法律行为"
+notes = ["可撤销情形之一；不等于所有错误都导致合同无效。"]
+
+[[terms]]
+id = "invalid-civil-juridical-act"
+original = "无效的民事法律行为"
+original_language = "zh-Hans"
+zh = "无效的民事法律行为"
+en = "invalid civil juridical act"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第153条、第155条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "法律行为"
+notes = ["适用中国法无效规则，不与合同解除混同。"]
+
+[[terms]]
+id = "agency"
+original = "代理"
+original_language = "zh-Hans"
+zh = "代理"
+en = "agency"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第161条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "代理"
+notes = ["代理权限和本人应亲自实施的行为须另核。"]
+
+[[terms]]
+id = "apparent-agency"
+original = "表见代理"
+original_language = "zh-Hans"
+zh = "表见代理"
+en = "apparent authority"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第172条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "代理"
+notes = ["中文为该条通常使用的概念名称，不冒称条文逐字术语；不得套用外国法成立要件。"]
+
+[[terms]]
+id = "joint-and-several-liability"
+original = "连带责任"
+original_language = "zh-Hans"
+zh = "连带责任"
+en = "joint and several liability"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第178条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "责任"
+notes = ["连带责任的来源须有法律规定或当事人约定。"]
+
+[[terms]]
+id = "limitation-of-actions"
+original = "诉讼时效"
+original_language = "zh-Hans"
+zh = "诉讼时效"
+en = "limitation of actions"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第188条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "时效"
+notes = ["与程序上诉期间、保证期间分别判断；此术语本身不计算期限。"]
+
+[[terms]]
+id = "suspension-of-limitation"
+original = "诉讼时效中止"
+original_language = "zh-Hans"
+zh = "诉讼时效中止"
+en = "suspension of the limitation period"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第194条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "时效"
+notes = ["中止条件和原因消除后的期间按本条判断。"]
+
+[[terms]]
+id = "interruption-of-limitation"
+original = "诉讼时效中断"
+original_language = "zh-Hans"
+zh = "诉讼时效中断"
+en = "interruption of the limitation period"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第195条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "时效"
+notes = ["与中止不同；重新计算的事实须保留证据。"]
+
+[[terms]]
+id = "real-right"
+original = "物权"
+original_language = "zh-Hans"
+zh = "物权"
+en = "right in rem"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第114条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "物权"
+notes = ["英文为功能性工作对应，不据外国法物权分类改变中国法性质。"]
+
+[[terms]]
+id = "ownership"
+original = "所有权"
+original_language = "zh-Hans"
+zh = "所有权"
+en = "ownership"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第240条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "物权"
+notes = ["英文为独立工作译法；中文条文是适用依据，待律师复核。"]
+
+[[terms]]
+id = "good-faith-acquisition"
+original = "善意取得"
+original_language = "zh-Hans"
+zh = "善意取得"
+en = "acquisition in good faith"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第311条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "物权"
+notes = ["登记或交付、合理价格等要件须逐项核对。"]
+
+[[terms]]
+id = "usufructuary-right"
+original = "用益物权"
+original_language = "zh-Hans"
+zh = "用益物权"
+en = "usufructuary right"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第323条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "物权"
+notes = ["用于中国法上的用益物权，不表示外国法相同名称的权利范围完全一致。"]
+
+[[terms]]
+id = "security-interest"
+original = "担保物权"
+original_language = "zh-Hans"
+zh = "担保物权"
+en = "security interest in property"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第386条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "担保"
+notes = ["与保证合同中的人的担保分别处理。"]
+
+[[terms]]
+id = "mortgage"
+original = "抵押权"
+original_language = "zh-Hans"
+zh = "抵押权"
+en = "mortgage right"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第394条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "担保"
+notes = ["中国法语境可涉及不动产或动产；不能仅按英文缩为房地产抵押。"]
+
+[[terms]]
+id = "pledge"
+original = "质权"
+original_language = "zh-Hans"
+zh = "质权"
+en = "pledge"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第425条；第440条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "担保"
+notes = ["第425条为动产质权，第440条列权利质押客体。"]
+
+[[terms]]
+id = "possessory-lien"
+original = "留置权"
+original_language = "zh-Hans"
+zh = "留置权"
+en = "possessory lien"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第447条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "担保"
+notes = ["限中国法法定要件，不表示所有普通法 lien 均适用。"]
+
+[[terms]]
+id = "obligational-right"
+original = "债权"
+original_language = "zh-Hans"
+zh = "债权"
+en = "right to performance"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第118条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "债法"
+notes = ["债权不局限于金钱债务；按上下文也可使用 claim，避免与诉讼请求混同。"]
+
+[[terms]]
+id = "contract"
+original = "合同"
+original_language = "zh-Hans"
+zh = "合同"
+en = "contract"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第464条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "合同"
+notes = ["身份关系协议的适用规则见第464条第二款。"]
+
+[[terms]]
+id = "offer"
+original = "要约"
+original_language = "zh-Hans"
+zh = "要约"
+en = "offer"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第472条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "合同"
+notes = ["英文为独立工作译法；中文条文是适用依据，待律师复核。"]
+
+[[terms]]
+id = "acceptance"
+original = "承诺"
+original_language = "zh-Hans"
+zh = "承诺"
+en = "acceptance"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第479条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "合同"
+notes = ["在合同订立语境使用；与单方承诺书的日常含义区分。"]
+
+[[terms]]
+id = "standard-terms"
+original = "格式条款"
+original_language = "zh-Hans"
+zh = "格式条款"
+en = "standard terms"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第496条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "合同"
+notes = ["提示说明义务及效力须另按中国法判断。"]
+
+[[terms]]
+id = "precontractual-liability"
+original = "缔约过失责任"
+original_language = "zh-Hans"
+zh = "缔约过失责任"
+en = "precontractual liability"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第500条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "合同"
+notes = ["中文为对本条制度的概括性术语，不冒称法条逐字定义。"]
+
+[[terms]]
+id = "creditor-subrogation"
+original = "债权人代位权"
+original_language = "zh-Hans"
+zh = "债权人代位权"
+en = "creditor's right of subrogation"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第535条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "合同保全"
+notes = ["本条为债权人代位行使债务人权利；不要和保险人代位求偿混同。"]
+
+[[terms]]
+id = "creditor-revocation"
+original = "债权人撤销权"
+original_language = "zh-Hans"
+zh = "债权人撤销权"
+en = "creditor's right to avoid prejudicial acts"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第538—539条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "合同保全"
+notes = ["针对影响债权实现的债务人行为；与合同撤销、仲裁裁决撤销分别处理。"]
+
+[[terms]]
+id = "assignment-of-claim"
+original = "债权转让"
+original_language = "zh-Hans"
+zh = "债权转让"
+en = "assignment of a claim"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第545—546条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "合同"
+notes = ["对债务人效力与通知另按第546条判断。"]
+
+[[terms]]
+id = "transfer-of-debt"
+original = "债务转移"
+original_language = "zh-Hans"
+zh = "债务转移"
+en = "transfer of debt"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第551条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "合同"
+notes = ["不得忽略债权人同意要求；不自动等同外国法 novation。"]
+
+[[terms]]
+id = "termination-of-contract"
+original = "合同解除"
+original_language = "zh-Hans"
+zh = "合同解除"
+en = "termination of contract"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第562—566条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "合同"
+notes = ["使用 termination 保留中国法解除语境；不与合同无效或撤销一概译作 rescission。"]
+
+[[terms]]
+id = "set-off"
+original = "抵销"
+original_language = "zh-Hans"
+zh = "抵销"
+en = "set-off"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第568条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "合同"
+notes = ["不采用同音的抵消；行使方式和条件须另核。"]
+
+[[terms]]
+id = "liability-for-breach"
+original = "违约责任"
+original_language = "zh-Hans"
+zh = "违约责任"
+en = "liability for breach of contract"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第577条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "违约"
+notes = ["英文为独立工作译法；中文条文是适用依据，待律师复核。"]
+
+[[terms]]
+id = "continued-performance"
+original = "继续履行"
+original_language = "zh-Hans"
+zh = "继续履行"
+en = "continued performance"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第577条、第580条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "违约"
+notes = ["不直接等同普通法 specific performance 的救济条件。"]
+
+[[terms]]
+id = "anticipatory-breach"
+original = "预期违约"
+original_language = "zh-Hans"
+zh = "预期违约"
+en = "anticipatory breach"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第578条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "违约"
+notes = ["中文为对本条提前主张违约责任制度的概括性术语。"]
+
+[[terms]]
+id = "damages-for-breach"
+original = "赔偿损失"
+original_language = "zh-Hans"
+zh = "赔偿损失"
+en = "damages for breach of contract"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第577条、第584条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "违约"
+notes = ["此条目限定合同违约损失，不自动覆盖侵权损害赔偿标准。"]
+
+[[terms]]
+id = "agreed-damages"
+original = "违约金"
+original_language = "zh-Hans"
+zh = "违约金"
+en = "agreed damages (wei yue jin)"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第585条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "违约"
+notes = ["也可能按语境译 contractual penalty；中国法调整规则不同于外国法 penalty/liquidated damages 分类。"]
+
+[[terms]]
+id = "earnest-money"
+original = "定金"
+original_language = "zh-Hans"
+zh = "定金"
+en = "earnest money"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第586—588条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "担保"
+notes = ["区别订金、预付款；限额、定金罚则与违约金选择依中国法判断。"]
+
+[[terms]]
+id = "force-majeure"
+original = "不可抗力"
+original_language = "zh-Hans"
+zh = "不可抗力"
+en = "force majeure"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第180条、第590条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "合同"
+notes = ["发生不可抗力不当然免除全部合同责任，须核因果关系、通知与迟延履行。"]
+
+[[terms]]
+id = "sale-contract"
+original = "买卖合同"
+original_language = "zh-Hans"
+zh = "买卖合同"
+en = "contract of sale"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第595条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "典型合同"
+notes = ["英文为独立工作译法；中文条文是适用依据，待律师复核。"]
+
+[[terms]]
+id = "loan-contract"
+original = "借款合同"
+original_language = "zh-Hans"
+zh = "借款合同"
+en = "loan contract"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第667条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "典型合同"
+notes = ["民间借贷与金融借款适用规则还需区分。"]
+
+[[terms]]
+id = "suretyship-contract"
+original = "保证合同"
+original_language = "zh-Hans"
+zh = "保证合同"
+en = "suretyship contract"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第681条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "保证"
+notes = ["guarantee 可能有更广商业含义；此处限定中国法保证合同。"]
+
+[[terms]]
+id = "ordinary-suretyship"
+original = "一般保证"
+original_language = "zh-Hans"
+zh = "一般保证"
+en = "ordinary suretyship"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第687条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "保证"
+notes = ["与连带责任保证不同；先诉抗辩及例外按本条判断。"]
+
+[[terms]]
+id = "joint-and-several-suretyship"
+original = "连带责任保证"
+original_language = "zh-Hans"
+zh = "连带责任保证"
+en = "joint and several suretyship"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第688条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "保证"
+notes = ["不得仅因提供保证即推定属于连带责任保证。"]
+
+[[terms]]
+id = "suretyship-period"
+original = "保证期间"
+original_language = "zh-Hans"
+zh = "保证期间"
+en = "suretyship period"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第692条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "保证"
+notes = ["与诉讼时效区分，不按诉讼时效的中止、中断、延长处理。"]
+
+[[terms]]
+id = "lease-contract"
+original = "租赁合同"
+original_language = "zh-Hans"
+zh = "租赁合同"
+en = "lease contract"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第703条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "典型合同"
+notes = ["英文为独立工作译法；中文条文是适用依据，待律师复核。"]
+
+[[terms]]
+id = "finance-lease"
+original = "融资租赁合同"
+original_language = "zh-Hans"
+zh = "融资租赁合同"
+en = "finance lease contract"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第735条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "典型合同"
+notes = ["英文为独立工作译法；中文条文是适用依据，待律师复核。"]
+
+[[terms]]
+id = "construction-project-contract"
+original = "建设工程合同"
+original_language = "zh-Hans"
+zh = "建设工程合同"
+en = "construction project contract"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第788条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "典型合同"
+notes = ["涵盖工程勘察、设计、施工；不是所有承揽合同。"]
+
+[[terms]]
+id = "mandate-contract"
+original = "委托合同"
+original_language = "zh-Hans"
+zh = "委托合同"
+en = "mandate contract"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第919条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "典型合同"
+notes = ["与诉讼授权委托书、信托分别判断。"]
+
+[[terms]]
+id = "property-services-contract"
+original = "物业服务合同"
+original_language = "zh-Hans"
+zh = "物业服务合同"
+en = "property services contract"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第937条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "典型合同"
+notes = ["此处物业服务不表示财产委托管理的全部情形。"]
+
+[[terms]]
+id = "management-without-mandate"
+original = "无因管理"
+original_language = "zh-Hans"
+zh = "无因管理"
+en = "management of another's affairs without mandate"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第三编第二十八章；第979条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "准合同"
+notes = ["适用中国法无因管理要件；不是无理由的管理。"]
+
+[[terms]]
+id = "unjust-enrichment"
+original = "不当得利"
+original_language = "zh-Hans"
+zh = "不当得利"
+en = "unjust enrichment"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第三编第二十九章；第985条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "准合同"
+notes = ["中文依据包括章节名称与返还规则，不将普通法 restitution 范围直接移植。"]
+
+[[terms]]
+id = "personal-information"
+original = "个人信息"
+original_language = "zh-Hans"
+zh = "个人信息"
+en = "personal information"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第1034条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "人格权"
+notes = ["还应核个人信息保护法，不据工作译法混同所有隐私信息。"]
+
+[[terms]]
+id = "matrimonial-common-property"
+original = "夫妻共同财产"
+original_language = "zh-Hans"
+zh = "夫妻共同财产"
+en = "common property of spouses"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第1062条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "婚姻家庭"
+notes = ["按中国法夫妻共同财产制度使用，不直接移植外国法 community property 制度。"]
+
+[[terms]]
+id = "tort-liability"
+original = "侵权责任"
+original_language = "zh-Hans"
+zh = "侵权责任"
+en = "tort liability"
+status = "draft"
+source_instrument = "中华人民共和国民法典"
+source_url = "https://www.court.gov.cn/zixun/xiangqing/233181.html"
+source_locator = "第1165条"
+source_version = "中华人民共和国民法典，2020-05-28通过；2021-01-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "侵权"
+notes = ["过错推定或无过错责任需分别核对特别条文。"]
+
+[[terms]]
+id = "arbitration-agreement"
+original = "仲裁协议"
+original_language = "zh-Hans"
+zh = "仲裁协议"
+en = "arbitration agreement"
+status = "draft"
+source_instrument = "中华人民共和国仲裁法"
+source_url = "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=103718"
+source_locator = "第4条、第27条"
+source_version = "中华人民共和国仲裁法，2025-09-12修订；2026-03-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "仲裁"
+notes = ["不用于替代劳动争议的法定仲裁程序。"]
+
+[[terms]]
+id = "arbitration-clause"
+original = "仲裁条款"
+original_language = "zh-Hans"
+zh = "仲裁条款"
+en = "arbitration clause"
+status = "draft"
+source_instrument = "中华人民共和国仲裁法"
+source_url = "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=103718"
+source_locator = "第27条"
+source_version = "中华人民共和国仲裁法，2025-09-12修订；2026-03-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "仲裁"
+notes = ["合同中的仲裁条款是仲裁协议的一种形式。"]
+
+[[terms]]
+id = "arbitration-institution"
+original = "仲裁机构"
+original_language = "zh-Hans"
+zh = "仲裁机构"
+en = "arbitral institution"
+status = "draft"
+source_instrument = "中华人民共和国仲裁法"
+source_url = "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=103718"
+source_locator = "第6条、第13条"
+source_version = "中华人民共和国仲裁法，2025-09-12修订；2026-03-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "仲裁"
+notes = ["商事机构须依协议选定；不能套用法院级别、地域管辖来自动选机构。"]
+
+[[terms]]
+id = "arbitral-tribunal"
+original = "仲裁庭"
+original_language = "zh-Hans"
+zh = "仲裁庭"
+en = "arbitral tribunal"
+status = "draft"
+source_instrument = "中华人民共和国仲裁法"
+source_url = "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=103718"
+source_locator = "第42条"
+source_version = "中华人民共和国仲裁法，2025-09-12修订；2026-03-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "仲裁"
+notes = ["与常设仲裁机构分别译述。"]
+
+[[terms]]
+id = "presiding-arbitrator"
+original = "首席仲裁员"
+original_language = "zh-Hans"
+zh = "首席仲裁员"
+en = "presiding arbitrator"
+status = "draft"
+source_instrument = "中华人民共和国仲裁法"
+source_url = "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=103718"
+source_locator = "第42—43条"
+source_version = "中华人民共和国仲裁法，2025-09-12修订；2026-03-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "仲裁"
+notes = ["英文为独立工作译法；中文条文是适用依据，待律师复核。"]
+
+[[terms]]
+id = "separability-of-arbitration-agreement"
+original = "仲裁协议独立存在"
+original_language = "zh-Hans"
+zh = "仲裁协议独立存在"
+en = "separability of the arbitration agreement"
+status = "draft"
+source_instrument = "中华人民共和国仲裁法"
+source_url = "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=103718"
+source_locator = "第30条"
+source_version = "中华人民共和国仲裁法，2025-09-12修订；2026-03-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "仲裁"
+notes = ["中文保留条文表述；英文为概念性工作对应。"]
+
+[[terms]]
+id = "finality-of-arbitral-award"
+original = "一裁终局"
+original_language = "zh-Hans"
+zh = "一裁终局"
+en = "finality of an arbitral award"
+status = "draft"
+source_instrument = "中华人民共和国仲裁法"
+source_url = "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=103718"
+source_locator = "第10条"
+source_version = "中华人民共和国仲裁法，2025-09-12修订；2026-03-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "仲裁"
+notes = ["不表示没有法定撤裁或不予执行救济；劳动仲裁终局裁决为另一制度。"]
+
+[[terms]]
+id = "setting-aside-award"
+original = "撤销仲裁裁决"
+original_language = "zh-Hans"
+zh = "撤销仲裁裁决"
+en = "setting aside an arbitral award"
+status = "draft"
+source_instrument = "中华人民共和国仲裁法"
+source_url = "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=103718"
+source_locator = "第71—74条"
+source_version = "中华人民共和国仲裁法，2025-09-12修订；2026-03-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "仲裁司法审查"
+notes = ["新法自2026-03-01施行；不与劳动终局裁决撤销混同。"]
+
+[[terms]]
+id = "refusal-of-enforcement"
+original = "不予执行仲裁裁决"
+original_language = "zh-Hans"
+zh = "不予执行仲裁裁决"
+en = "refusal to enforce an arbitral award"
+status = "draft"
+source_instrument = "中华人民共和国仲裁法"
+source_url = "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=103718"
+source_locator = "第76条"
+source_version = "中华人民共和国仲裁法，2025-09-12修订；2026-03-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "仲裁司法审查"
+notes = ["不同于外国裁决的承认与执行；涉外情形须另核第84条。"]
+
+[[terms]]
+id = "seat-of-arbitration"
+original = "仲裁地"
+original_language = "zh-Hans"
+zh = "仲裁地"
+en = "seat of arbitration"
+status = "draft"
+source_instrument = "中华人民共和国仲裁法"
+source_url = "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=103718"
+source_locator = "第81条"
+source_version = "中华人民共和国仲裁法，2025-09-12修订；2026-03-01施行"
+verified_on = "2026-12-06"
+translation_status = "author-translation"
+review_status = "pending-lawyer-review"
+domain = "涉外仲裁"
+notes = ["第81条在涉外仲裁特别规定中；不因开庭地点等同即推定仲裁地。"]
+
+[p11arb_review]
+status = "draft"
+checked_on = "2026-12-06"
+existing_count = 47
+added_substantive_count = 57
+added_arbitration_count = 10
+notes = ["原档案共47条（先前44条及3条证据术语）；原条目保留，term_reviews逐条追加核对和限定。", "读者应应用term_reviews中的出处限定；reference-data.ts提供该投影，不静默覆盖原始记载。", "本次复核中文来源及条号；英文非官方译本，不据英语词汇推导外国法适用或跨法域等价。"]
