@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { TranscriptionServiceSelect } from "@/lexorder/transcription-service-select";
 /** @jsxImportSource react */
 /**
  * First-run guided setup for the Recorder tab.
@@ -41,7 +43,6 @@ import { PremiumUpgradeDialog } from "./model-tier-select";
 import { MODEL_TIERS, isPremiumEntitled, usePremiumEntitled, tierForModelId, tierName, tierTagline, type ModelTier } from "./model-tiers";
 import { usePremiumUpsell } from "./premium-upsell-context";
 import { useRecorderStore, isTranscriptionReady } from "./recorder-store";
-import { CloudModelList } from "./cloud-model-list";
 
 /** Persisted: the first-run flow was completed or explicitly skipped. */
 const SETUP_DISMISSED_KEY = "legalwork.recorder.setupDismissed";
@@ -183,6 +184,7 @@ export function SetupStep(props: {
 
 export function RecorderSetup(props: { demo: boolean; onFinished: () => void }) {
   const store = useRecorderStore();
+  const navigate = useNavigate();
   const premiumEntitled = usePremiumEntitled();
   const upsell = usePremiumUpsell();
   const [sim, setSim] = useState<SimState>({
@@ -557,7 +559,19 @@ export function RecorderSetup(props: { demo: boolean; onFinished: () => void }) 
                   );
                 })}
               </div>
-              {!demo ? <div className="mt-2 space-y-2"><CloudModelList /></div> : null}
+              {!demo ? <div className="mt-3 space-y-2">
+                <TranscriptionServiceSelect
+                  localModels={bootstrap?.models ?? []}
+                  remoteModels={bootstrap?.cloud?.models ?? []}
+                  services={bootstrap?.cnTranscription?.services ?? []}
+                  selection={{ source: store.transcriptionSource, modelId: store.transcriptionSource === "cloud" ? store.cloudModelId : store.modelId }}
+                  disabled={Boolean(store.recording || store.starting || store.finalizing || store.importing)}
+                  error={bootstrap?.cnTranscription?.error}
+                  onSelect={({ source, modelId }) => source === "local" ? store.setModelId(modelId) : store.setTranscriptionSource("cloud", modelId)}
+                  onManageModels={() => navigate("/settings/recorder")}
+                  onRefresh={() => void store.refreshBootstrap()}
+                />
+              </div> : null}
             </SetupStep>
           );
         })}

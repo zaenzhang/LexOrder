@@ -1,3 +1,4 @@
+import type { CnTranscriptionStatus } from "./lexorder-transcription.js";
 /**
  * Shared contracts for the local audio recording + transcription feature
  * (Recorder tab, live captions overlay, model manager).
@@ -11,7 +12,7 @@
  */
 
 /** Engine family a model runs on (all via sherpa-onnx). */
-export type AudioModelKind = "whisper" | "nemo-transducer";
+export type AudioModelKind = "whisper" | "nemo-transducer" | "sense-voice" | "paraformer";
 
 /** Rough quality/resource tier shown in the model picker. */
 export type AudioModelTier = "fastest" | "balanced" | "accurate" | "best";
@@ -113,6 +114,7 @@ export type AudioEngineStatus = {
 export type AudioRecorderBootstrap = {
   /** Available only with an active subscription and the organisation's opt-in. */
   cloud?: AudioCloudTranscriptionStatus;
+  cnTranscription?: CnTranscriptionStatus;
   models: AudioModelState[];
   capabilities: AudioCaptureCapabilities;
   engine: AudioEngineStatus;
@@ -154,7 +156,7 @@ export type AudioTapApp = {
 };
 
 /** Transcription language. `auto` lets the model detect (Whisper + Parakeet v3). */
-export type AudioTranscribeLanguage = "auto" | "en" | "de";
+export type AudioTranscribeLanguage = "auto" | "en" | "de" | "zh";
 
 export type AudioTranscriptSegment = {
   id: string;

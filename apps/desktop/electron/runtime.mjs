@@ -1,3 +1,4 @@
+import { prepareLexorderVaultKey } from "./lexorder-vault-key.mjs";
 import { randomUUID } from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
@@ -1364,9 +1365,23 @@ export function createRuntimeManager({ app, desktopRoot, listLocalWorkspacePaths
     return snapshotEngineState(engineState, inProcessServer?.managedOpencodeStatus?.() ?? null);
   }
 
+  async function vaultEnvironment() {
+    const env = await buildChildEnv({});
+    await app.whenReady();
+    const { safeStorage } = await import("electron");
+    const result = await prepareLexorderVaultKey({
+      configPath: resolveLegalworkServerConfigPath(env),
+      safeStorage,
+      environment: env,
+    });
+    env.LEXORDER_DESKTOP_USER_DATA = app.getPath("userData");
+    if (result.notice) console.warn("[lexorder-vault] " + result.notice);
+    return env;
+  }
+
   async function credentialVault() {
     // Match the local server's profile, environment overrides, module instance and write lock.
-    const env = await buildChildEnv({});
+    const env = await vaultEnvironment();
     Object.assign(process.env, env);
     const directory = path.dirname(locateEmbeddedServerPath());
     const { OAuthVault, oauthVaultPath, vaultLock } = await import(pathToFileURL(path.join(directory, "file-storage/oauth/vault.js")).href);
@@ -1412,7 +1427,7 @@ export function createRuntimeManager({ app, desktopRoot, listLocalWorkspacePaths
     }
 
     // Inject user env vars so the server and managed OpenCode inherit them.
-    const serverEnv = await buildChildEnv({});
+    const serverEnv = await vaultEnvironment();
     Object.assign(process.env, serverEnv);
 
     // Once the embedded server has a persisted registry, it is the source of

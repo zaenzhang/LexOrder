@@ -197,9 +197,12 @@ export function RecordingTranscript({ recordingId, title, onTitleChange }: {
           {meta?.speakerError ? <p className="mt-2 text-sm text-muted-foreground" role="status">{meta.speakerError}</p> : null}
           {meta?.summaryProcessing && !meta.speakerProcessing ? <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground" role="status"><Loader2 className="size-3.5 animate-spin" />{t("recorder.meeting_notes_processing")}</p> : null}
           {meta?.summaryError ? <p className="mt-2 text-sm text-warning" role="alert">{meta.summaryError}</p> : null}
+          {meta?.modelId === "lexorder-dashscope-asr" ? <p className="mt-2 text-sm text-muted-foreground">
+            时间为录音片段范围；角色由你核对。可把转写稿交给助手，按 cn-transcript 整理为问答或庭审笔录。
+          </p> : null}
         </div>
         <div className="lw-recording-transcript-actions">
-          {!liveRecording && meta?.transcriptionSource === "cloud" && !meta.summary && turns.length > 0 ?
+          {!liveRecording && meta?.transcriptionSource === "cloud" && meta.modelId !== "lexorder-dashscope-asr" && !meta.summary && turns.length > 0 ?
             <Button variant="ghost" size="sm" className="px-2 text-xs" onClick={() => void summarize()}
               disabled={startingSummary || meta.summaryProcessing || meta.speakerProcessing}
               aria-label={t(meta.summaryError ? "recorder.meeting_notes_retry" : "recorder.meeting_notes_manual")}

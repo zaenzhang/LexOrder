@@ -1,3 +1,6 @@
+import { DestinationChip } from "@/lexorder/destination-chip";
+import { legalworkServerInfo, openDesktopPath } from "@/app/lib/desktop";
+import { isDesktopRuntime } from "@/app/lib/runtime-env";
 import { createIntegrationMention, type IntegrationSelection } from "./integration-mention";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { hasProjectFileDrag, readProjectFilesDrag } from "@/app/lib/project-file-drag";
@@ -1155,6 +1158,13 @@ export function ReactSessionComposer(props: ComposerProps) {
                   disabled={props.busy}
                 />
 
+                {props.integrationClient && props.integrationWorkspaceId && <DestinationChip
+                  client={props.integrationClient}
+                  workspaceId={props.integrationWorkspaceId}
+                  model={props.selectedModel}
+                  modelVariant={props.modelVariant}
+                  folderHost={isDesktopRuntime() ? { info: legalworkServerInfo, open: openDesktopPath } : undefined}
+                />}
                 {props.onToggleFusion ? (
                   <span className="relative inline-flex">
                     <button

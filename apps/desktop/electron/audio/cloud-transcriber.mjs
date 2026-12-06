@@ -1,3 +1,4 @@
+import { isLexorderCloudTranscriptionModel } from "./lexorder-cloud-transcriber.mjs";
 import { EventEmitter } from "node:events";
 import WebSocket from "ws";
 import { DeferredCloudSpeakerPass } from "./deferred-cloud-speakers.mjs";
@@ -10,7 +11,8 @@ const ROTATE_MS = 8 * 60_000;
 const SPEAKER_TIMEOUT_MS = 55_000;
 
 export function isCloudTranscriptionModel(modelId) {
-  return modelId === "gemini-transcribe-live-eu" || modelId === "gemini-transcribe-live-us";
+  return modelId === "gemini-transcribe-live-eu" || modelId === "gemini-transcribe-live-us"
+    || isLexorderCloudTranscriptionModel(modelId);
 }
 
 export function pcm16(buffer) {

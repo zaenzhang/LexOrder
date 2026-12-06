@@ -282,9 +282,11 @@ export function transcriptionModelId(state: TranscriptionSelection): string {
 }
 
 export function isTranscriptionReady(state: TranscriptionSelection): boolean {
-  if (state.transcriptionSource === "cloud") return state.bootstrap?.cloud?.models.some(
-    model => model.model === state.cloudModelId && model.enabled && model.available,
-  ) === true;
+  if (state.transcriptionSource === "cloud") {
+    const domestic = state.bootstrap?.cnTranscription?.services.find(service => service.modelId === state.cloudModelId);
+    if (domestic) return domestic.available;
+    return state.bootstrap?.cloud?.models.some(model => model.model === state.cloudModelId && model.enabled && model.available) === true;
+  }
   return state.bootstrap?.engine.available !== false && state.bootstrap?.models.some(
     model => model.id === state.modelId && model.state === "installed",
   ) === true;
@@ -327,7 +329,7 @@ function readSourcesPref(): AudioCaptureSourceKind[] {
 
 function readLanguagePref(): AudioTranscribeLanguage {
   const raw = readPref(LANGUAGE_PREF_KEY, "auto");
-  return raw === "en" || raw === "de" ? raw : "auto";
+  return raw === "en" || raw === "de" || raw === "zh" ? raw : "auto";
 }
 
 /** Which OS permissions the selected sources depend on. */
@@ -445,12 +447,10 @@ async function runCopilotPrompt(question: string, transcript: string, language: 
   if (!client) throw new Error(t("recorder.copilot_unavailable"));
   const directory = copilotContext?.getDirectory() ?? null;
   const sessionID = await ensureCopilotSession(client, directory);
-  const languageHint =
-    language === "de"
-      ? "Antworte auf Deutsch."
-      : language === "en"
-        ? "Answer in English."
-        : "Answer in the language of the transcript.";
+  const languageHint = language === "zh" ? "请用简体中文回答。"
+    : language === "de" ? "Antworte auf Deutsch."
+    : language === "en" ? "Answer in English."
+    : "Answer in the language of the transcript.";
   const system = [
     "You are a discreet real-time assistant for a lawyer who is in a live conversation (client call, negotiation, hearing).",
     "You receive the live transcript so far plus one request. The lawyer is waiting mid-call, so default to answering immediately from the transcript and your own knowledge.",
@@ -893,7 +893,9 @@ export const useRecorderStore = create<RecorderState & RecorderActions>((set, ge
           ? { ...result, cloud: { ...result.cloud, models: previousCloud.models } }
           : result;
         set({ bootstrap });
-        if (!bootstrap.cloud?.error && isTranscriptionReady(get())) clearCloudAvailabilityError();
+        const availabilityError = get().cloudModelId === "lexorder-dashscope-asr"
+          ? bootstrap.cnTranscription?.error : bootstrap.cloud?.error;
+        if (!availabilityError && isTranscriptionReady(get())) clearCloudAvailabilityError();
         // Clear a stale selection that no longer maps to a real model (e.g. an
         // old Base/Turbo tier) so the user consciously picks + downloads one.
         // Never auto-select a model on their behalf — recording requires an
@@ -1178,7 +1180,7 @@ export const useRecorderStore = create<RecorderState & RecorderActions>((set, ge
     setTranscriptionSource: (source, cloudModelId) => {
       if (get().recording || get().starting || get().finalizing || get().importing) return;
       const selected = cloudModelId ?? get().cloudModelId;
-      if (source === "cloud" && !get().bootstrap?.cloud?.models.some(model => model.model === selected && model.enabled && model.available)) return;
+      if (source === "cloud" && !isTranscriptionReady({ ...get(), transcriptionSource: source, cloudModelId: selected })) return;
       writePref(TRANSCRIPTION_SOURCE_PREF_KEY, source);
       if (source === "cloud") writePref(CLOUD_MODEL_PREF_KEY, selected);
       set({ transcriptionSource: source, cloudModelId: selected, error: null });
@@ -1352,7 +1354,7 @@ export const useRecorderStore = create<RecorderState & RecorderActions>((set, ge
             ephemeral: options?.systemDictation === true,
             projectId: options?.projectId,
             diarize,
-            ...(get().transcriptionSource === "cloud" && !options?.systemDictation
+            ...(get().transcriptionSource === "cloud" && modelId !== "lexorder-dashscope-asr" && !options?.systemDictation
               ? { meetingNotes: get().meetingNotes } : {}),
           });
           startedMetaId = meta.id;

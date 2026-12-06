@@ -1,3 +1,4 @@
+import { LEXORDER_SPEECH_SNAPSHOTS } from "./audio/lexorder-models.mjs";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
@@ -8,6 +9,7 @@ import { locateEmbeddedServerPath, resolveLegalworkServerConfigPath } from "./ru
 // the ONNX SHA-256 values; token files were hashed from their Git blob bytes.
 /** @type {Record<string, { revision: string, files: Record<string, { bytes: number, sha256: string }> }>} */
 const snapshots = {
+  ...LEXORDER_SPEECH_SNAPSHOTS,
   "sherpa-onnx-whisper-tiny": {
     revision: "65176e2deb88badc814a94058666cadccc29b61c",
     files: {

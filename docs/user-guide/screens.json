@@ -24,6 +24,16 @@
       "source": "apps/app/src/lexorder/evidence/evidence-panel.tsx"
     },
     {
+      "id": "lexorder-destinations",
+      "guide": "10-destinations.md",
+      "source": "apps/app/src/lexorder/destinations-section.tsx"
+    },
+    {
+      "id": "lexorder-cn-transcription",
+      "guide": "11-transcription.md",
+      "source": "apps/app/src/lexorder/transcription-service-select.tsx"
+    },
+    {
       "id": "lexorder-chronology",
       "guide": "evidence-catalog.md",
       "source": "apps/app/src/lexorder/chronology/chronology-panel.tsx"

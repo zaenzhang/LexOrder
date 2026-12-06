@@ -2,6 +2,8 @@ import type { DocumentPreparation } from "../document-preparation/service.js";
 import { downloadEvidenceCatalog } from "../lexorder/evidence/catalog-download.js";
 import { registerClaimEvidenceRoutes } from "../lexorder/evidence/claims-routes.js";
 import { registerChronologyRoutes } from "../lexorder/chronology/routes.js";
+import type { DestinationsView } from "@legalwork/types/lexorder-destinations";
+import type { DestinationContext } from "../lexorder/destinations.js";
 import { RescheduleDateCandidateInputSchema, LexorderReviewPackImportSchema, CITE_CHECK_MAX_REQUEST_BYTES, CiteCheckInputSchema, CiteCheckMarkInputSchema, ExpressTrackingInputSchema, ServiceRecordInputSchema, ServiceRecordPatchSchema, EvidenceListWriteSchema, LegalContextInputSchema, MatterFactsPatchSchema, type LegalContext, type LegalContextView } from "../lexorder/schema.js";
 import { announceSyncChange } from "../app-sync-events.js";
 import { calendarVisible } from "../calendar/service.js";
@@ -60,6 +62,10 @@ import type { ServerConfig, TokenScope, WorkspaceInfo } from "../types.js";
 import { addRoute, type RequestContext, type Route } from "./registry.js";
 
 type RouteOptions = {
+  readDestinations: (
+    ctx: RequestContext,
+    selection: Pick<DestinationContext, "workspaceId" | "selectedModel">,
+  ) => Promise<DestinationsView>;
   routes: Route[];
   listP6Workspaces: (ctx: RequestContext) => Promise<WorkspaceInfo[]>;
   onWorkspacesChanged: () => void;
@@ -262,6 +268,38 @@ function registerP6Routes(options: RouteOptions) {
 
 export function registerLexorderRoutes(options: RouteOptions) {
   const { routes, config, jsonResponse, requireClientScope, resolveWorkspace, ensureWritable } = options;
+  const destinationQuery = z.strictObject({
+    workspaceId: z.string().trim().min(1).max(255).optional(),
+    providerId: z.string().trim().min(1).max(255).optional(),
+    modelId: z.string().trim().min(1).max(512).optional(),
+    variantId: z.string().trim().max(255).optional(),
+  }).superRefine((value, ctx) => {
+    if (Boolean(value.providerId) !== Boolean(value.modelId)
+      || (value.providerId && !value.workspaceId)
+      || (value.variantId !== undefined && !value.providerId)) {
+      ctx.addIssue({ code: "custom", message: "请同时提供当前案件和完整模型选择。" });
+    }
+  });
+  addRoute(routes, "GET", "/lexorder/destinations", "client", async ctx => {
+    requireClientScope(ctx, "viewer");
+    for (const key of ctx.url.searchParams.keys()) {
+      if (ctx.url.searchParams.getAll(key).length !== 1) {
+        throw new ApiError(400, "lexorder_destinations_query", "数据去向参数重复，请刷新页面。");
+      }
+    }
+    const parsed = destinationQuery.safeParse(Object.fromEntries(ctx.url.searchParams));
+    if (!parsed.success) throw new ApiError(400, "lexorder_destinations_query", "数据去向参数无效，请刷新页面。");
+    const { workspaceId, providerId, modelId, variantId } = parsed.data;
+    const response = jsonResponse(await options.readDestinations(ctx, {
+      workspaceId,
+      selectedModel: providerId && modelId ? {
+        providerId, modelId,
+        ...(variantId !== undefined ? { variantId: variantId || null } : {}),
+      } : undefined,
+    }));
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  });
   const input = async <T extends z.ZodType>(ctx: RequestContext, schema: T, maxBytes = 512 * 1024): Promise<z.output<T>> => {
     const parsed = schema.safeParse(await options.readJsonBodyLimited(ctx.request, maxBytes));
     if (!parsed.success) throw new ApiError(400, "lexorder_input", parsed.error.issues[0]?.message ?? "Check the form inputs.", { issues: parsed.error.issues });

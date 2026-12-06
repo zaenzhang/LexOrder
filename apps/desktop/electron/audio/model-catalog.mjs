@@ -1,3 +1,4 @@
+import { LEXORDER_AUDIO_MODEL_CATALOG } from "./lexorder-models.mjs";
 /**
  * Catalog of local speech-to-text models for the Recorder.
  *
@@ -36,6 +37,7 @@ function whisperFiles(name) {
  * @type {import("@legalwork/types/audio").AudioModelCatalogEntry[]}
  */
 export const AUDIO_MODEL_CATALOG = [
+  ...LEXORDER_AUDIO_MODEL_CATALOG,
   {
     id: "whisper-tiny",
     label: "Super small",
