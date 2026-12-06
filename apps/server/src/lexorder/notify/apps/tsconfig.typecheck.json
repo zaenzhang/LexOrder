@@ -1,0 +1,13 @@
+{
+  "extends": "../../../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "../../../../../..",
+    "baseUrl": "../../../../../..",
+    "paths": {
+      "@legalwork/types/*": ["packages/types/src/*.ts"],
+      "@legalwork/openui/*": ["packages/openui/src/*.ts"]
+    }
+  },
+  "include": ["./*.ts", "../../../document-preparation/pdf-worker.d.ts"]
+}
