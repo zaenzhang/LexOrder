@@ -1,3 +1,4 @@
+import { getNotifySettings } from "./notify/store.js";
 import { createMailAccounts } from "./mail/accounts.js";
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -259,7 +260,23 @@ async function mailDestinationTargets(context: DestinationContext): Promise<Dest
   });
 }
 
+async function notifyDestinationTargets(context: DestinationContext): Promise<DestinationTarget[]> {
+  const config = { configPath: context.configPath ?? join(context.storage.configDirectory, "config.json") };
+  const names = { feishu: "飞书群机器人", dingtalk: "钉钉群机器人", wecom: "企业微信群机器人" };
+  return (await getNotifySettings(config)).channels.map(channel => ({
+    id: "lexorder-notify-" + channel.platform,
+    label: names[channel.platform],
+    endpoint: channel.webhookHost ? "https://" + channel.webhookHost : null,
+    state: !channel.webhookConfigured ? "not-configured" : channel.enabled ? "configured" : "disabled",
+    dataTypes: channel.includeMatterName
+      ? ["已选类别的日期与数量", "案件名称", "事项标题", "案件动态摘要"]
+      : ["已选类别的日期", "类别", "数量"],
+    note: "仅展示配置，不发送消息、不探测；地域不能从域名推断。",
+  }));
+}
+
 const builtins: DestinationSource[] = [
+  { id: "lexorder-notify", channel: "push", read: notifyDestinationTargets },
   { id: "lexorder-mail", channel: "mail-server", read: mailDestinationTargets },
   { id: "models", channel: "chat-model", read: modelTargets },
   { id: "ocr", channel: "ocr", read: ocrTargets },

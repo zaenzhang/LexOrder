@@ -1,3 +1,4 @@
+import { getWpsApplicationsForFile } from "./lexorder-wps.mjs";
 import { execFile } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import os from "node:os";
@@ -34,6 +35,7 @@ export function desktopEntrySupportsMime(content, mimeType) {
 
 export async function getApplicationsForFile(target, platform = process.platform) {
   if (!target) return [];
+  if (platform === "win32") return getWpsApplicationsForFile(target, platform);
   try {
     if (platform === "darwin") {
       const { stdout } = await run("/usr/bin/osascript", ["-l", "JavaScript", "-e", MAC_APPLICATIONS_SCRIPT, target], { timeout: 5000 });

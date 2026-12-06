@@ -15,6 +15,7 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 const de = {
+  "lexorder.notify.title": "Benachrichtigungen an Gruppen-Bots",
   "lexorder.mail.settings": "E-Mail-Konten",
   "lexorder.mail.open": "E-Mail",
   "lexorder.mail.title": "E-Mails und Fallunterlagen",

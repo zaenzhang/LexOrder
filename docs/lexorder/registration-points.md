@@ -743,3 +743,18 @@ INT3：上述接点已接入；入口标题使用 zh/en/de `lexorder.billing.*`�
 | scripts/help-docs.mjs；legalwork-help/SKILL.md；docs/user-guide/index.md、screens.md | 帮助覆盖和中文指南索引。 |
 
 INT3：全部接点已接；保留 P3R/P7BR 长请求例外，邮箱/微信使用300秒等待。B2-08 邮箱源按当前服务配置读取公开账号摘要，仅展示协议主机/端口，不读取密码或探测网络。入口消费 zh/en/de 词条。
+
+## LW-P9A-N · 群机器人、日历说明与 WPS
+
+| 已有文件与定位 | 接线用途 |
+| --- | --- |
+| packages/types/package.json / exports | 导出 type-only 的 lexorder-notify。 |
+| apps/server/src/routes/lexorder.ts / registerLexorderRoutes | 一次注册 host-owner 的通知设置与测试路由。 |
+| apps/server/src/server.ts / checkLexorder、scheduledRunner.start | 在 P6 每日检查完成后运行持久去重的群摘要。 |
+| apps/app/src/react-app/domains/settings/pages/shell-view.tsx / MatterWatchSettings 后 | 挂载中文群机器人设置。 |
+| apps/desktop/electron/file-applications.mjs / getApplicationsForFile | Windows 按后缀发现 WPS 组件。 |
+| apps/desktop/electron/main.mjs / __openWithApp | Windows 使用已发现组件安全打开本地文件。 |
+| apps/server/src/lexorder/destinations.ts / P7A 注册表 | 显示三个通道的实际主机名、内容类型与启用状态。 |
+| 帮助主题表、lexorder-mainland.md、screens.md | 加入 15-integrations.md 并随原帮助生成流程更新。 |
+
+INT3：全部接点已接；通知复用同一个分钟 runner 并在 P6 检查后执行。B2-08 群机器人按实际公开配置投影为 push 类型；来源读取失败由通用读取器独立标 unknown，不影响其它来源。入口消费 zh/en/de。
