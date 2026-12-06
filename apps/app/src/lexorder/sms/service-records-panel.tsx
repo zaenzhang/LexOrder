@@ -173,8 +173,8 @@ function RecordCard({ client, workspaceId, record, onEdit }: CaseProps & { recor
   ];
   return <Card variant="outline" size="sm">
     <CardHeader>
-      <div className="flex flex-wrap items-center gap-2">
-        <CardTitle role="heading" aria-level={3}>{record.documentName}</CardTitle>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <CardTitle className="min-w-0 max-w-full break-words" role="heading" aria-level={3}>{record.documentName}</CardTitle>
         <Badge variant="outline">{methodLabel(record.method)}</Badge>
         <Badge variant="secondary">{p6Text("lexorder.p6.draft")}</Badge>
       </div>
@@ -184,7 +184,7 @@ function RecordCard({ client, workspaceId, record, onEdit }: CaseProps & { recor
     </CardHeader>
     <CardContent className="space-y-3">
       <dl className="grid gap-2 sm:grid-cols-2">
-        {fields.map(field => <div key={field.label}>
+        {fields.map(field => <div key={field.label} className="min-w-0">
           <dt className="text-xs text-[var(--lw-text-secondary)]">{field.label}</dt>
           <dd className="break-words">{field.value || "—"}</dd>
         </div>)}
