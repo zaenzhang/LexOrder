@@ -734,6 +734,73 @@
       ],
       "file": "民间借贷规定.json",
       "articleCount": 31
+    },
+    {
+      "id": "cn-foreign-investment-law-2019",
+      "title": "中华人民共和国外商投资法",
+      "shortName": "外商投资法",
+      "citationTitle": "《中华人民共和国外商投资法》",
+      "publisher": "全国人民代表大会",
+      "publishedOn": "2019-03-15",
+      "effectiveFrom": "2020-01-01",
+      "versionId": "db6ebe1bbba8f4606963154cd7cb13e7c5e8cd3f7412c75978c5435c03e37e99",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=66447",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2019年3月15日第十三届全国人民代表大会第二次会议通过，同日中华人民共和国主席令第二十六号公布；第四十二条规定自2020年1月1日起施行。",
+      "notes": [
+        "正文取自商务部全球法规网转载的全国人大网全文；公布和施行日期按主席令及第四十二条核对。",
+        "国家税务总局公开全文交叉核对：https://fgk.chinatax.gov.cn/zcfgk/c100009/c5211786/content.html",
+        "与商务部条法司全文逐条交叉核对，除第四十二条书名号间顿号差异外正文一致；该条保留本来源原文，不自行增删标点。交叉来源：https://dltb.mofcom.gov.cn/zcfg/art/2023/art_bb144aeff4d54adda08f30e327726b70.html"
+      ],
+      "file": "外商投资法.json",
+      "articleCount": 42
+    },
+    {
+      "id": "cn-road-traffic-safety-law-2021",
+      "title": "中华人民共和国道路交通安全法",
+      "shortName": "道路交通安全法",
+      "citationTitle": "《中华人民共和国道路交通安全法》",
+      "publisher": "全国人民代表大会常务委员会",
+      "publishedOn": "2021-04-29",
+      "effectiveFrom": "2021-04-29",
+      "versionId": "138276fc1487381ba3eb548819797c9828028e8f493ff8f2fbf24dc9acd70ecf",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=90364",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2021年4月29日全国人大常委会《关于修改〈中华人民共和国道路交通安全法〉等八部法律的决定》第三次修正，中华人民共和国主席令第八十一号公布，自公布之日起施行。",
+      "notes": [
+        "正文取自商务部全球法规网转载的中国人大网2021年修正全文。第一百二十四条保留原法施行日2004年5月1日，本版生效日按2021年修改决定确定。",
+        "主席令公布及施行依据：https://www.mod.gov.cn/gfbw/qwfb/yw_214049/4884331_5.html",
+        "2026年8月25日初次审议的修订草案不属于现行有效文本，未收入本版：https://legalinfo.moj.gov.cn/zhfxfzzx/fzzxyw/202608/t20260825_538857.html",
+        "与武汉市公安局2026年公开的2021修正版逐条交叉核对，去除排版空白后124条全部一致：https://gaj.wuhan.gov.cn/zwgk_12/zcfg/flfg/202610/t20261009_2858133.html"
+      ],
+      "file": "道路交通安全法.json",
+      "articleCount": 124
+    },
+    {
+      "id": "cn-labor-contract-law-implementation-regulation-2008",
+      "title": "中华人民共和国劳动合同法实施条例",
+      "shortName": "劳动合同法实施条例",
+      "citationTitle": "《中华人民共和国劳动合同法实施条例》",
+      "publisher": "国务院",
+      "publishedOn": "2008-09-18",
+      "effectiveFrom": "2008-09-18",
+      "versionId": "8ba1b47c7557ccf76c3fbc5bd82e9e188b3396987cc9205c73a5cbe7926d705d",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://xzfg.moj.gov.cn/front/law/detail?LawID=284",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2008年9月3日国务院第25次常务会议通过，2008年9月18日中华人民共和国国务院令第535号公布；第三十八条规定自公布之日起施行。",
+      "notes": [
+        "正文及沿革取自司法部国家行政法规库，类别为行政法规。",
+        "公布、施行日采用国务院令及国家行政法规库原文所载2008年9月18日；部分转载页的2008年9月19日为页面发布日期，未用于版本生效日。",
+        "与国家税务总局江苏省税务局公开全文逐条交叉核对，去除排版空白后38条全部一致：https://jiangsu.chinatax.gov.cn/art/2008/9/18/art_23636_3766.html"
+      ],
+      "file": "劳动合同法实施条例.json",
+      "articleCount": 38
     }
   ]
 }
