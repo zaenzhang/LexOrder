@@ -104,7 +104,7 @@ function RedactionFiles({ client, workspaceId, paths, disabled, onChange }: {
     <div className="max-h-52 overflow-y-auto rounded-[var(--lw-radius-lg)] border" aria-busy={listing.isFetching}>
       {listing.isPending ? <p role="status" className="p-3 text-sm">正在读取案件材料…</p>
         : listing.error ? <p role="alert" className="break-words p-3 text-sm text-destructive">读取材料失败：{errorText(listing.error)}</p>
-          : !entries.length ? <p className="p-3 text-sm text-[var(--lw-text-secondary)]">{search ? "没有匹配的文件或文件夹，请修改或清空筛选词。" : "此处没有可选材料。支持 TXT、Markdown、DOCX 和 PDF。"}</p>
+          : !entries.length ? <p role="status" className="p-3 text-sm text-[var(--lw-text-secondary)]">{search ? "没有匹配的文件或文件夹，请修改或清空筛选词。" : "此处没有可选材料。支持 TXT、Markdown、DOCX 和 PDF。"}</p>
             : <ul>{entries.map((entry, index) => <li key={entry.path}>
               {entry.kind === "dir" ? <Button type="button" variant="ghost" disabled={disabled} className="min-w-0 w-full justify-start"
                 onClick={() => { setDirectory(entry.path); setSearch(""); }}><Folder /><span className="min-w-0 truncate">{entry.name}</span></Button>
@@ -194,6 +194,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
   const [replacements, setReplacements] = useState<Record<string, string>>({});
   const [activeDocumentId, setActiveDocumentId] = useState("");
   const [focusedId, setFocusedId] = useState<string | null>(null);
+  const [focusRequest, setFocusRequest] = useState<{ candidateId: string; target: "candidate" | "text" } | null>(null);
   const [candidateFilter, setCandidateFilter] = useState("");
   const [candidatePage, setCandidatePage] = useState(0);
   const [work, setWork] = useState<Work | null>(null);
@@ -219,6 +220,13 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
     candidateNodes.current.get(focusedId)?.scrollIntoView({ block: "nearest" });
     textNodes.current.get(focusedId)?.scrollIntoView({ block: "nearest" });
   }, [focusedId, activeDocumentId, candidatePage, candidateFilter]);
+  useEffect(() => {
+    if (!focusRequest) return;
+    const node = focusRequest.target === "text" ? textNodes.current.get(focusRequest.candidateId)
+      : candidateNodes.current.get(focusRequest.candidateId)?.querySelector<HTMLElement>('[role="checkbox"]');
+    node?.focus();
+    setFocusRequest(null);
+  }, [focusRequest]);
 
   const candidatesBySegment = useMemo(() => {
     const bySegment = new Map<string, RedactionCandidate[]>();
@@ -255,8 +263,9 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
     request.current.controller?.abort();
     setPreview(null); setSelected({}); setReplacements({}); setFocusedId(null); setError(null); setCandidateFilter(""); setCandidatePage(0);
   }
-  function focusCandidate(candidate: RedactionCandidate) {
+  function focusCandidate(candidate: RedactionCandidate, target: "candidate" | "text" = "candidate") {
     setActiveDocumentId(candidate.documentId); setFocusedId(candidate.id);
+    setFocusRequest({ candidateId: candidate.id, target });
     setCandidateFilter("");
     const index = preview?.candidates.findIndex(item => item.id === candidate.id) ?? -1;
     setCandidatePage(index < 0 ? 0 : Math.floor(index / candidatePageSize));
@@ -313,7 +322,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
   return <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto wrap-anywhere" aria-label="材料脱敏工作台" aria-busy={work !== null}>
     <div className="shrink-0 space-y-4">
       <details open={filesOpen} onToggle={event => setFilesOpen(event.currentTarget.open)} className="space-y-3">
-        <summary className="cursor-pointer text-sm font-medium">选择材料 · 已选 {paths.length} 份</summary>
+        <summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring text-sm font-medium">选择材料 · 已选 {paths.length} 份</summary>
         <RedactionFiles client={client} workspaceId={workspaceId} paths={paths} disabled={work !== null}
           onChange={next => { invalidatePreview(); setPaths(next); }} />
       </details>
@@ -353,7 +362,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
           </div>
         </div>
         <Notes notes={preview.warnings} />
-        {preview.destinations.length > 0 && <details className="text-sm"><summary className="cursor-pointer text-[var(--lw-text-secondary)]">本次识别使用的目的地</summary>
+        {preview.destinations.length > 0 && <details className="text-sm"><summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring text-[var(--lw-text-secondary)]">本次识别使用的目的地</summary>
           <div className="mt-2 space-y-1">{preview.destinations.map(destination => <Destination key={destination.id} destination={destination} purpose="识别服务" />)}</div>
         </details>}
         <ChoiceField label="正在核对的材料" value={activeDocumentId} choices={preview.documents.map(document => ({ value: document.id, label: document.path }))}
@@ -365,11 +374,11 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
         <div className="grid min-h-0 min-w-0 gap-3 md:grid-cols-2 lg:col-span-2">
           {[false, true].map(redacted => <section key={String(redacted)} className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--lw-radius-lg)] border">
             <h4 className="shrink-0 border-b bg-muted/30 px-3 py-2 text-sm font-medium">{redacted ? "脱敏预览" : "原文"}</h4>
-            <div className="min-h-0 min-w-0 flex-1 space-y-5 overflow-y-auto p-3">
+            <div tabIndex={0} role="region" aria-label={redacted ? "脱敏预览文字" : "原文文字"} className="min-h-0 min-w-0 flex-1 space-y-5 overflow-y-auto p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
               {activeDocument?.segments.map(segment => <TextSegment key={segment.id} segment={segment} candidates={candidatesBySegment.get(segment.id) ?? []}
                 selected={selected} replacements={replacements} redacted={redacted} pdf={activeDocument.format === "pdf"} focusedId={focusedId} onFocus={focusCandidate}
                 register={redacted ? undefined : (candidateId, element) => { if (element) textNodes.current.set(candidateId, element); else textNodes.current.delete(candidateId); }} />)}
-              {activeDocument && !activeDocument.segments.length && <p className="text-sm text-[var(--lw-text-secondary)]">没有可显示的文字。请查看材料提示。</p>}
+              {activeDocument && !activeDocument.segments.length && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">没有可显示的文字。请查看材料提示。</p>}
             </div>
           </section>)}
         </div>
@@ -384,7 +393,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
               <Button type="button" variant="ghost" size="xs" disabled={displayedCandidatePage + 1 >= candidatePageCount}
                 onClick={() => setCandidatePage(displayedCandidatePage + 1)}>下一页</Button></div>
           </div>
-          {!groups.length && <p className="text-sm text-[var(--lw-text-secondary)]">{preview.candidates.length ? "没有匹配的候选，请调整筛选条件。" : "本次没有识别到候选信息。请结合原文检查是否有遗漏。"}</p>}
+          {!groups.length && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">{preview.candidates.length ? "没有匹配的候选，请调整筛选条件。" : "本次没有识别到候选信息。请结合原文检查是否有遗漏。"}</p>}
           {groups.map((group, groupIndex) => <section key={group.mappingId} className="space-y-2 rounded-[var(--lw-radius-lg)] border p-3">
             <h4 className="wrap-anywhere text-sm font-medium">{kindNames[group.kind]} · {[...new Set(group.candidates.map(candidate => candidate.original))].join(" / ")}</h4>
             <Label htmlFor={`${id}-replacement-${groupIndex}`}>统一代称</Label>
@@ -400,7 +409,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
                       onCheckedChange={checked => setSelected(current => ({ ...current, [candidate.id]: checked === true }))} />
                     <span className="min-w-0 break-all text-xs">{document?.path} · {segment?.label}</span>
                   </Label>
-                  <Button type="button" variant="ghost" size="icon-xs" aria-label={`定位 ${candidate.original}`} title="定位原文" onClick={() => focusCandidate(candidate)}><LocateFixed /></Button>
+                  <Button type="button" variant="ghost" size="icon-xs" aria-label={`定位 ${candidate.original}`} title="定位原文" onClick={() => focusCandidate(candidate, "text")}><LocateFixed /></Button>
                 </div>
                 <p className="break-words text-xs">{candidateContext(segment, candidate)}</p>
                 <p className="text-xs text-[var(--lw-text-secondary)]">{sourceNames[candidate.source]} · 置信度{confidenceNames[candidate.confidence]}</p>
@@ -420,7 +429,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
     <div className="shrink-0 space-y-3 border-t pt-3">
       <p className="text-sm text-[var(--lw-text-secondary)]">保留映射表和恢复材料的脱敏副本仍可还原。请分别保管，只分享已核对的副本。</p>
       <details className="space-y-3">
-        <summary className="cursor-pointer text-sm font-medium">还原之前生成的材料</summary>
+        <summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring text-sm font-medium">还原之前生成的材料</summary>
         {options.isPending ? <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在读取可还原批次…</p>
           : options.error && !options.data ? <p role="alert" className="text-sm text-destructive">可还原批次读取失败，请在上方重新读取识别方式。</p>
           : options.data?.batches.length ? <>

@@ -102,12 +102,12 @@ export function Choice<T extends string>({ label, value, options, onChange }: {
   </div>;
 }
 export function CheckField({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) {
-  return <Label className="flex min-w-0 items-start gap-2 wrap-anywhere leading-relaxed"><input type="checkbox" checked={checked} className="mt-1 accent-current"
+  return <Label className="flex min-w-0 items-start gap-2 wrap-anywhere leading-relaxed"><input type="checkbox" checked={checked} className="mt-1 shrink-0 accent-current focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
     onChange={event => onChange(event.currentTarget.checked)} /><span>{label}</span></Label>;
 }
 export function SourceLink({ url, children }: { url: string; children: ReactNode }) {
   if (!/^https?:\/\//i.test(url)) return <span>{children}</span>;
-  return <a className="underline underline-offset-2" href={url} target="_blank" rel="noopener noreferrer">{children}</a>;
+  return <a className="underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" href={url} target="_blank" rel="noopener noreferrer">{children}</a>;
 }
 export type AllocationTarget = { id: string; label: string; amount: string };
 export function allocationValues(values: Record<string, string>, targets: readonly AllocationTarget[]): BillingAllocation[] {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import type { BillingCaseView, FapiaoRecord, FapiaoRequestInput } from "@legalwork/types/lexorder-billing";
@@ -77,6 +77,8 @@ function RequestForm({ client, workspaceId, view, onSaved }: {
 function InvoiceActions({ client, workspaceId, view, invoice, onSaved }: {
   client: LegalworkServerClient; workspaceId: string; view: BillingCaseView; invoice: FapiaoRecord; onSaved: () => Promise<void>;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, [invoice.id]);
   const [number, setNumber] = useState("");
   const [code, setCode] = useState("");
   const [issuedOn, setIssuedOn] = useState(billingToday());
@@ -102,7 +104,7 @@ function InvoiceActions({ client, workspaceId, view, invoice, onSaved }: {
   const pending = issue.isPending || red.isPending || voidInvoice.isPending;
   const electronic = invoice.request.kind === "digital-ordinary" || invoice.request.kind === "digital-special";
   return <div className="space-y-4 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-4">
-    <p className="font-medium">{invoice.request.buyerTitle}：{invoice.amount} 元，{statusNames[invoice.status]}</p>
+    <h3 ref={heading} tabIndex={-1} className="font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">{invoice.request.buyerTitle}：{invoice.amount} 元，{statusNames[invoice.status]}</h3>
     <p className="text-sm">不含税金额 {invoice.netAmount} 元；税额 {invoice.taxAmount} 元。{invoice.number && `发票号码 ${invoice.number}，开票日期 ${invoice.issuedOn}。`}</p>
     {invoice.status === "pending" && <form className="space-y-3" onSubmit={event => { event.preventDefault(); issue.mutate(); }}>
       <h4 className="text-sm font-medium">回填已开票信息</h4>
@@ -127,7 +129,7 @@ function InvoiceActions({ client, workspaceId, view, invoice, onSaved }: {
       <Button type="submit" variant="outline" disabled={pending}>{red.isPending ? "正在登记…" : "登记红冲"}</Button>
     </form>}
     {(invoice.status === "pending" || invoice.status === "issued" && !electronic) && <details className="space-y-3">
-      <summary className="cursor-pointer text-sm">{invoice.status === "pending" ? "撤销未开的申请" : "登记纸质票等已作废事实"}</summary>
+      <summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring text-sm">{invoice.status === "pending" ? "撤销未开的申请" : "登记纸质票等已作废事实"}</summary>
       <form className="space-y-3" onSubmit={event => { event.preventDefault(); voidInvoice.mutate(); }}>
         <fieldset disabled={pending} className="min-w-0 grid gap-3 sm:grid-cols-2">
           <TextField label="日期" type="date" value={voidDate} onChange={setVoidDate} required />
@@ -142,7 +144,7 @@ function InvoiceActions({ client, workspaceId, view, invoice, onSaved }: {
     {invoice.redRecords.length > 0 && <ul className="space-y-1 text-sm">{invoice.redRecords.map(item => <li key={item.id}>
       {item.issuedOn} 红字票 {item.code ? item.code + "／" : ""}{item.number}，冲减 {item.amount} 元：{item.reason}
     </li>)}</ul>}
-    <details className="text-sm"><summary className="cursor-pointer">登记历史</summary><ul className="mt-2 space-y-1">
+    <details className="text-sm"><summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">登记历史</summary><ul className="mt-2 space-y-1">
       {invoice.history.map((item, index) => <li key={index}>{item.occurredOn}：{item.note}</li>)}
     </ul></details>
   </div>;
@@ -157,25 +159,27 @@ export function FapiaoPanel({ client, workspaceId, view, onSaved }: {
   const selected = view.state.fapiao.find(item => item.id === selection);
   return <BillingSection title="开票登记">
     <p className="text-sm text-[var(--lw-text-secondary)]">这里只登记申请、实际开票与红冲信息，不连接税务接口。税务开票完成后再回填号码和日期。</p>
-    <details className="space-y-3" open={!view.state.fapiao.length}><summary className="cursor-pointer text-sm font-medium">新建开票申请</summary>
+    <details className="space-y-3" open={!view.state.fapiao.length}><summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring text-sm font-medium">新建开票申请</summary>
       <RequestForm key={formVersion} client={client} workspaceId={workspaceId} view={view}
         onSaved={async () => { await onSaved(); setNotice("上一笔开票申请已登记。"); setFormVersion(value => value + 1); }} />
     </details>
     {notice && <p role="status" className="text-sm">{notice}</p>}
     {!view.state.fapiao.length && <p className="text-sm text-[var(--lw-text-secondary)]">暂无开票记录，可在上方登记开票申请。</p>}
     {view.state.fapiao.length > 0 && <>
-      <Table><TableHeader><TableRow>{["抬头", "项目", "价税合计", "净已开票", "已对账收款", "状态", "操作"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
+      <div tabIndex={0} role="region" aria-label="发票登记列表" className="min-w-0 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+      <Table containerClassName="overflow-visible"><TableHeader><TableRow>{["抬头", "项目", "价税合计", "净已开票", "已对账收款", "状态", "操作"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
         <TableBody>{view.state.fapiao.map(item => {
           const match = view.reconciliation.fapiao.find(row => row.id === item.id);
           return <TableRow key={item.id}><TableCell className="max-w-56 whitespace-normal wrap-anywhere">{item.request.buyerTitle}</TableCell><TableCell className="max-w-56 whitespace-normal wrap-anywhere">{item.request.itemName}</TableCell>
             <TableCell>{item.amount}</TableCell><TableCell>{match?.issued ?? "0.00"}</TableCell><TableCell>{match?.allocated ?? "0.00"}</TableCell>
             <TableCell>{statusNames[item.status]}{match?.status === "review" && <p className="text-xs">票款差异待核对</p>}</TableCell>
-            <TableCell><Button type="button" size="sm" variant="outline" onClick={() => setSelection(item.id)}>查看／登记</Button></TableCell></TableRow>;
+            <TableCell><Button type="button" size="sm" variant="outline" aria-pressed={selection === item.id} aria-label={`查看或登记 ${item.request.buyerTitle} 的发票`} onClick={() => setSelection(item.id)}>查看／登记</Button></TableCell></TableRow>;
         })}</TableBody>
       </Table>
+      </div>
       {selected && <InvoiceActions key={selected.id} client={client} workspaceId={workspaceId} view={view} invoice={selected} onSaved={onSaved} />}
     </>}
-    <details className="space-y-2 text-sm"><summary className="cursor-pointer">发票依据与字段说明（草稿）</summary>
+    <details className="space-y-2 text-sm"><summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">发票依据与字段说明（草稿）</summary>
       {view.guidance.fapiaoBasis.map((item, index) => <div key={index} className="space-y-1"><SourceLink url={item.url}>{item.law} {item.article}</SourceLink><BillingNotes notes={item.notes} /></div>)}
     </details>
   </BillingSection>;
