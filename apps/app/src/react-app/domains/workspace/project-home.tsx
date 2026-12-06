@@ -171,7 +171,7 @@ export function ProjectHome(props: {
         <ContextMenuTrigger render={<header className="p-5 @min-[720px]/project-page:p-6" />}>
           <div className="flex flex-col items-stretch gap-3 @min-[680px]/project-page:flex-row @min-[680px]/project-page:items-start">
             <ProjectName name={props.name} onRename={props.onRename} />
-            <div className="flex min-w-0 flex-wrap items-center gap-1 @min-[680px]/project-page:shrink-0">
+            <div className="flex min-w-0 flex-wrap items-center gap-1 @min-[680px]/project-page:flex-1 @min-[680px]/project-page:justify-end">
             <Tooltip><TooltipTrigger render={<Button variant="ghost" size="icon-sm" className="shrink-0" aria-label={favoriteLabel} aria-pressed={isFavorite} onClick={() => toggleFavorite(workspaceId)}><Pin className={cn("size-4", isFavorite && "fill-current text-foreground")} /></Button>} /><TooltipContent>{favoriteLabel}</TooltipContent></Tooltip>
             {props.isRemoteWorkspace ? null : <ProjectShareButton client={client} workspaceId={workspaceId} projectName={props.name} />}
             <LegalContextBadge client={client} workspaceId={workspaceId} />

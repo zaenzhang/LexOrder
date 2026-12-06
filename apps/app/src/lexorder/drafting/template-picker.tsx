@@ -79,7 +79,7 @@ function ChoiceField({ label, value, options, placeholder, onChange }: {
   label: string; value: string | null; options: Choice[]; placeholder?: string; onChange: (value: string) => void;
 }) {
   const id = useId();
-  return <Field className="gap-2">
+  return <Field className="min-w-0 gap-2">
     <Label htmlFor={id}>{label}</Label>
     <Select value={value} items={options} onValueChange={next => { if (next !== null) onChange(next); }}>
       <SelectTrigger id={id} className="w-full"><SelectValue placeholder={placeholder} /></SelectTrigger>
@@ -180,7 +180,8 @@ function DraftingForm({ catalog, pending, error, onSubmit, onCancel }: {
       {template && <DraftFields key={template.id} fields={template.fields} values={values}
         onChange={next => setForms(current => ({ ...current, [template.id]: next }))} />}
     </fieldset>
-    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    <p role="status" className="sr-only">{pending ? t("lexorder.drafting.generating") : ""}</p>
+    {error && <p role="alert" className="break-all text-sm text-destructive">{error}</p>}
     <DialogFooter>
       <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>{t("lexorder.drafting.cancel")}</Button>
       <Button type="submit" disabled={!template || !style || missing.length > 0 || pending}>
@@ -230,7 +231,7 @@ export function DraftingTemplatePicker({ client, workspaceId, onOpenFile }: {
   const data = catalog.data;
   let content = <p role="status" className="text-muted-foreground">{t("lexorder.drafting.loading")}</p>;
   if (catalog.isError) {
-    content = <div className="flex items-center justify-between gap-3">
+    content = <div className="flex flex-wrap items-center justify-between gap-3">
       <p role="alert" className="text-destructive">{t("lexorder.drafting.load_failed")}</p>
       <Button type="button" variant="outline" onClick={() => void catalog.refetch()} disabled={catalog.isFetching}>{t("lexorder.drafting.retry")}</Button>
     </div>;

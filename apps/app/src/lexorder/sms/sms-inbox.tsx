@@ -87,7 +87,7 @@ function CandidateCard({ client, candidate, onRegistered }: {
 }) {
   return <li className="space-y-2 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] bg-[var(--lw-surface)] p-3">
     <div className="flex flex-wrap items-center gap-2">
-      <p className="font-medium">{candidate.title}</p>
+      <p className="min-w-0 max-w-full break-words font-medium">{candidate.title}</p>
       <Badge variant={candidate.state === "registered" ? "secondary" : "outline"}>
         {p6Text(candidate.state === "registered" ? "lexorder.p6.sms.registered" : "lexorder.p6.draft")}
       </Badge>
@@ -96,7 +96,7 @@ function CandidateCard({ client, candidate, onRegistered }: {
       {candidate.date
         ? <time className="tabular-nums" dateTime={candidate.date}>{formatP6Date(candidate.date)}</time>
         : <span className="text-[var(--lw-text-secondary)]">{p6Text("lexorder.p6.pending_date")}</span>}
-      {candidate.location && <span>{candidate.location}</span>}
+      {candidate.location && <span className="min-w-0 max-w-full break-words">{candidate.location}</span>}
     </div>
     {candidate.history.length > 0 && <div className="space-y-1 text-[var(--lw-text-secondary)]">
       <p>{p6Text(candidate.kind === "hearing" ? "lexorder.p6.sms.original_time" : "lexorder.p6.sms.previous_dates")}</p>
@@ -152,7 +152,7 @@ function SmsMessageCard({ client, message, onAssigned, onRegistered, onAskAssist
       {sms.delivery?.url && <P6SourceLink url={sms.delivery.url} label={p6Text("lexorder.p6.sms.delivery_link")} />}
       <P6Notes notes={[...message.match.notes, ...sms.notes, ...message.notes]} />
       {message.workspaceId
-        ? <p className="text-[var(--lw-text-secondary)]">
+        ? <p className="break-words text-[var(--lw-text-secondary)]">
           {p6Text("lexorder.p6.sms.chosen_case")}{assignedCase?.name ? " · " + assignedCase.name : ""}
         </p>
         : <CaseSelection client={client} message={message} onAssigned={onAssigned} />}
@@ -163,11 +163,11 @@ function SmsMessageCard({ client, message, onAssigned, onRegistered, onAskAssist
       <details className="space-y-2">
         <summary className="cursor-pointer text-[var(--lw-text-secondary)]">{p6Text("lexorder.p6.sms.raw")}</summary>
         <p className="whitespace-pre-wrap break-all rounded-[var(--lw-radius-lg)] bg-[var(--lw-sunken)] p-3">{sms.rawText}</p>
-        {sms.needsAssistant && onAskAssistant && <Button type="button" size="sm" variant="outline"
-          onClick={() => onAskAssistant({ sourceId: sms.sourceId, rawText: sms.rawText, workspaceId: message.workspaceId })}>
-          {p6Text("lexorder.p6.sms.open_assistant")}
-        </Button>}
       </details>
+      {sms.needsAssistant && onAskAssistant && <Button type="button" size="sm" variant="outline"
+        onClick={() => onAskAssistant({ sourceId: sms.sourceId, rawText: sms.rawText, workspaceId: message.workspaceId })}>
+        {p6Text("lexorder.p6.sms.open_assistant")}
+      </Button>}
     </CardContent>
   </Card>;
 }
