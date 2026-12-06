@@ -28,6 +28,10 @@ extraResources:
       - ".legalwork/lexorder/evidence-list.json"
       - "README.md"
       - ".gitignore"
+  - from: ../../packages/lexorder-mail-mcp/dist
+    to: lexorder-mail-mcp
+    filter:
+      - "*.mjs"
 mac:
   identity: null
 linux:

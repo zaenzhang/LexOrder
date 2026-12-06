@@ -726,3 +726,20 @@ P3R、P7A、P7BR、P7BO 的现有路由、助手工具、首页/设置/录音入
 完整增量见 [INTEGRATION-P8.md](integration/INTEGRATION-P8.md)。
 
 INT3：上述接点已接入；入口标题使用 zh/en/de `lexorder.billing.*`；未执行资源生成器。
+
+## P9A-M · 国内邮箱与微信聊天材料
+
+| 文件与锚点 | 用途 |
+| --- | --- |
+| packages/types/package.json exports；apps/server/package.json build/devDependencies | 导出通信契约，内联 schema 与邮件运行时。 |
+| apps/desktop/electron/main.mjs import；scripts/electron-build.mjs 与 electron-dev.mjs 的 actaport 准备步骤后 | 注册并准备随包本地邮箱 MCP。 |
+| apps/desktop/electron-builder.lexorder.yml extraResources | 分发 lexorder-mail-mcp dist。 |
+| apps/server/src/routes/lexorder.ts registerP6Routes 后；server.ts 路由参数/stop | 挂载路由、现有 OCR、账号刷新、关闭桥。 |
+| apps/server/src/legalwork-runtime-config.ts connectors 合并 | 在既有组织策略过滤前加入限定案件 local MCP。 |
+| apps/server/src/opencode-plugins/lexorder-tools.ts；wiki/agent-access.ts workspaceToolPath | 注册微信/EML/快照/证据工具及已有案件访问路径。 |
+| apps/app/src/react-app/domains/settings/pages/shell-view.tsx；domains/workspace/project-home.tsx | 邮箱设置、邮件和微信导入入口。 |
+| apps/app/src/app/lib/legalwork-server.ts lexorder | 邮件及 OCR/PDF 长操作超时，保留台账行为。 |
+| apps/server/src/lexorder/destinations.ts collector（另一个任务所有） | 追加真实 IMAP/SMTP 端点和字段去向，仅展示。 |
+| scripts/help-docs.mjs；legalwork-help/SKILL.md；docs/user-guide/index.md、screens.md | 帮助覆盖和中文指南索引。 |
+
+INT3：全部接点已接；保留 P3R/P7BR 长请求例外，邮箱/微信使用300秒等待。B2-08 邮箱源按当前服务配置读取公开账号摘要，仅展示协议主机/端口，不读取密码或探测网络。入口消费 zh/en/de 词条。

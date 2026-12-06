@@ -79,3 +79,6 @@ Opening a project or changing a filter can reveal items hidden in an aggregate l
 ## Choose the right kind of item
 
 A **project** holds a matter's context. A **chat** is a conversation in that context. A **task** tracks work to do. A **workflow** describes how to perform a repeatable task. A **calendar deadline** records a date requiring attention. A **scheduled task** starts an assistant run. A **review** stores answers across documents. A **wiki** holds reusable knowledge. Saving one does not automatically create the others.
+
+| Customization > 邮箱账号 | 添加国内 IMAP/SMTP 账号、授权码和服务器配置，检查连接 | [国内邮箱与微信材料](../user-guide-zh/16-mail-wechat.md) |
+| 案件 > 邮件 / 微信记录 | 查找、导入和发送邮件；导入聊天文本与截图，查看原件、整理稿和证据候选 | [国内邮箱与微信材料](../user-guide-zh/16-mail-wechat.md) |

@@ -1,3 +1,4 @@
+import "./lexorder-mcp.mjs";
 import { LEXORDER_PROTOCOL } from "./lexorder-distribution.mjs";
 import { clearDesktopProfile } from "./reset-profile.mjs";
 import { createShutdownGuard } from "./shutdown-guard.mjs";

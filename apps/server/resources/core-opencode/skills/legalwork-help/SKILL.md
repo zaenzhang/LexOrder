@@ -37,6 +37,8 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | 案件台账、今日事项与案件动态 | [09-ledger-watch.md](references/09-ledger-watch.md) |
 | 中文 OCR、高精度本地识别、PaddleOCR/MinerU 本机服务、虚构样张与字符准确率对比 | [12-ocr.md](references/12-ocr.md) |
 | 材料脱敏、个人信息隐藏、统一代称与脱敏副本还原 | [13-redaction.md](references/13-redaction.md) |
+| 人民币计费、按件或风险代理、中文账单、开票登记、收退款与收费台账 | [14-billing.md](references/14-billing.md) |
+| 163、126、QQ、阿里企业邮、腾讯企业邮、授权码、邮件及附件入案、邮件草稿和发送、微信聊天记录与截图整理 | [16-mail-wechat.md](references/16-mail-wechat.md) |
 | 数据去向、远程模型与本机目录、沙箱默认值、系统密钥链和换机 | [10-destinations.md](references/10-destinations.md) |
 | 中文转写、SenseVoice、Paraformer、百炼和问答或庭审笔录 | [11-transcription.md](references/11-transcription.md) |
 | Files, document editors or saving outputs | [files-documents.md](references/files-documents.md) |
@@ -64,5 +66,3 @@ A how-to question does not require checking the user's account, installed integr
 For an exact translated control that you cannot establish from existing context, use the [localization guide](references/localization.md) and the read-only label helper. The complete [i18n reference](references/i18n.json) contains all existing locale tables; avoid reading that entire file. Run the helper through `legalwork_shell` with this loaded skill's returned mount path and `skills` argument, following the shell tool contract. For example, pass the helper path followed by `de settings.tab_ai`. Do not browse folders to discover a resource already listed in the loaded package.
 
 For broad feature inventories or an unclear destination, use the [manual index](references/index.md), [screen map](references/screens.md), [generated screen inventory](references/screens.json) or [availability guide](references/feature-availability.md) as needed. These describe this app version. Platform and account prerequisites do not require a live check for a general explanation. If the manual does not establish a behavior, state that limit. This skill is app help, not legal advice or a source of matter facts.
-
-| 人民币计费、按件或风险代理、中文账单、开票登记、收退款与收费台账 | [14-billing.md](references/14-billing.md) |

@@ -6,6 +6,11 @@
  */
 
 export default {
+  "lexorder.mail.settings": "邮箱账号",
+  "lexorder.mail.open": "邮件",
+  "lexorder.mail.title": "邮件与案件材料",
+  "lexorder.wechat.open": "微信记录",
+  "lexorder.wechat.title": "导入微信聊天记录",
   "lexorder.billing.title": "收费与发票",
   "lexorder.billing.settings": "律所收费与收款账户",
   "lexorder.billing.finance": "收费台账",

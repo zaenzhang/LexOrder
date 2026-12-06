@@ -1,3 +1,4 @@
+import { createMailAccounts } from "./mail/accounts.js";
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { isIP } from "node:net";
@@ -58,6 +59,7 @@ export type DestinationStorageRoots = {
 
 /** Readers reuse existing stores. A GET never probes providers or refreshes remote catalogs. */
 export type DestinationContext = {
+  configPath?: string;
   workspaceId?: string;
   selectedModel?: { providerId: string; modelId: string; variantId?: string | null };
   readNativeConfiguration: () => Promise<unknown>;
@@ -237,7 +239,28 @@ export function registerDestinationSource(source: DestinationSource): () => void
   return () => { if (sources.get(source.id) === source) sources.delete(source.id); };
 }
 
+async function mailDestinationTargets(context: DestinationContext): Promise<DestinationTarget[]> {
+  const config = { configPath: context.configPath ?? join(context.storage.configDirectory, "config.json") };
+  const accounts = await createMailAccounts(config).list();
+  return accounts.flatMap(account => {
+    const target = (protocol: "imap" | "smtp"): DestinationTarget => {
+      const endpoint = account[protocol];
+      const host = endpoint.host.includes(":") && !endpoint.host.startsWith("[")
+        ? "[" + endpoint.host + "]" : endpoint.host;
+      return {
+        id: "mail-" + protocol + ":" + account.id,
+        label: account.label + " · " + (protocol === "imap" ? "收信与草稿" : "发信"),
+        endpoint: protocol + (endpoint.security === "tls" ? "s" : "") + "://" + host + ":" + endpoint.port,
+        state: "configured",
+        note: "仅展示实际邮箱配置，不连接邮箱；服务器接受不等于最终送达，地域不能从域名推断。",
+      };
+    };
+    return [target("imap"), target("smtp")];
+  });
+}
+
 const builtins: DestinationSource[] = [
+  { id: "lexorder-mail", channel: "mail-server", read: mailDestinationTargets },
   { id: "models", channel: "chat-model", read: modelTargets },
   { id: "ocr", channel: "ocr", read: ocrTargets },
   { id: "cloud-transcription", channel: "cloud-transcription", read: context => context.readCloudTranscription() },

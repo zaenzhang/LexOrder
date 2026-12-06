@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -226,9 +227,9 @@ function MailPanel(props: CorrespondenceCaseProps) {
 export function MailImportDialog(props: CorrespondenceCaseProps) {
   const [open, setOpen] = useState(false);
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger render={<Button type="button" size="sm" variant="ghost">邮件</Button>} />
+    <DialogTrigger render={<Button type="button" size="sm" variant="ghost">{t("lexorder.mail.open")}</Button>} />
     <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-3xl">
-      <DialogHeader><DialogTitle>邮件与案件材料</DialogTitle><DialogDescription>查找邮件、保存原信与附件，或编写邮件草稿。</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>{t("lexorder.mail.title")}</DialogTitle><DialogDescription>查找邮件、保存原信与附件，或编写邮件草稿。</DialogDescription></DialogHeader>
       {open && <MailPanel key={props.client.baseUrl + "/" + props.client.credentialScope + "/" + props.workspaceId} {...props}
         onOpenFile={entry => { props.onOpenFile(entry); setOpen(false); }} />}
     </DialogContent>

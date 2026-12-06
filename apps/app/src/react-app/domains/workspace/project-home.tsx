@@ -1,3 +1,5 @@
+import { MailImportDialog } from "@/lexorder/mail/mail-import-dialog";
+import { WechatImport } from "@/lexorder/wechat/wechat-import";
 import { BillingPanel } from "@/lexorder/billing/billing-panel";
 import { ChronologyEntry } from "@/lexorder/chronology/chronology-panel";
 import { desktopBridge } from "@/app/lib/desktop";
@@ -197,6 +199,18 @@ export function ProjectHome(props: {
               workspaceId={workspaceId}
               onOpenFile={props.onOpenFile}
             />
+<MailImportDialog
+  key={"mail:" + workspaceId}
+  client={client}
+  workspaceId={workspaceId}
+  onOpenFile={props.onOpenFile}
+/>
+<WechatImport
+  key={"wechat:" + workspaceId}
+  client={client}
+  workspaceId={workspaceId}
+  onOpenFile={props.onOpenFile}
+/>
             <RedactionButton key={`redaction:${workspaceId}`} client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />
             <Button variant="ghost" size="sm" className="shrink-0" aria-haspopup="dialog" onClick={() => openPersonalisation(props.projectId)}><WandSparkles />{t("personalisation.project_prompt_menu")}</Button>
             </div>

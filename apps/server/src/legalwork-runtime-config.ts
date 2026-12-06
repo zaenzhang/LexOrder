@@ -1,3 +1,4 @@
+import { lexorderMailMcpDefinitions } from "./lexorder/mail/runtime-config.js";
 import { primaryContentFolderRules, projectFilePermissionRules, localProjectReferenceRoots } from "./project-storage.js";
 import { legalworkAssistantToolsPluginPath } from "./legalwork-extensions-plugin-path.js";
 import { ASSISTANT_BROWSER_AGENT, ASSISTANT_BROWSER_WORKER_INSTRUCTIONS } from "./assistant-browser.js";
@@ -314,7 +315,11 @@ export async function buildLegalworkRuntimeSettings(
     if (policies.slice().reverse().find(rule => rule.action === "provider.use" && permissionPatternMatches(resource, rule.resource))?.effect !== "deny")
       policies.push({ action: "provider.use", resource, effect: "deny" });
   }
-  const connectors = config ? await allowedMemberConnectors(config, { ...sharedMcp, ...runtimeMcpMap(runtimeConfig) }) : { ...sharedMcp, ...runtimeMcpMap(runtimeConfig) };
+  const forkMcp = config ? await lexorderMailMcpDefinitions(config, workspaceId) : {};
+  const requestedConnectors = { ...sharedMcp, ...runtimeMcpMap(runtimeConfig), ...forkMcp };
+  const connectors = config
+    ? await allowedMemberConnectors(config, requestedConnectors)
+    : requestedConnectors;
   // Resolve after the final policy merge; an earlier mcp spread was overwritten.
   const servers = workspace ? Object.fromEntries(Object.entries(connectors).map(([name, input]) => {
     const server = nativeMcpDefinition(input);

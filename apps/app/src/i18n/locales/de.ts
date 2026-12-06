@@ -15,6 +15,11 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 const de = {
+  "lexorder.mail.settings": "E-Mail-Konten",
+  "lexorder.mail.open": "E-Mail",
+  "lexorder.mail.title": "E-Mails und Fallunterlagen",
+  "lexorder.wechat.open": "WeChat-Verlauf",
+  "lexorder.wechat.title": "WeChat-Verlauf importieren",
   "lexorder.billing.title": "Honorare und Rechnungen",
   "lexorder.billing.settings": "Kanzleihonorare und Zahlungskonto",
   "lexorder.billing.finance": "Honorarübersicht",

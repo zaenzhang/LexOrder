@@ -207,6 +207,7 @@ runSync(nodeCmd, [resolve(__dirname, "prepare-opencode-sdk.mjs")], { cwd: deskto
 
 if (process.env.LEGALWORK_ELECTRON_SKIP_SHARED_PREPARE !== "1") {
   runSync(nodeCmd, [resolve(__dirname, "prepare-actaport-mcp.mjs")], { cwd: desktopRoot });
+  runSync(pnpmCmd, ["--filter", "@lexorder/mail-mcp", "build"], { cwd: repoRoot });
   runSync(nodeCmd, [resolve(__dirname, "prepare-sidecar.mjs"), "--engine-mode", "development", "--force", "--outdir", electronSidecarDir], { cwd: desktopRoot });
   runSync(nodeCmd, [resolve(__dirname, "build-key-monitor.mjs")], { cwd: desktopRoot });
 } else {

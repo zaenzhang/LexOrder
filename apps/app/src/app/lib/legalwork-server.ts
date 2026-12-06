@@ -1772,7 +1772,10 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
         ...options,
         ...(path === "/ledger/import" || /^\/workspaces\/[^/]+\/(?:chronology(?:\/.*)?|evidence\/export|redaction\/(?:preview|apply|restore))$/.test(path)
           ? { timeoutMs: 0 }
-          : {}),
+          : /^\/workspaces\/[^/]+\/(?:mail|wechat|correspondence)(?:\/|$)/.test(path)
+            || /^\/mail\/accounts(?:\/|$)/.test(path)
+            ? { timeoutMs: 300_000 }
+            : {}),
       }),
     backOffice: (path = "", options: { method?: string; body?: unknown; team?: boolean; timeoutMs?:number } = {}) => requestJson<unknown>(baseUrl, `/back-office${path}${path.includes("?") ? "&" : "?"}scope=${options.team === undefined ? "auto" : options.team ? "team" : "local"}`, { token, hostToken, method: options.method, body: options.body, timeoutMs: options.timeoutMs ?? timeouts.binary, identifyTransportError: true }),
     downloadTimesheetAdjustment: (id: string, scope: string) => requestBinary(baseUrl, `/back-office/timesheet/adjustments/${encodeURIComponent(id)}/document?scope=${encodeURIComponent(scope)}`, { token, hostToken, timeoutMs: timeouts.binary }),

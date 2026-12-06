@@ -1,3 +1,4 @@
+import { MailSettings } from "@/lexorder/mail/mail-settings";
 import { BillingSettingsSection } from "@/lexorder/billing/settings-section";
 import { DestinationsSection } from "@/lexorder/destinations-section";
 import { legalworkServerInfo, openDesktopPath } from "@/app/lib/desktop";
@@ -61,6 +62,7 @@ export function ShellCustomizationView({ client = null, workspaceId, connectorSt
 {client && <ResearchSourcesSection client={client} />}
 {client && workspaceId && <PacksSection client={client} workspaceId={workspaceId} connectorStatuses={connectorStatuses} />}
       {client && <MatterWatchSettings client={client} />}
+      {client && <MailSettings client={client} />}
       <ProjectDefaultsSection client={client} />
 
       <NewWindowPreference />

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -91,9 +92,9 @@ export function WechatImportPanel(props: CorrespondenceCaseProps) {
 export function WechatImport(props: CorrespondenceCaseProps) {
   const [open, setOpen] = useState(false);
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger render={<Button type="button" size="sm" variant="ghost">微信记录</Button>} />
+    <DialogTrigger render={<Button type="button" size="sm" variant="ghost">{t("lexorder.wechat.open")}</Button>} />
     <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-3xl">
-      <DialogHeader><DialogTitle>导入微信聊天记录</DialogTitle><DialogDescription>保留原始文件和页码，整理为案件材料与证据清单候选。</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>{t("lexorder.wechat.title")}</DialogTitle><DialogDescription>保留原始文件和页码，整理为案件材料与证据清单候选。</DialogDescription></DialogHeader>
       {open && <WechatImportPanel {...props} onOpenFile={entry => { props.onOpenFile(entry); setOpen(false); }} />}
     </DialogContent>
   </Dialog>;
