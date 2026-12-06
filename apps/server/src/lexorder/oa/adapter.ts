@@ -8,6 +8,7 @@ import { readMatterFacts } from "../matter/store.js";
 import { MatterFactsSchema, type MatterFacts } from "../schema.js";
 import { decodeOaPage, encodeOaRecord, listOaMappings, readOaMapping, readRemoteId, type OaDecodedRecord } from "./mapping.js";
 import { mergeOaFacts, oaValue, putOaValue, sameOaValue } from "./merge.js";
+import { requireOaRemoteId } from "./remote-id.js";
 import {
   OaBindInputSchema, OaResolveInputSchema,
   type OaBindInput, type OaMapping, type OaMatterField,
@@ -139,7 +140,7 @@ export function createOaAdapter(options: Options) {
       throw new ApiError(409, "lexorder_oa_queue", "OA 待推送队列已满，已有任务处理后将继续检查案件变更。");
     }
     const binding = bindingFor(ctx.state, selected.id);
-    const remoteId = binding.remoteId ?? selected.id;
+    const remoteId = requireOaRemoteId(binding.remoteId ?? selected.id);
     if (ctx.state.bindings.some(item => item.workspaceId !== selected.id && item.remoteId === remoteId)) {
       throw new ApiError(409, "lexorder_oa_binding", "OA 编号已关联其他案件，请先核对关联。");
     }
@@ -242,6 +243,7 @@ export function createOaAdapter(options: Options) {
   }
 
   async function merge(ctx: Context, selected: WorkspaceInfo, incoming: OaDecodedRecord, signal: AbortSignal): Promise<OaMatterField[]> {
+    requireOaRemoteId(incoming.remoteId);
     const path = await projectLexorderPath(selected.path, "lexorder", "matter-facts.json");
     return withFileWriteLock(path, async () => {
       await fresh(ctx, signal);
@@ -444,6 +446,7 @@ export function createOaAdapter(options: Options) {
     }, signal),
     bind: (input: OaBindInput, signal = defaultSignal()) => serial(async (ctx, signal) => {
       const { remoteId, workspaceId } = OaBindInputSchema.parse(input);
+      requireOaRemoteId(remoteId);
       const record = ctx.state.unmatched.find(item => item.remoteId === remoteId);
       if (!record) throw new ApiError(409, "lexorder_oa_unmatched", "待关联记录已变化，请刷新后重试。");
       const selected = await workspace(workspaceId);
@@ -459,6 +462,7 @@ export function createOaAdapter(options: Options) {
       if (!conflict || conflict.state !== "open" || conflict.revision !== parsed.expectedRevision) {
         throw new ApiError(409, "lexorder_oa_conflict", "冲突记录已变化，请刷新后重试。");
       }
+      requireOaRemoteId(conflict.remoteId);
       const selected = await workspace(conflict.workspaceId);
       const path = await projectLexorderPath(selected.path, "lexorder", "matter-facts.json");
       return withFileWriteLock(path, async () => {

@@ -6,6 +6,7 @@ import { isMissingFile } from "../json-store.js";
 import { MatterFactsPatchSchema, MatterFactsSchema, type MatterFacts, type MatterFactsPatch } from "../schema.js";
 import { lexorderSettingsPath } from "../settings-path.js";
 import { OaMappingSchema, type OaMapping, type OaMappingInfo } from "./schema.js";
+import { requireOaRemoteId } from "./remote-id.js";
 import genericRest from "./mappings/generic-rest.json" with { type: "json" };
 import csvLike from "./mappings/csv-like.json" with { type: "json" };
 
@@ -188,8 +189,8 @@ function writePath(root: Record<string, unknown>, path: string, value: unknown):
 }
 
 function remoteId(value: unknown): string {
-  if (typeof value === "number" && Number.isSafeInteger(value)) return String(value);
-  if (typeof value === "string" && value.trim() && value.length <= 500) return value;
+  if (typeof value === "number" && Number.isSafeInteger(value)) return requireOaRemoteId(String(value), 502);
+  if (typeof value === "string") return requireOaRemoteId(value, 502);
   return invalidResponse("OA 案件缺少有效的记录编号。");
 }
 
@@ -245,7 +246,7 @@ export function encodeOaRecord(input: OaMapping, inputFacts: MatterFacts, id: st
   const facts = MatterFactsSchema.safeParse(inputFacts);
   if (!facts.success || (facts.data.parties.length > 500)) invalid("案件信息格式不正确，无法推送到 OA。");
   const record: Record<string, unknown> = {};
-  writePath(record, mapping.idPath, remoteId(id));
+  writePath(record, mapping.idPath, requireOaRemoteId(id));
   for (const rule of mapping.fields.filter(item => active(item, "push"))) {
     const value = facts.data[rule.target];
     if (value !== undefined) writePath(record, rule.source, pushValue(rule, value));
