@@ -1,3 +1,4 @@
+import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { CalendarEventDraftToolCard } from "./calendar-event-draft-card";
 import { integrationMessageMetadata, splitIntegrationMessage } from "@/react-app/domains/session/surface/composer/integration-message";
 import { isLocalOutgoingMessage, preparingAttachmentNames } from "@/react-app/domains/session/surface/assistant-outgoing-messages";
@@ -30,6 +31,7 @@ import { SubagentToolRows } from "./subagent-tool-row";
 
 import * as React from "react"
 import {
+  AlertTriangle,
   ArrowUpRight,
   Check,
   Copy,
@@ -49,6 +51,14 @@ import {
   type UIMessage,
 } from "ai"
 import type { SessionStatus } from "@opencode/client"
+import { openDesktopUrl } from "@/app/lib/desktop"
+import {
+  eigenweltBudgetLimitDisplay,
+  isEigenweltBudgetExceededErrorText,
+  type EigenweltBudgetPlan,
+} from "@/app/lib/eigenwelt-budget"
+import { eigenweltBillingUrl } from "@/react-app/domains/connections/eigenwelt-entitlements"
+import { eigenweltPremiumPlatformUrl } from "@/react-app/domains/recorder/model-tiers"
 import { SYNTHETIC_SESSION_ERROR_MESSAGE_PREFIX } from "@/app/types"
 import { ChatErrorCard, RetryStatusCard } from "./chat-error-card"
 import { sessionErrorInfo, sessionErrorStates, type ChatErrorCardState, type ChatErrorInfo } from "@/react-app/domains/session/sync/chat-error"
@@ -269,6 +279,7 @@ const isEmptyMessage = (message: UIMessage): boolean => message.parts.length ===
 type RetryStatus = Extract<SessionStatus, { type: "retry" }>
 type UsageLimitRenderer = (error: string, messageId?: string, scope?: "web-search") => React.ReactNode
 const UsageLimitRendererContext = React.createContext<UsageLimitRenderer | null>(null)
+const EigenweltBudgetPlanContext = React.createContext<EigenweltBudgetPlan>(null)
 
 function isSessionErrorMessage(message: UIMessage) {
   return message.id.startsWith(SYNTHETIC_SESSION_ERROR_MESSAGE_PREFIX)
@@ -819,16 +830,56 @@ interface ErrorMessageProps {
 }
 
 function ErrorMessage({ error, messageId, info, scope }: ErrorMessageProps) {
+  const eigenweltPlan = React.useContext(EigenweltBudgetPlanContext)
   const renderUsageLimit = React.useContext(UsageLimitRendererContext)
   const { states, idle } = React.useContext(SessionErrorStatesContext)
   const recovery = renderUsageLimit?.(error, messageId, scope)
   if (recovery) return <Message className="not-prose w-full">{recovery}</Message>
+  if (lexorderFlags.subscription && isEigenweltBudgetExceededErrorText(error)) {
+    return <BudgetExceededMessage plan={eigenweltPlan} />
+  }
   return (
     <Message className="not-prose flex w-full min-w-0 flex-col items-start gap-2">
       <ChatErrorCard text={error} info={info} state={messageId ? states.get(messageId) ?? "latest" : undefined} idle={idle} />
     </Message>
   )
 }
+
+/**
+ * Terminal card for an Eigenwelt budget stop (the app aborts the run after
+ * the allowed retries — see app/lib/eigenwelt-budget). Plus can upgrade to
+ * Pro; Pro sees the reached limit without another upsell.
+ */
+function BudgetExceededMessage({ plan }: { plan: EigenweltBudgetPlan }) {
+  const display = eigenweltBudgetLimitDisplay(plan)
+  return (
+    <Message className="not-prose flex w-full min-w-0 flex-col items-start gap-2">
+      <div className="flex w-full min-w-0 flex-col gap-2 rounded-lg border border-dls-border bg-dls-surface px-4 py-3">
+        <div className="flex items-start gap-2">
+          <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-700" />
+          <div className="min-w-0 space-y-1">
+            <p className="text-sm font-medium text-foreground">
+              {display.title}
+            </p>
+            <p className="text-sm text-muted-foreground">{display.body}</p>
+          </div>
+        </div>
+        {display.upgradeLabel ? (
+          <div className="ml-6">
+            <Button
+              size="sm"
+              className="h-7 text-xs"
+              onClick={() => void openDesktopUrl(eigenweltBillingUrl(eigenweltPremiumPlatformUrl()))}
+            >
+              {display.upgradeLabel}
+            </Button>
+          </div>
+        ) : null}
+      </div>
+    </Message>
+  )
+}
+
 
 const isMessageEmptyGroup = (messages: UIMessageWithIndex[]) =>
   messages.every(message => isEmptyMessage(message.message));
@@ -988,6 +1039,7 @@ interface SessionMessageListProps {
   welcomeVariant?: "support"
   renderUsageLimit?: UsageLimitRenderer
 
+  eigenweltPlan?: EigenweltBudgetPlan
   messages: UIMessage[]
   status: ThreadStatus
   /** Active text generation, computed before complete-bubble buffering. */
@@ -1016,7 +1068,7 @@ export function MessageList(props: SessionMessageListProps | PlainTextMessageLis
   return <SessionMessageList {...props} />;
 }
 
-function SessionMessageList({ showWelcome = true, welcomeVariant, messages: rawMessages, status, assistantTyping, retryStatus, renderUsageLimit }: SessionMessageListProps) {
+function SessionMessageList({ showWelcome = true, welcomeVariant, eigenweltPlan = null, messages: rawMessages, status, assistantTyping, retryStatus, renderUsageLimit }: SessionMessageListProps) {
   const { assistantChat, showThinking } = useMessageList();
   const messages = React.useMemo(() => assistantChat ? assistantChatMessages(rawMessages) : rawMessages, [assistantChat, rawMessages]);
   const reactions = React.useMemo(() => assistantChat ? assistantReactions(rawMessages) : new Map<string, string>(), [assistantChat, rawMessages]);
@@ -1039,6 +1091,7 @@ function SessionMessageList({ showWelcome = true, welcomeVariant, messages: rawM
 
   return (
     <UsageLimitRendererContext.Provider value={renderUsageLimit ?? null}>
+    <EigenweltBudgetPlanContext.Provider value={eigenweltPlan}>
     <SessionErrorStatesContext.Provider value={errorStates}>
     <div className={messageListClass}>
       {showWelcome && messages.length === 0 && <SessionWelcome variant={welcomeVariant} />}
@@ -1079,6 +1132,7 @@ function SessionMessageList({ showWelcome = true, welcomeVariant, messages: rawM
       {error && !hasSessionErrorMessage ? <ErrorMessage error={error} /> : null}
     </div>
     </SessionErrorStatesContext.Provider>
+    </EigenweltBudgetPlanContext.Provider>
     </UsageLimitRendererContext.Provider>
   )
 }

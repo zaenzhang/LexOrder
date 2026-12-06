@@ -43,6 +43,17 @@ function locateEmbeddedServerPath() {
   return embeddedPath;
 }
 
+/** Read the same bundled flag used by the local server. */
+export async function desktopSubscriptionEnabled() {
+  try {
+    const valuesPath = path.join(path.dirname(locateEmbeddedServerPath()), "native-shared-values.js");
+    const { lexorderFlags } = await import(pathToFileURL(valuesPath).href);
+    return lexorderFlags?.subscription === true;
+  } catch {
+    return false;
+  }
+}
+
 /** Directory holding the built Office task pane bundle (taskpane.html). */
 function locatePaneDistDir() {
   const candidates = [

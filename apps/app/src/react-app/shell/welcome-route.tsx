@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -10,7 +11,7 @@ import { WelcomePage, type ProjectCreatePhase } from "../domains/onboarding/welc
 import type { CreateProjectInput } from "../domains/workspace/create-project-modal";
 import { projectErrorMessage } from "../domains/workspace/project-errors";
 import { resolveLegalworkConnection } from "./legalwork-connection";
-import { analyticsSurface, captureAnalyticsEvent } from "../../app/lib/analytics";
+import { analyticsSurface, captureAnalyticsEvent, discardPendingAnalytics, getStoredAnalyticsConsent } from "../../app/lib/analytics";
 import { captureAppError } from "../../app/lib/app-error";
 import { createLegalworkServerClient, type LegalworkServerClient } from "../../app/lib/legalwork-server";
 import { writeActiveWorkspaceId } from "./session-memory";
@@ -45,6 +46,8 @@ export function WelcomeRoute() {
   const createdProjectId = useRef<string | null>(null);
   const [createPhase, setCreatePhase] = useState<ProjectCreatePhase | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Commit consent only after creation succeeds; preserve a previous opt-out.
+  const [analyticsEnabled, setAnalyticsEnabled] = useState(() => lexorderFlags.telemetry && (getStoredAnalyticsConsent() ?? true));
 
   useEffect(() => {
     // React Router may commit navigation after the preferences update. Do not
@@ -82,9 +85,11 @@ export function WelcomeRoute() {
         await ensureDesktopLocalLegalworkConnection({ route: "session", workspace, allWorkspaces: list.workspaces }).catch(() => undefined);
       }
       captureAnalyticsEvent("workspace_created", { source: "onboarding", surface: analyticsSurface() });
+      if (!analyticsEnabled) discardPendingAnalytics();
       createdProjectId.current = createdId;
       local.setPrefs((prev) => ({
         ...prev,
+        ...(lexorderFlags.telemetry ? { analyticsEnabled } : {}),
         hasCompletedOnboarding: true,
         onboardingStage: isDesktopRuntime() ? "office" : "ai",
       }));
@@ -96,7 +101,7 @@ export function WelcomeRoute() {
       creating.current = false;
       setCreatePhase(null);
     }
-  }, [client, local, navigate]);
+  }, [analyticsEnabled, client, local, navigate]);
 
   return (
     <WelcomePage
@@ -111,6 +116,8 @@ export function WelcomeRoute() {
       busyPhase={createPhase}
       error={error}
       totalSteps={isDesktopRuntime() ? 7 : 4}
+      analyticsEnabled={analyticsEnabled}
+      onAnalyticsChange={setAnalyticsEnabled}
     />
   );
 }

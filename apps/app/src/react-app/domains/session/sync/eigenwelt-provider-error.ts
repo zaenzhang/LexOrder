@@ -1,7 +1,13 @@
+import { lexorderFlags } from "@legalwork/types/lexorder-flags";
+import { EIGENWELT_PROVIDER_ID } from "../../../../app/lib/eigenwelt-budget";
 import { t } from "../../../../i18n";
-import { refreshEigenweltEntitlementsAfterAccessError } from "../../connections/eigenwelt-entitlements";
-
-const EIGENWELT_PROVIDER_ID = "eigenwelt";
+import { isEigenweltEntitledStatus } from "../../../../app/lib/eigenwelt-trial";
+import type { EigenweltEntitlementsView } from "../../../../app/lib/legalwork-server";
+import { getReactQueryClient } from "../../../infra/query-client";
+import {
+  eigenweltEntitlementsQueryKey,
+  refreshEigenweltEntitlementsAfterAccessError,
+} from "../../connections/eigenwelt-entitlements";
 
 type EigenweltProviderError = {
   status: number | null;
@@ -52,7 +58,9 @@ export function eigenweltModelDisabledMessage(): string {
   return t("app.error_eigenwelt_model_off");
 }
 
-/** A gateway allowlist denial: refresh the account state and say the model is unavailable. */
+/** A gateway allowlist denial cannot distinguish a disabled model from a
+ * lapsed subscription. Use the account state and refresh it, rather than
+ * blaming an administrator or asking a subscribed user to sign in again. */
 export function eigenweltProviderRecoveryMessage(input: EigenweltProviderError): string | null {
   if (input.provider !== EIGENWELT_PROVIDER_ID) return null;
   if (isEigenweltSignInExpiredError(input)) return eigenweltSignInExpiredMessage();
@@ -64,6 +72,14 @@ export function eigenweltProviderRecoveryMessage(input: EigenweltProviderError):
     (input.status === 403 && input.provider === EIGENWELT_PROVIDER_ID);
   if (!accessDenied) return null;
 
+  const view = getReactQueryClient().getQueryData<EigenweltEntitlementsView>(eigenweltEntitlementsQueryKey());
+  const ended = view?.connected && view.entitlements &&
+    !isEigenweltEntitledStatus(view.entitlements.subscriptionStatus);
   refreshEigenweltEntitlementsAfterAccessError();
+  if (lexorderFlags.subscription && (subscriptionRequired || ended)) {
+    return `${t("ai_plans.title_ended")} ${t("ai_plans.subtitle_ended", {
+      firm: view?.account?.orgName ?? t("ai_plans.your_firm"),
+    })}`;
+  }
   return t("session_route.model_unavailable");
 }

@@ -49,7 +49,7 @@ import { createWindowsForegroundReader } from "./workday-windows-foreground.mjs"
 import { AppTray } from "./tray.mjs";
 import { pinWindowsProcessQoS } from "./windows-qos.mjs";
 import { registerMigrationIpc } from "./migration.mjs";
-import { createRuntimeManager, resolveLegalworkServerConfigPath } from "./runtime.mjs";
+import { createRuntimeManager, desktopSubscriptionEnabled, resolveLegalworkServerConfigPath } from "./runtime.mjs";
 import { architectureInfo, findArchitectureDownload, normalizeRuntimeArch, resolveSystemArch as nativeSystemArch } from "./architecture.mjs";
 import { createMcpOAuthCallbackBroker, watchMcpOAuthOwner } from "./mcp-oauth-callback.mjs";
 import { buildSupportBundleText, collectTechnicalSupportBundle, defaultSupportBundleFileName, readChatSupportLog } from "./support-bundle.mjs";
@@ -202,6 +202,7 @@ const APP_IDENTIFIER =
 const RELEASE_DOWNLOAD_BASE_URL = ELECTRON_UPDATER_FEEDS.stable;
 const RELEASE_DOWNLOAD_FALLBACK_BASE_URL = ELECTRON_UPDATER_FALLBACK_FEEDS.stable;
 const RELEASE_PAGE_URL = `https://github.com/${RELEASE_REPOSITORY}/releases/latest`;
+const allowPaymentNavigation = await desktopSubscriptionEnabled();
 
 const WINDOWS_PASTE_SCRIPT = `
 $source = @'
@@ -1837,7 +1838,7 @@ async function openAppWindow(event, route, title = "") {
     secondaryWindows.delete(sessionWindow);
   });
 
-  guardPreviewNavigation(sessionWindow.webContents, { isAppUrl });
+  guardPreviewNavigation(sessionWindow.webContents, { isAppUrl, allowPaymentNavigation });
   sessionWindow.webContents.setWindowOpenHandler(({ url }) => openWindowDecision(url));
   sessionWindow.webContents.on("will-navigate", (navigationEvent, url) => {
     if (browserPanel.isMainWindowAllowedNavigation(url)) return;
@@ -3067,7 +3068,7 @@ async function createMainWindow() {
     }, 1_000);
   });
 
-  guardPreviewNavigation(mainWindow.webContents, { isAppUrl });
+  guardPreviewNavigation(mainWindow.webContents, { isAppUrl, allowPaymentNavigation });
   mainWindow.webContents.setWindowOpenHandler(({ url }) => openWindowDecision(url));
 
   mainWindow.webContents.on("will-navigate", (event, url) => {

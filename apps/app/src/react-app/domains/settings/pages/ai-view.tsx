@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { ProviderActionsMenu } from "../provider-actions-menu";
@@ -56,6 +57,8 @@ export type AiSettingsViewProps = {
   onSignInFirmProvider: (providerId: string) => void | Promise<void>;
   /** Save the member's own key for one of the firm's providers. */
   onSaveFirmProviderKey: (providerId: string, key: string) => Promise<unknown>;
+  eigenweltConnected: boolean;
+  onManageEigenweltAccount: () => void;
   /** Set of local provider IDs that were imported from cloud. */
   cloudProviderIds?: Set<string>;
   cloudProvidersView?: ReactNode;
@@ -99,6 +102,25 @@ export function AiSettingsView(props: AiSettingsViewProps) {
           <LayoutSectionDescription>{t("settings.providers_desc")}</LayoutSectionDescription>
           <OrgPolicyNote policyKey="ai.chat.allowCustom" />
         </LayoutSectionHeader>
+
+        {lexorderFlags.subscription && (
+          <LayoutSectionItem className="flex-row flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <ProviderIcon providerId="eigenwelt" size={20} className="text-dls-text" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{t("account.connected_title")}</p>
+                <p className="text-xs text-dls-secondary">
+                  {t(props.eigenweltConnected ? "config.status_connected" : "config.status_not_connected")}
+                </p>
+              </div>
+            </div>
+            <ProviderActionsMenu name={t("account.connected_title")}>
+              <DropdownMenuItem onClick={props.onManageEigenweltAccount}>
+                {t(props.eigenweltConnected ? "account.manage" : "account.sign_in")}
+              </DropdownMenuItem>
+            </ProviderActionsMenu>
+          </LayoutSectionItem>
+        )}
 
         {props.connectedProviders.map((provider) => {
           const firm = props.firmProviders.find((each) => each.id === provider.id);

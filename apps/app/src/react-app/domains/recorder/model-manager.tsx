@@ -21,6 +21,7 @@ import type { AudioModelDiskCandidate, AudioModelState } from "@legalwork/types/
 
 import { usePremiumEntitled, tierForModelId, tierName, tierTagline } from "./model-tiers";
 import { PremiumUpgradeDialog } from "./model-tier-select";
+import { usePremiumUpsell } from "./premium-upsell-context";
 import { useRecorderStore } from "./recorder-store";
 import { CloudModelList } from "./cloud-model-list";
 
@@ -28,6 +29,7 @@ function ModelRow(props: { model: AudioModelState; recommended: boolean; selecte
   const { model } = props;
   const store = useRecorderStore();
   const premiumEntitled = usePremiumEntitled();
+  const upsell = usePremiumUpsell();
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const fastDevice = store.bootstrap?.device?.fastDevice ?? false;
   const unlocked = premiumEntitled || store.unlockedModels.includes(model.id);
@@ -49,7 +51,12 @@ function ModelRow(props: { model: AudioModelState; recommended: boolean; selecte
   };
 
   const select = () => {
-    if (premiumLocked) return;
+    // Subscription lock → the shared upsell challenge. Device (hardware) lock →
+    // the local testable dialog.
+    if (premiumLocked) {
+      upsell.open();
+      return;
+    }
     if (deviceLocked) {
       setUpgradeOpen(true);
       return;

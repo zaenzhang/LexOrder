@@ -72,6 +72,7 @@ const GERMAN_KEEPS_ENGLISH = new Set<string>([
   "back_office.history.system", // LegalWork attribution on system revisions.
   "ocr.api_paddle", "ocr.api_mistral",
   "benchmark.onboarding_eyebrow", "benchmark.import_title", "settings.tab_benchmark",
+  "premium_upsell.eyebrow",
   "recorder.tier_premium_name", "recorder.tier_premium_locked", "recorder.tier_max_name",
   "skills.cloud_org_fallback", "mcp.quick_connect_featured",
   // Professional terms LegalWork deliberately leaves untranslated

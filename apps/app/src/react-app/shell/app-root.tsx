@@ -7,7 +7,7 @@ import { DocumentDiscardDialog } from "../domains/session/artifacts/document-dis
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { useLocale } from "../../i18n/use-locale";
-import { captureAnalyticsEvent } from "../../app/lib/analytics";
+import { captureAnalyticsEvent, initAnalytics } from "../../app/lib/analytics";
 import { captureRelayedAppError, initErrorAnalytics } from "../../app/lib/app-error";
 import { AppErrorBoundary } from "./app-error-boundary";
 import { NewProvidersListener } from "./new-providers-listener";
@@ -43,6 +43,7 @@ export function AppRoot() {
   useEffect(() => {
     if (appOpenedCaptured) return;
     appOpenedCaptured = true;
+    initAnalytics();
     initErrorAnalytics();
     // Relay main-process / sidecar errors (content-free) into app_error.
     const electron = (

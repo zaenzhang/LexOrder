@@ -31,7 +31,9 @@ import { ScheduledTaskRunner } from "./scheduled-tasks/runner.js";
 import { registerScheduledTaskRoutes } from "./routes/scheduled-tasks.js";
 import type { ScheduledTask } from "@legalwork/types/scheduled-tasks";
 import { composedSkill } from "./skill-composition.js";
+import { lexorderFlags, parseEigenweltCheckoutSelection } from "./native-shared-values.js";
 import { projectSyncStore } from "./project-sync-store.js";
+import { eigenweltUsageRequest } from "./eigenwelt-usage.js";
 import { z } from "zod";
 import { reviewSourcePage } from "./reviews/source-page.js";
 import { searchSessionContents, searchFileContents } from "./content-search.js";
@@ -149,8 +151,9 @@ import {
   type WorkspaceExportSensitiveMode,
 } from "./workspace-export-safety.js";
 import { serve, type ServeResult } from "./serve-node.js";
+import { adoptLaunchAnalyticsId } from "./launch-analytics-id.js";
 import { isLoopbackPortUnavailable, loopbackPortCandidates, mcpOAuthRedirectUri } from "./loopback-ports.js";
-import { handleWordAddinRequest, loadWordAddinTls, WORD_ADDIN_PATH_PREFIX } from "./word-addin.js";
+import { handleWordAddinRequest, loadWordAddinTls, setAnalyticsConsent, WORD_ADDIN_PATH_PREFIX } from "./word-addin.js";
 import { OfficeToolRelay } from "./office-tools.js";
 import { OfficeConnectionService, loadOfficeConnectionToken } from "./office-connection.js";
 import { registerOfficeToolRoutes } from "./routes/office-tools.js";
@@ -247,6 +250,7 @@ import {
   EigenweltSignInTimeoutError,
   eigenweltHasPremiumModels,
   fetchEigenweltManifest,
+  isEigenweltSignInPlan,
   parseEigenweltAccountIdentity,
   parseEigenweltDataAccess, parseEigenweltEntitlements,
   startEigenweltSignIn,
@@ -2242,6 +2246,19 @@ function createRoutes(
     );
   });
 
+  if (lexorderFlags.telemetry) {
+    addRoute(routes, "PUT", "/analytics/identity", "client", async (ctx) => {
+      // Desktop pushes its analytics consent and its own per-launch distinct
+      // id here; the answer is the id now in force, which the Office pane also
+      // adopts via the word-addin bootstrap. Held in memory only.
+      requireClientScope(ctx, "collaborator");
+      const body = await readJsonBody(ctx.request);
+      setAnalyticsConsent({ analyticsEnabled: body.analyticsEnabled });
+      const offered = typeof body.distinctId === "string" ? body.distinctId : "";
+      return jsonResponse({ ok: true, distinctId: adoptLaunchAnalyticsId(offered) });
+    });
+  }
+
   // Public metadata only, for server-managed engines that cannot attach a token
   // to a catalog fetch. The preference itself still requires client auth.
   addRoute(routes, "GET", "/model-catalog/api.json", "none", async () => modelCatalogResponse(modelCatalogFor(config)));
@@ -2940,8 +2957,11 @@ function createRoutes(
   addRoute(routes, "POST", "/api/eigenwelt/oauth/start", "client", async (ctx) => {
     const body = await readOptionalJsonBody(ctx.request);
     const intent = body.intent === "sign-in" ? ("sign-in" as const) : undefined;
+    const plan = lexorderFlags.subscription && isEigenweltSignInPlan(body.plan) ? body.plan : undefined;
+    const checkout = lexorderFlags.subscription && body.checkout !== undefined ? parseEigenweltCheckoutSelection(body.checkout) : undefined;
+    if (lexorderFlags.subscription && body.checkout !== undefined && (!checkout || !plan)) return jsonResponse({ error: "Invalid checkout selection" }, 400);
     try {
-      return jsonResponse(await startEigenweltSignIn({ intent }));
+      return jsonResponse(await startEigenweltSignIn({ intent, plan, ...(checkout ? { checkout } : {}) }));
     } catch (error) {
       throw new ApiError(
         409,
@@ -3175,6 +3195,23 @@ function createRoutes(
     }
     return jsonResponse(view);
   });
+
+  if (lexorderFlags.subscription) {
+    // These controls use the device owner's global Eigenwelt identity. A remote
+    // collaborator must never spend from the owner's organization credentials.
+    addRoute(routes, "GET", "/workspace/:id/eigenwelt/usage", "client", async (ctx) => {
+      requireClientScope(ctx, "owner");
+      await resolveWorkspace(config, ctx.params.id);
+      return jsonResponse(await eigenweltUsageRequest(config));
+    });
+    addRoute(routes, "POST", "/workspace/:id/eigenwelt/usage", "client", async (ctx) => {
+      requireClientScope(ctx, "owner");
+      ensureWritable(config);
+      await resolveWorkspace(config, ctx.params.id);
+      const body = await readJsonBodyLimited(ctx.request, 8192);
+      return jsonResponse(await eigenweltUsageRequest(config, body));
+    });
+  }
 
   // The firm's policy as it applies on this computer. Taking a setting back
   // is the device owner's choice, made in the app: never an agent's or a

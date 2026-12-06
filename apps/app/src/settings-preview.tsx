@@ -148,6 +148,7 @@ function SettingsPreview() {
   });
   const [compact, setCompact] = useState(params.has("compact"));
   const [selectedWorkspace, setSelectedWorkspace] = useState(workspaces[0]);
+  const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
   const [modelCatalogUpdatesEnabled, setModelCatalogUpdatesEnabled] = useState(true);
   const [hideAppMode, setHideAppMode] = useState<HideAppMode>("recording");
   const [providers, setProviders] = useState<AiSettingsViewProps["connectedProviders"]>(
@@ -203,9 +204,11 @@ function SettingsPreview() {
               onReplaceProviderKey={() => toast("Preview key replacement")}
               onEditProvider={() => toast("Preview provider editing")}
               canDisconnectProvider={(source) => source !== "env" && source !== "config"}
+              eigenweltConnected={!params.has("disconnected-account")}
+              onManageEigenweltAccount={() => toast("Preview Eigenwelt account")}
               cloudProviderIds={new Set(["google"])}
               ocrView={<OcrSettingsSection client={ocrPreview} />}
-              systemOneView={<SystemOneSettingsSection client={systemOnePreview} />}
+              systemOneView={<SystemOneSettingsSection client={systemOnePreview} onManageSubscription={() => toast("Preview subscription")} />}
             />
           ) : activeTab === "assistant" ? (
             <AssistantSettingsPreview onModels={() => setActiveTab("ai")} />
@@ -222,10 +225,12 @@ function SettingsPreview() {
               autoCompactContext
               autoCompactContextBusy={false}
               onToggleAutoCompactContext={() => {}}
+              analyticsEnabled={analyticsEnabled}
               modelCatalogUpdatesEnabled={modelCatalogUpdatesEnabled}
               modelCatalogUpdatesBusy={false}
               modelCatalogUpdatesError={null}
               onToggleModelCatalogUpdates={() => setModelCatalogUpdatesEnabled((value) => !value)}
+              onToggleAnalytics={() => setAnalyticsEnabled((value) => !value)}
               hideAppMode={hideAppMode}
               onChangeHideAppMode={setHideAppMode}
             />

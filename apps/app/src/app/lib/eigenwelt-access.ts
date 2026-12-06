@@ -24,6 +24,9 @@
  *
  */
 import { RETIRED_FREE_PROVIDER_IDS } from "@legalwork/types/native-model-display";
+import { isEigenweltEntitledStatus } from "./eigenwelt-trial";
+
+export { isEigenweltEntitledStatus } from "./eigenwelt-trial";
 
 export type AiAccessState = "unknown" | "ready" | "new" | "signed-out" | "ended" | "no-models";
 
@@ -35,13 +38,6 @@ export function isAiPlansVariant(state: AiAccessState): state is AiPlansVariant 
 }
 
 const EIGENWELT_PROVIDER_ID = "eigenwelt";
-
-/** Platform subscription statuses that keep the firm entitled. */
-const ENTITLED_STATUSES = new Set(["active", "trialing", "past_due"]);
-
-export function isEigenweltEntitledStatus(status: string | null | undefined): boolean {
-  return status != null && ENTITLED_STATUSES.has(status);
-}
 
 const NOT_OWN_PROVIDER_IDS = new Set([EIGENWELT_PROVIDER_ID, ...RETIRED_FREE_PROVIDER_IDS]);
 

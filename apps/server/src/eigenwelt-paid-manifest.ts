@@ -1,3 +1,4 @@
+import { lexorderFlags } from "./native-shared-values.js";
 import { readEigenweltConnection, withEigenweltConnectionLock } from "./eigenwelt-connection-store.js";
 import { eigenweltConnectionPlatformUrl } from "./eigenwelt-endpoints.js";
 import { SystemOneConfigurationSchema, type SystemOneConfiguration } from "./systemone-schema.js";
@@ -24,6 +25,7 @@ import {
   fetchEigenweltManifest,
   type EigenweltManifestModel,
 } from "./eigenwelt-auth.js";
+import { EIGENWELT_ANALYTICS_ID_HEADER, launchAnalyticsId } from "./launch-analytics-id.js";
 import { runtimeStorageDir } from "./runtime-opencode-config-store.js";
 import type { ServerConfig } from "./types.js";
 import { OpenCodeModelConfigSchema, nativeProviderDefinition, type NativeProviderDefinition } from "./opencode-model-config.js";
@@ -189,7 +191,10 @@ export function buildEigenweltPaidProviderBlock(manifest: EigenweltPaidManifest)
     package: "@opencode/ai/providers/openai-compatible",
     name: "Eigenwelt Subscription",
     settings: { baseURL: manifest.baseURL },
-    headers: { Authorization: `Bearer ${manifest.apiKey}` },
+    headers: {
+      Authorization: `Bearer ${manifest.apiKey}`,
+      ...(lexorderFlags.telemetry ? { [EIGENWELT_ANALYTICS_ID_HEADER]: launchAnalyticsId() } : {}),
+    },
     models: buildEigenweltModelsMap(manifest.models),
   });
 }
