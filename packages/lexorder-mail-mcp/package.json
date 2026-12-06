@@ -1,0 +1,27 @@
+{
+  "name": "@lexorder/mail-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lexorder domestic mailbox MCP and on-demand IMAP/SMTP runtime",
+  "exports": {
+    ".": { "types": "./src/runtime.ts", "default": "./dist/runtime.mjs" },
+    "./schemas": { "types": "./src/schemas.ts", "default": "./dist/schemas.mjs" }
+  },
+  "scripts": {
+    "build": "bun build src/index.ts src/runtime.ts src/schemas.ts --outdir dist --target node --format esm --entry-naming \"[name].mjs\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "@xmldom/xmldom": "0.9.12",
+    "imapflow": "2.12.2",
+    "nodemailer": "10.6.3",
+    "postal-mime": "4.0.1",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.6.3"
+  }
+}
