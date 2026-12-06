@@ -4,6 +4,16 @@
   "note": "Source-defined routes and visible settings for the build that bundles this file. Runtime, platform, account and permissions can restrict them.",
   "dialogs": [
     {
+      "id": "lexorder-mail",
+      "guide": "16-mail-wechat.md",
+      "source": "apps/app/src/lexorder/mail/mail-import-dialog.tsx"
+    },
+    {
+      "id": "lexorder-wechat",
+      "guide": "16-mail-wechat.md",
+      "source": "apps/app/src/lexorder/wechat/wechat-import.tsx"
+    },
+    {
       "id": "lexorder-drafting",
       "guide": "lexorder-mainland.md",
       "source": "apps/app/src/lexorder/drafting/template-picker.tsx"
@@ -90,6 +100,11 @@
     }
   ],
   "panels": [
+    {
+      "id": "lexorder-mail-settings",
+      "guide": "16-mail-wechat.md",
+      "source": "apps/app/src/lexorder/mail/mail-settings.tsx"
+    },
     {
       "id": "lexorder-billing",
       "guide": "lexorder-mainland.md",

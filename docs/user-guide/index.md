@@ -46,3 +46,5 @@ This manual is bundled with the app. Ask the assistant a question about LegalWor
 The sidebar and navigation rail open the available app pages. Open **Projects**, project pages, **Calendar**, **Scheduled**, **Wiki** and a dedicated Recorder page. Select the intended folder/project before starting matter work. Memory Drive and document tabs keep files beside the conversation. Settings contains an overview and the sections listed in [Settings and privacy](settings-privacy.md).
 
 English labels in this manual identify controls. Their exact translations are in the bundled i18n reference. A translation key by itself is not evidence that a feature is exposed: some keys belong to older or hidden screens.
+
+| 如何配置国内邮箱、将邮件附件入案、发送邮件或整理微信聊天记录？ | [国内邮箱与微信材料](../user-guide-zh/16-mail-wechat.md) |

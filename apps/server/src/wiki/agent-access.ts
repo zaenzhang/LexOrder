@@ -223,6 +223,10 @@ function workspaceToolPath(method: string, pathname: string): string | null {
   const lexorder = pathname.match(/^\/lexorder\/workspaces\/([^/]+)\/(.+)$/);
   if (lexorder) {
     const route = lexorder[2];
+    if (
+      (method === "POST" && /^(?:wechat\/import|mail\/eml|correspondence\/evidence)$/.test(route)) ||
+      (method === "GET" && /^correspondence\/(?:mail|wechat)-[a-f0-9]{64}$/.test(route))
+    ) return decodeURIComponent(lexorder[1]);
     if (route === "billing" || route === "billing/finance-ledger") {
       return method === "GET" ? decodeURIComponent(lexorder[1]) : null;
     }
