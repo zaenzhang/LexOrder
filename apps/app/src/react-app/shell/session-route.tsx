@@ -180,6 +180,7 @@ import { useModelPicker } from "@/react-app/domains/session/modals/use-model-pic
 import { appMentionInstruction } from "@/react-app/domains/session/surface/composer/app-mentions";
 import { useProjectTemplateCatalog } from "@/react-app/domains/workspace/project-template-catalog";
 import { CreateProjectModal, type CreateProjectInput } from "@/react-app/domains/workspace/create-project-modal";
+import { saveCreatedProjectJurisdiction } from "@/lexorder/legal-context-client";
 import { NewChatDialog } from "@/react-app/domains/session/sidebar/new-chat-dialog";
 import { useSessionProviderAuth } from "@/react-app/domains/connections/provider-auth/use-session-provider-auth";
 import { AiPlansOverlay } from "@/react-app/domains/onboarding/ai-plans-overlay";
@@ -2403,10 +2404,12 @@ export function SessionRoute() {
     setCreateWorkspaceBusy(true);
     setCreateWorkspaceError(null);
     try {
-      const list = await client.createLocalWorkspace({ ...input, preset: "starter" });
+      const { legalJurisdiction, ...createInput } = input;
+      const list = await client.createLocalWorkspace({ ...createInput, preset: "starter" });
       const id = resolveWorkspaceListSelectedId(list);
       const created = list.workspaces.find(workspace => workspace.id === id);
       if (!created || !id) throw new Error(t("session_route.create_server_unavailable"));
+      await saveCreatedProjectJurisdiction(client, id, legalJurisdiction);
       setLegacySelectedWorkspaceId(id);
       writeActiveWorkspaceId(id);
       if (isDesktopRuntime()) {
