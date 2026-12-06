@@ -1,3 +1,6 @@
+import { registerCorrespondenceRoutes } from "../lexorder/mail/routes.js";
+import type { WechatImportOptions } from "../lexorder/wechat/import.js";
+import { writeLegalworkRuntimeConfigFile } from "../legalwork-runtime-config.js";
 import { registerP8BillingRoutes } from "../lexorder/billing/routes.js";
 import type { DocumentPreparation } from "../document-preparation/service.js";
 import { downloadEvidenceCatalog } from "../lexorder/evidence/catalog-download.js";
@@ -74,6 +77,7 @@ import type { ServerConfig, TokenScope, WorkspaceInfo } from "../types.js";
 import { addRoute, type RequestContext, type Route } from "./registry.js";
 
 type RouteOptions = {
+  correspondenceOcr?: WechatImportOptions["ocr"];
   redactionOcr: OcrManager;
   readDestinations: (
     ctx: RequestContext,
@@ -576,6 +580,19 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
   ));
 
   registerP6Routes(options);
+registerCorrespondenceRoutes({
+  ...options,
+  listWorkspaces: options.listP6Workspaces,
+  onMaterialChange: () => {
+    announceSyncChange(config, "projects");
+    scheduleProjectSync(config, 500);
+  },
+  onAccountsChanged: async () => {
+    const workspace = config.workspaces.find(item => item.workspaceType === "local");
+    if (workspace) await writeLegalworkRuntimeConfigFile(config, workspace.id);
+  },
+  ocr: options.correspondenceOcr,
+});
   registerP8BillingRoutes({
     ...options,
     onBillingChanged: () => {

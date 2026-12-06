@@ -1,3 +1,4 @@
+import { closeLexorderMailMcp } from "./lexorder/mail/runtime-config.js";
 import { createCnTranscriptionRegistry } from "./lexorder/transcription/provider.js";
 import { registerCnTranscriptionRoutes } from "./lexorder/transcription/routes.js";
 import { readDestinations, type DestinationContext, type DestinationTarget } from "./lexorder/destinations.js";
@@ -1355,6 +1356,7 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
     invalidateRawHttpTrust: () => rawHttpTransport?.rotate(),
     stop: async () => {
       for (const stop of backgroundStops.splice(0).reverse()) stop();
+      await closeLexorderMailMcp(config);
       await originalImageCleanup?.close();
       await agentSandbox.stop();
       await rawHttpTransport?.close();
@@ -2081,6 +2083,9 @@ function createRoutes(
     return jsonResponse({ok:true});
   });
   registerLexorderRoutes({
+    correspondenceOcr: {
+      extract: async request => (await ocr.service()).extract(request),
+    },
     routes, config, preparation, jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, resolveWorkspace, onWorkspacesChanged,
     redactionOcr: ocr,
     readDestinations: p7aReadDestinations,
@@ -2228,6 +2233,7 @@ function createRoutes(
       readModelSource: () => readModelSource(config),
       readSandbox: () => applicationSandbox(config),
       releaseSandboxDefault: lexorderFlags.sandboxDefaults,
+      configPath: config.configPath,
       storage: {
         configDirectory: config.configPath ? dirname(resolve(config.configPath)) : join(homedir(), ".config", "legalwork"),
         desktopUserData: process.env.LEXORDER_DESKTOP_USER_DATA?.trim() || undefined,

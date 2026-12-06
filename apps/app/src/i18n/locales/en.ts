@@ -5,6 +5,11 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 export default {
+  "lexorder.mail.settings": "Mail accounts",
+  "lexorder.mail.open": "Email",
+  "lexorder.mail.title": "Email and case materials",
+  "lexorder.wechat.open": "WeChat records",
+  "lexorder.wechat.title": "Import WeChat records",
   "lexorder.billing.title": "Fees and invoices",
   "lexorder.billing.settings": "Firm billing and payment account",
   "lexorder.billing.finance": "Fee ledger",

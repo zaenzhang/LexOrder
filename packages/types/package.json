@@ -99,7 +99,8 @@
     "./lexorder-cite-check": "./src/lexorder-cite-check.ts",
     "./lexorder-service": "./src/lexorder-service.ts",
     "./lexorder-matter-ledger": "./src/lexorder-matter-ledger.ts",
-    "./lexorder-billing": "./src/lexorder-billing.ts"
+    "./lexorder-billing": "./src/lexorder-billing.ts",
+    "./lexorder-correspondence": "./src/lexorder-correspondence.ts"
   },
   "files": [
     "src",

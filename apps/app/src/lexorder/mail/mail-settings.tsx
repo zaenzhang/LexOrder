@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -126,7 +127,7 @@ function Settings({ client }: { client: LegalworkServerClient }) {
   const accounts = useQuery({ queryKey: mailAccountStateKey(client), queryFn: ({ signal }) => getMailAccountState(client, signal), refetchOnWindowFocus: false });
   const providers = useQuery({ queryKey: mailProvidersKey(client), queryFn: ({ signal }) => listMailProviders(client, signal), refetchOnWindowFocus: false });
   return <section aria-labelledby={titleId} className="space-y-4">
-    <div className="flex items-center justify-between gap-3"><h2 id={titleId} className="font-medium">邮箱账号</h2>
+    <div className="flex items-center justify-between gap-3"><h2 id={titleId} className="font-medium">{t("lexorder.mail.settings")}</h2>
       <Button type="button" variant="outline" size="sm" disabled={editing !== null || !providers.data} onClick={() => setEditing("new")}>添加邮箱账号</Button></div>
     <p className="text-sm text-[var(--lw-text-secondary)]">用于查找邮件、把原信和附件放进案件、保存邮件草稿及发信。移除账号只移除连接设置，已导入的案件材料保留。</p>
     <p className="text-sm text-[var(--lw-text-secondary)]">添加或移除后，重新进入案件会话可刷新邮箱工具。</p>
