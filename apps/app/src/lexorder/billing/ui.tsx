@@ -65,7 +65,7 @@ export function BillingSection({ title, children }: { title: string; children: R
 export function BillingError({ error, retry }: { error: unknown; retry?: () => void }) {
   if (!error) return null;
   return <div role="alert" className="space-y-2 rounded-[var(--lw-radius-lg)] border border-destructive/30 p-3 text-sm text-destructive">
-    <p>{error instanceof Error ? error.message : "操作未完成，请重试。"}</p>
+    <p>{error instanceof Error ? `操作未完成：${error.message}` : "操作未完成，请重试。"}</p>
     {retry && <Button type="button" size="sm" variant="outline" onClick={retry}>重新加载</Button>}
   </div>;
 }

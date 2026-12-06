@@ -43,7 +43,7 @@ function hasChanges(state: EditorState): boolean {
     || JSON.stringify(state.relations) !== JSON.stringify(state.base.table.relations.map(relationInput));
 }
 function message(error: unknown): string {
-  return error instanceof Error ? error.message : "未能完成主张与证据操作，请重试。";
+  return error instanceof Error ? `主张与证据操作未完成：${error.message}` : "未能完成主张与证据操作，请重试。";
 }
 
 /** Preserve saved source labels while deriving both views of the local edits. */

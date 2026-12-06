@@ -53,7 +53,7 @@ export function ChoiceField({ label, value, options, placeholder, disabled, onCh
 export function CatalogError({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) {
   return <div className="grid gap-3">
     <p role="alert" className="text-sm text-destructive">无法读取案件的模板和版式，请检查本地服务连接后重试。</p>
-    <Button type="button" variant="outline" disabled={retrying} onClick={onRetry}>重新加载</Button>
+    <Button type="button" variant="outline" disabled={retrying} onClick={onRetry}>{retrying ? "正在重新加载…" : "重新加载"}</Button>
   </div>;
 }
 

@@ -72,13 +72,13 @@ function ArrangementEditor({ client, workspaceId, view, initial, onSaved }: {
         <CheckField label="包含按件" checked={withFixed} onChange={setWithFixed} />
         <CheckField label="包含风险代理" checked={withContingency} onChange={setWithContingency} />
       </div>}
-      {hourly && <TextField label="每小时费率（元）" value={rate} onChange={setRate} inputMode="decimal" required />}
+      {hourly && <TextField label={`每小时费率（${currency}）`} value={rate} onChange={setRate} inputMode="decimal" required />}
       {fixed && <fieldset className="space-y-3 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
         <legend className="px-1 text-sm font-medium">按件收费</legend>
         <Choice label="计费范围" value={scope} options={scopeOptions} onChange={setScope} />
         {(scope === "matter" ? stages.slice(0, 1) : stages).map(stage => <div key={stage.id} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
           <TextField label={scope === "matter" ? "整案项目" : "阶段名称"} value={stage.title} onChange={value => changeStage(stage.id, { title: value })} required maxLength={500} />
-          <TextField label="约定金额（元）" value={stage.amount} onChange={value => changeStage(stage.id, { amount: value })} required inputMode="decimal" />
+          <TextField label={`约定金额（${currency}）`} value={stage.amount} onChange={value => changeStage(stage.id, { amount: value })} required inputMode="decimal" />
           {scope === "stages" && stages.length > 1 && <Button type="button" variant="ghost" onClick={() => setStages(old => old.filter(item => item.id !== stage.id))}>移除阶段</Button>}
         </div>)}
         {scope === "stages" && <Button type="button" variant="outline" disabled={stages.length >= 50}
@@ -87,14 +87,14 @@ function ArrangementEditor({ client, workspaceId, view, initial, onSaved }: {
       {contingent && <fieldset className="space-y-3 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
         <legend className="px-1 text-sm font-medium">风险代理条款</legend>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="基础费用（元）" value={baseFee} onChange={setBaseFee} inputMode="decimal" required />
+          <TextField label={`基础费用（${currency}）`} value={baseFee} onChange={setBaseFee} inputMode="decimal" required />
           <Choice label="合同约定基数" value={basis} options={basisOptions} onChange={setBasis} />
         </div>
         <TextField label="触发条件" value={trigger} onChange={setTrigger} required maxLength={500} hint="按已约定条款登记，例如实际收到执行款后支付成果报酬。" />
         <p className="text-sm text-[var(--lw-text-secondary)]">比例按各区间分别计算。统一比例只需保留最后一行；分段上限须依次递增。</p>
         {tiers.map((tier, index) => <div key={tier.id} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
           {index === tiers.length - 1 ? <p className="py-2 text-sm">{tiers.length === 1 ? "全部基数" : "超过前一段上限的部分"}</p>
-            : <TextField label="本段累计上限（元）" value={tier.upTo} onChange={value => changeTier(tier.id, { upTo: value })} required inputMode="decimal" />}
+            : <TextField label={`本段累计上限（${currency}）`} value={tier.upTo} onChange={value => changeTier(tier.id, { upTo: value })} required inputMode="decimal" />}
           <TextField label="约定比例（%）" value={tier.percentage} onChange={value => changeTier(tier.id, { percentage: value })} required inputMode="decimal" />
           {tiers.length > 1 && index < tiers.length - 1 && <Button type="button" variant="ghost" onClick={() => setTiers(old => old.filter(item => item.id !== tier.id))}>移除此段</Button>}
         </div>)}
@@ -116,13 +116,15 @@ export function FeeArrangementsPanel({ client, workspaceId, view, onSaved }: {
 }) {
   const [selected, setSelected] = useState("");
   const [newVersion, setNewVersion] = useState(0);
+  const [notice, setNotice] = useState<string | null>(null);
   const initial = view.state.arrangements.find(item => item.id === selected);
   return <BillingSection title="收费约定">
     <div className="space-y-2"><p className="text-sm font-medium">收费参考说明（草稿）</p><BillingNotes notes={view.guidance.national.notes} /></div>
-    <Choice label="选择收费约定" value={selected} onChange={setSelected} options={[
+    <Choice label="选择收费约定" value={selected} onChange={value => { setSelected(value); setNotice(null); }} options={[
       { value: "", label: "新建收费约定" }, ...view.state.arrangements.map(item => ({ value: item.id, label: `${item.title}（${item.clientName}）` })),
     ]} />
     <ArrangementEditor key={initial ? initial.id + ":" + initial.revision : "new:" + newVersion} client={client} workspaceId={workspaceId}
-      view={view} initial={initial} onSaved={async () => { await onSaved(); if (!initial) setNewVersion(value => value + 1); }} />
+      view={view} initial={initial} onSaved={async () => { await onSaved(); setNotice("上次操作已保存收费约定。"); if (!initial) setNewVersion(value => value + 1); }} />
+    {notice && <p role="status" className="text-sm">{notice}</p>}
   </BillingSection>;
 }

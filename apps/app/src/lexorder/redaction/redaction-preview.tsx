@@ -104,7 +104,7 @@ function RedactionFiles({ client, workspaceId, paths, disabled, onChange }: {
     <div className="max-h-52 overflow-y-auto rounded-[var(--lw-radius-lg)] border" aria-busy={listing.isFetching}>
       {listing.isPending ? <p role="status" className="p-3 text-sm">正在读取案件材料…</p>
         : listing.error ? <p role="alert" className="break-words p-3 text-sm text-destructive">读取材料失败：{errorText(listing.error)}</p>
-          : !entries.length ? <p className="p-3 text-sm text-[var(--lw-text-secondary)]">此处没有可选材料。支持 TXT、Markdown、DOCX 和 PDF。</p>
+          : !entries.length ? <p className="p-3 text-sm text-[var(--lw-text-secondary)]">{search ? "没有匹配的文件或文件夹，请修改或清空筛选词。" : "此处没有可选材料。支持 TXT、Markdown、DOCX 和 PDF。"}</p>
             : <ul>{entries.map((entry, index) => <li key={entry.path}>
               {entry.kind === "dir" ? <Button type="button" variant="ghost" disabled={disabled} className="w-full justify-start"
                 onClick={() => { setDirectory(entry.path); setSearch(""); }}><Folder /><span className="truncate">{entry.name}</span></Button>
@@ -421,7 +421,9 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
       <p className="text-sm text-[var(--lw-text-secondary)]">保留映射表和恢复材料的脱敏副本仍可还原。请分别保管，只分享已核对的副本。</p>
       <details className="space-y-3">
         <summary className="cursor-pointer text-sm font-medium">还原之前生成的材料</summary>
-        {options.data?.batches.length ? <>
+        {options.isPending ? <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在读取可还原批次…</p>
+          : options.error && !options.data ? <p role="alert" className="text-sm text-destructive">可还原批次读取失败，请在上方重新读取识别方式。</p>
+          : options.data?.batches.length ? <>
           <ChoiceField label="选择批次" value={restoreBatchId} disabled={work !== null}
             choices={[{ value: "", label: "请选择已生成的批次" }, ...options.data.batches.map(batch => ({ value: batch.id, label: `${formatTime(batch.createdAt)} · ${batch.fileCount} 份 · ${batch.id.slice(0, 8)}` }))]}
             onChange={setRestoreBatchId} />
