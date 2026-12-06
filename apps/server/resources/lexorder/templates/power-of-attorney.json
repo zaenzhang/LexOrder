@@ -1,0 +1,136 @@
+{
+  "id": "power-of-attorney",
+  "title": "授权委托书",
+  "kind": "power-of-attorney",
+  "description": "为民事诉讼明确代理事项、代理人、权限和期限。",
+  "status": "draft",
+  "sources": [
+    {
+      "title": "中华人民共和国民事诉讼法（2023年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html",
+      "article": "第六十一条、第六十二条"
+    },
+    {
+      "title": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释（2022年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6228.html",
+      "article": "第八十八条、第八十九条"
+    },
+    {
+      "title": "授权委托书（公民委托诉讼代理人用）",
+      "url": "https://www.court.gov.cn/susongyangshi/xiangqing/51.html"
+    },
+    {
+      "title": "授权委托书（法人或者其他组织委托诉讼代理人用）",
+      "url": "https://www.court.gov.cn/susongyangshi/xiangqing/59.html"
+    }
+  ],
+  "notes": [
+    "民事诉讼代理人以法律规定的人数和资格为准。特别授权逐项列明，不预填特别权限。"
+  ],
+  "fields": [
+    {
+      "key": "principal",
+      "label": "委托人",
+      "description": "填写委托人姓名或主体全称。",
+      "type": "text",
+      "required": true,
+      "example": "张某"
+    },
+    {
+      "key": "principalDetails",
+      "label": "委托人身份与住所",
+      "description": "按主体类型填写自然人身份及住所，或组织住所、法定代表人姓名和职务。",
+      "type": "multiline",
+      "required": true,
+      "example": "女，1990年3月生，汉族，职员，工作单位为某公司，住所地为某市示例区某路，联系电话已核对。"
+    },
+    {
+      "key": "entrustedMatter",
+      "label": "委托事项及阶段",
+      "description": "填写争议当事人、案由、案号（已有时）和代理阶段或事项。",
+      "type": "multiline",
+      "required": true,
+      "example": "委托人与示例商贸有限公司买卖合同纠纷一审。"
+    },
+    {
+      "key": "agents",
+      "label": "受委托人",
+      "description": "逐一填写代理人的姓名、身份与本人权限。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "赵某",
+          "details": "示例律师事务所律师，办公电话已核对。",
+          "authority": "一般授权：提交材料、参加庭审、代收诉讼文书。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "受委托人姓名",
+          "description": "填写实际受委托人的姓名。",
+          "type": "text",
+          "required": true,
+          "example": "赵某"
+        },
+        {
+          "key": "details",
+          "label": "单位、职务和联系方式",
+          "description": "填写代理人工作单位、身份或职务以及联系方式。",
+          "type": "multiline",
+          "required": true,
+          "example": "示例律师事务所律师，办公电话已核对。"
+        },
+        {
+          "key": "authority",
+          "label": "授权范围",
+          "description": "区分一般代理和特别授权，特别授权逐项写明。",
+          "type": "multiline",
+          "required": true,
+          "example": "一般授权：提交材料、参加庭审、代收诉讼文书。"
+        }
+      ]
+    },
+    {
+      "key": "validity",
+      "label": "委托期限",
+      "description": "填写具体起止日、终止事件或程序阶段。",
+      "type": "text",
+      "required": true,
+      "example": "自签署之日起至本案一审程序终结。"
+    },
+    {
+      "key": "court",
+      "label": "法院",
+      "description": "填写受文法院全称。",
+      "type": "text",
+      "required": true,
+      "example": "某市示例区人民法院"
+    },
+    {
+      "key": "signer",
+      "label": "签署人",
+      "description": "填写实际签署的自然人姓名或单位全称，按需签名或者盖章。",
+      "type": "text",
+      "required": true,
+      "example": "张某"
+    },
+    {
+      "key": "date",
+      "label": "落款日期",
+      "description": "填写文书落款日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年11月30日"
+    },
+    {
+      "key": "attachments",
+      "label": "附件及份数",
+      "description": "填写提交的副本及随附材料、份数。",
+      "type": "multiline",
+      "required": false,
+      "example": "按代理人身份提交授权委托书及相应证明材料。"
+    }
+  ]
+}
