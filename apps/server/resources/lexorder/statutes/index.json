@@ -1010,6 +1010,82 @@
       ],
       "file": "婚姻家庭编解释（一）.json",
       "articleCount": 91
+    },
+    {
+      "id": "cn-enforcement-objection-reconsideration-provisions-2020",
+      "title": "最高人民法院关于人民法院办理执行异议和复议案件若干问题的规定",
+      "shortName": "执行异议复议规定",
+      "citationTitle": "《最高人民法院关于人民法院办理执行异议和复议案件若干问题的规定》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-29",
+      "effectiveFrom": "2021-01-01",
+      "versionId": "06dd95f381feccb6789408aa4753fd5412be6d6b9bc404d9c4a6abd6374f626b",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/fabu/xiangqing/282661.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "根据法释〔2020〕21号所涉十八件执行类司法解释修改决定修正，2020年12月29日公布，自2021年1月1日起施行。",
+      "aliases": [
+        "执行异议和复议规定",
+        "执行异议和复议司法解释"
+      ],
+      "notes": [
+        "逐条正文取自所列官方来源，段落、分项及条号保留；仅移除网页导航、章节标题及文末非正文内容。",
+        "正文取自最高人民法院公布的2020年修正全文，保留该版本援引的民事诉讼法原条号。",
+        "执行异议之诉另适用法释〔2025〕10号解释，自2025年7月24日起施行；本文件不将执行异议复议程序与执行异议之诉程序混同。官方全文：https://www.court.gov.cn/zixun/xiangqing/471731.html"
+      ],
+      "file": "执行异议复议规定.json",
+      "articleCount": 32
+    },
+    {
+      "id": "cn-property-preservation-provisions-2020",
+      "title": "最高人民法院关于人民法院办理财产保全案件若干问题的规定",
+      "shortName": "财产保全规定",
+      "citationTitle": "《最高人民法院关于人民法院办理财产保全案件若干问题的规定》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-29",
+      "effectiveFrom": "2021-01-01",
+      "versionId": "85c1abdf99bf009f2f4a2548e0caec88a06d13f3fadf565406af8b147a1150e8",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/fabu/xiangqing/282661.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "根据法释〔2020〕21号所涉十八件执行类司法解释修改决定修正，2020年12月29日公布，自2021年1月1日起施行。",
+      "aliases": [
+        "财产保全司法解释"
+      ],
+      "notes": [
+        "逐条正文取自所列官方来源，段落、分项及条号保留；仅移除网页导航、章节标题及文末非正文内容。",
+        "第二十九条保留原规定2016年12月1日施行的表述；本版2020年修正的施行日以修改决定为准。",
+        "正文保留该版本援引的民事诉讼法原条号，未擅自替换为后续修法后的条号。"
+      ],
+      "file": "财产保全规定.json",
+      "articleCount": 29
+    },
+    {
+      "id": "cn-enforcement-property-investigation-provisions-2020",
+      "title": "最高人民法院关于民事执行中财产调查若干问题的规定",
+      "shortName": "民事执行中财产调查规定",
+      "citationTitle": "《最高人民法院关于民事执行中财产调查若干问题的规定》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-29",
+      "effectiveFrom": "2021-01-01",
+      "versionId": "eb0a62dfcf7b762dd06fdeed5099a8bf41838a4dd6515dc1e6ead80f4978a814",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/fabu/xiangqing/282661.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "根据法释〔2020〕21号所涉十八件执行类司法解释修改决定修正，2020年12月29日公布，自2021年1月1日起施行。",
+      "aliases": [
+        "财产调查规定",
+        "民事执行财产调查规定"
+      ],
+      "notes": [
+        "逐条正文取自所列官方来源，段落、分项及条号保留；仅移除网页导航、章节标题及文末非正文内容。",
+        "第二十六条保留原规定2017年5月1日施行的表述；本版2020年修正的施行日以修改决定为准。"
+      ],
+      "file": "民事执行中财产调查规定.json",
+      "articleCount": 26
     }
   ]
 }
