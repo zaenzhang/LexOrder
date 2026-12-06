@@ -11,17 +11,24 @@
       "article": "第一百七十一条至第一百七十四条"
     },
     {
+      "title": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释（2022年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6228.html",
+      "article": "第三百一十五条至第三百一十七条"
+    },
+    {
       "title": "民事上诉状（当事人提起上诉用）",
       "url": "https://www.court.gov.cn/susongyangshi/xiangqing/379.html"
     }
   ],
   "notes": [
-    "核对裁判文书是否可以上诉、送达日期、上诉法院及递交途径。"
+    "核对裁判文书是否可以上诉、送达日期、上诉法院及递交途径。",
+    "上诉人、被上诉人及其他原审当事人均注明原审诉讼地位。双方或第三人均上诉时均列为上诉人；必要共同诉讼人的二审地位按上诉请求涉及的权利义务确定，不能仅按原审原被告身份转换。",
+    "原审其他当事人栏目应按实际二审地位补充原审共同诉讼人等，不限于原审第三人。"
   ],
   "fields": [
     {
       "key": "appellants",
-      "label": "上诉人",
+      "label": "上诉人（注明原审诉讼地位）",
       "description": "按诉讼地位逐一填写，可增加多名自然人、法人或非法人组织。",
       "type": "list",
       "required": true,
@@ -52,10 +59,10 @@
     },
     {
       "key": "appellees",
-      "label": "被上诉人",
+      "label": "被上诉人（注明原审诉讼地位）",
       "description": "按诉讼地位逐一填写，可增加多名自然人、法人或非法人组织。",
       "type": "list",
-      "required": true,
+      "required": false,
       "example": [
         {
           "name": "示例商贸有限公司",
@@ -83,7 +90,7 @@
     },
     {
       "key": "thirdParties",
-      "label": "原审第三人",
+      "label": "原审其他当事人（注明原审诉讼地位）",
       "description": "按诉讼地位逐一填写，可增加多名自然人、法人或非法人组织。",
       "type": "list",
       "required": false,

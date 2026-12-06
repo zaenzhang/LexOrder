@@ -28,6 +28,8 @@ CASE = "（2026）某0101民初123号"
 DATE = "2026年11月30日"
 FIRM = "示例律师事务所"
 LAWYER = "赵某"
+CIVIL_SIGNATURE_NOTE = "自然人签名；单位盖章并由法定代表人或主要负责人签名"
+CIVIL_SIGNER_DESCRIPTION = "自然人填写本人姓名并签名；法人或其他组织填写单位全称及法定代表人或主要负责人姓名，加盖单位公章并由该代表人或负责人签名。"
 
 
 def source(title, url, article=None):
@@ -336,12 +338,13 @@ def attachments(form, example="文书副本一份、相关证据材料一组。"
     )
 
 
-def closing(form, role, example, court=None):
+def closing(form, role, example, court=None, *, signature_note="签名或盖章",
+            signer_description="填写实际签署的自然人姓名或单位全称，按需签名或者盖章。"):
     if court:
         form.paragraph("此致")
         form.paragraph(court)
-    signer = form.use(text("signer", "签署人", "填写实际签署的自然人姓名或单位全称，按需签名或者盖章。", example))
-    form.paragraph(f"{role}（签名或盖章）：{signer}", "LexorderSignature")
+    signer = form.use(text("signer", "签署人", signer_description, example))
+    form.paragraph(f"{role}（{signature_note}）：{signer}", "LexorderSignature")
     form.paragraph(form.use(date_field()), "LexorderSignature")
 
 
@@ -442,7 +445,7 @@ def variant_facts(form, variant, defense):
 def litigation_form(defense, variant=None):
     display_title = "民事答辩状" if defense else "民事起诉状"
     kind = "civil-defense" if defense else "civil-complaint"
-    legal_basis = law("第一百二十八条" if defense else "第一百二十二条至第一百二十四条")
+    legal_basis = law("第六十条、第一百二十八条" if defense else "第六十条、第一百二十二条至第一百二十四条")
     sample_sources = (
         [court_sample("民事答辩状（公民对民事起诉提出答辩用）", 216),
          court_sample("民事答辩状（法人或者其他组织对民事起诉提出答辩用）", 224)]
@@ -452,12 +455,17 @@ def litigation_form(defense, variant=None):
     )
     case_data = VARIANTS.get(variant)
     sources = [legal_basis, *sample_sources]
-    notes = ["根据案件材料核对当事人身份、送达信息、请求范围和所附材料。"]
+    notes = [
+        "根据案件材料核对当事人身份、送达信息、请求范围和所附材料。",
+        "依法应由法定代理人代为诉讼的，在该当事人基本信息中另行列明法定代理人的姓名、身份、住所、联系方式及代理关系；有委托诉讼代理人的另填代理人栏目。",
+        "自然人按最高法样式签名；法人或其他组织按相应样式加盖公章，并由法定代表人或主要负责人签名。",
+    ]
     if variant:
         sources.append(ELEMENTS_SOURCE)
         notes.append("依据示范文本编排本地草稿。提交前核对受诉法院提供的当期表格和上传要求。")
     if case_data:
         sources.extend([case_data["source"], case_data["law"]])
+        notes.append("2026-12-06核验已确认2025年两状示范文本发布通知；官方完整附件本次未取得可读版本，既有页码定位及与附件逐栏对应关系仍待核。保留草稿，提交前按受诉法院现行表格核对。")
     if variant == "labor":
         notes.append("核对仲裁前置、裁决性质、收件日、起诉主体以及法院可受理范围。")
     suffix = "（" + (case_data["cause"] if case_data else "通用要素式") + "）" if variant else ""
@@ -531,7 +539,8 @@ def litigation_form(defense, variant=None):
                  "经当事人确认，愿意先行调解。", False),
             "对先行调解的意愿：{}",
         )
-    closing(form, "答辩人" if defense else "具状人", example_defendant[0] if defense else PLAINTIFF[0], court)
+    closing(form, "答辩人" if defense else "具状人", example_defendant[0] if defense else PLAINTIFF[0], court,
+            signature_note=CIVIL_SIGNATURE_NOTE, signer_description=CIVIL_SIGNER_DESCRIPTION)
     attachments(form)
     return form
 
@@ -540,13 +549,19 @@ def civil_appeal():
     title = "民事上诉状"
     form = Form("civil-appeal", title, "针对一审民事判决或者裁定提出上诉请求及理由。", [
         law("第一百七十一条至第一百七十四条"),
+        source("最高人民法院关于适用《中华人民共和国民事诉讼法》的解释（2022年修正）",
+               CPL_INTERPRETATION, "第三百一十五条至第三百一十七条"),
         court_sample("民事上诉状（当事人提起上诉用）", 379),
-    ], notes=["核对裁判文书是否可以上诉、送达日期、上诉法院及递交途径。"])
+    ], notes=[
+        "核对裁判文书是否可以上诉、送达日期、上诉法院及递交途径。",
+        "上诉人、被上诉人及其他原审当事人均注明原审诉讼地位。双方或第三人均上诉时均列为上诉人；必要共同诉讼人的二审地位按上诉请求涉及的权利义务确定，不能仅按原审原被告身份转换。",
+        "原审其他当事人栏目应按实际二审地位补充原审共同诉讼人等，不限于原审第三人。",
+    ])
     form.title(title)
     parties(form, [
-        party_field("appellants", "上诉人", *PLAINTIFF),
-        party_field("appellees", "被上诉人", *DEFENDANT, details_required=False),
-        party_field("thirdParties", "原审第三人", *THIRD, required=False, details_required=False),
+        party_field("appellants", "上诉人（注明原审诉讼地位）", *PLAINTIFF),
+        party_field("appellees", "被上诉人（注明原审诉讼地位）", *DEFENDANT, required=False, details_required=False),
+        party_field("thirdParties", "原审其他当事人（注明原审诉讼地位）", *THIRD, required=False, details_required=False),
     ])
     litigation_agent(form)
     cause = form.use(cause_field("买卖合同纠纷"))
@@ -673,11 +688,14 @@ def power_of_attorney():
                CPL_INTERPRETATION, "第八十八条、第八十九条"),
         court_sample("授权委托书（公民委托诉讼代理人用）", 51),
         court_sample("授权委托书（法人或者其他组织委托诉讼代理人用）", 59),
-    ], notes=["民事诉讼代理人以法律规定的人数和资格为准。特别授权逐项列明，不预填特别权限。"])
+    ], notes=[
+        "当事人、法定代理人可以委托一至二人作为诉讼代理人，代理人的资格及证明材料按民事诉讼法第六十一条和民诉法解释第八十八条核对。",
+        "特别授权逐项列明，不预填特别权限；仅写全权代理不产生代为承认、放弃、变更诉讼请求，进行和解，提出反诉或者提起上诉的权限。",
+    ])
     form.title(title)
     principal = form.use(text("principal", "委托人", "填写委托人姓名或主体全称。", PLAINTIFF[0]))
     details = form.use(narrative("principalDetails", "委托人身份与住所",
-                                 "按主体类型填写自然人身份及住所，或组织住所、法定代表人姓名和职务。",
+                                 "自然人填写性别、出生日期、民族、工作单位和职务或职业、住所及联系方式；法人或其他组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。",
                                  PLAINTIFF[1]))
     form.paragraph(f"委托人：{principal}。{details}")
     matter = form.use(narrative("entrustedMatter", "委托事项及阶段",
@@ -686,8 +704,8 @@ def power_of_attorney():
     form.paragraph(f"就{matter}，委托下列人员作为诉讼代理人。")
     agents = list_field("agents", "受委托人", "逐一填写代理人的姓名、身份与本人权限。", [
         text("name", "受委托人姓名", "填写实际受委托人的姓名。", LAWYER),
-        narrative("details", "单位、职务和联系方式", "填写代理人工作单位、身份或职务以及联系方式。", FIRM + "律师，办公电话已核对。"),
-        narrative("authority", "授权范围", "区分一般代理和特别授权，特别授权逐项写明。",
+        narrative("details", "身份、联系方式及与委托人关系", "律师或基层法律服务工作者填写工作单位、身份和联系方式；其他公民代理人填写性别、出生日期、民族、工作单位和职务或职业、住所、联系方式及与委托人的关系，并备齐相应资格材料。", FIRM + "律师，办公电话已核对。"),
+        narrative("authority", "授权范围", "区分一般代理和特别授权；如需代为承认、放弃、变更诉讼请求，进行和解，提出反诉或者提起上诉，应由委托人逐项明确授权，不能仅写全权代理。",
                   "一般授权：提交材料、参加庭审、代收诉讼文书。"),
     ])
     form.use(agents)
@@ -710,15 +728,18 @@ def legal_representative_certificate():
         source("最高人民法院关于适用《中华人民共和国民事诉讼法》的解释（2022年修正）",
                CPL_INTERPRETATION, "第五十条、第五十一条"),
         court_sample("法定代表人身份证明书（法人当事人用）", 33),
-    ], notes=["以现行登记资料核对法人名称、人员姓名和职务。非法人组织应选择适用的负责人证明样式。"])
+    ], notes=[
+        "法定代表人原则上以依法登记的为准；法律另有规定、依法无需登记或者变更后尚未完成登记的，按民诉法解释第五十条核对实际任职及人民法院是否准许其代表法人参加诉讼。",
+        "诉讼中变更法定代表人应提交新的身份证明书。其他组织应选择适用的负责人证明样式。",
+    ])
     form.title(title)
     entity = form.use(text("entity", "法人全称", "填写登记资料载明的法人全称。", DEFENDANT[0]))
     representative = form.use(text("legalRepresentative", "法定代表人", "填写当前法定代表人的姓名。", "李某"))
     position = form.use(text("position", "任职", "填写当前任职。", "经理"))
     form.paragraph(f"{representative}在{entity}担任{position}，系本单位的法定代表人。")
     form.optional_paragraph(
-        text("contact", "法定代表人联系方式", "填写实际联系方式。", "联系电话已核对", False),
-        "联系方式：{}",
+        text("contact", "法定代表人联系地址及电话", "填写法定代表人的实际联系地址和电话号码。", "联系地址：某市示例区某街1号；联系电话已核对", False),
+        "联系地址及电话：{}",
     )
     form.paragraph("特此证明。")
     form.paragraph(f"{entity}（盖章处）", "LexorderSignature")
@@ -756,19 +777,25 @@ def property_preservation():
     form = Form("property-preservation-application", title, "按诉前或诉中阶段填列保全请求、财产线索与担保。", [
         law("第一百零三条至第一百零八条"),
         court_sample("申请书（申请诉讼财产保全用）", 126),
+        court_sample("申请书（诉前或者仲裁前申请财产保全用）", 113),
         source("最高人民法院关于人民法院办理财产保全案件若干问题的规定（2020年修正）",
                "https://www.court.gov.cn/fabu/xiangqing/282661.html", "第一条、第五条、第十条"),
-    ], notes=["诉前和诉中保全的适用条件及担保要求不同。核对管辖、紧急性、保全限额和财产线索。"])
+    ], notes=[
+        "诉前和诉中保全的适用条件及担保要求不同。核对管辖、紧急性、保全限额、请求期限和财产线索；在双方当事人基本信息中写明身份、送达地址和联系方式。",
+        "诉前或仲裁前申请须说明不立即保全将使合法权益受到难以弥补损害的紧急情况，并提供担保；采取保全措施后三十日内应依法提起诉讼或申请仲裁，否则人民法院应当解除保全。",
+        "有法定代理人的，在申请人基本信息中另列其身份、住所、联系方式和代理关系；委托诉讼代理人另填代理人栏目。",
+    ])
     form.title(title)
     parties(form, [
         party_field("applicants", "申请人", *PLAINTIFF),
         party_field("respondents", "被申请人", *DEFENDANT),
     ])
+    litigation_agent(form)
     form.optional_paragraph(case_field(False), "案号：{}")
     phase = form.use(text("phase", "保全阶段", "填写诉前或者诉中财产保全。", "诉中财产保全"))
     form.paragraph(f"申请类型：{phase}")
-    form.section("申请事项", narrative("relief", "保全请求", "写明拟采取的措施、对象、范围及限额。",
-                                   "请求在人民币12000元范围内冻结被申请人的相应财产。"))
+    form.section("申请事项", narrative("relief", "保全请求", "写明拟采取的措施、财产名称和所在地等对象信息、范围、限额及请求的保全期限；实际措施及期限由人民法院依法确定。",
+                                   "请求在人民币12000元范围内冻结被申请人的相应财产，请求期限自采取措施之日起一年，具体以人民法院依法确定的期限为准。"))
     cap = form.use(amount("limit", "申请保全限额（元）", "填写核对后的人民币保全限额。", "12000.00"))
     form.paragraph(f"保全限额：人民币 {cap} 元（大写：{{{{cnAmount limit}}}}）。")
     assets = list_field("assets", "财产信息或线索", "逐项填写已掌握的财产信息或具体线索，可注明待查控财产。",
@@ -777,7 +804,7 @@ def property_preservation():
                                    "银行和账户信息见随附财产线索材料。")])
     item_heading(form, "财产信息或线索", assets, "{{@index}}. {{type}}：{{details}}")
     form.section("事实和理由",
-                 narrative("facts", "事实和理由", "说明基础纠纷、执行风险、申请时间节点以及诉前申请的紧急性。",
+                 narrative("facts", "事实和理由", "说明基础纠纷的当事人、案由、请求权依据、执行风险和申请时间节点；诉前或仲裁前申请须说明不立即保全将使合法权益受到难以弥补损害的紧急情况。",
                            "被申请人近期处置主要经营资产，申请人提交材料说明债权及难以执行的风险。"))
     form.section(
         "担保情况",
@@ -803,3 +830,4 @@ def build():
 
 if __name__ == "__main__":
     build()
+

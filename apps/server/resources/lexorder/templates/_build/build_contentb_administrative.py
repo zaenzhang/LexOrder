@@ -10,8 +10,10 @@ ADMIN_LAW = "https://ipc.court.gov.cn/zh-cn/news/view-396.html"
 ADMIN_INTERPRETATION = "https://ipc.court.gov.cn/zh-cn/news/view-397.html"
 ADMIN_TIME_LIMITS = "https://www.court.gov.cn/zixun/xiangqing/498801.html"
 RECONSIDERATION_LAW = "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_70518816df484be18f6b38fa295750bb.html"
+RECONSIDERATION_REGULATION = "https://xzfg.moj.gov.cn/front/law/detail?LawID=1817"
 RECONSIDERATION_GUIDE = "https://xzfy.moj.gov.cn/c/2024-04-29/502305.shtml"
-RECONSIDERATION_FORMS = "https://www.cqyc.gov.cn/zwgk_204/zfxxgk/zfxxgkml/qtfdzdgknr/xzfy/202512/t20251202_15203037.html"
+RECONSIDERATION_FORMS = "https://xzfy.moj.gov.cn/c/2025-08-15/515511.shtml"
+RECONSIDERATION_FORMS_TEXT = "https://www.zgwg.gov.cn/contents/36443/727704.html"
 
 COMMON_NOTES = [
     "本模板按中国内地现行程序法及官方样式的必要要素重新编排，为草稿，不是官方表格的逐字逐页复刻；提交格式以受理机关的现行要求为准。",
@@ -95,9 +97,11 @@ def administrative_complaint():
         interpretation_source("第五十四条、第六十四条、第六十五条、第六十八条、第一百四十六条"),
         source("最高人民法院关于适用行政诉讼起诉期限若干问题的解释", ADMIN_TIME_LIMITS, "第二条至第七条、第十一条"),
         reconsideration_source("第二十三条、第二十九条、第三十四条"),
+        source("中华人民共和国行政复议法实施条例（2026年修订）", RECONSIDERATION_REGULATION, "第三十条、第三十一条、第七十七条"),
         court_sample("最高人民法院诉讼文书样式：行政起诉状", 752),
     ], notes=[*COMMON_NOTES,
         "起诉前核对行政复议前置及复议、诉讼的衔接；不能仅依据行政诉讼法第四十七条的两个月表述跳过现行行政复议法第二十三条的前置要求。",
+        "2026年7月1日起施行的行政复议法实施条例第三十条区分未履职与明确答复不予受理、明示拒绝履行、不完全履行；后三类不属于行政复议法第二十三条第一款第三项的未履职前置情形，但仍须核对其他前置依据。政府信息不予公开按条例第三十一条核对。",
         "经复议维持的案件按行政诉讼法第二十六条核对共同被告；变更、逾期未作复议决定等情形分别确定被告。",
         "2026年5月1日起适用的起诉期限解释明确行为内容和实施主体的知悉事实；未告知、告知错误、扣除或延长及最长期间须逐案核对，不自动认定未超期。",
         "一般起诉、复议后起诉和特殊法定期间应分别选择既有期限规则；本模板只记载事实，不自行计算日期。",
@@ -199,29 +203,38 @@ def administrative_appeal():
 def administrative_reconsideration_application():
     form = Form("administrative-reconsideration-application", "行政复议申请书", "对单一行政行为提出行政复议申请，说明请求、利害关系、期限、管辖及相关证据。", [
         reconsideration_source("第十一条至第十七条、第十九条至第三十条、第四十二条、第四十四条、第九十条"),
+        source("中华人民共和国行政复议法实施条例（2026年修订）", RECONSIDERATION_REGULATION, "第十七条、第二十条至第二十八条、第三十条至第三十三条、第五十三条、第七十七条"),
         source("司法部全国行政复议服务平台：申请行政复议文书指导手册", RECONSIDERATION_GUIDE, "第1项行政复议申请书"),
-        source("司法部行政复议文书示范文本（2025年8月，重庆市永川区司法局公开）", RECONSIDERATION_FORMS, "示范文本1至3：行政复议申请书"),
+        source("司法部行政复议文书示范文本（2025年8月）", RECONSIDERATION_FORMS, "示范文本1至3：行政复议申请书"),
+        source("司法部行政复议文书示范文本（2025年8月，舞钢市人民政府公开全文）", RECONSIDERATION_FORMS_TEXT, "示范文本1至3：行政复议申请书及说明"),
     ], notes=[*COMMON_NOTES,
         "本法于2023年9月1日修订，2024年1月1日起施行；不将施行年份标为修订年份。",
+        "行政复议法实施条例于2026年4月29日修订，自2026年7月1日起施行；书面申请依第二十七条完整填写身份、送达、请求、事实理由及申请日期，签名、盖章或者按指印并提交身份证明；代理申请另附代理人身份和权限证明。",
         "依行政复议法第二十二条，对两个以上行政行为不服的分别申请；不得用一个文号字段把不同主体或不同日期的行为合并为一次申请。",
         "一般申请期间为知道或应当知道行政行为之日起六十日，法律另定更长期限、未告知、正当障碍及最长保护期间分别核对；模板不自动作出未超期结论。",
-        "按第二十四条至第二十八条确定复议机关，特别核对垂直领导机关及履行复议机构职责的司法行政部门；不沿用旧法的一般部门或政府任选规则。",
+        "送达及不履职起算依实施条例第二十三条、第二十四条核对；未告知复议前置而先起诉的，符合第二十六条时，起诉日至驳回起诉裁定送达日的期间不计入复议申请期限。",
+        "前置范围依实施条例第三十条、第三十一条核对；明确答复不予受理、明示拒绝履行、不完全履行不属于行政复议法第二十三条第一款第三项的未履职前置情形，但须另查其他前置依据。",
+        "按行政复议法第二十四条至第二十八条确定复议机关，特别核对垂直领导机关及履行复议机构职责的司法行政部门；不沿用旧法的一般部门或政府任选规则。",
+        "通过指定互联网渠道提交的，以材料到达特定系统之日为收件日；材料符合法定要求时，行政复议机关不得要求另交纸质材料，依实施条例第二十八条核对。",
         "同一行为的复议与诉讼受理情况据实记录，申请本身不等于行政行为已经停止执行。附带规范性文件审查不包含规章。",
     ])
     form.title("行政复议申请书")
-    parties(form, [person_group("reconsiderationApplicants", "申请人"), authority_group("reconsiderationRespondents", "被申请人"), person_group("reconsiderationThirdParties", "第三人", required=False)])
-    form.optional_paragraph(narrative("reconsiderationRepresentatives", "法定代理人或代表人", "申请人无法自行实施行为或申请人人数众多时，写明法定代理人或依法推选的代表人、身份依据与代表范围。", "本示例由申请人本人申请；如有法定代理人或代表人，另按实际材料填写。", False), "法定代理人或代表人：{}")
+    parties(form, [list_field("reconsiderationApplicants", "申请人", "按行政复议申请人逐一填写，可增加自然人、法人或其他组织；身份及送达资料按实施条例第二十七条完整记载。", [
+        text("name", "姓名或名称", "自然人填写姓名，法人或非法人组织填写登记全称。", "张某"),
+        narrative("details", "当事人基本信息", "公民填写性别、身份证号码、住所、送达地址和联系方式；法人或者其他组织填写统一社会信用代码、住所、送达地址、联系方式及法定代表人或者主要负责人的姓名、职务。另附身份证明材料，不能仅写身份资料另附而省略申请书应载明的信息。", "女，1990年3月生，住某市示例区某路；身份证号码、送达地址及联系方式按已核对的真实材料填写。"),
+    ]), authority_group("reconsiderationRespondents", "被申请人"), person_group("reconsiderationThirdParties", "第三人", required=False)])
+    form.optional_paragraph(narrative("reconsiderationRepresentatives", "法定代理人或代表人", "有法定代理人的写明身份及权限依据；同一案件申请人超过10人的，依实施条例第十七条推选2至5名代表人，写明代表范围并附全体申请人签名、盖章或者按指印的推选书。", "本示例由申请人本人申请；如有法定代理人或代表人，另按实际材料填写。", False), "法定代理人或代表人：{}")
     agent_section(form, reconsideration=True)
     form.section("联系与送达信息", narrative("reconsiderationServiceContact", "接收复议文书的地址和联系方式", "填写各申请人或依法指定收件人的有效邮寄地址、收件人和联系电话；与证件住所不同时分别记载。", "申请人张某的接收地址为某市示例区某路，收件人张某，联系电话按真实联系资料填写。"))
     challenged_act(form)
     requests(form, "reconsiderationRequests", "行政复议请求", "撤销被申请人作出的示行处字〔2026〕10号行政处罚决定。")
     form.section("事实和理由", narrative("reconsiderationFactsAndReasons", "事实和理由", "按时间说明行为经过、申请人与行为的利害关系，分别阐明合法性或适当性争议，并对应请求。", "申请人系所涉决定的相对人，对事实认定及处理幅度存在异议，具体事实、依据及说明按材料逐项列明。"))
-    form.section("申请期间事实", narrative("reconsiderationPeriodFacts", "知悉日期、告知及障碍情况", "写明知道或应当知道行为的日期、方式及证明；未告知救济事项的另列知道复议权利、机关、期限的日期；正当障碍及消除日期、最长期间因素另行说明。", "2026年11月12日收到行政决定书，相关送达凭证附后；复议权利、机关和期限的告知内容已逐项核对。"))
-    form.section("管辖与程序情况", narrative("reconsiderationJurisdiction", "复议机关管辖依据及前置情况", "列明被申请人的机关类型、隶属关系、拟受理复议机关及对应管辖条款，并说明是否属于法定复议前置。", "所涉机关为某区人民政府工作部门，拟依适用条款向有管辖权的政府申请行政复议，机关关系以核对材料为准。"))
+    form.section("申请期间事实", narrative("reconsiderationPeriodFacts", "知悉日期、告知及障碍情况", "写明知道或应当知道行为的日期、具体送达方式及证明；不履职案件列履职申请收件日和法定履行期限。未告知救济事项的另列知道复议权利、机关、期限的日期；主张实施条例第二十六条扣除先行诉讼期间的，列起诉日、驳回起诉裁定送达日和未告知前置的证据；正当障碍及消除日期、最长期间因素另行说明。", "2026年11月12日收到行政决定书，相关送达凭证附后；复议权利、机关和期限的告知内容已逐项核对。"))
+    form.section("管辖与程序情况", narrative("reconsiderationJurisdiction", "复议机关管辖依据及前置情况", "列明被申请人的机关类型、隶属关系、拟受理复议机关及对应管辖条款；共同作出、授权内设机构等同时核对实施条例第三十二条、第三十三条，前置范围核对第三十条、第三十一条。", "所涉机关为某区人民政府工作部门，拟依适用条款向有管辖权的政府申请行政复议，机关关系以核对材料为准。"))
     form.section("既往申请及诉讼情况", narrative("reconsiderationPriorProceedings", "同一行政行为的复议或诉讼受理情况", "如无既往程序填写无；如有，列明机关、案号、申请及受理情况、处理结果，不把撤回自动视为可重新申请。", "就同一行政行为，本示例尚无已被复议机关或人民法院受理的其他申请或诉讼。"))
     form.section("先行履职申请", narrative("reconsiderationDutyApplication", "不履职争议的先行申请", "涉及不履行法定职责时写明职责依据、先行申请、接收凭证和答复；依法应主动履职或有不能提供证据的正当理由时据实说明。", "曾申请履行特定法定职责，申请书、接收凭证与答复材料另附。", False))
     form.section("行政协议争议说明", narrative("reconsiderationAgreementFacts", "行政协议及订立、履行争议", "涉及行政协议时写明协议名称、订立主体、主要条款、各方履行及争议的订立、履行、变更或解除行为，并使复议请求与争议对应。", "所涉行政协议版本、履行资料、争议通知与请求之间的对应关系另列说明。", False))
-    form.section("规范性文件附带审查", narrative("reconsiderationNormReview", "附带审查的对象与理由", "有此请求时列被诉行为所依据的规范性文件全称、制定主体、文号、条款及违法理由，并按第十三条核对对象范围。", "请求附带审查所涉行为依据的某规范性文件具体条款，文件和理由另附。", False))
+    form.section("规范性文件附带审查", narrative("reconsiderationNormReview", "附带审查的对象与理由", "有此请求时列被诉行为所依据的规范性文件全称、制定主体、文号、条款及违法理由，并按行政复议法第十三条核对对象范围；初次申请时尚不知道依据文件的，按实施条例第五十三条在复议决定作出前提出。", "请求附带审查所涉行为依据的某规范性文件具体条款，文件和理由另附。", False))
     form.section("停止执行请求", narrative("reconsiderationStayRequest", "是否申请停止执行及理由", "提出请求时说明拟停止的行为、范围和合理理由；是否停止由有权机关按第四十二条处理，不写成申请即自动停止。", "申请在复议期间停止特定执行措施，具体范围及理由据实另列。", False))
     form.section("赔偿及损害说明", narrative("reconsiderationLosses", "赔偿请求的具体项目与证据", "有行政赔偿请求时列明项目、金额、损害、因果关系和证据；请求范围及实体依据按个案核对。", "所涉损失的项目、金额和因果关系材料另附。", False))
     evidence_section(form)
@@ -241,3 +254,4 @@ def build():
 
 if __name__ == "__main__":
     build()
+

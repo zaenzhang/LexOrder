@@ -1,6 +1,6 @@
 {
   "id": "loan-and-security",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "jurisdiction": "cn-mainland",
   "jurisdictionVersion": "0.1.4",
   "language": "zh-Hans",
@@ -21,41 +21,41 @@
         {
           "law": "中华人民共和国民法典",
           "article": "第470条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第667条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第681条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第400条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第427条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         }
       ]
@@ -73,9 +73,9 @@
         {
           "law": "中华人民共和国民法典",
           "article": "第668条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         }
       ]
@@ -93,25 +93,25 @@
         {
           "law": "中华人民共和国民法典",
           "article": "第668条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第672条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第673条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         }
       ]
@@ -129,17 +129,17 @@
         {
           "law": "中华人民共和国民法典",
           "article": "第668条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第671条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         }
       ]
@@ -157,17 +157,17 @@
         {
           "law": "中华人民共和国民法典",
           "article": "第668条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第675条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         }
       ]
@@ -185,25 +185,25 @@
         {
           "law": "中华人民共和国民法典",
           "article": "第668条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第674条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第680条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         }
       ]
@@ -221,25 +221,25 @@
         {
           "law": "中华人民共和国民法典",
           "article": "第673条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第676条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第470条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         }
       ]
@@ -257,25 +257,25 @@
         {
           "law": "中华人民共和国民法典",
           "article": "第681条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第684条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第686条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         }
       ]
@@ -293,33 +293,33 @@
         {
           "law": "中华人民共和国民法典",
           "article": "第684条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第690条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第691条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第692条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         }
       ]
@@ -337,49 +337,49 @@
         {
           "law": "中华人民共和国民法典",
           "article": "第389条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第400条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第402条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第403条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第427条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第429条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         }
       ]
@@ -390,6 +390,11 @@
       "date": "2026-12-06",
       "status": "draft",
       "notes": "初稿。对照最高人民法院公开的《中华人民共和国民法典》核对引注及其对应的摘录范围，待专业复核。"
+    },
+    {
+      "date": "2026-12-06",
+      "status": "draft",
+      "notes": "LW-VERIFY-CT：逐条复核本包全部引注的法规名称、条号、条文主题及施行日期。民法典原最高人民法院链接本次未能直接读取，改用工业和信息化部天津市通信管理局公布的全文，并将来源版本改为可读的通过日期；问题和条号保持原意。仍为草稿。"
     }
   ],
   "notes": "合同与单列担保文件分别指明出处。保证方式、责任范围和期间均按文件记载摘录。"

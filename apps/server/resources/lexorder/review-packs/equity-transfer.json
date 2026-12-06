@@ -1,6 +1,6 @@
 {
   "id": "equity-transfer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "jurisdiction": "cn-mainland",
   "jurisdictionVersion": "0.1.4",
   "language": "zh-Hans",
@@ -21,9 +21,9 @@
         {
           "law": "中华人民共和国民法典",
           "article": "第470条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
@@ -85,9 +85,9 @@
         {
           "law": "中华人民共和国民法典",
           "article": "第470条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
@@ -141,9 +141,9 @@
         {
           "law": "中华人民共和国民法典",
           "article": "第470条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         }
       ]
@@ -169,9 +169,9 @@
         {
           "law": "中华人民共和国民法典",
           "article": "第470条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         }
       ]
@@ -249,25 +249,25 @@
         {
           "law": "中华人民共和国民法典",
           "article": "第470条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第577条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         },
         {
           "law": "中华人民共和国民法典",
           "article": "第585条",
-          "url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+          "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html",
           "effectiveDate": "2021-01-01",
-          "version": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+          "version": "2020-05-28 通过本",
           "retrievedDate": "2026-12-06"
         }
       ]
@@ -278,6 +278,11 @@
       "date": "2026-12-06",
       "status": "draft",
       "notes": "初稿。对照国家税务总局政策法规库的《中华人民共和国公司法》2023 年修订本和最高人民法院公开的《中华人民共和国民法典》核对引注，待专业复核。"
+    },
+    {
+      "date": "2026-12-06",
+      "status": "draft",
+      "notes": "LW-VERIFY-CT：逐条复核本包全部引注的法规名称、条号、条文主题及施行日期。民法典原最高人民法院链接本次未能直接读取，改用工业和信息化部天津市通信管理局公布的全文，并将来源版本改为可读的通过日期；问题和条号保持原意。仍为草稿。"
     }
   ],
   "notes": "覆盖有限责任公司协议转让。区分文件载明的交割约定、通知和登记材料，按各自的正文记载摘录。"

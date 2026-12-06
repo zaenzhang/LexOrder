@@ -318,7 +318,7 @@
         {
           "id": "shac-2025",
           "title": "上海仲裁委员会仲裁规则（2025年3月修订版）",
-          "scope": "上海仲裁委员会商事仲裁；国际商事等特别规定依相应章节判断。",
+          "scope": "上海仲裁委员会商事仲裁；受理的境内、涉港澳台及国际和涉外案件依第二条判断，特别规则及其他规则的适用依第三条核对。",
           "status": "draft",
           "checkedOn": "2026-12-06",
           "url": "https://file.accsh.org/ShangHai/2025/03/%E4%B8%8A%E6%B5%B7%E4%BB%B2%E8%A3%81%E5%A7%94%E5%91%98%E4%BC%9A%E4%BB%B2%E8%A3%81%E8%A7%84%E5%88%99%EF%BC%882025%E5%B9%B43%E6%9C%88%E4%BF%AE%E8%AE%A2%E7%89%88%EF%BC%89.pdf",
@@ -511,7 +511,7 @@
           "scope": "南京仲裁委员会商事仲裁；金融、国际商事及其他特别程序依相应章节判断。",
           "status": "draft",
           "checkedOn": "2026-12-06",
-          "url": "https://ac.nanjing.gov.cn/zczn/zcgz/202501/P020250102570060447150.pdf",
+          "url": "https://ac.nanjing.gov.cn/zczn/zcgz/202501/P020260617343451500102.pdf",
           "sourceKind": "institution",
           "adoptedOn": null,
           "effectiveFrom": "2025-01-01",
@@ -525,12 +525,12 @@
                 "第二条",
                 "第九十四条"
               ],
-              "url": "https://ac.nanjing.gov.cn/zczn/zcgz/202501/P020250102570060447150.pdf"
+              "url": "https://ac.nanjing.gov.cn/zczn/zcgz/202501/P020260617343451500102.pdf"
             }
           ],
           "notes": [
-            "官方PDF载明经第六届委员会第三次会议讨论并通过、2025年1月1日起施行；未载确切通过日期，adoptedOn保留null。",
-            "官方现行规则索引：https://ac.nanjing.gov.cn/zczn/zcgz/ 。网页及附件路径中的2025年1月2日不作为规则通过或施行日期。"
+            "官网2025版发布说明载明经第六届委员会第三次会议审议并通过；规则第九十四条载明2025年1月1日起施行。未核得确切通过日期，adoptedOn保留null。",
+            "官方现行规则索引：https://ac.nanjing.gov.cn/zczn/zcgz/ 。发布说明：https://ac.nanjing.gov.cn/zczx/ggtz/202501/t20250117_5059077.html 。采用官网可读取的2025版全文附件，附件路径中的日期不作为规则修订或施行日期。"
           ]
         }
       ],
@@ -884,7 +884,7 @@
           "scope": "安庆仲裁委员会商事仲裁；简易程序、国际商事及专门规则按相应章节分别判断。",
           "status": "draft",
           "checkedOn": "2026-12-06",
-          "url": "https://www.aqac.org.cn/data/upload/file/202606/1780909106134186.pdf",
+          "url": "https://www.aqac.org.cn/data/upload/file/202606/1780909131109894.pdf",
           "sourceKind": "institution",
           "adoptedOn": "2026-05-29",
           "effectiveFrom": "2026-06-08",
@@ -898,12 +898,13 @@
                 "第三条",
                 "第九十三条"
               ],
-              "url": "https://www.aqac.org.cn/data/upload/file/202606/1780909106134186.pdf"
+              "url": "https://www.aqac.org.cn/data/upload/file/202606/1780909131109894.pdf"
             }
           ],
           "notes": [
             "规则封面载明2026年5月29日第三届委员会第二次全体会议修订；第九十三条载明2026年6月8日施行。",
-            "官方施行公告：https://www.aqac.org.cn/index.php?id=288 。此前受理且尚未审结案件的适用按第九十三条核对。"
+            "官方施行公告：https://www.aqac.org.cn/index.php?id=288 。此前受理且尚未审结案件的适用按第九十三条核对。",
+            "全文链接经官方施行公告中的“安庆仲裁委员会仲裁规则.pdf”附件核对；实施公告与规则全文为不同附件。"
           ]
         }
       ],
@@ -1037,7 +1038,7 @@
         "仲裁院是仲裁委员会下设的实体化办事机构；商业仲裁机构名称中的“仲裁院”不能据此视为劳动人事争议仲裁院。",
         "北京地区官方办事示例（朝阳区劳动人事争议仲裁申请）：https://banshi.beijing.gov.cn/pubtask/task/1/110105000000/75d01c1c-dc66-49fe-93a1-7003eaaedd8a.html 。该入口只用于查看当地材料与办理方式，不代表全北京市或其他地区均由朝阳区受理。",
         "北京市人力资源和社会保障局《关于调整我市劳动人事争议仲裁案件管辖的通知》（京人社仲发〔2022〕5号）第一至四项：https://rsj.beijing.gov.cn/xxgk/2024zcwj/202406/t20240617_3717217.html 。官方页标现行有效；2022年3月25日成文、2022年5月1日实施，不以URL中的2024年替代文件年份。",
-        "安徽地区官方办事入口示例（淮北市相山区）：https://hb.ahzwfw.gov.cn/bog-bsdt/static/workProcess/components/applicationMaterial.html?ssqdCode=a4c53e397c324e2fb7c3d020faee6294 。该动态政务服务页面用于定位本地事项，不能作为合肥等其他地区的受理入口；具体材料与受理机构以当地页面及正式通知为准。",
+        "安徽地区官方办事入口待核线索（淮北域名，原记录为相山区）：https://hb.ahzwfw.gov.cn/bog-bsdt/static/workProcess/components/applicationMaterial.html?ssqdCode=a4c53e397c324e2fb7c3d020faee6294 。本轮抓取仅返回JavaScript加载提示，未能复核具体事项、所属区县及材料要求；保留为定位线索，不作为当前已确认的受理入口，更不能用于合肥等其他地区。",
         "本目录未收录全国所有地方委员会和全部人事争议特别规定；不能据地区字段或机构名称自动认定管辖、时效或裁决救济路径。"
       ],
       "entryType": "guidance"

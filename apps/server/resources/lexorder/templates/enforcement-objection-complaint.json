@@ -263,6 +263,14 @@
       ]
     },
     {
+      "key": "objectionActionWitnesses",
+      "label": "证人信息",
+      "description": "有证人证言的，列明证人姓名、住所、联系方式和拟证明的事实；没有证人的可留空。",
+      "type": "multiline",
+      "required": false,
+      "example": "王某，住所地某市示例区，联系方式另据真实材料填写，拟证明设备交付及保管经过。"
+    },
+    {
       "key": "attachments",
       "label": "附件及份数",
       "description": "填写提交的副本及随附材料、份数。",
