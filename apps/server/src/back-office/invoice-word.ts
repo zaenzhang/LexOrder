@@ -1,3 +1,4 @@
+import { defaultBillingCurrency } from "../lexorder/billing/settings.js";
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -246,7 +247,7 @@ export function validateWordTemplate(template: InvoiceTemplate) {
       date: "2026-01-01",
       client: "Example",
       clientAddress: "Example address",
-      currency: "EUR",
+      currency: defaultBillingCurrency(),
       hourly: true,
       showHours: true,
       totalMinor: 100,

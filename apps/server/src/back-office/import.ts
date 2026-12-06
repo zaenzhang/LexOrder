@@ -1,3 +1,4 @@
+import { defaultBillingCurrency } from "../lexorder/billing/settings.js";
 import { createHash, randomUUID } from "node:crypto";
 import { ApiError } from "../errors.js";
 import { backOfficeAuthorKey } from "./principal.js";
@@ -139,7 +140,7 @@ export function previewImport(
             : field.type === "boolean"
               ? /^(true|yes|1)$/i.test(cell)
               : field.type === "currency"
-                ? backOfficeMoneyFromMajor(Number(cell), "EUR")
+                ? backOfficeMoneyFromMajor(Number(cell), defaultBillingCurrency())
                 : field.type === "multiselect" ||
                     (field.type === "relation" && field.multiple)
                   ? cell.split("|").map((value) => value.trim())
