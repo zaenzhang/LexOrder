@@ -1,0 +1,278 @@
+{
+  "id": "fee-confirmation",
+  "title": "收费确认书",
+  "kind": "fee-confirmation",
+  "description": "在原委托合同下确认收费项目、确定金额、风险费用核算依据及付款和开票安排。",
+  "status": "draft",
+  "sources": [
+    {
+      "title": "律师服务收费管理办法（发改价格〔2006〕611号）",
+      "url": "https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=19959",
+      "article": "第十三条、第十六条、第十七条、第十八条、第十九条、第二十一条、第二十二条",
+      "status": "draft"
+    },
+    {
+      "title": "司法部 国家发展和改革委员会 国家市场监督管理总局关于进一步规范律师服务收费的意见（司发通〔2021〕87号）",
+      "url": "https://www.moj.gov.cn/pub/sfbgwapp/zwgk/tzggApp/202203/t20220324_451433.html",
+      "article": "第（四）至（九）项、第（十六）项",
+      "status": "draft"
+    }
+  ],
+  "notes": [
+    "本模板为双方核对收费约定的草稿，不是税务发票、收款证明或新的风险代理授权。",
+    "填写的费用、分期和总额由双方核对；不得把已开票金额当然认定为已收款。",
+    "风险代理另签专门书面合同；所有环节合计费用按最终实现债权或减免债务金额与现行限额核对，判决额不当然等于最终实现额。",
+    "若本次变更收费，应依2006办法第十七条事先取得委托人书面同意；保留原合同及变更记录。",
+    "示例均为虚构。所在地指引、税率和票面字段的适用情形待核，不自动填写税率或代理比例。"
+  ],
+  "fields": [
+    {
+      "key": "confirmationNumber",
+      "label": "确认书编号",
+      "description": "填写经双方核对的确认书编号。",
+      "type": "text",
+      "required": true,
+      "example": "示例收费确认〔2026〕001号"
+    },
+    {
+      "key": "contractNumber",
+      "label": "原委托合同编号",
+      "description": "填写经双方核对的原委托合同编号。",
+      "type": "text",
+      "required": true,
+      "example": "示例律委字〔2026〕001号"
+    },
+    {
+      "key": "clientName",
+      "label": "委托人",
+      "description": "填写经双方核对的委托人。",
+      "type": "text",
+      "required": true,
+      "example": "示例委托人"
+    },
+    {
+      "key": "firmName",
+      "label": "律师事务所",
+      "description": "填写经双方核对的律师事务所。",
+      "type": "text",
+      "required": true,
+      "example": "示例律师事务所"
+    },
+    {
+      "key": "caseName",
+      "label": "案件或委托事项",
+      "description": "填写经双方核对的案件或委托事项。",
+      "type": "text",
+      "required": true,
+      "example": "示例买卖合同纠纷"
+    },
+    {
+      "key": "feeMode",
+      "label": "收费方式",
+      "description": "填写经双方核对的收费方式。",
+      "type": "text",
+      "required": true,
+      "example": "按件分阶段收费"
+    },
+    {
+      "key": "caseNumber",
+      "label": "案号",
+      "description": "填写已有案号；尚无案号时留空。",
+      "type": "text",
+      "required": false,
+      "example": "（2026）某0101民初123号"
+    },
+    {
+      "key": "feeItems",
+      "label": "收费项目",
+      "description": "列明本次约定的项目、阶段、计费标准和金额；待发生的风险费用在风险条款另列。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "item": "一审代理",
+          "method": "按件固定收费，包含约定的一审代理服务。",
+          "amount": "10000.00"
+        }
+      ],
+      "fields": [
+        {
+          "key": "item",
+          "label": "项目或阶段",
+          "description": "如一审代理、执行代理或法律咨询。",
+          "type": "text",
+          "required": true,
+          "example": "一审代理"
+        },
+        {
+          "key": "method",
+          "label": "计费方式和标准",
+          "description": "写明按件、计时、风险代理或混合，以及单价、数量和计算规则。",
+          "type": "multiline",
+          "required": true,
+          "example": "按件固定收费，包含约定的一审代理服务。"
+        },
+        {
+          "key": "amount",
+          "label": "确定金额（元）",
+          "description": "人民币确定金额，不含尚未触发或未核算的风险费用；零金额填0。",
+          "type": "amount",
+          "required": true,
+          "example": "10000.00"
+        }
+      ]
+    },
+    {
+      "key": "confirmedAmount",
+      "label": "本次确定费用合计（元）",
+      "description": "填写本次确定应收费用合计，包含本次已核实的风险费用；未触发的费用不先计收。",
+      "type": "amount",
+      "required": true,
+      "example": "10000.00"
+    },
+    {
+      "key": "taxTerms",
+      "label": "价税与费用口径",
+      "description": "写明是否含税、是否包含代付费用及本次与累计应收的关系。",
+      "type": "multiline",
+      "required": true,
+      "example": "上述金额为本次含税服务费，不含诉讼等第三方费用；不重复计入此前已确认的应收。"
+    },
+    {
+      "key": "calculation",
+      "label": "计算过程及依据",
+      "description": "按实际模式写工时×费率、阶段完成情况或回款/判决依据、基数和分段比例；明确已结算的费用。",
+      "type": "multiline",
+      "required": true,
+      "example": "本次为合同约定的一审固定费用；本期不存在按结果计算的费用。"
+    },
+    {
+      "key": "riskContract",
+      "label": "风险代理合同及告知情况",
+      "description": "如适用，填写专门书面合同编号、已告知的范围、最高金额及风险承担。",
+      "type": "multiline",
+      "required": false,
+      "example": "不采用风险代理。"
+    },
+    {
+      "key": "receivedAmount",
+      "label": "已实际收到并归属本次的金额（元）",
+      "description": "仅填写已核对到账并明确归属本次费用的款项；无则填0，开票不等于收款。",
+      "type": "amount",
+      "required": true,
+      "example": "0.00"
+    },
+    {
+      "key": "remainingAmount",
+      "label": "本次尚应支付（元）",
+      "description": "按本次应收减去明确归属本次的实收核对，不能用票面金额抵减。",
+      "type": "amount",
+      "required": true,
+      "example": "10000.00"
+    },
+    {
+      "key": "paymentTerms",
+      "label": "付款安排",
+      "description": "填写到期日、分期或触发条件，及备注中的案件/账单编号。",
+      "type": "multiline",
+      "required": true,
+      "example": "按双方填写的具体到期日汇入下列律师事务所账户，附言注明案件或合同编号。"
+    },
+    {
+      "key": "accountName",
+      "label": "收款户名",
+      "description": "填写律师事务所统一收款账户户名。",
+      "type": "text",
+      "required": true,
+      "example": "示例律师事务所"
+    },
+    {
+      "key": "bankName",
+      "label": "开户银行",
+      "description": "填写收款账户的开户银行。",
+      "type": "text",
+      "required": true,
+      "example": "示例银行示例支行"
+    },
+    {
+      "key": "bankAccount",
+      "label": "银行账号",
+      "description": "填写经双方核对的完整收款账号。",
+      "type": "text",
+      "required": true,
+      "example": "示例账号（以双方核对为准）"
+    },
+    {
+      "key": "fapiaoTitle",
+      "label": "开票抬头",
+      "description": "按实际纳税人和票种要求填写；未确定的信息先核对。",
+      "type": "text",
+      "required": true,
+      "example": "示例委托人"
+    },
+    {
+      "key": "taxNumber",
+      "label": "纳税人识别号（适用时）",
+      "description": "按实际纳税人和票种要求填写；未确定的信息先核对。",
+      "type": "text",
+      "required": false,
+      "example": "由委托人提供并核对"
+    },
+    {
+      "key": "fapiaoItem",
+      "label": "开票项目",
+      "description": "按实际纳税人和票种要求填写；未确定的信息先核对。",
+      "type": "text",
+      "required": true,
+      "example": "法律服务费（以实际开票分类为准）"
+    },
+    {
+      "key": "fapiaoDelivery",
+      "label": "发票接收方式",
+      "description": "按实际纳税人和票种要求填写；未确定的信息先核对。",
+      "type": "text",
+      "required": true,
+      "example": "由委托人提供的接收渠道"
+    },
+    {
+      "key": "differences",
+      "label": "差异和调整",
+      "description": "记录已收、已开票、应收差异及处理安排；无差异也请明确写无。",
+      "type": "multiline",
+      "required": true,
+      "example": "本次无其他调整；税务发票和实收记录按实际发生情况分别登记。"
+    },
+    {
+      "key": "clientSigner",
+      "label": "委托人签署人",
+      "description": "填写实际签署的自然人姓名或单位全称，按约签名或盖章。",
+      "type": "text",
+      "required": true,
+      "example": "示例签署人"
+    },
+    {
+      "key": "clientDate",
+      "label": "委托人签署日期",
+      "description": "填写实际签署日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年12月6日"
+    },
+    {
+      "key": "firmSigner",
+      "label": "律所签署人（盖章）",
+      "description": "填写实际签署的自然人姓名或单位全称，按约签名或盖章。",
+      "type": "text",
+      "required": true,
+      "example": "示例签署人"
+    },
+    {
+      "key": "firmDate",
+      "label": "律所签署日期",
+      "description": "填写实际签署日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年12月6日"
+    }
+  ]
+}

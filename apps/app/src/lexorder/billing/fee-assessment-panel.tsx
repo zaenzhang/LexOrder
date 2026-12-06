@@ -1,0 +1,213 @@
+import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
+import type { BillingCaseView, ContingencyCalculation, FeeArrangement, FeeAssessmentInput, FeeQuote } from "@legalwork/types/lexorder-billing";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { assessFee, exportBillingInvoice, quoteFee, voidReceivable } from "./client";
+import { BillingError, BillingNotes, BillingSection, billingToday, CheckField, Choice, moneyText, percentText, SourceLink, TextField, useBillingRequestId } from "./ui";
+
+function ContingencyReference({ result }: { result: ContingencyCalculation }) {
+  return <div className="space-y-3">
+    <div className="grid gap-4 lg:grid-cols-2">
+      <div className="space-y-2 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
+        <h4 className="font-medium">合同约定计算</h4>
+        <p>基础费：{moneyText(result.baseFee, result.currency)}</p>
+        <p>成果报酬：{moneyText(result.variableFee, result.currency)}</p>
+        <p className="font-medium">合计：{moneyText(result.total, result.currency)}</p>
+        {result.slices.map((slice, index) => <p key={index} className="text-sm">约定比例 {slice.rateBps === null ? "—" : percentText(slice.rateBps)}：{slice.formula}（{result.currency}）</p>)}
+        <p className="text-sm">触发条件：{result.triggerMet ? "已记录为满足" : "尚未满足，成果报酬暂不计入"}</p>
+      </div>
+      <div className="space-y-2 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
+        <h4 className="font-medium">{result.guidance.province.name}收费指引与全国参考（草稿）</h4>
+        <p className="text-sm">全国参考按最终实现的债权或减免的债务金额，分段累加；判决金额不自动视为实际实现额。</p>
+        <ul className="space-y-1 text-sm">{result.guidance.national.tiers.map((tier, index) => {
+          const previous = result.guidance.national.tiers[index - 1]?.upTo;
+          return <li key={index}>{previous ? `超过 ${moneyText(previous, "CNY")}` : "从零起"}{tier.upTo ? ` 至 ${moneyText(tier.upTo, "CNY")} 的部分` : "的部分"}：{percentText(tier.rateBps)}</li>;
+        })}</ul>
+        <p>最终实现基数：{result.reference.realizedAmount === null ? "未填写" : moneyText(result.reference.realizedAmount, "CNY")}</p>
+        <p>参考限额：{result.reference.limit === null ? "尚不能比较" : moneyText(result.reference.limit, "CNY")}</p>
+        <p>比较的服务费合计：{moneyText(result.reference.comparedServiceFees, result.currency)}</p>
+        {result.reference.exceeds !== null && <p className="font-medium">{result.reference.exceeds ? "约定服务费高于当前参考值，请核对适用规则与统计范围。" : "按所填基数，服务费合计未超过当前参考值。"}</p>}
+        <p className="text-sm"><SourceLink url={result.guidance.national.url}>{result.guidance.national.law} {result.guidance.national.article}</SourceLink></p>
+        <p className="text-sm"><SourceLink url={result.guidance.province.url}>{result.guidance.province.title}</SourceLink></p>
+        <BillingNotes notes={result.guidance.province.notes} />
+      </div>
+    </div>
+    <BillingNotes notes={result.notes} />
+    <details className="space-y-2 text-sm"><summary className="cursor-pointer">风险代理适用范围与依据（草稿）</summary>
+      {result.guidance.restrictions.map((item, index) => <div key={index} className="space-y-1"><p>{item.label}</p>
+        {item.basis.map(basis => <p key={basis.law + basis.article}><SourceLink url={basis.url}>{basis.law} {basis.article}</SourceLink></p>)}
+        <BillingNotes notes={item.notes} /></div>)}
+      <BillingNotes notes={result.guidance.national.notes} />
+    </details>
+  </div>;
+}
+
+function QuoteResult({ quote }: { quote: FeeQuote }) {
+  return <section className="space-y-3" aria-label="收费计算过程">
+    <p className="font-medium">累计应收 {moneyText(quote.total, quote.currency)}，已登记 {moneyText(quote.previouslyAssessed, quote.currency)}，本次新增 {moneyText(quote.incrementalAmount, quote.currency)}。</p>
+    <Table><TableHeader><TableRow><TableHead>项目</TableHead><TableHead>计算过程</TableHead><TableHead>金额</TableHead></TableRow></TableHeader>
+      <TableBody>{quote.lines.map((line, index) => <TableRow key={index}><TableCell>{line.label}</TableCell>
+        <TableCell className="whitespace-normal">{line.formula}</TableCell><TableCell>{moneyText(line.amount, quote.currency)}</TableCell></TableRow>)}</TableBody>
+    </Table>
+    <BillingNotes notes={quote.notes} />
+    {quote.contingency && <ContingencyReference result={quote.contingency} />}
+  </section>;
+}
+
+function AssessmentForm({ client, workspaceId, view, arrangement, onSaved }: {
+  client: LegalworkServerClient; workspaceId: string; view: BillingCaseView; arrangement: FeeArrangement; onSaved: () => Promise<void>;
+}) {
+  const previousRecord = view.state.receivables.filter(item => item.arrangementId === arrangement.id && !item.voidedAt).at(-1);
+  const previous = previousRecord?.arrangementRevision === arrangement.revision ? previousRecord.request : undefined;
+  const [description, setDescription] = useState(arrangement.title);
+  const [issuedOn, setIssuedOn] = useState(billingToday());
+  const [dueOn, setDueOn] = useState("");
+  const [minutes, setMinutes] = useState(String(previous?.totalMinutes ?? 0));
+  const [completed, setCompleted] = useState(previous?.completedStageIds ?? []);
+  const [resultAmount, setResultAmount] = useState(previous?.resultAmount ?? "0.00");
+  const [triggerMet, setTriggerMet] = useState(previous?.triggerMet ?? false);
+  const [realized, setRealized] = useState(previous?.referenceRealizedAmount ?? "");
+  const [other, setOther] = useState(previous?.otherServiceFees ?? "0.00");
+  const requestId = useBillingRequestId();
+  const body = (): FeeAssessmentInput => {
+    const fields = {
+      arrangementId: arrangement.id, description, issuedOn, dueOn: dueOn || null,
+      totalMinutes: arrangement.hourly ? Number(minutes) : 0, completedStageIds: arrangement.fixed ? completed : [],
+      resultAmount: arrangement.contingency ? resultAmount : "0.00", triggerMet: Boolean(arrangement.contingency && triggerMet),
+      referenceRealizedAmount: realized || null, otherServiceFees: other,
+    };
+    return { ...fields, id: requestId.forInput(fields), expectedRevision: view.state.revision };
+  };
+  const preview = useMutation({ mutationFn: () => quoteFee(client, workspaceId, body()) });
+  const save = useMutation({ mutationFn: () => assessFee(client, workspaceId, body()), onSuccess: async () => {
+    requestId.reset(); preview.reset(); await onSaved();
+  } });
+  const change = <T,>(setValue: (value: T) => void, value: T) => { setValue(value); preview.reset(); save.reset(); };
+  const busy = save.isPending || preview.isPending;
+  return <form className="space-y-4" onSubmit={event => { event.preventDefault(); preview.mutate(); }}>
+    <p className="text-sm text-[var(--lw-text-secondary)]">填写本约定截至本次的累计用量、已完成阶段和累计成果金额；系统扣除已登记应收，只追加差额。未填到期日的余额单列为“未约定日期”。</p>
+    {previousRecord && !previous && <p className="text-sm text-[var(--lw-text-secondary)]">收费约定已修改，请按当前条款重新填写累计用量和成果；已登记金额仍参与差额计算。</p>}
+    <fieldset disabled={busy} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField label="应收事项" value={description} onChange={value => change(setDescription, value)} required maxLength={500} />
+        <TextField label="登记日期" type="date" value={issuedOn} onChange={value => change(setIssuedOn, value)} required />
+        <TextField label="到期日期（可留空）" type="date" value={dueOn} onChange={value => change(setDueOn, value)} />
+        {arrangement.hourly && <TextField label="累计计费分钟" type="number" min="0" step="1" value={minutes} onChange={value => change(setMinutes, value)} required
+          hint={`约定小时费率：${moneyText(arrangement.hourly.rate, arrangement.currency)}`} />}
+      </div>
+      {arrangement.fixed && <div className="space-y-2"><h4 className="text-sm font-medium">本次累计计入应收的项目</h4>
+        {arrangement.fixed.stages.map(stage => <CheckField key={stage.id} label={`${stage.title}：${moneyText(stage.amount, arrangement.currency)}`}
+          checked={completed.includes(stage.id)} onChange={checked => change(setCompleted, checked ? [...completed, stage.id] : completed.filter(id => id !== stage.id))} />)}
+      </div>}
+      {arrangement.contingency && <div className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField label={`累计合同基数（${arrangement.contingency.basis === "judgment" ? "判决金额" : arrangement.contingency.basis === "received" ? "实际回款" : "减免债务"}，元）`}
+            value={resultAmount} onChange={value => change(setResultAmount, value)} required inputMode="decimal" />
+          <TextField label="全国参考的最终实现额（人民币元，可留空）" value={realized} onChange={value => change(setRealized, value)} inputMode="decimal"
+            hint="与合同基数分开填写，不自动以判决金额替代。" />
+          <TextField label="本约定以外其他环节服务费（元）" value={other} onChange={value => change(setOther, value)} required inputMode="decimal"
+            hint="用于比较各环节服务费合计；不要重复填本约定基础费。" />
+        </div>
+        <CheckField label={`已满足合同触发条件：${arrangement.contingency.triggerCondition}`} checked={triggerMet} onChange={value => change(setTriggerMet, value)} />
+      </div>}
+    </fieldset>
+    <BillingError error={preview.error || save.error} />
+    {save.isSuccess && <p role="status">应收差额已登记，已刷新账务。</p>}
+    <div className="flex flex-wrap gap-2">
+      <Button type="submit" variant="outline" disabled={busy}>{preview.isPending ? "正在计算…" : "查看计算过程"}</Button>
+      <Button type="button" disabled={busy} onClick={event => { if (event.currentTarget.form?.reportValidity()) save.mutate(); }}>
+        {save.isPending ? "正在登记…" : "登记本次新增应收"}
+      </Button>
+    </div>
+    {preview.data && <QuoteResult quote={preview.data} />}
+  </form>;
+}
+
+function InvoiceExport({ client, workspaceId, view }: { client: LegalworkServerClient; workspaceId: string; view: BillingCaseView }) {
+  const [selected, setSelected] = useState<string[]>([]);
+  const [number, setNumber] = useState("");
+  const [date, setDate] = useState(billingToday());
+  const [clientName, setClientName] = useState(view.state.arrangements[0]?.clientName ?? "");
+  const [address, setAddress] = useState("");
+  const active = view.state.receivables.filter(item => !item.voidedAt);
+  const exportFile = useMutation({ mutationFn: () => exportBillingInvoice(client, workspaceId, {
+    receivableIds: selected.filter(id => active.some(item => item.id === id)), number, date, clientName, clientAddress: address,
+  }) });
+  return <details className="space-y-4"><summary className="cursor-pointer text-sm font-medium">导出中文 Word 账单</summary>
+    <form className="space-y-4" onSubmit={event => { event.preventDefault(); exportFile.mutate(); }}>
+      <fieldset disabled={exportFile.isPending} className="space-y-4">
+        <p className="text-sm text-[var(--lw-text-secondary)]">选择同一委托人、同一币种的应收事项。账单为服务明细，不是税务发票；抬头和收款账户来自收费设置。</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField label="账单编号" value={number} onChange={setNumber} required maxLength={100} />
+          <TextField label="账单日期" type="date" value={date} onChange={setDate} required />
+          <TextField label="委托人" value={clientName} onChange={setClientName} required maxLength={500} />
+          <TextField label="委托人地址（可留空）" value={address} onChange={setAddress} />
+        </div>
+        <div className="space-y-2">{active.map(item => <CheckField key={item.id} label={`${item.arrangementSnapshot.clientName}：${item.description} ${moneyText(item.amount, item.currency)}（${item.issuedOn}）`}
+          checked={selected.includes(item.id)} onChange={checked => {
+            if (checked && selected.length === 0) setClientName(item.arrangementSnapshot.clientName);
+            setSelected(old => checked ? [...old, item.id] : old.filter(id => id !== item.id));
+          }} />)}</div>
+      </fieldset>
+      <BillingError error={exportFile.error} />
+      <Button type="submit" variant="outline" disabled={exportFile.isPending || !selected.some(id => active.some(item => item.id === id))}>
+        {exportFile.isPending ? "正在导出…" : "下载中文账单"}
+      </Button>
+    </form>
+  </details>;
+}
+
+function ReceivableCorrection({ client, workspaceId, view, onSaved }: {
+  client: LegalworkServerClient; workspaceId: string; view: BillingCaseView; onSaved: () => Promise<void>;
+}) {
+  const [selected, setSelected] = useState("");
+  const [reason, setReason] = useState("");
+  const active = view.state.receivables.filter(item => !item.voidedAt);
+  const save = useMutation({ mutationFn: () => {
+    if (!active.some(item => item.id === selected)) throw new Error("请选择需要更正的应收记录。");
+    return voidReceivable(client, workspaceId, { expectedRevision: view.state.revision, id: selected, reason });
+  }, onSuccess: async () => { setSelected(""); setReason(""); await onSaved(); } });
+  if (!active.length) return null;
+  return <details className="space-y-3"><summary className="cursor-pointer text-sm font-medium">更正尚未收付或开票的应收</summary>
+    <form className="space-y-3" onSubmit={event => { event.preventDefault(); save.mutate(); }}>
+      <p className="text-sm text-[var(--lw-text-secondary)]">选定记录将标记为作废并保留原计算。从同一约定最后一笔累计应收开始更正；如已关联票款，先核对并解除相关分配。更正后可按正确用量重新登记差额。</p>
+      <fieldset disabled={save.isPending} className="grid gap-3 sm:grid-cols-2">
+        <Choice label="原应收记录" value={selected} onChange={setSelected} options={[
+          { value: "", label: "请选择原应收" }, ...active.map(item => ({ value: item.id, label: `${item.issuedOn} ${item.description} ${moneyText(item.amount, item.currency)}` })),
+        ]} />
+        <TextField label="更正原因" value={reason} onChange={setReason} required maxLength={500} />
+      </fieldset>
+      <BillingError error={save.error} />
+      {save.isSuccess && <p role="status" className="text-sm">原应收已标记作废并保留历史。</p>}
+      <Button type="submit" variant="outline" disabled={save.isPending}>{save.isPending ? "正在更正…" : "作废所选应收"}</Button>
+    </form>
+  </details>;
+}
+
+export function FeeAssessmentPanel({ client, workspaceId, view, onSaved }: {
+  client: LegalworkServerClient; workspaceId: string; view: BillingCaseView; onSaved: () => Promise<void>;
+}) {
+  const [selection, setSelection] = useState("");
+  const arrangement = view.state.arrangements.find(item => item.id === selection) ?? view.state.arrangements[0];
+  return <BillingSection title="应收与中文账单">
+    <div className="space-y-2"><p className="text-sm font-medium">收费参考说明（草稿）</p><BillingNotes notes={view.guidance.national.notes} /></div>
+    {arrangement ? <>
+      <Choice label="本次使用的收费约定" value={arrangement.id} options={view.state.arrangements.map(item => ({ value: item.id, label: item.title + "（" + item.currency + "）" }))} onChange={setSelection} />
+      <AssessmentForm key={arrangement.id + ":" + arrangement.revision} client={client} workspaceId={workspaceId} view={view} arrangement={arrangement} onSaved={onSaved} />
+    </> : <p className="text-sm">请先在“收费约定”登记本案收费方式。</p>}
+    <h3 className="text-sm font-medium">已登记应收</h3>
+    {!view.state.receivables.length ? <p className="text-sm text-[var(--lw-text-secondary)]">暂无应收记录。</p> : <Table>
+      <TableHeader><TableRow>{["事项", "币种", "应收", "已分配收款", "未收", "到期日", "账龄"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
+      <TableBody>{view.state.receivables.map(item => {
+        const match = view.reconciliation.receivables.find(row => row.id === item.id);
+        return <TableRow key={item.id}><TableCell className="max-w-60 whitespace-normal">{item.description}{item.voidedAt ? "（已作废）" : ""}</TableCell><TableCell>{item.currency}</TableCell>
+          <TableCell>{item.amount}</TableCell><TableCell>{match?.allocated ?? "0.00"}</TableCell><TableCell>{match?.outstanding ?? "—"}</TableCell>
+          <TableCell>{item.dueOn ?? "未约定"}</TableCell><TableCell>{match?.overdueDays === null || match?.overdueDays === undefined ? "—" : match.overdueDays > 0 ? `逾期 ${match.overdueDays} 天` : "未逾期"}</TableCell></TableRow>;
+      })}</TableBody>
+    </Table>}
+    <ReceivableCorrection client={client} workspaceId={workspaceId} view={view} onSaved={onSaved} />
+    <InvoiceExport client={client} workspaceId={workspaceId} view={view} />
+  </BillingSection>;
+}
