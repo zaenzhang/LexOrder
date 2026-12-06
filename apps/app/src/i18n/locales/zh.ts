@@ -6,6 +6,9 @@
  */
 
 export default {
+  "lexorder.billing.title": "收费与发票",
+  "lexorder.billing.settings": "律所收费与收款账户",
+  "lexorder.billing.finance": "收费台账",
   "lexorder.destinations.title": "数据去向",
   "lexorder.redaction.open": "材料脱敏",
   "lexorder.chronology.open": "大事记",

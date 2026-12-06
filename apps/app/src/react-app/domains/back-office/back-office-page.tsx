@@ -1,3 +1,4 @@
+import { Button as BillingNavButton } from "@/components/ui/button";
 import { isLoopbackLegalworkServerUrl } from "@/app/lib/legalwork-server";
 import { timePage } from "./time-routes";
 import { timeTrackingProfile } from "./time-tracking-profile";
@@ -442,6 +443,14 @@ export function BackOfficePage({ client, embeddedObject, billingSettings, invoic
                 {tabName(id)}
               </Button>
             ))}
+            <BillingNavButton
+              variant="ghost"
+              size="sm"
+              nativeButton={false}
+              render={<Link to="/home?lexorder=finance" />}
+            >
+              {t("lexorder.billing.finance")}
+            </BillingNavButton>
             <DirectoryMenu
               open={menu}
               onOpenChange={setMenu}

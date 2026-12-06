@@ -708,3 +708,21 @@ LW-INT3 接续核对与校验见 `integration/INT3-REPORT.md`；本任务不运�
 ## LW-INT3 · 上轮四包复核
 
 P3R、P7A、P7BR、P7BO 的现有路由、助手工具、首页/设置/录音入口、桌面接点、共享出口及帮助登记已逐项复核。补齐 P7A 数据去向和 P7BR 材料脱敏入口的 zh/en/de 实际消费词条；P3R 大事记和 P7BO OCR 词条已存在。后续本轮类型检查见 INT3-REPORT。
+
+## LW-P8
+
+| 接入点 | 实现／入口 |
+| --- | --- |
+| 共享类型 | `@legalwork/types/lexorder-billing`；服务端 `billing/schema.ts` leaf bundle |
+| 路由 | `registerP8BillingRoutes`；`/lexorder/billing/*` 与当前案件 `/billing/*` |
+| 工具 | `lexorder_fee_arrangement`、`lexorder_fapiao_record`、`lexorder_finance_ledger` |
+| 案件 | `BillingPanel` |
+| 设置 | `BillingSettingsSection`；`/settings/shell` |
+| 后台 | `FinanceLedgerPage`；`/home?lexorder=finance` |
+| 中文账单 | `zh-CN`，`engine=lexorder-drafting`，P8 专用导出 |
+| P4 模板 | `engagement-agreement`、`fee-confirmation`，目录自动发现 |
+| 同步／帮助 | `lexorder-p8` 查询根；`14-billing.md` |
+
+完整增量见 [INTEGRATION-P8.md](integration/INTEGRATION-P8.md)。
+
+INT3：上述接点已接入；入口标题使用 zh/en/de `lexorder.billing.*`；未执行资源生成器。

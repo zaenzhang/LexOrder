@@ -1,4 +1,11 @@
 import {
+  FeeArrangementToolSchema,
+  FapiaoToolSchema,
+  FinanceLedgerToolSchema,
+  feeToolRequest,
+  fapiaoToolRequest,
+} from "../lexorder/billing/tools.js";
+import {
   ClaimEvidenceToolInputSchema,
   ClaimEvidenceViewSchema,
   deriveClaimEvidenceViews,
@@ -395,6 +402,57 @@ editor.add(nativeTool(ctx, {
         schema: z.strictObject({}),
         permission: "domain",
         execute: (_input, context) => toolResult(async () => request("GET", await casePath(context) + "/ledger", undefined, context)),
+      }));
+
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_fee_arrangement",
+        description: "读取当前案件收费约定和账务；按用户要求登记计时、按件、风险或混合收费、应收、收退款与对账。先 read 获取 revision 和新 UUID；累计用量只填累计值；quote 仅预览，assess 登记差额。风险参考只展示，不改写约定。金额用元字符串，费率用整数基点。",
+        schema: FeeArrangementToolSchema,
+        permission: "domain",
+        execute: (input, context) => toolResult(async () => {
+          const route = feeToolRequest(input);
+          const result = await request(route.method, await casePath(context) + route.suffix, route.body, context);
+          if (!result.ok || input.operation !== "read") return result;
+          return {
+            ok: true,
+            referenceData: {
+              ...z.record(z.string(), z.unknown()).parse(result.referenceData),
+              newIds: {
+                arrangementId: randomUUID(),
+                receivableId: randomUUID(),
+                paymentId: randomUUID(),
+              },
+            },
+          };
+        }),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_fapiao_record",
+        description: "读取或登记当前案件开票申请、实际票号与日期、作废或红字票事实。只记录对账，不调用税务开票接口。先 read 获取 revision 与新 UUID；企业税号和实际税率按票面填写；纸质票填代码，数电票号码为20位。红冲不自动退款。",
+        schema: FapiaoToolSchema,
+        permission: "domain",
+        execute: (input, context) => toolResult(async () => {
+          const route = fapiaoToolRequest(input);
+          const result = await request(route.method, await casePath(context) + route.suffix, route.body, context);
+          if (!result.ok || input.operation !== "read") return result;
+          return {
+            ok: true,
+            referenceData: {
+              ...z.record(z.string(), z.unknown()).parse(result.referenceData),
+              newIds: { fapiaoId: randomUUID(), redId: randomUUID() },
+            },
+          };
+        }),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_finance_ledger",
+        description: "读取当前案件截至指定业务日期的应收、净已开票、净实收、核销、未收和账龄；asOf为YYYY-MM-DD，省略时为中国日期。不跨案件或跨币种合计；重新分配按当前关联回算，读取问题会单列。",
+        schema: FinanceLedgerToolSchema,
+        permission: "domain",
+        execute: ({ asOf }, context) => toolResult(async () => {
+          const query = asOf ? "?" + new URLSearchParams({ asOf }).toString() : "";
+          return request("GET", await casePath(context) + "/billing/finance-ledger" + query, undefined, context);
+        }),
       }));
     });
     return dispose;

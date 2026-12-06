@@ -1,3 +1,4 @@
+import { BillingSettingsSection } from "@/lexorder/billing/settings-section";
 import { DestinationsSection } from "@/lexorder/destinations-section";
 import { legalworkServerInfo, openDesktopPath } from "@/app/lib/desktop";
 import { isDesktopRuntime } from "@/app/lib/runtime-env";
@@ -51,6 +52,7 @@ export function ShellCustomizationView({ client = null, workspaceId, connectorSt
       <DefaultLegalContextSection />
       {client && <StatuteLibrarySection client={client} />}
       {client && <ModelSourceSection client={client} />}
+      {client && <BillingSettingsSection client={client} />}
       {client && <DestinationsSection
         client={client}
         workspaceId={workspaceId ?? undefined}

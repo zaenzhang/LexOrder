@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -25,7 +26,7 @@ function BillingWorkspace({ client, workspaceId }: { client: LegalworkServerClie
   };
   return <section className="space-y-4" aria-label="案件收费管理">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <div><h2 className="font-heading text-xl font-semibold">收费与发票</h2><p className="mt-1 text-sm text-[var(--lw-text-secondary)]">从收费约定登记应收，再核对发票与实际收款。</p></div>
+      <div><h2 className="font-heading text-xl font-semibold">{t("lexorder.billing.title")}</h2><p className="mt-1 text-sm text-[var(--lw-text-secondary)]">从收费约定登记应收，再核对发票与实际收款。</p></div>
       <Button type="button" variant="outline" disabled={billing.isFetching} onClick={() => void billing.refetch()}>{billing.isFetching ? "正在刷新…" : "刷新账务"}</Button>
     </header>
     <nav className="flex flex-wrap gap-2" aria-label="收费管理页面">{tabs.map(tab => <Button key={tab.value} type="button" variant="choice"
