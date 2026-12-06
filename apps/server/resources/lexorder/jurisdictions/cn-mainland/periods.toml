@@ -1,0 +1,200 @@
+# 供律师复核的草稿，不构成法律意见。
+# National civil appeal candidate rules; trigger dates must be supplied and checked by a lawyer.
+# Inherited 0.1.3 provenance and calendar evidence, not rerun for this draft: https://github.com/zaenzhang/LexOrder/blob/401526e50767600d7c25da05486671d78066953e/lexorder/jurisdictions/cn-mainland/samples/periods.toml.
+# Only the reviewed 2025 and 2026 calendars are represented. No unknown-year extrapolation.
+
+[[rules]]
+id = "civil-judgment-appeal-15d"
+days = 15
+day_count = "calendar"
+start = "exclude-start"
+rollover = "next-business"
+calendar_id = "cn-mainland-national-2025-2026"
+source = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html | 中华人民共和国民事诉讼法，2023-09-01第五次修正，第85、171条；SPC页面发布2026-11-03 | source_url/source_version/verified_on and scope: https://github.com/zaenzhang/LexOrder/blob/401526e50767600d7c25da05486671d78066953e/lexorder/jurisdictions/cn-mainland/samples/periods.toml#rule_sources"
+
+[[rules]]
+id = "civil-order-appeal-10d"
+days = 10
+day_count = "calendar"
+start = "exclude-start"
+rollover = "next-business"
+calendar_id = "cn-mainland-national-2025-2026"
+source = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html | 中华人民共和国民事诉讼法，2023-09-01第五次修正，第85、171条；SPC页面发布2026-11-03 | source_url/source_version/verified_on and scope: https://github.com/zaenzhang/LexOrder/blob/401526e50767600d7c25da05486671d78066953e/lexorder/jurisdictions/cn-mainland/samples/periods.toml#rule_sources"
+
+[[calendars]]
+id = "cn-mainland-national-2025-2026"
+version = "2025-notice-2024-12+2026-notice-2025-7"
+valid_from = "2025-01-01"
+valid_to = "2026-12-31"
+weekend = [6, 7]
+# Complete rest-date ranges from the two annual notices, including their weekend dates.
+holidays = [
+  "2025-01-01",
+  "2025-01-28",
+  "2025-01-29",
+  "2025-01-30",
+  "2025-01-31",
+  "2025-02-01",
+  "2025-02-02",
+  "2025-02-03",
+  "2025-02-04",
+  "2025-04-04",
+  "2025-04-05",
+  "2025-04-06",
+  "2025-05-01",
+  "2025-05-02",
+  "2025-05-03",
+  "2025-05-04",
+  "2025-05-05",
+  "2025-05-31",
+  "2025-06-01",
+  "2025-06-02",
+  "2025-10-01",
+  "2025-10-02",
+  "2025-10-03",
+  "2025-10-04",
+  "2025-10-05",
+  "2025-10-06",
+  "2025-10-07",
+  "2025-10-08",
+  "2026-01-01",
+  "2026-01-02",
+  "2026-01-03",
+  "2026-02-15",
+  "2026-02-16",
+  "2026-02-17",
+  "2026-02-18",
+  "2026-02-19",
+  "2026-02-20",
+  "2026-02-21",
+  "2026-02-22",
+  "2026-02-23",
+  "2026-04-04",
+  "2026-04-05",
+  "2026-04-06",
+  "2026-05-01",
+  "2026-05-02",
+  "2026-05-03",
+  "2026-05-04",
+  "2026-05-05",
+  "2026-06-19",
+  "2026-06-20",
+  "2026-06-21",
+  "2026-09-25",
+  "2026-09-26",
+  "2026-09-27",
+  "2026-10-01",
+  "2026-10-02",
+  "2026-10-03",
+  "2026-10-04",
+  "2026-10-05",
+  "2026-10-06",
+  "2026-10-07",
+]
+# Every compensatory workday in those notices overrides the ordinary weekend.
+working_days = [
+  "2025-01-26",
+  "2025-02-08",
+  "2025-04-27",
+  "2025-09-28",
+  "2025-10-11",
+  "2026-01-04",
+  "2026-02-14",
+  "2026-02-28",
+  "2026-05-09",
+  "2026-09-20",
+  "2026-10-10",
+]
+source = "https://www.gov.cn/zhengce/content/202411/content_6986382.htm | https://www.gov.cn/zhengce/zhengceku/202511/content_7047091.htm | https://xzfg.moj.gov.cn/front/law/detail?LawID=629&Query=%E8%81%8C%E5%B7%A5%E5%B7%A5 | official mirrors, source versions and verified_on: https://github.com/zaenzhang/LexOrder/blob/401526e50767600d7c25da05486671d78066953e/lexorder/jurisdictions/cn-mainland/samples/periods.toml#calendar_sources"
+
+# R13-Q5: unsigned additions only; profile stays draft. See verification/20261201-r13-q5-procedures.toml
+
+[[rules]]
+id = "labor-nonfinal-suit-15d"
+days = 15
+day_count = "calendar"
+start = "exclude-start"
+rollover = "next-business"
+calendar_id = "cn-mainland-national-2025-2026"
+source = "https://rsj.sh.gov.cn/tgjfl_17254/20200617/t0035_1388236.html | 劳动争议调解仲裁法第50条；2007-12-29通过，2008-05-01施行；民事诉讼法第85条 | 原创适用摘要、未签署；完整条件与许可见 verification/20261201-r13-q5-procedures.toml"
+
+[[rules]]
+id = "labor-worker-final-suit-15d"
+days = 15
+day_count = "calendar"
+start = "exclude-start"
+rollover = "next-business"
+calendar_id = "cn-mainland-national-2025-2026"
+source = "https://rsj.sh.gov.cn/tgjfl_17254/20200617/t0035_1388236.html | 劳动争议调解仲裁法第47—48条；2007-12-29通过，2008-05-01施行；民事诉讼法第85条 | 原创适用摘要、未签署；完整条件与许可见 verification/20261201-r13-q5-procedures.toml"
+
+[[rules]]
+id = "labor-employer-annul-30d"
+days = 30
+day_count = "calendar"
+start = "exclude-start"
+rollover = "next-business"
+calendar_id = "cn-mainland-national-2025-2026"
+source = "https://rsj.sh.gov.cn/tgjfl_17254/20200617/t0035_1388236.html | 劳动争议调解仲裁法第49条；2007-12-29通过，2008-05-01施行；民事诉讼法第85条 | 原创适用摘要、未签署；完整条件与许可见 verification/20261201-r13-q5-procedures.toml"
+
+[[rules]]
+id = "execution-act-review-10d"
+days = 10
+day_count = "calendar"
+start = "exclude-start"
+rollover = "next-business"
+calendar_id = "cn-mainland-national-2025-2026"
+source = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html | 民事诉讼法（2023-09-01修正，2024-01-01施行）第85、236条 | 原创适用摘要、未签署；完整条件与许可见 verification/20261201-r13-q5-procedures.toml"
+
+[[rules]]
+id = "execution-third-party-suit-15d"
+days = 15
+day_count = "calendar"
+start = "exclude-start"
+rollover = "next-business"
+calendar_id = "cn-mainland-national-2025-2026"
+source = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html | 民事诉讼法（2023-09-01修正，2024-01-01施行）第85、238条 | 原创适用摘要、未签署；完整条件与许可见 verification/20261201-r13-q5-procedures.toml"
+
+[[rules]]
+id = "admin-reconsideration-suit-15d"
+days = 15
+day_count = "calendar"
+start = "exclude-start"
+rollover = "next-business"
+calendar_id = "cn-mainland-national-2025-2026"
+source = "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html | 行政诉讼法（2017-06-27修正，2017-07-01施行）第45、101条；民事诉讼法第85条 | 原创适用摘要、未签署；完整条件与许可见 verification/20261201-r13-q5-procedures.toml"
+
+[[rules]]
+id = "admin-judgment-appeal-15d"
+days = 15
+day_count = "calendar"
+start = "exclude-start"
+rollover = "next-business"
+calendar_id = "cn-mainland-national-2025-2026"
+source = "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html | 行政诉讼法（2017-06-27修正，2017-07-01施行）第85、101条；民事诉讼法第85条 | 原创适用摘要、未签署；完整条件与许可见 verification/20261201-r13-q5-procedures.toml"
+
+[[rules]]
+id = "admin-order-appeal-10d"
+days = 10
+day_count = "calendar"
+start = "exclude-start"
+rollover = "next-business"
+calendar_id = "cn-mainland-national-2025-2026"
+source = "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html | 行政诉讼法（2017-06-27修正，2017-07-01施行）第85、101条；民事诉讼法第85条 | 原创适用摘要、未签署；完整条件与许可见 verification/20261201-r13-q5-procedures.toml"
+
+[[context_rules]]
+id = "labor-arbitration-limitation-1y"
+calculation = {kind = "calendar-span", months = 12, days = 0, start = "exclude-start"}
+rollover = "next-business"
+source = "https://rsj.sh.gov.cn/tgjfl_17254/20200617/t0035_1388236.html | 第27条；一般仲裁时效，不含中止/中断/在职欠薪特别起算 | 版本、生效日、许可及未签署边界见 verification/20261201-r13-q5-procedures.toml；须明确日历；不接普通 date.propose，不以固定日数替代"
+
+[[context_rules]]
+id = "execution-application-2y"
+calculation = {kind = "calendar-span", months = 24, days = 0, start = "exclude-start"}
+rollover = "next-business"
+source = "https://ipc.court.gov.cn/zh-cn/news/view-6231.html | 第250条；履行末日/最后一期末日/未定履行期时生效日须律师分别核实；不含中止中断 | 版本、生效日、许可及未签署边界见 verification/20261201-r13-q5-procedures.toml；须明确日历；不接普通 date.propose，不以固定日数替代"
+
+[[context_rules]]
+id = "admin-direct-suit-6m"
+calculation = {kind = "calendar-span", months = 6, days = 0, start = "exclude-start"}
+rollover = "next-business"
+source = "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html | 第46条；知道或应当知道行政行为，排除特别法、复议前置、不履职、最长保护期及扣除/延长 | 版本、生效日、许可及未签署边界见 verification/20261201-r13-q5-procedures.toml；须明确日历；不接普通 date.propose，不以固定日数替代"

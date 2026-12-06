@@ -473,3 +473,14 @@ trial.notice_body
 trial.notice_cta
 trial.notice_title
 ```
+
+## 阶段 1 · 案件底座后端
+
+| 文件与行号 | 行数 | 用途 |
+| --- | ---: | --- |
+| `packages/types/package.json:39、40` | 2 | 导出法域和案件信息的共享类型。 |
+| `apps/server/src/server.ts:177、178、2056、2057` | 4 | 挂载 Lexorder 接口，在服务启动时安装随包技能。 |
+| `apps/server/scripts/build-opencode-plugins.ts:14` | 1 | 构建 Lexorder OpenCode 插件。 |
+| `apps/server/src/legalwork-extensions-plugin-path.ts:55` | 1 | 解析开发版和安装包的插件入口。 |
+| `apps/server/src/legalwork-runtime-config.ts:57、373` | 2 | 在运行时加载三个工具和法域提醒。 |
+| `apps/server/src/wiki/agent-access.ts:219、220` | 2 | 复用现有会话所属案件和访问范围，供案件工具读写。 |

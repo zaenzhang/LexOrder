@@ -1,0 +1,63 @@
+schema_version = 1
+review_status = "unsigned-software-regression-only"
+# Original synthetic dates, not facts of a real case or legal signoff.
+
+[[days]]
+rule_id = "labor-nonfinal-suit-15d"
+trigger = "2026-03-02"
+expected = "2026-03-17"
+
+[[days]]
+rule_id = "labor-worker-final-suit-15d"
+trigger = "2026-09-20"
+expected = "2026-10-08"
+
+[[days]]
+rule_id = "labor-employer-annul-30d"
+trigger = "2026-01-29"
+expected = "2026-02-28"
+
+[[days]]
+rule_id = "execution-act-review-10d"
+trigger = "2026-09-27"
+expected = "2026-10-08"
+
+[[days]]
+rule_id = "execution-third-party-suit-15d"
+trigger = "2026-03-02"
+expected = "2026-03-17"
+
+[[days]]
+rule_id = "admin-reconsideration-suit-15d"
+trigger = "2026-03-02"
+expected = "2026-03-17"
+
+[[days]]
+rule_id = "admin-judgment-appeal-15d"
+trigger = "2026-01-19"
+expected = "2026-02-03"
+
+[[days]]
+rule_id = "admin-order-appeal-10d"
+trigger = "2026-01-26"
+expected = "2026-02-05"
+
+[[context]]
+rule_id = "labor-arbitration-limitation-1y"
+trigger = "2025-02-28"
+expected = "2026-02-28"
+
+[[context]]
+rule_id = "execution-application-2y"
+trigger = "2024-02-29"
+expected = "2026-02-28"
+
+[[context]]
+rule_id = "admin-direct-suit-6m"
+trigger = "2026-08-31"
+error = "does not cover"
+
+[[context]]
+rule_id = "admin-direct-suit-6m"
+trigger = "2025-08-31"
+expected = "2026-02-28"
