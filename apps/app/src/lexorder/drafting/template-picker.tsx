@@ -180,6 +180,7 @@ function DraftingForm({ catalog, pending, error, onSubmit, onCancel }: {
       {template && <DraftFields key={template.id} fields={template.fields} values={values}
         onChange={next => setForms(current => ({ ...current, [template.id]: next }))} />}
     </fieldset>
+    <p role="status" className="sr-only">{pending ? t("lexorder.drafting.generating") : ""}</p>
     {error && <p role="alert" className="break-all text-sm text-destructive">{error}</p>}
     <DialogFooter>
       <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>{t("lexorder.drafting.cancel")}</Button>

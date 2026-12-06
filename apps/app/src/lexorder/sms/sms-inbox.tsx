@@ -163,11 +163,11 @@ function SmsMessageCard({ client, message, onAssigned, onRegistered, onAskAssist
       <details className="space-y-2">
         <summary className="cursor-pointer text-[var(--lw-text-secondary)]">{p6Text("lexorder.p6.sms.raw")}</summary>
         <p className="whitespace-pre-wrap break-all rounded-[var(--lw-radius-lg)] bg-[var(--lw-sunken)] p-3">{sms.rawText}</p>
-        {sms.needsAssistant && onAskAssistant && <Button type="button" size="sm" variant="outline"
-          onClick={() => onAskAssistant({ sourceId: sms.sourceId, rawText: sms.rawText, workspaceId: message.workspaceId })}>
-          {p6Text("lexorder.p6.sms.open_assistant")}
-        </Button>}
       </details>
+      {sms.needsAssistant && onAskAssistant && <Button type="button" size="sm" variant="outline"
+        onClick={() => onAskAssistant({ sourceId: sms.sourceId, rawText: sms.rawText, workspaceId: message.workspaceId })}>
+        {p6Text("lexorder.p6.sms.open_assistant")}
+      </Button>}
     </CardContent>
   </Card>;
 }
