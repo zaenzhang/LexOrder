@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, FileText, Folder, LocateFixed, RefreshCw, ShieldCheck } from "lucide-react";
@@ -440,10 +441,10 @@ export function RedactionPreview(props: Props) {
 export function RedactionButton(props: Props) {
   const [open, setOpen] = useState(false);
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0"><ShieldCheck />材料脱敏</Button>} />
+    <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0"><ShieldCheck />{t("lexorder.redaction.open")}</Button>} />
     <DialogContent className="flex h-[90dvh] flex-col sm:max-w-7xl">
       <DialogHeader className="shrink-0">
-        <DialogTitle>材料脱敏</DialogTitle>
+        <DialogTitle>{t("lexorder.redaction.open")}</DialogTitle>
         <DialogDescription>核对识别到的信息，统一代称并生成副本。同一批材料使用同一份映射表。</DialogDescription>
       </DialogHeader>
       {open && <RedactionPreview {...props} onOpenFile={entry => { props.onOpenFile(entry); setOpen(false); }} />}
