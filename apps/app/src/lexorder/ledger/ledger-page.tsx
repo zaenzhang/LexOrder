@@ -138,7 +138,7 @@ export function LedgerPage({ client, onOpenMatter }: {
   const stages = [...new Set([...options.map(row => row.stage), stage].filter(Boolean))].sort((a, b) => a.localeCompare(b, "zh-CN"));
   const assignees = [...new Set([...options.map(row => row.assignee), assignee].filter(Boolean))].sort((a, b) => a.localeCompare(b, "zh-CN"));
   const busy = importFile.isPending || exportFile.isPending;
-  return <section className="mx-auto w-full max-w-[100rem] space-y-4 p-4 sm:p-6">
+  return <section className="mx-auto min-h-0 min-w-0 w-full max-w-[100rem] flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="font-heading text-2xl font-semibold">{p6Text("lexorder.p6.ledger.title")}</h1>
       <div className="flex flex-wrap gap-2">

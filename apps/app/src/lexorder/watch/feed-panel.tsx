@@ -19,7 +19,7 @@ export function MatterFeedEvents({ events, onOpenMatter }: {
       return <li key={event.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Badge variant="outline">{p6Text(`lexorder.p6.watch.${event.kind}`)}</Badge>
-          <h3 className="text-sm font-medium">{event.title}</h3>
+          <h3 className="min-w-0 max-w-full break-words text-sm font-medium">{event.title}</h3>
           <time dateTime={event.occurredAt} className="text-xs text-[var(--lw-text-secondary)]">
             {formatP6Date(event.occurredAt)}
           </time>

@@ -56,7 +56,7 @@ export function TodayPage({ client, onOpenMatter }: {
   const result = query.data;
   const empty = query.isSuccess && result
     && !result.registeredDeadlines.length && !result.taskDates.length && !result.candidates.length;
-  return <section className="mx-auto w-full max-w-7xl space-y-4 p-4 sm:p-6">
+  return <section className="mx-auto min-h-0 min-w-0 w-full max-w-7xl flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 className="font-heading text-2xl font-semibold">{p6Text("lexorder.p6.watch.today")}</h1>
