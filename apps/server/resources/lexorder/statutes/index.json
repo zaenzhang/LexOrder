@@ -925,6 +925,91 @@
       ],
       "file": "招标投标法.json",
       "articleCount": 68
+    },
+    {
+      "id": "cn-construction-contract-interpretation-i-2020",
+      "title": "最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）",
+      "shortName": "建设工程施工合同解释（一）",
+      "citationTitle": "《最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-29",
+      "effectiveFrom": "2021-01-01",
+      "versionId": "15484dcc32b85b8ade8e9450aab341dbb82f88be004cc9f05badc2264f6233d2",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282111.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2020〕25号，2020年12月29日公布，第四十五条规定自2021年1月1日起施行。",
+      "aliases": [
+        "建工解释（一）",
+        "建设工程施工合同司法解释（一）"
+      ],
+      "notes": [
+        "逐条正文取自所列官方来源，段落、分项及条号保留；仅移除网页导航、章节标题及文末非正文内容。",
+        "另有法释〔2026〕12号建设工程施工合同解释（二）自2026年6月30日起施行。其第二十三条规定适用于施行后新受理的一审案件，既有司法解释与其不一致的以其为准；本文件仅收录任务指定的解释（一）原文，不能据此排除解释（二）的适用。官方全文：https://www.court.gov.cn/zixun/xiangqing/504221.html"
+      ],
+      "file": "建设工程施工合同解释（一）.json",
+      "articleCount": 45
+    },
+    {
+      "id": "cn-labor-dispute-interpretation-i-2025",
+      "title": "最高人民法院关于审理劳动争议案件适用法律问题的解释（一）",
+      "shortName": "劳动争议解释（一）",
+      "citationTitle": "《最高人民法院关于审理劳动争议案件适用法律问题的解释（一）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-29",
+      "effectiveFrom": "2025-09-01",
+      "versionId": "4c715f040d97d8aefb867265fd84634d890cd94d73478e436d99f49139db91d7",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282121.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2020〕26号原文2020年12月29日公布、2021年1月1日起施行；2025年7月31日公布的法释〔2025〕12号第二十一条规定自2025年9月1日起废止本解释第三十二条第一款，本文件据此汇编。",
+      "aliases": [
+        "劳动争议司法解释（一）"
+      ],
+      "notes": [
+        "逐条正文取自所列官方来源，段落、分项及条号保留；仅移除网页导航、章节标题及文末非正文内容。",
+        "本文件为2025年9月1日起的现行部分汇编：按最高人民法院明确废止规则移除第三十二条第一款，保留该条原第二款且不重排其他条号；不是最高人民法院另行公布的一部2025年重刊文本。",
+        "publishedOn及originalPublishedOn均为解释（一）真实公布日2020年12月29日；originalEffectiveFrom为原始施行日2021年1月1日。effectiveFrom及consolidatedAsOf表示本次现行部分汇编自2025年9月1日起适用，末条保留原始施行日。",
+        "consolidationBasisPublishedOn为引起部分废止的另一解释，即劳动争议解释（二）的公布日2025年7月31日；不得将其作为解释（一）的重新公布日。",
+        "废止规则及适用衔接依据：法释〔2025〕12号第二十一条；最高人民法院此前发布的司法解释与解释（二）不一致的，以解释（二）为准。官方全文：https://www.court.gov.cn/zixun/xiangqing/472691.html",
+        "第三十二条仅有原第二款的现行文字，paragraphMapping保留原款号，repealedParagraphs记录原第一款的废止边界；未向text加入占位、编者说明或已废止的旧规范。",
+        "已知消费端局限：截至本次交付，cite-check/verify.ts的articleSchema不保留paragraphMapping，articleScope按非空正文行计款；会把第三十二条原第二款当作第一款，并无法定位原第二款。新增映射须由后续集成读取后方能正确核对该条款号；本数据任务不改消费端代码。"
+      ],
+      "versionKind": "consolidated",
+      "consolidatedAsOf": "2025-09-01",
+      "originalPublishedOn": "2020-12-29",
+      "originalEffectiveFrom": "2021-01-01",
+      "consolidationBasisPublishedOn": "2025-07-31",
+      "consolidationBasisSourceUrl": "https://www.court.gov.cn/zixun/xiangqing/472691.html",
+      "file": "劳动争议解释（一）.json",
+      "articleCount": 54
+    },
+    {
+      "id": "cn-civil-code-marriage-family-interpretation-i-2020",
+      "title": "最高人民法院关于适用《中华人民共和国民法典》婚姻家庭编的解释（一）",
+      "shortName": "婚姻家庭编解释（一）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国民法典〉婚姻家庭编的解释（一）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-29",
+      "effectiveFrom": "2021-01-01",
+      "versionId": "5d1f26d998f059ab9325af941d7684fd9f4e3cae6d2cbb452b7be67c02e50032",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/fabu/xiangqing/282071.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2020〕22号，2020年12月29日公布，第九十一条规定自2021年1月1日起施行。",
+      "aliases": [
+        "民法典婚姻家庭编解释（一）",
+        "婚姻家庭编司法解释（一）"
+      ],
+      "notes": [
+        "逐条正文取自所列官方来源，段落、分项及条号保留；仅移除网页导航、章节标题及文末非正文内容。",
+        "本文件仅收录任务指定的解释（一）。2025年2月1日起另有法释〔2025〕1号婚姻家庭编解释（二）施行，办理相关事项应一并核对；官方全文：https://www.court.gov.cn/zixun/xiangqing/452771.html"
+      ],
+      "file": "婚姻家庭编解释（一）.json",
+      "articleCount": 91
     }
   ]
 }
