@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "id": "CN-SMS-001",
+  "category": "court-sms",
+  "title": "同批粘贴两份完全相同的开庭通知",
+  "status": "draft",
+  "synthetic": true,
+  "adapter": "sms",
+  "inputFile": "input.json",
+  "basis": [
+    {
+      "law": "中华人民共和国民事诉讼法",
+      "article": "第一百三十九条",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+    },
+    {
+      "law": "中华人民共和国民事诉讼法",
+      "article": "第一百四十九条",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+    }
+  ],
+  "notes": [
+    "人名、公司、法院、案号均为合成占位；没有向12368发送或接收真实短信。",
+    "预期字段来自ParsedCourtSms、SmsMessageView、SmsCandidate、StoredCourtSms；随机时间及运行目录不参与比较。",
+    "法规条款仅提供开庭通知及延期开庭的背景；原文去重、sourceIds与version规则是现有软件接口约定，不是法定规则。",
+    "此处仅有开庭类短信，不登记原生日历，不推定法定送达日，也不计算上诉期。",
+    "同批输入两份原文应返回一条消息、一条开庭候选，version=1、history为空、sourceIds只有一个摘要。"
+  ],
+  "manualChecks": [
+    "逐条读原通知与新通知，核对案号、当前庭期、原庭期及法庭，确认候选只对应一场开庭。",
+    "真实办案时向法院核实通知效力；样本中的匹配与去重不能证明短信真实，也不能代替送达回证。",
+    "打开Markdown报告查看所有差异与运行错误；字段一致仍需人工核对以上事项。"
+  ],
+  "knownGaps": [],
+  "expected": {
+    "batches": [
+      {
+        "messages": [
+          {
+            "sms": {
+              "status": "draft",
+              "sourceId": "a96ba48f0d904f33d2c47388f109b4916e27f57b3a243be89e34bd26fe86c79c",
+              "platform": "12368",
+              "kind": "hearing",
+              "caseNumber": "(2026)皖0199民初900001号",
+              "caseNumbers": [
+                "(2026)皖0199民初900001号"
+              ],
+              "court": "虚构市纸鹤区人民法院",
+              "documentNames": [],
+              "hearing": {
+                "startsAt": "2026-12-10T09:00:00+08:00",
+                "location": "第一法庭",
+                "isRescheduled": false
+              },
+              "needsAssistant": false,
+              "sourceLinks": [],
+              "notes": []
+            },
+            "match": {
+              "kind": "matched"
+            },
+            "candidates": [
+              {
+                "status": "draft",
+                "kind": "hearing",
+                "title": "开庭 · (2026)皖0199民初900001号",
+                "date": "2026-12-10T09:00:00+08:00",
+                "location": "第一法庭",
+                "sourceId": "a96ba48f0d904f33d2c47388f109b4916e27f57b3a243be89e34bd26fe86c79c",
+                "sourceIds": [
+                  "a96ba48f0d904f33d2c47388f109b4916e27f57b3a243be89e34bd26fe86c79c"
+                ],
+                "version": 1,
+                "state": "pending",
+                "history": []
+              }
+            ],
+            "notes": []
+          }
+        ]
+      }
+    ],
+    "candidates": [
+      {
+        "status": "draft",
+        "kind": "hearing",
+        "title": "开庭 · (2026)皖0199民初900001号",
+        "date": "2026-12-10T09:00:00+08:00",
+        "location": "第一法庭",
+        "sourceId": "a96ba48f0d904f33d2c47388f109b4916e27f57b3a243be89e34bd26fe86c79c",
+        "sourceIds": [
+          "a96ba48f0d904f33d2c47388f109b4916e27f57b3a243be89e34bd26fe86c79c"
+        ],
+        "version": 1,
+        "state": "pending",
+        "history": []
+      }
+    ],
+    "messages": [
+      {
+        "sms": {
+          "status": "draft",
+          "sourceId": "a96ba48f0d904f33d2c47388f109b4916e27f57b3a243be89e34bd26fe86c79c",
+          "platform": "12368",
+          "kind": "hearing",
+          "caseNumber": "(2026)皖0199民初900001号",
+          "caseNumbers": [
+            "(2026)皖0199民初900001号"
+          ],
+          "court": "虚构市纸鹤区人民法院",
+          "documentNames": [],
+          "hearing": {
+            "startsAt": "2026-12-10T09:00:00+08:00",
+            "location": "第一法庭",
+            "isRescheduled": false
+          },
+          "needsAssistant": false,
+          "sourceLinks": [],
+          "notes": []
+        },
+        "notes": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "bad-case-number-005",
+  "category": "bad-case-number",
+  "title": "案号缺少结尾号字",
+  "status": "draft",
+  "synthetic": true,
+  "adapter": "cite-check",
+  "inputFile": "input.json",
+  "basis": [
+    {
+      "law": "关于人民法院案件案号的若干规定",
+      "article": "第二条、第三条",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/14970.html"
+    }
+  ],
+  "notes": [
+    "运行时今天固定为2026-12-06，适用核对日期见input.request.asOf；全部材料均为合成草稿，故意设置的错误及正向对照见本例说明，不能直接作为法律结论。",
+    "缺少完整案号的结尾“号”；应对照原件核实。",
+    "样本中的皖0102及顺序数字仅用于格式演示，不指称真实案件。"
+  ],
+  "manualChecks": [
+    "人工指出格式问题并核对原件；不能凭格式补齐真实案件内容。",
+    "即便将来允许容错提取，也不得把“已识别案号”当成“已查到判决原文”。"
+  ],
+  "knownGaps": [
+    "核引输出没有独立的案号格式诊断；no_references只表示未抽取到可核对引用，不表示该文本已通过检查。"
+  ],
+  "expected": {
+    "status": "no_references",
+    "asOf": "2026-12-06",
+    "source": "text",
+    "rows": []
+  }
+}

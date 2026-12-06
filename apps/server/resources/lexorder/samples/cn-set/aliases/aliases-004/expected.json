@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "aliases-004",
+  "category": "aliases",
+  "title": "同条的并列款号",
+  "status": "draft",
+  "synthetic": true,
+  "adapter": "cite-check",
+  "inputFile": "input.json",
+  "basis": [
+    {
+      "law": "中华人民共和国民法典",
+      "article": "第一百八十八条第一款、第二款",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html"
+    }
+  ],
+  "notes": [
+    "运行时今天固定为2026-12-06，适用核对日期见input.request.asOf；全部材料均为合成草稿，故意设置的错误及正向对照见本例说明，不能直接作为法律结论。",
+    "只核对引用抽取、条号归一和本地原文存在性；责任、事实涵摄与胜诉判断均不在机器预期内。"
+  ],
+  "manualChecks": [
+    "应是同一188条的两行款引用，依次paragraph=1和2；不要把第二款变成第二条。"
+  ],
+  "knownGaps": [],
+  "expected": {
+    "status": "checked",
+    "asOf": "2026-12-06",
+    "source": "text",
+    "rows": [
+      {
+        "citation": {
+          "kind": "statute",
+          "law": "中华人民共和国民法典",
+          "article": 188,
+          "paragraph": 1
+        },
+        "verification": {
+          "lawStatus": "found",
+          "articleStatus": "found",
+          "quote": {
+            "status": "not_quoted"
+          },
+          "relevance": "待律师判断",
+          "version": {
+            "id": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+            "title": "中华人民共和国民法典",
+            "status": "current",
+            "asOfStatus": "current"
+          }
+        },
+        "misidentified": false
+      },
+      {
+        "citation": {
+          "kind": "statute",
+          "law": "中华人民共和国民法典",
+          "article": 188,
+          "paragraph": 2
+        },
+        "verification": {
+          "lawStatus": "found",
+          "articleStatus": "found",
+          "quote": {
+            "status": "not_quoted"
+          },
+          "relevance": "待律师判断",
+          "version": {
+            "id": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+            "title": "中华人民共和国民法典",
+            "status": "current",
+            "asOfStatus": "current"
+          }
+        },
+        "misidentified": false
+      }
+    ]
+  }
+}

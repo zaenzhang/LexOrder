@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "wrong-article-003",
+  "category": "wrong-article",
+  "title": "条号存在但引文属于另一条",
+  "status": "draft",
+  "synthetic": true,
+  "adapter": "cite-check",
+  "inputFile": "input.json",
+  "basis": [
+    {
+      "law": "中华人民共和国民法典",
+      "article": "第五百七十七条、第五百八十四条",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html"
+    }
+  ],
+  "notes": [
+    "运行时今天固定为2026-12-06，适用核对日期见input.request.asOf；全部材料均为合成草稿，故意设置的错误及正向对照见本例说明，不能直接作为法律结论。",
+    "句中片段来自损失赔偿范围条文，故意冠以违约责任一般条文的条号。"
+  ],
+  "manualChecks": [
+    "条文存在应found，但quote必须differs；人工对照第584条定位片段。",
+    "不能因引用条号合法就将引文核对标为一致，也不能自动认定损失必获支持。"
+  ],
+  "knownGaps": [
+    "当前接口不返回可能正确条号；第584条是人工对照提示。"
+  ],
+  "expected": {
+    "status": "checked",
+    "asOf": "2026-12-06",
+    "source": "text",
+    "rows": [
+      {
+        "citation": {
+          "kind": "statute",
+          "law": "中华人民共和国民法典",
+          "article": 577
+        },
+        "verification": {
+          "lawStatus": "found",
+          "articleStatus": "found",
+          "quote": {
+            "status": "differs"
+          },
+          "relevance": "待律师判断",
+          "version": {
+            "id": "72c29ef271551a5a24aef91629c4ebcc5ca7a6b613ee626b5cef5f20bbda7502",
+            "title": "中华人民共和国民法典",
+            "status": "current",
+            "asOfStatus": "current"
+          }
+        },
+        "misidentified": false
+      }
+    ]
+  }
+}
