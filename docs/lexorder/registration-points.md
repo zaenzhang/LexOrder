@@ -793,3 +793,18 @@ INT3/B2-06：PUT、助手更新和兼容仲裁接口统一使用 `LegalContextUp
 | data-service/core/src/projects/wire.ts；routes/projects/[id]/route.ts | 案件隐藏路径分类、metadata 范围约束及关闭范围后的平台副本清理。 |
 | project-home.tsx | 标题旁挂载只读案件卡。 |
 | scripts/help-docs.mjs；legalwork-help/SKILL.md；两份既有用户指南 | 新弹窗、帮助主题和第一章法域说明；第十八章自动进入帮助资源。 |
+
+## LW-P10W · 核引工作屏（LW-INT4 接入）
+
+| 既有文件与定位 | 接入内容 |
+| --- | --- |
+| `packages/types/package.json` / exports；`apps/server/package.json` / build | 导出 lexorder-cite-workbench，并打包 workbench-schema 叶模块；保留 P11MJ 类型及 schema。 |
+| `apps/server/src/routes/lexorder.ts` / citeCheckRoute | 同案件、同会话的读取、核对、逐行标记和 Word/Excel 导出；发起方式取认证上下文，写后刷新案件同步。 |
+| `apps/server/src/wiki/agent-access.ts` / workspaceToolPath | 工作屏读写/导出复用当前案件工具访问。 |
+| `apps/server/src/opencode-plugins/lexorder-tools.ts` / citeWorkbenchToolPath、lexorder_cite_workbench_read/mark | 分页读取报告与当前修订，按明确指示保存标记；共享 UI 的原子存储与并发校验。 |
+| `apps/app/src/lexorder/cite-check/cite-check-panel.tsx` / ScopedCiteCheckPanel | 现有引文核对面板挂载工作屏，按服务器、凭据、案件及对话隔离实例；首次可带入文本。 |
+| `apps/app/src/app/lib/legalwork-server.ts` / lexorder | 工作屏长请求保留调用方取消信号，保留邮件及原有任务等待配置。 |
+| `apps/app/src/i18n/locales/{zh,en,de}.ts` | 每语 119 个静态 lexorder.cite_workbench 词条，占位符一致。 |
+| `scripts/help-docs.mjs`；`legalwork-help/SKILL.md`；英文工具/屏幕索引；中文第 07/16 章、总索引、屏幕表及 lexorder-help 副本 | 登记工作屏与真实入口，删除本包过期“未挂载”说明；独立引擎状态仍由 P10B 接入。 |
+
+当前工作屏结果来源仍为 `ts`；P10B 引擎连接不会自动替换核引工作屏实现。类型检查、相关测试与帮助生成结果由 INT4-REPORT 记录，不以本登记代替运行验收。

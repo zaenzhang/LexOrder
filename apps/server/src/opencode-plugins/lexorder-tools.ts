@@ -29,6 +29,9 @@ import { CnDeadlineRequestSchema } from "../lexorder/deadlines/service.js";
 import { LexorderReviewPackImportSchema } from "@legalwork/types/lexorder-review-pack";
 import { ResearchSourcesFilterSchema } from "../lexorder/research-sources.js";
 import { CiteCheckToolInputSchema } from "@legalwork/types/lexorder-cite-check";
+import {
+  CiteCheckLawyerMarkInputSchema, CiteCheckMarksSnapshotSchema, CiteWorkbenchViewSchema,
+} from "../lexorder/cite-check/workbench-schema.js";
 import { ExpressTrackingInputSchema, ServiceRecordInputSchema } from "@legalwork/types/lexorder-service";
 import { Plugin } from "@opencode/plugin";
 import { z } from "zod";
@@ -59,6 +62,11 @@ async function request(method: "GET" | "POST" | "PUT", path: string, data?: unkn
 async function casePath(context: OpenCodeContext) {
   const id = await resolveWorkspaceId(context, { requireDirectory: true });
   return "workspaces/" + encodeURIComponent(id);
+}
+
+async function citeWorkbenchToolPath(context: OpenCodeContext) {
+  if (!context.sessionID) throw new Error("核引工作屏需要当前案件对话。");
+  return `${await casePath(context)}/sessions/${encodeURIComponent(context.sessionID)}/cite-check/workbench`;
 }
 
 async function toolResult(action: () => Promise<{ ok: boolean; referenceData: unknown }>): Promise<string> {
@@ -441,6 +449,56 @@ editor.add(nativeTool(ctx, {
           return { ok: true, referenceData: { ...report, totalRows: report.rows.length, rows } };
         }),
       }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_cite_workbench_read",
+        description: "读取当前对话核引工作屏的报告与律师标记。只返回摘要；指定 rowId 读取一条引用，或用 offset/limit 分页。未打开过工作屏时请说明需要先在界面载入文书。",
+        schema: z.strictObject({
+          rowId: z.string().min(1).optional(),
+          offset: z.int().nonnegative().default(0),
+          limit: z.int().min(1).max(100).default(30),
+        }),
+        permission: "domain",
+        execute: ({ rowId, offset, limit }, context) => toolResult(async () => {
+          const response = await request("GET", await citeWorkbenchToolPath(context), undefined, context, 300_000);
+          if (!response.ok) return response;
+          const snapshot = CiteWorkbenchViewSchema.parse(response.referenceData);
+          if (!snapshot.result || !snapshot.marks) return { ok: true, referenceData: { ready: false } };
+          const { result, marks } = snapshot;
+          const rows = rowId ? result.report.rows.filter(row => row.id === rowId)
+            : result.report.rows.slice(offset, offset + limit);
+          const excerpt = (value: string) => value.length > 1200 ? value.slice(0, 1199) + "…" : value;
+          return { ok: true, referenceData: {
+            ready: true, documentId: result.document.id, reportId: result.report.id,
+            title: result.document.title, source: result.source, totalRows: result.report.rows.length,
+            jurisdictionCoverage: result.report.jurisdictionCoverage,
+            rows: rows.map(row => {
+              const mark = marks.marks.find(item => item.rowId === row.id);
+              return { rowId: row.id, citation: excerpt(row.citation.raw), location: row.citation.location,
+                lawStatus: row.verification.lawStatus, articleStatus: row.verification.articleStatus,
+                quoteStatus: row.verification.quote.status, version: row.verification.version,
+                original: excerpt(result.originals[row.id] ?? ""),
+                notes: row.verification.notes, expectedRevision: mark?.revision ?? 0,
+                mark: mark ?? { rowId: row.id, status: null, note: "" } };
+            }),
+          } };
+        }),
+      }));
+
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_cite_workbench_mark",
+        description: "仅按律师明确指示记录当前文书某条引用的确认无误、需修改、存疑或备注。先读取当前工作屏取得 documentId、reportId 和 expectedRevision；保留未要求修改的状态或备注。直接保存并记录为助手按律师指示，不弹审批。",
+        schema: CiteCheckLawyerMarkInputSchema.extend({ rowId: z.string().min(1).max(200) }),
+        permission: "domain",
+        execute: ({ rowId, ...body }, context) => toolResult(async () => {
+          const response = await request("PUT", `${await citeWorkbenchToolPath(context)}/rows/${encodeURIComponent(rowId)}`, body, context, 300_000);
+          if (!response.ok) return response;
+          const saved = CiteCheckMarksSnapshotSchema.parse(response.referenceData);
+          return { ok: true, referenceData: { documentId: saved.documentId, reportId: saved.reportId,
+            mark: saved.marks.find(item => item.rowId === rowId) ?? null,
+            revision: saved.revisions.filter(item => item.rowId === rowId).at(-1) ?? null } };
+        }),
+      }));
+
       editor.add(nativeTool(ctx, {
         name: "lexorder_sms_parse",
         description: "Preview extraction of pasted court SMS in the current case. Items with needsAssistant require human review. This tool does not register reminders.",

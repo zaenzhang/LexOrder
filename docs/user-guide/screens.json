@@ -39,6 +39,11 @@
       "source": "apps/app/src/lexorder/cite-check/cite-check-panel.tsx"
     },
     {
+      "id": "lexorder-cite-workbench",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/cite-check/workbench.tsx"
+    },
+    {
       "id": "lexorder-sms-import",
       "guide": "lexorder-mainland.md",
       "source": "apps/app/src/lexorder/sms/sms-inbox.tsx"

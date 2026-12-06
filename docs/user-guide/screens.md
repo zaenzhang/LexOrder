@@ -30,6 +30,7 @@ Use this map when you know what you want to do but not where to start. The assis
 | 案件首页 / 案件对话 > 材料脱敏 | 批量选择材料，左右核对，逐处勾选并统一代称，生成或还原副本 | [材料脱敏与还原](13-redaction.md) |
 | Project Home > deadlines, templates, SMS, delivery and matter feed | Calculate and confirm candidates, create drafts, import messages and inspect recorded changes | [Mainland matter tools](lexorder-mainland.md) |
 | Project chat > Cite check; Review library > Import pack | Verify session citations and import reusable review prompts | [Mainland matter tools](lexorder-mainland.md) |
+| Project chat > Cite check > Open citation workbench | Compare saved document text, record lawyer assessments and notes, and export Word or Excel checklists | [Citation workbench](16-engine-workbench.md) |
 | Navigation rail > SMS inbox / matter ledger / Today | Review message imports, matter fields and current deadlines or changes | [Mainland matter tools](lexorder-mainland.md) |
 | Create project > Template | Choose which quick actions and project details are available | [Projects](projects-sharing.md) |
 | Project Home / Create project > Customize fields | Edit field names, types, quick actions and record selection rules | [Projects](projects-sharing.md) |

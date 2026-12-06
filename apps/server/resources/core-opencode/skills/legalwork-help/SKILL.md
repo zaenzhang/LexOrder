@@ -35,6 +35,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | 中文法律文书、模板、版式及生成内容标识 | [05-drafting.md](references/05-drafting.md) |
 | 中国内地审阅问题集、检索来源和资料源包 | [06-reviews-research.md](references/06-reviews-research.md) |
 | 法条引文核对、历史法规版本与识别标记 | [07-cite-check.md](references/07-cite-check.md) |
+| 核引工作屏、文书原文定位、PDF 页码、律师标记与修订、Word/Excel 核引清单、引擎接入中 | [16-engine-workbench.md](references/16-engine-workbench.md) |
 | 法院短信、送达和快递 | [08-sms-service.md](references/08-sms-service.md) |
 | 案件台账、今日事项与案件动态 | [09-ledger-watch.md](references/09-ledger-watch.md) |
 | 中文 OCR、高精度本地识别、PaddleOCR/MinerU 本机服务、虚构样张与字符准确率对比 | [12-ocr.md](references/12-ocr.md) |

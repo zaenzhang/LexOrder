@@ -1,5 +1,6 @@
 import type { MultiJurisdictionCiteCheckReport as CiteCheckReport } from "@legalwork/types/lexorder-multi-cite-check";
 import { JurisdictionCoverage } from "./jurisdiction-coverage";
+import { CiteCheckWorkbenchButton } from "./workbench";
 import { useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, FileSearch, RefreshCw, X } from "lucide-react";
@@ -316,6 +317,13 @@ function ScopedCiteCheckPanel({ initialText = "", ...scope }: CiteCheckPanelProp
   const ready = kind === "text" ? Boolean(text.trim()) && !textTooLong : Boolean(file);
 
   return <div className="min-w-0 space-y-4">
+    <div className="flex justify-end">
+      <CiteCheckWorkbenchButton
+        key={`${scope.client.baseUrl}:${scope.client.credentialScope}:${scope.workspaceId}:${scope.sessionId}`}
+        {...scope}
+        initialText={kind === "text" ? text : undefined}
+      />
+    </div>
     <form className="space-y-3" onSubmit={event => {
       event.preventDefault();
       if (busy || !ready) return;

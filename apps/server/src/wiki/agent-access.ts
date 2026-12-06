@@ -226,6 +226,12 @@ function workspaceToolPath(method: string, pathname: string): string | null {
   const lexorder = pathname.match(/^\/lexorder\/workspaces\/([^/]+)\/(.+)$/);
   if (lexorder) {
     const route = lexorder[2];
+    const workbench = route.match(/^sessions\/[^/]+\/cite-check\/workbench(?:\/rows\/([^/]+)|\/(export))?$/u);
+    if (workbench) {
+      const allowed = workbench[1] ? method === "PUT" : workbench[2] ? method === "GET"
+        : method === "GET" || method === "POST";
+      return allowed ? decodeURIComponent(lexorder[1]) : null;
+    }
     if (
       (method === "POST" && /^(?:wechat\/import|mail\/eml|correspondence\/evidence)$/.test(route)) ||
       (method === "GET" && /^correspondence\/(?:mail|wechat)-[a-f0-9]{64}$/.test(route))

@@ -49,6 +49,13 @@ import { isInternalSession } from "../native-shared-values.js";
 import { createEngineClient, getWorkspaceEngineSession, workspaceEngineLocation } from "../engine-client.js";
 
 import { exportCiteCheck, markCiteCheckRow, readCiteCheck, runCiteCheck } from "../lexorder/cite-check/service.js";
+import {
+  CITE_WORKBENCH_MAX_REQUEST_BYTES, CiteCheckLawyerMarkInputSchema,
+  CiteWorkbenchExportQuerySchema, CiteWorkbenchInputSchema,
+} from "../lexorder/cite-check/workbench-schema.js";
+import {
+  exportCiteWorkbench, markCiteWorkbenchRow, readCiteWorkbench, runCiteWorkbench,
+} from "../lexorder/cite-check/workbench-service.js";
 
 
 
@@ -623,6 +630,33 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
   citeCheckRoute("GET", "/export", (ctx, workspace, sessionId) => exportCiteCheck(
     workspace.path, sessionId, ctx.url.searchParams.get("reportId") ?? undefined,
   ));
+
+  citeCheckRoute("GET", "/workbench", (_ctx, workspace, sessionId) =>
+    readCiteWorkbench(workspace.path, sessionId));
+
+  citeCheckRoute("POST", "/workbench", async (ctx, workspace, sessionId) => {
+    const result = await runCiteWorkbench(workspace.path, sessionId,
+      await input(ctx, CiteWorkbenchInputSchema, CITE_WORKBENCH_MAX_REQUEST_BYTES), ctx.request.signal);
+    announceSyncChange(config, "projects");
+    scheduleProjectSync(config, 500);
+    return result;
+  });
+
+  citeCheckRoute("PUT", "/workbench/rows/:rowId", async (ctx, workspace, sessionId) => {
+    const result = await markCiteWorkbenchRow(workspace.path, sessionId, ctx.params.rowId,
+      await input(ctx, CiteCheckLawyerMarkInputSchema, 32 * 1024),
+      ctx.agentAccess ? "assistant" : "lawyer");
+    announceSyncChange(config, "projects");
+    scheduleProjectSync(config, 500);
+    return result;
+  });
+
+  citeCheckRoute("GET", "/workbench/export", (ctx, workspace, sessionId) => {
+    const query = CiteWorkbenchExportQuerySchema.safeParse(Object.fromEntries(ctx.url.searchParams));
+    if (!query.success) throw new ApiError(400, "lexorder_cite_workbench_export_input",
+      "请选择当前文书、核对结果和 Word 或 Excel 格式。", { issues: query.error.issues });
+    return exportCiteWorkbench(workspace.path, sessionId, query.data);
+  });
 
   registerP6Routes(options);
   registerLexorderNotifyRoutes(options);
