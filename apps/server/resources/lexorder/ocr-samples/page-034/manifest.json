@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "lexorder-cn-ocr-synthetic-v1",
+  "status": "draft",
+  "synthetic": true,
+  "id": "page-034",
+  "category": "business-license",
+  "title": "营业执照字段样式识别练习",
+  "manifest": "page-034/manifest.json",
+  "image": "page-034/page.png",
+  "truth": "page-034/truth.txt",
+  "width": 1200,
+  "height": 1696,
+  "imageSha256": "98c8dd7b094f8432634ca05f9a1968c8362a11d4be52a6eca434318ae45ef972",
+  "truthSha256": "370dfcf8e6ee171ab9d696dd13e3bf2752e37ffcad86b5a52e90274d230b53c3",
+  "pathBase": "dataset-root",
+  "categoryLabel": "营业执照字段样式",
+  "variant": 2,
+  "contentGroup": "business-license-2",
+  "generator": "scripts/lexorder/ocr-samples-generate.mjs",
+  "seed": 20261240,
+  "generation": {
+    "baseWidth": 1200,
+    "baseHeight": 1696,
+    "font": {
+      "file": "NotoSansCJK-Regular.ttc",
+      "sha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a"
+    },
+    "canvas": "@napi-rs/canvas",
+    "transforms": []
+  },
+  "readingOrder": "regions 数组 order 升序；表格行内制表符分隔；竖排正文按从右到左的列序；印章文字在正文之后、页脚之前。",
+  "regionCoordinateSystem": "normalized-input-image-top-left",
+  "regions": [
+    {
+      "text": "律迹中文 OCR 自制样张",
+      "role": "header",
+      "order": 1,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.036556603773584904,
+        "width": 0.21798332214355468,
+        "height": 0.019899764150943397
+      }
+    },
+    {
+      "text": "page-034  营业执照字段样式",
+      "role": "sample-label",
+      "order": 2,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.06367924528301887,
+        "width": 0.24420000712076823,
+        "height": 0.018307783018867926
+      }
+    },
+    {
+      "text": "营业执照字段样式识别练习",
+      "role": "title",
+      "order": 3,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.1179245283018868,
+        "width": 0.43,
+        "height": 0.03422759433962264
+      }
+    },
+    {
+      "text": "营业执照字段练习 · 无效示例",
+      "role": "invalid-marker",
+      "order": 4,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.17688679245283018,
+        "width": 0.4227916717529297,
+        "height": 0.0310436320754717
+      }
+    },
+    {
+      "text": "名称：虚构星河乙演示公司",
+      "role": "body",
+      "order": 5,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.2505896226415094,
+        "width": 0.3,
+        "height": 0.023879716981132077
+      }
+    },
+    {
+      "text": "示例编码：DEMO-LICENSE-0002",
+      "role": "body",
+      "order": 6,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.2971698113207547,
+        "width": 0.36790000915527343,
+        "height": 0.023879716981132077
+      }
+    },
+    {
+      "text": "类型：示例企业（不存在）",
+      "role": "body",
+      "order": 7,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.34375,
+        "width": 0.3,
+        "height": 0.023879716981132077
+      }
+    },
+    {
+      "text": "负责人：虚构负责人乙",
+      "role": "body",
+      "order": 8,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.3903301886792453,
+        "width": 0.25,
+        "height": 0.023879716981132077
+      }
+    },
+    {
+      "text": "模拟出资额：2万元（虚构）",
+      "role": "body",
+      "order": 9,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.4369103773584906,
+        "width": 0.313874994913737,
+        "height": 0.023879716981132077
+      }
+    },
+    {
+      "text": "设立日期：2026年10月02日（虚构）",
+      "role": "body",
+      "order": 10,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.4834905660377358,
+        "width": 0.411000010172526,
+        "height": 0.023879716981132077
+      }
+    },
+    {
+      "text": "住所：样例市虚构区不存在路零号",
+      "role": "body",
+      "order": 11,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.5300707547169812,
+        "width": 0.375,
+        "height": 0.023879716981132077
+      }
+    },
+    {
+      "text": "经营范围：虚构文具展示与演示材料整理。",
+      "role": "body",
+      "order": 12,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.5766509433962265,
+        "width": 0.475,
+        "height": 0.023879716981132077
+      }
+    },
+    {
+      "text": "登记机构：不存在的样例登记室",
+      "role": "body",
+      "order": 13,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.6232311320754716,
+        "width": 0.35,
+        "height": 0.023879716981132077
+      }
+    },
+    {
+      "text": "此页未使用国徽、真实登记信息或可验证二维码。",
+      "role": "body",
+      "order": 14,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.6698113207547169,
+        "width": 0.55,
+        "height": 0.023879716981132077
+      }
+    },
+    {
+      "text": "所列字段只用于观察识别质量，不表示登记有效。",
+      "role": "body",
+      "order": 15,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.7547169811320755,
+        "width": 0.55,
+        "height": 0.023879716981132077
+      }
+    },
+    {
+      "text": "纯属虚构 · 无效样张 · 不得用于办理任何业务",
+      "role": "footer",
+      "order": 16,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.9245283018867925,
+        "width": 0.40035832722981773,
+        "height": 0.019103773584905663
+      }
+    },
+    {
+      "text": "本页仅用于识别质量观察，不含真实个人或企业资料。",
+      "role": "footer",
+      "order": 17,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.9504716981132075,
+        "width": 0.44,
+        "height": 0.01751179245283019
+      }
+    }
+  ],
+  "notes": [
+    "只有虚构企业字段与无效编码，不含国徽、真实企业信息、二维码或可办业务的证照版式。",
+    "所有可辨文字均纳入 truth.txt，几何头像、箭头、边框及印章圆圈不是文字。",
+    "不同版面模型可能返回不同阅读顺序；字符错误率不能独立证明版面、表格结构、签名或证照识别能力。",
+    "无真实法规条文、法律结论、收费规则或个人企业资料。"
+  ]
+}

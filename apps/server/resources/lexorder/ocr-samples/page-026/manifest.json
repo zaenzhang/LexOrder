@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "lexorder-cn-ocr-synthetic-v1",
+  "status": "draft",
+  "synthetic": true,
+  "id": "page-026",
+  "category": "vertical",
+  "title": "竖排识别练习",
+  "manifest": "page-026/manifest.json",
+  "image": "page-026/page.png",
+  "truth": "page-026/truth.txt",
+  "width": 1200,
+  "height": 1696,
+  "imageSha256": "6042641112a3b936d5df9f9e299dfb304dcd918a52fec1978becf0a62f950634",
+  "truthSha256": "b690b8e97eacc4ed128d6a94a2a9e3f860d63d6192379f60b5d351b7f5c69657",
+  "pathBase": "dataset-root",
+  "categoryLabel": "竖排",
+  "variant": 2,
+  "contentGroup": "vertical-2",
+  "generator": "scripts/lexorder/ocr-samples-generate.mjs",
+  "seed": 20261232,
+  "generation": {
+    "baseWidth": 1200,
+    "baseHeight": 1696,
+    "font": {
+      "file": "NotoSansCJK-Regular.ttc",
+      "sha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a"
+    },
+    "canvas": "@napi-rs/canvas",
+    "transforms": []
+  },
+  "readingOrder": "regions 数组 order 升序；表格行内制表符分隔；竖排正文按从右到左的列序；印章文字在正文之后、页脚之前。",
+  "regionCoordinateSystem": "normalized-input-image-top-left",
+  "regions": [
+    {
+      "text": "律迹中文 OCR 自制样张",
+      "role": "header",
+      "order": 1,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.036556603773584904,
+        "width": 0.21798332214355468,
+        "height": 0.019899764150943397
+      }
+    },
+    {
+      "text": "page-026  竖排",
+      "role": "sample-label",
+      "order": 2,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.06367924528301887,
+        "width": 0.12919999440511068,
+        "height": 0.018307783018867926
+      }
+    },
+    {
+      "text": "竖排识别练习",
+      "role": "title",
+      "order": 3,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.1179245283018868,
+        "width": 0.215,
+        "height": 0.03422759433962264
+      }
+    },
+    {
+      "text": "此页为竖排识别练习样张。",
+      "role": "vertical-column",
+      "order": 4,
+      "rendering": "printed",
+      "box": {
+        "x": 0.8416666666666667,
+        "y": 0.1945754716981132,
+        "width": 0.045,
+        "height": 0.43160377358490565
+      }
+    },
+    {
+      "text": "正文从右向左逐列阅读。",
+      "role": "vertical-column",
+      "order": 5,
+      "rendering": "printed",
+      "box": {
+        "x": 0.6833333333333333,
+        "y": 0.1945754716981132,
+        "width": 0.045,
+        "height": 0.3956367924528302
+      }
+    },
+    {
+      "text": "每列从上向下识别文字。",
+      "role": "vertical-column",
+      "order": 6,
+      "rendering": "printed",
+      "box": {
+        "x": 0.525,
+        "y": 0.1945754716981132,
+        "width": 0.045,
+        "height": 0.3956367924528302
+      }
+    },
+    {
+      "text": "第二份材料内容均属虚构。",
+      "role": "vertical-column",
+      "order": 7,
+      "rendering": "printed",
+      "box": {
+        "x": 0.36666666666666664,
+        "y": 0.1945754716981132,
+        "width": 0.045,
+        "height": 0.43160377358490565
+      }
+    },
+    {
+      "text": "样例记录不产生业务效力。",
+      "role": "vertical-column",
+      "order": 8,
+      "rendering": "printed",
+      "box": {
+        "x": 0.20833333333333334,
+        "y": 0.1945754716981132,
+        "width": 0.045,
+        "height": 0.43160377358490565
+      }
+    },
+    {
+      "text": "纯属虚构 · 无效样张 · 不得用于办理任何业务",
+      "role": "footer",
+      "order": 9,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.9245283018867925,
+        "width": 0.40035832722981773,
+        "height": 0.019103773584905663
+      }
+    },
+    {
+      "text": "本页仅用于识别质量观察，不含真实个人或企业资料。",
+      "role": "footer",
+      "order": 10,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.9504716981132075,
+        "width": 0.44,
+        "height": 0.01751179245283019
+      }
+    }
+  ],
+  "notes": [
+    "页眉、标题与页脚横排；正文按列从右向左、每列从上向下阅读。",
+    "所有可辨文字均纳入 truth.txt，几何头像、箭头、边框及印章圆圈不是文字。",
+    "不同版面模型可能返回不同阅读顺序；字符错误率不能独立证明版面、表格结构、签名或证照识别能力。",
+    "无真实法规条文、法律结论、收费规则或个人企业资料。"
+  ]
+}
