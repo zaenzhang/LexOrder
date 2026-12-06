@@ -1,7 +1,7 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
+import { LegalworkServerError, type LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { LegalContextViewSchema, type LegalContext, type LegalForumDetails } from "@legalwork/types/lexorder-legal-context";
 import { getLegalContext } from "../legal-context-client";
 import { deadlineLegalContextKey } from "../deadlines/deadline-client";
+import { t } from "@/i18n";
 
 // The picker consumes this display projection; the server validates the complete legal-data catalog.
 const catalogProjection = z.object({ institutions: z.array(z.object({
@@ -26,6 +27,7 @@ type Props = { client: LegalworkServerClient; workspaceId: string };
 function ForumEditor({ client, workspaceId, initial, close }: Props & { initial: LegalContext; close: () => void }) {
   const queryClient = useQueryClient();
   const listId = useId();
+  const [baseline, setBaseline] = useState(initial);
   const [details, setDetails] = useState<LegalForumDetails | null>(initial.forumDetails ?? null);
   const institutions = useQuery({
     queryKey: ["lexorder-arbitration-institutions", client.baseUrl, client.credentialScope],
@@ -38,7 +40,7 @@ function ForumEditor({ client, workspaceId, initial, close }: Props & { initial:
   const save = useMutation({
     mutationFn: async () => LegalContextViewSchema.parse(await client.lexorder(
       "/workspaces/" + encodeURIComponent(workspaceId) + "/legal-context", {
-        method: "PUT", body: { forum: initial.forum, forumDetails: details },
+        method: "PUT", body: { forum: baseline.forum, forumDetails: details, expectedContext: baseline },
       },
     )),
     onSuccess: view => {
@@ -48,13 +50,23 @@ function ForumEditor({ client, workspaceId, initial, close }: Props & { initial:
       close();
     },
   });
+  const reload = useMutation({
+    mutationFn: () => getLegalContext(client, workspaceId),
+    onSuccess: view => {
+      setBaseline(view.context);
+      setDetails(view.context.forumDetails ?? null);
+      save.reset();
+    },
+  });
+  const disabled = save.isPending || reload.isPending;
+  const conflict = save.error instanceof LegalworkServerError && save.error.status === 409;
   const choices = [
     { value: "unset", label: "未填写" }, { value: "court", label: "人民法院" },
     { value: "arbitration-institution", label: "仲裁机构" },
   ];
-  return <form className="space-y-4" onSubmit={event => { event.preventDefault(); if (!save.isPending) save.mutate(); }}>
+  return <form className="space-y-4" onSubmit={event => { event.preventDefault(); if (!disabled) save.mutate(); }}>
     <Label className="grid gap-2">受理机关类型
-      <Select value={details?.kind ?? "unset"} items={choices} disabled={save.isPending} onValueChange={value => {
+      <Select value={details?.kind ?? "unset"} items={choices} disabled={disabled} onValueChange={value => {
         if (value === "unset") setDetails(null);
         else if (value === "court" || value === "arbitration-institution") setDetails({ kind: value });
       }}>
@@ -64,7 +76,7 @@ function ForumEditor({ client, workspaceId, initial, close }: Props & { initial:
     </Label>
     {details?.kind === "arbitration-institution" && <>
       <Label className="grid gap-2">仲裁机构名称
-        <Input list={listId} maxLength={500} value={details.institutionName ?? ""} disabled={save.isPending}
+        <Input list={listId} maxLength={500} value={details.institutionName ?? ""} disabled={disabled}
           placeholder="输入全称，或从目录中选择" onChange={event => {
             const name = event.target.value;
             const match = selectable.find(item => item.name === name || item.aliases.includes(name));
@@ -78,7 +90,7 @@ function ForumEditor({ client, workspaceId, initial, close }: Props & { initial:
         <p className="text-sm"><a href={selected.websiteUrl} target="_blank" rel="noreferrer" className="underline">机构官网</a>
           {selected.kind === "labor-personnel" ? " · 劳动人事争议仲裁" : " · 商事仲裁"}</p>
         <Label className="grid gap-2">适用规则
-          <Select value={rule?.id || "manual"} disabled={save.isPending}
+          <Select value={rule?.id || "manual"} disabled={disabled}
             items={[{ value: "manual", label: "手工填写 / 未选定" }, ...selected.rules.map(item => ({ value: item.id, label: item.title }))]}
             onValueChange={value => {
               const next = selected.rules.find(item => item.id === value);
@@ -92,7 +104,7 @@ function ForumEditor({ client, workspaceId, initial, close }: Props & { initial:
         </Label>
       </>}
       <Label className="grid gap-2">适用规则版本
-        <Input maxLength={500} value={details.rulesVersion ?? ""} disabled={save.isPending}
+        <Input maxLength={500} value={details.rulesVersion ?? ""} disabled={disabled}
           placeholder="按仲裁协议、受理通知和实际适用规则填写" onChange={event => {
             const value = event.target.value;
             setDetails(current => current && ({
@@ -114,27 +126,43 @@ function ForumEditor({ client, workspaceId, initial, close }: Props & { initial:
         {" · "}请手工填写具体受理委员会，全国制度说明不是受案机构。</p>}
     </>}
     {details?.kind === "court" && <p className="text-sm text-muted-foreground">法院名称在「案件信息」中填写。</p>}
-    {save.isError && <p role="alert" className="text-sm">受理机关未保存：{save.error.message}</p>}
-    <DialogFooter><Button type="button" variant="outline" disabled={save.isPending} onClick={close}>关闭</Button>
-      <Button type="submit" disabled={save.isPending}>{save.isPending ? "正在保存…" : "保存受理机关"}</Button></DialogFooter>
+    {save.isError && <div role="alert" className="space-y-2 text-sm">
+      <p>受理机关未保存：{save.error.message}</p>
+      {conflict && <Button type="button" variant="outline" disabled={disabled} onClick={() => reload.mutate()}>
+        重新加载（替换当前编辑）
+      </Button>}
+    </div>}
+    {reload.isError && <p role="alert" className="text-sm">读取最新法域失败，当前编辑已保留，请重试。</p>}
+    <DialogFooter><Button type="button" variant="outline" disabled={disabled} onClick={close}>关闭</Button>
+      <Button type="submit" disabled={disabled}>{save.isPending ? "正在保存…" : t("lexorder.arbitration.save")}</Button></DialogFooter>
   </form>;
 }
 
-export function LegalForumPicker({ client, workspaceId }: Props) {
+function ScopedLegalForumPicker({ client, workspaceId }: Props) {
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<LegalContext | null>(null);
   const context = useQuery({
     queryKey: deadlineLegalContextKey(client, workspaceId),
     queryFn: ({ signal }) => getLegalContext(client, workspaceId, signal), enabled: open,
   });
-  return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger render={<Button type="button" size="sm" variant="outline" />}>受理机关</DialogTrigger>
+  useEffect(() => {
+    if (open && editing === null && context.data) setEditing(structuredClone(context.data.context));
+  }, [open, editing, context.data]);
+  return <Dialog open={open} onOpenChange={value => { setOpen(value); if (!value) setEditing(null); }}>
+    <DialogTrigger render={<Button type="button" size="sm" variant="outline" />}>{t("lexorder.arbitration.open")}</DialogTrigger>
     <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
-      <DialogHeader><DialogTitle>受理机关与仲裁规则</DialogTitle>
+      <DialogHeader><DialogTitle>{t("lexorder.arbitration.title")}</DialogTitle>
         <DialogDescription>在法域之外记录法院或仲裁机构；保存后可从原有法域历史查看期限复核提示。</DialogDescription></DialogHeader>
-      {context.isPending ? <p role="status">正在读取案件法域…</p> : context.isError ? <div className="space-y-2">
-        <p role="alert">无法读取案件法域：{context.error.message}</p><Button variant="outline" onClick={() => void context.refetch()}>重试</Button>
-      </div> : <ForumEditor key={workspaceId + "/" + (context.data.context.history.at(-1)?.at ?? "initial")}
-        client={client} workspaceId={workspaceId} initial={context.data.context} close={() => setOpen(false)} />}
+      {editing ? <ForumEditor client={client} workspaceId={workspaceId} initial={editing}
+        close={() => { setOpen(false); setEditing(null); }} />
+        : context.isError ? <div className="space-y-2">
+          <p role="alert">无法读取案件法域：{context.error.message}</p><Button variant="outline" onClick={() => void context.refetch()}>重试</Button>
+        </div> : <p role="status">正在读取案件法域…</p>}
     </DialogContent>
   </Dialog>;
+}
+
+
+export function LegalForumPicker(props: Props) {
+  return <ScopedLegalForumPicker key={JSON.stringify([props.client.baseUrl, props.client.credentialScope, props.workspaceId])} {...props} />;
 }

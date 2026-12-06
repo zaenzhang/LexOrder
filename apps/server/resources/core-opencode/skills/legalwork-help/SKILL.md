@@ -30,6 +30,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | Schedules that run the assistant | [scheduled-tasks.md](references/scheduled-tasks.md) |
 | Tasks, inbox or notifications | [tasks-intake.md](references/tasks-intake.md) |
 | 中国内地案件期限、改期与计算依据 | [03-deadlines.md](references/03-deadlines.md) |
+| 商事仲裁、劳动仲裁、受理机关、仲裁规则、仲裁文书及法律双语术语 | [18-arbitration.md](references/18-arbitration.md) |
 | 中文法律文书、模板、版式及生成内容标识 | [05-drafting.md](references/05-drafting.md) |
 | 中国内地审阅问题集、检索来源和资料源包 | [06-reviews-research.md](references/06-reviews-research.md) |
 | 法条引文核对、历史法规版本与识别标记 | [07-cite-check.md](references/07-cite-check.md) |
