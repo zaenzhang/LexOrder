@@ -80,7 +80,7 @@ export function WpsAddinRoot({ onReconnect }: { onReconnect: () => void }) {
   });
   const items = (workspaces.data?.items ?? []).filter(workspace => workspace.preset !== "wiki" && workspace.preset !== "main-assistant");
   const selected = items.find(workspace => workspace.id === workspaceId);
-  return <main className="min-h-dvh min-w-0 space-y-4 bg-background p-4 text-foreground">
+  return <main className="min-h-dvh min-w-0 space-y-4 bg-background p-4 text-foreground [overflow-wrap:anywhere]">
     <header className="flex flex-wrap items-center justify-between gap-2">
       <h1 className="text-lg font-semibold">律迹 · WPS 文字</h1>
       <Button type="button" size="sm" variant="ghost" onClick={onReconnect}>重新连接</Button>

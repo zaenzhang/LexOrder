@@ -50,7 +50,7 @@ function RequestForm({ client, workspaceId, view, onSaved }: {
     onSuccess: async () => { requestId.reset(); await onSaved(); },
   });
   return <form className="space-y-4" onSubmit={event => { event.preventDefault(); save.mutate(); }}>
-    <fieldset disabled={save.isPending} className="space-y-4">
+    <fieldset disabled={save.isPending} className="min-w-0 space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <Choice label="发票类型" value={kind} options={kindOptions} onChange={setKind} />
         <Choice label="购买方类型" value={buyerKind} options={buyerOptions} onChange={setBuyerKind} />
@@ -106,7 +106,7 @@ function InvoiceActions({ client, workspaceId, view, invoice, onSaved }: {
     <p className="text-sm">不含税金额 {invoice.netAmount} 元；税额 {invoice.taxAmount} 元。{invoice.number && `发票号码 ${invoice.number}，开票日期 ${invoice.issuedOn}。`}</p>
     {invoice.status === "pending" && <form className="space-y-3" onSubmit={event => { event.preventDefault(); issue.mutate(); }}>
       <h4 className="text-sm font-medium">回填已开票信息</h4>
-      <fieldset disabled={pending} className="grid gap-3 sm:grid-cols-2">
+      <fieldset disabled={pending} className="min-w-0 grid gap-3 sm:grid-cols-2">
         <TextField label="实际发票号码" value={number} onChange={setNumber} required maxLength={80} hint={electronic ? "数电发票号码为 20 位，按票面原样填写。" : undefined} />
         {!electronic && <TextField label="发票代码" value={code} onChange={setCode} required={invoice.request.kind.startsWith("paper-")} />}
         <TextField label="实际开票日期" value={issuedOn} onChange={setIssuedOn} type="date" required />
@@ -117,7 +117,7 @@ function InvoiceActions({ client, workspaceId, view, invoice, onSaved }: {
     {(invoice.status === "issued" || invoice.status === "red") && <form className="space-y-3" onSubmit={event => { event.preventDefault(); red.mutate(); }}>
       <h4 className="text-sm font-medium">登记实际红冲</h4>
       <p className="text-sm text-[var(--lw-text-secondary)]">支持部分红冲。按实际红字票填写；红冲减少已开票金额，不自动登记退款。</p>
-      <fieldset disabled={pending} className="grid gap-3 sm:grid-cols-2">
+      <fieldset disabled={pending} className="min-w-0 grid gap-3 sm:grid-cols-2">
         <TextField label="红字发票号码" value={redNumber} onChange={setRedNumber} required maxLength={80} />
         {!electronic && <TextField label="红字发票代码" value={redCode} onChange={setRedCode} required={invoice.request.kind.startsWith("paper-")} />}
         <TextField label="红字开票日期" value={redDate} onChange={setRedDate} type="date" required />
@@ -129,7 +129,7 @@ function InvoiceActions({ client, workspaceId, view, invoice, onSaved }: {
     {(invoice.status === "pending" || invoice.status === "issued" && !electronic) && <details className="space-y-3">
       <summary className="cursor-pointer text-sm">{invoice.status === "pending" ? "撤销未开的申请" : "登记纸质票等已作废事实"}</summary>
       <form className="space-y-3" onSubmit={event => { event.preventDefault(); voidInvoice.mutate(); }}>
-        <fieldset disabled={pending} className="grid gap-3 sm:grid-cols-2">
+        <fieldset disabled={pending} className="min-w-0 grid gap-3 sm:grid-cols-2">
           <TextField label="日期" type="date" value={voidDate} onChange={setVoidDate} required />
           <TextField label="原因" value={voidReason} onChange={setVoidReason} required maxLength={500} />
         </fieldset>
@@ -167,7 +167,7 @@ export function FapiaoPanel({ client, workspaceId, view, onSaved }: {
       <Table><TableHeader><TableRow>{["抬头", "项目", "价税合计", "净已开票", "已对账收款", "状态", "操作"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
         <TableBody>{view.state.fapiao.map(item => {
           const match = view.reconciliation.fapiao.find(row => row.id === item.id);
-          return <TableRow key={item.id}><TableCell className="max-w-56 whitespace-normal">{item.request.buyerTitle}</TableCell><TableCell>{item.request.itemName}</TableCell>
+          return <TableRow key={item.id}><TableCell className="max-w-56 whitespace-normal wrap-anywhere">{item.request.buyerTitle}</TableCell><TableCell className="max-w-56 whitespace-normal wrap-anywhere">{item.request.itemName}</TableCell>
             <TableCell>{item.amount}</TableCell><TableCell>{match?.issued ?? "0.00"}</TableCell><TableCell>{match?.allocated ?? "0.00"}</TableCell>
             <TableCell>{statusNames[item.status]}{match?.status === "review" && <p className="text-xs">票款差异待核对</p>}</TableCell>
             <TableCell><Button type="button" size="sm" variant="outline" onClick={() => setSelection(item.id)}>查看／登记</Button></TableCell></TableRow>;

@@ -49,7 +49,7 @@ function PaymentForm({ client, workspaceId, view, onSaved }: {
     onSuccess: async () => { requestId.reset(); await onSaved(); },
   });
   return <form className="space-y-4" onSubmit={event => { event.preventDefault(); save.mutate(); }}>
-    <fieldset disabled={save.isPending} className="space-y-4">
+    <fieldset disabled={save.isPending} className="min-w-0 space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <Choice label="资金方向" value={direction} options={[{ value: "receipt", label: "收款" }, { value: "refund", label: "退款" }]}
           onChange={value => { setDirection(value); setReceivableAmounts({}); setInvoiceAmounts({}); }} />
@@ -124,7 +124,7 @@ function ReconciliationEditor({ client, workspaceId, view, payment, onSaved }: {
     <p className="text-sm text-[var(--lw-text-secondary)]">以下列出原收款及它的全部退款，每条都是完整分配。一次保存共同更新这些分配，资金金额保持不变。迁移或解除已全额退款的关联时，同时修改原收款和对应退款的小节。</p>
     <p className="text-sm text-[var(--lw-text-secondary)]">退款分配应对应本表单中原收款的分配；可以为两者选择同一个新目标。每条流水的应收分配与发票对账分别核对。</p>
     {!family.length && <p role="alert" className="text-sm text-destructive">找不到对应原收款，请刷新账务后重试。</p>}
-    <fieldset disabled={save.isPending} className="space-y-5">
+    <fieldset disabled={save.isPending} className="min-w-0 space-y-5">
       {family.map((member, index) => <section key={member.id} className="space-y-3" aria-label={`${member.direction === "receipt" ? "原收款" : "退款"} ${member.receivedOn} ${member.payer}`}>
         <h5 className="text-sm font-medium">{member.direction === "receipt" ? "原收款" : `退款 ${index}`}：{member.receivedOn} {member.payer} {moneyText(member.amount, member.currency)}{member.reference ? `（${member.reference}）` : ""}</h5>
         <div className="grid gap-4 lg:grid-cols-2">
@@ -158,9 +158,9 @@ export function PaymentsPanel({ client, workspaceId, view, onSaved }: {
       <TableBody>{view.state.payments.map(item => {
         const balance = view.reconciliation.unallocatedPayments.find(row => row.id === item.id);
         return <TableRow key={item.id}><TableCell>{item.receivedOn}</TableCell><TableCell>{item.direction === "receipt" ? "收款" : "退款"}</TableCell>
-          <TableCell>{item.payer}</TableCell><TableCell>{item.currency}</TableCell><TableCell>{item.direction === "refund" ? "−" : ""}{item.amount}</TableCell>
+          <TableCell className="max-w-56 whitespace-normal wrap-anywhere">{item.payer}</TableCell><TableCell>{item.currency}</TableCell><TableCell>{item.direction === "refund" ? "−" : ""}{item.amount}</TableCell>
           <TableCell>{balance?.receivableBalance ?? "0.00"}</TableCell><TableCell>{balance?.fapiaoBalance ?? "0.00"}</TableCell>
-          <TableCell className="max-w-40 whitespace-normal">{item.reference || "—"}</TableCell>
+          <TableCell className="max-w-40 whitespace-normal wrap-anywhere">{item.reference || "—"}</TableCell>
           <TableCell><Button type="button" size="sm" variant="outline" onClick={() => setSelectedId(item.id)}>调整分配</Button></TableCell></TableRow>;
       })}</TableBody>
     </Table>}
