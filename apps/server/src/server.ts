@@ -174,6 +174,8 @@ import { readActivityEvidence, observationBatch, recordWorkspaceObservations, be
 import { requireTimekeepingOwner, isTimekeepingProject, canOpenTimekeeping, visibleTimekeepingProjects } from "./time-capture/profile.js";
 import { registerWorkdayRoutes, checkScheduledWorkday, readCaptureSettings } from "./time-capture/routes.js";
 import { registerCalendarRoutes } from "./routes/calendar.js";
+import { registerLexorderRoutes } from "./routes/lexorder.js";
+import { ensureLexorderSkills } from "./lexorder/skills-install.js";
 import { registerReviewRoutes } from "./routes/reviews.js";
 import { ReviewDefaults } from "./reviews/storage.js";
 import { ReviewLibrary } from "./reviews/library.js";
@@ -2051,6 +2053,8 @@ function createRoutes(
     await recordWorkspaceObservations(config, observationBatch.parse(await readJsonBodyLimited(ctx.request, 128 * 1024)));
     return jsonResponse({ok:true});
   });
+  registerLexorderRoutes({ routes, config, jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, resolveWorkspace });
+  void ensureLexorderSkills().catch(error => console.warn("[lexorder] Skill installation failed", error));
   registerCalendarRoutes({ routes, config, preparation, jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, resolveWorkspace, requireApproval,
     listSessions: async (workspace, search) => (await listEngineSessions(createWorkspaceOpencodeClient(config, workspace), { directory: workspaceEngineLocation(workspace).directory, limit: 200, search }))
       .map(session => ({ ...session, title: session.title ?? "New chat", directory: session.location.directory })),

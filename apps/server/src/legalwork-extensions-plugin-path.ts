@@ -52,6 +52,7 @@ export const legalworkDraftToolsPluginPath = () => legalworkPluginPath("legalwor
 
 export const legalworkSupportToolsPluginPath = () => legalworkPluginPath("legalwork-support-tools");
 export const legalworkCalendarToolsPluginPath = () => legalworkPluginPath("legalwork-calendar-tools");
+export const lexorderToolsPluginPath = () => legalworkPluginPath("lexorder-tools");
 
 export const legalworkScheduledTaskToolsPluginPath = () => legalworkPluginPath("legalwork-scheduled-task-tools");
 export const legalworkWikiToolsPluginPath = () => legalworkPluginPath("legalwork-wiki-tools");

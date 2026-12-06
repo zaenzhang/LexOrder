@@ -1,0 +1,5 @@
+# Product eligibility, not a provider residency guarantee. Trusted host.target supplies locality.
+# Foreign targets on these identifiers reach the cross-border confirmation gate; inclusion is not consent.
+allowed_providers = ["ollama", "deepseek", "doubao", "openai", "anthropic", "google"]
+cross_border = "confirmation-required"
+require_local = false

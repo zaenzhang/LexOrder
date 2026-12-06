@@ -1,0 +1,65 @@
+{
+  "id": "sale-penalty",
+  "version": "0.1.0",
+  "jurisdiction": "cn-mainland",
+  "tree": {
+    "kind": "all",
+    "children": [
+      {
+        "kind": "leaf",
+        "id": "penalty-agreement"
+      },
+      {
+        "kind": "leaf",
+        "id": "covered-breach"
+      },
+      {
+        "kind": "leaf",
+        "id": "penalty-calculation"
+      }
+    ]
+  },
+  "elements": [
+    {
+      "id": "penalty-agreement",
+      "basis": "contract",
+      "kind": "claim-element",
+      "requirement": "存在针对本项违约行为的违约金或损失赔偿额计算方法约定。",
+      "citation": "《中华人民共和国民法典》第585条"
+    },
+    {
+      "id": "covered-breach",
+      "basis": "contract",
+      "kind": "claim-element",
+      "requirement": "发生了约定范围内的不履行或履行不符合约定。",
+      "citation": "《中华人民共和国民法典》第577条"
+    },
+    {
+      "id": "penalty-calculation",
+      "basis": "contract",
+      "kind": "claim-element",
+      "requirement": "按约定确定基数、期间及计算方法，区分违约金与实际损失。",
+      "citation": "《中华人民共和国民法典》第585条"
+    },
+    {
+      "id": "excessive-penalty",
+      "basis": "contract",
+      "kind": "defense",
+      "requirement": "相对方请求适当减少过分高于损失的违约金，并提出其事实依据。",
+      "citation": "《中华人民共和国民法典》第585条",
+      "targets": [
+        "penalty-calculation"
+      ]
+    },
+    {
+      "id": "force-majeure",
+      "basis": "contract",
+      "kind": "defense",
+      "requirement": "相对方主张不可抗力与该违约的影响范围、通知及证明；不得忽略迟延履行后发生不可抗力的限制。",
+      "citation": "《中华人民共和国民法典》第590条",
+      "targets": [
+        "covered-breach"
+      ]
+    }
+  ]
+}
