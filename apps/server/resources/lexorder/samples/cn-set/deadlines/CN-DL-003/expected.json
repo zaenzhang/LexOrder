@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "id": "CN-DL-003",
+  "category": "deadlines",
+  "title": "2026春节后补班周六：不计补班的参数对照",
+  "status": "draft",
+  "synthetic": true,
+  "adapter": "deadline",
+  "inputFile": "input.json",
+  "basis": [
+    {
+      "law": "中华人民共和国民事诉讼法",
+      "article": "第一百七十一条第一款",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+    },
+    {
+      "law": "中华人民共和国民事诉讼法",
+      "article": "第八十五条",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+    },
+    {
+      "law": "国务院办公厅关于2026年部分节假日安排的通知",
+      "article": "第二项（春节）",
+      "url": "https://www.gov.cn/zhengce/zhengceku/202511/content_7047091.htm"
+    },
+    {
+      "law": "国务院办公厅关于2026年部分节假日安排的通知",
+      "article": "第二项（春节）（官方转载交叉核对）",
+      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202511/t20251104_4258873.html"
+    }
+  ],
+  "notes": [
+    "所有案情、当事人均虚构；预期值手工推算，未调用TS期限实现或样本运行脚本产生。",
+    "02-14至02-28共15个公历日，名义末日与CN-DL-002相同。",
+    "显式makeupWorkdayCounts=false只改变末日工作日判断：02-28按休息日处理，03-01为周日，顺延到03-02。",
+    "coveredYears表示当前服务已加载的日历年份，故为[2025,2026,2027]，不是只列本例经过的年份。",
+    "这是makeupWorkdayCounts=false的软件参数对照，不主张该选项是国内法定上诉期间的默认规则；实际适用仍按法院通知及律师核对。"
+  ],
+  "manualChecks": [
+    "核对输入中的有效送达日和可上诉一审判决及十五日期间前提；不由提醒短信推定送达。",
+    "逐日数公历日，核对通知中的放假区间和补班覆盖关系；期间内部的休息日仍计入。",
+    "回执cutoff按全天期限格式展示；实际提交的受理时间、电子系统规则和法院通知另行核对。"
+  ],
+  "knownGaps": [],
+  "expected": {
+    "status": "calculated",
+    "jurisdiction": "cn-mainland",
+    "timeZone": "Asia/Shanghai",
+    "ruleStatus": "draft",
+    "rule": {
+      "id": "civil-judgment-appeal-15d",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day"
+    },
+    "triggerDate": "2026-02-13",
+    "nominalDue": "2026-02-28",
+    "due": "2026-03-02",
+    "extended": true,
+    "covered": true,
+    "coveredYears": [
+      2025,
+      2026,
+      2027
+    ],
+    "warnings": [],
+    "details": {
+      "status": "draft",
+      "nominalDue": "2026-02-28",
+      "covered": true,
+      "coveredYears": [
+        2025,
+        2026,
+        2027
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ]
+    },
+    "receipt": {
+      "deadlineDay": "2026-03-02",
+      "cutoff": "2026-03-02T23:59:59+08:00",
+      "timeZone": "Asia/Shanghai",
+      "input": {
+        "workspaceId": "synthetic-cn-samples",
+        "ruleId": "civil-judgment-appeal-15d",
+        "triggerDate": "2026-02-13",
+        "options": {
+          "serviceMethod": "personal",
+          "makeupWorkdayCounts": false
+        },
+        "status": "draft"
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "stale-law-007",
+  "category": "stale-law",
+  "title": "2026年违约请求援引已废止合同法",
+  "status": "draft",
+  "synthetic": true,
+  "adapter": "cite-check",
+  "inputFile": "input.json",
+  "basis": [
+    {
+      "law": "中华人民共和国合同法",
+      "article": "第一百零七条",
+      "url": "https://www.audit.gov.cn/n7/n34/n58/c109664/content.html"
+    },
+    {
+      "law": "中华人民共和国民法典",
+      "article": "第五百七十七条、第一千二百六十条",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html"
+    },
+    {
+      "law": "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定",
+      "article": "第一条",
+      "url": "https://www.court.gov.cn/shenpan/xiangqing/282051.html"
+    }
+  ],
+  "notes": [
+    "运行时今天固定为2026-12-06，适用核对日期见input.request.asOf；全部材料均为合成草稿，故意设置的错误及正向对照见本例说明，不能直接作为法律结论。",
+    "本地法规索引未收录合同法，接口只能报告law_not_found；官方存在原文与本地未收录是两回事。",
+    "虚构事实全部发生于2026年；历史事实是否适用旧法另案判断。"
+  ],
+  "manualChecks": [
+    "人工核对民法典施行及旧法废止，并提示改引方向；不把未收录显示成“法律从未存在”。"
+  ],
+  "knownGaps": [
+    "当前接口不能给未收录法律生成可靠的historical版本对象；废止关系在本例人工检查。"
+  ],
+  "expected": {
+    "status": "checked",
+    "asOf": "2026-12-06",
+    "source": "text",
+    "rows": [
+      {
+        "citation": {
+          "kind": "statute",
+          "law": "中华人民共和国合同法",
+          "article": 107
+        },
+        "verification": {
+          "lawStatus": "law_not_found",
+          "articleStatus": "unresolved",
+          "quote": {
+            "status": "not_quoted"
+          },
+          "relevance": "待律师判断"
+        },
+        "misidentified": false
+      }
+    ]
+  }
+}

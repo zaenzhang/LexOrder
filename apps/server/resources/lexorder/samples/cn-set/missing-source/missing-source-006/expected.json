@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "missing-source-006",
+  "category": "missing-source",
+  "title": "建筑资质引用缺本地原文",
+  "status": "draft",
+  "synthetic": true,
+  "adapter": "cite-check",
+  "inputFile": "input.json",
+  "basis": [
+    {
+      "law": "中华人民共和国建筑法",
+      "article": "第二十六条",
+      "url": "https://www.sdcourt.gov.cn/jningweisfy/385991/385992/8465457/index.html"
+    }
+  ],
+  "notes": [
+    "运行时今天固定为2026-12-06，适用核对日期见input.request.asOf；全部材料均为合成草稿，故意设置的错误及正向对照见本例说明，不能直接作为法律结论。",
+    "该法律的官方来源可用于人工查阅，但在本组编写所据main快照的statutes/index.json中未收录。",
+    "运行脚本不访问官方网页，也不替本地法规库补录；后续若库补齐，差异应记录为资源覆盖变化。"
+  ],
+  "manualChecks": [
+    "人工核对资质业务范围和特别规则；不是依据缺原文认定企业无资质。",
+    "缺本地原文应保留待核；既不能判引用正确，也不能判法规不存在。"
+  ],
+  "knownGaps": [],
+  "expected": {
+    "status": "checked",
+    "asOf": "2026-12-06",
+    "source": "text",
+    "rows": [
+      {
+        "citation": {
+          "kind": "statute",
+          "law": "中华人民共和国建筑法",
+          "article": 26
+        },
+        "verification": {
+          "lawStatus": "law_not_found",
+          "articleStatus": "unresolved",
+          "quote": {
+            "status": "not_quoted"
+          },
+          "relevance": "待律师判断"
+        },
+        "misidentified": false
+      }
+    ]
+  }
+}

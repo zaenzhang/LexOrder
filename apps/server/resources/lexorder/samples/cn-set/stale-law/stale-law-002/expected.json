@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "stale-law-002",
+  "category": "stale-law",
+  "title": "新设公司误用2005年最低资本条文",
+  "status": "draft",
+  "synthetic": true,
+  "adapter": "cite-check",
+  "inputFile": "input.json",
+  "basis": [
+    {
+      "law": "中华人民共和国公司法（2005年修订）",
+      "article": "第二十六条",
+      "url": "https://zjt.ln.gov.cn/zjt/tftz/50B32ADCBBB24A04A3522C338A6854C1/index.shtml"
+    },
+    {
+      "law": "中华人民共和国公司法（2023年修订）",
+      "article": "第四十七条",
+      "url": "https://www.samr.gov.cn/xyjgs/flfg/art/2024/art_d4e84936a8a744f8928ac7aec7594345.html"
+    }
+  ],
+  "notes": [
+    "运行时今天固定为2026-12-06，适用核对日期见input.request.asOf；全部材料均为合成草稿，故意设置的错误及正向对照见本例说明，不能直接作为法律结论。",
+    "合成文书故意把旧版一般规则用于2026年新设事实；特定行业的特别要求应另核。"
+  ],
+  "manualChecks": [
+    "区分已替代的2005年文本与现行法；不把旧三万元表述当作2026年统一门槛。"
+  ],
+  "knownGaps": [],
+  "expected": {
+    "status": "checked",
+    "asOf": "2026-12-06",
+    "source": "text",
+    "rows": [
+      {
+        "citation": {
+          "kind": "statute",
+          "law": "中华人民共和国公司法",
+          "article": 26,
+          "edition": "2005"
+        },
+        "verification": {
+          "lawStatus": "found",
+          "articleStatus": "found",
+          "quote": {
+            "status": "not_quoted"
+          },
+          "relevance": "待律师判断",
+          "version": {
+            "id": "d663948bcbc52f96bce5d8cc9ad5115b6918079ecb0e1eb2e37fabe08e77c65b",
+            "title": "中华人民共和国公司法",
+            "status": "historical",
+            "asOfStatus": "historical"
+          }
+        },
+        "misidentified": false
+      }
+    ]
+  }
+}

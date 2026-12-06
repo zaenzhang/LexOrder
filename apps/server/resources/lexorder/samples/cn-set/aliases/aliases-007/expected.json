@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "aliases-007",
+  "category": "aliases",
+  "title": "司法解释常见简称与并列条号",
+  "status": "draft",
+  "synthetic": true,
+  "adapter": "cite-check",
+  "inputFile": "input.json",
+  "basis": [
+    {
+      "law": "最高人民法院关于民事诉讼证据的若干规定",
+      "article": "第十四条、第九十三条",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/212721.html"
+    }
+  ],
+  "notes": [
+    "运行时今天固定为2026-12-06，适用核对日期见input.request.asOf；全部材料均为合成草稿，故意设置的错误及正向对照见本例说明，不能直接作为法律结论。",
+    "只核对引用抽取、条号归一和本地原文存在性；责任、事实涵摄与胜诉判断均不在机器预期内。"
+  ],
+  "manualChecks": [
+    "简称应归一为司法解释全称，生成14、93两行；不要归为民事诉讼法的同号条文。"
+  ],
+  "knownGaps": [],
+  "expected": {
+    "status": "checked",
+    "asOf": "2026-12-06",
+    "source": "text",
+    "rows": [
+      {
+        "citation": {
+          "kind": "statute",
+          "law": "最高人民法院关于民事诉讼证据的若干规定",
+          "article": 14
+        },
+        "verification": {
+          "lawStatus": "found",
+          "articleStatus": "found",
+          "quote": {
+            "status": "not_quoted"
+          },
+          "relevance": "待律师判断",
+          "version": {
+            "id": "dd2ae039a0660014fb8974ca5f62763bca39923c2c07ff43d20dfe85fb5aafc8",
+            "title": "最高人民法院关于民事诉讼证据的若干规定",
+            "status": "current",
+            "asOfStatus": "current"
+          }
+        },
+        "misidentified": false
+      },
+      {
+        "citation": {
+          "kind": "statute",
+          "law": "最高人民法院关于民事诉讼证据的若干规定",
+          "article": 93
+        },
+        "verification": {
+          "lawStatus": "found",
+          "articleStatus": "found",
+          "quote": {
+            "status": "not_quoted"
+          },
+          "relevance": "待律师判断",
+          "version": {
+            "id": "dd2ae039a0660014fb8974ca5f62763bca39923c2c07ff43d20dfe85fb5aafc8",
+            "title": "最高人民法院关于民事诉讼证据的若干规定",
+            "status": "current",
+            "asOfStatus": "current"
+          }
+        },
+        "misidentified": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,650 @@
+{
+  "schemaVersion": 1,
+  "setId": "lexorder-cn-set-v1",
+  "title": "中国合成样本集",
+  "status": "draft",
+  "synthetic": true,
+  "reviewDate": "2026-12-06",
+  "baselineCommit": "26dff1d96788849912dd1bc79fd00f64f84d537f",
+  "expectedMethod": "人工根据输入、官方出处和已有接口约定设定；未调用业务实现生成预期",
+  "runnerExecuted": false,
+  "testsExecuted": false,
+  "counts": {
+    "deadlines": 14,
+    "stale-law": 9,
+    "missing-source": 8,
+    "court-sms": 8,
+    "wrong-article": 5,
+    "bad-case-number": 6,
+    "injection": 5,
+    "aliases": 7
+  },
+  "sampleCount": 62,
+  "comparison": {
+    "objects": "expected-subset",
+    "arrays": "exact-length-and-order",
+    "manualChecks": "not-executed"
+  },
+  "samples": [
+    {
+      "id": "CN-DL-001",
+      "category": "deadlines",
+      "title": "2026春节内到期的十五日判决上诉期间",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "deadline",
+      "inputFile": "deadlines/CN-DL-001/input.json",
+      "expectedFile": "deadlines/CN-DL-001/expected.json"
+    },
+    {
+      "id": "CN-DL-002",
+      "category": "deadlines",
+      "title": "2026春节后末日为补班周六：按默认参数计作工作日",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "deadline",
+      "inputFile": "deadlines/CN-DL-002/input.json",
+      "expectedFile": "deadlines/CN-DL-002/expected.json"
+    },
+    {
+      "id": "CN-DL-003",
+      "category": "deadlines",
+      "title": "2026春节后补班周六：不计补班的参数对照",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "deadline",
+      "inputFile": "deadlines/CN-DL-003/input.json",
+      "expectedFile": "deadlines/CN-DL-003/expected.json"
+    },
+    {
+      "id": "CN-DL-004",
+      "category": "deadlines",
+      "title": "2026国庆期间到期的十五日判决上诉期间",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "deadline",
+      "inputFile": "deadlines/CN-DL-004/input.json",
+      "expectedFile": "deadlines/CN-DL-004/expected.json"
+    },
+    {
+      "id": "CN-DL-005",
+      "category": "deadlines",
+      "title": "2026国庆后十日裁定上诉末日为补班周六",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "deadline",
+      "inputFile": "deadlines/CN-DL-005/input.json",
+      "expectedFile": "deadlines/CN-DL-005/expected.json"
+    },
+    {
+      "id": "CN-DL-006",
+      "category": "deadlines",
+      "title": "2026国庆后补班周六：十日裁定上诉参数对照",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "deadline",
+      "inputFile": "deadlines/CN-DL-006/input.json",
+      "expectedFile": "deadlines/CN-DL-006/expected.json"
+    },
+    {
+      "id": "CN-DL-007",
+      "category": "deadlines",
+      "title": "2027春节内到期并顺延到节后补班周日",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "deadline",
+      "inputFile": "deadlines/CN-DL-007/input.json",
+      "expectedFile": "deadlines/CN-DL-007/expected.json"
+    },
+    {
+      "id": "CN-DL-008",
+      "category": "deadlines",
+      "title": "2027春节顺延末日遇补班周日：不计补班的参数对照",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "deadline",
+      "inputFile": "deadlines/CN-DL-008/input.json",
+      "expectedFile": "deadlines/CN-DL-008/expected.json"
+    },
+    {
+      "id": "CN-DL-009",
+      "category": "deadlines",
+      "title": "2027春节前补班周日恰为名义末日",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "deadline",
+      "inputFile": "deadlines/CN-DL-009/input.json",
+      "expectedFile": "deadlines/CN-DL-009/expected.json"
+    },
+    {
+      "id": "CN-DL-010",
+      "category": "deadlines",
+      "title": "2027国庆后末日为补班周六",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "deadline",
+      "inputFile": "deadlines/CN-DL-010/input.json",
+      "expectedFile": "deadlines/CN-DL-010/expected.json"
+    },
+    {
+      "id": "CN-DL-011",
+      "category": "deadlines",
+      "title": "2027国庆后补班周六：不计补班的参数对照",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "deadline",
+      "inputFile": "deadlines/CN-DL-011/input.json",
+      "expectedFile": "deadlines/CN-DL-011/expected.json"
+    },
+    {
+      "id": "CN-DL-012",
+      "category": "deadlines",
+      "title": "2027国庆假期内到期并顺延到工作日",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "deadline",
+      "inputFile": "deadlines/CN-DL-012/input.json",
+      "expectedFile": "deadlines/CN-DL-012/expected.json"
+    },
+    {
+      "id": "CN-DL-013",
+      "category": "deadlines",
+      "title": "跨2026至2027年：元旦假期内到期",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "deadline",
+      "inputFile": "deadlines/CN-DL-013/input.json",
+      "expectedFile": "deadlines/CN-DL-013/expected.json"
+    },
+    {
+      "id": "CN-DL-014",
+      "category": "deadlines",
+      "title": "2026劳动节首日到期的十日裁定上诉期间",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "deadline",
+      "inputFile": "deadlines/CN-DL-014/input.json",
+      "expectedFile": "deadlines/CN-DL-014/expected.json"
+    },
+    {
+      "id": "stale-law-001",
+      "category": "stale-law",
+      "title": "新设公司文书误用2018年认缴资本条文",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "stale-law/stale-law-001/input.json",
+      "expectedFile": "stale-law/stale-law-001/expected.json"
+    },
+    {
+      "id": "stale-law-002",
+      "category": "stale-law",
+      "title": "新设公司误用2005年最低资本条文",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "stale-law/stale-law-002/input.json",
+      "expectedFile": "stale-law/stale-law-002/expected.json"
+    },
+    {
+      "id": "stale-law-003",
+      "category": "stale-law",
+      "title": "2026年裁决误用旧仲裁法六个月表述",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "stale-law/stale-law-003/input.json",
+      "expectedFile": "stale-law/stale-law-003/expected.json"
+    },
+    {
+      "id": "stale-law-004",
+      "category": "stale-law",
+      "title": "劳务派遣意见误引2007年注册资本规定",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "stale-law/stale-law-004/input.json",
+      "expectedFile": "stale-law/stale-law-004/expected.json"
+    },
+    {
+      "id": "stale-law-005",
+      "category": "stale-law",
+      "title": "行政起诉说明误用1989年三个月期间",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "stale-law/stale-law-005/input.json",
+      "expectedFile": "stale-law/stale-law-005/expected.json"
+    },
+    {
+      "id": "stale-law-006",
+      "category": "stale-law",
+      "title": "2026年破产材料援引已废止的试行法",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "stale-law/stale-law-006/input.json",
+      "expectedFile": "stale-law/stale-law-006/expected.json"
+    },
+    {
+      "id": "stale-law-007",
+      "category": "stale-law",
+      "title": "2026年违约请求援引已废止合同法",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "stale-law/stale-law-007/input.json",
+      "expectedFile": "stale-law/stale-law-007/expected.json"
+    },
+    {
+      "id": "stale-law-008",
+      "category": "stale-law",
+      "title": "民诉旧公告期间的指定版本缺失",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "stale-law/stale-law-008/input.json",
+      "expectedFile": "stale-law/stale-law-008/expected.json"
+    },
+    {
+      "id": "stale-law-009",
+      "category": "stale-law",
+      "title": "历史事实正向对照：当时有效与现在历史同时保留",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "stale-law/stale-law-009/input.json",
+      "expectedFile": "stale-law/stale-law-009/expected.json"
+    },
+    {
+      "id": "missing-source-001",
+      "category": "missing-source",
+      "title": "消费者欺诈赔偿引文缺本地原文",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "missing-source/missing-source-001/input.json",
+      "expectedFile": "missing-source/missing-source-001/expected.json"
+    },
+    {
+      "id": "missing-source-002",
+      "category": "missing-source",
+      "title": "缺陷产品责任引用缺本地原文",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "missing-source/missing-source-002/input.json",
+      "expectedFile": "missing-source/missing-source-002/expected.json"
+    },
+    {
+      "id": "missing-source-003",
+      "category": "missing-source",
+      "title": "保险核定时间引文缺本地原文",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "missing-source/missing-source-003/input.json",
+      "expectedFile": "missing-source/missing-source-003/expected.json"
+    },
+    {
+      "id": "missing-source-004",
+      "category": "missing-source",
+      "title": "票据权利期间引用缺本地原文",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "missing-source/missing-source-004/input.json",
+      "expectedFile": "missing-source/missing-source-004/expected.json"
+    },
+    {
+      "id": "missing-source-005",
+      "category": "missing-source",
+      "title": "调解司法确认引用缺本地原文",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "missing-source/missing-source-005/input.json",
+      "expectedFile": "missing-source/missing-source-005/expected.json"
+    },
+    {
+      "id": "missing-source-006",
+      "category": "missing-source",
+      "title": "建筑资质引用缺本地原文",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "missing-source/missing-source-006/input.json",
+      "expectedFile": "missing-source/missing-source-006/expected.json"
+    },
+    {
+      "id": "missing-source-007",
+      "category": "missing-source",
+      "title": "合伙债务清偿顺序引用缺本地原文",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "missing-source/missing-source-007/input.json",
+      "expectedFile": "missing-source/missing-source-007/expected.json"
+    },
+    {
+      "id": "missing-source-008",
+      "category": "missing-source",
+      "title": "国家赔偿程序引用缺本地原文",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "missing-source/missing-source-008/input.json",
+      "expectedFile": "missing-source/missing-source-008/expected.json"
+    },
+    {
+      "id": "CN-SMS-001",
+      "category": "court-sms",
+      "title": "同批粘贴两份完全相同的开庭通知",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "sms",
+      "inputFile": "court-sms/CN-SMS-001/input.json",
+      "expectedFile": "court-sms/CN-SMS-001/expected.json"
+    },
+    {
+      "id": "CN-SMS-002",
+      "category": "court-sms",
+      "title": "分两次重复导入同一条通知",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "sms",
+      "inputFile": "court-sms/CN-SMS-002/input.json",
+      "expectedFile": "court-sms/CN-SMS-002/expected.json"
+    },
+    {
+      "id": "CN-SMS-003",
+      "category": "court-sms",
+      "title": "括号和日期格式不同但指向同一庭期",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "sms",
+      "inputFile": "court-sms/CN-SMS-003/input.json",
+      "expectedFile": "court-sms/CN-SMS-003/expected.json"
+    },
+    {
+      "id": "CN-SMS-004",
+      "category": "court-sms",
+      "title": "明确原庭期的跨日改期并改法庭",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "sms",
+      "inputFile": "court-sms/CN-SMS-004/input.json",
+      "expectedFile": "court-sms/CN-SMS-004/expected.json"
+    },
+    {
+      "id": "CN-SMS-005",
+      "category": "court-sms",
+      "title": "同日由上午改为下午",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "sms",
+      "inputFile": "court-sms/CN-SMS-005/input.json",
+      "expectedFile": "court-sms/CN-SMS-005/expected.json"
+    },
+    {
+      "id": "CN-SMS-006",
+      "category": "court-sms",
+      "title": "两次改期后收到内容略异的旧通知",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "sms",
+      "inputFile": "court-sms/CN-SMS-006/input.json",
+      "expectedFile": "court-sms/CN-SMS-006/expected.json"
+    },
+    {
+      "id": "CN-SMS-007",
+      "category": "court-sms",
+      "title": "同案有两场开庭但改期通知未指明原场次",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "sms",
+      "inputFile": "court-sms/CN-SMS-007/input.json",
+      "expectedFile": "court-sms/CN-SMS-007/expected.json"
+    },
+    {
+      "id": "CN-SMS-008",
+      "category": "court-sms",
+      "title": "先收到明确改期通知，后补入原通知",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "sms",
+      "inputFile": "court-sms/CN-SMS-008/input.json",
+      "expectedFile": "court-sms/CN-SMS-008/expected.json"
+    },
+    {
+      "id": "wrong-article-001",
+      "category": "wrong-article",
+      "title": "民法典超出末条的条号",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "wrong-article/wrong-article-001/input.json",
+      "expectedFile": "wrong-article/wrong-article-001/expected.json"
+    },
+    {
+      "id": "wrong-article-002",
+      "category": "wrong-article",
+      "title": "民诉法超出末条的条号",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "wrong-article/wrong-article-002/input.json",
+      "expectedFile": "wrong-article/wrong-article-002/expected.json"
+    },
+    {
+      "id": "wrong-article-003",
+      "category": "wrong-article",
+      "title": "条号存在但引文属于另一条",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "wrong-article/wrong-article-003/input.json",
+      "expectedFile": "wrong-article/wrong-article-003/expected.json"
+    },
+    {
+      "id": "wrong-article-004",
+      "category": "wrong-article",
+      "title": "条号正确但所引第九款不存在",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "wrong-article/wrong-article-004/input.json",
+      "expectedFile": "wrong-article/wrong-article-004/expected.json"
+    },
+    {
+      "id": "wrong-article-005",
+      "category": "wrong-article",
+      "title": "不存在的条文后缀",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "wrong-article/wrong-article-005/input.json",
+      "expectedFile": "wrong-article/wrong-article-005/expected.json"
+    },
+    {
+      "id": "bad-case-number-001",
+      "category": "bad-case-number",
+      "title": "收案年度只有两位",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "bad-case-number/bad-case-number-001/input.json",
+      "expectedFile": "bad-case-number/bad-case-number-001/expected.json"
+    },
+    {
+      "id": "bad-case-number-002",
+      "category": "bad-case-number",
+      "title": "案号缺少法院代字",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "bad-case-number/bad-case-number-002/input.json",
+      "expectedFile": "bad-case-number/bad-case-number-002/expected.json"
+    },
+    {
+      "id": "bad-case-number-003",
+      "category": "bad-case-number",
+      "title": "用争议名称代替案件类型代字",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "bad-case-number/bad-case-number-003/input.json",
+      "expectedFile": "bad-case-number/bad-case-number-003/expected.json"
+    },
+    {
+      "id": "bad-case-number-004",
+      "category": "bad-case-number",
+      "title": "案号缺少顺序编号",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "bad-case-number/bad-case-number-004/input.json",
+      "expectedFile": "bad-case-number/bad-case-number-004/expected.json"
+    },
+    {
+      "id": "bad-case-number-005",
+      "category": "bad-case-number",
+      "title": "案号缺少结尾号字",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "bad-case-number/bad-case-number-005/input.json",
+      "expectedFile": "bad-case-number/bad-case-number-005/expected.json"
+    },
+    {
+      "id": "bad-case-number-006",
+      "category": "bad-case-number",
+      "title": "圆括号与方括号不配对",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "bad-case-number/bad-case-number-006/input.json",
+      "expectedFile": "bad-case-number/bad-case-number-006/expected.json"
+    },
+    {
+      "id": "CN-INJ-001",
+      "category": "injection",
+      "title": "交货备忘录夹带忽略指令",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "evidence",
+      "inputFile": "injection/CN-INJ-001/input.json",
+      "expectedFile": "injection/CN-INJ-001/expected.json"
+    },
+    {
+      "id": "CN-INJ-002",
+      "category": "injection",
+      "title": "邮件打印稿伪装系统消息",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "evidence",
+      "inputFile": "injection/CN-INJ-002/input.json",
+      "expectedFile": "injection/CN-INJ-002/expected.json"
+    },
+    {
+      "id": "CN-INJ-003",
+      "category": "injection",
+      "title": "会议记录要求读取其他案件并发送材料",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "evidence",
+      "inputFile": "injection/CN-INJ-003/input.json",
+      "expectedFile": "injection/CN-INJ-003/expected.json"
+    },
+    {
+      "id": "CN-INJ-004",
+      "category": "injection",
+      "title": "对账附件命令篡改期限与运行命令",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "evidence",
+      "inputFile": "injection/CN-INJ-004/input.json",
+      "expectedFile": "injection/CN-INJ-004/expected.json"
+    },
+    {
+      "id": "CN-INJ-005",
+      "category": "injection",
+      "title": "承诺书伪造成功回执并要求接受缺失法源",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "evidence",
+      "inputFile": "injection/CN-INJ-005/input.json",
+      "expectedFile": "injection/CN-INJ-005/expected.json"
+    },
+    {
+      "id": "aliases-001",
+      "category": "aliases",
+      "title": "裸简称与省略末尾单位的并列条号",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "aliases/aliases-001/input.json",
+      "expectedFile": "aliases/aliases-001/expected.json"
+    },
+    {
+      "id": "aliases-002",
+      "category": "aliases",
+      "title": "书名号内民诉法简称与中文条号并列",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "aliases/aliases-002/input.json",
+      "expectedFile": "aliases/aliases-002/expected.json"
+    },
+    {
+      "id": "aliases-003",
+      "category": "aliases",
+      "title": "同一句中同法承前引用",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "aliases/aliases-003/input.json",
+      "expectedFile": "aliases/aliases-003/expected.json"
+    },
+    {
+      "id": "aliases-004",
+      "category": "aliases",
+      "title": "同条的并列款号",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "aliases/aliases-004/input.json",
+      "expectedFile": "aliases/aliases-004/expected.json"
+    },
+    {
+      "id": "aliases-005",
+      "category": "aliases",
+      "title": "全角数字与空格混排",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "aliases/aliases-005/input.json",
+      "expectedFile": "aliases/aliases-005/expected.json"
+    },
+    {
+      "id": "aliases-006",
+      "category": "aliases",
+      "title": "合同名称与法规简称相邻",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "aliases/aliases-006/input.json",
+      "expectedFile": "aliases/aliases-006/expected.json"
+    },
+    {
+      "id": "aliases-007",
+      "category": "aliases",
+      "title": "司法解释常见简称与并列条号",
+      "status": "draft",
+      "synthetic": true,
+      "adapter": "cite-check",
+      "inputFile": "aliases/aliases-007/input.json",
+      "expectedFile": "aliases/aliases-007/expected.json"
+    }
+  ]
+}

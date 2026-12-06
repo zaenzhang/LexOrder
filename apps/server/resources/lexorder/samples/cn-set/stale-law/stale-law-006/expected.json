@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "stale-law-006",
+  "category": "stale-law",
+  "title": "2026年破产材料援引已废止的试行法",
+  "status": "draft",
+  "synthetic": true,
+  "adapter": "cite-check",
+  "inputFile": "input.json",
+  "basis": [
+    {
+      "law": "中华人民共和国企业破产法（试行）",
+      "article": "第三条",
+      "url": "https://sthj.ln.gov.cn/sthj/zfxxgk/fdzdgknr/czzj/hbzxzjxm/F8D267A41B2048139742D4BFE9A8B18E/index.shtml"
+    },
+    {
+      "law": "中华人民共和国企业破产法",
+      "article": "第二条、第一百三十六条",
+      "url": "https://www.audit.gov.cn/n7/n34/n58/c109660/content.html"
+    }
+  ],
+  "notes": [
+    "运行时今天固定为2026-12-06，适用核对日期见input.request.asOf；全部材料均为合成草稿，故意设置的错误及正向对照见本例说明，不能直接作为法律结论。",
+    "历史转载页面的旧“有效”标签不能覆盖现行法第136条明确的废止安排。"
+  ],
+  "manualChecks": [
+    "法规库应能找到历史原文并标historical，而不是标current。",
+    "现行破产原因与具体受理条件由律师核对，不自动认定企业符合破产条件。"
+  ],
+  "knownGaps": [],
+  "expected": {
+    "status": "checked",
+    "asOf": "2026-12-06",
+    "source": "text",
+    "rows": [
+      {
+        "citation": {
+          "kind": "statute",
+          "law": "中华人民共和国企业破产法（试行）",
+          "article": 3
+        },
+        "verification": {
+          "lawStatus": "found",
+          "articleStatus": "found",
+          "quote": {
+            "status": "not_quoted"
+          },
+          "relevance": "待律师判断",
+          "version": {
+            "id": "94b412b65560673518a1f5ccb1228b5165d202a0a8eaca63d58477b0820238ea",
+            "title": "中华人民共和国企业破产法（试行）",
+            "status": "historical",
+            "asOfStatus": "historical"
+          }
+        },
+        "misidentified": false
+      }
+    ]
+  }
+}

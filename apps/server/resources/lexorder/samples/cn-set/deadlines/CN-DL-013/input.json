@@ -1,0 +1,18 @@
+{
+  "status": "draft",
+  "synthetic": true,
+  "scenario": {
+    "status": "draft",
+    "synthetic": true,
+    "text": "纯合成材料：虚构样本当事人013与虚构云朵示例有限公司（均不存在）的国内民事纠纷。假定本方在中国内地有住所，可上诉的一审判决已于2026-12-18直接有效送达，本例只比较期限计算，不认定真实送达或案件。"
+  },
+  "request": {
+    "workspaceId": "synthetic-cn-samples",
+    "ruleId": "civil-judgment-appeal-15d",
+    "triggerDate": "2026-12-18",
+    "options": {
+      "serviceMethod": "personal",
+      "makeupWorkdayCounts": true
+    }
+  }
+}

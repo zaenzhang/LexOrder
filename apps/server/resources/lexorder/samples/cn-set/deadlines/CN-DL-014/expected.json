@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "id": "CN-DL-014",
+  "category": "deadlines",
+  "title": "2026劳动节首日到期的十日裁定上诉期间",
+  "status": "draft",
+  "synthetic": true,
+  "adapter": "deadline",
+  "inputFile": "input.json",
+  "basis": [
+    {
+      "law": "中华人民共和国民事诉讼法",
+      "article": "第一百七十一条第二款",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+    },
+    {
+      "law": "中华人民共和国民事诉讼法",
+      "article": "第一百五十七条第二款",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+    },
+    {
+      "law": "中华人民共和国民事诉讼法",
+      "article": "第八十五条",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+    },
+    {
+      "law": "国务院办公厅关于2026年部分节假日安排的通知",
+      "article": "第四项（劳动节）",
+      "url": "https://www.gov.cn/zhengce/zhengceku/202511/content_7047091.htm"
+    },
+    {
+      "law": "国务院办公厅关于2026年部分节假日安排的通知",
+      "article": "第四项（劳动节）（官方转载交叉核对）",
+      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202511/t20251104_4258873.html"
+    }
+  ],
+  "notes": [
+    "所有案情、当事人均虚构；预期值手工推算，未调用TS期限实现或样本运行脚本产生。",
+    "04-22至04-30为9日，05-01为第10日。",
+    "05-01至05-05放假，05-06为首个工作日；不能把05-09补班日误当作顺延目标。",
+    "coveredYears表示当前服务已加载的日历年份，故为[2025,2026,2027]，不是只列本例经过的年份。"
+  ],
+  "manualChecks": [
+    "核对输入中的有效送达日和可上诉裁定及十日期间前提；不由提醒短信推定送达。",
+    "逐日数公历日，核对通知中的放假区间和补班覆盖关系；期间内部的休息日仍计入。",
+    "回执cutoff按全天期限格式展示；实际提交的受理时间、电子系统规则和法院通知另行核对。"
+  ],
+  "knownGaps": [],
+  "expected": {
+    "status": "calculated",
+    "jurisdiction": "cn-mainland",
+    "timeZone": "Asia/Shanghai",
+    "ruleStatus": "draft",
+    "rule": {
+      "id": "civil-order-appeal-10d",
+      "status": "draft",
+      "amount": 10,
+      "unit": "day"
+    },
+    "triggerDate": "2026-04-21",
+    "nominalDue": "2026-05-01",
+    "due": "2026-05-06",
+    "extended": true,
+    "covered": true,
+    "coveredYears": [
+      2025,
+      2026,
+      2027
+    ],
+    "warnings": [],
+    "details": {
+      "status": "draft",
+      "nominalDue": "2026-05-01",
+      "covered": true,
+      "coveredYears": [
+        2025,
+        2026,
+        2027
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ]
+    },
+    "receipt": {
+      "deadlineDay": "2026-05-06",
+      "cutoff": "2026-05-06T23:59:59+08:00",
+      "timeZone": "Asia/Shanghai",
+      "input": {
+        "workspaceId": "synthetic-cn-samples",
+        "ruleId": "civil-order-appeal-10d",
+        "triggerDate": "2026-04-21",
+        "options": {
+          "serviceMethod": "personal",
+          "makeupWorkdayCounts": true
+        },
+        "status": "draft"
+      }
+    }
+  }
+}
