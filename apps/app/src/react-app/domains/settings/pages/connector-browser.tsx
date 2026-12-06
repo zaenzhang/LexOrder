@@ -1,3 +1,4 @@
+import { useJurisdictionOrder } from "@/lexorder/use-jurisdiction-order";
 import { cloneElement, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -103,6 +104,7 @@ function Brand({ name, slug, src }: { name: string; slug?: string; src?: string 
 
 export function ConnectorBrowser(props: ExtensionsViewProps) {
   const { client, storageWorkspaceId: workspaceId } = props;
+  const jurisdictions = useJurisdictionOrder(client, workspaceId);
   const mcp = props.mcpView.props;
   const cache = useQueryClient(), platform = usePlatform();
   const [params, setParams] = useSearchParams();
@@ -176,7 +178,7 @@ export function ConnectorBrowser(props: ExtensionsViewProps) {
     if (connectorDefinitions.some(value => value.id === provider.id)) continue;
     catalog.push({ id: `cloud:${provider.id}`, name: provider.name, description: t("connectors.files_description"), category: "files", icon: <Brand name={provider.name} slug={provider.id} />, target: { kind: "storage", storageKind: "oauth", provider }, installed: false });
   }
-  for (const provider of legalResearchProviders) catalog.push({ id: `research:${provider.id}`, name: provider.name, description: t("catalog.browser_login_website", { website: new URL(provider.researchUrl).hostname }), category: "legal", popular: popularConnector(provider.id), icon: <Brand name={provider.name} />, target: { kind: "research", provider }, installed: false });
+  for (const provider of jurisdictions.order(legalResearchProviders, item => item.countries)) catalog.push({ id: `research:${provider.id}`, name: provider.name, description: t("catalog.browser_login_website", { website: new URL(provider.researchUrl).hostname }), category: "legal", popular: popularConnector(provider.id), icon: <Brand name={provider.name} />, target: { kind: "research", provider }, installed: false });
   const installed: Item[] = [...catalog, ...customItems].filter(item => item.installed);
   for (const connection of storage.data?.connections ?? []) {
     // Native account roots already have one entry above. Named folder views remain separate.

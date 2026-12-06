@@ -4,6 +4,16 @@
   "note": "Source-defined routes and visible settings for the build that bundles this file. Runtime, platform, account and permissions can restrict them.",
   "dialogs": [
     {
+      "id": "lexorder-multi-jurisdiction",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/multi-jurisdiction-editor.tsx"
+    },
+    {
+      "id": "lexorder-case-card",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/matter/case-card.tsx"
+    },
+    {
       "id": "lexorder-arbitration-forum",
       "guide": "18-arbitration.md",
       "source": "apps/app/src/lexorder/arbitration/forum-picker.tsx"

@@ -1,3 +1,5 @@
+import type { MultiJurisdictionCiteCheckReport as CiteCheckReport } from "@legalwork/types/lexorder-multi-cite-check";
+import { JurisdictionCoverage } from "./jurisdiction-coverage";
 import { useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, FileSearch, RefreshCw, X } from "lucide-react";
@@ -16,7 +18,6 @@ import {
   CITE_CHECK_MAX_TEXT,
   type CiteCheckCitation,
   type CiteCheckLocation,
-  type CiteCheckReport,
   type CiteCheckRow,
 } from "@legalwork/types/lexorder-cite-check";
 import {
@@ -38,7 +39,7 @@ const chinese = {
   docx_invalid: "请选择有效的 .docx 文档。",
   text_limit: "每次最多核对 {limit} 个字符。",
   date: "版本核对日期",
-  date_hint: "留空使用北京时间当天。",
+  date_hint: "留空先用案件的资料核对日期；案件未设置时，使用北京时间当天。",
   submit: "开始核对",
   submitting: "正在核对…",
   refresh: "刷新结果",
@@ -367,7 +368,7 @@ function ScopedCiteCheckPanel({ initialText = "", ...scope }: CiteCheckPanelProp
           <Label htmlFor={dateId}>{label("date")}</Label>
           <Input id={dateId} type="date" className="w-auto" lang="zh-CN" value={asOf}
             aria-describedby={dateHint} disabled={submit.isPending} onChange={event => setAsOf(event.target.value)} />
-          <p id={dateHint} className="text-xs text-muted-foreground">{label("date_hint")}</p>
+          <p id={dateHint} className="text-xs text-muted-foreground">{t("lexorder.multi_cite_date_hint")}</p>
         </div>
         <Button type="submit" disabled={busy || !ready}>
           <FileSearch />{label(submit.isPending ? "submitting" : "submit")}
@@ -377,7 +378,11 @@ function ScopedCiteCheckPanel({ initialText = "", ...scope }: CiteCheckPanelProp
     <div className="space-y-3 border-t border-border pt-4" aria-busy={busy || reportQuery.isFetching}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div aria-live="polite" className="space-y-1">
-          {report && <p className="font-medium">{label(report.status, { count: report.rows.length })}</p>}
+          {report && <p className="font-medium">{report.status === "no_references"
+            ? report.jurisdictionCoverage?.profiles.length === 0
+              ? t("lexorder.multi_cite_no_profiles")
+              : t("lexorder.multi_cite_no_references")
+            : label(report.status, { count: report.rows.length })}</p>}
           {completed && <p className="text-xs text-muted-foreground">{label("report_details", {
             source: label(completed.source),
             checkedAt: reportDateTime.format(new Date(completed.checkedAt)),
@@ -397,6 +402,7 @@ function ScopedCiteCheckPanel({ initialText = "", ...scope }: CiteCheckPanelProp
           }}><Download />{label(download.isPending ? "exporting" : "export")}</Button>
         </div>
       </div>
+      {completed && <JurisdictionCoverage coverage={completed.jurisdictionCoverage} />}
       {reportQuery.isError && <p role="alert" className="text-sm text-destructive">{label("load_error")}</p>}
       {actionError && <p role="alert" className="text-sm text-destructive">{actionError === "permission_denied" ? t("tool_run.permission_denied") : label(actionError)}</p>}
       {report?.status === "checked" && <ResultTable key={report.id} rows={report.rows} busy={busy} onMark={row => {

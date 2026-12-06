@@ -1,3 +1,5 @@
+import { describeLegalContext } from "../lexorder/jurisdiction-map.js";
+import { MultiJurisdictionCiteCheckReportSchema as CiteCheckReportSchema } from "@legalwork/types/lexorder-multi-cite-check";
 import {
   CorrespondenceEvidenceInputSchema,
   CorrespondenceImportIdSchema,
@@ -26,7 +28,7 @@ import { LateInterestInputSchema } from "../lexorder/calc/late-interest.js";
 import { CnDeadlineRequestSchema } from "../lexorder/deadlines/service.js";
 import { LexorderReviewPackImportSchema } from "@legalwork/types/lexorder-review-pack";
 import { ResearchSourcesFilterSchema } from "../lexorder/research-sources.js";
-import { CiteCheckReportSchema, CiteCheckToolInputSchema } from "@legalwork/types/lexorder-cite-check";
+import { CiteCheckToolInputSchema } from "@legalwork/types/lexorder-cite-check";
 import { ExpressTrackingInputSchema, ServiceRecordInputSchema } from "@legalwork/types/lexorder-service";
 import { Plugin } from "@opencode/plugin";
 import { z } from "zod";
@@ -127,11 +129,9 @@ export default Plugin.define({
           const result = await request("GET", await casePath(context) + "/legal-context", undefined, context);
           if (!result.ok) return null;
           const { context: legal } = LegalContextViewSchema.parse(result.referenceData);
-          const message = legal.forum === "cn-hk"
-            ? "香港内容尚未提供，不要套用内地法。"
-            : legal.forum === "cn-mainland"
-              ? "本案已选择中国内地法域；具体准据法仍按案件事实核对。用 lexorder_deadline_rules 读取规则，用 lexorder_deadline_calculate 计算并按律师明确要求登记。"
-              : "本案未设置法域。请结合已知案情确定适用法，避免从界面语言推断。";
+          const message = describeLegalContext(legal) + (legal.forum === "cn-mainland"
+            ? "\n内地程序期限沿用 lexorder_deadline_rules 和 lexorder_deadline_calculate；先核对触发事实，依法院地规则处理，不能从实体准据法自动推算。"
+            : "\n未配置的期限规则由律师核对；不要从界面语言推断法域。");
           const forum = legal.forumDetails;
           const institution = forum?.kind === "arbitration-institution"
             ? "受理机关记录：仲裁机构；名称=" + JSON.stringify(forum.institutionName ?? "未填")
@@ -199,6 +199,13 @@ export default Plugin.define({
         permission: "domain",
         execute: ({ update }, context) => toolResult(async () =>
           request(update === undefined ? "GET" : "PUT", await casePath(context) + "/matter-facts", update, context)),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_case_card",
+        description: "读取当前案件的只读案件卡；更正资料请使用案件信息接口，案件卡不回写。",
+        schema: z.strictObject({}),
+        permission: "domain",
+        execute: (_input, context) => toolResult(async () => request("GET", await casePath(context) + "/case-card", undefined, context)),
       }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_legal_forum",
@@ -408,7 +415,7 @@ editor.add(nativeTool(ctx, {
 }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_cite_check",
-        description: "核对当前对话稿件中的中国内地法条、引文和版本，并定位识别出的案号。请传入原文，asOf 可指定核对日期。法条能否支持论点由律师判断。",
+        description: "按当前案件法院地、准据法和比较法的引注档案并集识别稿件引用。中国内地法条沿用原文与版本核对；其他法域仅识别格式，多个档案命中时待核。请传入原文，asOf 可指定核对日期；留空先用案件日期，再用北京时间当天。是否适用及能否支持论点由律师判断。",
         schema: CiteCheckToolInputSchema,
         permission: "domain",
         execute: (input, context) => toolResult(async () => {

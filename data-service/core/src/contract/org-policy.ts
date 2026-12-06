@@ -180,6 +180,15 @@ type OrgPolicyDefinition = {
   schema: z.ZodType;
 };
 
+const lexorderLawCode = z.string().trim().min(1).max(120)
+  .refine(value => !/[\u0000-\u001f\u007f]/u.test(value), "法域名称不能包含换行或控制字符。");
+const lexorderLawList = z.array(lexorderLawCode).max(32);
+const LexorderOrgDefaultsSchema = z.strictObject({
+  forum: z.enum(["cn-mainland", "cn-hk"]).nullable().optional(),
+  governingLaw: lexorderLawList.optional(),
+  comparative: lexorderLawList.optional(),
+}).refine(value => Object.values(value).some(item => item !== undefined), "请至少设置一项默认法域。");
+
 const enforced = ["enforced"] as const;
 const both = ["enforced", "default"] as const;
 
@@ -233,7 +242,8 @@ export const orgPolicyDefinitions = {
   "personalization.personality": { section: "personalisation", scope: "server", modes: both, schema: z.enum(["pragmatic", "professional", "friendly", "candid"]) },
   "reviews.defaults": { section: "reviews", scope: "server", modes: both, schema: ReviewDefaultsSchema },
   "branding": { section: "customization", scope: "app", modes: both, schema: BrandingSchema },
-  "language": { section: "language", scope: "app", modes: both, schema: z.enum(["en", "de"]) },
+  "language": { section: "language", scope: "app", modes: both, schema: z.enum(["en", "de", "zh"]) },
+  "lexorder.defaults": { section: "customization", scope: "app", modes: ["default"], schema: LexorderOrgDefaultsSchema },
   "notifications": { section: "notifications", scope: "app", modes: both, schema: NotificationsSchema },
 
   /** The firm's own providers, for every member. */

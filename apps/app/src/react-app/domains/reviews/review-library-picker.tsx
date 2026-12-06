@@ -1,3 +1,5 @@
+import { jurisdictionCodesFromTags } from "@legalwork/types/lexorder-multi-jurisdiction";
+import { useJurisdictionOrder } from "@/lexorder/use-jurisdiction-order";
 import { useLocale } from "@/i18n/use-locale";
 import { ContentLanguageNote } from "@/lexorder/content-language-note";
 import { resolveContentLocale } from "@/lexorder/content-locale";
@@ -23,6 +25,7 @@ export function ReviewLibraryDialog({ client, workspaceId, review, onClose, onWr
 const interfaceLanguage = useLocale();
 const { contentLanguage: language } = resolveContentLocale("builtin-review", { interfaceLanguage });
   const cache = useQueryClient();
+  const jurisdictions = useJurisdictionOrder(client, workspaceId);
   const query = useQuery({ queryKey: ["review-library", workspaceId, language], queryFn: () => client.reviewLibrary(workspaceId, language) });
   const [view, setView] = useState<"sets" | "prompts">("sets");
   const [search, setSearch] = useState("");
@@ -30,8 +33,13 @@ const { contentLanguage: language } = resolveContentLocale("builtin-review", { i
   const [selected, setSelected] = useState("");
   const [editing, setEditing] = useState<ReviewLibraryEntry | null>(null);
   const entries = (query.data?.entries ?? []).filter(entry => source === "all" || entry.source === source);
-  const sets = entries.filter(entry => reviewLibraryKind(entry) === "set");
-  const prompts = reviewLibraryPrompts(entries);
+  const sets = jurisdictions.order(
+    entries.filter(entry => reviewLibraryKind(entry) === "set"),
+    entry => jurisdictionCodesFromTags(entry.tags),
+  );
+  const prompts = jurisdictions.order(reviewLibraryPrompts(entries), item =>
+    jurisdictionCodesFromTags([...item.entry.tags, ...item.sets.flatMap(set => set.tags)]),
+  );
   const choices = (view === "sets" ? sets.map(entry => ({ id: entry.id, entry, title: entry.name, description: entry.description, columns: entry.columns }))
     : prompts.map(item => ({ id: item.id, entry: item.entry, title: item.column.label, description: item.column.question, columns: [item.column] })))
     .filter(item => `${item.title} ${item.description} ${item.entry.tags.join(" ")} ${item.columns.map(column => `${column.label} ${column.question}`).join(" ")}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));

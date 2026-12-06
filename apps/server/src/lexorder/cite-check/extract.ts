@@ -510,8 +510,14 @@ function location(paragraph: Paragraph, start: number, end: number) {
   return { paragraph: paragraph.number, page: paragraph.page, part: paragraph.part, start, end };
 }
 
-export function extractCitations(input: { text: string } | { docx: Uint8Array }, lawNames: readonly string[] = []): CiteCheckCitation[] {
-  const paragraphs = "text" in input ? plainParagraphs(input.text) : docxParagraphs(input.docx);
+export function readCitationParagraphs(input: { text: string } | { docx: Uint8Array }): Paragraph[] {
+  return "text" in input ? plainParagraphs(input.text) : docxParagraphs(input.docx);
+}
+
+export function extractCitations(
+  input: { text: string } | { docx: Uint8Array }, lawNames: readonly string[] = [],
+  paragraphs: Paragraph[] = readCitationParagraphs(input),
+): CiteCheckCitation[] {
   const grammar = cachedGrammar ??= readGrammar();
   const { known, prefix } = lawPatterns(lawNames, grammar);
   const citations: CiteCheckCitation[] = [];

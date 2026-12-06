@@ -1,3 +1,4 @@
+import { CaseCardButton } from "@/lexorder/matter/case-card";
 import { MailImportDialog } from "@/lexorder/mail/mail-import-dialog";
 import { WechatImport } from "@/lexorder/wechat/wechat-import";
 import { BillingPanel } from "@/lexorder/billing/billing-panel";
@@ -184,6 +185,7 @@ export function ProjectHome(props: {
             <LegalContextBadge client={client} workspaceId={workspaceId} />
             <LegalForumPicker key={workspaceId} client={client} workspaceId={workspaceId} />
             <MatterFactsButton client={client} workspaceId={workspaceId} />
+            <CaseCardButton key={workspaceId} client={client} workspaceId={workspaceId} />
             <DraftingTemplatePicker key={workspaceId} client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />
             <SmsInboxButton client={client} workspaceId={workspaceId}
               onAskAssistant={props.onAskSmsAssistant && (input => props.onAskSmsAssistant?.({ ...input, workspaceId }))} />

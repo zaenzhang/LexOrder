@@ -2409,12 +2409,12 @@ export function SessionRoute() {
     setCreateWorkspaceBusy(true);
     setCreateWorkspaceError(null);
     try {
-      const { legalJurisdiction, ...createInput } = input;
+      const { legalJurisdiction, legalContextDefaults, ...createInput } = input;
       const list = await client.createLocalWorkspace({ ...createInput, preset: "starter" });
       const id = resolveWorkspaceListSelectedId(list);
       const created = list.workspaces.find(workspace => workspace.id === id);
       if (!created || !id) throw new Error(t("session_route.create_server_unavailable"));
-      await saveCreatedProjectJurisdiction(client, id, legalJurisdiction);
+      await saveCreatedProjectJurisdiction(client, id, legalJurisdiction, legalContextDefaults);
       setLegacySelectedWorkspaceId(id);
       writeActiveWorkspaceId(id);
       if (isDesktopRuntime()) {

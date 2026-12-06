@@ -1,20 +1,28 @@
+import {
+  MultiJurisdictionCiteCheckReportSchema as CiteCheckReportSchema,
+  type MultiJurisdictionCiteCheckReport as CiteCheckReport,
+  caseJurisdictions,
+} from "../multi-jurisdiction-schema.js";
+import { readLegalContext } from "../legal-context-store.js";
+import {
+  extractMultiJurisdictionCitations, loadCitationProfiles, verifyJurisdictionCitation,
+  type MultiJurisdictionExtraction,
+} from "./multi-jurisdiction.js";
 import { createHash, randomUUID } from "node:crypto";
 import {
   CITE_CHECK_MAX_DOCX_BYTES,
   CITE_CHECK_XLSX_MIME,
-  CiteCheckReportSchema,
   type CiteCheckExport,
   type CiteCheckInput,
   type CiteCheckMarkInput,
-  type CiteCheckReport,
   type CiteCheckRow,
 } from "../schema.js";
 import { ApiError } from "../../errors.js";
 import { withFileWriteLock } from "../../file-write-lock.js";
 import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
 import { exportCiteCheckWorkbook } from "./export.js";
-import { CiteCheckExtractError, extractCitations } from "./extract.js";
-import { loadCiteCheckLibrary, verifyCitation } from "./verify.js";
+import { CiteCheckExtractError, extractCitations, readCitationParagraphs } from "./extract.js";
+import { loadCiteCheckLibrary } from "./verify.js";
 
 const MAX_CITATIONS = 1500;
 const chinaDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" });
@@ -46,25 +54,34 @@ export async function runCiteCheck(
   const path = await reportPath(root, sessionId);
   return withFileWriteLock(path, async () => {
     signal?.throwIfAborted();
-    const library = await loadCiteCheckLibrary();
-    let citations;
+    const [library, context, profiles] = await Promise.all([
+      loadCiteCheckLibrary(), readLegalContext(root), loadCitationProfiles(),
+    ]);
+    let extraction: MultiJurisdictionExtraction;
     try {
-      citations = extractCitations(source, library.lawNames);
+      const paragraphs = readCitationParagraphs(source);
+      const mainland = caseJurisdictions(context).includes("cn-mainland")
+        ? extractCitations(source, library.lawNames, paragraphs) : [];
+      extraction = extractMultiJurisdictionCitations(paragraphs, context, mainland, profiles);
     } catch (error) {
       if (!(error instanceof CiteCheckExtractError)) throw error;
       throw new ApiError(400, "lexorder_cite_check_docx", error.message);
     }
-    if (citations.length > MAX_CITATIONS) {
+    if (extraction.citations.length > MAX_CITATIONS) {
       throw new ApiError(413, "lexorder_cite_check_count", "一次最多核对 1500 处引用，请分段核对。");
     }
     const now = new Date();
     const today = chinaDate.format(now);
-    const metadata = { id: randomUUID(), asOf: input.asOf ?? today, checkedAt: now.toISOString(), source: input.kind };
+    const metadata = {
+      id: randomUUID(), asOf: input.asOf ?? context.asOf ?? today,
+      checkedAt: now.toISOString(), source: input.kind,
+      jurisdictionCoverage: extraction.coverage,
+    };
     const rows: CiteCheckRow[] = [];
-    for (const citation of citations) {
+    for (const citation of extraction.citations) {
       signal?.throwIfAborted();
-      const verification = await verifyCitation(citation, library, metadata.asOf, today);
-      rows.push({ id: String(rows.length + 1), citation, verification, misidentified: false });
+      const verification = await verifyJurisdictionCitation(citation, library, metadata.asOf, today);
+      rows.push({ id: String(rows.length + 1), citation: citation.citation, verification, misidentified: false });
     }
     const report = CiteCheckReportSchema.parse(rows.length
       ? { ...metadata, status: "checked", rows }

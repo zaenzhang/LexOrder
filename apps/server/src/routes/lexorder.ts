@@ -1,3 +1,6 @@
+import { readLexorderOrgDefaults, initializeMatterLegalContext } from "../lexorder/org-defaults.js";
+import { NewMatterLegalContextInitializationSchema } from "../lexorder/org-defaults-schema.js";
+import { readCaseCard } from "../lexorder/matter/case-card.js";
 import { registerLexorderNotifyRoutes } from "../lexorder/notify/routes.js";
 import { registerCorrespondenceRoutes } from "../lexorder/mail/routes.js";
 import type { WechatImportOptions } from "../lexorder/wechat/import.js";
@@ -412,6 +415,20 @@ export function registerLexorderRoutes(options: RouteOptions) {
     assertRedactionWorkspace(ctx, workspace);
     return restoreRedaction(workspace, await input(ctx, RedactionRestoreRequestSchema), ctx.request.signal);
   }));
+  addRoute(routes, "GET", "/lexorder/org-defaults", "client", async ctx => {
+    requireClientScope(ctx, "viewer");
+    const response = jsonResponse(await readLexorderOrgDefaults(config));
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  });
+  workspaceRoute("POST", "legal-context/initialize", async (ctx, workspace) => {
+    const defaults = await input(ctx, NewMatterLegalContextInitializationSchema);
+    const context = await initializeMatterLegalContext(config, workspace.path, defaults);
+    announceSyncChange(config, "projects");
+    scheduleProjectSync(config, 500);
+    return legalContextView(config, workspace, context, false);
+  });
+  workspaceRoute("GET", "case-card", async (_ctx, workspace) => readCaseCard(workspace));
   workspaceRoute("GET", "legal-context", async (ctx, workspace) => legalContextView(
     config, workspace, await readLegalContext(workspace.path), ctx.url.searchParams.get("include") === "calculations",
   ));

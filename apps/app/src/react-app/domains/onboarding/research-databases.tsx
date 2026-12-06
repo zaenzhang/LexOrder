@@ -1,3 +1,4 @@
+import { useJurisdictionOrder } from "@/lexorder/use-jurisdiction-order";
 import { useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, Check, Plus, Search } from "lucide-react";
@@ -26,6 +27,7 @@ export type ResearchDatabasesProps = {
 export function ResearchDatabasesStep(props: ResearchDatabasesProps) {
   const id = useId(), cache = useQueryClient();
   const [country, setCountry] = useState(props.initialCountry);
+  const [filterByCountry, setFilterByCountry] = useState(false);
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [queue, setQueue] = useState<Database[]>([]);
@@ -37,6 +39,7 @@ export function ResearchDatabasesStep(props: ResearchDatabasesProps) {
   const [added, setAdded] = useState<string[]>([]);
   const submitting = useRef(false);
   const { client, workspaceId } = props;
+  const jurisdictions = useJurisdictionOrder(client, workspaceId);
   const available = Boolean(client?.canApprove && workspaceId);
   const installed = useQuery({
     queryKey: ["browser-passwords", client?.baseUrl], enabled: available,
@@ -48,9 +51,10 @@ export function ResearchDatabasesStep(props: ResearchDatabasesProps) {
   const names = new Intl.DisplayNames([currentLocale()], { type: "region" });
   const countries = [...legalResearchCountries].sort((a, b) => (names.of(a) ?? a).localeCompare(names.of(b) ?? b, currentLocale()));
   const query = search.trim().toLocaleLowerCase();
-  const providers = legalResearchProviders.filter(provider => query
-    ? [provider.name, ...provider.aliases].some(value => value.toLocaleLowerCase().includes(query))
-    : provider.countries.includes(country));
+  const providers = jurisdictions.order(legalResearchProviders.filter(provider =>
+    (!filterByCountry || provider.countries.includes(country)) &&
+    (!query || [provider.name, ...provider.aliases].some(value => value.toLocaleLowerCase().includes(query))),
+  ), provider => provider.countries);
   const current = queue[index];
   const configured = (providerId: string) => Boolean(installed.data?.items.some(entry => entry.websites?.some(site => site.providerId === providerId || site.url === legalResearchProviders.find(item => item.id === providerId)?.researchUrl)));
   const begin = (items: Database[]) => { setQueue(items); setIndex(0); setError(""); setCustom(false); setLoginAddress(""); };
@@ -58,9 +62,12 @@ export function ResearchDatabasesStep(props: ResearchDatabasesProps) {
     if (!client || !workspaceId || !current?.loginUrl || submitting.current) return;
     submitting.current = true; setSaving(true); setError("");
     try {
+      const provider = current.providerId ? legalResearchProviders.find(item => item.id === current.providerId) : undefined;
+      const setupCountry = filterByCountry && country ? country
+        : provider?.countries.length === 1 ? provider.countries[0] : "OTHER";
       const result = await client.configureResearchDatabase(workspaceId, current.providerId
-        ? { providerId: current.providerId, country, passwordId, ...(current.needsLoginUrl ? { loginUrl: current.loginUrl } : {}) }
-        : { name: current.name, researchUrl: current.researchUrl, loginUrl: current.loginUrl, country, passwordId });
+        ? { providerId: current.providerId, country: setupCountry, passwordId, ...(current.needsLoginUrl ? { loginUrl: current.loginUrl } : {}) }
+        : { name: current.name, researchUrl: current.researchUrl, loginUrl: current.loginUrl, country: setupCountry, passwordId });
       cache.setQueryData<Awaited<ReturnType<LegalworkServerClient["listBrowserPasswords"]>>>(["browser-passwords", client.baseUrl], previous => ({
         items: [...(previous?.items ?? []).filter(item => item.id !== result.item.id), result.item],
       }));
@@ -107,23 +114,26 @@ export function ResearchDatabasesStep(props: ResearchDatabasesProps) {
     </> : <>
       <div className="space-y-2">
         <label htmlFor={`${id}-country`} className="text-sm font-medium">{t("research.country")}</label>
-        <Select value={country} items={[{ value: "", label: t("research.choose_country") }, ...countries.map(value => ({ value, label: names.of(value) ?? value })), { value: "OTHER", label: t("research.other_country") }]} onValueChange={value => {
-          if (value === null) return;
-          setCountry(value); props.onCountryChange(value); setSearch(""); setSelected([]); setCustom(false); setError("");
-        }}>
+        <Select value={filterByCountry ? country : ""}
+          items={[{ value: "", label: t("lexorder.research_all_jurisdictions") }, ...countries.map(value => ({ value, label: names.of(value) ?? value })), { value: "OTHER", label: t("research.other_country") }]}
+          onValueChange={value => {
+            if (value === null) return;
+            setCountry(value); setFilterByCountry(Boolean(value)); props.onCountryChange(value);
+            setSearch(""); setSelected([]); setCustom(false); setError("");
+          }}>
           <SelectTrigger id={`${id}-country`} className="h-11 w-full data-[size=default]:h-11"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="">{t("research.choose_country")}</SelectItem>
+            <SelectItem value="">{t("lexorder.research_all_jurisdictions")}</SelectItem>
             {countries.map(value => <SelectItem key={value} value={value}>{names.of(value)}</SelectItem>)}
             <SelectItem value="OTHER">{t("research.other_country")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
       {!available ? <p role="status" className="text-sm text-muted-foreground">{t("research.unavailable")}</p> : null}
-      {country && available ? <>
+      {available ? <>
         <div className="space-y-3">
           <h2 className="text-sm font-medium">{t("research.select")}</h2>
-          {country === "MT" && !query ? <p className="text-xs leading-5 text-muted-foreground">{t("research.malta")}</p> : null}
+          {filterByCountry && country === "MT" && !query ? <p className="text-xs leading-5 text-muted-foreground">{t("research.malta")}</p> : null}
           <div className="relative"><Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" />
             <Input aria-label={t("research.search")} placeholder={t("research.search")} value={search} onChange={event => setSearch(event.currentTarget.value)} className="h-10 pl-9" />
           </div>

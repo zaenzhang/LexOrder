@@ -221,6 +221,8 @@ async function fileWorkspace(config: ServerConfig, origin: Pick<SessionOrigin, "
 
 /** First-party tools retain the originating member's access to their own workspace. */
 function workspaceToolPath(method: string, pathname: string): string | null {
+  const caseCard = method === "GET" ? pathname.match(/^\/lexorder\/workspaces\/([^/]+)\/case-card$/) : null;
+  if (caseCard) return decodeURIComponent(caseCard[1]);
   const lexorder = pathname.match(/^\/lexorder\/workspaces\/([^/]+)\/(.+)$/);
   if (lexorder) {
     const route = lexorder[2];

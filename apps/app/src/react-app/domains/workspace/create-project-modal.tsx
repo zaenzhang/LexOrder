@@ -1,3 +1,6 @@
+import type { LexorderOrgDefaults } from "@legalwork/types/lexorder-org-defaults";
+import { jurisdictionLabel } from "@legalwork/types/lexorder-multi-jurisdiction";
+import { memberLegalContextDefaults, newMatterForumPreview, useLexorderOrgDefaults } from "@/lexorder/org-defaults-client";
 import { useLocale } from "@/i18n/use-locale";
 import { resolveContentLocale } from "@/lexorder/content-locale";
 
@@ -38,6 +41,7 @@ import { t } from "@/i18n";
 export type CreateProjectInput = {
   name: string;
   legalJurisdiction?: LegalJurisdiction | null;
+  legalContextDefaults?: LexorderOrgDefaults;
   templateId?: string | null;
   projectFields?: ProjectField[];
   templateLanguage: "en" | "de";
@@ -69,9 +73,13 @@ export function CreateProjectModal(props: {
   const [initializeFromFolders, setInitializeFromFolders] = useState(false);
   const [remotePicker, setRemotePicker] = useState(false);
   const [name, setName] = useState("");
-  const defaultForum = useDefaultLegalContext(state => state.forum);
+  const personalLegalContext = useDefaultLegalContext();
+  const orgDefaults = useLexorderOrgDefaults(props.client, props.open);
   const [jurisdiction, setJurisdiction] = useState<LegalJurisdiction | null | undefined>();
-  const forum = jurisdiction === undefined ? defaultForum : jurisdiction;
+  const forum = newMatterForumPreview(jurisdiction, personalLegalContext, orgDefaults.data?.context);
+  const memberDefaults = memberLegalContextDefaults(personalLegalContext);
+  const governingLawPreview = orgDefaults.data?.context?.governingLaw ?? (forum === null ? [] : [forum]);
+  const comparativePreview = orgDefaults.data?.context?.comparative ?? [];
 const interfaceLanguage = useLocale();
 const { contentLanguage: templateLanguage } = resolveContentLocale("project-template", { interfaceLanguage, jurisdiction: forum });
 
@@ -159,7 +167,8 @@ const { contentLanguage: templateLanguage } = resolveContentLocale("project-temp
               name: (name.trim() || (folder.trim() ? folderNameFromPath(folder.trim()) : remoteFolders[0]?.name) || "Project").slice(0, 120),
               ...(editedFields !== null ? { projectFields: editedFields } : { templateId }),
               templateLanguage,
-              legalJurisdiction: forum,
+              legalJurisdiction: jurisdiction,
+              legalContextDefaults: memberDefaults,
               initializeFromFolders: setup,
               remoteFolders: remoteFolders.map(({ sourceWorkspaceId, connectionId, path }) => ({ sourceWorkspaceId, connectionId, path })),
               folderMode: folder.trim() ? "selected" : "default",
@@ -172,6 +181,17 @@ const { contentLanguage: templateLanguage } = resolveContentLocale("project-temp
             <InputGroupInput autoFocus required={!setup} maxLength={120} aria-label={t("projects.name")} placeholder={t(setup ? "projects.setup.name_placeholder" : "projects.name")} value={name} disabled={props.submitting} className="h-full px-4 text-base" onChange={(event) => setName(event.target.value)} />
           </InputGroup>
           <CreateProjectJurisdiction value={forum} onChange={setJurisdiction} disabled={props.submitting} />
+          <div className="space-y-1 text-xs text-[var(--lw-text-secondary)]" aria-live="polite">
+            {orgDefaults.isFetching ? <p>{t("lexorder.firm_jurisdiction_loading")}</p>
+              : orgDefaults.isError ? <p>{t("lexorder.firm_jurisdiction_unavailable")}</p>
+              : orgDefaults.data?.context && <p>{t("lexorder.firm_jurisdiction_origin", {
+                organization: orgDefaults.data.orgName || t("lexorder.current_server_firm"),
+              })}</p>}
+            <p>{t("lexorder.new_matter_laws_preview", {
+              governingLaw: governingLawPreview.length ? governingLawPreview.map(jurisdictionLabel).join("、") : t("lexorder.jurisdiction_unset"),
+              comparative: comparativePreview.length ? comparativePreview.map(jurisdictionLabel).join("、") : t("lexorder.jurisdiction_unset"),
+            })}</p>
+          </div>
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-x-3">
               <ProjectTemplateSelect compact value={templateId} onChange={changeTemplate} disabled={props.submitting || !catalog.ready} />

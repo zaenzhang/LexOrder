@@ -1,3 +1,5 @@
+import { jurisdictionCodesFromTags } from "@legalwork/types/lexorder-multi-jurisdiction";
+import { useJurisdictionOrder } from "@/lexorder/use-jurisdiction-order";
 import { ReviewPackImport } from "@/lexorder/review-pack-import";
 import { useLocale } from "@/i18n/use-locale";
 import { ContentLanguageNote } from "@/lexorder/content-language-note";
@@ -35,6 +37,7 @@ export function ReviewPromptLibrary({ client, workspaceId, onShareSet, teamLibra
 const interfaceLanguage = useLocale();
 const { contentLanguage: language } = resolveContentLocale("builtin-review", { interfaceLanguage });
   const queryClient = useQueryClient();
+  const jurisdictions = useJurisdictionOrder(client, workspaceId);
   const layout = useIntegrationLibraryLayout();
   const query = useQuery({ queryKey: ["review-library", workspaceId, language], queryFn: () => client.reviewLibrary(workspaceId, language) });
   const [view, setView] = useState<"sets" | "prompts">("sets");
@@ -51,8 +54,13 @@ const { contentLanguage: language } = resolveContentLocale("builtin-review", { i
     return !layout.source || layout.source === "all" || (layout.source === "team" ? entry.source === "firm" : entry.source === "personal");
   });
   const matches = (...text: string[]) => text.join(" ").toLocaleLowerCase().includes(search.trim().toLocaleLowerCase());
-  const sets = entries.filter(entry => reviewLibraryKind(entry) === "set");
-  const prompts = reviewLibraryPrompts(entries);
+  const sets = jurisdictions.order(
+    entries.filter(entry => reviewLibraryKind(entry) === "set"),
+    entry => jurisdictionCodesFromTags(entry.tags),
+  );
+  const prompts = jurisdictions.order(reviewLibraryPrompts(entries), item =>
+    jurisdictionCodesFromTags([...item.entry.tags, ...item.sets.flatMap(set => set.tags)]),
+  );
   const hasOtherResults = query.isPending || (view === "sets" ? sets.some(entry => matches(entry.name, entry.description, ...entry.tags, ...entry.columns.map(column => `${column.label} ${column.question}`))) : prompts.some(item => matches(item.column.label, item.column.question, item.column.hint, ...item.entry.tags, ...item.sets.map(set => set.name))));
   const showTable = !layout || !teamLibrary || view !== "sets" || layout.source === "personal" || hasOtherResults;
   const addButton = <Button size={layout ? "sm" : "default"} onClick={() => { onStartCreate?.(); setEditor({ kind: view === "sets" ? "set" : "prompt" }); }}><Plus className="size-4" />{t(view === "sets" ? "review.new_set" : "review.new_prompt")}</Button>;

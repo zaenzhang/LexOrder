@@ -1,3 +1,4 @@
+import { lexorderSyncPath } from "./lexorder/sync.js";
 import { createReadStream } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -80,7 +81,7 @@ export function eigenweltProjectStorage(client: IntakeClient, projectId: string,
   // entry must not stop the project's other documents from syncing. Review
   // data (project-review-sync.ts) is listed; document sync passes it over.
   const listing = async (): Promise<RemoteProjectFile[]> =>
-    (await (fresh ??= current())).filter((file) => safeRemotePath(file.path) || reviewSyncPath(file.path));
+    (await (fresh ??= current())).filter((file) => safeRemotePath(file.path) || reviewSyncPath(file.path) || lexorderSyncPath(file.path));
   const find = async (path: string) => {
     const key = path.toLowerCase();
     return (await listing()).find((file) => file.path.toLowerCase() === key) ?? null;
