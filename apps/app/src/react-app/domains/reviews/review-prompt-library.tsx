@@ -1,3 +1,8 @@
+import { ReviewPackImport } from "@/lexorder/review-pack-import";
+import { useLocale } from "@/i18n/use-locale";
+import { ContentLanguageNote } from "@/lexorder/content-language-note";
+import { resolveContentLocale } from "@/lexorder/content-locale";
+
 import { reviewColumnLabel } from "./review-labels";
 import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ConfirmModal } from "@/react-app/design-system/modals/confirm-modal";
-import { contentLocale, t } from "@/i18n";
+import { t } from "@/i18n";
 import { ReviewError, ReviewSelect } from "./review-ui";
 import { HubTabs } from "../settings/segmented-tabs";
 import { ReviewLibraryEditor } from "./review-library-editor";
@@ -27,7 +32,9 @@ export function ReviewPromptLibrary({ client, workspaceId, onShareSet, teamLibra
   /** Share one of the user's own sets with the firm (Team); single prompts are not shared. */
   onShareSet?: (entry: ReviewLibraryEntry) => void;
 }) {
-  const language = contentLocale(), queryClient = useQueryClient();
+const interfaceLanguage = useLocale();
+const { contentLanguage: language } = resolveContentLocale("builtin-review", { interfaceLanguage });
+  const queryClient = useQueryClient();
   const layout = useIntegrationLibraryLayout();
   const query = useQuery({ queryKey: ["review-library", workspaceId, language], queryFn: () => client.reviewLibrary(workspaceId, language) });
   const [view, setView] = useState<"sets" | "prompts">("sets");
@@ -59,6 +66,7 @@ export function ReviewPromptLibrary({ client, workspaceId, onShareSet, teamLibra
   </DropdownMenu>;
   return <section className="@container/library flex min-h-0 w-full flex-1 flex-col overflow-hidden" aria-label={t("review.prompts_title")}>
     {layout ? <><IntegrationLibraryActions>{addButton}</IntegrationLibraryActions><IntegrationSearch toolbar value={search} onChange={setSearch} label={t("review.search_library")} /></> : <SectionHeading title={t("review.prompts_title")} description={t("review.prompts_body")} className="mb-5 shrink-0 flex-wrap" action={addButton} />}
+    <ReviewPackImport client={client} workspaceId={workspaceId} />
     <div className="mb-4 flex shrink-0 flex-wrap items-center gap-3">
       <HubTabs label={t("review.library")} value={view} onChange={setView} items={[
         { id: "sets", label: `${t("review.sets")} (${sets.length})`, icon: Layers },
@@ -76,11 +84,11 @@ export function ReviewPromptLibrary({ client, workspaceId, onShareSet, teamLibra
       <Table><TableHeader><TableRow className="bg-muted/20 hover:bg-muted/20"><TableHead className="pl-4">{t(view === "sets" ? "review.set_name_short" : "review.prompt_name")}</TableHead><TableHead>{t(view === "sets" ? "review.prompts" : "review.kind")}</TableHead><TableHead>{t("review.library_source")}</TableHead><TableHead className="w-12" /></TableRow></TableHeader>
         <TableBody>
           {view === "sets" ? sets.filter(entry => matches(entry.name, entry.description, ...entry.tags, ...entry.columns.map(column => `${column.label} ${column.question}`))).map(entry => <TableRow key={entry.id} className="cursor-pointer" onClick={() => edit(entry)}>
-            <TableCell className="max-w-md whitespace-normal py-4 pl-4"><button className="text-left font-medium" onClick={event => { event.stopPropagation(); edit(entry); }}>{entry.name}</button><p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{entry.description}</p></TableCell>
+            <TableCell className="max-w-md whitespace-normal py-4 pl-4"><button className="text-left font-medium" onClick={event => { event.stopPropagation(); edit(entry); }}>{entry.name}</button>{entry.source === "builtin" && <ContentLanguageNote contentLanguage={entry.language} className="block" />}<p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{entry.description}</p></TableCell>
             <TableCell className="text-xs text-muted-foreground"><span className="block">{t("review.prompt_count", { count: entry.columns.length })}</span></TableCell>
             <TableCell className="text-xs text-muted-foreground">{t(SOURCE_COPY[entry.source])}</TableCell><TableCell>{actions(entry)}</TableCell>
           </TableRow>) : prompts.filter(item => matches(item.column.label, item.column.question, item.column.hint, ...item.entry.tags, ...item.sets.map(set => set.name))).map(item => <TableRow key={item.id} className="cursor-pointer" onClick={() => edit(item.entry, item.column.key)}>
-            <TableCell className="max-w-md whitespace-normal py-4 pl-4"><button className="text-left font-medium" onClick={event => { event.stopPropagation(); edit(item.entry, item.column.key); }}>{item.column.label}</button><p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{item.column.question}</p>{!!item.sets.length && <p className="mt-1 text-xs text-muted-foreground">{t("review.in_sets", { names: item.sets.map(set => set.name).join(", ") })}</p>}</TableCell>
+            <TableCell className="max-w-md whitespace-normal py-4 pl-4"><button className="text-left font-medium" onClick={event => { event.stopPropagation(); edit(item.entry, item.column.key); }}>{item.column.label}</button>{item.entry.source === "builtin" && <ContentLanguageNote contentLanguage={item.entry.language} className="block" />}<p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{item.column.question}</p>{!!item.sets.length && <p className="mt-1 text-xs text-muted-foreground">{t("review.in_sets", { names: item.sets.map(set => set.name).join(", ") })}</p>}</TableCell>
             <TableCell className="text-xs text-muted-foreground">{reviewColumnLabel(item.column.kind)}</TableCell>
             <TableCell className="text-xs text-muted-foreground">{t(SOURCE_COPY[item.entry.source])}</TableCell><TableCell>{actions(item.entry, item.column.key)}</TableCell>
           </TableRow>)}

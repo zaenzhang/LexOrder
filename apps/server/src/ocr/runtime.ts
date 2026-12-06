@@ -3,7 +3,7 @@ import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { OcrSettingsView } from "@legalwork/types/ocr";
-import { modelSourceProblem } from "@legalwork/types/lexorder-model-source";
+import { modelSourceProblem } from "../lexorder/schema.js";
 import { createLocalOcrEngine, type LocalOcrRuntime } from "./local.js";
 import type { LocalEngineSettings } from "./settings.js";
 import { ApiError } from "../errors.js";

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "version": "2.1.4-legalwork.http-policy.7",
+  "manifestSha256": "02a4f181bce257dbb77fa3692841fe1c6643d9de73b70ff6c4673825b6b27072",
+  "wrapperSha256": "d6f36dd4ec72c48d84363cb917d66bad46871df071399c2eb9da00e34ff43546",
+  "consumerWrapperSha256": "9564b3f4ee0d86843433d9b5925446cdcca822cb4689eee0cd93aa18f82b8c3a",
+  "producer": {
+    "repository": "eigenweltlabs/legalwork",
+    "commit": "6169cb9949920ed8fbe9d441b90af26270720027",
+    "runId": "47365656867",
+    "jobId": "145154946333",
+    "artifactId": "15857956666"
+  }
+}

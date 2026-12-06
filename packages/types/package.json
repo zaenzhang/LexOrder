@@ -38,6 +38,7 @@
     "./lexorder-flags": "./src/lexorder-flags.ts",
     "./lexorder-legal-context": "./src/lexorder-legal-context.ts",
     "./lexorder-matter": "./src/lexorder-matter.ts",
+    "./lexorder-evidence": "./src/lexorder-evidence.ts",
     "./lexorder-model-source": "./src/lexorder-model-source.ts",
     "./usage-control": "./src/usage-control.ts",
     "./provider-usage-limit": "./src/provider-usage-limit.ts",
@@ -86,7 +87,12 @@
     "./timesheet-invoice-draft": "./src/timesheet-invoice-draft.ts",
     "./timesheet-core": "./src/timesheet-core.ts",
     "./timesheet": "./src/timesheet.ts",
-    "./back-office": "./src/back-office.ts"
+    "./back-office": "./src/back-office.ts",
+    "./lexorder-dates": "./src/lexorder-dates.ts",
+    "./lexorder-review-pack": "./src/lexorder-review-pack.ts",
+    "./lexorder-cite-check": "./src/lexorder-cite-check.ts",
+    "./lexorder-service": "./src/lexorder-service.ts",
+    "./lexorder-matter-ledger": "./src/lexorder-matter-ledger.ts"
   },
   "files": [
     "src",

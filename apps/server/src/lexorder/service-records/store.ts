@@ -3,7 +3,7 @@ import {
   ExpressTrackingInputSchema, ExpressTrackingSuccessSchema, ServiceRecordInputSchema,
   ServiceRecordPatchSchema, ServiceRecordSchema, type ExpressTrackingInput,
   type ExpressTrackingSuccess, type ServiceRecord, type ServiceRecordInput, type ServiceRecordPatch,
-} from "@legalwork/types/lexorder-service";
+} from "../schema.js";
 import { z } from "zod";
 import { ApiError } from "../../errors.js";
 import { withFileWriteLock } from "../../file-write-lock.js";

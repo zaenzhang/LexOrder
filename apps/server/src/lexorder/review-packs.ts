@@ -4,8 +4,8 @@ import { gte, valid } from "semver";
 import {
   LexorderReviewPackSchema, LexorderReviewPackVersionSchema,
   type LexorderReviewPack, type LexorderReviewPackImport, type LexorderReviewPackList,
-} from "@legalwork/types/lexorder-review-pack";
-import { SaveReviewLibrarySchema, type ReviewLibraryEntry } from "@legalwork/types/reviews";
+} from "./schema.js";
+import { SaveReviewLibrarySchema, type ReviewLibraryEntry } from "../reviews/schema.js";
 import { ApiError } from "../errors.js";
 import { withFileWriteLock } from "../file-write-lock.js";
 import { ReviewLibrary } from "../reviews/library.js";

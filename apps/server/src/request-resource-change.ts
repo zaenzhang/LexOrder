@@ -1,6 +1,7 @@
 /** Resource invalidations for successful writes; execution and read-like POSTs stay quiet. */
 export function requestResourceChange(method: string, path: string): "reviews" | "suggestions" | "sandbox" | "views" | null {
   if (["GET", "HEAD", "OPTIONS"].includes(method)) return null;
+  if (method === "POST" && /^\/lexorder\/workspaces\/[^/]+\/review-packs\/import$/.test(path)) return "reviews";
   if (/\/reviews(?:\/|$)/.test(path)) {
     if (method === "POST" && /\/reviews\/(?:wait|[^/]+\/(?:rows|results)\/query)$/.test(path)) return null;
     return "reviews";

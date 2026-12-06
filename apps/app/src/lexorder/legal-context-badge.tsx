@@ -1,10 +1,13 @@
+import { DeadlineJurisdictionReview } from "./deadlines/deadline-candidates-panel";
+import { deadlineLegalContextKey } from "./deadlines/deadline-client";
+
 import { ChevronDown } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup,
-  DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup,
+  DropdownMenuRadioItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/sonner";
 import { t } from "@/i18n";
@@ -14,7 +17,7 @@ import { getLegalContext, putLegalContext } from "./legal-context-client";
 
 export function LegalContextBadge({ client, workspaceId }: { client: LegalworkServerClient; workspaceId: string }) {
   const queryClient = useQueryClient();
-  const queryKey = ["lexorder-legal-context", client.baseUrl, workspaceId];
+  const queryKey = deadlineLegalContextKey(client, workspaceId);
   const query = useQuery({ queryKey, queryFn: ({ signal }) => getLegalContext(client, workspaceId, signal) });
   const update = useMutation({
     mutationFn: (forum: LegalJurisdiction | null) => putLegalContext(client, workspaceId, forum),
@@ -29,7 +32,6 @@ export function LegalContextBadge({ client, workspaceId }: { client: LegalworkSe
   const selected = forum ?? "unset";
   const label = query.isPending ? t("lexorder.jurisdiction_loading") :
     query.isError && !query.data ? t("lexorder.jurisdiction_load_error") : t("lexorder.jurisdiction." + selected);
-  const review = query.data?.calculationsNeedingReview ?? [];
   const save = (next: LegalJurisdiction | null) => {
     if (!query.data || next !== forum) update.mutate(next);
   };
@@ -43,10 +45,7 @@ export function LegalContextBadge({ client, workspaceId }: { client: LegalworkSe
           {option.label}
         </DropdownMenuRadioItem>)}
       </DropdownMenuRadioGroup>
-      {review.length > 0 && <>
-        <DropdownMenuSeparator />
-        <DropdownMenuLabel title={review.map(item => item.title).join("\n")}>{t("lexorder.calculation_review", { count: review.length })}</DropdownMenuLabel>
-      </>}
+      <DeadlineJurisdictionReview client={client} workspaceId={workspaceId} view={query.data} />
     </DropdownMenuContent>
   </DropdownMenu>;
 }

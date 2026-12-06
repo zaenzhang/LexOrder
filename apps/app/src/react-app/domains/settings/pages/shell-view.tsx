@@ -1,4 +1,9 @@
 /** @jsxImportSource react */
+import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
+import type { McpStatusMap } from "@/app/types";
+import { ResearchSourcesSection } from "@/lexorder/research-sources-section";
+import { PacksSection } from "@/lexorder/packs-section";
+import { MatterWatchSettings } from "@/lexorder/watch/watch-settings";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 
@@ -27,7 +32,11 @@ import { t } from "@/i18n";
 /*  Main view                                                          */
 /* ------------------------------------------------------------------ */
 
-export function ShellCustomizationView({ client = null }: { client?: import("@/app/lib/legalwork-server").LegalworkServerClient | null }) {
+export function ShellCustomizationView({ client = null, workspaceId, connectorStatuses }: {
+  client?: LegalworkServerClient | null;
+  workspaceId?: string | null;
+  connectorStatuses?: Readonly<McpStatusMap>;
+}) {
   const { config, update } = useShellConfig();
   const local = useLocal();
 
@@ -39,6 +48,9 @@ export function ShellCustomizationView({ client = null }: { client?: import("@/a
       <DefaultLegalContextSection />
       {client && <StatuteLibrarySection client={client} />}
       {client && <ModelSourceSection client={client} />}
+{client && <ResearchSourcesSection client={client} />}
+{client && workspaceId && <PacksSection client={client} workspaceId={workspaceId} connectorStatuses={connectorStatuses} />}
+      {client && <MatterWatchSettings client={client} />}
       <ProjectDefaultsSection client={client} />
 
       <NewWindowPreference />

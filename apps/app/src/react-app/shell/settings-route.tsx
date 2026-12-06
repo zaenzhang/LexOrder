@@ -2124,7 +2124,11 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
           />
         );
       case "shell":
-        return <ShellCustomizationView client={legalworkClient ?? legalworkServerSnapshot.legalworkServerClient} />;
+        return <ShellCustomizationView
+          client={legalworkClient ?? legalworkServerSnapshot.legalworkServerClient}
+          workspaceId={hubWorkspaceId}
+          connectorStatuses={connectionsSnapshot.mcpStatuses}
+        />;
       case "skills":
       case "workflows": {
         const View = WorkflowsView;

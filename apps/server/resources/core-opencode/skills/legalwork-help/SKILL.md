@@ -29,7 +29,14 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | Tabular Review or review prompt sets | [reviews.md](references/reviews.md) |
 | Schedules that run the assistant | [scheduled-tasks.md](references/scheduled-tasks.md) |
 | Tasks, inbox or notifications | [tasks-intake.md](references/tasks-intake.md) |
+| 中国内地案件期限、改期与计算依据 | [03-deadlines.md](references/03-deadlines.md) |
+| 中文法律文书、模板、版式及生成内容标识 | [05-drafting.md](references/05-drafting.md) |
+| 中国内地审阅问题集、检索来源和资料源包 | [06-reviews-research.md](references/06-reviews-research.md) |
+| 法条引文核对、历史法规版本与识别标记 | [07-cite-check.md](references/07-cite-check.md) |
+| 法院短信、送达和快递 | [08-sms-service.md](references/08-sms-service.md) |
+| 案件台账、今日事项与案件动态 | [09-ledger-watch.md](references/09-ledger-watch.md) |
 | Files, document editors or saving outputs | [files-documents.md](references/files-documents.md) |
+| Mainland China evidence catalog (证据目录), saved evidence order, source changes or paired Chinese Word/PDF exports | [evidence-catalog.md](references/evidence-catalog.md) |
 | Cloud drives, network storage, or moving and copying connected files | [connected-storage.md](references/connected-storage.md) |
 | Website logins, the general legal-research skill, research databases, country suggestions, beck-online, Lexis, Westlaw, CourtListener setup or learned website experience | [integrations.md](references/integrations.md) |
 | Integration categories, installed connections, connector detail pages, multiple named connections, browser or Computer Use | [integrations.md](references/integrations.md) |

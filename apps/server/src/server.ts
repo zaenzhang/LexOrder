@@ -174,7 +174,8 @@ import { readActivityEvidence, observationBatch, recordWorkspaceObservations, be
 import { requireTimekeepingOwner, isTimekeepingProject, canOpenTimekeeping, visibleTimekeepingProjects } from "./time-capture/profile.js";
 import { registerWorkdayRoutes, checkScheduledWorkday, readCaptureSettings } from "./time-capture/routes.js";
 import { registerCalendarRoutes } from "./routes/calendar.js";
-import { registerLexorderRoutes } from "./routes/lexorder.js";
+import { p6ExpressOptions, readP6Settings, registerLexorderRoutes } from "./routes/lexorder.js";
+import { createLexorderDailyCheck } from "./lexorder/watch/daily-check.js";
 import { ensureLexorderSkills } from "./lexorder/skills-install.js";
 import { lexorderModelFetch } from "./lexorder/model-mirrors.js";
 import { registerReviewRoutes } from "./routes/reviews.js";
@@ -998,6 +999,13 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
       if (entry?.status === "failed" || entry?.status === "uncertain") throw new ApiError(409, "schedule_send", entry.error ?? "Check the chat before resuming this task.");
     },
   });
+  await ensureLexorderSkills(config).catch(error => console.warn("[lexorder] Skill installation failed", error));
+  const checkLexorder = createLexorderDailyCheck(config, {
+    listWorkspaces: () => p6MatterWorkspaces(config, wikiStore, { type: "host", scope: "owner" }),
+    yuandianApiKey: async () => (await readP6Settings(config)).yuandianApiKey || process.env.YUANDIAN_API_KEY,
+    expressOptions: () => p6ExpressOptions(config),
+  });
+
   const routes = createRoutes(config, approvals, tokens, env, officeTools, restartReloadWatchers, benchmarkRunner, ocr, preparation, reviews, corpus, scheduledTasks, wikiStore, wikiSync, assistantRuntime.startTimeReview);
   await assistantRuntime.register(routes, { jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, requireApproval });
   registerToolImageOriginalRoutes({ routes, config, raster: toolImageRaster, jsonResponse, resolveWorkspace, ensureWritable, requireClientScope, requireApproval });
@@ -1378,7 +1386,12 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
     void scheduleFirmHubSync(config, { force: true });
     wikiSync.start();
     await assistantRuntime.start();
-    if (!config.readOnly) backgroundStops.push(scheduledRunner.start(signal => checkScheduledWorkday(config, { signal, startChat: assistantRuntime.startTimeReview })));
+    if (!config.readOnly) backgroundStops.push(scheduledRunner.start(async signal => {
+      await Promise.allSettled([
+        checkScheduledWorkday(config, { signal, startChat: assistantRuntime.startTimeReview }),
+        checkLexorder(signal),
+      ]);
+    }));
     await toolImageOriginalStore(config).retryReferenceDeletions().catch(error => {
       console.warn("[legalwork-server] An explicitly requested original image deletion remains pending.", error);
     });
@@ -2054,8 +2067,13 @@ function createRoutes(
     await recordWorkspaceObservations(config, observationBatch.parse(await readJsonBodyLimited(ctx.request, 128 * 1024)));
     return jsonResponse({ok:true});
   });
-  registerLexorderRoutes({ routes, config, jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, resolveWorkspace });
-  void ensureLexorderSkills().catch(error => console.warn("[lexorder] Skill installation failed", error));
+  registerLexorderRoutes({
+    routes, config, jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, resolveWorkspace, onWorkspacesChanged,
+    listP6Workspaces: async ctx => {
+      const visible = await p6MatterWorkspaces(config, wikiStore, ctx.actor);
+      return ctx.agentAccess ? visible.filter(workspace => workspace.id === ctx.agentAccess?.workspace?.id) : visible;
+    },
+  });
   registerCalendarRoutes({ routes, config, preparation, jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, resolveWorkspace, requireApproval,
     listSessions: async (workspace, search) => (await listEngineSessions(createWorkspaceOpencodeClient(config, workspace), { directory: workspaceEngineLocation(workspace).directory, limit: 200, search }))
       .map(session => ({ ...session, title: session.title ?? "New chat", directory: session.location.directory })),
@@ -5440,6 +5458,15 @@ function resolveWorkspaceMetadata(config: ServerConfig, id: string): WorkspaceIn
     throw new ApiError(403, "workspace_unauthorized", "Workspace is not authorized");
   }
   return { ...workspace, path };
+}
+
+async function p6MatterWorkspaces(config: ServerConfig, wikiStore: WikiStore, actor?: Actor) {
+  const [visible, wikiList] = await Promise.all([visibleTimekeepingProjects(config, actor), wikiStore.list({ registrationsOnly: true })]);
+  const wikiIds = new Set(wikiList.map(wiki => wiki.workspaceId));
+  const candidates = visible.filter(workspace => !wikiIds.has(workspace.id) && workspace.preset !== "wiki" && workspace.preset !== "main-assistant"
+    && !isTimekeepingProject(workspace));
+  const checked = await Promise.allSettled(candidates.map(workspace => resolveWorkspace(config, workspace.id)));
+  return checked.flatMap(result => result.status === "fulfilled" ? [result.value] : []);
 }
 
 async function resolveWorkspace(config: ServerConfig, id: string): Promise<WorkspaceInfo> {
