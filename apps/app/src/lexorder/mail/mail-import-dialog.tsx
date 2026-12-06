@@ -83,8 +83,10 @@ function MailboxPanel({ client, workspaceId, onOpenFile, account }: AccountCaseP
       </fieldset>
     </form>
     <ImportError error={mailboxes.error || search.error} />
+    {mailboxes.isSuccess && mailboxes.data.length === 0 && <p className="text-sm text-[var(--lw-text-secondary)]">邮箱没有返回可选文件夹。可在上方填写文件夹名称后搜索。</p>}
     {result && <div className="space-y-2">
       <p role="status" className="text-sm text-[var(--lw-text-secondary)]">共匹配 {result.totalMatches} 封，已显示 {result.messages.length} 封。</p>
+      {result.messages.length === 0 && <p className="text-sm text-[var(--lw-text-secondary)]">没有符合条件的邮件，请调整关键词或日期范围后重新搜索。</p>}
       <ul className="space-y-2">{result.messages.map(item => <li key={`${item.ref.uidValidity}/${item.ref.uid}`}>
         <Button type="button" variant="outline" disabled={busy} className="h-auto w-full justify-start whitespace-normal py-3 text-left" onClick={() => { read.reset(); save.reset(); read.mutate(item); }}>
           <span className="grid min-w-0 gap-1"><span className="break-words font-medium">{item.subject || "（无主题）"}</span>
@@ -133,6 +135,9 @@ function SavedMailPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseP
     <p className="text-sm text-[var(--lw-text-secondary)]">从本案保存的完整 EML 重新提取正文和附件。旧材料、人工修改与已登记证据会保留；同一原件已按当前版本提取时直接打开已有结果。</p>
     <Button type="button" size="sm" variant="outline" disabled={load.isPending || extract.isPending}
       onClick={() => { setSelected(""); extract.reset(); load.mutate(null); }}>{load.isPending ? "正在读取…" : "读取已保存的邮件"}</Button>
+    {load.isPending && <p className="text-sm text-[var(--lw-text-secondary)]">正在读取已保存的邮件…</p>}
+    {extract.isPending && <p className="text-sm text-[var(--lw-text-secondary)]">正在从原始 EML 重新提取…</p>}
+    {history && !load.isPending && !load.isError && history.imports.length === 0 && <p className="text-sm text-[var(--lw-text-secondary)]">本案暂无已导入邮件。可先在上方导入 .eml 文件。</p>}
     {history && <>
       <label className="grid gap-1 text-sm">选择邮件
         <select className={selectClass} value={selected} disabled={extract.isPending} onChange={event => { setSelected(event.currentTarget.value); extract.reset(); }}>

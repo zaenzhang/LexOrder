@@ -103,18 +103,18 @@ function AssessmentForm({ client, workspaceId, view, arrangement, onSaved }: {
       </div>}
       {arrangement.contingency && <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label={`累计合同基数（${arrangement.contingency.basis === "judgment" ? "判决金额" : arrangement.contingency.basis === "received" ? "实际回款" : "减免债务"}，元）`}
+          <TextField label={`累计合同基数（${arrangement.contingency.basis === "judgment" ? "判决金额" : arrangement.contingency.basis === "received" ? "实际回款" : "减免债务"}，${arrangement.currency}）`}
             value={resultAmount} onChange={value => change(setResultAmount, value)} required inputMode="decimal" />
           <TextField label="全国参考的最终实现额（人民币元，可留空）" value={realized} onChange={value => change(setRealized, value)} inputMode="decimal"
             hint="与合同基数分开填写，不自动以判决金额替代。" />
-          <TextField label="本约定以外其他环节服务费（元）" value={other} onChange={value => change(setOther, value)} required inputMode="decimal"
+          <TextField label={`本约定以外其他环节服务费（${arrangement.currency}）`} value={other} onChange={value => change(setOther, value)} required inputMode="decimal"
             hint="用于比较各环节服务费合计；不要重复填本约定基础费。" />
         </div>
         <CheckField label={`已满足合同触发条件：${arrangement.contingency.triggerCondition}`} checked={triggerMet} onChange={value => change(setTriggerMet, value)} />
       </div>}
     </fieldset>
     <BillingError error={preview.error || save.error} />
-    {save.isSuccess && <p role="status">应收差额已登记，已刷新账务。</p>}
+    {save.isSuccess && <p role="status">应收差额已登记。</p>}
     <div className="flex flex-wrap gap-2">
       <Button type="submit" variant="outline" disabled={busy}>{preview.isPending ? "正在计算…" : "查看计算过程"}</Button>
       <Button type="button" disabled={busy} onClick={event => { if (event.currentTarget.form?.reportValidity()) save.mutate(); }}>
@@ -150,8 +150,10 @@ function InvoiceExport({ client, workspaceId, view }: { client: LegalworkServerC
             if (checked && selected.length === 0) setClientName(item.arrangementSnapshot.clientName);
             setSelected(old => checked ? [...old, item.id] : old.filter(id => id !== item.id));
           }} />)}</div>
+        {!active.length && <p className="text-sm text-[var(--lw-text-secondary)]">暂无可导出的有效应收，请先登记应收事项。</p>}
       </fieldset>
       <BillingError error={exportFile.error} />
+      {exportFile.isSuccess && <p role="status" className="text-sm">上次中文账单已生成，已请求下载。</p>}
       <Button type="submit" variant="outline" disabled={exportFile.isPending || !selected.some(id => active.some(item => item.id === id))}>
         {exportFile.isPending ? "正在导出…" : "下载中文账单"}
       </Button>

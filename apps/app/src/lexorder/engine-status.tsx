@@ -60,7 +60,11 @@ export function EngineStatusSection({ client, workspaceId }: { client: Legalwork
       </LayoutSectionItemHeader>
       {query.isPending && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在读取引擎状态…</p>}
       {query.isError && <p role="alert" className="text-sm text-destructive">读取引擎状态失败。其他功能可以照常使用。</p>}
+      {save.isPending && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在保存引擎开关…</p>}
+      {save.isSuccess && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">引擎开关已保存。</p>}
       {save.isError && <p role="alert" className="text-sm text-destructive">保存引擎开关失败，请重试。</p>}
+      {rebuild.isPending && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在重建引擎案卷…</p>}
+      {rebuild.isSuccess && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">引擎案卷已重建。</p>}
       {rebuild.isError && <p role="alert" className="text-sm text-destructive">重建引擎案卷未完成，请刷新状态后重试。</p>}
       {status && <div className="space-y-3" aria-live="polite">
         <div className="flex flex-wrap items-center gap-2">
@@ -87,7 +91,7 @@ export function EngineStatusSection({ client, workspaceId }: { client: Legalwork
         </div>}
       </div>}
       <div><Button type="button" size="sm" variant="outline" disabled={query.isFetching}
-        onClick={() => void query.refetch()}>刷新状态</Button></div>
+        onClick={() => void query.refetch()}>{query.isFetching ? "正在刷新…" : "刷新状态"}</Button></div>
     </LayoutSectionItem>
   </LayoutSection>;
 }

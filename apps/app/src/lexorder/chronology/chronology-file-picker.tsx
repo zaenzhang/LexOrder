@@ -44,7 +44,7 @@ export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSel
       <div className="max-h-72 min-h-32 overflow-y-auto" aria-busy={listing.isFetching}>
         {listing.isPending ? <p role="status" className="p-3 text-muted-foreground">正在读取材料…</p>
           : listing.error ? <p role="alert" className="p-3 text-destructive">材料列表读取失败：{listing.error.message}</p>
-            : !entries.length ? <p className="p-3 text-muted-foreground">当前文件夹没有可提取的材料。</p>
+            : !entries.length ? <p className="p-3 text-muted-foreground">{search ? "没有匹配的文件或文件夹，请修改或清空搜索词。" : "当前文件夹没有可提取的材料。"}</p>
               : <ul>{entries.map((entry, index) => <li key={entry.path}>
                 {entry.kind === "dir" ? <Button type="button" variant="ghost" className="w-full justify-start"
                   onClick={() => { setPath(entry.path); setSearch(""); }}><Folder /><span className="truncate">{entry.name}</span></Button>

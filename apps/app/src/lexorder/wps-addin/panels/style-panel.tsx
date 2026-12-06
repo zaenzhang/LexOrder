@@ -19,7 +19,12 @@ function StylePanelScope(props: StylePanelProps) {
   const catalog = useDraftingCatalog(props.client, props.workspaceId);
   if (catalog.isPending) return <p role="status" className="text-sm text-muted-foreground">正在读取版式…</p>;
   if (catalog.isError) return <CatalogError retrying={catalog.isFetching} onRetry={() => void catalog.refetch()} />;
-  if (!catalog.data.styles.length) return <p role="status" className="text-sm text-muted-foreground">服务端尚无可用版式。</p>;
+  if (!catalog.data.styles.length) return <div className="grid gap-3">
+    <p role="status" className="text-sm text-muted-foreground">暂时没有可用版式，可以重新加载。</p>
+    <Button type="button" variant="outline" disabled={catalog.isFetching} onClick={() => void catalog.refetch()}>
+      {catalog.isFetching ? "正在重新加载…" : "重新加载"}
+    </Button>
+  </div>;
   return <StyleForm {...props} styles={catalog.data.styles} />;
 }
 
@@ -78,6 +83,7 @@ function StyleForm({ styles, onRestyle, onOpenDocument }: StylePanelProps & { st
     <Button type="button" disabled={!styleId || operation !== null} onClick={() => void applyStyle()}>
       {operation === "restyling" ? "正在保存并排版…" : operation === "opening" ? "正在打开…" : "保存并套版式"}
     </Button>
+    {operation && <p role="status" className="text-sm text-muted-foreground">{operation === "restyling" ? "正在保存并排版…" : "正在打开文书…"}</p>}
     {result && <DocumentResultSummary result={result} opening={operation !== null}
       openError={openError} onOpen={() => void openResult(result)} />}
   </section>;

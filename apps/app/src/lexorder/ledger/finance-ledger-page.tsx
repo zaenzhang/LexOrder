@@ -62,6 +62,7 @@ function FinanceLedgerContent({ client, onOpenMatter }: { client: LegalworkServe
         <TextField label="账龄截止日期（北京时间）" type="date" value={asOf} onChange={setAsOf} required />
       </div>
       <BillingError error={exportFile.error} />
+      {exportFile.isSuccess && <p role="status" className="text-sm">上次财务台账已生成，已请求下载。</p>}
       {ledger.isPending && <p role="status">正在汇总可访问案件的财务记录…</p>}
       <BillingError error={ledger.error} retry={() => void ledger.refetch()} />
       {ledger.data && <>

@@ -182,7 +182,7 @@ function ChronologyWorkspace({ client, workspaceId, onOpenFile, active }: Props 
     <div className="flex flex-wrap items-center justify-between gap-2">
       <p className="text-sm text-muted-foreground">{record
         ? `共 ${events.length} 条，待取舍 ${events.filter(event => event.decision === "pending").length} 条，已采用 ${events.filter(event => event.decision === "included").length} 条。`
-        : "正在读取案件大事记…"}</p>
+        : view.isPending ? "正在读取案件大事记…" : "案件大事记尚未载入。"}</p>
       <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => void view.refetch()}><RefreshCw />刷新</Button>
     </div>
     {view.error && <p role="alert" className="text-sm text-destructive">大事记读取失败：{errorText(view.error)}</p>}
@@ -203,6 +203,10 @@ function ChronologyWorkspace({ client, workspaceId, onOpenFile, active }: Props 
       <p className="text-xs text-muted-foreground">规则提取不调用语言模型。扫描材料沿用当前 OCR 设置；{engine
         ? engine.kind === "local" ? `当前为本机 OCR：${engine.label}。` : `当前为远程 OCR：${engine.label}，需要识别的材料将发送到该服务。`
         : "如使用远程 OCR，需要识别的材料会发送到已配置的服务；可在 OCR 设置中查看。"}</p>
+      {ocr.error && <div role="alert" className="space-y-2 text-xs text-destructive">
+        <p>OCR 设置读取失败，当前识别服务信息暂不可用：{errorText(ocr.error)}</p>
+        <Button type="button" variant="outline" size="sm" disabled={ocr.isFetching} onClick={() => void ocr.refetch()}>重新读取 OCR 设置</Button>
+      </div>}
       <p className="text-xs text-muted-foreground">只有年月就保留年月，没有固定页码就标明文本段。再次提取相同材料会保留已有取舍；来源变化后新增候选并保留旧摘录。</p>
     </section>
     {record && record.documents.length > 0 && <details className="space-y-2 rounded-[var(--lw-radius-lg)] border border-border p-3 text-sm">
@@ -237,7 +241,7 @@ function ChronologyWorkspace({ client, workspaceId, onOpenFile, active }: Props 
     <div aria-live="polite" className="space-y-2">
       {operation && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{operation === "extract" ? "正在读取材料并提取，扫描件可能需要较长时间…" : operation === "review" ? "正在保存取舍…" : "正在生成 Word…"}</p>}
       {notice && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-sm text-destructive">操作提示：{error}</p>}
     </div>
     <div className="flex flex-wrap gap-2 border-t border-border pt-3">
       <Button type="button" variant="outline" disabled={busy || !record} onClick={() => void exportWord("included")}><FileText />导出已采用 Word</Button>

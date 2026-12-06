@@ -35,7 +35,9 @@ const rowsPerPage = 25;
 const filters: Array<"all" | "unmarked" | CiteCheckMarkStatus> = ["all", "unmarked", "confirmed", "needs_change", "uncertain"];
 const displayTime = new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" });
 const sameValue = (first: CiteCheckMarkValue, second: CiteCheckMarkValue) => first.status === second.status && first.note === second.note;
-const errorMessage = (error: unknown, fallback: string) => error instanceof LegalworkServerError ? error.message : fallback;
+const errorMessage = (error: unknown, fallback: string) => error instanceof LegalworkServerError
+  ? error.status === 403 ? "权限被拒绝，请检查当前连接的访问权限。" : `${fallback} ${error.message}`
+  : fallback;
 
 function scopeKey(scope: CiteCheckScope): string {
   return JSON.stringify([scope.client.baseUrl, scope.client.credentialScope, scope.workspaceId, scope.sessionId]);
@@ -411,9 +413,9 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
     </form>}
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="space-y-1" aria-live="polite">
-        <p className="font-medium">{result ? rows.length ? text("progress", { total: rows.length, marked, remaining: rows.length - marked }) : text("no_references") : text("empty")}</p>
+        {(result || (!loading && !loadError)) && <p className="font-medium">{result ? rows.length ? text("progress", { total: rows.length, marked, remaining: rows.length - marked }) : text("no_references") : text("empty")}</p>}
         {result && <p className="text-xs text-muted-foreground">{text("checked_at", { time: displayTime.format(new Date(result.report.checkedAt)), date: result.report.asOf })}</p>}
-        <p className="text-xs text-muted-foreground">{text(result?.source === "engine" ? "source_engine" : "source_ts")} · {text("engine_pending")}</p>
+        {result && <p className="text-xs text-muted-foreground">{text(result.source === "engine" ? "source_engine" : "source_ts")}{result.source !== "engine" && ` · ${text("engine_pending")}`}</p>}
       </div>
       <div className="flex flex-wrap gap-2">
         {result && <Button type="button" size="sm" variant="ghost" disabled={busy} aria-expanded={sourceOpen} onClick={() => setSourceOpen(value => !value)}>{text("replace_document")}</Button>}

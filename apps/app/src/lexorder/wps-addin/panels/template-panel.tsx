@@ -24,7 +24,12 @@ function TemplatePanelScope(props: TemplatePanelProps) {
   if (catalog.isPending) return <p role="status" className="text-sm text-muted-foreground">正在读取案件模板…</p>;
   if (catalog.isError) return <CatalogError retrying={catalog.isFetching} onRetry={() => void catalog.refetch()} />;
   if (!catalog.data.templates.length || !catalog.data.styles.length) {
-    return <p role="status" className="text-sm text-muted-foreground">服务端尚无可用模板或版式，请在律迹中检查随包资源。</p>;
+    return <div className="grid gap-3">
+      <p role="status" className="text-sm text-muted-foreground">暂时没有可用模板或版式，可以重新加载。</p>
+      <Button type="button" variant="outline" disabled={catalog.isFetching} onClick={() => void catalog.refetch()}>
+        {catalog.isFetching ? "正在重新加载…" : "重新加载"}
+      </Button>
+    </div>;
   }
   return <TemplateForm {...props} catalog={catalog.data} />;
 }
@@ -116,7 +121,9 @@ function TemplateForm({ client, workspaceId, onOpenDocument, catalog }: Template
         {operation === "generating" ? "正在生成…" : operation === "opening" ? "正在打开…"
           : alreadyGenerated ? "打开已生成文书" : "生成并打开文书"}
       </Button>
+      {operation && <p role="status" className="text-sm text-muted-foreground">{operation === "generating" ? "正在生成文书…" : "正在打开文书…"}</p>}
     </form>
+    {generated && !alreadyGenerated && <p className="text-sm text-muted-foreground">下方为上次生成的文书，当前填写内容尚未生成。</p>}
     {generated && <DocumentResultSummary result={generated.result} opening={operation !== null}
       openError={openError} onOpen={() => void openResult(generated.result)} />}
   </section>;

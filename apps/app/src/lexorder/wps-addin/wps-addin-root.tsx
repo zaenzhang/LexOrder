@@ -31,7 +31,7 @@ function CitationWorkspace({ client, workspace }: { client: LegalworkServerClien
       : <ChoiceField label="保存核对结果的对话" value={selected?.id ?? null} placeholder="请选择对话"
           options={sessions.data.items.map(session => ({ value: session.id, label: session.title || "未命名对话" }))}
           onChange={setSessionId} />}
-    <Button type="button" variant="outline" disabled={sessions.isFetching} onClick={() => void sessions.refetch()}>刷新对话</Button>
+    <Button type="button" variant="outline" disabled={sessions.isFetching} onClick={() => void sessions.refetch()}>{sessions.isFetching ? "正在刷新对话…" : "刷新对话"}</Button>
     {selected && <CiteCheckPanel client={client} workspaceId={workspace.id} sessionId={selected.id}
       onReadSnapshot={readDocumentSnapshot} onIsSnapshotCurrent={isSnapshotCurrent} onLocateCitation={locateCitation} />}
   </section>;
@@ -94,7 +94,7 @@ export function WpsAddinRoot({ onReconnect }: { onReconnect: () => void }) {
       : items.length === 0 ? <p role="status" className="text-sm">暂无可用案件，请先在律迹中创建或打开案件。</p>
       : <ChoiceField label="当前案件" value={selected?.id ?? null} placeholder="请选择案件"
           options={items.map(workspace => ({ value: workspace.id, label: workspace.name || workspace.id }))} onChange={setWorkspaceId} />}
-    <Button type="button" variant="outline" size="sm" disabled={workspaces.isFetching} onClick={() => void workspaces.refetch()}>刷新案件</Button>
+    <Button type="button" variant="outline" size="sm" disabled={workspaces.isFetching} onClick={() => void workspaces.refetch()}>{workspaces.isFetching ? "正在刷新案件…" : "刷新案件"}</Button>
     {selected && <WorkspaceTools key={JSON.stringify([selected.id, selected.contentPath, selected.path])} client={client} workspace={selected} />}
     <footer className="border-t pt-3 text-xs leading-relaxed text-muted-foreground">
       <p>数据去向：模板字段、排版请求和核对的当前正文发送至上方显示的本机律迹服务。此侧边栏不调用在线 AI。</p>

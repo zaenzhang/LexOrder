@@ -57,7 +57,7 @@ function PaymentForm({ client, workspaceId, view, onSaved }: {
           { value: "", label: "请选择原收款" }, ...receipts.map(item => ({ value: item.id, label: `${item.receivedOn} ${item.payer} ${moneyText(item.amount, item.currency)} ${item.reference}` })),
         ]} onChange={value => { setRefundId(value); setReceivableAmounts({}); setInvoiceAmounts({}); }} />
           : <Choice label="收款币种" value={selectedCurrency} options={currencyOptions} onChange={value => { setCurrency(value); setReceivableAmounts({}); setInvoiceAmounts({}); }} />}
-        <TextField label={`${direction === "refund" ? "退款" : "收款"}金额（${currency}，元）`} value={amount} onChange={setAmount} required inputMode="decimal" />
+        <TextField label={`${direction === "refund" ? "退款" : "收款"}金额（${currency}）`} value={amount} onChange={setAmount} required inputMode="decimal" />
         <TextField label={direction === "refund" ? "退款日期" : "收款日期"} value={receivedOn} onChange={setReceivedOn} type="date" required />
         <TextField label={direction === "refund" ? "收款人" : "付款人"} value={payer} onChange={setPayer} required maxLength={500} />
         <TextField label="银行流水号或凭证号（可留空）" value={reference} onChange={setReference} />
@@ -146,10 +146,12 @@ export function PaymentsPanel({ client, workspaceId, view, onSaved }: {
 }) {
   const [version, setVersion] = useState(0);
   const [selectedId, setSelectedId] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
   const selected = view.state.payments.find(item => item.id === selectedId);
   return <BillingSection title="收款与对账">
     <PaymentForm key={version} client={client} workspaceId={workspaceId} view={view}
-      onSaved={async () => { await onSaved(); setVersion(old => old + 1); }} />
+      onSaved={async () => { await onSaved(); setNotice("上一笔收退款流水已登记。"); setVersion(old => old + 1); }} />
+    {notice && <p role="status" className="text-sm">{notice}</p>}
     <h3 className="text-sm font-medium">收退款流水</h3>
     {!view.state.payments.length ? <p className="text-sm text-[var(--lw-text-secondary)]">暂无资金流水。</p> : <Table>
       <TableHeader><TableRow>{["日期", "方向", "付款／收款人", "币种", "金额", "未分配至应收", "未与发票对账", "凭证号", "操作"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
@@ -163,7 +165,7 @@ export function PaymentsPanel({ client, workspaceId, view, onSaved }: {
       })}</TableBody>
     </Table>}
     {selected && <ReconciliationEditor key={selected.id + ":" + receiptFamily(view, selected).map(item => item.id + ":" + item.updatedAt).join("|")}
-      client={client} workspaceId={workspaceId} view={view} payment={selected} onSaved={onSaved} />}
+      client={client} workspaceId={workspaceId} view={view} payment={selected} onSaved={async () => { await onSaved(); setNotice("上次对账分配已保存，原收款及相关退款已共同更新。"); }} />}
     {view.reconciliation.fapiao.some(item => item.status === "review") && <div role="status" className="space-y-2 text-sm">
       <h3 className="font-medium">票款差异</h3>
       {view.reconciliation.fapiao.filter(item => item.status === "review").map(item => {

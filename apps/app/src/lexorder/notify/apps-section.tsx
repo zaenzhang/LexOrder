@@ -151,12 +151,12 @@ function AppChannelForm({ client, channel, revision, onSaved, onRefresh }: {
               <Input id={`${id}-agent`} value={values.agentId} maxLength={64} inputMode="numeric" spellCheck={false}
                 onChange={event => change({ agentId: event.currentTarget.value })} /></div>
           </div> : <div className="space-y-2">
-            <Label htmlFor={`${id}-app`}>{channel.platform === "feishu" ? "App ID" : "AppKey / Client ID"}</Label>
+            <Label htmlFor={`${id}-app`}>{channel.platform === "feishu" ? "应用 ID（App ID）" : "应用标识（AppKey / Client ID）"}</Label>
             <Input id={`${id}-app`} value={values.appId} maxLength={256} spellCheck={false}
               onChange={event => change({ appId: event.currentTarget.value })} />
           </div>}
           <div className="space-y-2">
-            <Label htmlFor={`${id}-secret`}>{channel.platform === "wecom" ? "应用 Secret" : "App Secret"}</Label>
+            <Label htmlFor={`${id}-secret`}>应用密钥（{channel.platform === "wecom" ? "Secret" : "App Secret"}）</Label>
             <Input id={`${id}-secret`} type="password" autoComplete="new-password" spellCheck={false}
               value={edits.appSecret ?? ""} maxLength={4096}
               placeholder={channel.secretConfigured ? "已保存，留空保留现有密钥" : "填入自建应用密钥"}
@@ -411,6 +411,7 @@ function MatterAppChannel({ client, workspaceId, channel, revision, onRefresh }:
       {preview?.status === "unsupported" && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">{preview.message}</p>}
       {preview?.status === "ok" && <div className="space-y-3" aria-live="polite">
         <p className="text-sm">第 {pageNumber} 页 · {preview.value.messages.length} 条消息。</p>
+        {preview.value.messages.length === 0 && <p className="text-sm text-[var(--lw-text-secondary)]">本页没有可读取的群消息。可调整查询时间，或在有后续页时继续读取。</p>}
         <p className="text-sm text-[var(--lw-text-secondary)]">{preview.value.notice}</p>
         <div className="max-h-96 space-y-3 overflow-auto">
           {preview.value.messages.map(item => <article key={item.id} className="space-y-1 border-b border-[var(--lw-border)] pb-3 last:border-b-0">
