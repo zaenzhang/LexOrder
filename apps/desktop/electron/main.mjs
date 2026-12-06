@@ -60,6 +60,7 @@ import {
   ELECTRON_UPDATER_FEEDS,
   registerUpdaterIpc,
 } from "./updater.mjs";
+import { RELEASE_REPOSITORY } from "./release-feeds.mjs";
 import { createUiControlServer } from "./ui-control-server.mjs";
 import { createOpenComputerUseIntegration } from "./open-computer-use.mjs";
 import { assistantRecorderLibrary } from "./audio/assistant-recorder.mjs";
@@ -200,7 +201,7 @@ const APP_IDENTIFIER =
 // and the self-updater can never point at different feeds.
 const RELEASE_DOWNLOAD_BASE_URL = ELECTRON_UPDATER_FEEDS.stable;
 const RELEASE_DOWNLOAD_FALLBACK_BASE_URL = ELECTRON_UPDATER_FALLBACK_FEEDS.stable;
-const RELEASE_PAGE_URL = "https://github.com/eigenweltlabs/legalwork/releases/latest";
+const RELEASE_PAGE_URL = `https://github.com/${RELEASE_REPOSITORY}/releases/latest`;
 
 const WINDOWS_PASTE_SCRIPT = `
 $source = @'
@@ -3127,7 +3128,7 @@ ipcMain.handle("legalwork:system:architecture", async () => resolveArchitectureI
 ipcMain.handle("legalwork:system:architecture-download", async () => findArchitectureDownload({
   platform: process.platform,
   arch: resolveSystemArch(),
-  feeds: [RELEASE_DOWNLOAD_BASE_URL, RELEASE_DOWNLOAD_FALLBACK_BASE_URL],
+  feeds: [...new Set([RELEASE_DOWNLOAD_BASE_URL, RELEASE_DOWNLOAD_FALLBACK_BASE_URL])],
 }));
 const foregroundExecutable = process.platform === "darwin" ? resolveKeyMonitorPath(app)
   : path.win32.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe");

@@ -1,0 +1,43 @@
+# Lexorder 桌面版隔离
+
+在仓库根目录运行 `pnpm dev`，开发窗口和 Windows 任务栏使用 **Lexorder - Dev**。正式版名为 **Lexorder**。安装包配置位于 `apps/desktop/electron-builder.lexorder.yml`，可用 `pnpm --filter @legalwork/desktop package:lexorder` 生成本地未签名安装包。安装包注册 `lexorder://`，桌面进程也接受传给它的旧 `legalwork://` 和 `legalwork-dev://` 链接。系统会把旧协议链接交给该协议当前注册的应用。
+
+## 数据目录
+
+| 数据 | Windows 开发版 | Windows 正式版 |
+| --- | --- | --- |
+| Electron 用户数据 | `%APPDATA%\com.lexorder.app.dev` | `%APPDATA%\com.lexorder.app` |
+| 服务端配置、环境变量存储和 OCR 等支持数据 | `%APPDATA%\lexorder` | `%APPDATA%\lexorder` |
+| 应用内新建案件 | `%LOCALAPPDATA%\com.lexorder.app.dev\Projects` | `%LOCALAPPDATA%\com.lexorder.app\Projects` |
+| 编排器状态和审计 | `%USERPROFILE%\.lexorder\lexorder-orchestrator-dev` | `%USERPROFILE%\.lexorder\lexorder-orchestrator` |
+
+Linux 和 macOS 的服务端配置默认在 `~/.config/lexorder`，遵循 `XDG_CONFIG_HOME`。应用内新建案件在 Linux 的 `$XDG_DATA_HOME/<appId>/Projects`（默认 `~/.local/share`）或 macOS 的 `~/Library/Application Support/<appId>/Projects`。
+
+可以分别设置 `LEGALWORK_SERVER_CONFIG`、`LEGALWORK_ENV_STORE`、`LEGALWORK_PROJECT_DATA_DIR` 和 `LEGALWORK_DATA_DIR` 指向自己的位置。案件目录必须是绝对路径。应用名称和标识仍可通过 `LEGALWORK_ELECTRON_APP_NAME`、`LEGALWORK_ELECTRON_APP_IDENTIFIER` 显式指定。开发启动器的旧上游默认编排器路径会换成 Lexorder 路径。
+
+## 更新源
+
+安装包默认没有自动更新源，设置中的检查更新显示不可用。配置更新源后，安装版读取对应平台的更新清单。开发版始终保持自动更新不可用。
+
+在启动安装版之前设置环境变量。例如在 PowerShell 中：
+
+```powershell
+$env:LEXORDER_UPDATE_FEED_URL = 'https://updates.example.com/lexorder'
+$env:LEXORDER_RELEASE_REPOSITORY = 'your-org/your-repo'
+```
+
+- `LEXORDER_UPDATE_FEED_URL` 指向包含更新清单的目录。Windows x64 的清单名为 `latest.yml`，ARM64 为 `latest-arm64.yml`。仅配置这个变量时，更新检查直接读取该目录。
+- `LEXORDER_RELEASE_REPOSITORY` 为可选的 GitHub `owner/repo`。配置后，发布页、版本元数据和 GitHub 回退地址使用此仓库，资产匹配 `lexorder-<os>-<arch>-<version>` 前缀。此变量本身不启用自动更新。
+- 两个变量都为空时，架构下载帮助仍使用 LegalWork 的原有地址。安装包叠加配置不指定发布源，运行时变量负责选择更新地址。
+
+## 手工带入旧案件
+
+首次启动会使用新的数据目录。建在自选目录的案件直接通过 **打开已有文件夹** 加回，案件目录内的 `.legalwork/` 保留。可在新配置里重新填写模型密钥并下载 OCR 模型。
+
+如需带入旧开发版的应用内案件，先退出两个应用，再把要保留的案件文件夹从 `%LOCALAPPDATA%\com.eigenweltlabs.legalwork.dev\Projects` 复制到新的 `Projects`，随后从新位置打开。保留完整测试环境时，还可分别复制下列旧目录中的所需文件到上表对应位置：
+
+- `%APPDATA%\com.eigenweltlabs.legalwork.dev`
+- `%APPDATA%\legalwork`
+- `%USERPROFILE%\.legalwork\legalwork-orchestrator-dev`
+
+复制 `server.json` 时检查其中记录的案件绝对路径，指向旧 `Projects` 的条目需要改为新副本，或者用 **打开已有文件夹** 从新位置重新登记。

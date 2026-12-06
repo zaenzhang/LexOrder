@@ -4,7 +4,7 @@ import { execFile } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { lexorderUpdateEnabled } from "./lexorder-distribution.mjs";
+import { LEXORDER_RELEASE_REPOSITORY, LEXORDER_UPDATE_FEED_URL, lexorderUpdateEnabled } from "./lexorder-distribution.mjs";
 import { createUpdaterPreferences } from "./updater-preferences.mjs";
 import { compareVersions, resolveReleaseFeed } from "./release-feeds.mjs";
 
@@ -35,6 +35,7 @@ function resolveAppVersion(app) {
   return _cachedAppVersion;
 }
 export function alphaFeedUrl(platform = process.platform, arch = process.arch) {
+  if (LEXORDER_UPDATE_FEED_URL) return LEXORDER_UPDATE_FEED_URL;
   if (platform === "win32") return "https://github.com/eigenweltlabs/legalwork/releases/download/alpha-windows-latest";
   if (platform === "darwin" && arch === "arm64") return "https://github.com/eigenweltlabs/legalwork/releases/download/alpha-macos-latest";
   return "https://eigenweltlabs.com/legalwork/update";
@@ -53,7 +54,13 @@ export const ELECTRON_UPDATER_FEEDS = Object.freeze({
   // (alpha-macos-aarch64.yml / alpha-windows-x64.yml) refreshes its own
   // updater manifest on its own tag.
   alpha: alphaFeedUrl(),
+  ...(LEXORDER_UPDATE_FEED_URL ? { stable: LEXORDER_UPDATE_FEED_URL, prerelease: LEXORDER_UPDATE_FEED_URL } : {}),
 });
+
+const lexorderFallbackUrl = LEXORDER_RELEASE_REPOSITORY
+  ? `https://github.com/${LEXORDER_RELEASE_REPOSITORY}/releases/latest/download`
+  : LEXORDER_UPDATE_FEED_URL;
+const feedOnly = Boolean(LEXORDER_UPDATE_FEED_URL && !LEXORDER_RELEASE_REPOSITORY);
 
 // Safety net: if the tracked feed host is unreachable (outage, or the domain
 // is gone entirely), checks retry directly against GitHub so shipped apps can
@@ -62,6 +69,7 @@ export const ELECTRON_UPDATER_FEEDS = Object.freeze({
 export const ELECTRON_UPDATER_FALLBACK_FEEDS = Object.freeze({
   stable: "https://github.com/eigenweltlabs/legalwork/releases/latest/download",
   prerelease: "https://github.com/eigenweltlabs/legalwork/releases/latest/download",
+  ...(lexorderFallbackUrl ? { stable: lexorderFallbackUrl, prerelease: lexorderFallbackUrl } : {}),
 });
 
 const ALPHA_CHANNEL_PLATFORMS = new Set(["darwin", "win32"]);
@@ -148,6 +156,9 @@ export async function checkForUpdatesWithFeedFallback(app, updater, { resolveFee
     "x-legalwork-update-channel": channelState.channel,
     "x-legalwork-version": resolveAppVersion(app),
   };
+  if (feedOnly) {
+    return { ...await checkLegacyFeeds(app, updater, channelState), selectedRelease: null };
+  }
   let selected;
   try {
     selected = await resolveFeed(channelState.channel);
@@ -159,8 +170,8 @@ export async function checkForUpdatesWithFeedFallback(app, updater, { resolveFee
   // GitHub metadata already determined channel eligibility, including a
   // manually promoted release whose version still has a prerelease suffix.
   updater.allowPrerelease = true;
-  const websiteFeed = `https://eigenweltlabs.com/legalwork/update/releases/${encodeURIComponent(selected.tag)}`;
-  for (const feedUrl of [websiteFeed, selected.feedUrl]) {
+  const websiteFeed = LEXORDER_UPDATE_FEED_URL || `https://eigenweltlabs.com/legalwork/update/releases/${encodeURIComponent(selected.tag)}`;
+  for (const feedUrl of new Set([websiteFeed, selected.feedUrl])) {
     updater.setFeedURL(electronUpdaterFeedConfig(feedUrl));
     try {
       const result = await updater.checkForUpdates();
@@ -169,7 +180,7 @@ export async function checkForUpdatesWithFeedFallback(app, updater, { resolveFee
       }
       return { channelState: { ...channelState, feedUrl, feedFallback: feedUrl !== websiteFeed }, result, selectedRelease: selected };
     } catch (error) {
-      if (feedUrl === websiteFeed) {
+      if (feedUrl !== selected.feedUrl) {
         console.warn("[updater] website feed unavailable, retrying selected release on GitHub", error?.message ?? error);
         continue;
       }
@@ -190,7 +201,8 @@ export async function checkForUpdatesWithFeedFallback(app, updater, { resolveFee
    actually came from.
    Exported for tests — a broken update path is the app's worst failure mode. */
 async function checkLegacyFeeds(app, updater, channelState) {
-  const fallbackUrl = ELECTRON_UPDATER_FALLBACK_FEEDS[channelState.channel] ?? ELECTRON_UPDATER_FALLBACK_FEEDS.stable;
+  const fallbackFeed = ELECTRON_UPDATER_FALLBACK_FEEDS[channelState.channel] ?? ELECTRON_UPDATER_FALLBACK_FEEDS.stable;
+  const fallbackUrl = fallbackFeed === channelState.feedUrl ? null : fallbackFeed;
   try {
     const result = await updater.checkForUpdates();
     const version = result?.updateInfo?.version;
@@ -465,7 +477,7 @@ export function registerUpdaterIpc({ app, ipcMain, getMainWindow, beforeRestart 
          the fallback chain already reached GitHub (an identical retry can only
          burn another network timeout). */
       const channel = await readElectronUpdaterChannel(app);
-      if (channel === "stable" && !error?.githubFallbackAttempted) {
+      if (!feedOnly && channel === "stable" && !error?.githubFallbackAttempted) {
         try {
           updater.setFeedURL(electronUpdaterFeedConfig(ELECTRON_UPDATER_FALLBACK_FEEDS.stable));
           const result = await updater.checkForUpdates();
@@ -518,7 +530,7 @@ export function registerUpdaterIpc({ app, ipcMain, getMainWindow, beforeRestart 
       checkedUpdate = null;
       try {
         const channel = await readElectronUpdaterChannel(app);
-        if (error?.githubFallbackAttempted || (selected ? checkedFeedUrl === selected.feedUrl : channel !== "stable")) {
+        if (feedOnly || error?.githubFallbackAttempted || (selected ? checkedFeedUrl === selected.feedUrl : channel !== "stable")) {
           return { ok: false, reason: String(error?.message ?? error) };
         }
         const feedUrl = selected ? selected.feedUrl : ELECTRON_UPDATER_FALLBACK_FEEDS.stable;
