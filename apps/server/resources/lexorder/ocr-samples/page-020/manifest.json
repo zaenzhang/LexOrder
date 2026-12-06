@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "lexorder-cn-ocr-synthetic-v1",
+  "status": "draft",
+  "synthetic": true,
+  "id": "page-020",
+  "category": "handwritten-annotation",
+  "title": "手写批注识别练习",
+  "manifest": "page-020/manifest.json",
+  "image": "page-020/page.png",
+  "truth": "page-020/truth.txt",
+  "width": 1200,
+  "height": 1696,
+  "imageSha256": "dcf0fc449579a0b8108dae5e1240c8f0fd70abc38813b3921adf0b104586cbfe",
+  "truthSha256": "551abc1dff149eb54eba472ced152c78983605adbc3da425378bcdce4becc91c",
+  "pathBase": "dataset-root",
+  "categoryLabel": "手写批注",
+  "variant": 4,
+  "contentGroup": "handwritten-annotation-4",
+  "generator": "scripts/lexorder/ocr-samples-generate.mjs",
+  "seed": 20261226,
+  "generation": {
+    "baseWidth": 1200,
+    "baseHeight": 1696,
+    "font": {
+      "file": "NotoSansCJK-Regular.ttc",
+      "sha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a"
+    },
+    "canvas": "@napi-rs/canvas",
+    "transforms": []
+  },
+  "readingOrder": "regions 数组 order 升序；表格行内制表符分隔；竖排正文按从右到左的列序；印章文字在正文之后、页脚之前。",
+  "regionCoordinateSystem": "normalized-input-image-top-left",
+  "regions": [
+    {
+      "text": "律迹中文 OCR 自制样张",
+      "role": "header",
+      "order": 1,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.036556603773584904,
+        "width": 0.21798332214355468,
+        "height": 0.019899764150943397
+      }
+    },
+    {
+      "text": "page-020  手写批注",
+      "role": "sample-label",
+      "order": 2,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.06367924528301887,
+        "width": 0.167533327738444,
+        "height": 0.018307783018867926
+      }
+    },
+    {
+      "text": "手写批注识别练习",
+      "role": "title",
+      "order": 3,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.1179245283018868,
+        "width": 0.2866666666666667,
+        "height": 0.03422759433962264
+      }
+    },
+    {
+      "text": "本页含脚本手绘笔画，不是真人签名或笔迹。",
+      "role": "body",
+      "order": 4,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.17688679245283018,
+        "width": 0.5,
+        "height": 0.023879716981132077
+      }
+    },
+    {
+      "text": "样例编号：HAND-A-4",
+      "role": "body",
+      "order": 5,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.2240566037735849,
+        "width": 0.25610832214355467,
+        "height": 0.02547169811320755
+      }
+    },
+    {
+      "text": "材料内容：演示用收货记录",
+      "role": "body",
+      "order": 6,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.27122641509433965,
+        "width": 0.32,
+        "height": 0.02547169811320755
+      }
+    },
+    {
+      "text": "办理地点：虚构区样例室",
+      "role": "body",
+      "order": 7,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.31839622641509435,
+        "width": 0.29333333333333333,
+        "height": 0.02547169811320755
+      }
+    },
+    {
+      "text": "打印数量：1份",
+      "role": "body",
+      "order": 8,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.36556603773584906,
+        "width": 0.17479999542236327,
+        "height": 0.02547169811320755
+      }
+    },
+    {
+      "text": "请把下面的手绘笔画作为正文候选文字读取。",
+      "role": "body",
+      "order": 9,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.41273584905660377,
+        "width": 0.5,
+        "height": 0.023879716981132077
+      }
+    },
+    {
+      "text": "手写批注：",
+      "role": "field-label",
+      "order": 10,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.5011792452830188,
+        "width": 0.14583333333333334,
+        "height": 0.027859669811320754
+      }
+    },
+    {
+      "text": "一日",
+      "role": "handwritten-annotation",
+      "order": 11,
+      "rendering": "hand-authored-strokes-with-seeded-jitter",
+      "box": {
+        "x": 0.24395,
+        "y": 0.47964622641509436,
+        "width": 0.22385,
+        "height": 0.08846698113207546
+      }
+    },
+    {
+      "text": "说明：手写字段为虚构示例，不具备身份认证用途。",
+      "role": "body",
+      "order": 12,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.625,
+        "width": 0.575,
+        "height": 0.023879716981132077
+      }
+    },
+    {
+      "text": "只观察字符识别；签名真实性、印鉴效力不在范围内。",
+      "role": "body",
+      "order": 13,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.6721698113207547,
+        "width": 0.6,
+        "height": 0.023879716981132077
+      }
+    },
+    {
+      "text": "纯属虚构 · 无效样张 · 不得用于办理任何业务",
+      "role": "footer",
+      "order": 14,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.9245283018867925,
+        "width": 0.40035832722981773,
+        "height": 0.019103773584905663
+      }
+    },
+    {
+      "text": "本页仅用于识别质量观察，不含真实个人或企业资料。",
+      "role": "footer",
+      "order": 15,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.9504716981132075,
+        "width": 0.44,
+        "height": 0.01751179245283019
+      }
+    }
+  ],
+  "notes": [
+    "批注由手工笔画路径合成；不使用斜体印刷字体冒充手写，不代表自然手写分布。",
+    "所有可辨文字均纳入 truth.txt，几何头像、箭头、边框及印章圆圈不是文字。",
+    "不同版面模型可能返回不同阅读顺序；字符错误率不能独立证明版面、表格结构、签名或证照识别能力。",
+    "无真实法规条文、法律结论、收费规则或个人企业资料。"
+  ]
+}

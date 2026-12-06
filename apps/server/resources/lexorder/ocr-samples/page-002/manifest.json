@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "lexorder-cn-ocr-synthetic-v1",
+  "status": "draft",
+  "synthetic": true,
+  "id": "page-002",
+  "category": "print",
+  "title": "虚构材料交接记录",
+  "manifest": "page-002/manifest.json",
+  "image": "page-002/page.png",
+  "truth": "page-002/truth.txt",
+  "width": 1200,
+  "height": 1696,
+  "imageSha256": "ef81472afeef4d9a2b39e38a6eede132edff20e642fbbf5fe82560c73ed087df",
+  "truthSha256": "b1ec9e984d73f7567577d741e6d879270177df49108a282f38e252af88404cfd",
+  "pathBase": "dataset-root",
+  "categoryLabel": "清晰打印件",
+  "variant": 2,
+  "contentGroup": "handover-2",
+  "generator": "scripts/lexorder/ocr-samples-generate.mjs",
+  "seed": 20261208,
+  "generation": {
+    "baseWidth": 1200,
+    "baseHeight": 1696,
+    "font": {
+      "file": "NotoSansCJK-Regular.ttc",
+      "sha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a"
+    },
+    "canvas": "@napi-rs/canvas",
+    "transforms": []
+  },
+  "readingOrder": "regions 数组 order 升序；表格行内制表符分隔；竖排正文按从右到左的列序；印章文字在正文之后、页脚之前。",
+  "regionCoordinateSystem": "normalized-input-image-top-left",
+  "regions": [
+    {
+      "text": "律迹中文 OCR 自制样张",
+      "role": "header",
+      "order": 1,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.036556603773584904,
+        "width": 0.21798332214355468,
+        "height": 0.019899764150943397
+      }
+    },
+    {
+      "text": "page-002  清晰打印件",
+      "role": "sample-label",
+      "order": 2,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.06367924528301887,
+        "width": 0.18669999440511068,
+        "height": 0.018307783018867926
+      }
+    },
+    {
+      "text": "虚构材料交接记录",
+      "role": "title",
+      "order": 3,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.1179245283018868,
+        "width": 0.2866666666666667,
+        "height": 0.03422759433962264
+      }
+    },
+    {
+      "text": "记录编号：SYN-002",
+      "role": "body",
+      "order": 4,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.17688679245283018,
+        "width": 0.23591667175292969,
+        "height": 0.02547169811320755
+      }
+    },
+    {
+      "text": "记录日期：2026年11月13日",
+      "role": "body",
+      "order": 5,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.22110849056603774,
+        "width": 0.33173332214355467,
+        "height": 0.02547169811320755
+      }
+    },
+    {
+      "text": "交接双方：虚构甲方、虚构乙方",
+      "role": "body",
+      "order": 6,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.2653301886792453,
+        "width": 0.37333333333333335,
+        "height": 0.02547169811320755
+      }
+    },
+    {
+      "text": "材料名称：演示用蓝色文件夹及白色记录纸",
+      "role": "body",
+      "order": 7,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.3095518867924528,
+        "width": 0.5066666666666667,
+        "height": 0.02547169811320755
+      }
+    },
+    {
+      "text": "清点数量：文件夹3个，记录纸40张。",
+      "role": "body",
+      "order": 8,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.35377358490566035,
+        "width": 0.4444000244140625,
+        "height": 0.02547169811320755
+      }
+    },
+    {
+      "text": "模拟金额：人民币2,640.00元。",
+      "role": "body",
+      "order": 9,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.39799528301886794,
+        "width": 0.3702916717529297,
+        "height": 0.02547169811320755
+      }
+    },
+    {
+      "text": "交接地点：样例市虚构区演示路零号",
+      "role": "body",
+      "order": 10,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.44221698113207547,
+        "width": 0.4266666666666667,
+        "height": 0.02547169811320755
+      }
+    },
+    {
+      "text": "外观说明：封面完整，内页连续，无真实签章。",
+      "role": "body",
+      "order": 11,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.486438679245283,
+        "width": 0.56,
+        "height": 0.02547169811320755
+      }
+    },
+    {
+      "text": "备注：数字0与字母O、数字1与字母I需分别识别。",
+      "role": "body",
+      "order": 12,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.5306603773584906,
+        "width": 0.5905333455403646,
+        "height": 0.02547169811320755
+      }
+    },
+    {
+      "text": "核对代码：AB-2O0-I1；版本（2）。",
+      "role": "body",
+      "order": 13,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.5748820754716981,
+        "width": 0.4323749796549479,
+        "height": 0.02547169811320755
+      }
+    },
+    {
+      "text": "本记录为程序生成的虚构文本，不产生业务效力。",
+      "role": "body",
+      "order": 14,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.6191037735849056,
+        "width": 0.5866666666666667,
+        "height": 0.02547169811320755
+      }
+    },
+    {
+      "text": "纯属虚构 · 无效样张 · 不得用于办理任何业务",
+      "role": "footer",
+      "order": 15,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.9245283018867925,
+        "width": 0.40035832722981773,
+        "height": 0.019103773584905663
+      }
+    },
+    {
+      "text": "本页仅用于识别质量观察，不含真实个人或企业资料。",
+      "role": "footer",
+      "order": 16,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.9504716981132075,
+        "width": 0.44,
+        "height": 0.01751179245283019
+      }
+    }
+  ],
+  "notes": [
+    "清晰横排中文、数字和常用标点；作为退化页的参考基线。",
+    "所有可辨文字均纳入 truth.txt，几何头像、箭头、边框及印章圆圈不是文字。",
+    "不同版面模型可能返回不同阅读顺序；字符错误率不能独立证明版面、表格结构、签名或证照识别能力。",
+    "无真实法规条文、法律结论、收费规则或个人企业资料。"
+  ]
+}
