@@ -44,7 +44,7 @@
 | `apps/app/src/lexorder/arbitration/tsconfig.typecheck.json` | 仅覆盖本批两个前端组件及其依赖的严格类型检查配置。 |
 | `apps/server/resources/lexorder/templates/_build/build_p11arb_templates.py` | 独立增量生成 23 套 JSON/DOCX，复用阶段 4 辅助方法和金额大写接口，不重写原模板。 |
 | `apps/server/resources/lexorder/templates/README-P11ARB.md` | 模板目录、适用边界、字段、AIGC 隐式标识契约和生成说明。 |
-| `docs/user-guide-zh/17-arbitration.md` | 仲裁操作指南、制度分流、期限边界与官方来源。 |
+| `docs/user-guide-zh/18-arbitration.md` | 仲裁操作指南、制度分流、期限边界与官方来源。 |
 | `docs/lexorder/integration/INTEGRATION-P11ARB.md` | 本交接说明与所有既有文件接线片段。 |
 
 ### 2.1 模板文件清单
@@ -70,6 +70,10 @@
 
 现有 `listDocumentTemplates()` 扫描根目录 JSON 即可发现这 23 套，不需要改模板枚举。README 和生成脚本不进入扫描。原买卖合同、民间借贷、劳动争议三组两状保留，本批后覆盖十二组常见案件两状；没有声称覆盖全部 67 类或逐字复刻官方表格。
 
+## INT3 接入补充：统一法律环境保存
+
+本包已由 INT3 接入。第 3.1/3.2 节已按以下统一合同修正：PUT、助手更新和主 writer 均使用 LegalContextUpdateSchema，唯一写入实现在 legal-context-store.ts；writeLegalForum 仅兼容委托。详情变更也保存历史；准据法不跟随 forum 改写；PUT 保留 projects 通知和同步调度。仲裁编辑器提交打开时 expectedContext，后台刷新不重置草稿。
+
 ## 3. 服务端路由接线
 
 文件：`apps/server/src/routes/lexorder.ts`。
@@ -79,7 +83,7 @@
 在原 Lexorder 服务导入区追加：
 
 ```ts
-import { writeLegalForum } from "../lexorder/arbitration/forum.js";
+import { LegalContextUpdateSchema } from "../lexorder/multi-jurisdiction-schema.js";
 import {
   ArbitrationInstitutionFilterSchema,
   ReferenceQuerySchema,
@@ -88,7 +92,7 @@ import {
 } from "../lexorder/arbitration/reference-data.js";
 ```
 
-原 `legal-context-store.js` 的导入保留 `readLegalContext`，移除本文件不再使用的 `writeLegalContext`。`forum.ts` 的运行时共享 schema 经过原 `lexorder/schema.js` 叶模块，安装版不引入新的裸 TypeScript 运行时入口；类型导入会被擦除。共享类型文件原有 package exports 已覆盖，不追加 package.json 或另建 schema/store。
+原 `legal-context-store.js` 的导入保留 `readLegalContext` 与唯一 writer `writeLegalContext`。统一输入通过 `multi-jurisdiction-schema.js` 叶模块；`packages/types/package.json` 增加 `lexorder-multi-jurisdiction` 和该叶模块所需的 `lexorder-multi-cite-check` 出口，服务端 build 在原 schema 后打包该叶模块。`arbitration/forum.ts` 仅兼容委托，不再解析旧 schema、改写准据法或重复加锁。
 
 ### 3.2 替换整个原 PUT legal-context 注册
 
@@ -96,8 +100,11 @@ import {
 
 ```ts
   workspaceRoute("PUT", "legal-context", async (ctx, workspace) => {
-    const value = await input(ctx, LegalContextInputSchema);
-    return legalContextView(config, workspace, await writeLegalForum(workspace.path, value), false);
+    const change = await input(ctx, LegalContextUpdateSchema);
+    const context = await writeLegalContext(workspace.path, change);
+    announceSyncChange(config, "projects");
+    scheduleProjectSync(config, 500);
+    return legalContextView(config, workspace, context, false);
   });
 ```
 
@@ -244,7 +251,8 @@ AI 起草或改写继续传 `generatedByAi: true`，复用稳定 `draftId`、`ma
 将原 `LegalContextViewSchema` 导入扩充为：
 
 ```ts
-import { LegalContextInputSchema, LegalContextViewSchema } from "@legalwork/types/lexorder-legal-context";
+import { LegalContextViewSchema } from "@legalwork/types/lexorder-legal-context";
+import { LegalContextUpdateSchema } from "../lexorder/multi-jurisdiction-schema.js";
 ```
 
 在现有 `ResearchSourcesFilterSchema` 导入旁追加：
@@ -260,7 +268,7 @@ import {
 
 ```ts
 const legalForumOperation = z.strictObject({
-  update: LegalContextInputSchema.optional().describe(
+  update: LegalContextUpdateSchema.optional().describe(
     "省略则读取案件法域及受理机关；按用户要求修改时提供完整输入。forum 是法域，机构与规则填 forumDetails；不自动推断管辖或准据法。",
   ),
 });
@@ -513,7 +521,7 @@ import {
 文件：`apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md`，在既有“中国内地案件期限、改期与计算依据”行之后追加：
 
 ```md
-| 商事仲裁、劳动仲裁、受理机关、仲裁规则、仲裁文书及法律双语术语 | [17-arbitration.md](references/17-arbitration.md) |
+| 商事仲裁、劳动仲裁、受理机关、仲裁规则、仲裁文书及法律双语术语 | [18-arbitration.md](references/18-arbitration.md) |
 ```
 
 这是应用随包帮助 skill 的接线内容；本批没有直接改它。
@@ -523,19 +531,19 @@ import {
 文件：`docs/user-guide/index.md`，在 Mainland matter tools 的表格行之后追加：
 
 ```md
-| How do I set an arbitration institution, use commercial or labor arbitration templates, and check rule versions? | [Arbitration guide (Chinese)](17-arbitration.md) |
+| How do I set an arbitration institution, use commercial or labor arbitration templates, and check rule versions? | [Arbitration guide (Chinese)](18-arbitration.md) |
 ```
 
 文件：`docs/user-guide/screens.md`，在 Project Home 的 Lexorder 行之后追加：
 
 ```md
-| Project Home > 受理机关 / 案件信息 > 程序类型 | Record the institution and applicable rules; distinguish commercial arbitration from labor arbitration | [Arbitration guide (Chinese)](17-arbitration.md) |
+| Project Home > 受理机关 / 案件信息 > 程序类型 | Record the institution and applicable rules; distinguish commercial arbitration from labor arbitration | [Arbitration guide (Chinese)](18-arbitration.md) |
 ```
 
 文件：`docs/user-guide/lexorder-mainland.md`，在原模板表格行之后追加：
 
 ```md
-| Project Home → 受理机关; case details → 程序类型 | Record a commercial or labor arbitration matter, select or enter its institution and rules, and use the matching draft templates. | [Arbitration](17-arbitration.md) |
+| Project Home → 受理机关; case details → 程序类型 | Record a commercial or labor arbitration matter, select or enter its institution and rules, and use the matching draft templates. | [Arbitration](18-arbitration.md) |
 ```
 
 上述文件名链接沿用现有 `01-jurisdiction.md`、`03-deadlines.md` 的随包扁平引用约定。
@@ -545,7 +553,7 @@ import {
 文件：`scripts/help-docs.mjs`，在 `generateHelpScreens()` 返回对象的 `dialogs` 数组中，现有 `lexorder-drafting` 条目旁追加以下一个元素（保留其余条目）：
 
 ```js
-{ id: "lexorder-arbitration-forum", guide: "17-arbitration.md", source: "apps/app/src/lexorder/arbitration/forum-picker.tsx" },
+{ id: "lexorder-arbitration-forum", guide: "18-arbitration.md", source: "apps/app/src/lexorder/arbitration/forum-picker.tsx" },
 ```
 
 以 `export function generateHelpScreens()` 为锚点；无需改路由或设置映射。`helpDocFiles()` 已遍历 `docs/user-guide-zh/*.md`，**无需重复加入文件名单**。统一接线时按项目现有流程更新随包帮助副本与生成的 `screens.json`；本任务禁止构建及文档检查，因此本批没有运行生成、文档检查或修改生成产物。
@@ -574,7 +582,7 @@ import {
 完整变更、法源及边界见 `docs/lexorder/integration/INTEGRATION-P11ARB.md`。
 ```
 
-本批新增组件文字均为中文，无需在 i18n 或设置页新增未使用键；原上游开关、样式、主进程和后端存储保持原接入方式。
+INT3 已为实际消费的受理机关入口、标题和保存按钮加入 zh/en/de 的 `lexorder.arbitration.*` 词条；程序与机构正文沿用中文。原上游开关、样式、主进程和存储保持原接入方式。
 
 ## 9. 机构目录、术语和法源复核
 

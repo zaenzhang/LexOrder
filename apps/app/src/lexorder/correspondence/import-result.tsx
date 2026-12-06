@@ -21,7 +21,9 @@ export function importError(error: unknown): string {
   if (error instanceof LegalworkServerError && error.code === "lexorder_evidence_revision") {
     return "证据清单已发生变化。本次未覆盖清单，请再次点击“加入证据清单”读取最新版本后追加。";
   }
-  return error instanceof Error ? error.message : "操作未完成，请稍后重试。";
+  return error instanceof Error
+    ? `操作未完成。详细信息：${error.message}`
+    : "操作未完成，请稍后重试。";
 }
 
 export function ImportError({ error }: { error: unknown }) {

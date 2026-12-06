@@ -15,6 +15,7 @@ import { ProjectRemoteFolders } from "./project-remote-folders";
 import { ProjectScheduledTasks } from "./project-scheduled-tasks";
 import { useProjectPersonalisation } from "./project-personalisation-modal";
 import { LegalContextBadge } from "@/lexorder/legal-context-badge";
+import { LegalForumPicker } from "@/lexorder/arbitration/forum-picker";
 import { MatterFactsButton } from "@/lexorder/matter/matter-facts-form";
 import { EvidenceButton } from "@/lexorder/evidence/evidence-panel";
 import { useEffect, useState, type ReactNode } from "react";
@@ -181,6 +182,7 @@ export function ProjectHome(props: {
             <Tooltip><TooltipTrigger render={<Button variant="ghost" size="icon-sm" className="shrink-0" aria-label={favoriteLabel} aria-pressed={isFavorite} onClick={() => toggleFavorite(workspaceId)}><Pin className={cn("size-4", isFavorite && "fill-current text-foreground")} /></Button>} /><TooltipContent>{favoriteLabel}</TooltipContent></Tooltip>
             {props.isRemoteWorkspace ? null : <ProjectShareButton client={client} workspaceId={workspaceId} projectName={props.name} />}
             <LegalContextBadge client={client} workspaceId={workspaceId} />
+            <LegalForumPicker key={workspaceId} client={client} workspaceId={workspaceId} />
             <MatterFactsButton client={client} workspaceId={workspaceId} />
             <DraftingTemplatePicker key={workspaceId} client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />
             <SmsInboxButton client={client} workspaceId={workspaceId}

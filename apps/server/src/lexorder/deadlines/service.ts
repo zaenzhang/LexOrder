@@ -9,6 +9,11 @@ import type { CalendarStore } from "../../calendar/store.js";
 import { isMissingFile } from "../json-store.js";
 import { lexorderResources } from "../resources.js";
 import { computeCnPeriod, isCnDate, isCnWorkday, type CnCalendar } from "./cn-periods.js";
+import {
+  ARBITRATION_PERIOD_ADAPTER_VERSION,
+  computeArbitrationAwareCnPeriod,
+  type InstitutionPeriodTrace,
+} from "./arbitration-periods.js";
 
 const JURISDICTION = "cn-mainland";
 const SKILL = "cn-civil-deadlines";
@@ -34,6 +39,7 @@ const RuleSchema = z.object({
   parameters: z.object({
     makeupWorkdayCounts: z.boolean().optional(),
     electronicServiceDate: z.literal("confirmed-receipt").optional(),
+    institutionalCalendar: z.enum(["next-day", "next-working-day"]).optional(),
   }).optional(),
 });
 const RuleTableSchema = z.object({
@@ -54,12 +60,16 @@ const CalendarSchema = z.object({
 
 export const CnDeadlineRequestSchema = z.strictObject({
   ruleId: z.string().trim().max(150).optional().describe("用 lexorder_deadline_rules 返回的规则编号。"),
-  triggerDate: z.string().trim().max(30).optional().describe("已确认的触发事实日期，YYYY-MM-DD，使用中国内地当地日期。"),
+  triggerDate: z.string().trim().max(30).optional().describe(
+    "已确认触发事实的 YYYY-MM-DD 公历日期。内地法定期间使用中国内地当地日期；机构规则使用送达地已确认的当地公历日期，不自动换时区，结合 options.arbitrationServicePlace 核对日历。",
+  ),
   options: z.strictObject({
     awardDate: z.string().trim().max(30).optional().describe("申请撤销仲裁裁决时提供裁决作出日，同时用 triggerDate 提供收件日。"),
     serviceMethod: z.enum(["electronic", "personal", "mail", "public-notice", "other"]).optional(),
     electronicServiceConfirmed: z.boolean().optional().describe("电子送达的 triggerDate 已按适用规定或送达凭证确认为法定送达日。"),
     makeupWorkdayCounts: z.boolean().optional().describe("补班周末是否计作工作日，缺省为是。"),
+    arbitrationServicePlace: z.enum(["cn-mainland", "other", "unknown"]).optional()
+      .describe("机构期限的送达地日历：cn-mainland 表示已知适用中国内地日历；other/unknown 或未提供时仅返回未作当地休假调整的名义候选，不阻断计算。不是提交地、机构地址或案件法域。"),
   }).optional(),
 });
 
@@ -83,6 +93,7 @@ export type CnDeadlineResult = DeadlineMetadata & ({
   extended: boolean;
   covered: boolean;
   warnings: string[];
+  institutionPeriod?: InstitutionPeriodTrace;
   details: DeadlineCandidateDetails;
   receipt: DeadlineCalculation;
 } | {
@@ -185,22 +196,35 @@ export async function calculateCnDeadline(input: CnDeadlineInput, store: Calcula
   }
 
   const makeupWorkdayCounts = options?.makeupWorkdayCounts ?? rule.parameters?.makeupWorkdayCounts ?? true;
-  let period: ReturnType<typeof computeCnPeriod>;
+  let period: ReturnType<typeof computeArbitrationAwareCnPeriod>;
   try {
-    period = computeCnPeriod({ triggerDate, amount: rule.amount, unit: rule.unit, calendars: resources.calendars, makeupWorkdayCounts });
+    period = computeArbitrationAwareCnPeriod({
+      triggerDate,
+      amount: rule.amount,
+      unit: rule.unit,
+      calendars: resources.calendars,
+      makeupWorkdayCounts,
+      institutionalCalendar: rule.parameters?.institutionalCalendar,
+      servicePlace: options?.arbitrationServicePlace,
+    });
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
     return unavailable("needs_information", "按该规则无法生成有效日期，请核对触发日期。", ["有效触发日期"]);
   }
-  const warnings = period.covered ? [] : [COVERAGE_WARNING];
+  const warnings = [...period.warnings];
+  if (!period.covered && warnings.length === 0) warnings.push(COVERAGE_WARNING);
+  if (period.institutionPeriod && period.institutionPeriod.servicePlace !== "cn-mainland") {
+    warnings.push("系统按 Asia/Shanghai 保存全天候选，+08:00 截止时刻不表示已认定送达地的法定截止时刻；当地日期、时区及提交时刻仍需核对。");
+  }
   if (arbitration && validityDate < ARBITRATION_CHANGE && triggerDate >= ARBITRATION_CHANGE) {
     warnings.push("裁决作出与收到裁决书跨越新仲裁法施行日，按裁决作出日展示草案规则，请人工核对衔接适用。");
   } else if (arbitration && validityDate < ARBITRATION_CHANGE && period.due >= ARBITRATION_CHANGE) {
     warnings.push("旧法期间跨越新仲裁法施行日，请人工核对衔接适用。");
   }
 
-  const basis = rule.basis.some(item => item.law === PROCEDURAL_COUNTING_BASIS.law && item.article === PROCEDURAL_COUNTING_BASIS.article)
-    ? rule.basis : [...rule.basis, PROCEDURAL_COUNTING_BASIS];
+  const basis = rule.parameters?.institutionalCalendar || rule.basis.some(
+    item => item.law === PROCEDURAL_COUNTING_BASIS.law && item.article === PROCEDURAL_COUNTING_BASIS.article,
+  ) ? rule.basis : [...rule.basis, PROCEDURAL_COUNTING_BASIS];
   const steps: DeadlineStep[] = [
     { label: "确认触发事实", date: triggerDate, note: rule.trigger },
     ...(options?.serviceMethod === "electronic" && options.electronicServiceConfirmed
@@ -214,22 +238,48 @@ export async function calculateCnDeadline(input: CnDeadlineInput, store: Calcula
     status: "draft", basis, steps, ruleVersion: resources.version, profileVersion: resources.profileVersion,
     coveredYears: period.coveredYears, covered: period.covered, nominalDue: period.nominalDue, remindDays: rule.remindDays,
   };
-  const version = `${ENGINE_VERSION} / 规则表 ${resources.version} / 法域档案 ${resources.profileVersion} / 日历 ${period.coveredYears.join("、") || "无"}`;
+  const version = `${ENGINE_VERSION} / 规则表 ${resources.version} / 法域档案 ${resources.profileVersion} / 日历 ${period.coveredYears.join("、") || "无"}`
+    + (period.institutionPeriod ? ` / 机构起算 ${ARBITRATION_PERIOD_ADAPTER_VERSION}` : "");
   const codeHash = createHash("sha256").update(JSON.stringify({
-    engine: ENGINE_VERSION, compute: computeCnPeriod.toString(), workday: isCnWorkday.toString(), rule, calendars: resources.calendars,
+    engine: ENGINE_VERSION,
+    compute: computeCnPeriod.toString(),
+    workday: isCnWorkday.toString(),
+    arbitrationAdapter: ARBITRATION_PERIOD_ADAPTER_VERSION,
+    arbitrationCompute: computeArbitrationAwareCnPeriod.toString(),
+    rule,
+    calendars: resources.calendars,
   })).digest("hex");
   const receipt = store.recordCalculation(workspaceId, {
     skill: SKILL, version, rule: rule.name,
     input: {
       workspaceId, ruleId: rule.id, requestedRuleId: ruleId, triggerDate, options: { ...options, makeupWorkdayCounts },
+      ...(period.institutionPeriod ? { institutionPeriod: period.institutionPeriod } : {}),
       ruleVersion: details.ruleVersion, profileVersion: details.profileVersion,
       coveredYears: details.coveredYears, covered: details.covered, nominalDue: details.nominalDue, status: "draft",
     },
     deadlineDay: period.due, timeZone: CN_DEADLINE_TIME_ZONE,
     cutoff: `${period.due}T23:59:59+08:00`,
     trace: [...steps.map(step => [step.label, step.date, step.note].filter(Boolean).join(" · ")), "回执按全天期限记录，具体提交时间以适用规定或受理机关通知为准。"],
-    sources: [...new Set([...basis.map(item => item.url), ...resources.calendars.map(calendar => calendar.source.url)])],
+    sources: [...new Set([
+      ...basis.map(item => item.url),
+      ...(period.institutionPeriod?.calendarApplied === false
+        ? []
+        : resources.calendars.map(calendar => calendar.source.url)),
+    ])],
   }, codeHash);
-  return { ...common, status: "calculated", rule, triggerDate, nominalDue: period.nominalDue, due: period.due,
-    extended: period.extended, covered: period.covered, coveredYears: period.coveredYears, warnings, details, receipt };
+  return {
+    ...common,
+    status: "calculated",
+    rule,
+    triggerDate,
+    nominalDue: period.nominalDue,
+    due: period.due,
+    extended: period.extended,
+    covered: period.covered,
+    coveredYears: period.coveredYears,
+    warnings,
+    details,
+    receipt,
+    ...(period.institutionPeriod ? { institutionPeriod: period.institutionPeriod } : {}),
+  };
 }

@@ -758,3 +758,21 @@ INT3：全部接点已接；保留 P3R/P7BR 长请求例外，邮箱/微信使�
 | 帮助主题表、lexorder-mainland.md、screens.md | 加入 15-integrations.md 并随原帮助生成流程更新。 |
 
 INT3：全部接点已接；通知复用同一个分钟 runner 并在 P6 检查后执行。B2-08 群机器人按实际公开配置投影为 push 类型；来源读取失败由通用读取器独立标 unknown，不影响其它来源。入口消费 zh/en/de。
+
+## LW-P11-ARB · 仲裁与内容扩充
+
+| 文件 | 接入内容 |
+| --- | --- |
+| `packages/types/src/lexorder-legal-context.ts`、`lexorder-matter.ts` | 可选受理机关详情及程序类型，保留原法域和案件字段含义。 |
+| `apps/server/src/routes/lexorder.ts` | 完整法域输入写入及两个只读目录接口。 |
+| `apps/server/src/lexorder/deadlines/service.ts` | 机构起算规则、送达地日历参数及可追溯回执。 |
+| `apps/server/src/lexorder/drafting/service.ts` | 仲裁机构预填，继续原模板、摘要及 AIGC 链路。 |
+| `apps/server/src/opencode-plugins/lexorder-tools.ts` | 机构、术语及受理机关工具；原案件状态动态提醒。 |
+| `apps/server/src/wiki/agent-access.ts` | 两条只读目录路径接入现有会话访问机制。 |
+| `apps/app/src/lexorder/matter/matter-facts-form.tsx` | 程序类型控件与独立变化保存。 |
+| `apps/app/src/react-app/domains/workspace/project-home.tsx` | 受理机关编辑入口。 |
+| `scripts/help-docs.mjs`、随包 legalwork-help skill 与用户手册索引 | 仲裁操作帮助与屏幕映射。 |
+
+完整变更、法源及边界见 `docs/lexorder/integration/INTEGRATION-P11ARB.md`。
+
+INT3/B2-06：PUT、助手更新和兼容仲裁接口统一使用 `LegalContextUpdateSchema` / `writeLegalContext`；`forumDetails` 参与同值比较、CAS 与历史，改变法院地不改写已选准据法。编辑器捕获打开时快照，后台刷新保留草稿，409 可主动重读。接入 `lexorder.arbitration.*` 三语入口词条与第 18 章帮助。
