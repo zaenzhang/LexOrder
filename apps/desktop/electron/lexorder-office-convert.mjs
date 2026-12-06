@@ -7,7 +7,7 @@ import path from "node:path";
 /** @typedef {import("../../../packages/types/src/lexorder-office-convert.js").LexorderOfficeConvertResult} ConvertResult */
 /** @typedef {import("../../../packages/types/src/lexorder-office-convert.js").LexorderOfficeConvertInput} ConvertInput */
 /** @typedef {import("../../../packages/types/src/lexorder-office-convert.js").LexorderOfficeEngine} OfficeEngine */
-/** @typedef {{ ok: true; engine: OfficeEngine } | { ok: false; reason: "office_unavailable" | "conversion_failed" | "conversion_timeout" }} NativeResult */
+/** @typedef {{ ok: true; engine: OfficeEngine } | { ok: false; reason: "office_unavailable" | "office_instance_shared" | "conversion_failed" | "conversion_timeout" }} NativeResult */
 
 const MAX_SOURCE_BYTES = 128 * 1024 * 1024;
 const MAX_PDF_BYTES = 256 * 1024 * 1024;
@@ -66,6 +66,15 @@ foreach ($candidate in $candidates) {
       $ownedInstance = $lexorderOfficePid -gt 0 -and
         $existingProcessIds -notcontains $lexorderOfficePid -and $documents.Count -eq 0
     } catch { $ownedInstance = $false }
+    # A timeout/output limit force-stops this helper and skips finally. Do not
+    # depend on finally to restore a user's existing Word/WPS instance: only
+    # a newly-created, empty process may receive settings or a snapshot.
+    # An unidentifiable instance is treated as shared. Try the next engine;
+    # finally only releases our references and must not quit that instance.
+    if (!$ownedInstance) {
+      $result = @{ ok = $false; reason = 'office_instance_shared' }
+      continue
+    }
     $options = $application.Options
     $savedApplication.AutomationSecurity = $application.AutomationSecurity
     $application.AutomationSecurity = 3
@@ -161,12 +170,15 @@ function parseNativeResult(stdout) {
       return { ok: true, engine: value.engine };
     }
     if (isRecord(value) && value.reason === "office_unavailable") return { ok: false, reason: "office_unavailable" };
+    if (isRecord(value) && value.reason === "office_instance_shared") return { ok: false, reason: "office_instance_shared" };
   } catch { /* An incomplete helper response is not a successful conversion. */ }
   return { ok: false, reason: "conversion_failed" };
 }
 
 /**
  * Kill only this helper on timeout; never taskkill/quit a user's Office process.
+ * Shared/unidentifiable Office instances are released without changing their
+ * settings or opening a snapshot, even if this helper is forcibly stopped.
  * Office may still display an error for an encrypted or unsupported document.
  * @param {string} source
  * @param {string} output
@@ -292,9 +304,12 @@ async function convertSnapshot(projectRoot, input) {
     stage = "conversion";
     const result = await runWindowsOfficeConversion(snapshotPath, temporaryPdf, engine);
     if (result.ok === false) {
-      return { ok: false, status: result.reason === "office_unavailable" ? "unavailable" : "failed", code: result.reason,
+      return { ok: false, status: result.reason === "office_unavailable" ? "unavailable" : "failed",
+        code: result.reason === "office_instance_shared" ? "conversion_failed" : result.reason,
         message: result.reason === "office_unavailable"
           ? "未检测到可调用的本机 Word 或 WPS。请安装带自动化组件的桌面版本，或在 Word/WPS 中手工导出 PDF。"
+          : result.reason === "office_instance_shared"
+            ? "本机 Word/WPS 返回了正在使用或无法确认独立的实例，本次未打开转换副本，也未更改该实例的设置。请在 Word/WPS 中手工导出 PDF，再加入证据目录。"
           : result.reason === "conversion_timeout"
             ? "转换超时。请检查 Word/WPS 是否显示密码、修复或首次启动提示，处理后重试；现有文档和程序未被关闭。"
             : "本机 Word/WPS 未完成转换。请确认文档可正常打开、无需密码，或使用 Word/WPS 的导出 PDF 功能。" };
@@ -332,7 +347,7 @@ let conversionTail = Promise.resolve();
 
 /**
  * projectRoot must come from the host's registered-project resolver, never the
- * renderer. A single queue avoids changing shared Office settings concurrently.
+ * renderer. A single queue avoids overlapping this app's conversion snapshots.
  * See INTEGRATION-P3R.md for the existing desktopCommandHandlers registration.
  * @param {string} projectRoot
  * @param {Pick<ConvertInput, "path" | "engine">} input

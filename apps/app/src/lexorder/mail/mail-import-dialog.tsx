@@ -12,13 +12,20 @@ import {
 import { CORRESPONDENCE_MAX_TEXT_LENGTH } from "../../../../../packages/types/src/lexorder-correspondence";
 import { checkImportFiles, fileBase64 } from "../correspondence/client";
 import { CorrespondenceImportResultView, ImportError, type CorrespondenceCaseProps } from "../correspondence/import-result";
-import { importEml, importMail, listMailAccounts, listMailboxes, mailAccountsKey, readMail, saveMailDraft, searchMail, sendMail } from "./client";
+import { importEml, importMail, listMailAccounts, listMailboxes, listSavedMail, mailAccountsKey, readMail, reextractMail, saveMailDraft, searchMail, sendMail } from "./client";
 
 const selectClass = "lw-field h-9 w-full rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] bg-[var(--lw-surface)] px-3 text-sm";
 type AccountCaseProps = CorrespondenceCaseProps & { account: MailAccountSummary };
 
 function addressText(addresses: MailMessageView["from"]): string {
   return addresses.map(value => value.name ? `${value.name} <${value.address}>` : value.address).join("；");
+}
+
+function mailTimeLabel(message: MailMessageView): string {
+  const raw = message.dateText || "原邮件未提供时间";
+  if (message.dateStatus === "parsed") return raw;
+  if (message.dateStatus === "timezone_unknown") return `${raw}（时区未知）`;
+  return `${raw}（时间待核）`;
 }
 
 function useFilesChanged(workspaceId: string) {
@@ -81,7 +88,7 @@ function MailboxPanel({ client, workspaceId, onOpenFile, account }: AccountCaseP
       <ul className="space-y-2">{result.messages.map(item => <li key={`${item.ref.uidValidity}/${item.ref.uid}`}>
         <Button type="button" variant="outline" disabled={busy} className="h-auto w-full justify-start whitespace-normal py-3 text-left" onClick={() => { read.reset(); save.reset(); read.mutate(item); }}>
           <span className="grid min-w-0 gap-1"><span className="break-words font-medium">{item.subject || "（无主题）"}</span>
-            <span className="break-words text-xs font-normal text-[var(--lw-text-secondary)]">{addressText(item.from) || "发件人待核"} · {item.date || item.receivedAt || "时间待核"}</span></span>
+            <span className="break-words text-xs font-normal text-[var(--lw-text-secondary)]">{addressText(item.from) || "发件人待核"} · {mailTimeLabel(item)}</span></span>
         </Button>
       </li>)}</ul>
       {result.nextBeforeUid && lastQuery && <Button type="button" size="sm" variant="outline" disabled={busy}
@@ -95,15 +102,54 @@ function MailboxPanel({ client, workspaceId, onOpenFile, account }: AccountCaseP
         <div><dt className="inline">发件人：</dt><dd className="inline">{addressText(message.from) || "待核"}</dd></div>
         <div><dt className="inline">收件人：</dt><dd className="inline">{addressText(message.to) || "未提供"}</dd></div>
         {message.cc.length > 0 && <div><dt className="inline">抄送：</dt><dd className="inline">{addressText(message.cc)}</dd></div>}
-        <div><dt className="inline">时间：</dt><dd className="inline">{message.date || message.receivedAt || "待核"}</dd></div>
+        <div><dt className="inline">邮件头原文时间：</dt><dd className="inline whitespace-pre-wrap">{mailTimeLabel(message)}</dd></div>
+        {message.dateStatus === "parsed" && message.date && <div><dt className="inline">解析时间：</dt><dd className="inline">{message.date}</dd></div>}
+        {message.receivedAt && <div><dt className="inline">邮箱记录的收信时间：</dt><dd className="inline">{message.receivedAt}</dd></div>}
       </dl>
       <p className="whitespace-pre-wrap break-words text-sm">{message.text || "此邮件没有可显示的纯文本正文。导入后可查看原始邮件。"}</p>
-      {message.attachments.length > 0 && <ul className="list-disc space-y-1 ps-5 text-sm">{message.attachments.map(item => <li key={item.id}>{item.name}（{(item.size / 1024).toFixed(1)} KiB）</li>)}</ul>}
+      {message.attachments.length > 0 && <ul className="list-disc space-y-1 ps-5 text-sm">{message.attachments.map(item => <li key={item.id}>
+        {item.name}（{(item.size / 1024).toFixed(1)} KiB）{item.byteStatus === "converted" ? " · 已转换，须对照原始 EML" : ""}
+        {item.sha256 && <span className="block break-all text-xs text-[var(--lw-text-secondary)]">SHA-256：{item.sha256}</span>}
+      </li>)}</ul>}
       <Button type="button" disabled={busy || save.isSuccess} onClick={() => save.mutate(message)}>
         {save.isPending ? "正在保存原信与附件…" : save.isSuccess ? "已存入案件" : "原信与全部附件存入案件"}
       </Button>
     </article>}
     {save.data && <CorrespondenceImportResultView key={save.data.importId} client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} result={save.data} />}
+  </section>;
+}
+
+function SavedMailPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProps) {
+  const [history, setHistory] = useState<Awaited<ReturnType<typeof listSavedMail>> | null>(null);
+  const [selected, setSelected] = useState("");
+  const filesChanged = useFilesChanged(workspaceId);
+  const load = useMutation({ retry: false, mutationFn: (cursor: string | null) => listSavedMail(client, workspaceId, cursor),
+    onSuccess: (value, cursor) => setHistory(previous => cursor && previous
+      ? { ...value, imports: [...previous.imports, ...value.imports.filter(item => !previous.imports.some(old => old.importId === item.importId))] }
+      : value) });
+  const extract = useMutation({ retry: false, mutationFn: () => reextractMail(client, workspaceId, selected), onSuccess: filesChanged });
+  return <section className="space-y-3 border-t border-[var(--lw-border)] pt-4" aria-label="重新提取已保存的邮件">
+    <h3 className="text-sm font-medium">重新提取已保存的邮件</h3>
+    <p className="text-sm text-[var(--lw-text-secondary)]">从本案保存的完整 EML 重新提取正文和附件。旧材料、人工修改与已登记证据会保留；同一原件已按当前版本提取时直接打开已有结果。</p>
+    <Button type="button" size="sm" variant="outline" disabled={load.isPending || extract.isPending}
+      onClick={() => { setSelected(""); extract.reset(); load.mutate(null); }}>{load.isPending ? "正在读取…" : "读取已保存的邮件"}</Button>
+    {history && <>
+      <label className="grid gap-1 text-sm">选择邮件
+        <select className={selectClass} value={selected} disabled={extract.isPending} onChange={event => { setSelected(event.currentTarget.value); extract.reset(); }}>
+          <option value="">{history.imports.length ? "请选择已保存的邮件" : "本案暂无已导入邮件"}</option>
+          {history.imports.map(item => <option key={item.importId} value={item.importId}>
+            {item.title} · {item.createdAt.slice(0, 10)}{item.legacy ? " · 旧版解析" : ""}
+          </option>)}
+        </select>
+      </label>
+      {history.nextCursor && <Button type="button" size="sm" variant="outline" disabled={load.isPending || extract.isPending}
+        onClick={() => load.mutate(history.nextCursor)}>再读取 50 条</Button>}
+      <Button type="button" disabled={!selected || load.isPending || extract.isPending || extract.isSuccess} onClick={() => extract.mutate()}>
+        {extract.isPending ? "正在重新提取…" : extract.isSuccess ? "已提取" : "从原始 EML 重新提取"}
+      </Button>
+    </>}
+    <ImportError error={load.error || extract.error} />
+    {extract.data && <CorrespondenceImportResultView key={extract.data.importId} client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} result={extract.data} />}
   </section>;
 }
 
@@ -128,6 +174,7 @@ function EmlPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProps) 
     <Button type="button" disabled={!file || save.isPending || save.isSuccess} onClick={() => save.mutate()}>{save.isPending ? "正在导入…" : save.isSuccess ? "已存入案件" : "导入邮件文件"}</Button>
     <ImportError error={fileError || save.error} />
     {save.data && <CorrespondenceImportResultView key={save.data.importId} client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} result={save.data} />}
+    <SavedMailPanel client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} />
   </section>;
 }
 
