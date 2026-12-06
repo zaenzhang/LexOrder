@@ -33,23 +33,36 @@ function row(values: string[], widths: number[], header = false) {
   ).join("")}</w:tr>`;
 }
 
-/** All evidence text, ordering and page ranges come from the completed bundle map. */
-export function renderEvidenceCatalog(map: EvidenceBundleMap): Uint8Array {
-  const facts = map.matter;
-  const parties = facts.parties.map(party => `${roleLabels[party.role]}：${party.type === "person" ? party.name : party.organizationName}`).join("；");
-  const widths = [700, 1800, 1200, 2900, 1200, 700, 1100];
-  const table = `<w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map(edge => `<w:${edge} w:val="single" w:sz="4" w:color="808080"/>`).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="100" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(width => `<w:gridCol w:w="${width}"/>`).join("")}</w:tblGrid>${row(["序号", "证据名称", "来源", "证明目的", "页码范围", "页数", "是否原件"], widths, true)}${map.entries.map((entry, index) => row([
+export const evidenceCatalogHeadings = ["序号", "证据名称", "来源", "证明目的", "页码范围", "页数", "是否原件"];
+
+/** Shared by Word and Excel: every value belongs to the same frozen export. */
+export function evidenceCatalogRows(map: EvidenceBundleMap): string[][] {
+  return map.entries.map((entry, index) => [
     String(index + 1), entry.group ? `${entry.name}\n分组：${entry.group}` : entry.name,
     entry.source, entry.purpose,
     entry.startPage === entry.endPage ? String(entry.startPage) : `${entry.startPage}—${entry.endPage}`,
     String(entry.pageCount), entry.isOriginal ? "是" : "否",
-  ], widths)).join("")}</w:tbl>`;
+  ]);
+}
+
+export function evidenceMatterLines(map: EvidenceBundleMap): string[] {
+  const facts = map.matter;
+  const parties = facts.parties.map(party => `${roleLabels[party.role]}：${party.type === "person" ? party.name : party.organizationName}`).join("；");
+  return [
+    `案号：${facts.caseNumber || "未填写"}　　法院：${facts.court || "未填写"}`,
+    `当事人：${parties || "未填写"}`,
+    `案由：${facts.cause || "未填写"}　　审级：${facts.instance || "未填写"}`,
+    `承办法官：${facts.judge || "未填写"}　　代理律师：${facts.lawyer || "未填写"}`,
+  ];
+}
+
+/** All evidence text, ordering and page ranges come from the completed bundle map. */
+export function renderEvidenceCatalog(map: EvidenceBundleMap): Uint8Array {
+  const widths = [700, 1800, 1200, 2900, 1200, 700, 1100];
+  const table = `<w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map(edge => `<w:${edge} w:val="single" w:sz="4" w:color="808080"/>`).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="100" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(width => `<w:gridCol w:w="${width}"/>`).join("")}</w:tblGrid>${row(evidenceCatalogHeadings, widths, true)}${evidenceCatalogRows(map).map(values => row(values, widths)).join("")}</w:tbl>`;
   const document = `${declaration}<w:document xmlns:w="${w}"><w:body>${[
     paragraph("证据目录（草稿）", "Title", true),
-    paragraph(`案号：${facts.caseNumber || "未填写"}　　法院：${facts.court || "未填写"}`),
-    paragraph(`当事人：${parties || "未填写"}`),
-    paragraph(`案由：${facts.cause || "未填写"}　　审级：${facts.instance || "未填写"}`),
-    paragraph(`承办法官：${facts.judge || "未填写"}　　代理律师：${facts.lawyer || "未填写"}`),
+    ...evidenceMatterLines(map).map(value => paragraph(value)),
     paragraph(`共 ${map.entries.length} 份证据，合订本共 ${map.pageCount} 页。页码与本次合订本逐项对应。`),
     table,
     paragraph(`草稿，供律师复核。导出时间：${map.createdAt.replace("T", " ").replace("Z", " UTC")}`, "Caption"),

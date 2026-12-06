@@ -113,8 +113,12 @@ export async function evidenceSourceStates(workspace: WorkspaceRoots, items: Evi
       handle = await openSource(canonical, item.name);
       const before = await handle.stat();
       const previous = entries.get(item.id);
-      if (!previous || previous.path !== item.path) {
+      if (!previous) {
         result.push({ id: item.id, status: "unexported", message: "尚未使用此材料版本导出。" });
+        continue;
+      }
+      if (previous.path !== item.path) {
+        result.push({ id: item.id, status: "changed", message: "来源已变化：材料路径已修改。上次目录仍按原映射导出。" });
         continue;
       }
       if (before.size !== previous.byteLength) {
@@ -130,7 +134,7 @@ export async function evidenceSourceStates(workspace: WorkspaceRoots, items: Evi
         ? { id: item.id, status: "changed", message: "来源已变化；旧导出保留，可使用当前材料重新导出。" }
         : { id: item.id, status: "current" });
     } catch (error) {
-      result.push({ id: item.id, status: "missing", message: error instanceof ApiError ? error.message : "来源已丢失或无法读取；旧导出仍保留。" });
+      result.push({ id: item.id, status: "missing", message: "来源已变化：" + (error instanceof ApiError ? error.message : "来源已丢失或无法读取。") + "上次目录仍可按原映射导出。" });
     } finally { await handle?.close(); }
   }
   return result;

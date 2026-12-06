@@ -1,5 +1,5 @@
 import {
-  EvidenceBundleMapSchema, EvidenceListSchema, EvidenceListWriteSchema,
+  EvidenceListSchema, EvidenceListWriteSchema,
   type EvidenceBundleMap, type EvidenceList, type EvidenceListWrite, type EvidenceView,
 } from "../schema.js";
 import { randomUUID } from "node:crypto";
@@ -8,21 +8,15 @@ import { join } from "node:path";
 import { ApiError } from "../../errors.js";
 import { withFileWriteLock } from "../../file-write-lock.js";
 import { resolveWorkspaceFile, type WorkspaceRoots } from "../../project-storage-paths.js";
-import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
+import { readJson, writeJson } from "../json-store.js";
 import { readMatterFacts } from "../matter/store.js";
 import { buildEvidencePdf } from "./bundle.js";
 import { renderEvidenceCatalog } from "./catalog-export.js";
+import { renderEvidenceCatalogXlsx } from "./catalog-xlsx.js";
+import { createEvidenceBundleMap, evidenceExportNames, evidenceMetadataPath, readEvidenceBundleMap, writeEvidenceBundleMap } from "./bundle-map.js";
 import { evidenceSourceStates, resolveEvidenceFile, snapshotEvidenceSources } from "./sources.js";
 
-async function metadataPath(workspace: WorkspaceRoots, filename: string) {
-  try { return await projectLexorderPath(workspace.path, "lexorder", filename); }
-  catch (error) {
-    throw new ApiError(error instanceof ApiError ? error.status : 503, "lexorder_evidence_metadata",
-      error instanceof ApiError ? "案件证据记录目录不能使用链接文件或链接文件夹。" : "无法访问案件证据记录目录，请检查文件夹权限后重试。");
-  }
-}
-const listPath = (workspace: WorkspaceRoots) => metadataPath(workspace, "evidence-list.json");
-const latestPath = (workspace: WorkspaceRoots) => metadataPath(workspace, "evidence-bundle-map.json");
+const listPath = (workspace: WorkspaceRoots) => evidenceMetadataPath(workspace, "evidence-list.json");
 
 async function readSavedList(workspace: WorkspaceRoots): Promise<EvidenceList> {
   try {
@@ -36,16 +30,6 @@ async function readSavedList(workspace: WorkspaceRoots): Promise<EvidenceList> {
   }
 }
 
-async function readSavedMap(workspace: WorkspaceRoots): Promise<EvidenceBundleMap | null> {
-  try {
-    const saved = await readJson(await latestPath(workspace));
-    return saved === undefined ? null : EvidenceBundleMapSchema.parse(saved);
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
-    throw new ApiError(503, "lexorder_evidence_map_unreadable", "上次导出的页码映射无法读取。历史文件仍在“证据导出”文件夹中；请恢复案件记录中的 evidence-bundle-map.json 后重新打开面板。");
-  }
-}
-
 function requireRevision(list: EvidenceList, revision: number) {
   if (list.revision !== revision) {
     throw new ApiError(409, "lexorder_evidence_revision", "证据清单已在另一处修改。请重新加载清单，再保存或导出。", { expectedRevision: revision, currentRevision: list.revision });
@@ -54,10 +38,13 @@ function requireRevision(list: EvidenceList, revision: number) {
 
 export async function readEvidenceView(workspace: WorkspaceRoots): Promise<EvidenceView> {
   const saved = await withFileWriteLock(await listPath(workspace), async () => {
-    const [list, latestBundle] = await Promise.all([readSavedList(workspace), readSavedMap(workspace)]);
+    const [list, latestBundle] = await Promise.all([readSavedList(workspace), readEvidenceBundleMap(workspace)]);
     return { list, latestBundle };
   });
-  return { ...saved, sources: await evidenceSourceStates(workspace, saved.list.items, saved.latestBundle) };
+  // Keep the last export's removed entries visible when their original files later disappear.
+  const ids = new Set(saved.list.items.map(item => item.id));
+  const sources = [...saved.list.items, ...(saved.latestBundle?.entries.filter(entry => !ids.has(entry.id)) ?? [])];
+  return { ...saved, sources: await evidenceSourceStates(workspace, sources, saved.latestBundle) };
 }
 
 export async function writeEvidenceList(workspace: WorkspaceRoots, input: EvidenceListWrite): Promise<EvidenceList> {
@@ -79,7 +66,7 @@ export async function writeEvidenceList(workspace: WorkspaceRoots, input: Eviden
   });
 }
 
-async function publishExport(workspace: WorkspaceRoots, map: EvidenceBundleMap, pdf: Uint8Array, catalog: Uint8Array) {
+async function publishExport(workspace: WorkspaceRoots, map: EvidenceBundleMap, pdf: Uint8Array, catalog: Uint8Array, excel: Uint8Array) {
   const parent = resolveWorkspaceFile(workspace, "证据导出").path;
   const folder = `证据导出/${map.exportId}`;
   const temporary = `证据导出/.${map.exportId}.tmp`;
@@ -92,14 +79,15 @@ async function publishExport(workspace: WorkspaceRoots, map: EvidenceBundleMap, 
     resolveWorkspaceFile(workspace, temporary);
     await mkdir(staging, { mode: 0o700 });
     stagingCreated = true;
-    await writeFile(join(staging, "证据合订本（草稿）.pdf"), pdf, { mode: 0o600, flag: "wx" });
-    await writeFile(join(staging, "证据目录（草稿）.docx"), catalog, { mode: 0o600, flag: "wx" });
-    await writeFile(join(staging, "页码映射.json"), JSON.stringify(map, null, 2) + "\n", { mode: 0o600, flag: "wx" });
+    await writeFile(join(staging, evidenceExportNames.pdf), pdf, { mode: 0o600, flag: "wx" });
+    await writeFile(join(staging, evidenceExportNames.word), catalog, { mode: 0o600, flag: "wx" });
+    await writeFile(join(staging, evidenceExportNames.excel), excel, { mode: 0o600, flag: "wx" });
+    await writeFile(join(staging, evidenceExportNames.map), JSON.stringify(map, null, 2) + "\n", { mode: 0o600, flag: "wx" });
     resolveWorkspaceFile(workspace, folder);
     resolveWorkspaceFile(workspace, temporary);
     await rename(staging, target);
     published = true;
-    await writeJson(await latestPath(workspace), map);
+    await writeEvidenceBundleMap(workspace, map);
   } catch (error) {
     if (error instanceof ApiError) throw error;
     throw new ApiError(503, "lexorder_evidence_export_write", published
@@ -127,16 +115,8 @@ export async function exportEvidence(workspace: WorkspaceRoots, revision: number
     const sources = await snapshotEvidenceSources(workspace, list.items);
     const bundle = await buildEvidencePdf(sources, list.pageNumberPosition, createdAt);
     const exportId = `${createdAt.replace(/[-:.]/g, "")}-${randomUUID()}`;
-    const folder = `证据导出/${exportId}`;
-    const map = EvidenceBundleMapSchema.parse({
-      version: 1, exportId, createdAt, listRevision: list.revision,
-      pageCount: bundle.pageCount, pageNumberPosition: list.pageNumberPosition,
-      pdfPath: resolveWorkspaceFile(workspace, `${folder}/证据合订本（草稿）.pdf`).reference,
-      catalogPath: resolveWorkspaceFile(workspace, `${folder}/证据目录（草稿）.docx`).reference,
-      mapPath: resolveWorkspaceFile(workspace, `${folder}/页码映射.json`).reference,
-      matter, entries: bundle.entries,
-    });
-    await publishExport(workspace, map, bundle.bytes, renderEvidenceCatalog(map));
+    const map = createEvidenceBundleMap(workspace, list, matter, bundle, createdAt, exportId);
+    await publishExport(workspace, map, bundle.bytes, renderEvidenceCatalog(map), renderEvidenceCatalogXlsx(map));
     return map;
   });
 }
