@@ -6,6 +6,12 @@
  */
 
 export default {
+  "lexorder.evidence.no_matching_files": "没有匹配的文件或文件夹，请更换关键词或清空搜索。",
+  "lexorder.review_pack_empty": "没有可导入的中文问题集。",
+  "lexorder.watch_settings.saving": "正在保存服务设置…",
+  "lexorder.watch_settings.saved": "服务设置已保存。",
+  "lexorder.p6.ledger.no_cases": "暂无案件。可先新建案件，或导入 CSV / Excel 台账。",
+  "lexorder.deadline.context_failed": "无法读取法域信息，期限的“需复核”状态暂无法核实。",
   "lexorder.drafting.item": "第 {number} 项",
   "lexorder.drafting.required": "必填",
   "lexorder.drafting.remove_item": "移除{label}第 {number} 项",
@@ -54,7 +60,7 @@ export default {
   "lexorder.deadline.steps": "计算过程",
   "lexorder.content_language_english": "此内容为英文",
   "lexorder.research_sources_title": "国内检索来源",
-  "lexorder.research_sources_commercial_hint": "在上游「自定义数据库」（添加其他网站）配置北大法宝、威科先行或元典，国家选「其他国家」。",
+  "lexorder.research_sources_commercial_hint": "在「自定义数据库」（添加其他网站）配置北大法宝、威科先行或元典，国家选「其他国家」。",
   "lexorder.research_sources_registry": "草稿 · 版本 {version} · 核实日期 {date}",
   "lexorder.research_sources_filter": "按来源名称或地区筛选",
   "lexorder.research_sources_empty": "没有符合筛选条件的来源。",
@@ -305,8 +311,8 @@ export default {
   "lexorder.watch_settings.title": "案件动态与物流服务",
   "lexorder.watch_settings.kdniao_id": "快递鸟商户 ID",
   "lexorder.watch_settings.kdniao_key": "快递鸟 API 密钥",
-  "lexorder.watch_settings.kuaidi100_customer": "快递 100 Customer",
-  "lexorder.watch_settings.kuaidi100_key": "快递 100 Key",
+  "lexorder.watch_settings.kuaidi100_customer": "快递 100 客户编号（Customer）",
+  "lexorder.watch_settings.kuaidi100_key": "快递 100 API 密钥（Key）",
   "lexorder.watch_settings.yuandian_key": "元典 API 密钥",
   "lexorder.watch_settings.loading": "正在加载服务设置…",
   "lexorder.watch_settings.load_failed": "无法读取服务设置。",

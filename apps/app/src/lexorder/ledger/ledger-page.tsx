@@ -178,7 +178,9 @@ export function LedgerPage({ client, onOpenMatter }: {
         <P6Notes notes={ledger.data.issues.map(issue => issue.name + " · " + issue.message)} />
       </details>}
       {ledger.data.rows.length > 0 ? <LedgerRows rows={ledger.data.rows} onOpenMatter={onOpenMatter} />
-        : <p role="status" className="text-sm text-[var(--lw-text-secondary)]">{p6Text("lexorder.p6.ledger.empty")}</p>}
+        : <p role="status" className="text-sm text-[var(--lw-text-secondary)]">
+          {p6Text(usingFilters ? "lexorder.p6.ledger.empty" : "lexorder.p6.ledger.no_cases")}
+        </p>}
     </>}
   </section>;
 }

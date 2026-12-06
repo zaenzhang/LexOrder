@@ -269,7 +269,7 @@ function ScopedCiteCheckPanel({ initialText = "", ...scope }: CiteCheckPanelProp
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<"docx_limit" | "docx_invalid" | null>(null);
   const [asOf, setAsOf] = useState("");
-  const [actionError, setActionError] = useState<"submit_error" | "mark_error" | "export_error" | "stale_report" | null>(null);
+  const [actionError, setActionError] = useState<"submit_error" | "mark_error" | "export_error" | "stale_report" | "permission_denied" | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const textId = useId();
   const dateId = useId();
@@ -286,7 +286,9 @@ function ScopedCiteCheckPanel({ initialText = "", ...scope }: CiteCheckPanelProp
     queryClient.setQueryData(queryKey, value);
   };
   const onActionError = (error: Error, fallback: "submit_error" | "mark_error" | "export_error") => {
-    if (error instanceof LegalworkServerError && error.status === 409) {
+    if (error instanceof LegalworkServerError && error.status === 403) {
+      setActionError("permission_denied");
+    } else if (error instanceof LegalworkServerError && error.status === 409) {
       setActionError("stale_report");
       void queryClient.invalidateQueries({ queryKey });
     } else {
@@ -395,7 +397,7 @@ function ScopedCiteCheckPanel({ initialText = "", ...scope }: CiteCheckPanelProp
         </div>
       </div>
       {reportQuery.isError && <p role="alert" className="text-sm text-destructive">{label("load_error")}</p>}
-      {actionError && <p role="alert" className="text-sm text-destructive">{label(actionError)}</p>}
+      {actionError && <p role="alert" className="text-sm text-destructive">{actionError === "permission_denied" ? t("tool_run.permission_denied") : label(actionError)}</p>}
       {report?.status === "checked" && <ResultTable key={report.id} rows={report.rows} busy={busy} onMark={row => {
         setActionError(null);
         mark.mutate({ reportId: report.id, row });

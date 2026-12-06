@@ -79,6 +79,7 @@ const { contentLanguage: language } = resolveContentLocale("builtin-review", { i
     </div>
     {!layout ? <p className="mb-4 text-xs text-muted-foreground">{t(view === "sets" ? "review.sets_body" : "review.all_prompts_body")}</p> : null}
     <ReviewError error={query.error || remove.error} />
+    {query.isError && <div className="my-2 shrink-0"><Button type="button" size="sm" variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>{t("common.refresh")}</Button></div>}
     <div className="min-h-0 flex-1 space-y-1 overflow-auto overscroll-contain">
     {showTable ? <div className="overflow-auto rounded-xl border">
       <Table><TableHeader><TableRow className="bg-muted/20 hover:bg-muted/20"><TableHead className="pl-4">{t(view === "sets" ? "review.set_name_short" : "review.prompt_name")}</TableHead><TableHead>{t(view === "sets" ? "review.prompts" : "review.kind")}</TableHead><TableHead>{t("review.library_source")}</TableHead><TableHead className="w-12" /></TableRow></TableHeader>
@@ -94,7 +95,7 @@ const { contentLanguage: language } = resolveContentLocale("builtin-review", { i
           </TableRow>)}
         </TableBody>
       </Table>
-      {(query.isPending || (view === "sets" ? !sets.some(entry => matches(entry.name, entry.description, ...entry.tags, ...entry.columns.map(column => `${column.label} ${column.question}`))) : !prompts.some(item => matches(item.column.label, item.column.question, item.column.hint, ...item.entry.tags, ...item.sets.map(set => set.name))))) && <div className="flex flex-col items-center gap-3 p-10 text-center text-sm text-muted-foreground"><BookOpen className="size-5" /><p>{t(query.isPending ? "review.loading" : "review.library_empty")}</p></div>}
+      {!query.isError && (query.isPending || (view === "sets" ? !sets.some(entry => matches(entry.name, entry.description, ...entry.tags, ...entry.columns.map(column => `${column.label} ${column.question}`))) : !prompts.some(item => matches(item.column.label, item.column.question, item.column.hint, ...item.entry.tags, ...item.sets.map(set => set.name))))) && <div role="status" className="flex flex-col items-center gap-3 p-10 text-center text-sm text-muted-foreground"><BookOpen aria-hidden="true" className="size-5" /><p>{t(query.isPending ? "review.loading" : "review.library_empty")}</p></div>}
     </div> : null}
     <IntegrationLibrarySearchContext.Provider value={{ query: search, hasOtherResults }}>{layout && view === "sets" ? teamLibrary : null}</IntegrationLibrarySearchContext.Provider>
     </div>

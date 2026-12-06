@@ -75,6 +75,7 @@ export const lexorderP6Zh = {
   "lexorder.p6.ledger.title": "案件台账",
   "lexorder.p6.ledger.loading": "正在加载案件台账…",
   "lexorder.p6.ledger.load_failed": "案件台账加载失败",
+  "lexorder.p6.ledger.no_cases": "暂无案件。可先新建案件，或导入 CSV / Excel 台账。",
   "lexorder.p6.ledger.empty": "没有符合筛选条件的案件。",
   "lexorder.p6.ledger.stage": "阶段",
   "lexorder.p6.ledger.assignee": "承办人",

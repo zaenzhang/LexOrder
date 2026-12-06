@@ -7,7 +7,7 @@ import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/sonner";
 import { t } from "@/i18n";
 import { useCalendarRefresh } from "@/react-app/domains/calendar/calendar-queries";
@@ -133,7 +133,7 @@ export function DeadlineCandidatesPanel({ client, workspaceId, active }: CasePro
     onError: () => toast.error(t("lexorder.deadline.register_failed")),
   });
 
-  return <section aria-label={t("lexorder.deadline.title")} aria-busy={query.isPending}>
+  return <section aria-label={t("lexorder.deadline.title")} aria-busy={query.isPending || context.isPending}>
     <Surface className="overflow-hidden border-border/60 shadow-none">
       <SectionHeading className="items-center border-b border-border/50 px-4 py-3" title={t("lexorder.deadline.title")} action={
         <Button type="button" variant="ghost" size="icon-sm" disabled={query.isFetching}
@@ -141,6 +141,11 @@ export function DeadlineCandidatesPanel({ client, workspaceId, active }: CasePro
           <RefreshCw aria-hidden />
         </Button>
       } />
+      {context.isError && <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+        <p role="alert" className="text-sm text-destructive">{t("lexorder.deadline.context_failed")}</p>
+        <Button type="button" variant="outline" size="sm" disabled={context.isFetching}
+          onClick={() => { void context.refetch(); }}>{t("workspace_files.try_again")}</Button>
+      </div>}
       {query.isPending && <p role="status" className="p-4 text-sm text-muted-foreground">{t("lexorder.deadline.loading")}</p>}
       {query.isError && <div className="flex items-center justify-between gap-2 px-4 py-3">
         <p role="alert" className="text-sm text-destructive">{t("lexorder.deadline.load_failed")}</p>
@@ -191,19 +196,28 @@ export function DeadlineJurisdictionReview({ client, workspaceId, view }: CasePr
   for (const item of query.data?.candidates ?? []) {
     if (needsReview(candidateCalculatedAt(item), switchedAt)) entries.set(item.id, { title: item.title, date: item.due });
   }
-  if (entries.size === 0) return null;
+  if (!switchedAt || (entries.size === 0 && !query.isPending && !query.isError)) return null;
 
   return <>
     <DropdownMenuSeparator />
     <DropdownMenuGroup>
-      <DropdownMenuLabel>{t("lexorder.calculation_review", { count: entries.size })}</DropdownMenuLabel>
-      <ul className="space-y-2 px-3 pb-2 text-sm">
-        {[...entries].map(([id, item]) => <li key={id} className="flex flex-wrap items-center gap-2">
-          <span className="min-w-0 break-words">{item.title}</span>
-          {item.date && <time className="text-xs tabular-nums text-muted-foreground" dateTime={item.date}>{item.date}</time>}
-          <ReviewBadge />
-        </li>)}
-      </ul>
+      {query.isPending && <p role="status" className="px-3 py-2 text-sm text-muted-foreground">{t("lexorder.deadline.loading")}</p>}
+      {query.isError && <>
+        <p role="alert" className="px-3 py-2 text-sm text-destructive">{t("lexorder.deadline.load_failed")}</p>
+        <DropdownMenuItem disabled={query.isFetching} closeOnClick={false} onClick={() => { void query.refetch(); }}>
+          {t("workspace_files.try_again")}
+        </DropdownMenuItem>
+      </>}
+      {entries.size > 0 && <>
+        <DropdownMenuLabel>{t("lexorder.calculation_review", { count: entries.size })}</DropdownMenuLabel>
+        <ul className="space-y-2 px-3 pb-2 text-sm">
+          {[...entries].map(([id, item]) => <li key={id} className="flex flex-wrap items-center gap-2">
+            <span className="min-w-0 break-words">{item.title}</span>
+            {item.date && <time className="text-xs tabular-nums text-muted-foreground" dateTime={item.date}>{item.date}</time>}
+            <ReviewBadge />
+          </li>)}
+        </ul>
+      </>}
     </DropdownMenuGroup>
   </>;
 }

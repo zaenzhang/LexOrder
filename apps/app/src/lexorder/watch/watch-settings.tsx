@@ -28,8 +28,13 @@ export function MatterWatchSettings({ client }: { client: LegalworkServerClient 
   return <LayoutSection>
     <LayoutSectionHeader><LayoutSectionTitle>{t("lexorder.watch_settings.title")}</LayoutSectionTitle></LayoutSectionHeader>
     <LayoutSectionItem>
-      {query.isPending ? <p role="status">{t("lexorder.watch_settings.loading")}</p> : query.isError ? <p role="alert">{t("lexorder.watch_settings.load_failed")}</p> :
-        <form className="space-y-3" onSubmit={event => {
+      {query.isPending ? <p role="status">{t("lexorder.watch_settings.loading")}</p> : query.isError ? <div className="space-y-2">
+        <p role="alert">{t("lexorder.watch_settings.load_failed")}</p>
+        <Button type="button" variant="outline" size="sm" disabled={query.isFetching} onClick={() => void query.refetch()}>
+          {t("workspace_files.try_again")}
+        </Button>
+      </div> :
+        <form className="space-y-3" aria-busy={save.isPending} onSubmit={event => {
           event.preventDefault();
           const patch = Object.fromEntries(Object.entries(values).filter(([, value]) => value.trim()));
           if (Object.keys(patch).length) save.mutate(patch);
@@ -38,11 +43,12 @@ export function MatterWatchSettings({ client }: { client: LegalworkServerClient 
           <p className="text-sm text-muted-foreground">{t("lexorder.watch_settings.destination")}</p>
           {fields.map(({ key, label }) => <Label className="grid gap-1" key={key}>{t(label)}
             <Input type="password" autoComplete="off" value={values[key] ?? ""} disabled={save.isPending}
-              onChange={event => setValues(old => ({ ...old, [key]: event.target.value }))} />
+              onChange={event => { save.reset(); setValues(old => ({ ...old, [key]: event.target.value })); }} />
           </Label>)}
           {save.isError && <p role="alert">{t("lexorder.watch_settings.save_failed")}</p>}
+          {save.isSuccess && <p role="status" className="text-sm text-muted-foreground">{t("lexorder.watch_settings.saved")}</p>}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={save.isPending}>{t("lexorder.watch_settings.save")}</Button>
+            <Button type="submit" disabled={save.isPending}>{t(save.isPending ? "lexorder.watch_settings.saving" : "lexorder.watch_settings.save")}</Button>
             <Button type="button" variant="outline" disabled={save.isPending}
               onClick={() => save.mutate(Object.fromEntries(fields.map(({ key }) => [key, ""]))) }>{t("lexorder.watch_settings.clear")}</Button>
           </div>

@@ -5,6 +5,12 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 export default {
+  "lexorder.evidence.no_matching_files": "No files or folders match. Try another search or clear it.",
+  "lexorder.review_pack_empty": "No Chinese review sets are available to import.",
+  "lexorder.watch_settings.saving": "Saving service settings…",
+  "lexorder.watch_settings.saved": "Service settings saved.",
+  "lexorder.p6.ledger.no_cases": "No cases yet. Create a case or import a CSV / Excel ledger.",
+  "lexorder.deadline.context_failed": "Could not load the jurisdiction. Whether these deadlines need review is not yet verified.",
   "lexorder.drafting.item": "Item {number}",
   "lexorder.drafting.required": "Required",
   "lexorder.drafting.remove_item": "Remove {label}, item {number}",
