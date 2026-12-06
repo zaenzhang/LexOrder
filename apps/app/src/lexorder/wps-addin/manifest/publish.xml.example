@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Development registration only. Replace LOCAL_ADDIN_URL with the real local root URL. -->
+<!-- Merge this child into an existing publish.xml; preserve other installed add-ins. -->
+<jsplugins>
+  <jspluginonline name="LexorderWps" type="wps" url="LOCAL_ADDIN_URL" install="null" debug="" enable="enable_dev" />
+</jsplugins>
