@@ -5,6 +5,7 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 export default {
+  "lexorder.notify.title": "Group bot notifications",
   "lexorder.mail.settings": "Mail accounts",
   "lexorder.mail.open": "Email",
   "lexorder.mail.title": "Email and case materials",

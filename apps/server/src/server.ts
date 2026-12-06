@@ -1,3 +1,4 @@
+import { createLexorderDailyNotifier } from "./lexorder/notify/index.js";
 import { closeLexorderMailMcp } from "./lexorder/mail/runtime-config.js";
 import { createCnTranscriptionRegistry } from "./lexorder/transcription/provider.js";
 import { registerCnTranscriptionRoutes } from "./lexorder/transcription/routes.js";
@@ -1019,6 +1020,13 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
     yuandianApiKey: async () => (await readP6Settings(config)).yuandianApiKey || process.env.YUANDIAN_API_KEY,
     expressOptions: () => p6ExpressOptions(config),
   });
+  const notifyLexorder = createLexorderDailyNotifier(config, {
+    listWorkspaces: () => p6MatterWorkspaces(config, wikiStore, { type: "host", scope: "owner" }),
+  });
+  const checkLexorderAndNotify = async (signal: AbortSignal): Promise<void> => {
+    await checkLexorder(signal);
+    if (!signal.aborted) await notifyLexorder(signal);
+  };
 
   const routes = createRoutes(config, approvals, tokens, env, officeTools, restartReloadWatchers, benchmarkRunner, ocr, preparation, reviews, corpus, scheduledTasks, wikiStore, wikiSync, assistantRuntime.startTimeReview);
   await assistantRuntime.register(routes, { jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, requireApproval });
@@ -1404,7 +1412,7 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
     if (!config.readOnly) backgroundStops.push(scheduledRunner.start(async signal => {
       await Promise.allSettled([
         checkScheduledWorkday(config, { signal, startChat: assistantRuntime.startTimeReview }),
-        checkLexorder(signal),
+        checkLexorderAndNotify(signal),
       ]);
     }));
     await toolImageOriginalStore(config).retryReferenceDeletions().catch(error => {

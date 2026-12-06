@@ -48,3 +48,5 @@ The sidebar and navigation rail open the available app pages. Open **Projects**,
 English labels in this manual identify controls. Their exact translations are in the bundled i18n reference. A translation key by itself is not evidence that a feature is exposed: some keys belong to older or hidden screens.
 
 | 如何配置国内邮箱、将邮件附件入案、发送邮件或整理微信聊天记录？ | [国内邮箱与微信材料](../user-guide-zh/16-mail-wechat.md) |
+
+| Settings → Customization → group bots; Calendar → Subscribe; Files → Open with → WPS | Configure message destinations, understand calendar subscription availability and open local documents in WPS on Windows. | [Integrations](15-integrations.md) |

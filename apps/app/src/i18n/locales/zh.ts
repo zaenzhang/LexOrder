@@ -6,6 +6,7 @@
  */
 
 export default {
+  "lexorder.notify.title": "群机器人推送",
   "lexorder.mail.settings": "邮箱账号",
   "lexorder.mail.open": "邮件",
   "lexorder.mail.title": "邮件与案件材料",

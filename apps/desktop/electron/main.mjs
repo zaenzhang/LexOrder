@@ -1,3 +1,4 @@
+import { openFileWithWps } from "./lexorder-wps.mjs";
 import "./lexorder-mcp.mjs";
 import { LEXORDER_PROTOCOL } from "./lexorder-distribution.mjs";
 import { clearDesktopProfile } from "./reset-profile.mjs";
@@ -2940,6 +2941,7 @@ const desktopCommandHandlers = {
       if (!target || !appPath) return "Target and app path are required.";
       const platform = process.platform;
       try {
+        if (platform === "win32") return await openFileWithWps(target, appPath);
         if (platform === "darwin") {
           execFileSync("open", ["-a", appPath, target]);
         } else if (platform === "linux") {

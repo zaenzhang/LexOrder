@@ -82,3 +82,5 @@ A **project** holds a matter's context. A **chat** is a conversation in that con
 
 | Customization > 邮箱账号 | 添加国内 IMAP/SMTP 账号、授权码和服务器配置，检查连接 | [国内邮箱与微信材料](../user-guide-zh/16-mail-wechat.md) |
 | 案件 > 邮件 / 微信记录 | 查找、导入和发送邮件；导入聊天文本与截图，查看原件、整理稿和证据候选 | [国内邮箱与微信材料](../user-guide-zh/16-mail-wechat.md) |
+
+| Customization > Group bots; Files > Open with > WPS | Configure daily group reminders and test messages; open local documents in an installed Windows WPS component | [Integrations](15-integrations.md) |
