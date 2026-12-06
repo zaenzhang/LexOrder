@@ -37,6 +37,7 @@ export const appSyncResolutionSchema = appOperationSchema.extend({
 export const appSyncRecordSchema = z.strictObject({
   sourceId: z.string(), operation: z.enum(["todo", "event"]), targetKey: z.string(), payloadHash: z.string(),
   requestId: z.uuid(), remoteId: z.string().optional(),
+  remoteMissing: z.boolean().optional(),
   status: z.enum(["pending", "sent", "failed", "uncertain"]), message: z.string(),
   attemptedAt: z.iso.datetime(), resolvedAt: z.iso.datetime().optional(),
 });

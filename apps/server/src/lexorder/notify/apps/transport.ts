@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { AppCredentials } from "./contracts.js";
 
 export type AppErrorCode = "configuration" | "cancelled" | "timeout" | "network" | "http"
-  | "invalid_response" | "platform" | "token";
+  | "invalid_response" | "platform" | "token" | "remote_missing";
 /** Messages must be authored locally. Never put response text, credentials or URLs in errors. */
 export class AppApiError extends Error {
   constructor(readonly code: AppErrorCode, message: string, readonly uncertain = false) {
@@ -27,10 +27,34 @@ export function requiredString(value: unknown): string {
   return text;
 }
 
+/** Read only a bounded error payload for a provider's exact, documented error codes. */
+async function classifiedFailure(response: Response, classify: (body: Record<string, unknown>, status: number) => AppApiError | undefined) {
+  const reader = response.body?.getReader();
+  if (!reader) return undefined;
+  try {
+    const chunks: Uint8Array[] = [];
+    let bytes = 0;
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      bytes += chunk.value.byteLength;
+      if (bytes > 64 * 1024) return undefined;
+      chunks.push(chunk.value);
+    }
+    const value: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    return classify(objectValue(value), response.status);
+  } catch { return undefined; }
+  finally {
+    await reader.cancel().catch(() => undefined);
+    reader.releaseLock();
+  }
+}
+
 /** Fixed provider URLs are constructed by adapters; redirects never forward their credentials. */
 export async function requestAppJson(url: string | URL, options: {
   method?: "GET" | "POST" | "PUT" | "PATCH"; headers?: Record<string, string>; body?: unknown;
   signal?: AbortSignal; tokenRequest?: boolean;
+  classifyFailure?: (body: Record<string, unknown>, status: number) => AppApiError | undefined;
 } = {}): Promise<Record<string, unknown>> {
   const timeout = AbortSignal.timeout(15_000);
   const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
@@ -47,7 +71,12 @@ export async function requestAppJson(url: string | URL, options: {
     fetchStarted = true;
     const response = await fetch(url, request);
     if (!response.ok) {
-      await response.body?.cancel();
+      // Generic 403/404 can mean a missing calendar, bot, or permission. Only a
+      // provider's event-specific code may classify the event itself as absent.
+      const classified = options.classifyFailure && (response.status === 403 || response.status === 404)
+        ? await classifiedFailure(response, options.classifyFailure) : undefined;
+      await response.body?.cancel().catch(() => undefined);
+      if (classified) throw classified;
       if (response.status === 401) throw new AppApiError("token", "平台令牌已失效，请重新测试连接后再操作。");
       if (response.status === 403) throw new AppApiError("platform", "平台拒绝访问，请核对应用权限、发布状态和资源可见范围。");
       if (response.status === 429) throw new AppApiError("platform", "平台请求过于频繁，请稍后重试。");

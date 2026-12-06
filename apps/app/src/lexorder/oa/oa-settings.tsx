@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
@@ -177,14 +177,14 @@ function SettingsEditor({ client, initial, mappings, busy, onDirtyChange, onSave
         required={secretRequired} value={draft.auth.secret ?? ""} maxLength={8192}
         placeholder={secretRequired ? "请输入" + secretLabel : "已保存，留空保留现值"}
         onChange={event => updateAuth("secret", event.currentTarget.value)} />
-        <span className={mutedClass}>密钥仅保存到当前律迹服务端，读取设置时不回显。</span>
+        <span className={mutedClass}>密钥保存在当前律迹服务端的加密保管库中，读取设置时不回显。</span>
       </label>}
       <Toggle label="案件变更时自动推送，并允许手动推送" checked={draft.pushEnabled} onChange={value => update("pushEnabled", value)} />
       <Toggle label="定时拉取 OA 案件清单" checked={draft.pullEnabled} onChange={value => update("pullEnabled", value)} />
       <div className="grid min-w-0 gap-3 sm:grid-cols-3">
         <label className="grid min-w-0 gap-1 text-sm">拉取间隔（分钟）<Input type="number" min={1} max={1440} step={1} required value={Number.isFinite(draft.intervalMinutes) ? draft.intervalMinutes : ""}
           onChange={event => update("intervalMinutes", event.currentTarget.valueAsNumber)} /></label>
-        <label className="grid min-w-0 gap-1 text-sm">请求超时（秒）<Input type="number" min={5} max={120} step={1} required value={Number.isFinite(draft.timeoutSeconds) ? draft.timeoutSeconds : ""}
+        <label className="grid min-w-0 gap-1 text-sm">单次接口请求超时（秒）<Input type="number" min={5} max={120} step={1} required value={Number.isFinite(draft.timeoutSeconds) ? draft.timeoutSeconds : ""}
           onChange={event => update("timeoutSeconds", event.currentTarget.valueAsNumber)} /></label>
         <label className="grid min-w-0 gap-1 text-sm">最多尝试次数<Input type="number" min={1} max={8} step={1} required value={Number.isFinite(draft.maxAttempts) ? draft.maxAttempts : ""}
           onChange={event => update("maxAttempts", event.currentTarget.valueAsNumber)} /></label>
@@ -269,6 +269,29 @@ function Settings({ client }: { client: LegalworkServerClient }) {
   const [workspaceId, setWorkspaceId] = useState("");
   const [settingsDirty, setSettingsDirty] = useState(false);
   const [notice, setNotice] = useState("");
+  const activeRequest = useRef<AbortController | null>(null);
+  const [requestRunning, setRequestRunning] = useState(false);
+  const [cancelRequested, setCancelRequested] = useState(false);
+  useEffect(() => () => activeRequest.current?.abort(), []);
+  async function runSync<T>(action: (signal: AbortSignal) => Promise<T>): Promise<T> {
+    if (activeRequest.current) throw new Error("已有 OA 操作正在处理，请等待结果或取消本次等待。");
+    const controller = new AbortController();
+    activeRequest.current = controller;
+    setRequestRunning(true);
+    setCancelRequested(false);
+    try { return await action(controller.signal); }
+    catch (error) {
+      if (controller.signal.aborted) {
+        throw new Error("已停止等待本次 OA 操作。已到达 OA 的写入可能已生效，请查看同步记录和 OA；未收到结果不表示已回滚。");
+      }
+      throw error;
+    } finally {
+      if (activeRequest.current === controller) {
+        activeRequest.current = null;
+        setRequestRunning(false);
+      }
+    }
+  }
   const settings = useQuery({ queryKey: [...key, "settings"], queryFn: ({ signal }) => getOaSettings(client, signal), refetchOnWindowFocus: false });
   const mappings = useQuery({ queryKey: [...key, "mappings"], queryFn: ({ signal }) => listOaMappings(client, signal), refetchOnWindowFocus: false });
   const history = useQuery({ queryKey: [...key, "history"], queryFn: ({ signal }) => getOaHistory(client, signal), refetchOnWindowFocus: false });
@@ -282,14 +305,14 @@ function Settings({ client }: { client: LegalworkServerClient }) {
     setNotice(result.record.message);
     await refreshSync();
   }
-  const push = useMutation({ retry: false, mutationFn: (id: string) => pushOaMatter(client, id), onSuccess: afterSync, onError: refreshSync });
-  const pull = useMutation({ retry: false, mutationFn: () => pullOaMatters(client), onSuccess: afterSync, onError: refreshSync });
-  const bind = useMutation({ retry: false, mutationFn: (input: OaBindInput) => bindOaMatter(client, input), onSuccess: afterSync, onError: refreshSync });
+  const push = useMutation({ retry: false, mutationFn: (id: string) => runSync(signal => pushOaMatter(client, id, signal)), onSuccess: afterSync, onError: refreshSync });
+  const pull = useMutation({ retry: false, mutationFn: () => runSync(signal => pullOaMatters(client, signal)), onSuccess: afterSync, onError: refreshSync });
+  const bind = useMutation({ retry: false, mutationFn: (input: OaBindInput) => runSync(signal => bindOaMatter(client, input, signal)), onSuccess: afterSync, onError: refreshSync });
   const resolve = useMutation({
     retry: false,
-    mutationFn: (input: { conflict: OaConflict; choice: OaResolveInput["choice"] }) => resolveOaConflict(client, input.conflict.id, {
+    mutationFn: (input: { conflict: OaConflict; choice: OaResolveInput["choice"] }) => runSync(signal => resolveOaConflict(client, input.conflict.id, {
       expectedRevision: input.conflict.revision, choice: input.choice,
-    }),
+    }, signal)),
     onSuccess: async () => { setNotice("冲突处理结果已保存。"); await refreshSync(); },
     onError: refreshSync,
   });
@@ -310,6 +333,13 @@ function Settings({ client }: { client: LegalworkServerClient }) {
         void queries.invalidateQueries({ queryKey: key });
       }}>刷新</Button>
     </div>
+    {requestRunning && <div role="status" className="flex flex-wrap items-center gap-3">
+      <p className={mutedClass}>正在处理 OA 操作；排队和分页可能需要较长时间。取消会停止等待，已到达 OA 的写入仍可能生效。</p>
+      <Button type="button" size="sm" variant="outline" disabled={cancelRequested} onClick={() => {
+        setCancelRequested(true);
+        activeRequest.current?.abort();
+      }}>{cancelRequested ? "正在取消…" : "取消本次等待"}</Button>
+    </div>}
     {notice && <p role="status" className={mutedClass}>{notice}</p>}
     {(settings.isPending || mappings.isPending) && <p role="status">正在读取 OA 设置…</p>}
     <ErrorNote error={settings.error || mappings.error} />
@@ -323,6 +353,7 @@ function Settings({ client }: { client: LegalworkServerClient }) {
     {currentSettings && <div className={panelClass}>
       <h3 className="font-medium">手动同步</h3>
       <p className={mutedClass}>数据去向：{currentSettings.baseUrl || "尚未填写 OA 服务地址"}。推送只发送所选映射中的案件字段，并先拉取清单核对冲突；拉取从此 OA 地址读取案件清单。</p>
+      <p className={mutedClass}>超时设置适用于每次接口请求；一批同步最多读取 50 页。取消或连接中断后会刷新同步记录，不会自动重新提交手动操作。已有待重试推送仍按原任务继续，请以同步记录为准。</p>
       {settingsDirty && <p role="status" className={mutedClass}>设置有修改，请先保存，再按新设置同步。</p>}
       {!currentSettings.enabled && <p className={mutedClass}>连接已停用。在上方启用并保存后可执行同步。</p>}
       <div className="flex flex-wrap items-end gap-3"><WorkspaceSelect rows={rows} value={workspaceId} onChange={setWorkspaceId}

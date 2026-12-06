@@ -130,6 +130,12 @@ export async function syncAppMatter(config: ServerConfig, workspace: WorkspaceIn
           result.items.push({ ...common, status: "uncertain", remoteId: record.remoteId,
             message: "上次写入结果不确定。请到平台核对，关联已有记录或标记平台无此记录后再同步。" }); continue;
         }
+        if (operation === "event" && record?.status === "failed" && record.remoteMissing && record.remoteId) {
+          // A confirmed absent event must not keep retrying its old ID. Preserve
+          // the association as evidence until the existing recovery action resolves it.
+          result.items.push({ ...common, status: "failed", remoteId: record.remoteId, message: record.message });
+          continue;
+        }
         if (record?.status === "sent" && (record.payloadHash === payloadHash || operation === "todo")) {
           result.items.push({ ...common, status: "unchanged", remoteId: record.remoteId,
             message: record.payloadHash === payloadHash ? "已同步相同内容，本次未重复写入。" : "原待办已发送，案件记录已变化；请到平台修改原待办。本次未重复创建。" }); continue;
@@ -168,6 +174,10 @@ export async function syncAppMatter(config: ServerConfig, workspace: WorkspaceIn
           claimed.status = uncertain ? "uncertain" : "failed";
           claimed.message = error instanceof AppApiError ? error.message
             : error instanceof ApiError ? "应用设置或同步记录已变化，未继续发送，请重新加载。" : "本次写入结果无法确认，请到平台核对。";
+          if (operation === "event" && wasUpdate && error instanceof AppApiError && error.code === "remote_missing") {
+            claimed.remoteMissing = true;
+            claimed.message += "旧关联已标记为待恢复，不再重复更新此编号。请关联现有记录，或标记平台无此记录后再次同步。";
+          }
           await writeJson(path, state);
           result.items.push({ ...common, status: uncertain ? "uncertain" : "failed", remoteId: claimed.remoteId, message: claimed.message });
           if (error instanceof ApiError && error.status === 409) { result.notes.push("设置在同步期间已更新，已停止后续写入。"); return result; }
@@ -182,6 +192,7 @@ export async function syncAppMatter(config: ServerConfig, workspace: WorkspaceIn
         }
         claimed.status = "sent";
         claimed.remoteId = receipt.value.id;
+        delete claimed.remoteMissing;
         claimed.message = receipt.message;
         // If this write fails after the remote receipt, the prior durable pending record prevents duplication.
         await writeJson(path, state);
@@ -194,7 +205,7 @@ export async function syncAppMatter(config: ServerConfig, workspace: WorkspaceIn
   });
 }
 
-/** Ordinary recovery after an observed uncertain delivery, not an approval step. */
+/** Recover uncertain writes or failed existing events using the same scoped association action. */
 export async function resolveAppSync(config: ServerConfig, workspace: WorkspaceInfo, input: AppSyncResolutionInput): Promise<{ message: string }> {
   const path = await statePath(workspace);
   return withFileWriteLock(path, () => withFileWriteLock(appSettingsLock(config), async () => {
@@ -202,7 +213,10 @@ export async function resolveAppSync(config: ServerConfig, workspace: WorkspaceI
     const state = await readState(path);
     const target = targetKey(credentials, channel, input.operation);
     const record = state.records.find(value => value.sourceId === input.sourceId && value.operation === input.operation && value.targetKey === target);
-    if (!record || record.status !== "uncertain" && record.status !== "pending") throw new ApiError(409, "lexorder_im_sync_resolution", "当前事项没有待核对的发送结果，请重新同步读取状态。");
+    const failedExistingEvent = record?.status === "failed" && input.operation === "event" && Boolean(record.remoteId);
+    if (!record || record.status !== "uncertain" && record.status !== "pending" && !failedExistingEvent) {
+      throw new ApiError(409, "lexorder_im_sync_resolution", "当前事项没有可恢复的同步记录，请重新同步读取状态。");
+    }
     if (input.remoteId) {
       record.remoteId = input.remoteId;
       record.status = "sent";
@@ -213,8 +227,9 @@ export async function resolveAppSync(config: ServerConfig, workspace: WorkspaceI
       record.status = "failed";
       delete record.remoteId;
       record.requestId = randomUUID();
-      record.message = "用户已核对平台无此记录，下次手动同步可重试。";
+      record.message = "已清除用户核对为不存在的平台关联，下次手动同步将创建新记录。";
     }
+    delete record.remoteMissing;
     record.resolvedAt = new Date().toISOString();
     await writeJson(path, state);
     return { message: record.message };

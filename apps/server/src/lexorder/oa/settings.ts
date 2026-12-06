@@ -1,10 +1,14 @@
+import { unlink } from "node:fs/promises";
+import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { ApiError } from "../../errors.js";
+import { OAuthVault, oauthVaultPath } from "../../file-storage/oauth/vault.js";
 import { withFileWriteLock } from "../../file-write-lock.js";
 import type { ServerConfig } from "../../types.js";
-import { readJson, writeJson } from "../json-store.js";
+import { isMissingFile, readJson } from "../json-store.js";
 import { lexorderSettingsPath } from "../settings-path.js";
 import { readOaMapping } from "./mapping.js";
+import { requireOaRemoteId } from "./remote-id.js";
 import {
   OaAuthInputSchema, OaSettingsFieldsSchema, OaSettingsInputSchema,
   type OaSettingsInput, type OaSettingsView,
@@ -17,6 +21,9 @@ const StoredSettingsSchema = OaSettingsFieldsSchema.extend({
 });
 export type OaSettings = z.infer<typeof StoredSettingsSchema>;
 export const oaSettingsPath = (config: Pick<ServerConfig, "configPath">) => lexorderSettingsPath(config, "oa-settings.json");
+const oaSettingsEntry = "lexorder.oa.settings.v1";
+const settingsUnreadable = () => new ApiError(500, "lexorder_oa_settings",
+  "OA 设置无法读取或迁移，请检查服务器保管库与原有加密密钥；原设置不会被重置。");
 
 export function requireOaWritable(config: OaConfig) {
   if (config.readOnly || config.projectStorageMigrating) {
@@ -24,20 +31,45 @@ export function requireOaWritable(config: OaConfig) {
   }
 }
 
-export async function readOaSettings(config: Pick<ServerConfig, "configPath">): Promise<OaSettings> {
-  const saved = await readJson(oaSettingsPath(config)).catch(() => {
-    throw new ApiError(500, "lexorder_oa_settings", "OA 设置无法读取，请检查服务器配置文件。");
-  });
-  if (saved === undefined) return {
+function emptySettings(): OaSettings {
+  return {
     version: 1, revision: 0, enabled: false, baseUrl: "", pushPath: "/api/cases", pullPath: "/api/cases",
     pushMethod: "PUT", pushEnabled: false, pullEnabled: false, intervalMinutes: 30,
     mappingId: "generic-rest", timeoutSeconds: 30, maxAttempts: 3,
     auth: { kind: "none", username: "", headerName: "X-API-Key", keyId: "",
       signatureHeader: "X-OA-Signature", timestampHeader: "X-OA-Timestamp", secret: "" },
   };
-  const result = StoredSettingsSchema.safeParse(saved);
-  if (!result.success) throw new ApiError(500, "lexorder_oa_settings", "OA 设置格式不正确，请检查服务器配置文件。");
-  return result.data;
+}
+
+/** Caller holds oaSettingsPath's lock; migration and updates must share that lock. */
+async function readOaSettingsLocked(config: Pick<ServerConfig, "configPath">): Promise<OaSettings> {
+  try {
+    const vault = new OAuthVault(oauthVaultPath(config));
+    await vault.ready();
+    const stored = await vault.getEntry(oaSettingsEntry, StoredSettingsSchema);
+    const legacy = await readJson(oaSettingsPath(config));
+    if (legacy === undefined) return stored ?? emptySettings();
+
+    const parsed = StoredSettingsSchema.parse(legacy);
+    // Recover a crash between encryption and removal only when both copies agree.
+    // A different plaintext copy may be a restored backup or an older app's write.
+    if (stored && !isDeepStrictEqual(stored, parsed)) throw settingsUnreadable();
+    if (!stored) await vault.setEntry(oaSettingsEntry, StoredSettingsSchema, parsed);
+    const verified = await vault.getEntry(oaSettingsEntry, StoredSettingsSchema);
+    if (!verified || !isDeepStrictEqual(verified, parsed)) throw settingsUnreadable();
+    await unlink(oaSettingsPath(config)).catch((error: unknown) => {
+      if (!isMissingFile(error)) throw error;
+    });
+    return verified;
+  } catch {
+    // Never return raw schema input, credential values or decryption errors.
+    throw settingsUnreadable();
+  }
+}
+
+/** The JSON path is now only the legacy migration source and logical lock key. */
+export function readOaSettings(config: Pick<ServerConfig, "configPath">): Promise<OaSettings> {
+  return withFileWriteLock(oaSettingsPath(config), () => readOaSettingsLocked(config));
 }
 
 export function oaSettingsView(settings: OaSettings): OaSettingsView {
@@ -56,10 +88,11 @@ export function oaEndpoint(settings: Pick<OaSettings, "baseUrl" | "pushPath" | "
     if (!["http:", "https:"].includes(base.protocol) || base.username || base.password || base.search || base.hash) throw new Error();
     const path = direction === "push" ? settings.pushPath : settings.pullPath;
     if (!path || (direction === "pull" && path.includes("{id}"))) throw new Error();
-    const url = new URL(path.replaceAll("{id}", encodeURIComponent(remoteId ?? "case-id")), base.href.replace(/\/?$/, "/"));
+    const url = new URL(path.replaceAll("{id}", encodeURIComponent(requireOaRemoteId(remoteId ?? "case-id"))), base.href.replace(/\/?$/, "/"));
     if (url.origin !== base.origin || url.username || url.password || url.hash || /[{}]/.test(url.href)) throw new Error();
     return url;
-  } catch {
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new ApiError(400, "lexorder_oa_endpoint", "请填写完整的 HTTP 或 HTTPS 基础地址及同一服务内的接口路径；拉取路径不能含 {id}。");
   }
 }
@@ -90,7 +123,7 @@ export async function saveOaSettings(config: OaConfig, input: OaSettingsInput): 
   const result = OaSettingsInputSchema.safeParse(input);
   if (!result.success) throw new ApiError(400, "lexorder_oa_input", "请核对 OA 地址、鉴权、映射和同步间隔。");
   return withFileWriteLock(oaSettingsPath(config), async () => {
-    const current = await readOaSettings(config);
+    const current = await readOaSettingsLocked(config);
     const { expectedRevision, auth, ...fields } = result.data;
     if (current.revision !== expectedRevision) throw new ApiError(409, "lexorder_oa_revision", "OA 设置已更新，请重新加载后保存。");
     const retained = current.auth.kind === auth.kind ? current.auth.secret : "";
@@ -104,7 +137,13 @@ export async function saveOaSettings(config: OaConfig, input: OaSettingsInput): 
     if (next.enabled || next.auth.kind !== "none") validateAuth(next);
     await readOaMapping(config, next.mappingId);
     requireOaWritable(config);
-    await writeJson(oaSettingsPath(config), next);
+    try {
+      const vault = new OAuthVault(oauthVaultPath(config));
+      await vault.ready();
+      await vault.setEntry(oaSettingsEntry, StoredSettingsSchema, next);
+    } catch {
+      throw new ApiError(500, "lexorder_oa_settings", "OA 设置未能保存到保管库，请检查原有加密密钥和服务器配置目录。");
+    }
     return oaSettingsView(next);
   });
 }

@@ -264,11 +264,14 @@ function SyncResultRow({ item, busy, onResolve }: {
 }) {
   const id = useId();
   const [remoteId, setRemoteId] = useState("");
+  const failedExistingEvent = item.status === "failed" && item.operation === "event" && Boolean(item.remoteId);
+  const canResolve = item.status === "uncertain" || failedExistingEvent;
   return <div className="space-y-2 border-b border-[var(--lw-border)] py-3 last:border-b-0">
     <p className="text-sm font-medium">{item.title} · {item.operation === "todo" ? "待办" : "日历"} · {statusNames[item.status]}</p>
     <p className="text-sm text-[var(--lw-text-secondary)]">{item.message}</p>
     {item.remoteId && <p className="break-all text-xs text-[var(--lw-text-secondary)]">平台记录 ID：{item.remoteId}</p>}
-    {item.status === "uncertain" && <div className="space-y-2">
+    {canResolve && <div className="space-y-2">
+      {failedExistingEvent && <p className="text-sm text-[var(--lw-text-secondary)]">请核对平台原日程。若仍存在，可填入原 ID 或正确 ID 重新关联；若已删除，选择“平台无此记录，下次重试”后再次同步即可重建。</p>}
       <Label htmlFor={id}>已在平台找到的记录 ID</Label>
       <Input id={id} value={remoteId} onChange={event => setRemoteId(event.currentTarget.value)} disabled={busy} maxLength={512} spellCheck={false} />
       <div className="flex flex-wrap gap-2">
