@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { lstat, mkdir, realpath } from "node:fs/promises";
+import { lstat, mkdir, readdir, realpath } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, win32 } from "node:path";
 import { z } from "zod";
 import type { LexorderEngineBinding } from "@legalwork/types/lexorder-engine";
@@ -9,7 +9,7 @@ import { writeJson } from "../json-store.js";
 
 export type EngineWorkspace = { id: string; path: string; name: string };
 
-// These are the Rust PolicyTarget fields, not Goose provider IDs or credentials.
+// Rust passes provider to GOOSE_PROVIDER; vendor is separate audit metadata. No credentials.
 export const EngineModelTargetSchema = z.object({
   provider: z.string().trim().min(1), model: z.string().trim().min(1),
   local: z.boolean(), crossesBorder: z.boolean(), vendor: z.string().min(1).optional(),
@@ -20,6 +20,41 @@ export const EngineModelTargetSchema = z.object({
   }).strict()).optional(),
 }).strict();
 export type EngineModelTarget = z.infer<typeof EngineModelTargetSchema>;
+
+export const EngineGooseSettingsSchema = z.object({
+  executable: z.string().min(1),
+  expectedVersionOutput: z.string().refine(value => value.trim().length > 0 && !value.includes("${")),
+  workingDirectory: z.string().min(1),
+  timeoutSeconds: z.number().int().min(1).max(600),
+  extractionConcurrency: z.number().int().min(1).max(8).default(4),
+}).strict();
+
+export const EngineExecutionSchema = z.object({
+  target: EngineModelTargetSchema,
+  goose: EngineGooseSettingsSchema,
+}).strict();
+export type EngineExecution = z.infer<typeof EngineExecutionSchema>;
+
+/** Values come from the installed connector's host settings, never tool input. */
+export function readEngineExecution(environment: Readonly<Record<string, string>>): EngineExecution | undefined {
+  const targetJson = environment.LEXORDER_ENGINE_TARGET_JSON;
+  const gooseJson = environment.LEXORDER_ENGINE_GOOSE_JSON;
+  if (targetJson === undefined && gooseJson === undefined) return undefined;
+  if (!targetJson?.trim() || !gooseJson?.trim()) {
+    throw new ApiError(400, "lexorder_engine_execution_configuration",
+      "模型运行需要同时配置 LEXORDER_ENGINE_TARGET_JSON 和 LEXORDER_ENGINE_GOOSE_JSON；无需模型时可移除这两项。");
+  }
+  let value: unknown;
+  try { value = { target: JSON.parse(targetJson), goose: JSON.parse(gooseJson) }; }
+  catch { throw new ApiError(400, "lexorder_engine_execution_configuration", "引擎模型目标或 Goose 执行配置不是有效的 JSON。"); }
+  const parsed = EngineExecutionSchema.safeParse(value);
+  if (!parsed.success || parsed.data.target.provider.includes("${") || parsed.data.target.model.includes("${")
+    || parsed.data.goose.executable.includes("${") || parsed.data.goose.workingDirectory.includes("${")) {
+    throw new ApiError(400, "lexorder_engine_execution_configuration",
+      "请填写真实模型目标及 Goose 的程序绝对路径、固定版本输出、空工作目录和 1–600 秒超时。");
+  }
+  return parsed.data;
+}
 
 export type EngineHostRoots = {
   /** Application data, supplied by the host; never inferred from cwd. */
@@ -35,7 +70,8 @@ export type EngineConfiguration = {
   roots: EngineHostRoots;
   executable: string;
   environment?: Record<string, string>;
-  target: EngineModelTarget;
+  /** Omit the whole group for extraction, manual decisions and existing exports. */
+  execution?: EngineExecution;
   /** Installed package identity/version/digest, used for connection invalidation only. */
   packageIdentity: string;
 };
@@ -128,11 +164,11 @@ export async function prepareEngineHostConfig(input: {
   mode: ConfigurationMode;
 }): Promise<EngineLaunch> {
   const { workspace, configuration, mode } = input;
-  const parsedTarget = EngineModelTargetSchema.safeParse(configuration.target);
-  if (!parsedTarget.success) {
-    throw new ApiError(400, "lexorder_engine_target_configuration", "引擎模型配置不完整或格式有误，请检查供应商、模型和处理位置设置。");
+  const parsedExecution = EngineExecutionSchema.optional().safeParse(mode.kind === "case" ? configuration.execution : undefined);
+  if (!parsedExecution.success) {
+    throw new ApiError(400, "lexorder_engine_execution_configuration", "引擎模型目标与 Goose 执行配置须成组提供，且内容完整。");
   }
-  const target = parsedTarget.data;
+  let execution = parsedExecution.data;
   await validateEngineStoragePaths(workspace, configuration.roots.appDataDir);
   const paths = enginePaths(configuration.roots.appDataDir, workspace.id);
   const workspaceRoot = await canonicalFilePath(absolute(workspace.path, "案件目录"));
@@ -157,6 +193,31 @@ export async function prepareEngineHostConfig(input: {
       throw new ApiError(400, "lexorder_engine_roots_overlap", "引擎外部资源目录不能与引擎案卷目录相互包含。");
     }
   }
+  if (execution) {
+    const gooseExecutable = absolute(execution.goose.executable, "Goose 程序");
+    const gooseDirectory = await rootDirectory(dirname(gooseExecutable), "Goose 程序目录");
+    const gooseInfo = await lstat(gooseExecutable);
+    if (!gooseInfo.isFile() || gooseInfo.isSymbolicLink()) {
+      throw new ApiError(400, "lexorder_engine_goose_executable", "Goose 程序必须为现有的普通文件，不能使用链接。");
+    }
+    const workingDirectory = await rootDirectory(execution.goose.workingDirectory, "Goose 工作目录");
+    for (const root of [gooseDirectory, workingDirectory]) {
+      for (const caseRoot of [workspaceRoot, futureCaseRoot]) {
+        if (within(root, caseRoot) || within(caseRoot, root)) {
+          throw new ApiError(400, "lexorder_engine_roots_overlap", "Goose 程序和工作目录不能与案件材料或引擎案卷目录相互包含。");
+        }
+      }
+    }
+    for (const writableRoot of [futureConfigRoot, futureImportRoot]) {
+      if (within(workingDirectory, writableRoot) || within(writableRoot, workingDirectory)) {
+        throw new ApiError(400, "lexorder_engine_roots_overlap", "Goose 空工作目录须与宿主配置及引擎导入目录分开。");
+      }
+    }
+    if ((await readdir(workingDirectory)).length !== 0) {
+      throw new ApiError(400, "lexorder_engine_goose_working_directory", "Goose 工作目录必须为空目录。");
+    }
+    execution = { ...execution, goose: { ...execution.goose, executable: await realpath(gooseExecutable), workingDirectory } };
+  }
   if (mode.kind === "case" && (mode.binding.workspaceId !== workspace.id
     || await canonicalFilePath(absolute(mode.binding.engineCaseDir, "引擎案卷目录")) !== futureCaseRoot)) {
     throw new ApiError(409, "lexorder_engine_case_mismatch", "引擎绑定不属于本机当前案件。");
@@ -170,9 +231,10 @@ export async function prepareEngineHostConfig(input: {
   const configDir = await rootDirectory(paths.configDir, "引擎配置目录", true);
   const actor = mode.kind === "create" ? mode.actor : `lexorder:workspace:${workspace.id}`;
   const config = {
-    ...(mode.kind === "create" ? { creationTarget: { selectionId: mode.selectionId, root: casePath } } : { casePath }),
+    ...(mode.kind === "create"
+      ? { creationTarget: { selectionId: mode.selectionId, root: casePath } }
+      : { casePath, roles: ["lexorder_host"], ...execution }),
     appRoot, toolsRoot, jurisdictionsRoot, libraryRoot, importRoot, actor,
-    ...(mode.kind === "case" ? { target } : {}),
     browserOrigin: "lexorder://workbench",
   };
   const configPath = mode.kind === "create" ? join(configDir, "creation-host.json") : join(configDir, "host.json");
@@ -194,3 +256,4 @@ export async function prepareEngineHostConfig(input: {
   });
   return { command: [executable, "mcp", "--config", configPath], environment, cwd: appRoot, configPath, fingerprint };
 }
+

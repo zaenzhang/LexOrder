@@ -1,9 +1,9 @@
-import { execFile, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { isAbsolute, join } from "node:path";
-import { promisify } from "node:util";
+import { isAbsolute } from "node:path";
 import { ApiError } from "../../errors.js";
 import type { EngineLaunch } from "./host-config.js";
+import { spawnWindowsEngineJob } from "./windows-job.js";
 
 export type EngineToolDescriptor = {
   name: string;
@@ -36,8 +36,15 @@ export class EngineConnectionStartError extends ApiError {
 // Matches LexOrder-ref's native engineProtocol.ts. This engine uses discovery,
 // rather than the legacy initialize/initialized lifecycle.
 const protocolVersion = "2026-07-28";
-const executeFile = promisify(execFile);
 const maxMessageBytes = 16 * 1024 * 1024;
+// The shell remains the detached group leader until the engine exits, then
+// kills that same group (including itself). Target paths/arguments are passed
+// only through "$@"; no launch value is interpolated into this fixed script.
+const posixGroupScript = 'trap \'kill -KILL -$$\' 0\n"$@"\nexit "$?"';
+const executionSetupMessages = new Set([
+  "模型执行尚未配置：请在宿主中配置真实的 Goose 执行程序及模型后重试；仍可读取案卷、提引、标记和导出已有结果。",
+  "模型执行配置不完整：请在宿主中同时配置模型供应商、模型及 Goose 执行程序后重试。",
+]);
 const record = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -77,29 +84,35 @@ function toolFailure(result: Record<string, unknown>): ApiError {
   try { payload = resultData(result); } catch { payload = undefined; }
   const code = record(payload) && typeof payload.code === "string" ? payload.code : undefined;
   const engineMessage = record(payload) && typeof payload.message === "string" ? payload.message : undefined;
-  const message = code === "CASE_MISMATCH" ? "引擎案件编号与绑定不一致。" : "引擎工具未完成请求，请查看返回的具体原因。";
+  const message = code === "UNSUPPORTED" && engineMessage !== undefined && executionSetupMessages.has(engineMessage)
+    ? engineMessage
+    : code === "CASE_MISMATCH" ? "引擎案件编号与绑定不一致。" : "引擎工具未完成请求，请查看返回的具体原因。";
   return new ApiError(502, "lexorder_engine_tool_failed", message, { engineCode: code, engineMessage, payload });
 }
 
-/** One owned process. Never execute via a shell or infer a working directory. */
+/** One owned process tree; launch values are never expanded as shell code. */
 export const openEngineConnection: EngineConnectionFactory = async launch => {
-  const [executable, ...args] = launch.command;
+  const [executable] = launch.command;
   if (!executable || !isAbsolute(executable) || !isAbsolute(launch.cwd) || !isAbsolute(launch.configPath)) {
     throw new ApiError(400, "lexorder_engine_launch_paths", "引擎程序、配置和工作目录必须为明确的绝对路径。");
   }
-  const child = spawn(executable, args, {
-    cwd: launch.cwd, env: { ...process.env, ...launch.environment },
-    shell: false, windowsHide: true, detached: process.platform !== "win32", stdio: ["pipe", "pipe", "pipe"],
-  });
+  const child = process.platform === "win32" ? spawnWindowsEngineJob(launch)
+    : spawn("/bin/sh", ["-c", posixGroupScript, "lexorder-engine", ...launch.command], {
+      cwd: launch.cwd, env: { ...process.env, ...launch.environment },
+      shell: false, detached: true, stdio: ["pipe", "pipe", "pipe"],
+    });
   const connectionId = randomUUID();
   let nextId = 0;
   let terminalError: Error | undefined;
-  let exited = false;
+  let parentExited = false;
+  let stdioClosed = false;
+  let treeTerminationConfirmed = false;
+  let treeClosed = false;
   let closing = false;
   let closePromise: Promise<void> | undefined;
   let incoming = "";
   let diagnostic = "";
-  const exitWaiters = new Set<() => void>();
+  const closeWaiters = new Set<() => void>();
   const requests = new Map<number, {
     resolve(value: unknown): void;
     reject(reason: Error): void;
@@ -111,48 +124,78 @@ export const openEngineConnection: EngineConnectionFactory = async launch => {
     requests.clear();
   };
   const disconnected = () => {
-    exited = true;
+    parentExited = true;
     terminalError ??= new ApiError(503, "lexorder_engine_disconnected", "引擎连接已结束，请重新使用当前案件的引擎工具。", { diagnostic });
     rejectRequests(terminalError);
-    for (const resolve of exitWaiters) resolve();
-    exitWaiters.clear();
   };
-  const waitForExit = (milliseconds: number): Promise<boolean> => {
-    if (exited) return Promise.resolve(true);
+  const waitForClose = (milliseconds: number): Promise<boolean> => {
+    if (stdioClosed) return Promise.resolve(true);
     return new Promise(resolve => {
-      const done = () => { clearTimeout(timer); exitWaiters.delete(done); resolve(true); };
-      const timer = setTimeout(() => { exitWaiters.delete(done); resolve(false); }, milliseconds);
-      exitWaiters.add(done);
+      const done = () => { clearTimeout(timer); closeWaiters.delete(done); resolve(true); };
+      const timer = setTimeout(() => { closeWaiters.delete(done); resolve(false); }, milliseconds);
+      closeWaiters.add(done);
     });
   };
+  const waitForGroupExit = async (pid: number): Promise<boolean> => {
+    const deadline = Date.now() + 2_000;
+    do {
+      try { process.kill(-pid, 0); }
+      catch (error) {
+        if (error instanceof Error && "code" in error && error.code === "ESRCH") return true;
+        throw error;
+      }
+      // This is observation only. Never signal an old group after losing its
+      // leader, including on a later close retry where the number may be reused.
+      await new Promise(resolve => setTimeout(resolve, 25));
+    } while (Date.now() < deadline);
+    return false;
+  };
+  const terminateOwnedTree = async (): Promise<void> => {
+    if (treeTerminationConfirmed) return;
+    if (child.pid === undefined) {
+      // A failed spawn never acquired a process; still wait for its pipe cleanup.
+      if (!await waitForClose(2_000)) throw new ApiError(503, "lexorder_engine_stop_failed", "引擎启动失败后的连接尚未清理完成。");
+      treeTerminationConfirmed = true;
+      return;
+    }
+    if (process.platform === "win32") {
+      // Node terminates its owned helper handle, not a numeric engine PID. The
+      // helper's sole Job handle closes on every exit and terminates descendants.
+      if (!parentExited && child.exitCode === null && child.signalCode === null
+        && !child.kill("SIGKILL") && !await waitForClose(2_000)) {
+        throw new ApiError(503, "lexorder_engine_stop_failed", "Windows 引擎进程组尚未完成清理，请稍后重试。");
+      }
+      treeTerminationConfirmed = true;
+      return;
+    }
+    if (parentExited || child.exitCode !== null || child.signalCode !== null) {
+      if (!await waitForGroupExit(child.pid)) {
+        throw new ApiError(503, "lexorder_engine_stop_failed", "引擎管理进程已退出，但尚未确认子进程全部关闭；已保留清理状态。");
+      }
+      treeTerminationConfirmed = true;
+      return;
+    }
+    // Keep the live parent as the ownership anchor. Ending stdin first can let
+    // it exit before a tree kill, after which its numeric PID is not safe to use.
+    try { process.kill(-child.pid, "SIGKILL"); }
+    catch (error) {
+      if (!(error instanceof Error) || !("code" in error) || error.code !== "ESRCH") throw error;
+    }
+    treeTerminationConfirmed = true;
+  };
   const close = (): Promise<void> => {
-    if (exited) return Promise.resolve();
+    if (treeClosed) return Promise.resolve();
     if (closePromise) return closePromise;
     closing = true;
     terminalError ??= new ApiError(503, "lexorder_engine_disconnected", "引擎连接已关闭。");
     rejectRequests(terminalError);
-    closePromise = Promise.resolve().then(async () => {
-      child.stdin.end();
-      if (await waitForExit(500)) return;
-      // Only signal the child this connection still owns. Windows needs /T to
-      // include descendants; POSIX children are started in their own group.
-      if (!exited && child.pid !== undefined && child.exitCode === null) {
-        if (process.platform === "win32") {
-          const systemRoot = process.env.SystemRoot;
-          if (systemRoot && isAbsolute(systemRoot)) {
-            await executeFile(join(systemRoot, "System32", "taskkill.exe"), ["/PID", String(child.pid), "/T", "/F"],
-              { timeout: 10_000, windowsHide: true }).catch(error => { if (!exited && child.exitCode === null) throw error; });
-          } else child.kill("SIGKILL");
-        } else {
-          try { process.kill(-child.pid, "SIGTERM"); }
-          catch { if (!exited) child.kill("SIGTERM"); }
-          if (!await waitForExit(1_000) && !exited && child.exitCode === null) {
-            try { process.kill(-child.pid, "SIGKILL"); }
-            catch { if (!exited) child.kill("SIGKILL"); }
-          }
-        }
+    closePromise = terminateOwnedTree().then(async () => {
+      child.stdin.destroy();
+      if (!await waitForClose(2_000)) throw new ApiError(503, "lexorder_engine_stop_failed", "尚未确认上一条引擎连接及其管道全部关闭，请稍后重试。");
+      if (process.platform !== "win32" && child.pid !== undefined && !await waitForGroupExit(child.pid)) {
+        throw new ApiError(503, "lexorder_engine_stop_failed", "引擎进程组尚未全部退出；已保留清理状态，请稍后重试。");
       }
-      if (!await waitForExit(2_000)) throw new ApiError(503, "lexorder_engine_stop_failed", "尚未确认上一条引擎连接退出，请稍后重试。");
+      treeClosed = true;
     }).catch(error => {
       throw error instanceof ApiError ? error
         : new ApiError(503, "lexorder_engine_stop_failed", "引擎进程尚未完成清理，请稍后重试。");
@@ -166,7 +209,12 @@ export const openEngineConnection: EngineConnectionFactory = async launch => {
   };
   child.once("error", error => fail(new ApiError(503, "lexorder_engine_start_failed", "引擎进程启动失败。", { reason: error.message })));
   child.once("exit", disconnected);
-  child.once("close", disconnected);
+  child.once("close", () => {
+    stdioClosed = true;
+    disconnected();
+    for (const resolve of closeWaiters) resolve();
+    closeWaiters.clear();
+  });
   child.stdin.on("error", error => fail(protocolError("写入引擎连接失败。", { reason: error.message })));
   child.stdout.on("error", error => fail(protocolError("读取引擎连接失败。", { reason: error.message })));
   child.stderr.setEncoding("utf8");
@@ -174,7 +222,7 @@ export const openEngineConnection: EngineConnectionFactory = async launch => {
   child.stderr.on("error", () => { /* stderr is diagnostic only. */ });
 
   const send = (message: Record<string, unknown>) => {
-    if (terminalError || closing || exited) throw terminalError ?? protocolError("引擎连接已结束。");
+    if (terminalError || closing || parentExited) throw terminalError ?? protocolError("引擎连接已结束。");
     const text = JSON.stringify(message) + "\n";
     if (Buffer.byteLength(text) > maxMessageBytes) throw new ApiError(413, "lexorder_engine_message_size", "引擎请求超过 16 MiB。");
     child.stdin.write(text, error => { if (error) fail(protocolError("写入引擎请求失败。")); });
@@ -217,7 +265,7 @@ export const openEngineConnection: EngineConnectionFactory = async launch => {
     if (Buffer.byteLength(incoming) > maxMessageBytes) fail(protocolError("引擎响应超过 16 MiB。"));
   });
   const request = (method: string, params: Record<string, unknown>, timeout: number): Promise<unknown> => {
-    if (terminalError || closing || exited) return Promise.reject(terminalError ?? protocolError("引擎连接已结束。"));
+    if (terminalError || closing || parentExited) return Promise.reject(terminalError ?? protocolError("引擎连接已结束。"));
     return new Promise((resolve, reject) => {
       const id = ++nextId;
       const timer = setTimeout(() => {
@@ -244,7 +292,7 @@ export const openEngineConnection: EngineConnectionFactory = async launch => {
     }
     const connectedAt = new Date().toISOString();
     return {
-      connectionId, connectedAt, serverVersion: info.version, isAlive: () => !exited && !closing && !terminalError,
+      connectionId, connectedAt, serverVersion: info.version, isAlive: () => !parentExited && !closing && !terminalError,
       close,
       async listTools() {
         const tools: EngineToolDescriptor[] = [];
@@ -284,10 +332,11 @@ export const openEngineConnection: EngineConnectionFactory = async launch => {
     try { await close(); }
     catch {
       throw new EngineConnectionStartError({
-        connectionId, connectedAt: "", serverVersion: null, isAlive: () => !exited, close,
+        connectionId, connectedAt: "", serverVersion: null, isAlive: () => !parentExited, close,
         callTool: async () => { throw error; }, listTools: async () => { throw error; },
       }, error);
     }
     throw error;
   }
 };
+

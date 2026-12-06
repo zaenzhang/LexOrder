@@ -12,8 +12,8 @@ import { readRuntimeOpencodeConfig, runtimeStorageDir } from "../../runtime-open
 import type { ServerConfig } from "../../types.js";
 import { ensureEngineBinding, inspectEngineBinding, verifyEngineBinding } from "./binding.js";
 import {
-  EngineModelTargetSchema, prepareEngineHostConfig,
-  type EngineConfiguration, type EngineLaunch, type EngineWorkspace,
+  prepareEngineHostConfig, readEngineExecution,
+  type EngineConfiguration, type EngineExecution, type EngineLaunch, type EngineWorkspace,
 } from "./host-config.js";
 import { deriveEngineStatus, isEngineBusinessQuery, readEngineSettings, writeEngineSettings, type EngineQueryObservation } from "./status.js";
 import { EngineConnectionStartError, openEngineConnection, type EngineConnection, type EngineConnectionFactory, type EngineToolDescriptor } from "./stdio.js";
@@ -41,6 +41,9 @@ type ActiveCase = {
   lastQuery: EngineQueryObservation | null;
 };
 type WorkspaceState = {
+  generation: number;
+  revoked: boolean;
+  revoking?: Promise<void>;
   names: Set<string>;
   packageIdentity?: string;
   owned: EngineConnection | null;
@@ -48,6 +51,7 @@ type WorkspaceState = {
   active: ActiveCase | null;
   failure?: { message: string; bindingState?: EngineBindingState };
 };
+type CaseLease = { generation: number; stopRevision: number };
 
 function definition(value: unknown): Definition | null {
   if (!record(value)) return null;
@@ -94,7 +98,7 @@ export class LexorderEngineRuntime {
   private state(workspaceId: string): WorkspaceState {
     let value = this.states.get(workspaceId);
     if (!value) {
-      value = { names: new Set(), owned: null, active: null };
+      value = { generation: 0, revoked: false, names: new Set(), owned: null, active: null };
       this.states.set(workspaceId, value);
     }
     return value;
@@ -108,6 +112,28 @@ export class LexorderEngineRuntime {
     await previous;
     try { return await operation(); }
     finally { release(); if (this.pending.get(workspaceId) === waiting) this.pending.delete(workspaceId); }
+  }
+
+  private assertCurrent(state: WorkspaceState, lease: CaseLease): void {
+    if (this.closed) throw new ApiError(503, "lexorder_engine_stopped", "引擎服务已停止。");
+    if (state.revoked || state.generation !== lease.generation) {
+      throw new ApiError(409, "lexorder_engine_case_revoked", "当前案件的引擎连接已撤销，请重新登记案件后再使用。");
+    }
+    if (lease.stopRevision !== this.stopRevision) {
+      throw new ApiError(409, "lexorder_engine_disabled", "引擎连接已关闭，请重新发起操作。");
+    }
+  }
+
+  private inCase<T>(workspaceId: string, operation: (state: WorkspaceState, lease: CaseLease) => Promise<T>): Promise<T> {
+    const state = this.state(workspaceId);
+    // Capture before joining the queue: re-registration cannot revive old work.
+    const lease = { generation: state.generation, stopRevision: this.stopRevision };
+    return this.locked(workspaceId, async () => {
+      this.assertCurrent(state, lease);
+      const value = await operation(state, lease);
+      this.assertCurrent(state, lease);
+      return value;
+    });
   }
 
   private async executableInfo(path: string): Promise<{ identity: string; sha256: string | null }> {
@@ -185,28 +211,25 @@ export class LexorderEngineRuntime {
       || ![appRoot, toolsRoot, jurisdictionsRoot, libraryRoot].every(path => isAbsolute(path) && !path.includes("${"))) {
       return invalid("待配置引擎的应用、工具、法域和资料库绝对路径；不能使用当前进程目录代替。");
     }
-    let target: unknown;
-    try { target = JSON.parse(environment.LEXORDER_ENGINE_TARGET_JSON ?? ""); }
-    catch { return invalid("待配置真实的引擎模型目标（LEXORDER_ENGINE_TARGET_JSON）。"); }
-    const parsed = EngineModelTargetSchema.safeParse(target);
-    if (!parsed.success || parsed.data.provider.includes("${") || parsed.data.model.includes("${")) {
-      return invalid("引擎模型目标不完整，请填写真实的 provider、model、local 和 crossesBorder。");
-    }
+    let execution: EngineExecution | undefined;
+    try { execution = readEngineExecution(environment); }
+    catch (error) { return invalid(explanation(error)); }
     for (const [label, path] of [["应用资源", appRoot], ["工具", toolsRoot], ["法域", jurisdictionsRoot], ["引擎资料库", libraryRoot]]) {
       try { if (!(await stat(path)).isDirectory()) return invalid(`${label}目录不存在或不是目录。`); }
       catch { return invalid(`${label}目录暂不可读取，请检查本机路径。`); }
     }
     return {
       installation, identity, connectorNames: names,
-      configuration: { roots: { appDataDir, appRoot, toolsRoot, jurisdictionsRoot, libraryRoot }, executable, environment, target: parsed.data, packageIdentity: identity },
+      configuration: { roots: { appDataDir, appRoot, toolsRoot, jurisdictionsRoot, libraryRoot }, executable, environment, execution, packageIdentity: identity },
     };
   }
 
   private async release(state: WorkspaceState): Promise<void> {
     state.active = null;
-    if (state.owned) {
-      await state.owned.close();
-      state.owned = null;
+    const owned = state.owned;
+    if (owned) {
+      await owned.close();
+      if (state.owned === owned) state.owned = null;
     }
   }
 
@@ -222,9 +245,10 @@ export class LexorderEngineRuntime {
     }
   }
 
-  private async ownedConnection(state: WorkspaceState, launch: EngineLaunch): Promise<EngineConnection> {
+  private async ownedConnection(state: WorkspaceState, lease: CaseLease, launch: EngineLaunch): Promise<EngineConnection> {
+    this.assertCurrent(state, lease);
     if (state.owned) await this.release(state);
-    const revision = this.stopRevision;
+    this.assertCurrent(state, lease);
     const opening = this.connect(launch);
     state.opening = opening;
     let raw: EngineConnection;
@@ -243,28 +267,35 @@ export class LexorderEngineRuntime {
       },
     };
     state.owned = owned;
-    if (this.closed || revision !== this.stopRevision || !(await readEngineSettings(this.config)).enabled) {
+    try {
+      this.assertCurrent(state, lease);
+      const settings = await readEngineSettings(this.config);
+      this.assertCurrent(state, lease);
+      if (!settings.enabled) throw new ApiError(409, "lexorder_engine_disabled", "引擎已关闭，原有绑定和材料保留。");
+    } catch (error) {
       await owned.close();
-      throw new ApiError(409, "lexorder_engine_disabled", "引擎已关闭，原有绑定和材料保留。");
+      throw error;
     }
     return owned;
   }
 
-  private async activeCase(workspace: EngineWorkspace, initialize: boolean, rebuild = false): Promise<ActiveCase> {
-    if (this.closed) throw new ApiError(503, "lexorder_engine_stopped", "引擎服务已停止。");
-    const state = this.state(workspace.id);
+  private async activeCase(workspace: EngineWorkspace, state: WorkspaceState, lease: CaseLease, initialize: boolean, rebuild = false): Promise<ActiveCase> {
+    this.assertCurrent(state, lease);
     const [resolved, settings] = await Promise.all([this.resolvePackage(workspace.id), readEngineSettings(this.config)]);
+    this.assertCurrent(state, lease);
     await this.synchronize(state, resolved);
     if (!settings.enabled) { await this.release(state); throw new ApiError(409, "lexorder_engine_disabled", "引擎已关闭。"); }
     if (!resolved.installation) throw new ApiError(404, "lexorder_engine_not_installed", "未安装引擎包，其他功能可以照常使用。");
     if (!resolved.configuration) throw new ApiError(409, "lexorder_engine_not_configured", resolved.configurationError ?? "引擎待配置。");
     const configuration = resolved.configuration;
     let inspection = await inspectEngineBinding(workspace, configuration.roots.appDataDir);
+    this.assertCurrent(state, lease);
     if (rebuild || (initialize && inspection.state === "unbound")) {
       await this.release(state);
       try {
         await ensureEngineBinding({ workspace, configuration, rebuild,
-          openConnection: launch => this.ownedConnection(state, launch) });
+          openConnection: launch => this.ownedConnection(state, lease, launch) });
+        this.assertCurrent(state, lease);
         inspection = await inspectEngineBinding(workspace, configuration.roots.appDataDir);
       } catch (error) {
         state.failure = { message: explanation(error), ...(isCaseMismatch(error) ? { bindingState: "case-mismatch" } : {}) };
@@ -272,6 +303,7 @@ export class LexorderEngineRuntime {
         throw error;
       }
     }
+    this.assertCurrent(state, lease);
     if (inspection.state !== "ready" || !inspection.binding) {
       await this.release(state);
       const message = inspection.state === "unbound" ? "当前案件尚未建立引擎案卷，请先使用案件引擎入口。"
@@ -284,10 +316,11 @@ export class LexorderEngineRuntime {
     await this.release(state);
     try {
       const launch = await prepareEngineHostConfig({ workspace, configuration, mode: { kind: "case", binding } });
-      const connection = await this.ownedConnection(state, launch);
+      const connection = await this.ownedConnection(state, lease, launch);
       // Rust can return CASE_MISMATCH as a tool error, before any successful
       // case.info payload. Both paths close the owned connection below.
       await verifyEngineBinding(binding, connection);
+      this.assertCurrent(state, lease);
       const active: ActiveCase = { identity, binding, fingerprint: launch.fingerprint, connection, lastQuery: null };
       state.active = active;
       state.failure = undefined;
@@ -299,12 +332,13 @@ export class LexorderEngineRuntime {
     }
   }
 
-  private async status(workspace: EngineWorkspace): Promise<LexorderEngineStatus> {
-    const state = this.state(workspace.id);
+  private async status(workspace: EngineWorkspace, state: WorkspaceState, lease: CaseLease): Promise<LexorderEngineStatus> {
+    this.assertCurrent(state, lease);
     const [resolved, settings, inspection] = await Promise.all([
       this.resolvePackage(workspace.id), readEngineSettings(this.config),
       inspectEngineBinding(workspace, runtimeStorageDir(this.config)),
     ]);
+    this.assertCurrent(state, lease);
     await this.synchronize(state, resolved);
     const expectedIdentity = inspection.binding ? digest({ package: resolved.identity, workspace, binding: inspection.binding }) : null;
     if (!settings.enabled || inspection.state !== "ready" || (state.active && state.active.identity !== expectedIdentity)) {
@@ -319,6 +353,7 @@ export class LexorderEngineRuntime {
       workspaceId: workspace.id, enabled: settings.enabled, installation,
       bindingState: inspection.state === "ready" ? state.failure?.bindingState ?? inspection.state : inspection.state,
       configuration, configurationError: resolved.configurationError ?? state.failure?.message,
+      executionConfigured: resolved.configuration?.execution !== undefined,
       connection: active ? {
         workspaceId: workspace.id, configurationFingerprint: active.fingerprint,
         connectionId: active.connection.connectionId, connectedAt: active.connection.connectedAt,
@@ -329,17 +364,17 @@ export class LexorderEngineRuntime {
 
   /** Read-only except that obsolete processes are released. Never opens/creates a case. */
   readStatus(workspace: EngineWorkspace): Promise<LexorderEngineStatus> {
-    return this.locked(workspace.id, () => this.status(workspace));
+    return this.inCase(workspace.id, (state, lease) => this.status(workspace, state, lease));
   }
 
   /** `stateful` is chosen by a host tool contract, never copied from HTTP input. */
   callTool(workspace: EngineWorkspace, name: string, args: Record<string, unknown>, options: { stateful: boolean }): Promise<unknown> {
-    return this.locked(workspace.id, async () => {
+    return this.inCase(workspace.id, async (state, lease) => {
       assertBusinessTool(name);
       if (!record(args)) throw new ApiError(400, "lexorder_engine_tool_input", "引擎参数必须为对象。");
-      const active = await this.activeCase(workspace, options.stateful);
-      const state = this.state(workspace.id);
+      const active = await this.activeCase(workspace, state, lease, options.stateful);
       const tool = (await active.connection.listTools()).find(item => item.name === name);
+      this.assertCurrent(state, lease);
       if (!tool) throw new ApiError(404, "lexorder_engine_tool_missing", "当前案件引擎没有这个工具，请刷新可用工具列表。");
       if (Object.hasOwn(args, "caseId") && args.caseId !== active.binding.engineCaseId) {
         throw new ApiError(409, "lexorder_engine_case_argument", "工具参数中的案件编号不属于当前案件。");
@@ -350,6 +385,7 @@ export class LexorderEngineRuntime {
       const revision = this.stopRevision;
       try {
         const result = await active.connection.callTool(name, arguments_);
+        this.assertCurrent(state, lease);
         if (state.active === active && active.connection.isAlive() && revision === this.stopRevision && isEngineBusinessQuery(name)) {
           active.lastQuery = {
             workspaceId: workspace.id, configurationFingerprint: active.fingerprint,
@@ -369,16 +405,67 @@ export class LexorderEngineRuntime {
   }
 
   listTools(workspace: EngineWorkspace): Promise<EngineToolDescriptor[]> {
-    return this.locked(workspace.id, async () => {
-      const active = await this.activeCase(workspace, false);
+    return this.inCase(workspace.id, async (state, lease) => {
+      const active = await this.activeCase(workspace, state, lease, false);
       return (await active.connection.listTools()).filter(tool => tool.name !== "case.create" && tool.name !== "case.open");
     });
   }
 
   rebuild(workspace: EngineWorkspace): Promise<LexorderEngineStatus> {
-    return this.locked(workspace.id, async () => {
-      await this.activeCase(workspace, true, true);
-      return this.status(workspace);
+    return this.inCase(workspace.id, async (state, lease) => {
+      await this.activeCase(workspace, state, lease, true, true);
+      return this.status(workspace, state, lease);
+    });
+  }
+
+  /** Revoke synchronously, then drain only this case; keep its tombstone on failure. */
+  revokeCase(workspaceId: string): Promise<void> {
+    const state = this.state(workspaceId);
+    state.revoked = true;
+    state.generation += 1;
+    if (state.revoking) return state.revoking;
+    const closing = this.stopCase(workspaceId, state);
+    state.revoking = closing;
+    void closing.then(
+      () => { if (state.revoking === closing) state.revoking = undefined; },
+      error => {
+        if (state.revoking === closing) state.revoking = undefined;
+        state.failure = { message: explanation(error) };
+      },
+    );
+    return closing;
+  }
+
+  private async stopCase(workspaceId: string, state: WorkspaceState): Promise<void> {
+    // Close ahead of the queue so a long call cannot prevent its own cancellation.
+    const interrupted = await Promise.allSettled([
+      state.owned?.close(),
+      state.opening?.catch(() => undefined),
+    ]);
+    await this.locked(workspaceId, () => this.release(state));
+    const failure = interrupted.find(result => result.status === "rejected");
+    if (failure?.status === "rejected") throw failure.reason;
+    state.failure = undefined;
+  }
+
+  /** Only a successful explicit workspace registration may reopen a revoked case. */
+  async registerCase(workspaceId: string): Promise<void> {
+    const state = this.state(workspaceId);
+    if (this.closed) throw new ApiError(503, "lexorder_engine_stopped", "引擎服务已停止。");
+    if (!state.revoked) return;
+    const generation = state.generation;
+    await state.revoking;
+    await this.locked(workspaceId, async () => {
+      if (this.closed || generation !== state.generation) {
+        throw new ApiError(409, "lexorder_engine_case_revoked", "案件登记期间连接再次关闭，请重新登记案件。");
+      }
+      await this.release(state);
+      if (this.closed || generation !== state.generation) {
+        throw new ApiError(409, "lexorder_engine_case_revoked", "案件登记期间连接再次关闭，请重新登记案件。");
+      }
+      state.generation += 1;
+      state.revoked = false;
+      state.failure = undefined;
     });
   }
 
@@ -416,7 +503,9 @@ export class LexorderEngineRuntime {
     return this.locked(workspaceId, async () => {
       const state = this.state(workspaceId);
       const resolved = await this.resolvePackage(workspaceId);
-      await this.synchronize(state, resolved);
+      // Registration publishes native config before releasing the tombstone.
+      // Projection still filters engine connectors but must not reopen the case.
+      if (!state.revoked && !this.closed) await this.synchronize(state, resolved);
       // Remembered names cover removal while the native projection still holds
       // an older connector. Persisted imports and other connectors are untouched.
       return Object.fromEntries(Object.entries(connectors).filter(([name]) => !state.names.has(name)));
@@ -437,3 +526,4 @@ export function projectLexorderEngineConnectors<T>(
 ): Promise<Record<string, T>> {
   return getLexorderEngineRuntime(config).projectConnectors(workspaceId, connectors);
 }
+
