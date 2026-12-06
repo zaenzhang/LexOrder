@@ -1,0 +1,39 @@
+{
+  "id": "court-common",
+  "name": "法院文书通行版式",
+  "status": "draft",
+  "sources": [
+    {
+      "basis": "最高人民法院《民事诉讼文书样式》（当事人参考民事诉讼文书样式，民事起诉状用样式）",
+      "url": "https://www.court.gov.cn/susongyangshi/xiangqing/181.html"
+    },
+    {
+      "basis": "最高人民法院《民事诉讼文书样式》（当事人参考民事诉讼文书样式，民事答辩状等）",
+      "url": "https://www.court.gov.cn/susongyangshi/75.html"
+    }
+  ],
+  "notes": [
+    "当事人提交文书的默认排版。字号、边距和页码位置为产品默认值，受理法院另有要求时以其为准。"
+  ],
+  "paper": { "widthMm": 210, "heightMm": 297, "topMm": 25.4, "bottomMm": 25.4, "leftMm": 28, "rightMm": 26, "footerMm": 12.7 },
+  "fonts": {
+    "body": ["仿宋_GB2312", "仿宋", "宋体"],
+    "title": ["黑体", "宋体"],
+    "heading1": ["黑体", "宋体"],
+    "heading2": ["楷体_GB2312", "楷体", "宋体"],
+    "letterhead": ["黑体", "宋体"],
+    "signature": ["仿宋_GB2312", "仿宋", "宋体"],
+    "pageNumber": ["宋体"]
+  },
+  "paragraphs": {
+    "title": { "sizePt": 22, "linePt": 32, "align": "center", "beforePt": 0, "afterPt": 12, "bold": true, "keepNext": true },
+    "body": { "sizePt": 14, "linePt": 25, "align": "both", "firstLineChars": 2 },
+    "heading1": { "sizePt": 14, "linePt": 25, "align": "left", "beforePt": 6, "bold": true, "keepNext": true },
+    "heading2": { "sizePt": 14, "linePt": 25, "align": "left", "keepNext": true },
+    "subtitle": { "sizePt": 14, "linePt": 25, "align": "center", "keepNext": true },
+    "table": { "sizePt": 12, "linePt": 19, "align": "left" },
+    "letterhead": { "sizePt": 20, "linePt": 28, "align": "center", "afterPt": 6, "bold": true, "keepNext": true },
+    "signature": { "sizePt": 14, "linePt": 25, "align": "right" }
+  },
+  "pageNumber": { "sizePt": 12, "position": "center", "prefix": "— ", "suffix": " —" }
+}

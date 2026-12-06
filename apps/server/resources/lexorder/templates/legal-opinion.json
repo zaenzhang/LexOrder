@@ -1,0 +1,123 @@
+{
+  "id": "legal-opinion",
+  "title": "法律意见书",
+  "kind": "legal-opinion",
+  "description": "记录委托事项、查阅材料、法律分析、结论和适用范围。",
+  "status": "draft",
+  "sources": [
+    {
+      "title": "中华人民共和国律师法（2026年修正）",
+      "url": "https://sfj.beijing.gov.cn/sfj/zwgk/2024zcwj/744120751/fl91/744123073/index.html",
+      "article": "第二十八条、第三十一条至第三十三条"
+    }
+  ],
+  "notes": [
+    "通用法律意见书结构。适用行业或业务的出具规则、材料范围及使用限制由律师确认。"
+  ],
+  "fields": [
+    {
+      "key": "firm",
+      "label": "律师事务所",
+      "description": "填写实际受托律师事务所全称。",
+      "type": "text",
+      "required": true,
+      "example": "示例律师事务所"
+    },
+    {
+      "key": "firmContact",
+      "label": "律所地址及联系方式",
+      "description": "填写律所对外地址与办公电话，或者办公邮箱。",
+      "type": "text",
+      "required": false,
+      "example": "办公地址：某市示例区某街1号　办公电话：示例号码"
+    },
+    {
+      "key": "referenceNumber",
+      "label": "律所文号",
+      "description": "填写律所核定的文号。",
+      "type": "text",
+      "required": false,
+      "example": "示律〔2026〕10号"
+    },
+    {
+      "key": "recipient",
+      "label": "收件人",
+      "description": "填写明确的收件人姓名或单位全称。",
+      "type": "text",
+      "required": true,
+      "example": "示例商贸有限公司"
+    },
+    {
+      "key": "subject",
+      "label": "委托事项",
+      "description": "说明具体问题、时间范围及本次法律服务的边界。",
+      "type": "multiline",
+      "required": true,
+      "example": "对拟签署的设备买卖合同付款条款提出意见。"
+    },
+    {
+      "key": "materials",
+      "label": "审阅材料与核查范围",
+      "description": "列出材料名称、版本或日期，交代事实来源和需要进一步核实的事项。",
+      "type": "multiline",
+      "required": true,
+      "example": "审阅委托人提供的合同初稿、订单和交付计划。"
+    },
+    {
+      "key": "facts",
+      "label": "事实和法律依据",
+      "description": "梳理已核对的事实、适用规则、条文版本及具体条号。",
+      "type": "multiline",
+      "required": true,
+      "example": "合同初稿约定分期付款，验收标准和验收通知方式尚需明确。"
+    },
+    {
+      "key": "analysis",
+      "label": "法律分析",
+      "description": "按问题列出规则适用、材料支持、事实假设与存在的变数。",
+      "type": "multiline",
+      "required": true,
+      "example": "按履行节点设置付款条件，并明确书面验收与异议处理期限。"
+    },
+    {
+      "key": "conclusion",
+      "label": "结论与建议",
+      "description": "列明针对委托事项的结论、风险和建议。",
+      "type": "multiline",
+      "required": true,
+      "example": "建议补充验收凭证和付款触发条件后，再由委托人决定签署。"
+    },
+    {
+      "key": "scope",
+      "label": "使用范围与限制",
+      "description": "写明出具日、意见范围、用途和材料假设。",
+      "type": "multiline",
+      "required": true,
+      "example": "供委托人评估本次合同条款使用，分析依据为出具日取得的材料。"
+    },
+    {
+      "key": "lawyer",
+      "label": "经办律师",
+      "description": "填写实际经办律师姓名，多名以顿号分隔。",
+      "type": "text",
+      "required": true,
+      "example": "赵某"
+    },
+    {
+      "key": "date",
+      "label": "落款日期",
+      "description": "填写文书落款日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年11月30日"
+    },
+    {
+      "key": "attachments",
+      "label": "附件及份数",
+      "description": "填写提交的副本及随附材料、份数。",
+      "type": "multiline",
+      "required": false,
+      "example": "审阅材料清单一份。"
+    }
+  ]
+}

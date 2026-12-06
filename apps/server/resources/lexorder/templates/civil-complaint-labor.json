@@ -1,0 +1,354 @@
+{
+  "id": "civil-complaint-labor",
+  "title": "民事起诉状（劳动争议）",
+  "kind": "civil-complaint",
+  "description": "分项记载当事人、诉讼请求、事实理由及证据。",
+  "status": "draft",
+  "sources": [
+    {
+      "title": "中华人民共和国民事诉讼法（2023年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html",
+      "article": "第一百二十二条至第一百二十四条"
+    },
+    {
+      "title": "民事起诉状（公民提起民事诉讼用）",
+      "url": "https://www.court.gov.cn/susongyangshi/xiangqing/181.html"
+    },
+    {
+      "title": "民事起诉状（法人或者其他组织提起民事诉讼用）",
+      "url": "https://www.court.gov.cn/susongyangshi/xiangqing/187.html"
+    },
+    {
+      "title": "最高人民法院、司法部、中华全国律师协会关于印发部分案件起诉状答辩状示范文本的通知",
+      "url": "https://www.court.gov.cn/fabu/xiangqing/468671.html",
+      "article": "法〔2025〕82号"
+    },
+    {
+      "title": "《部分案件起诉状答辩状示范文本》劳动争议纠纷两状",
+      "url": "https://www.court.gov.cn/upload/file/2025/06/22/17/43/202506221742_01.pdf#page=248",
+      "article": "示范文本第232—238页"
+    },
+    {
+      "title": "中华人民共和国劳动争议调解仲裁法",
+      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201912/t20191219_1307906.html",
+      "article": "第五条、第四十七条至第五十条"
+    }
+  ],
+  "notes": [
+    "根据案件材料核对当事人身份、送达信息、请求范围和所附材料。",
+    "依据示范文本编排本地草稿。提交前核对受诉法院提供的当期表格和上传要求。",
+    "核对仲裁前置、裁决性质、收件日、起诉主体以及法院可受理范围。"
+  ],
+  "fields": [
+    {
+      "key": "court",
+      "label": "法院",
+      "description": "填写受文法院全称。",
+      "type": "text",
+      "required": true,
+      "example": "某市示例区人民法院"
+    },
+    {
+      "key": "cause",
+      "label": "案由",
+      "description": "填写案件适用的正式案由。",
+      "type": "text",
+      "required": true,
+      "example": "劳动争议"
+    },
+    {
+      "key": "plaintiffs",
+      "label": "原告",
+      "description": "按诉讼地位逐一填写，可增加多名自然人、法人或非法人组织。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "张某",
+          "details": "女，1990年3月生，汉族，职员，工作单位为某公司，住所地为某市示例区某路，联系电话已核对。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "张某"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。",
+          "type": "multiline",
+          "required": true,
+          "example": "女，1990年3月生，汉族，职员，工作单位为某公司，住所地为某市示例区某路，联系电话已核对。"
+        }
+      ]
+    },
+    {
+      "key": "defendants",
+      "label": "被告",
+      "description": "按诉讼地位逐一填写，可增加多名自然人、法人或非法人组织。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "示例用人单位有限公司",
+          "details": "住所地为某市示例区某街。法定代表人李某，经理，联系电话已核对。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "示例用人单位有限公司"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。",
+          "type": "multiline",
+          "required": true,
+          "example": "住所地为某市示例区某街。法定代表人李某，经理，联系电话已核对。"
+        }
+      ]
+    },
+    {
+      "key": "thirdParties",
+      "label": "第三人",
+      "description": "按诉讼地位逐一填写，可增加多名自然人、法人或非法人组织。",
+      "type": "list",
+      "required": false,
+      "example": [
+        {
+          "name": "王某",
+          "details": "男，1987年5月生，汉族，职员，住所地为某市示例区某街。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "王某"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。",
+          "type": "multiline",
+          "required": false,
+          "example": "男，1987年5月生，汉族，职员，住所地为某市示例区某街。"
+        }
+      ]
+    },
+    {
+      "key": "agentDetails",
+      "label": "委托诉讼代理人",
+      "description": "有代理人的，按人填写姓名、单位、职务、联系方式和具体代理权限。",
+      "type": "multiline",
+      "required": false,
+      "example": "赵某，示例律师事务所律师，一般授权。"
+    },
+    {
+      "key": "claims",
+      "label": "诉讼请求",
+      "description": "按项填写，每项写明请求内容及相对方。按实际争议列项，如确认劳动关系、工资、未签书面合同的二倍工资、加班费、年休假工资、社保损失、经济补偿或赔偿。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "text": "判令被告支付2026年7月至8月未付工资",
+          "amount": "12000.00"
+        }
+      ],
+      "fields": [
+        {
+          "key": "text",
+          "label": "请求内容",
+          "description": "填写给付、确认或者其他具体请求及范围。",
+          "type": "multiline",
+          "required": true,
+          "example": "判令被告支付2026年7月至8月未付工资"
+        },
+        {
+          "key": "amount",
+          "label": "请求金额（元）",
+          "description": "金额可单独列明时填写元数，留空则省略金额行。",
+          "type": "amount",
+          "required": false,
+          "example": "12000.00"
+        }
+      ]
+    },
+    {
+      "key": "priorPreservation",
+      "label": "诉前保全",
+      "description": "已经采取诉前保全措施时，写明法院、日期和保全案号。",
+      "type": "multiline",
+      "required": false,
+      "example": "未申请诉前保全。"
+    },
+    {
+      "key": "facts",
+      "label": "事实和理由",
+      "description": "说明争议发生经过和本方理由，列明待证事实。",
+      "type": "multiline",
+      "required": true,
+      "example": "劳动者根据排班提供劳动，用人单位未足额支付相关月份工资。案涉争议已申请劳动仲裁。"
+    },
+    {
+      "key": "employmentAgreement",
+      "label": "劳动关系与合同订立",
+      "description": "填写双方主体、签订时间地点、名称、期限；无书面合同则说明情况。",
+      "type": "multiline",
+      "required": false,
+      "example": "2026年1月入职，签订一年期书面劳动合同。"
+    },
+    {
+      "key": "employmentPerformance",
+      "label": "岗位、工作地点和履行",
+      "description": "填写入职时间、岗位、地点、工作内容、实际履行期间。",
+      "type": "multiline",
+      "required": false,
+      "example": "任仓库管理员，按公司排班出勤。"
+    },
+    {
+      "key": "wageDetails",
+      "label": "工资、加班与年休假",
+      "description": "填写约定及实际工资、工资构成、欠付期间、考勤、加班及年假计算依据。",
+      "type": "multiline",
+      "required": false,
+      "example": "月工资6000元，争议期间为2026年7月至8月。"
+    },
+    {
+      "key": "socialInsurance",
+      "label": "社会保险与工伤",
+      "description": "填写险种和缴费时间；涉工伤时填事故、认定、伤残等级及相关费用。",
+      "type": "multiline",
+      "required": false,
+      "example": "本案无工伤争议。"
+    },
+    {
+      "key": "termination",
+      "label": "解除或终止与补偿",
+      "description": "填写时间、原因、通知送达、主张继续履行或补偿、赔偿的计算。",
+      "type": "multiline",
+      "required": false,
+      "example": "双方对劳动合同解除不持异议。"
+    },
+    {
+      "key": "arbitration",
+      "label": "劳动仲裁经过",
+      "description": "填写仲裁委、案号、请求、结果、裁决性质、裁决或不予受理文书收到日。",
+      "type": "multiline",
+      "required": true,
+      "example": "2026年9月申请劳动仲裁，收到某劳人仲案字〔2026〕123号裁决书。"
+    },
+    {
+      "key": "legalBasis",
+      "label": "合同和法律依据",
+      "description": "结合已核实的合同条款、适用法规或司法解释列明依据和具体条号。",
+      "type": "multiline",
+      "required": false,
+      "example": "依据合同付款条款及与争议相应的现行规则。"
+    },
+    {
+      "key": "evidence",
+      "label": "证据清单",
+      "description": "按项填写名称、来源、内容和证明对象。",
+      "type": "list",
+      "required": false,
+      "example": [
+        {
+          "name": "合同及履行凭证",
+          "source": "由提交方从业务档案调取",
+          "content": "载明双方约定及履行记录",
+          "purpose": "证明双方约定及履行情况"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "证据名称",
+          "description": "填写证据标题或可识别的名称。",
+          "type": "text",
+          "required": true,
+          "example": "合同及履行凭证"
+        },
+        {
+          "key": "source",
+          "label": "来源",
+          "description": "填写制作人、形成途径或取得主体。",
+          "type": "text",
+          "required": true,
+          "example": "由提交方从业务档案调取"
+        },
+        {
+          "key": "content",
+          "label": "主要内容",
+          "description": "概括证据记载内容。",
+          "type": "multiline",
+          "required": true,
+          "example": "载明双方约定及履行记录"
+        },
+        {
+          "key": "purpose",
+          "label": "证明对象",
+          "description": "填写对应待证事实或争议焦点。",
+          "type": "multiline",
+          "required": true,
+          "example": "证明双方约定及履行情况"
+        }
+      ]
+    },
+    {
+      "key": "witnesses",
+      "label": "证人姓名和住所",
+      "description": "据实填写证人姓名、住所、能证明的事实及联系方式。",
+      "type": "multiline",
+      "required": false,
+      "example": "证人王某，住所地为某市示例区，拟证明交付时的现场情况。"
+    },
+    {
+      "key": "mediationPreference",
+      "label": "纠纷解决意愿",
+      "description": "本人如实选择是否愿意先行调解，按需写明条件。",
+      "type": "text",
+      "required": false,
+      "example": "经当事人确认，愿意先行调解。"
+    },
+    {
+      "key": "signer",
+      "label": "签署人",
+      "description": "填写实际签署的自然人姓名或单位全称，按需签名或者盖章。",
+      "type": "text",
+      "required": true,
+      "example": "张某"
+    },
+    {
+      "key": "date",
+      "label": "落款日期",
+      "description": "填写文书落款日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年11月30日"
+    },
+    {
+      "key": "attachments",
+      "label": "附件及份数",
+      "description": "填写提交的副本及随附材料、份数。",
+      "type": "multiline",
+      "required": false,
+      "example": "文书副本一份、相关证据材料一组。"
+    }
+  ],
+  "variant": "labor"
+}

@@ -1,0 +1,119 @@
+{
+  "id": "representation-opinion",
+  "title": "代理词",
+  "kind": "representation-opinion",
+  "description": "围绕民事争议焦点写明代理意见、证据及请求。",
+  "status": "draft",
+  "sources": [
+    {
+      "title": "中华人民共和国民事诉讼法（2023年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html",
+      "article": "第六十一条至第六十四条、第一百四十四条"
+    },
+    {
+      "title": "中华人民共和国律师法（2026年修正）",
+      "url": "https://sfj.beijing.gov.cn/sfj/zwgk/2024zcwj/744120751/fl91/744123073/index.html",
+      "article": "第三十一条、第三十三条"
+    }
+  ],
+  "notes": [
+    "通用民事代理词结构。按审理阶段、代理权限和庭审查明的争议焦点调整。"
+  ],
+  "fields": [
+    {
+      "key": "caseNumber",
+      "label": "案号",
+      "description": "填写法院已登记的完整案号，保留括号和案件类型代字。",
+      "type": "text",
+      "required": true,
+      "example": "（2026）某0101民初123号"
+    },
+    {
+      "key": "cause",
+      "label": "案由",
+      "description": "填写案件适用的正式案由。",
+      "type": "text",
+      "required": true,
+      "example": "买卖合同纠纷"
+    },
+    {
+      "key": "court",
+      "label": "法院",
+      "description": "填写受文法院全称。",
+      "type": "text",
+      "required": true,
+      "example": "某市示例区人民法院"
+    },
+    {
+      "key": "client",
+      "label": "委托人及诉讼地位",
+      "description": "填写委托人姓名或名称和本案诉讼地位。",
+      "type": "text",
+      "required": true,
+      "example": "原告张某"
+    },
+    {
+      "key": "issues",
+      "label": "争议焦点与代理意见",
+      "description": "每个焦点写明结论、事实、证据和所依据的条款。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "point": "合同价款是否结清",
+          "opinion": "对账单和流水对应原告已完成的交付及被告已付款项，另有部分货款尚未清偿。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "point",
+          "label": "争议焦点",
+          "description": "简写需处理的争点。",
+          "type": "text",
+          "required": true,
+          "example": "合同价款是否结清"
+        },
+        {
+          "key": "opinion",
+          "label": "代理意见",
+          "description": "列明支持本方意见的事实、证据链和适用法律。",
+          "type": "multiline",
+          "required": true,
+          "example": "对账单和流水对应原告已完成的交付及被告已付款项，另有部分货款尚未清偿。"
+        }
+      ]
+    },
+    {
+      "key": "conclusion",
+      "label": "结论与请求",
+      "description": "按代理权限填写拟请法院采纳的具体处理意见。",
+      "type": "multiline",
+      "required": true,
+      "example": "请依法核定欠付金额，并对相应诉讼请求作出裁判。"
+    },
+    {
+      "key": "lawyer",
+      "label": "经办律师",
+      "description": "填写实际经办律师姓名，多名以顿号分隔。",
+      "type": "text",
+      "required": true,
+      "example": "赵某"
+    },
+    {
+      "key": "firm",
+      "label": "律师事务所",
+      "description": "填写经办律师所在律师事务所全称。",
+      "type": "text",
+      "required": true,
+      "example": "示例律师事务所"
+    },
+    {
+      "key": "date",
+      "label": "落款日期",
+      "description": "填写文书落款日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年11月30日"
+    }
+  ]
+}

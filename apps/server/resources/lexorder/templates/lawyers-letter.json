@@ -1,0 +1,146 @@
+{
+  "id": "lawyers-letter",
+  "title": "律师函",
+  "kind": "lawyers-letter",
+  "description": "根据真实委托与经核对的材料提出通知事项或履行要求。",
+  "status": "draft",
+  "sources": [
+    {
+      "title": "中华人民共和国律师法（2026年修正）",
+      "url": "https://sfj.beijing.gov.cn/sfj/zwgk/2024zcwj/744120751/fl91/744123073/index.html",
+      "article": "第二十八条、第三十一条、第三十三条"
+    }
+  ],
+  "notes": [
+    "通用非诉函件结构。核对授权、收件人、送达方式、履行期限及出具主体。"
+  ],
+  "fields": [
+    {
+      "key": "firm",
+      "label": "律师事务所",
+      "description": "填写实际受托律师事务所全称。",
+      "type": "text",
+      "required": true,
+      "example": "示例律师事务所"
+    },
+    {
+      "key": "firmContact",
+      "label": "律所地址及联系方式",
+      "description": "填写律所对外地址与办公电话，或者办公邮箱。",
+      "type": "text",
+      "required": false,
+      "example": "办公地址：某市示例区某街1号　办公电话：示例号码"
+    },
+    {
+      "key": "referenceNumber",
+      "label": "律所文号",
+      "description": "填写律所核定的文号。",
+      "type": "text",
+      "required": false,
+      "example": "示律〔2026〕10号"
+    },
+    {
+      "key": "recipient",
+      "label": "收件人",
+      "description": "填写明确的收件人姓名或单位全称。",
+      "type": "text",
+      "required": true,
+      "example": "示例商贸有限公司"
+    },
+    {
+      "key": "client",
+      "label": "委托人",
+      "description": "填写实际委托人姓名或主体全称。",
+      "type": "text",
+      "required": true,
+      "example": "示例设备有限公司"
+    },
+    {
+      "key": "subject",
+      "label": "来函事项",
+      "description": "概括函告的事项。",
+      "type": "text",
+      "required": true,
+      "example": "设备买卖合同剩余货款"
+    },
+    {
+      "key": "facts",
+      "label": "事实和依据",
+      "description": "仅写经核对的履行经过、异议和与通知有关的合同或法律依据。",
+      "type": "multiline",
+      "required": true,
+      "example": "双方签署设备买卖合同，委托人已交付设备。对账确认的剩余价款尚未支付。"
+    },
+    {
+      "key": "demands",
+      "label": "函告事项",
+      "description": "逐项填写拟通知或要求对方履行的事项，明确必要的期限及方式。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "text": "请核对未付价款并就支付安排对接本所。",
+          "amount": "12000.00"
+        }
+      ],
+      "fields": [
+        {
+          "key": "text",
+          "label": "具体事项",
+          "description": "填写拟传达的履行、答复、协商或通知事项。",
+          "type": "multiline",
+          "required": true,
+          "example": "请核对未付价款并就支付安排对接本所。"
+        },
+        {
+          "key": "amount",
+          "label": "涉及金额（元）",
+          "description": "填写已核定的人民币元数。",
+          "type": "amount",
+          "required": false,
+          "example": "12000.00"
+        }
+      ]
+    },
+    {
+      "key": "deliveryInstructions",
+      "label": "履行及回复方式",
+      "description": "填写实际履行地点、回复渠道及明确期限。",
+      "type": "multiline",
+      "required": false,
+      "example": "请于收函后十日内通过本所办公电话反馈。"
+    },
+    {
+      "key": "reservation",
+      "label": "权利保留",
+      "description": "根据委托权限和案件情况填写拟保留的民事权利。",
+      "type": "multiline",
+      "required": false,
+      "example": "委托人保留依法主张相关民事权利。"
+    },
+    {
+      "key": "lawyer",
+      "label": "经办律师",
+      "description": "填写实际经办律师姓名，多名以顿号分隔。",
+      "type": "text",
+      "required": true,
+      "example": "赵某"
+    },
+    {
+      "key": "date",
+      "label": "落款日期",
+      "description": "填写文书落款日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年11月30日"
+    },
+    {
+      "key": "attachments",
+      "label": "附件及份数",
+      "description": "填写提交的副本及随附材料、份数。",
+      "type": "multiline",
+      "required": false,
+      "example": "对账单复印件一份。"
+    }
+  ]
+}
