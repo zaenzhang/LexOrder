@@ -1,0 +1,15 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "baseUrl": "../../../../..",
+    "paths": {
+      "@/*": ["apps/app/src/*"],
+      "@legalwork/types": ["packages/types/src/index.ts"],
+      "@legalwork/types/*": ["packages/types/src/*.ts"],
+      "@legalwork/openui": ["packages/openui/src/index.ts"],
+      "@legalwork/openui/*": ["packages/openui/src/*.ts"]
+    }
+  },
+  "include": ["./**/*.ts", "./**/*.tsx", "../../../../../packages/types/src/lexorder-oa.ts"]
+}

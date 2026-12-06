@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "generic-rest",
+  "name": "通用 REST 接口",
+  "description": "拉取 data.cases 数组，推送 data.case 对象；记录编号为 id，案件信息位于 fields。程序类型使用明确的英文代码。",
+  "pullRecordsPath": "data.cases",
+  "pushRecordPath": "data.case",
+  "idPath": "id",
+  "pagination": {
+    "nextCursorPath": "data.nextCursor",
+    "cursorParameter": "cursor"
+  },
+  "fields": [
+    { "source": "fields.case_number", "target": "caseNumber" },
+    { "source": "fields.court", "target": "court" },
+    { "source": "fields.cause", "target": "cause" },
+    { "source": "fields.instance", "target": "instance" },
+    { "source": "fields.judge", "target": "judge" },
+    { "source": "fields.lawyer", "target": "lawyer" },
+    { "source": "fields.parties", "target": "parties" },
+    {
+      "source": "fields.procedure_type",
+      "target": "procedureType",
+      "enum": {
+        "CIVIL": "civil-litigation",
+        "ARBITRATION": "commercial-arbitration",
+        "LABOR": "labor-arbitration",
+        "ADMINISTRATIVE": "administrative-litigation",
+        "ENFORCEMENT": "enforcement"
+      }
+    },
+    { "source": "fields.received_date", "target": "receivedDate" },
+    { "source": "fields.stage", "target": "stage" },
+    { "source": "fields.assignee", "target": "assignee" },
+    { "source": "fields.internal_number", "target": "internalNumber" },
+    { "source": "fields.archive_number", "target": "archiveNumber" }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "csv-like",
+  "name": "中文列名表格接口",
+  "description": "拉取 rows 数组，推送 row 对象，使用中文列名；数据是 JSON，原始 CSV 需由 OA 网关先转换为 JSON。",
+  "pullRecordsPath": "rows",
+  "pushRecordPath": "row",
+  "idPath": "记录编号",
+  "fields": [
+    { "source": "案号", "target": "caseNumber" },
+    { "source": "法院", "target": "court" },
+    { "source": "案由", "target": "cause" },
+    { "source": "审级", "target": "instance" },
+    { "source": "法官", "target": "judge" },
+    { "source": "代理律师", "target": "lawyer" },
+    { "source": "当事人", "target": "parties" },
+    {
+      "source": "程序类型",
+      "target": "procedureType",
+      "enum": {
+        "民事诉讼": "civil-litigation",
+        "商事仲裁": "commercial-arbitration",
+        "劳动仲裁": "labor-arbitration",
+        "行政诉讼": "administrative-litigation",
+        "执行": "enforcement"
+      }
+    },
+    { "source": "收案日期", "target": "receivedDate" },
+    { "source": "案件阶段", "target": "stage" },
+    { "source": "承办人", "target": "assignee" },
+    { "source": "内部编号", "target": "internalNumber" },
+    { "source": "归档号", "target": "archiveNumber" }
+  ]
+}
