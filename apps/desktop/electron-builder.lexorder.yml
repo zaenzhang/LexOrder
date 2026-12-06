@@ -1,10 +1,11 @@
 extends: ./electron-builder.yml
 appId: com.lexorder.app
 productName: Lexorder
+# A single Protocol replaces the inherited array. Two arrays are concatenated.
 protocols:
-  - name: Lexorder
-    schemes:
-      - lexorder
+  name: Lexorder
+  schemes:
+    - lexorder
 artifactName: lexorder-${os}-${arch}-${version}.${ext}
 publish: null
 mac:

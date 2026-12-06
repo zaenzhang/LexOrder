@@ -1,6 +1,8 @@
 import semver from "semver";
+import { LEXORDER_RELEASE_REPOSITORY } from "./lexorder-distribution.mjs";
 
-export const RELEASE_REPOSITORY = "eigenweltlabs/legalwork";
+export const RELEASE_REPOSITORY = LEXORDER_RELEASE_REPOSITORY || "eigenweltlabs/legalwork";
+const INSTALLER_NAME = LEXORDER_RELEASE_REPOSITORY ? "lexorder" : "legalwork";
 const RELEASE_API = `https://api.github.com/repos/${RELEASE_REPOSITORY}/releases`;
 
 export function compareVersions(left, right) {
@@ -36,9 +38,9 @@ export function selectReleaseFeed(releases, channel, platform, arch) {
   if (!["stable", "prerelease", "alpha"].includes(channel)) throw new Error("Invalid release channel");
   if (!["x64", "arm64"].includes(arch)) throw new Error(`Unsupported update architecture: ${arch}`);
   const manifest = manifestName(platform, arch);
-  const installerPrefix = platform === "darwin" ? `legalwork-mac-${arch}-`
-    : platform === "win32" ? `legalwork-win-${arch}-`
-      : `legalwork-linux-${arch === "x64" ? "x86_64" : arch}-`;
+  const installerPrefix = platform === "darwin" ? `${INSTALLER_NAME}-mac-${arch}-`
+    : platform === "win32" ? `${INSTALLER_NAME}-win-${arch}-`
+      : `${INSTALLER_NAME}-linux-${arch === "x64" ? "x86_64" : arch}-`;
   const extension = platform === "darwin" ? ".zip" : platform === "win32" ? ".exe" : ".AppImage";
   let selected = null;
   for (const release of releases) {
@@ -75,7 +77,7 @@ export function createReleaseFeedResolver({ fetchImpl = fetch, now = Date.now, c
       const pageUrl = new URL(url);
       // GitHub's Link header uses its canonical numeric repository endpoint.
       const ownPath = pageUrl.pathname === `/repos/${RELEASE_REPOSITORY}/releases`
-        || pageUrl.pathname === "/repositories/1278160330/releases";
+        || (!LEXORDER_RELEASE_REPOSITORY && pageUrl.pathname === "/repositories/1278160330/releases");
       if (seen.has(url) || pageUrl.origin !== "https://api.github.com" || !ownPath || pageUrl.username || pageUrl.password) throw new Error("Invalid release pagination");
       seen.add(url);
       const response = await fetchImpl(url, {
@@ -87,6 +89,8 @@ export function createReleaseFeedResolver({ fetchImpl = fetch, now = Date.now, c
       if (!Array.isArray(page)) throw new Error("Invalid release metadata");
       releases.push(...page);
       url = response.headers.get("link")?.match(/<([^>]+)>;\s*rel="next"/)?.[1] ?? "";
+      // GitHub may use a numeric repository URL in Link headers. Keep the configured repository path.
+      if (LEXORDER_RELEASE_REPOSITORY && url) url = `${RELEASE_API}${new URL(url).search}`;
     }
     cached = releases;
     expires = now() + cacheMs;
