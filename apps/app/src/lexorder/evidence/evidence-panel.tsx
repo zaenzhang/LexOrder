@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Files, FileText, GripVertical, Loader2, Plus, RefreshCw, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Download, Files, FileSpreadsheet, FileText, GripVertical, Loader2, Plus, RefreshCw, X } from "lucide-react";
 import type { EvidenceItem, EvidenceList, EvidenceView } from "@legalwork/types/lexorder-evidence";
 import { LegalworkServerError, type LegalworkServerClient, type LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
@@ -11,13 +11,16 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { t } from "@/i18n";
-import { evidenceQueryKey, exportEvidence, getEvidence, putEvidence } from "./evidence-client";
+import { downloadEvidenceCatalog, evidenceQueryKey, exportEvidence, getEvidence, putEvidence } from "./evidence-client";
 import { EvidenceFilePicker } from "./evidence-file-picker";
+import { ClaimEvidencePanel } from "./claim-evidence-panel";
+import { OfficeConvertButton, type OfficeConverter } from "./office-convert";
 
 type CaseProps = {
   client: LegalworkServerClient;
   workspaceId: string;
   onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry) => void;
+  convertOffice?: OfficeConverter;
 };
 type EditorState = {
   savedList: EvidenceList;
@@ -41,7 +44,8 @@ function requestError(error: unknown, key: string): string {
   return error instanceof Error ? `${t(key)}: ${error.message}` : t(key);
 }
 
-function EvidenceEditor({ client, workspaceId, onOpenFile, view, viewUpdatedAt, refreshing, refresh }: CaseProps & {
+function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, viewUpdatedAt, refreshing, refresh, active }: CaseProps & {
+  active: boolean;
   view: EvidenceView;
   viewUpdatedAt: number;
   refreshing: boolean;
@@ -51,12 +55,14 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, view, viewUpdatedAt, 
     savedList: view.list, items: view.list.items, pageNumberPosition: view.list.pageNumberPosition,
     latestBundle: view.latestBundle, sources: view.sources, sourcesVerified: true, externalRevision: null,
   }));
-  const [operation, setOperation] = useState<"saving" | "exporting" | null>(null);
+  const [operation, setOperation] = useState<"saving" | "exporting" | "catalog" | null>(null);
+  const [section, setSection] = useState<"catalog" | "claims">("catalog");
   const [error, setError] = useState<string | null>(null), [notice, setNotice] = useState<string | null>(null);
   const [picker, setPicker] = useState(false), [draggedId, setDraggedId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const form = useRef<HTMLFormElement>(null);
   const reorderHelpId = useId();
+  const sectionId = useId();
   const queries = useQueryClient();
   const queryKey = evidenceQueryKey(client, workspaceId);
   const busy = operation !== null || refreshing;
@@ -142,6 +148,16 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, view, viewUpdatedAt, 
   };
   const openOutput = (path: string) => onOpenFile({ kind: "file", name: path.split("/").at(-1) ?? path, path });
   const bundle = state.latestBundle;
+  const excelPath = bundle?.excelPath;
+  const downloadCatalog = async (format: "docx" | "xlsx") => {
+    if (busy || !bundle) return;
+    setOperation("catalog"); setError(null); setNotice(null);
+    try {
+      await downloadEvidenceCatalog(client, workspaceId, format, bundle.exportId);
+      setNotice(`已按上次合订本的页码映射下载 ${format === "xlsx" ? "Excel" : "Word"} 目录（清单修订 ${bundle.listRevision}）。`);
+    } catch (failure) { setError(requestError(failure, "lexorder.evidence.export_failed")); }
+    finally { setOperation(null); }
+  };
   const sourcesChanged = state.sources.some(source => source.status === "changed" || source.status === "missing");
   const outputCurrent = bundle && state.sourcesVerified && !dirty && !sourcesChanged && bundle.listRevision === state.savedList.revision;
   const positions = [
@@ -150,11 +166,29 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, view, viewUpdatedAt, 
   ];
 
   return <>
+    <div className="flex flex-wrap gap-2" role="tablist" aria-label="证据工作视图" onKeyDown={event => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === "Home" ? "catalog" : event.key === "End" ? "claims" : section === "catalog" ? "claims" : "catalog";
+      setSection(next);
+      event.currentTarget.querySelector<HTMLButtonElement>(`[data-section="${next}"]`)?.focus();
+    }}>
+      <Button type="button" role="tab" id={sectionId + "-catalog-tab"} aria-controls={sectionId + "-catalog"}
+        data-section="catalog" tabIndex={section === "catalog" ? 0 : -1}
+        aria-selected={section === "catalog"} variant={section === "catalog" ? "secondary" : "ghost"}
+        onClick={() => setSection("catalog")}>证据目录</Button>
+      <Button type="button" role="tab" id={sectionId + "-claims-tab"} aria-controls={sectionId + "-claims"}
+        data-section="claims" tabIndex={section === "claims" ? 0 : -1}
+        aria-selected={section === "claims"} variant={section === "claims" ? "secondary" : "ghost"}
+        onClick={() => setSection("claims")}>主张与证据</Button>
+    </div>
+    <div role="tabpanel" id={sectionId + "-catalog"} aria-labelledby={sectionId + "-catalog-tab"} hidden={section !== "catalog"}>
     <form ref={form} className="space-y-5" onSubmit={event => { event.preventDefault(); void save(); }}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">{t("lexorder.evidence.saved_revision", { revision: state.savedList.revision })}
           {dirty ? ` · ${t("lexorder.evidence.unsaved")}` : ""}</p>
         <div className="flex flex-wrap items-center gap-1">
+          <OfficeConvertButton client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} convertOffice={convertOffice} />
           <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => {
             setState(current => ({ ...current, sourcesVerified: false }));
             refresh();
@@ -228,16 +262,20 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, view, viewUpdatedAt, 
           <h3 className="text-sm font-medium">{t("lexorder.evidence.latest_output")}</h3>
           <p className="text-xs text-muted-foreground">{t("lexorder.evidence.output_revision", { revision: bundle.listRevision, pages: bundle.pageCount })}</p>
           <p className="text-xs text-muted-foreground">{t(!state.sourcesVerified ? "lexorder.evidence.sources_unverified" : outputCurrent ? "lexorder.evidence.output_current" : "lexorder.evidence.output_previous")}</p>
+          {sourcesChanged && <p role="status" className="text-xs text-muted-foreground">来源已变化；仍可按上次合订本的页码映射下载目录。新顺序和新材料需要重新生成合订本。</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" size="sm" onClick={() => openOutput(bundle.catalogPath)}><FileText />{t("lexorder.evidence.open_word")}</Button>
           <Button type="button" variant="outline" size="sm" onClick={() => openOutput(bundle.pdfPath)}><Files />{t("lexorder.evidence.open_pdf")}</Button>
+          {excelPath && <Button type="button" variant="outline" size="sm" onClick={() => openOutput(excelPath)}><FileSpreadsheet />打开 Excel 目录</Button>}
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void downloadCatalog("docx")}><Download />下载上次 Word 目录</Button>
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void downloadCatalog("xlsx")}><Download />下载上次 Excel 目录</Button>
         </div>
         <p className="break-all text-xs text-muted-foreground">{bundle.pdfPath.split("/").slice(0, -1).join("/")}</p>
       </section>}
       <div aria-live="polite" className="space-y-2">
         {dirty && <p className="text-xs text-muted-foreground">{t("lexorder.evidence.save_before_leaving")}</p>}
-        {operation && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{t(operation === "saving" ? "lexorder.evidence.saving" : "lexorder.evidence.exporting")}</p>}
+        {operation && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{operation === "catalog" ? "正在按上次页码映射导出目录…" : t(operation === "saving" ? "lexorder.evidence.saving" : "lexorder.evidence.exporting")}</p>}
         {notice && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}
         {error && <p role="alert" className="break-all text-sm text-destructive">{error}</p>}
       </div>
@@ -245,10 +283,16 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, view, viewUpdatedAt, 
         <p className="text-xs text-muted-foreground">{t("lexorder.evidence.keep_originals")}</p>
         <div className="flex flex-wrap justify-end gap-2">
           <Button type="submit" variant="outline" disabled={busy || !dirty}>{t("lexorder.evidence.save")}</Button>
-          <Button type="button" disabled={busy || !state.items.length} onClick={() => void generate()}>{t("lexorder.evidence.export")}</Button>
+          <Button type="button" disabled={busy || !state.items.length} onClick={() => void generate()}>导出 Word、Excel 和 PDF</Button>
         </div>
       </DialogFooter>
     </form>
+    </div>
+    <div role="tabpanel" id={sectionId + "-claims"} aria-labelledby={sectionId + "-claims-tab"} hidden={section !== "claims"}>
+      {dirty && <p role="status" className="mb-3 text-xs text-muted-foreground">主张关系使用已保存的证据清单。当前清单还有未保存的编辑，可切回“证据目录”保存后继续。</p>}
+      <ClaimEvidencePanel client={client} workspaceId={workspaceId} active={active && section === "claims"}
+        evidenceRevision={state.savedList.revision} onOpenFile={onOpenFile} />
+    </div>
     {picker && <EvidenceFilePicker client={client} workspaceId={workspaceId} existingPaths={state.items.map(item => item.path)} onAdd={addFiles} close={() => setPicker(false)} />}
   </>;
 }
@@ -280,7 +324,7 @@ export function EvidenceButton(props: CaseProps) {
         <DialogTitle>{t("lexorder.evidence.title")} <span className="ml-2 text-xs font-normal text-muted-foreground">{t("lexorder.evidence.draft")}</span></DialogTitle>
         <DialogDescription>{t("lexorder.evidence.description")}</DialogDescription>
       </DialogHeader>
-      <EvidencePanel key={props.client.baseUrl + "/" + props.workspaceId} {...props} active={open}
+      <EvidencePanel key={props.client.baseUrl + "/" + props.client.credentialScope + "/" + props.workspaceId} {...props} active={open}
         onOpenFile={entry => { props.onOpenFile(entry); setOpen(false); }} />
     </DialogContent>
   </Dialog>;

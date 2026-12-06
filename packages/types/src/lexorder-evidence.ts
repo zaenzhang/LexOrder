@@ -55,6 +55,8 @@ export const EvidenceBundleMapSchema = z.strictObject({
   pageNumberPosition: EvidencePageNumberPositionSchema,
   pdfPath: z.string().min(1),
   catalogPath: z.string().min(1),
+  // Older exports remain readable before their first Excel catalog is downloaded.
+  excelPath: z.string().min(1).optional(),
   mapPath: z.string().min(1),
   matter: MatterFactsSchema,
   entries: z.array(EvidenceBundleEntrySchema).min(1),
@@ -86,3 +88,16 @@ export const EvidenceViewSchema = z.strictObject({
   })),
 });
 export type EvidenceView = z.infer<typeof EvidenceViewSchema>;
+
+export const EvidenceCatalogDownloadSchema = z.strictObject({
+  fileName: z.string().min(1),
+  mimeType: z.enum([
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ]),
+  base64: z.string(),
+  exportId: z.string().min(1),
+  listRevision: revision,
+  createdAt: z.iso.datetime(),
+});
+export type EvidenceCatalogDownload = z.infer<typeof EvidenceCatalogDownloadSchema>;

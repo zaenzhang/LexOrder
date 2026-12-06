@@ -1,0 +1,67 @@
+import { useId, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, FileText, Folder, RefreshCw } from "lucide-react";
+import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSelect, close }: {
+  client: LegalworkServerClient;
+  workspaceId: string;
+  selectedPaths: string[];
+  onSelect: (paths: string[]) => void;
+  close: () => void;
+}) {
+  const [path, setPath] = useState("");
+  const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState(selectedPaths);
+  const id = useId();
+  const listing = useQuery({
+    queryKey: ["lexorder-chronology-files", client.baseUrl, client.credentialScope, workspaceId, path],
+    queryFn: () => client.listWorkspaceDirectory(workspaceId, path),
+  });
+  const entries = (listing.data?.entries ?? []).filter(entry => !entry.name.startsWith(".")
+    && (entry.kind === "dir" || /\.(pdf|docx|txt|md|markdown|png|jpe?g|webp)$/iu.test(entry.name))
+    && entry.name.toLowerCase().includes(search.toLowerCase()))
+    .sort((a, b) => Number(b.kind === "dir") - Number(a.kind === "dir") || a.name.localeCompare(b.name, "zh-CN"));
+  return <Dialog open onOpenChange={open => { if (!open) close(); }}>
+    <DialogContent className="gap-4 sm:max-w-xl">
+      <DialogHeader>
+        <DialogTitle>选择大事记材料</DialogTitle>
+        <DialogDescription>选择案件中的 PDF、DOCX、文本或图片；一次最多 50 份。原材料保持不变。</DialogDescription>
+      </DialogHeader>
+      <div className="flex min-w-0 items-center gap-2">
+        <Button type="button" variant="ghost" size="icon-sm" disabled={!path} aria-label="返回上级文件夹"
+          onClick={() => { setPath(path.split("/").slice(0, -1).join("/")); setSearch(""); }}><ArrowLeft /></Button>
+        <span className="min-w-0 flex-1 truncate" title={path}>{path || "案件文件"}</span>
+        <Button type="button" variant="ghost" size="icon-sm" disabled={listing.isFetching} aria-label="刷新材料列表"
+          onClick={() => void listing.refetch()}><RefreshCw /></Button>
+      </div>
+      <Input value={search} aria-label="搜索当前文件夹" placeholder="搜索当前文件夹" onChange={event => setSearch(event.target.value)} />
+      <div className="max-h-72 min-h-32 overflow-y-auto" aria-busy={listing.isFetching}>
+        {listing.isPending ? <p role="status" className="p-3 text-muted-foreground">正在读取材料…</p>
+          : listing.error ? <p role="alert" className="p-3 text-destructive">材料列表读取失败：{listing.error.message}</p>
+            : !entries.length ? <p className="p-3 text-muted-foreground">当前文件夹没有可提取的材料。</p>
+              : <ul>{entries.map((entry, index) => <li key={entry.path}>
+                {entry.kind === "dir" ? <Button type="button" variant="ghost" className="w-full justify-start"
+                  onClick={() => { setPath(entry.path); setSearch(""); }}><Folder /><span className="truncate">{entry.name}</span></Button>
+                  : <Label className="flex min-w-0 cursor-pointer items-center gap-3 rounded-[var(--lw-radius-lg)] px-3 py-2 hover:bg-muted" htmlFor={`${id}-${index}`}>
+                    <Checkbox id={`${id}-${index}`} checked={selected.includes(entry.path)}
+                      disabled={selected.length >= 50 && !selected.includes(entry.path)}
+                      onCheckedChange={checked => setSelected(current => checked
+                        ? [...new Set([...current, entry.path])] : current.filter(value => value !== entry.path))} />
+                    <FileText className="size-4" /><span className="min-w-0 flex-1 truncate" title={entry.path}>{entry.name}</span>
+                  </Label>}
+              </li>)}</ul>}
+      </div>
+      {listing.data?.truncated && <p className="text-xs text-muted-foreground">目录较大，当前列表未完整返回；可进入子文件夹选择。</p>}
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={close}>取消</Button>
+        <Button type="button" onClick={() => { onSelect(selected); close(); }}>选好材料（{selected.length} 份）</Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>;
+}

@@ -1,0 +1,31 @@
+import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
+import {
+  ChronologyExportResultSchema, ChronologyViewSchema, type ChronologyExportInput,
+  type ChronologyExtractInput, type ChronologyReviewInput,
+} from "@legalwork/types/lexorder-chronology";
+
+export type ChronologyScope = { client: LegalworkServerClient; workspaceId: string };
+
+function chronologyPath({ workspaceId }: ChronologyScope): string {
+  return "/workspaces/" + encodeURIComponent(workspaceId) + "/chronology";
+}
+
+export function chronologyQueryKey({ client, workspaceId }: ChronologyScope) {
+  return ["lexorder-chronology", client.baseUrl, client.credentialScope, workspaceId];
+}
+
+export async function getChronology(scope: ChronologyScope, signal?: AbortSignal) {
+  return ChronologyViewSchema.parse(await scope.client.lexorder(chronologyPath(scope), { signal }));
+}
+
+export async function extractChronology(scope: ChronologyScope, body: ChronologyExtractInput, signal?: AbortSignal) {
+  return ChronologyViewSchema.parse(await scope.client.lexorder(chronologyPath(scope) + "/extract", { method: "POST", body, signal }));
+}
+
+export async function reviewChronology(scope: ChronologyScope, eventId: string, body: ChronologyReviewInput) {
+  return ChronologyViewSchema.parse(await scope.client.lexorder(chronologyPath(scope) + "/events/" + encodeURIComponent(eventId), { method: "PUT", body }));
+}
+
+export async function exportChronology(scope: ChronologyScope, body: ChronologyExportInput) {
+  return ChronologyExportResultSchema.parse(await scope.client.lexorder(chronologyPath(scope) + "/export", { method: "POST", body }));
+}

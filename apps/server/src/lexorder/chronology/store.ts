@@ -1,0 +1,190 @@
+import { createHash } from "node:crypto";
+import { open, stat, type FileHandle } from "node:fs/promises";
+import { extname } from "node:path";
+import { CORPUS_EXTENSIONS, extractCorpusText } from "../../corpus/extract.js";
+import type { DocumentPreparation } from "../../document-preparation/service.js";
+import { ApiError } from "../../errors.js";
+import { withFileWriteLock } from "../../file-write-lock.js";
+import { resolveWorkspaceFile, type WorkspaceRoots } from "../../project-storage-paths.js";
+import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
+import { extractChronologyCandidates } from "./extract.js";
+import {
+  ChronologyExtractInputSchema, ChronologyRecordSchema, ChronologyReviewInputSchema,
+  sortChronologyEvents, type ChronologyDocument, type ChronologyEvent, type ChronologyExtractInput,
+  type ChronologyRecord, type ChronologyReviewInput, type ChronologyView,
+} from "./schema.js";
+
+const MAX_FILE_BYTES = 64 * 1024 * 1024;
+const MAX_BATCH_BYTES = 256 * 1024 * 1024;
+const recordPath = (workspace: WorkspaceRoots) => projectLexorderPath(workspace.path, "lexorder", "chronology.json");
+
+export async function readChronologyRecord(workspace: WorkspaceRoots): Promise<ChronologyRecord> {
+  try {
+    const stored = await readJson(await recordPath(workspace));
+    return stored === undefined
+      ? { version: 1, status: "draft", revision: 0, updatedAt: "", events: [], documents: [] }
+      : ChronologyRecordSchema.parse(stored);
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new ApiError(503, "lexorder_chronology_unreadable", "大事记记录无法读取，请检查案件文件夹或恢复 chronology.json；原材料保持不变。");
+  }
+}
+
+export function requireChronologyRevision(record: ChronologyRecord, revision: number): void {
+  if (!Number.isSafeInteger(revision) || revision < 0) {
+    throw new ApiError(400, "lexorder_chronology_revision", "请传入当前大事记修订号。");
+  }
+  if (record.revision !== revision) {
+    throw new ApiError(409, "lexorder_chronology_revision", "大事记已在另一处修改。请刷新后按最新记录继续；本次没有覆盖已有内容。", {
+      expectedRevision: revision, currentRevision: record.revision,
+    });
+  }
+  if (record.revision === Number.MAX_SAFE_INTEGER) {
+    throw new ApiError(422, "lexorder_chronology_revision_limit", "大事记修订号已达到可记录范围，请联系维护人员。");
+  }
+}
+
+async function sourceStates(workspace: WorkspaceRoots, record: ChronologyRecord): Promise<ChronologyView["sources"]> {
+  const paths = [...new Set([...record.documents.map(document => document.path), ...record.events.map(event => event.source.path)])];
+  const result: ChronologyView["sources"] = [];
+  let remaining = MAX_BATCH_BYTES;
+  for (const path of paths) {
+    let handle: FileHandle | undefined;
+    try {
+      const location = resolveWorkspaceFile(workspace, path);
+      handle = await open(location.path, "r");
+      const before = await handle.stat();
+      if (!before.isFile()) throw new Error("材料不是可读取的普通文件。");
+      if (before.size > MAX_FILE_BYTES || before.size > remaining) {
+        result.push({ path, currentSha256: null, message: "本次未重新核对来源摘要：材料超过读取预算；已有摘录仍可导出。" });
+        continue;
+      }
+      const hash = createHash("sha256");
+      let bytes = 0;
+      for await (const chunk of handle.createReadStream({ autoClose: false })) {
+        const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        bytes += buffer.length;
+        if (bytes > MAX_FILE_BYTES || bytes > remaining) throw new Error("材料在读取时增长，来源状态尚待刷新。");
+        hash.update(buffer);
+      }
+      remaining -= bytes;
+      const after = await handle.stat();
+      if (bytes !== after.size || before.size !== after.size || before.mtimeMs !== after.mtimeMs || before.ctimeMs !== after.ctimeMs) {
+        result.push({ path, currentSha256: null, message: "来源正在变化，请待材料保存完成后刷新；已有摘录仍可导出。" });
+      } else result.push({ path, currentSha256: hash.digest("hex") });
+    } catch (error) {
+      result.push({ path, currentSha256: null, message: error instanceof ApiError
+        ? error.message : "来源已变化或无法读取；文件可能已删除、移动或尚未下载，已有摘录仍保留。" });
+    } finally { await handle?.close(); }
+  }
+  return result;
+}
+
+async function viewFor(workspace: WorkspaceRoots, record: ChronologyRecord): Promise<ChronologyView> {
+  return { record, sources: await sourceStates(workspace, record) };
+}
+
+export async function readChronology(workspace: WorkspaceRoots): Promise<ChronologyView> {
+  return viewFor(workspace, await readChronologyRecord(workspace));
+}
+
+/** Adds exact-source candidates. Repeating extraction never resets a lawyer's disposition. */
+export async function extractChronology(
+  workspace: WorkspaceRoots,
+  input: ChronologyExtractInput,
+  preparation: DocumentPreparation,
+  signal: AbortSignal,
+): Promise<ChronologyView> {
+  const parsed = ChronologyExtractInputSchema.safeParse(input);
+  if (!parsed.success) throw new ApiError(400, "lexorder_chronology_input", "请选择材料并使用当前大事记修订号。", { issues: parsed.error.issues });
+  requireChronologyRevision(await readChronologyRecord(workspace), parsed.data.revision);
+  const sources = [...new Map(parsed.data.paths.map(path => {
+    const source = resolveWorkspaceFile(workspace, path);
+    return [source.reference, source];
+  })).values()];
+  const candidates: ChronologyEvent[] = [];
+  const documents: ChronologyDocument[] = [];
+  let remaining = MAX_BATCH_BYTES;
+  for (const source of sources) {
+    signal.throwIfAborted();
+    const extractedAt = new Date().toISOString();
+    try {
+      if (!CORPUS_EXTENSIONS.has(extname(source.path).toLowerCase())) {
+        throw new Error("此材料暂不支持文字提取；DOC 请先用 Word 或 WPS 另存为 DOCX 或 PDF。");
+      }
+      const info = await stat(source.path);
+      if (!info.isFile() || info.size > MAX_FILE_BYTES || info.size > remaining) {
+        throw new Error("材料须为普通文件，单份不超过 64 MiB，本次合计不超过 256 MiB。请分批选择。");
+      }
+      remaining -= info.size;
+      const extracted = await extractCorpusText(workspace, source.reference, preparation, signal);
+      const events = extractChronologyCandidates(source.reference, extracted, extractedAt);
+      candidates.push(...events);
+      documents.push({
+        path: source.reference, sha256: extracted.hash, extractedAt,
+        status: extracted.complete ? "complete" : "partial", eventCount: events.length,
+        notes: [
+          ...(!extracted.complete ? ["材料部分文字未能可靠读取，请对照原件并检查 OCR 设置；未发现候选不代表没有事件。"] : []),
+          ...(extracted.issue ? [extracted.issue.slice(0, 4000)] : []),
+          ...(!events.length ? ["本次未提取到含日期的事件，请人工核对材料；这不是对案件事实的否定结论。"] : []),
+        ],
+      });
+    } catch (error) {
+      signal.throwIfAborted();
+      documents.push({
+        path: source.reference, sha256: null, extractedAt, status: "unreadable", eventCount: 0,
+        notes: [error instanceof Error ? error.message.slice(0, 4000) || "未能读取材料。" : "未能读取材料，请检查格式、文件权限和 OCR 设置。"],
+      });
+    }
+    if (candidates.length > 2000) {
+      throw new ApiError(413, "lexorder_chronology_count", "本次材料合计超过 2000 条日期候选，请分批选择；本次未保存，已有大事记保留。");
+    }
+  }
+  signal.throwIfAborted();
+  const record = await withFileWriteLock(await recordPath(workspace), async () => {
+    signal.throwIfAborted();
+    const current = await readChronologyRecord(workspace);
+    requireChronologyRevision(current, parsed.data.revision);
+    const events = new Map(current.events.map(event => [event.id, event]));
+    for (const event of candidates) if (!events.has(event.id)) events.set(event.id, event);
+    const materialRecords = new Map(current.documents.map(document => [document.path, document]));
+    for (const document of documents) materialRecords.set(document.path, document);
+    if (events.size > 2000 || materialRecords.size > 200) {
+      throw new ApiError(413, "lexorder_chronology_size", "当前案件大事记最多保存 2000 条候选及 200 份材料记录。本次未写入，请缩小材料范围。已有记录保留。");
+    }
+    const updated = ChronologyRecordSchema.parse({
+      ...current, revision: current.revision + 1, updatedAt: new Date().toISOString(),
+      events: sortChronologyEvents([...events.values()]), documents: [...materialRecords.values()],
+    });
+    signal.throwIfAborted();
+    await writeJson(await recordPath(workspace), updated);
+    return updated;
+  });
+  return viewFor(workspace, record);
+}
+
+export async function reviewChronologyEvent(
+  workspace: WorkspaceRoots, eventId: string, input: ChronologyReviewInput,
+): Promise<ChronologyView> {
+  const parsed = ChronologyReviewInputSchema.safeParse(input);
+  if (!parsed.success) throw new ApiError(400, "lexorder_chronology_review_input", "请检查大事记取舍、事件说明和备注。", { issues: parsed.error.issues });
+  const record = await withFileWriteLock(await recordPath(workspace), async () => {
+    const current = await readChronologyRecord(workspace);
+    requireChronologyRevision(current, parsed.data.revision);
+    const event = current.events.find(item => item.id === eventId);
+    if (!event) throw new ApiError(404, "lexorder_chronology_event", "找不到这条大事记，请刷新后重试。");
+    const { decision, note, generatedByAi, event: description } = parsed.data;
+    const next: ChronologyEvent = {
+      ...event, decision, event: description ?? event.event, note: note ?? event.note,
+      reviewedAt: decision === "pending" ? null : new Date().toISOString(),
+      generatedByAi: event.generatedByAi || Boolean(generatedByAi),
+    };
+    const updated = ChronologyRecordSchema.parse({
+      ...current, revision: current.revision + 1, updatedAt: new Date().toISOString(),
+      events: current.events.map(item => item.id === eventId ? next : item),
+    });
+    await writeJson(await recordPath(workspace), updated);
+    return updated;
+  });
+  return viewFor(workspace, record);
+}
