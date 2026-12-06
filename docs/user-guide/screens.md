@@ -23,7 +23,9 @@ Use this map when you know what you want to do but not where to start. The assis
 | Back Office > Data model > object > Settings | Choose which fields appear immediately in short creation forms | [Short forms](back-office.md#choose-the-fields-in-short-forms) |
 | Back Office > record > History | Inspect changes, compare previous values, check attribution and download signed history | [Back Office history](back-office.md#history-and-verification) |
 | Project Home | Link matters, clients, people or organisations directly; see clients via linked matters, notes and upcoming deadlines | [Projects](projects-sharing.md) |
-| Project Home > Evidence catalog | Select case materials, edit and save an evidence list, then export a matching Chinese Word catalog and numbered, bookmarked PDF | [Evidence catalog](evidence-catalog.md) |
+| Project Home > Evidence catalog | Save evidence order and export matching Word/Excel catalogs and a numbered PDF; download earlier catalogs from their saved map | [Evidence catalog](evidence-catalog.md) |
+| Evidence catalog > Claims and evidence / Word/WPS to PDF | View one relationship table by claim or evidence; convert local Word files to a separate PDF on Windows | [Evidence catalog](evidence-catalog.md) |
+| Project Home > Chronology | Extract dated candidates with source locations, retain date precision, make per-event choices and export Word | [Evidence catalog](evidence-catalog.md) |
 | Project Home > deadlines, templates, SMS, delivery and matter feed | Calculate and confirm candidates, create drafts, import messages and inspect recorded changes | [Mainland matter tools](lexorder-mainland.md) |
 | Project chat > Cite check; Review library > Import pack | Verify session citations and import reusable review prompts | [Mainland matter tools](lexorder-mainland.md) |
 | Navigation rail > SMS inbox / matter ledger / Today | Review message imports, matter fields and current deadlines or changes | [Mainland matter tools](lexorder-mainland.md) |
