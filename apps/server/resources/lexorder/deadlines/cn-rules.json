@@ -596,6 +596,894 @@
         "2026年5月1日起施行的起诉期限司法解释细化了知悉内容与实施主体的认定。此前的情形需核对当时适用的规定。",
         "未依法告知起诉期限，按《最高人民法院关于适用〈中华人民共和国行政诉讼法〉的解释》第六十四条另核起算日期和一年上限。"
       ]
+    },
+    {
+      "id": "cietac-2024-defense-45d",
+      "name": "贸仲一般程序答辩（不含国内特别规定及简易程序）",
+      "status": "draft",
+      "amount": 45,
+      "unit": "day",
+      "trigger": "被申请人有效收到贸仲仲裁通知之日",
+      "basis": [
+        {
+          "law": "中国国际经济贸易仲裁委员会仲裁规则（2024年施行）",
+          "article": "第十五条第一款、第八条第五款",
+          "url": "https://www.cietac.org/articles/25022"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": true,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "国内仲裁通常适用二十日答辩期，简易程序同为二十日，均不得误用本条四十五日。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "第八条第五款规定从收到或应当收到仲裁文件的次日起算。现有末日休假顺延以民事期间口径作草案参照，需与适用法律、机构通知及约定核对。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-day"
+      }
+    },
+    {
+      "id": "cietac-2024-domestic-defense-20d",
+      "name": "贸仲国内仲裁程序答辩",
+      "status": "draft",
+      "amount": 20,
+      "unit": "day",
+      "trigger": "被申请人有效收到贸仲仲裁通知之日",
+      "basis": [
+        {
+          "law": "中国国际经济贸易仲裁委员会仲裁规则（2024年施行）",
+          "article": "第六十八条、第七十一条第一款、第八条第五款",
+          "url": "https://www.cietac.org/articles/25022"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "本条为国内仲裁特别规定；适用简易程序时改用独立的简易程序条目。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "第八条第五款规定从收到或应当收到仲裁文件的次日起算。现有末日休假顺延以民事期间口径作草案参照，需与适用法律、机构通知及约定核对。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-day"
+      }
+    },
+    {
+      "id": "cietac-2024-summary-defense-20d",
+      "name": "贸仲简易程序答辩",
+      "status": "draft",
+      "amount": 20,
+      "unit": "day",
+      "trigger": "被申请人有效收到贸仲简易程序仲裁通知之日",
+      "basis": [
+        {
+          "law": "中国国际经济贸易仲裁委员会仲裁规则（2024年施行）",
+          "article": "第五十九条、第六十二条第一款、第八条第五款",
+          "url": "https://www.cietac.org/articles/25022"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "只适用于已确定适用简易程序的案件；是否适用由规则、约定及受理通知确定。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "第八条第五款规定从收到或应当收到仲裁文件的次日起算。现有末日休假顺延以民事期间口径作草案参照，需与适用法律、机构通知及约定核对。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-day"
+      }
+    },
+    {
+      "id": "cietac-2024-party-arbitrator-15d",
+      "name": "贸仲三人庭各方选定仲裁员",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "本方有效收到贸仲仲裁通知之日",
+      "basis": [
+        {
+          "law": "中国国际经济贸易仲裁委员会仲裁规则（2024年施行）",
+          "article": "第二十七条第一款、第七十条、第八条第五款",
+          "url": "https://www.cietac.org/articles/25022"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "仅计算本方选定或委托指定一名仲裁员的期限；共同选定首席仲裁员以被申请人的送达日另算。多方当事人另核第二十九条。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "第八条第五款规定从收到或应当收到仲裁文件的次日起算。现有末日休假顺延以民事期间口径作草案参照，需与适用法律、机构通知及约定核对。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-day"
+      }
+    },
+    {
+      "id": "cietac-2024-presiding-sole-arbitrator-15d",
+      "name": "贸仲共同选定首席或独任仲裁员",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "被申请人有效收到贸仲仲裁通知之日",
+      "basis": [
+        {
+          "law": "中国国际经济贸易仲裁委员会仲裁规则（2024年施行）",
+          "article": "第二十七条第二款、第二十八条、第六十一条、第八条第五款",
+          "url": "https://www.cietac.org/articles/25022"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "首席仲裁员和按第二十八条组成的独任庭适用此起算；两名仲裁员另行选首席、候选名单和多方当事人的特殊方式不自动套用。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "第八条第五款规定从收到或应当收到仲裁文件的次日起算。现有末日休假顺延以民事期间口径作草案参照，需与适用法律、机构通知及约定核对。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-day"
+      }
+    },
+    {
+      "id": "bac-2026-domestic-defense-15d",
+      "name": "北仲国内普通程序答辩",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "被申请人有效收到北仲答辩通知之日",
+      "basis": [
+        {
+          "law": "北京仲裁委员会／北京国际仲裁院国内仲裁规则（2026年施行）",
+          "article": "第十七条第一款、第七条、第八十六条",
+          "url": "https://qrcode.bjac.org.cn/static/file/arbitration_rules_cn.pdf"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2026-01-01",
+      "validTo": null,
+      "notes": [
+        "适用北仲国内仲裁规则；国际仲裁规则、简易程序和调仲对接规则分别核对。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "机构规则要求送达次日如为送达地休息日，先移至首个工作日开始累计，再判断末日顺延；未经此项调整的直接加日结果仅是名义候选。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-working-day"
+      }
+    },
+    {
+      "id": "bac-2026-summary-defense-10d",
+      "name": "北仲国内简易程序答辩",
+      "status": "draft",
+      "amount": 10,
+      "unit": "day",
+      "trigger": "被申请人有效收到北仲简易程序答辩通知之日",
+      "basis": [
+        {
+          "law": "北京仲裁委员会／北京国际仲裁院国内仲裁规则（2026年施行）",
+          "article": "第七十三条、第七十五条第一款、第七条",
+          "url": "https://qrcode.bjac.org.cn/static/file/arbitration_rules_cn.pdf"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2026-01-01",
+      "validTo": null,
+      "notes": [
+        "反请求答辩同为十日，但触发日是收到反请求答辩通知；提反请求期限不得据此误定为十日。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "机构规则要求送达次日如为送达地休息日，先移至首个工作日开始累计，再判断末日顺延；未经此项调整的直接加日结果仅是名义候选。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-working-day"
+      }
+    },
+    {
+      "id": "bac-2026-party-arbitrator-15d",
+      "name": "北仲国内三人庭各方选定仲裁员",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "本方有效收到北仲仲裁通知之日",
+      "basis": [
+        {
+          "law": "北京仲裁委员会／北京国际仲裁院国内仲裁规则（2026年施行）",
+          "article": "第三十条第一款、第七条",
+          "url": "https://qrcode.bjac.org.cn/static/file/arbitration_rules_cn.pdf"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2026-01-01",
+      "validTo": null,
+      "notes": [
+        "只计算单个申请人或被申请人的选任期限；一方有多个当事人时按第三十条第二款核对最后一方的收件日。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "机构规则要求送达次日如为送达地休息日，先移至首个工作日开始累计，再判断末日顺延；未经此项调整的直接加日结果仅是名义候选。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-working-day"
+      }
+    },
+    {
+      "id": "bac-2026-presiding-arbitrator-15d",
+      "name": "北仲国内三人庭共同选定首席仲裁员",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "最后一方当事人有效收到北仲仲裁通知之日",
+      "basis": [
+        {
+          "law": "北京仲裁委员会／北京国际仲裁院国内仲裁规则（2026年施行）",
+          "article": "第三十条第三款、第七条",
+          "url": "https://qrcode.bjac.org.cn/static/file/arbitration_rules_cn.pdf"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2026-01-01",
+      "validTo": null,
+      "notes": [
+        "须逐方核实通知到达日期；不能以本方或单个被申请人收件日替代最后一方收件日。候选名单等另依通知。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "机构规则要求送达次日如为送达地休息日，先移至首个工作日开始累计，再判断末日顺延；未经此项调整的直接加日结果仅是名义候选。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-working-day"
+      }
+    },
+    {
+      "id": "bac-2026-sole-arbitrator-10d",
+      "name": "北仲国内独任庭共同选定仲裁员",
+      "status": "draft",
+      "amount": 10,
+      "unit": "day",
+      "trigger": "最后一方当事人有效收到北仲仲裁通知之日",
+      "basis": [
+        {
+          "law": "北京仲裁委员会／北京国际仲裁院国内仲裁规则（2026年施行）",
+          "article": "第二十九条第一款、第七十四条、第七条",
+          "url": "https://qrcode.bjac.org.cn/static/file/arbitration_rules_cn.pdf"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2026-01-01",
+      "validTo": null,
+      "notes": [
+        "包括国内简易程序通常组成的独任庭；如约定三人庭，依第三十条选任，不能沿用本条十日。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "机构规则要求送达次日如为送达地休息日，先移至首个工作日开始累计，再判断末日顺延；未经此项调整的直接加日结果仅是名义候选。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-working-day"
+      }
+    },
+    {
+      "id": "shiac-2024-defense-30d",
+      "name": "上国仲普通程序答辩",
+      "status": "draft",
+      "amount": 30,
+      "unit": "day",
+      "trigger": "被申请人有效收到上国仲仲裁通知之日",
+      "basis": [
+        {
+          "law": "上海国际经济贸易仲裁委员会（上海国际仲裁中心）仲裁规则（2024年施行）",
+          "article": "第十七条第一款、第八十五条、第八十六条",
+          "url": "https://www.shiac.org/api/fileOperation/download/2MdTul5IqA27Ji4toK_7zg"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "本条不覆盖简易程序、香港仲裁特别规定或其他特别仲裁规则。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "机构规则要求送达次日如为送达地休息日，先移至首个工作日开始累计，再判断末日顺延；未经此项调整的直接加日结果仅是名义候选。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-working-day"
+      }
+    },
+    {
+      "id": "shiac-2024-summary-defense-15d",
+      "name": "上国仲简易程序答辩",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "被申请人有效收到上国仲简易程序仲裁通知之日",
+      "basis": [
+        {
+          "law": "上海国际经济贸易仲裁委员会（上海国际仲裁中心）仲裁规则（2024年施行）",
+          "article": "第六十九条、第七十一条第一款、第八十六条",
+          "url": "https://www.shiac.org/api/fileOperation/download/2MdTul5IqA27Ji4toK_7zg"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "只用于已适用简易程序的案件；反请求答辩另以收到反请求受理通知之日起算。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "机构规则要求送达次日如为送达地休息日，先移至首个工作日开始累计，再判断末日顺延；未经此项调整的直接加日结果仅是名义候选。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-working-day"
+      }
+    },
+    {
+      "id": "shiac-2024-party-arbitrator-20d",
+      "name": "上国仲三人庭各方选定仲裁员",
+      "status": "draft",
+      "amount": 20,
+      "unit": "day",
+      "trigger": "申请人收到受理通知或被申请人收到仲裁通知的本方有效送达日",
+      "basis": [
+        {
+          "law": "上海国际经济贸易仲裁委员会（上海国际仲裁中心）仲裁规则（2024年施行）",
+          "article": "第三十二条第一、二款、第八十六条",
+          "url": "https://www.shiac.org/api/fileOperation/download/2MdTul5IqA27Ji4toK_7zg"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "名册外人选须在同一期限内提交其资料；不予确认后的重新选任期限另算，不将本条二十日自动延续。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "机构规则要求送达次日如为送达地休息日，先移至首个工作日开始累计，再判断末日顺延；未经此项调整的直接加日结果仅是名义候选。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-working-day"
+      }
+    },
+    {
+      "id": "shiac-2024-presiding-sole-arbitrator-20d",
+      "name": "上国仲普通程序共同选定首席或独任仲裁员",
+      "status": "draft",
+      "amount": 20,
+      "unit": "day",
+      "trigger": "被申请人有效收到上国仲仲裁通知之日",
+      "basis": [
+        {
+          "law": "上海国际经济贸易仲裁委员会（上海国际仲裁中心）仲裁规则（2024年施行）",
+          "article": "第三十二条第三款、第三十三条、第八十六条",
+          "url": "https://www.shiac.org/api/fileOperation/download/2MdTul5IqA27Ji4toK_7zg"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "普通程序独任庭依第三十三条转用第三十二条相应程序；简易程序独任庭为十五日，应选另一条目。多方当事人及候选名单另核。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "机构规则要求送达次日如为送达地休息日，先移至首个工作日开始累计，再判断末日顺延；未经此项调整的直接加日结果仅是名义候选。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-working-day"
+      }
+    },
+    {
+      "id": "shiac-2024-summary-sole-arbitrator-15d",
+      "name": "上国仲简易程序共同选定独任仲裁员",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "被申请人有效收到上国仲简易程序仲裁通知之日",
+      "basis": [
+        {
+          "law": "上海国际经济贸易仲裁委员会（上海国际仲裁中心）仲裁规则（2024年施行）",
+          "article": "第七十条第二款、第八十六条",
+          "url": "https://www.shiac.org/api/fileOperation/download/2MdTul5IqA27Ji4toK_7zg"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "简易程序通常由独任庭审理；当事人对组成方式有明确约定时按约定及机构通知核对。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "机构规则要求送达次日如为送达地休息日，先移至首个工作日开始累计，再判断末日顺延；未经此项调整的直接加日结果仅是名义候选。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-working-day"
+      }
+    },
+    {
+      "id": "scia-2025-defense-30d",
+      "name": "深国仲普通程序答辩",
+      "status": "draft",
+      "amount": 30,
+      "unit": "day",
+      "trigger": "被申请人有效收到深国仲仲裁通知之日",
+      "basis": [
+        {
+          "law": "深圳国际仲裁院仲裁规则（2025年修正）",
+          "article": "第十四条第一款、第六条、第六十五条",
+          "url": "https://online.scia.com.cn/Common/SciaRule2025"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2025-07-01",
+      "validTo": null,
+      "notes": [
+        "本条不适用于快速程序，也不替代海事物流等特别规则。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "机构规则要求送达次日如为送达地休息日，先移至首个工作日开始累计，再判断末日顺延；未经此项调整的直接加日结果仅是名义候选。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-working-day"
+      }
+    },
+    {
+      "id": "scia-2025-expedited-defense-10d",
+      "name": "深国仲快速程序答辩",
+      "status": "draft",
+      "amount": 10,
+      "unit": "day",
+      "trigger": "被申请人有效收到深国仲快速程序仲裁通知之日",
+      "basis": [
+        {
+          "law": "深圳国际仲裁院仲裁规则（2025年修正）",
+          "article": "第五十六条、第五十七条第一款、第六十五条",
+          "url": "https://online.scia.com.cn/Common/SciaRule2025"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2025-07-01",
+      "validTo": null,
+      "notes": [
+        "本规则称快速程序；当事人约定简易程序的，依第五十六条核实是否进入该程序。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "机构规则要求送达次日如为送达地休息日，先移至首个工作日开始累计，再判断末日顺延；未经此项调整的直接加日结果仅是名义候选。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-working-day"
+      }
+    },
+    {
+      "id": "scia-2025-party-arbitrator-15d",
+      "name": "深国仲三人庭各方指定仲裁员",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "本方有效收到深国仲仲裁通知之日",
+      "basis": [
+        {
+          "law": "深圳国际仲裁院仲裁规则（2025年修正）",
+          "article": "第三十条第一款、第六十五条",
+          "url": "https://online.scia.com.cn/Common/SciaRule2025"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2025-07-01",
+      "validTo": null,
+      "notes": [
+        "一方有多个当事人时应共同指定或共同委托指定；无法达成一致时依机构规则处理，不能擅自另定截止日。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "机构规则要求送达次日如为送达地休息日，先移至首个工作日开始累计，再判断末日顺延；未经此项调整的直接加日结果仅是名义候选。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-working-day"
+      }
+    },
+    {
+      "id": "scia-2025-presiding-sole-arbitrator-15d",
+      "name": "深国仲共同指定首席或独任仲裁员",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "被申请人有效收到深国仲仲裁通知之日",
+      "basis": [
+        {
+          "law": "深圳国际仲裁院仲裁规则（2025年修正）",
+          "article": "第三十条第二款、第三十一条、第五十八条、第六十五条",
+          "url": "https://online.scia.com.cn/Common/SciaRule2025"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2025-07-01",
+      "validTo": null,
+      "notes": [
+        "普通三人庭首席及依第三十一条组成的独任庭（含快速程序）使用该默认方式；候选名单、两名仲裁员指定首席及特别约定另核。",
+        "先按受理时或当事人约定确定所适用的机构规则版本、程序和个案通知；不能仅凭送达日期或本条 validFrom 选版。准予延长、程序转换及特别约定另核。",
+        "机构规则要求送达次日如为送达地休息日，先移至首个工作日开始累计，再判断末日顺延；未经此项调整的直接加日结果仅是名义候选。",
+        "使用机构规则认定的有效送达日，电子文件不当然以实际打开日为准。内置日历仅覆盖中国内地；送达地不明或不在内地时仅提供公历名义候选。",
+        "机构期间适配待按 INTEGRATION-P11ARB.md 统一接线；接线前共用计算服务未识别本条机构参数，其日期仅供名义核对，须另核机构规定的起算和末日。"
+      ],
+      "parameters": {
+        "makeupWorkdayCounts": true,
+        "institutionalCalendar": "next-working-day"
+      }
+    },
+    {
+      "id": "labor-arbitration-defense-10d",
+      "name": "劳动仲裁答辩期",
+      "status": "draft",
+      "amount": 10,
+      "unit": "day",
+      "trigger": "被申请人有效收到劳动仲裁申请书副本之日",
+      "basis": [
+        {
+          "law": "中华人民共和国劳动争议调解仲裁法",
+          "article": "第三十条第二款",
+          "url": "https://rsj.sh.gov.cn/tgjfl_17254/20200617/t0035_1388236.html"
+        },
+        {
+          "law": "劳动人事争议仲裁办案规则",
+          "article": "第十九条",
+          "url": "https://chinajob.mohrss.gov.cn/h5/c/2022-07-15/356204.shtml"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2017-07-01",
+      "validTo": null,
+      "notes": [
+        "与商事仲裁答辩及法院民事答辩分别计算；不答辩不妨碍劳动仲裁程序继续。",
+        "期间参照民事诉讼规则计算，电子送达日期以劳动仲裁送达规定及凭证核实；不将收到单位内部通知或阅读短信日期当然作为法定送达日。"
+      ]
+    },
+    {
+      "id": "labor-wages-after-termination-1y",
+      "name": "劳动关系终止后追索存续期间拖欠报酬的仲裁时效",
+      "status": "draft",
+      "amount": 1,
+      "unit": "year",
+      "trigger": "经核实的劳动关系终止之日",
+      "basis": [
+        {
+          "law": "中华人民共和国劳动争议调解仲裁法",
+          "article": "第二十七条第四款",
+          "url": "https://rsj.sh.gov.cn/tgjfl_17254/20200617/t0035_1388236.html"
+        },
+        {
+          "law": "劳动人事争议仲裁办案规则",
+          "article": "第十九条、第二十六条",
+          "url": "https://chinajob.mohrss.gov.cn/h5/c/2022-07-15/356204.shtml"
+        }
+      ],
+      "remindDays": [
+        30,
+        7,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2017-07-01",
+      "validTo": null,
+      "notes": [
+        "仅用于劳动关系存续期间发生的拖欠劳动报酬；存续期间此类请求不受一般一年时效限制，其他请求不得据此一并后移起算。",
+        "劳动关系终止事实及日期、请求是否属劳动报酬、中断与中止须分别认定；当前函数仅计算无中断中止情况下的公历候选。"
+      ]
+    },
+    {
+      "id": "labor-post-annulment-suit-15d",
+      "name": "终局劳动仲裁裁决被撤销后起诉期间",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "本方有效收到人民法院撤销终局劳动仲裁裁决的裁定书之日",
+      "basis": [
+        {
+          "law": "中华人民共和国劳动争议调解仲裁法",
+          "article": "第四十九条第三款",
+          "url": "https://rsj.sh.gov.cn/tgjfl_17254/20200617/t0035_1388236.html"
+        },
+        {
+          "law": "中华人民共和国民事诉讼法（2023年修正）",
+          "article": "第八十五条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2008-05-01",
+      "validTo": null,
+      "notes": [
+        "适用于劳动者和用人单位就该劳动争议事项起诉；不要以收到原仲裁裁决书之日替代本次撤销裁定送达日。",
+        "不适用于商事仲裁裁决的撤销，也不把驳回撤销申请视为裁决已被撤销。"
+      ]
+    },
+    {
+      "id": "arbitration-award-correction-30d",
+      "name": "申请补正商事仲裁裁决书",
+      "status": "draft",
+      "amount": 30,
+      "unit": "day",
+      "trigger": "当事人有效收到商事仲裁裁决书之日",
+      "basis": [
+        {
+          "law": "中华人民共和国仲裁法（2025年修订）",
+          "article": "第六十九条、第九十六条",
+          "url": "https://zcb.jinan.gov.cn/col/col10350/art/2026/art_5de7a6c6d76342cf9452dea107bd5394.html"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2026-03-01",
+      "validTo": null,
+      "notes": [
+        "适用2026年3月1日起施行的新仲裁法；文字、计算错误及已裁决而在裁决书中遗漏的事项属于补正范围，不等同实体改判。",
+        "漏裁请求的补充裁决另核适用机构规则；申请补正不会由本工具自动暂停、延长或重新起算撤销裁决及申请执行期间。跨施行日案件另核过渡适用。"
+      ]
+    },
+    {
+      "id": "arbitration-non-enforcement-15d",
+      "name": "被执行人申请不予执行商事仲裁裁决（通常情形）",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "人民法院执行通知书向被执行人有效送达之日",
+      "basis": [
+        {
+          "law": "最高人民法院关于人民法院办理仲裁裁决执行案件若干问题的规定",
+          "article": "第一条、第八条第一款、第十七条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/81932.html"
+        },
+        {
+          "law": "中华人民共和国民事诉讼法（2023年修正）",
+          "article": "第二百四十八条",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2018-03-01",
+      "validTo": null,
+      "notes": [
+        "只用于依据仲裁法作出的商事仲裁裁决，不替代劳动仲裁的司法救济。",
+        "起算文书为执行通知书，不是仲裁裁决书；伪造证据等特殊知悉情形和撤销申请已受理后的重新起算另有条目。",
+        "基于和解或调解协议作出的裁决及仲裁调解书须核对第十七条限制；多个事由按第十条一并提出，新仲裁法及司法解释衔接另核。"
+      ]
+    },
+    {
+      "id": "arbitration-non-enforcement-discovery-15d",
+      "name": "被执行人因特定新知悉事由申请不予执行商事仲裁裁决",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "被执行人知道或应当知道伪造证据或仲裁员枉法等法定事实、案件之日",
+      "basis": [
+        {
+          "law": "最高人民法院关于人民法院办理仲裁裁决执行案件若干问题的规定",
+          "article": "第八条第一款后段、第十条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/81932.html"
+        },
+        {
+          "law": "中华人民共和国民事诉讼法（2023年修正）",
+          "article": "第二百四十八条第二款第四项、第六项",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2018-03-01",
+      "validTo": null,
+      "notes": [
+        "限司法解释第八条列举的伪造证据、仲裁员贪污受贿徇私舞弊枉法等事由，并要求执行程序尚未终结；不把任何新发现的不满都视为重新起算。",
+        "司法解释原文援引旧民事诉讼法第二百三十七条，现行对应为第二百四十八条；知悉事实和程序状态由律师依据材料认定。"
+      ]
+    },
+    {
+      "id": "arbitration-non-enforcement-after-annulment-rejection-15d",
+      "name": "撤销申请被驳回后重新计算不予执行申请期间",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "人民法院驳回撤销商事仲裁裁决申请的裁判文书发生法律效力之日",
+      "basis": [
+        {
+          "law": "最高人民法院关于人民法院办理仲裁裁决执行案件若干问题的规定",
+          "article": "第八条第二款、第二十条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/81932.html"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2018-03-01",
+      "validTo": null,
+      "notes": [
+        "必须在第八条第一款原期限届满前已申请撤销并被有管辖权的法院受理；本工具不自动认定是否满足该前提。",
+        "以驳回撤销申请的裁判生效日为触发事实，不能未经核实直接使用送达日；同一事由再次提出不予执行受第二十条限制。"
+      ]
+    },
+    {
+      "id": "arbitration-third-party-non-enforcement-30d",
+      "name": "案外人申请不予执行商事仲裁裁决或调解书",
+      "status": "draft",
+      "amount": 30,
+      "unit": "day",
+      "trigger": "案外人知道或应当知道人民法院对其权益所涉标的采取执行措施之日",
+      "basis": [
+        {
+          "law": "最高人民法院关于人民法院办理仲裁裁决执行案件若干问题的规定",
+          "article": "第九条、第十八条",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/81932.html"
+        }
+      ],
+      "remindDays": [
+        7,
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": "2018-03-01",
+      "validTo": null,
+      "notes": [
+        "须有恶意或虚假仲裁损害其合法权益的证据，且相应执行标的尚未执行终结；并非对全部商事裁决开放的第三人上诉期。",
+        "核对案外人身份、权益与标的对应关系及知悉执行措施日期；不套用被执行人的十五日或劳动仲裁救济。"
+      ]
     }
   ]
 }

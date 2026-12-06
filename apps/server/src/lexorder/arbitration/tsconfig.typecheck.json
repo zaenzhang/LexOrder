@@ -1,0 +1,18 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "../../../../..",
+    "typeRoots": ["../../../node_modules/@types", "../../../node_modules"]
+  },
+  "files": [
+    "forum.ts",
+    "reference-data.ts",
+    "../deadlines/arbitration-periods.ts",
+    "../../../../../packages/types/src/lexorder-legal-context.ts",
+    "../../../../../packages/types/src/lexorder-matter.ts",
+    "../../legalwork-extensions-plugin-path.ts"
+  ],
+  "include": [],
+  "exclude": []
+}

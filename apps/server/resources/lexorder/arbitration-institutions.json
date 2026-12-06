@@ -1,0 +1,1046 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "jurisdiction": "cn-mainland",
+  "checkedOn": "2026-12-06",
+  "notes": [
+    "本目录覆盖主要商事仲裁机构及劳动人事争议仲裁制度说明，供法律人员复核；全部条目保持draft，不是全国完整名录。",
+    "entryType为institution的条目表示具体机构；guidance条目仅提供制度和来源说明，不应作为具体受案机构供选择。",
+    "adoptedOn为所列版本最近一次通过或修订日期，effectiveFrom为该版本施行日期，checkedOn为本次核对日期；未知日期为null，不以网页发布日期、下载路径日期或会议报道日期补填。",
+    "currentVersionVerified仅表示截至核对日已取得官方现行规则证据，不构成对具体案件适用版本的决定；为false的条目已在notes列明缺失证据，url可能仅为官方查询入口，不得当作现行全文。",
+    "商事仲裁机构的region表示机构所在地，不能推导地域管辖；机构与规则须结合有效仲裁协议、受理日期、程序类型、当事人约定及强制性法律规定判断。",
+    "中华人民共和国仲裁法采用2025年9月12日修订、2026年3月1日施行文本。较早制定的机构规则应结合现行法及过渡规则审查，不能仅按目录发布日期自动适用。",
+    "机构规则正文优先链接机构官网；government-reprint表示政府官方转载。新闻、名称公告及办事指南在notes中说明用途，不代替规则正本。"
+  ],
+  "institutions": [
+    {
+      "id": "cietac",
+      "name": "中国国际经济贸易仲裁委员会",
+      "aliases": [
+        "贸仲",
+        "CIETAC",
+        "中国国际商会仲裁院"
+      ],
+      "kind": "commercial",
+      "region": {
+        "province": "北京市",
+        "city": "北京市"
+      },
+      "status": "draft",
+      "checkedOn": "2026-12-06",
+      "websiteUrl": "https://www.cietac.org/",
+      "rules": [
+        {
+          "id": "cietac-2024",
+          "title": "中国国际经济贸易仲裁委员会仲裁规则（2024版）",
+          "scope": "贸仲受理的商事仲裁；普通程序、简易程序、国内仲裁及香港仲裁特别规定须分别判断。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://www.cietac.org/sfs/cms/202312/2024%20Arbitration%20Rules-CN.pdf",
+          "sourceKind": "institution",
+          "adoptedOn": "2023-09-02",
+          "effectiveFrom": "2024-01-01",
+          "versionLabel": "2024版",
+          "currentVersionVerified": true,
+          "legalBasis": [
+            {
+              "instrument": "中国国际经济贸易仲裁委员会仲裁规则（2024版）",
+              "articles": [
+                "第一条",
+                "第三条",
+                "第四条"
+              ],
+              "url": "https://www.cietac.org/sfs/cms/202312/2024%20Arbitration%20Rules-CN.pdf"
+            }
+          ],
+          "notes": [
+            "通过日期与施行日期按官方规则扉页分别记录。",
+            "官网正文入口：https://www.cietac.org/articles/25022 。具体案件须核对受理时间、仲裁协议及适用章节，不将各程序期限混用。"
+          ]
+        }
+      ],
+      "legalBasis": [
+        {
+          "instrument": "中华人民共和国仲裁法（2025年修订）",
+          "articles": [
+            "第三条",
+            "第四条",
+            "第六条",
+            "第二十条"
+          ],
+          "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+        }
+      ],
+      "notes": [
+        "总部地区仅供检索；贸仲分会、仲裁中心及其管理案件的权限须结合仲裁协议与规则第二条确定。",
+        "上海国际仲裁中心、深圳国际仲裁院分别列项，不将其与贸仲现设上海分会、华南分会合并。"
+      ],
+      "entryType": "institution"
+    },
+    {
+      "id": "bac",
+      "name": "北京仲裁委员会／北京国际仲裁院",
+      "aliases": [
+        "北京仲裁委员会",
+        "北京国际仲裁院",
+        "北仲",
+        "BAC",
+        "BIAC"
+      ],
+      "kind": "commercial",
+      "region": {
+        "province": "北京市",
+        "city": "北京市"
+      },
+      "status": "draft",
+      "checkedOn": "2026-12-06",
+      "websiteUrl": "https://www.bjac.org.cn/",
+      "rules": [
+        {
+          "id": "bac-domestic-2026",
+          "title": "北京仲裁委员会／北京国际仲裁院国内仲裁规则",
+          "scope": "依规则第三条确定适用的国内商事仲裁案件；与国际仲裁规则分别适用。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://qrcode.bjac.org.cn/static/file/arbitration_rules_cn.pdf",
+          "sourceKind": "institution",
+          "adoptedOn": "2025-10-29",
+          "effectiveFrom": "2026-01-01",
+          "versionLabel": "2026年施行版（国内）",
+          "currentVersionVerified": true,
+          "legalBasis": [
+            {
+              "instrument": "北京仲裁委员会／北京国际仲裁院国内仲裁规则",
+              "articles": [
+                "第一条",
+                "第三条",
+                "第八十六条"
+              ],
+              "url": "https://qrcode.bjac.org.cn/static/file/arbitration_rules_cn.pdf"
+            }
+          ],
+          "notes": [
+            "2025年10月29日第八届委员会第十六次会议修订并通过；2026年1月1日起施行。",
+            "官方发布说明：https://sfj.beijing.gov.cn/sfj/sfdt/ywdt82/flfw93/743819566/index.html 。历史已受理案件的规则适用须另核。"
+          ]
+        },
+        {
+          "id": "bac-international-2026",
+          "title": "北京仲裁委员会／北京国际仲裁院国际仲裁规则",
+          "scope": "依规则第四条确定具有国际因素的商事仲裁案件；涉香港、澳门、台湾地区案件按该条处理。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://sfj.beijing.gov.cn/sfj/sfdt/ywdt82/flfw93/743819566/2025110309444630392.pdf",
+          "sourceKind": "government-reprint",
+          "adoptedOn": "2025-10-29",
+          "effectiveFrom": "2026-01-01",
+          "versionLabel": "2026年施行版（国际）",
+          "currentVersionVerified": true,
+          "legalBasis": [
+            {
+              "instrument": "北京仲裁委员会／北京国际仲裁院国际仲裁规则",
+              "articles": [
+                "第二条",
+                "第四条",
+                "第八十条"
+              ],
+              "url": "https://sfj.beijing.gov.cn/sfj/sfdt/ywdt82/flfw93/743819566/2025110309444630392.pdf"
+            }
+          ],
+          "notes": [
+            "链接为北京市司法局官方发布页所附国际仲裁规则全文；发布页同时载明通过及施行日期。",
+            "本版施行前已经受理的案件按第八十条处理；不得将国内规则的答辩、组庭期限直接套用于国际案件。"
+          ]
+        }
+      ],
+      "legalBasis": [
+        {
+          "instrument": "中华人民共和国仲裁法（2025年修订）",
+          "articles": [
+            "第三条",
+            "第四条",
+            "第六条",
+            "第二十条"
+          ],
+          "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+        }
+      ],
+      "notes": [
+        "国内仲裁规则与国际仲裁规则自2026年起分列；案件是否具有国际因素应据规则及案件事实判断。"
+      ],
+      "entryType": "institution"
+    },
+    {
+      "id": "shiac",
+      "name": "上海国际经济贸易仲裁委员会（上海国际仲裁中心）",
+      "aliases": [
+        "上海国际仲裁中心",
+        "上国仲",
+        "SHIAC"
+      ],
+      "kind": "commercial",
+      "region": {
+        "province": "上海市",
+        "city": "上海市"
+      },
+      "status": "draft",
+      "checkedOn": "2026-12-06",
+      "websiteUrl": "https://www.shiac.org/",
+      "rules": [
+        {
+          "id": "shiac-2024",
+          "title": "上海国际经济贸易仲裁委员会（上海国际仲裁中心）仲裁规则",
+          "scope": "该机构受理的商事仲裁；具体适用规则及专门程序按第三条、第四条及相应章节确定。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://www.shiac.org/api/fileOperation/download/2MdTul5IqA27Ji4toK_7zg",
+          "sourceKind": "institution",
+          "adoptedOn": null,
+          "effectiveFrom": "2024-01-01",
+          "versionLabel": "2024年施行版",
+          "currentVersionVerified": true,
+          "legalBasis": [
+            {
+              "instrument": "上海国际经济贸易仲裁委员会（上海国际仲裁中心）仲裁规则",
+              "articles": [
+                "第二条",
+                "第三条",
+                "第四条",
+                "第九十二条"
+              ],
+              "url": "https://www.shiac.org/api/fileOperation/download/2MdTul5IqA27Ji4toK_7zg"
+            }
+          ],
+          "notes": [
+            "官方规则载明经第四届委员会第五次会议修订通过，但所核全文未载确切通过年月日，adoptedOn保留null。",
+            "施行日期依据第九十二条；适用历史版本的存量案件须依过渡条款核对。"
+          ]
+        }
+      ],
+      "legalBasis": [
+        {
+          "instrument": "中华人民共和国仲裁法（2025年修订）",
+          "articles": [
+            "第三条",
+            "第四条",
+            "第六条",
+            "第二十条"
+          ],
+          "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+        }
+      ],
+      "notes": [
+        "本机构与上海仲裁委员会（SHAC）为不同机构，应核对仲裁条款中的机构全称。"
+      ],
+      "entryType": "institution"
+    },
+    {
+      "id": "scia",
+      "name": "深圳国际仲裁院",
+      "aliases": [
+        "深国仲",
+        "SCIA",
+        "华南国际经济贸易仲裁委员会",
+        "粤港澳大湾区国际仲裁中心",
+        "深圳仲裁委员会"
+      ],
+      "kind": "commercial",
+      "region": {
+        "province": "广东省",
+        "city": "深圳市"
+      },
+      "status": "draft",
+      "checkedOn": "2026-12-06",
+      "websiteUrl": "https://www.scia.com.cn/",
+      "rules": [
+        {
+          "id": "scia-2025",
+          "title": "深圳国际仲裁院仲裁规则（2025年修正）",
+          "scope": "深圳国际仲裁院一般商事仲裁；特别规则、UNCITRAL规则及投资仲裁适用依第三条分别核对。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://online.scia.com.cn/Common/SciaRule2025",
+          "sourceKind": "institution",
+          "adoptedOn": null,
+          "effectiveFrom": "2025-07-01",
+          "versionLabel": "2025年第四次修正版",
+          "currentVersionVerified": true,
+          "legalBasis": [
+            {
+              "instrument": "深圳国际仲裁院仲裁规则（2025年修正）",
+              "articles": [
+                "第一条",
+                "第二条",
+                "第三条"
+              ],
+              "url": "https://online.scia.com.cn/Common/SciaRule2025"
+            }
+          ],
+          "notes": [
+            "官方文本载明第三届理事会第十三次会议决定第四次修正，修正自2025年7月1日起施行；未载该次会议的确切日期，adoptedOn保留null。",
+            "官方现行规则索引：https://online.scia.com.cn/Common/Rules 。索引另列的2026年海事物流专门规则不等同于一般仲裁规则整体换版。"
+          ]
+        }
+      ],
+      "legalBasis": [
+        {
+          "instrument": "中华人民共和国仲裁法（2025年修订）",
+          "articles": [
+            "第三条",
+            "第四条",
+            "第六条",
+            "第二十条"
+          ],
+          "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+        }
+      ],
+      "notes": [
+        "名称及同用名称依据规则第一条；现行贸仲华南分会与本机构应分别识别。"
+      ],
+      "entryType": "institution"
+    },
+    {
+      "id": "shac",
+      "name": "上海仲裁委员会",
+      "aliases": [
+        "上仲",
+        "SHAC"
+      ],
+      "kind": "commercial",
+      "region": {
+        "province": "上海市",
+        "city": "上海市"
+      },
+      "status": "draft",
+      "checkedOn": "2026-12-06",
+      "websiteUrl": "https://www.accsh.org/",
+      "rules": [
+        {
+          "id": "shac-2025",
+          "title": "上海仲裁委员会仲裁规则（2025年3月修订版）",
+          "scope": "上海仲裁委员会商事仲裁；国际商事等特别规定依相应章节判断。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://file.accsh.org/ShangHai/2025/03/%E4%B8%8A%E6%B5%B7%E4%BB%B2%E8%A3%81%E5%A7%94%E5%91%98%E4%BC%9A%E4%BB%B2%E8%A3%81%E8%A7%84%E5%88%99%EF%BC%882025%E5%B9%B43%E6%9C%88%E4%BF%AE%E8%AE%A2%E7%89%88%EF%BC%89.pdf",
+          "sourceKind": "institution",
+          "adoptedOn": null,
+          "effectiveFrom": "2025-03-31",
+          "versionLabel": "2025年3月修订版",
+          "currentVersionVerified": true,
+          "legalBasis": [
+            {
+              "instrument": "上海仲裁委员会仲裁规则（2025年3月修订版）",
+              "articles": [
+                "第一条",
+                "第二条",
+                "第三条",
+                "第七十四条"
+              ],
+              "url": "https://file.accsh.org/ShangHai/2025/03/%E4%B8%8A%E6%B5%B7%E4%BB%B2%E8%A3%81%E5%A7%94%E5%91%98%E4%BC%9A%E4%BB%B2%E8%A3%81%E8%A7%84%E5%88%99%EF%BC%882025%E5%B9%B43%E6%9C%88%E4%BF%AE%E8%AE%A2%E7%89%88%EF%BC%89.pdf"
+            }
+          ],
+          "notes": [
+            "官网现行规则页：https://www.accsh.org/nowRule.html 。第七十四条载明2025年3月31日起施行。",
+            "规则经第七届委员会全体会议修订；所核材料未载确切通过日期，不能将官网2025年3月30日发布日当作通过日。"
+          ]
+        }
+      ],
+      "legalBasis": [
+        {
+          "instrument": "中华人民共和国仲裁法（2025年修订）",
+          "articles": [
+            "第三条",
+            "第四条",
+            "第六条",
+            "第二十条"
+          ],
+          "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+        }
+      ],
+      "notes": [
+        "本机构与上海国际经济贸易仲裁委员会（上海国际仲裁中心，SHIAC）分别列项。"
+      ],
+      "entryType": "institution"
+    },
+    {
+      "id": "guangzhou",
+      "name": "广州仲裁委员会",
+      "aliases": [
+        "广仲",
+        "广州国际仲裁院",
+        "广州国际仲裁中心"
+      ],
+      "kind": "commercial",
+      "region": {
+        "province": "广东省",
+        "city": "广州市"
+      },
+      "status": "draft",
+      "checkedOn": "2026-12-06",
+      "websiteUrl": "https://www.gziac.cn/",
+      "rules": [
+        {
+          "id": "guangzhou-2026",
+          "title": "广州仲裁委员会仲裁规则（2026年版）",
+          "scope": "广州仲裁委员会商事仲裁；南沙国际仲裁中心以及其他专门程序、涉外商事特别规定须另核适用条件。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://sfj.gz.gov.cn/ztlm/gzsswflfw/xwzx/gz/content/post_10692410.html",
+          "sourceKind": "government-reprint",
+          "adoptedOn": "2026-01-27",
+          "effectiveFrom": "2026-03-01",
+          "versionLabel": "2026年版",
+          "currentVersionVerified": true,
+          "legalBasis": [
+            {
+              "instrument": "广州仲裁委员会仲裁规则（2026年版）",
+              "articles": [
+                "第二条",
+                "第三条",
+                "第四条",
+                "第一百三十四条"
+              ],
+              "url": "https://sfj.gz.gov.cn/ztlm/gzsswflfw/xwzx/gz/content/post_10692410.html"
+            }
+          ],
+          "notes": [
+            "链接为广州市司法局转载的机构规则全文；机构原文入口：https://www.gziac.cn/zcgz/7716 。",
+            "第一百三十四条载明2026年1月27日通过、2026年3月1日施行；此前已受理案件的过渡适用按该条处理。"
+          ]
+        }
+      ],
+      "legalBasis": [
+        {
+          "instrument": "中华人民共和国仲裁法（2025年修订）",
+          "articles": [
+            "第三条",
+            "第四条",
+            "第六条",
+            "第二十条"
+          ],
+          "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+        }
+      ],
+      "notes": [
+        "同用名称及分支机构关系按第二条识别；地方地区字段不限制可约定本机构的商事当事人所在地。"
+      ],
+      "entryType": "institution"
+    },
+    {
+      "id": "hangzhou",
+      "name": "杭州仲裁委员会／杭州国际仲裁院",
+      "aliases": [
+        "杭州仲裁委员会",
+        "杭州国际仲裁院",
+        "杭仲"
+      ],
+      "kind": "commercial",
+      "region": {
+        "province": "浙江省",
+        "city": "杭州市"
+      },
+      "status": "draft",
+      "checkedOn": "2026-12-06",
+      "websiteUrl": "https://www.hzarbitration.org.cn/",
+      "rules": [
+        {
+          "id": "hangzhou-2026",
+          "title": "杭州仲裁委员会仲裁规则（2026年版）",
+          "scope": "杭州仲裁委员会商事仲裁；金融、国际商事及专门规则适用应分别判断。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://www.hzarbitration.org.cn/content/content_9321662.html",
+          "sourceKind": "institution",
+          "adoptedOn": "2026-07-20",
+          "effectiveFrom": "2026-10-01",
+          "versionLabel": "2026年版",
+          "currentVersionVerified": true,
+          "legalBasis": [
+            {
+              "instrument": "杭州仲裁委员会仲裁规则（2026年版）",
+              "articles": [
+                "第二条",
+                "第四条",
+                "第一百一十五条"
+              ],
+              "url": "https://www.hzarbitration.org.cn/content/content_9321662.html"
+            }
+          ],
+          "notes": [
+            "官网规则首页及正文均列示本版；2026年7月20日为第七次修订日期，2026年10月1日为施行日期。",
+            "不能沿用已经列为历史版本的2024年规则；本版施行前受理案件仍应按第一百一十五条判断。"
+          ]
+        }
+      ],
+      "legalBasis": [
+        {
+          "instrument": "中华人民共和国仲裁法（2025年修订）",
+          "articles": [
+            "第三条",
+            "第四条",
+            "第六条",
+            "第二十条"
+          ],
+          "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+        }
+      ],
+      "notes": [
+        "规则第二条同时使用杭州国际仲裁院名称，并明确排除应由劳动、农村土地承包、体育等其他法定机构处理的争议。"
+      ],
+      "entryType": "institution"
+    },
+    {
+      "id": "nanjing",
+      "name": "南京仲裁委员会",
+      "aliases": [
+        "南京仲裁委",
+        "江苏（南京）国际商事仲裁中心"
+      ],
+      "kind": "commercial",
+      "region": {
+        "province": "江苏省",
+        "city": "南京市"
+      },
+      "status": "draft",
+      "checkedOn": "2026-12-06",
+      "websiteUrl": "https://ac.nanjing.gov.cn/",
+      "rules": [
+        {
+          "id": "nanjing-2025",
+          "title": "南京仲裁委员会仲裁规则",
+          "scope": "南京仲裁委员会商事仲裁；金融、国际商事及其他特别程序依相应章节判断。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://ac.nanjing.gov.cn/zczn/zcgz/202501/P020250102570060447150.pdf",
+          "sourceKind": "institution",
+          "adoptedOn": null,
+          "effectiveFrom": "2025-01-01",
+          "versionLabel": "2025年施行版",
+          "currentVersionVerified": true,
+          "legalBasis": [
+            {
+              "instrument": "南京仲裁委员会仲裁规则",
+              "articles": [
+                "第一条",
+                "第二条",
+                "第九十四条"
+              ],
+              "url": "https://ac.nanjing.gov.cn/zczn/zcgz/202501/P020250102570060447150.pdf"
+            }
+          ],
+          "notes": [
+            "官方PDF载明经第六届委员会第三次会议讨论并通过、2025年1月1日起施行；未载确切通过日期，adoptedOn保留null。",
+            "官方现行规则索引：https://ac.nanjing.gov.cn/zczn/zcgz/ 。网页及附件路径中的2025年1月2日不作为规则通过或施行日期。"
+          ]
+        }
+      ],
+      "legalBasis": [
+        {
+          "instrument": "中华人民共和国仲裁法（2025年修订）",
+          "articles": [
+            "第三条",
+            "第四条",
+            "第六条",
+            "第二十条"
+          ],
+          "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+        }
+      ],
+      "notes": [
+        "江苏（南京）国际商事仲裁中心为规则第一条记载的同用名称。"
+      ],
+      "entryType": "institution"
+    },
+    {
+      "id": "chongqing",
+      "name": "重庆仲裁委员会",
+      "aliases": [
+        "重庆仲裁委",
+        "重仲"
+      ],
+      "kind": "commercial",
+      "region": {
+        "province": "重庆市",
+        "city": "重庆市"
+      },
+      "status": "draft",
+      "checkedOn": "2026-12-06",
+      "websiteUrl": "https://www.cqac.org.cn/",
+      "rules": [
+        {
+          "id": "chongqing-2024",
+          "title": "重庆仲裁委员会仲裁规则（2024年版）",
+          "scope": "重庆仲裁委员会一般商事仲裁；国际商事等专门规则须另行核对。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://www.cqac.org.cn/bszn/1204.html",
+          "sourceKind": "institution",
+          "adoptedOn": null,
+          "effectiveFrom": "2024-01-01",
+          "versionLabel": "2024年版",
+          "currentVersionVerified": true,
+          "legalBasis": [
+            {
+              "instrument": "重庆仲裁委员会仲裁规则（2024年版）",
+              "articles": [
+                "第二条",
+                "第四条",
+                "第一百零六条"
+              ],
+              "url": "https://www.cqac.org.cn/bszn/1204.html"
+            }
+          ],
+          "notes": [
+            "第一百零六条载明2024年1月1日施行；所核正文未载确切通过日期，adoptedOn保留null。",
+            "核对官网现行规则索引 https://www.cqac.org.cn/guizhe/ 仍列本版。2026年修订征求意见 https://www.cqac.org.cn/bszn/16655.html 为征求意见材料，不能据此推定新版已生效。"
+          ]
+        }
+      ],
+      "legalBasis": [
+        {
+          "instrument": "中华人民共和国仲裁法（2025年修订）",
+          "articles": [
+            "第三条",
+            "第四条",
+            "第六条",
+            "第二十条"
+          ],
+          "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+        }
+      ],
+      "notes": [
+        "重庆国际商事仲裁院等分支机构和专门规则的适用应结合约定及官方规则分别核对。"
+      ],
+      "entryType": "institution"
+    },
+    {
+      "id": "wuhan",
+      "name": "武汉仲裁委员会（武汉国际仲裁中心）",
+      "aliases": [
+        "武汉仲裁委员会",
+        "武汉国际仲裁中心",
+        "武仲"
+      ],
+      "kind": "commercial",
+      "region": {
+        "province": "湖北省",
+        "city": "武汉市"
+      },
+      "status": "draft",
+      "checkedOn": "2026-12-06",
+      "websiteUrl": "https://www.whac.org.cn/",
+      "rules": [
+        {
+          "id": "wuhan-domestic-pending",
+          "title": "武汉仲裁委员会仲裁规则（国内）",
+          "scope": "国内商事仲裁规则资料入口；正式现行全文及施行时间待核，不用于自动确定程序期限。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://www.whac.org.cn/",
+          "sourceKind": "institution",
+          "adoptedOn": null,
+          "effectiveFrom": null,
+          "versionLabel": "2026年报道所涉修订（正式版本与施行日待核）",
+          "currentVersionVerified": false,
+          "legalBasis": [
+            {
+              "instrument": "中华人民共和国仲裁法（2025年修订）",
+              "articles": [
+                "第二十条"
+              ],
+              "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+            }
+          ],
+          "notes": [
+            "核对时机构官网未能取得规则全文，url仅为官方查找入口，并非已核现行规则正文。",
+            "武汉市政府2026年4月27日报道提及新修订的国内规则：https://www.wuhan.gov.cn/whyw/bmdt/202604/t20260427_2757446.shtml 。该报道未给出完整规则、通过日期及施行日期，不能以新闻发布日期替代。",
+            "须向机构或其正式公开渠道取得现行全文及过渡条款后复核；机构规则条号暂不填入legalBasis，现列仲裁法第二十条的规则公开依据。"
+          ]
+        }
+      ],
+      "legalBasis": [
+        {
+          "instrument": "中华人民共和国仲裁法（2025年修订）",
+          "articles": [
+            "第三条",
+            "第四条",
+            "第六条",
+            "第二十条"
+          ],
+          "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+        }
+      ],
+      "notes": [
+        "官网亦见重庆仲裁委员会官方友情链接：https://www.cqac.org.cn/bszn/1204.html 。目录保留机构入口，但现行规则尚未完成全文核对。"
+      ],
+      "entryType": "institution"
+    },
+    {
+      "id": "chengdu",
+      "name": "成都仲裁委员会／成都国际仲裁院",
+      "aliases": [
+        "成都仲裁委员会",
+        "成都国际仲裁院",
+        "成仲",
+        "成国仲",
+        "CAC"
+      ],
+      "kind": "commercial",
+      "region": {
+        "province": "四川省",
+        "city": "成都市"
+      },
+      "status": "draft",
+      "checkedOn": "2026-12-06",
+      "websiteUrl": "https://cdac.org.cn/",
+      "rules": [
+        {
+          "id": "chengdu-2026-pending",
+          "title": "成都仲裁委员会仲裁规则",
+          "scope": "商事仲裁规则资料入口；2026版全文及施行日期待核，不用于自动确定程序期限。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://cdac.org.cn/",
+          "sourceKind": "institution",
+          "adoptedOn": null,
+          "effectiveFrom": null,
+          "versionLabel": "2026版（全文及施行日待核）",
+          "currentVersionVerified": false,
+          "legalBasis": [
+            {
+              "instrument": "中华人民共和国仲裁法（2025年修订）",
+              "articles": [
+                "第二十条"
+              ],
+              "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+            }
+          ],
+          "notes": [
+            "核对时机构官网未能取得2026版规则全文，url仅为官方查找入口。",
+            "成都市律师协会发布的与成都仲裁委员会联合举办活动通知，列有2026版规则修订介绍：https://www.cdslsxh.com/390/34408/2220587 。活动通知不能代替正式规则，也不能据此推定通过日或施行日。",
+            "须取得机构正式全文及过渡条款后核对；不以第三方法律博客所列日期补填。"
+          ]
+        }
+      ],
+      "legalBasis": [
+        {
+          "instrument": "中华人民共和国仲裁法（2025年修订）",
+          "articles": [
+            "第三条",
+            "第四条",
+            "第六条",
+            "第二十条"
+          ],
+          "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+        }
+      ],
+      "notes": [
+        "司法部2026年4月20日公开信息确认成都仲裁委员会已挂牌成都国际仲裁院：https://www.moj.gov.cn/pub/sfbgw/zwgkztzl/xxxcgcxjpfzsx/fzsxmtgz/20220114fzzfjsld/202604/t20260420_534029.html 。",
+        "成仲、成国仲、CAC等简称见机构署名名称启用公告的转载：https://www.china-arbitration.com/index/news/detail.html?id=2671 。该公告只用于名称核对，不作为现行规则正文。"
+      ],
+      "entryType": "institution"
+    },
+    {
+      "id": "hefei",
+      "name": "合肥仲裁委员会",
+      "aliases": [
+        "合肥仲裁委",
+        "合仲"
+      ],
+      "kind": "commercial",
+      "region": {
+        "province": "安徽省",
+        "city": "合肥市"
+      },
+      "status": "draft",
+      "checkedOn": "2026-12-06",
+      "websiteUrl": "https://www.hfac.net.cn/",
+      "rules": [
+        {
+          "id": "hefei-current-pending",
+          "title": "合肥仲裁委员会仲裁规则",
+          "scope": "商事仲裁规则资料入口；现行版本、全文和日期待核，不用于自动确定程序期限。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://www.hfac.net.cn/",
+          "sourceKind": "institution",
+          "adoptedOn": null,
+          "effectiveFrom": null,
+          "versionLabel": "现行版本待核",
+          "currentVersionVerified": false,
+          "legalBasis": [
+            {
+              "instrument": "中华人民共和国仲裁法（2025年修订）",
+              "articles": [
+                "第二十条"
+              ],
+              "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+            }
+          ],
+          "notes": [
+            "核对时机构官网未能取得现行规则全文，url仅为官方查找入口。官网链接由安庆仲裁委员会官方网站友情链接交叉定位：https://www.aqac.org.cn/ 。",
+            "尚未取得可核对的官方规则或政府全文转载，版本、通过日期、施行日期均不以第三方目录或博客推定。",
+            "机构规则条号与过渡规定须取得正式全文后补充；legalBasis暂列仲裁法第二十条的规则公开依据。"
+          ]
+        }
+      ],
+      "legalBasis": [
+        {
+          "instrument": "中华人民共和国仲裁法（2025年修订）",
+          "articles": [
+            "第三条",
+            "第四条",
+            "第六条",
+            "第二十条"
+          ],
+          "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+        }
+      ],
+      "notes": [
+        "合肥商事仲裁委员会与合肥市及各区县劳动人事争议仲裁机构分别设置；劳动争议须按劳动人事仲裁法定管辖查询。"
+      ],
+      "entryType": "institution"
+    },
+    {
+      "id": "xian",
+      "name": "西安仲裁委员会",
+      "aliases": [
+        "西安仲裁委",
+        "西仲",
+        "XAAC"
+      ],
+      "kind": "commercial",
+      "region": {
+        "province": "陕西省",
+        "city": "西安市"
+      },
+      "status": "draft",
+      "checkedOn": "2026-12-06",
+      "websiteUrl": "https://www.xaac.org/",
+      "rules": [
+        {
+          "id": "xian-2023-pending",
+          "title": "西安仲裁委员会仲裁规则（2023版）",
+          "scope": "已定位2023版官方规则线索；截至核对日的完整现行版本仍待确认，不用于自动确定程序期限。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://www.xaac.org/download.php?cid=30&page=1",
+          "sourceKind": "institution",
+          "adoptedOn": null,
+          "effectiveFrom": "2023-09-01",
+          "versionLabel": "2023版（现行全文与后续修订待核）",
+          "currentVersionVerified": false,
+          "legalBasis": [
+            {
+              "instrument": "中华人民共和国仲裁法（2025年修订）",
+              "articles": [
+                "第二十条"
+              ],
+              "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+            }
+          ],
+          "notes": [
+            "机构官方下载栏目列有2023版规则资料；核对时未取得可阅读的完整现行中文规则及其后修订情况，currentVersionVerified为false。",
+            "2023年9月1日施行日期依据机构官方发布信息：https://www.xaac.org/show.php?cid=55&id=454&pid=6 。该日期仅证明2023版施行，不能证明其在核对日未被替代。",
+            "确切通过日期及当前适用条号待核；下载栏目页面日期、英文版上架日期不作为通过日期。"
+          ]
+        }
+      ],
+      "legalBasis": [
+        {
+          "instrument": "中华人民共和国仲裁法（2025年修订）",
+          "articles": [
+            "第三条",
+            "第四条",
+            "第六条",
+            "第二十条"
+          ],
+          "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+        }
+      ],
+      "notes": [
+        "保留官方目录及已核施行线索；使用前应向机构取得现行中文规则及案件适用版本。"
+      ],
+      "entryType": "institution"
+    },
+    {
+      "id": "anqing",
+      "name": "安庆仲裁委员会",
+      "aliases": [
+        "安庆仲裁委"
+      ],
+      "kind": "commercial",
+      "region": {
+        "province": "安徽省",
+        "city": "安庆市"
+      },
+      "status": "draft",
+      "checkedOn": "2026-12-06",
+      "websiteUrl": "https://www.aqac.org.cn/",
+      "rules": [
+        {
+          "id": "anqing-2026",
+          "title": "安庆仲裁委员会仲裁规则",
+          "scope": "安庆仲裁委员会商事仲裁；简易程序、国际商事及专门规则按相应章节分别判断。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://www.aqac.org.cn/data/upload/file/202606/1780909106134186.pdf",
+          "sourceKind": "institution",
+          "adoptedOn": "2026-05-29",
+          "effectiveFrom": "2026-06-08",
+          "versionLabel": "2026年修订版",
+          "currentVersionVerified": true,
+          "legalBasis": [
+            {
+              "instrument": "安庆仲裁委员会仲裁规则",
+              "articles": [
+                "第二条",
+                "第三条",
+                "第九十三条"
+              ],
+              "url": "https://www.aqac.org.cn/data/upload/file/202606/1780909106134186.pdf"
+            }
+          ],
+          "notes": [
+            "规则封面载明2026年5月29日第三届委员会第二次全体会议修订；第九十三条载明2026年6月8日施行。",
+            "官方施行公告：https://www.aqac.org.cn/index.php?id=288 。此前受理且尚未审结案件的适用按第九十三条核对。"
+          ]
+        }
+      ],
+      "legalBasis": [
+        {
+          "instrument": "中华人民共和国仲裁法（2025年修订）",
+          "articles": [
+            "第三条",
+            "第四条",
+            "第六条",
+            "第二十条"
+          ],
+          "url": "https://legalinfo.moj.gov.cn/pub/sfbzhfx/zt/2025nzt0120/xcgvxxddzcf/202509/t20250915_525094.html"
+        }
+      ],
+      "notes": [
+        "补充安徽省内已取得2026年官方全文的地区机构示例；不表示可替代仲裁协议约定的其他机构。"
+      ],
+      "entryType": "institution"
+    },
+    {
+      "id": "labor-personnel-mainland",
+      "name": "劳动人事争议仲裁委员会（各地机构说明）",
+      "aliases": [
+        "劳动仲裁",
+        "劳动人事仲裁",
+        "劳动人事争议仲裁院"
+      ],
+      "kind": "labor-personnel",
+      "region": {
+        "province": null,
+        "city": null
+      },
+      "status": "draft",
+      "checkedOn": "2026-12-06",
+      "websiteUrl": "https://www.mohrss.gov.cn/",
+      "rules": [
+        {
+          "id": "labor-arbitration-act-2008",
+          "title": "中华人民共和国劳动争议调解仲裁法",
+          "scope": "中华人民共和国境内用人单位与劳动者之间属于第二条列明范围的劳动争议。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201912/t20191219_1307906.html",
+          "sourceKind": "government-reprint",
+          "adoptedOn": "2007-12-29",
+          "effectiveFrom": "2008-05-01",
+          "versionLabel": "2007年通过、2008年施行",
+          "currentVersionVerified": true,
+          "legalBasis": [
+            {
+              "instrument": "中华人民共和国劳动争议调解仲裁法",
+              "articles": [
+                "第二条",
+                "第十七条",
+                "第十八条",
+                "第二十一条",
+                "第二十七条",
+                "第五十三条",
+                "第五十四条"
+              ],
+              "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201912/t20191219_1307906.html"
+            }
+          ],
+          "notes": [
+            "链接为北京市人民政府官方全文转载；第十七条、第十八条规定机构设置及仲裁规则制定，第二十一条规定法定管辖。",
+            "劳动仲裁不收费；不能将商事仲裁的协议选定机构机制直接用于劳动争议。"
+          ]
+        },
+        {
+          "id": "labor-personnel-case-rules-2017",
+          "title": "劳动人事争议仲裁办案规则（人力资源和社会保障部令第33号）",
+          "scope": "劳动与人事争议的具体受案类型依第二条分别判断；聘任制公务员等人事争议须另核相应特别规定。",
+          "status": "draft",
+          "checkedOn": "2026-12-06",
+          "url": "https://www.shanghai.gov.cn/rcjygj/20250606/8f80874d90574693ac63c58af67a2dcd.html",
+          "sourceKind": "government-reprint",
+          "adoptedOn": "2017-04-24",
+          "effectiveFrom": "2017-07-01",
+          "versionLabel": "人社部令第33号（2017年施行）",
+          "currentVersionVerified": true,
+          "legalBasis": [
+            {
+              "instrument": "劳动人事争议仲裁办案规则（人力资源和社会保障部令第33号）",
+              "articles": [
+                "第二条",
+                "第四条",
+                "第八条",
+                "第二十六条",
+                "第八十条",
+                "第八十一条"
+              ],
+              "url": "https://www.shanghai.gov.cn/rcjygj/20250606/8f80874d90574693ac63c58af67a2dcd.html"
+            }
+          ],
+          "notes": [
+            "链接为上海市人民政府官方全文，载明2017年4月24日部务会通过、2017年5月8日公布、2017年7月1日施行；2025年网页路径不是规则版本日期。",
+            "人力资源社会保障部所属中国就业网亦公布全文：https://chinajob.mohrss.gov.cn/h5/c/2022-07-15/356204.shtml 。",
+            "第二十六条对第二条第（二）项聘任制公务员等争议另按公务员法处理；不能把所有人事争议的时效统一写成一年。"
+          ]
+        }
+      ],
+      "legalBasis": [
+        {
+          "instrument": "中华人民共和国劳动争议调解仲裁法",
+          "articles": [
+            "第二条",
+            "第五条",
+            "第十七条",
+            "第十八条",
+            "第十九条",
+            "第二十一条",
+            "第五十三条"
+          ],
+          "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201912/t20191219_1307906.html"
+        },
+        {
+          "instrument": "劳动人事争议仲裁办案规则（人力资源和社会保障部令第33号）",
+          "articles": [
+            "第二条",
+            "第四条",
+            "第八条",
+            "第二十六条"
+          ],
+          "url": "https://www.shanghai.gov.cn/rcjygj/20250606/8f80874d90574693ac63c58af67a2dcd.html"
+        }
+      ],
+      "notes": [
+        "本条是各地劳动人事争议仲裁机构制度说明，不是名为“全国劳动人事争议仲裁委员会”的受案机构，也不是具体案件的机构推荐。websiteUrl为人力资源社会保障部政策查询入口。",
+        "劳动争议依法向劳动合同履行地或者用人单位所在地有管辖权的劳动争议仲裁委员会申请；具体市、区县及特殊人事案件分工须再核当地现行管辖规定。",
+        "仲裁院是仲裁委员会下设的实体化办事机构；商业仲裁机构名称中的“仲裁院”不能据此视为劳动人事争议仲裁院。",
+        "北京地区官方办事示例（朝阳区劳动人事争议仲裁申请）：https://banshi.beijing.gov.cn/pubtask/task/1/110105000000/75d01c1c-dc66-49fe-93a1-7003eaaedd8a.html 。该入口只用于查看当地材料与办理方式，不代表全北京市或其他地区均由朝阳区受理。",
+        "北京市人力资源和社会保障局《关于调整我市劳动人事争议仲裁案件管辖的通知》（京人社仲发〔2022〕5号）第一至四项：https://rsj.beijing.gov.cn/xxgk/2024zcwj/202406/t20240617_3717217.html 。官方页标现行有效；2022年3月25日成文、2022年5月1日实施，不以URL中的2024年替代文件年份。",
+        "安徽地区官方办事入口示例（淮北市相山区）：https://hb.ahzwfw.gov.cn/bog-bsdt/static/workProcess/components/applicationMaterial.html?ssqdCode=a4c53e397c324e2fb7c3d020faee6294 。该动态政务服务页面用于定位本地事项，不能作为合肥等其他地区的受理入口；具体材料与受理机构以当地页面及正式通知为准。",
+        "本目录未收录全国所有地方委员会和全部人事争议特别规定；不能据地区字段或机构名称自动认定管辖、时效或裁决救济路径。"
+      ],
+      "entryType": "guidance"
+    }
+  ]
+}
