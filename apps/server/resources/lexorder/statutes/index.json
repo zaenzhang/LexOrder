@@ -597,6 +597,69 @@
       ],
       "file": "行政诉讼法-1989.json",
       "articleCount": 75
+    },
+    {
+      "id": "cn-anti-unfair-competition-law-2025",
+      "title": "中华人民共和国反不正当竞争法",
+      "shortName": "反不正当竞争法",
+      "citationTitle": "《中华人民共和国反不正当竞争法》",
+      "publisher": "全国人民代表大会常务委员会",
+      "publishedOn": "2025-06-27",
+      "effectiveFrom": "2025-10-15",
+      "versionId": "1ed3c79571a7ae78852ef6bbaa3291faf64037e5342ae9101302cc1af706eb6d",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.cnipa.gov.cn/art/2026/5/20/art_104_206437.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2025年6月27日第十四届全国人民代表大会常务委员会第十六次会议第二次修订，中华人民共和国主席令第五十号公布，第四十一条规定自2025年10月15日起施行。",
+      "notes": [
+        "官方公布依据：https://www.court.gov.cn/xinshidai/xiangqing/469181.html",
+        "官方市场监管总局同文：https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_3737890d856a4e44a8ea07c50c90c116.html"
+      ],
+      "file": "反不正当竞争法.json",
+      "articleCount": 41
+    },
+    {
+      "id": "cn-trademark-law-2019",
+      "title": "中华人民共和国商标法",
+      "shortName": "商标法",
+      "citationTitle": "《中华人民共和国商标法》",
+      "publisher": "全国人民代表大会常务委员会",
+      "publishedOn": "2019-04-23",
+      "effectiveFrom": "2019-11-01",
+      "effectiveTo": "2027-01-01",
+      "versionId": "2fafa0e01906d440e61fc31618c7ef736b563cdeacb4026a19af52bd1b6f7d1d",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.cnipa.gov.cn/art/2019/7/30/art_95_28179.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2019年4月23日全国人大常委会《关于修改〈中华人民共和国建筑法〉等八部法律的决定》第四次修正，商标法修改条款自2019年11月1日起施行。",
+      "notes": [
+        "本法第七十三条保留原法施行日，本版施行日以2019年修改决定为准；国家知识产权局说明：https://www.cnipa.gov.cn/art/2019/5/9/art_66_28400.html",
+        "截至2026年12月6日，2026年6月26日修订本尚未施行，本次按任务范围收录现行2019年修正本。2026年修订本自2027年1月1日起施行，届时须更新当前版本；主席令第七十七号：https://www.cnipa.gov.cn/art/2026/6/26/art_3685_206934.html"
+      ],
+      "file": "商标法.json",
+      "articleCount": 73
+    },
+    {
+      "id": "cn-patent-law-2020",
+      "title": "中华人民共和国专利法",
+      "shortName": "专利法",
+      "citationTitle": "《中华人民共和国专利法》",
+      "publisher": "全国人民代表大会常务委员会",
+      "publishedOn": "2020-10-17",
+      "effectiveFrom": "2021-06-01",
+      "versionId": "d14b7f701faa0eb202a40c8c1913fe73819c1c2825ad12f3f3bdea11d02483c2",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.cnipa.gov.cn/art/2020/11/23/art_524_171347.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2020年10月17日全国人大常委会《关于修改〈中华人民共和国专利法〉的决定》第四次修正，自2021年6月1日起施行。",
+      "notes": [
+        "本法第八十二条保留原法施行日，本版施行日以修改决定为准：https://www.cnipa.gov.cn/art/2020/10/18/art_53_153525.html"
+      ],
+      "file": "专利法.json",
+      "articleCount": 82
     }
   ]
 }
