@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useMutation } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import type { BillingCaseView, BillingPayment, BillingSettings } from "@legalwork/types/lexorder-billing";
@@ -82,8 +82,9 @@ function receiptFamily(view: BillingCaseView, payment: BillingPayment): BillingP
 
 type PaymentAllocationDraft = { receivables: Record<string, string>; fapiao: Record<string, string> };
 
-function ReconciliationEditor({ client, workspaceId, view, payment, onSaved }: {
+function ReconciliationEditor({ client, workspaceId, view, payment, onSaved, headingRef }: {
   client: LegalworkServerClient; workspaceId: string; view: BillingCaseView; payment: BillingPayment; onSaved: () => Promise<void>;
+  headingRef: RefObject<HTMLHeadingElement | null>;
 }) {
   const family = receiptFamily(view, payment);
   const [drafts, setDrafts] = useState<Record<string, PaymentAllocationDraft>>(() => family.reduce<Record<string, PaymentAllocationDraft>>((values, member) => {
@@ -120,7 +121,7 @@ function ReconciliationEditor({ client, workspaceId, view, payment, onSaved }: {
     });
   }, onSuccess: onSaved });
   return <form className="space-y-4 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-4" onSubmit={event => { event.preventDefault(); save.mutate(); }}>
-    <h4 className="text-sm font-medium">共同调整原收款及其退款的分配</h4>
+    <h4 ref={headingRef} tabIndex={-1} className="text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">共同调整原收款及其退款的分配</h4>
     <p className="text-sm text-[var(--lw-text-secondary)]">以下列出原收款及它的全部退款，每条都是完整分配。一次保存共同更新这些分配，资金金额保持不变。迁移或解除已全额退款的关联时，同时修改原收款和对应退款的小节。</p>
     <p className="text-sm text-[var(--lw-text-secondary)]">退款分配应对应本表单中原收款的分配；可以为两者选择同一个新目标。每条流水的应收分配与发票对账分别核对。</p>
     {!family.length && <p role="alert" className="text-sm text-destructive">找不到对应原收款，请刷新账务后重试。</p>}
@@ -146,6 +147,8 @@ export function PaymentsPanel({ client, workspaceId, view, onSaved }: {
 }) {
   const [version, setVersion] = useState(0);
   const [selectedId, setSelectedId] = useState("");
+  const editorHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { editorHeading.current?.focus(); }, [selectedId]);
   const [notice, setNotice] = useState<string | null>(null);
   const selected = view.state.payments.find(item => item.id === selectedId);
   return <BillingSection title="收款与对账">
@@ -153,7 +156,8 @@ export function PaymentsPanel({ client, workspaceId, view, onSaved }: {
       onSaved={async () => { await onSaved(); setNotice("上一笔收退款流水已登记。"); setVersion(old => old + 1); }} />
     {notice && <p role="status" className="text-sm">{notice}</p>}
     <h3 className="text-sm font-medium">收退款流水</h3>
-    {!view.state.payments.length ? <p className="text-sm text-[var(--lw-text-secondary)]">暂无资金流水。</p> : <Table>
+    {!view.state.payments.length ? <p className="text-sm text-[var(--lw-text-secondary)]">暂无资金流水。</p> : <div tabIndex={0} role="region" aria-label="收退款流水" className="min-w-0 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+    <Table containerClassName="overflow-visible">
       <TableHeader><TableRow>{["日期", "方向", "付款／收款人", "币种", "金额", "未分配至应收", "未与发票对账", "凭证号", "操作"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
       <TableBody>{view.state.payments.map(item => {
         const balance = view.reconciliation.unallocatedPayments.find(row => row.id === item.id);
@@ -161,11 +165,12 @@ export function PaymentsPanel({ client, workspaceId, view, onSaved }: {
           <TableCell className="max-w-56 whitespace-normal wrap-anywhere">{item.payer}</TableCell><TableCell>{item.currency}</TableCell><TableCell>{item.direction === "refund" ? "−" : ""}{item.amount}</TableCell>
           <TableCell>{balance?.receivableBalance ?? "0.00"}</TableCell><TableCell>{balance?.fapiaoBalance ?? "0.00"}</TableCell>
           <TableCell className="max-w-40 whitespace-normal wrap-anywhere">{item.reference || "—"}</TableCell>
-          <TableCell><Button type="button" size="sm" variant="outline" onClick={() => setSelectedId(item.id)}>调整分配</Button></TableCell></TableRow>;
+          <TableCell><Button type="button" size="sm" variant="outline" aria-pressed={selectedId === item.id} aria-label={`调整 ${item.receivedOn} ${item.payer} 的收退款分配`} onClick={() => setSelectedId(item.id)}>调整分配</Button></TableCell></TableRow>;
       })}</TableBody>
-    </Table>}
+    </Table>
+    </div>}
     {selected && <ReconciliationEditor key={selected.id + ":" + receiptFamily(view, selected).map(item => item.id + ":" + item.updatedAt).join("|")}
-      client={client} workspaceId={workspaceId} view={view} payment={selected} onSaved={async () => { await onSaved(); setNotice("上次对账分配已保存，原收款及相关退款已共同更新。"); }} />}
+      client={client} workspaceId={workspaceId} view={view} payment={selected} headingRef={editorHeading} onSaved={async () => { await onSaved(); setNotice("上次对账分配已保存，原收款及相关退款已共同更新。"); }} />}
     {view.reconciliation.fapiao.some(item => item.status === "review") && <div role="status" className="space-y-2 text-sm">
       <h3 className="font-medium">票款差异</h3>
       {view.reconciliation.fapiao.filter(item => item.status === "review").map(item => {

@@ -219,9 +219,9 @@ function ConflictItem({ conflict, name, busy, onResolve }: {
   return <li className="space-y-3 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
     <div><h4 className="break-words text-sm font-medium">{name} · {fieldLabels[conflict.field]}</h4>
       <p className={mutedClass}>OA 编号：{conflict.remoteId} · {dateText(conflict.updatedAt)}</p></div>
-    <div className="grid min-w-0 gap-3 sm:grid-cols-2"><div><p className="text-sm font-medium">{conflict.state === "open" ? "律迹当前值" : "处理前的律迹值"}</p><pre className="max-w-full max-h-40 overflow-auto whitespace-pre-wrap break-words text-sm">{valueText(conflict.local)}</pre></div>
-      <div><p className="text-sm font-medium">拉取时的 OA 值</p><pre className="max-w-full max-h-40 overflow-auto whitespace-pre-wrap break-words text-sm">{valueText(conflict.remote)}</pre></div></div>
-    <details className={mutedClass}><summary className="cursor-pointer">上次一致值</summary><pre className="max-w-full max-h-40 overflow-auto whitespace-pre-wrap break-words">{valueText(conflict.base)}</pre></details>
+    <div className="grid min-w-0 gap-3 sm:grid-cols-2"><div><p className="text-sm font-medium">{conflict.state === "open" ? "律迹当前值" : "处理前的律迹值"}</p><pre aria-label={`${name}的律迹字段值`} tabIndex={0} className="max-w-full max-h-40 overflow-auto whitespace-pre-wrap break-words text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40">{valueText(conflict.local)}</pre></div>
+      <div><p className="text-sm font-medium">拉取时的 OA 值</p><pre aria-label={`${name}的 OA 字段值`} tabIndex={0} className="max-w-full max-h-40 overflow-auto whitespace-pre-wrap break-words text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40">{valueText(conflict.remote)}</pre></div></div>
+    <details className={mutedClass}><summary className="cursor-pointer">上次一致值</summary><pre aria-label={`${name}的上次一致值`} tabIndex={0} className="max-w-full max-h-40 overflow-auto whitespace-pre-wrap break-words outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40">{valueText(conflict.base)}</pre></details>
     {conflict.state === "open" ? <div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" disabled={busy}
       onClick={() => onResolve(conflict, "local")}>保留律迹值</Button><Button type="button" size="sm" variant="outline" disabled={busy}
       onClick={() => onResolve(conflict, "remote")}>采用 OA 值</Button></div>
@@ -247,7 +247,8 @@ function UnmatchedItem({ record, rows, busy, onBind }: {
 
 function History({ records, rows }: { records: OaSyncRecord[]; rows: MatterLedgerRow[] }) {
   if (!records.length) return <p className={mutedClass}>还没有同步记录。</p>;
-  return <Table><TableHeader><TableRow><TableHead>时间</TableHead><TableHead>操作</TableHead><TableHead>状态</TableHead><TableHead>结果</TableHead></TableRow></TableHeader>
+  return <div role="region" aria-label="OA 同步记录" tabIndex={0} className="min-w-0 overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40">
+    <Table containerClassName="overflow-visible"><TableHeader><TableRow><TableHead scope="col">时间</TableHead><TableHead scope="col">操作</TableHead><TableHead scope="col">状态</TableHead><TableHead scope="col">结果</TableHead></TableRow></TableHeader>
     <TableBody>{records.map(record => <TableRow key={record.id}>
       <TableCell className="align-top">{dateText(record.at)}</TableCell>
       <TableCell className="align-top">{record.direction === "push" ? "推送" : "拉取"}<p className="text-xs text-[var(--lw-text-secondary)]">{triggerLabels[record.trigger]}{record.attempt > 0 ? " · 第 " + record.attempt + " 次" : ""}</p></TableCell>
@@ -258,7 +259,7 @@ function History({ records, rows }: { records: OaSyncRecord[]; rows: MatterLedge
         {record.conflictCount > 0 && <p className="text-xs">冲突：{record.conflictCount} 项</p>}
         {record.nextRetryAt && <p className="text-xs">下次重试：{dateText(record.nextRetryAt)}</p>}
       </TableCell>
-    </TableRow>)}</TableBody></Table>;
+    </TableRow>)}</TableBody></Table></div>;
 }
 
 function Settings({ client }: { client: LegalworkServerClient }) {

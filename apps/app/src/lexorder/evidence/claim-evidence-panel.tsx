@@ -140,6 +140,9 @@ function ClaimEvidenceEditor({ view, refreshing, refresh, ...props }: ClaimEvide
   const saveInFlight = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const claimViewButton = useRef<HTMLButtonElement>(null);
+  const evidenceViewButton = useRef<HTMLButtonElement>(null);
+  const focusViewButton = () => (mode === "claim" ? claimViewButton.current : evidenceViewButton.current)?.focus();
   const queries = useQueryClient();
   const dirty = hasChanges(state);
   const busy = saving || refreshing;
@@ -161,6 +164,7 @@ function ClaimEvidenceEditor({ view, refreshing, refresh, ...props }: ClaimEvide
   const removeRelation = (id: string) => {
     setState(current => ({ ...current, relations: current.relations.filter(relation => relation.id !== id) }));
     markEdited();
+    focusViewButton();
   };
   const addClaim = () => {
     if (busy || !newClaim.trim()) return;
@@ -208,14 +212,14 @@ function ClaimEvidenceEditor({ view, refreshing, refresh, ...props }: ClaimEvide
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h3 className="text-sm font-medium">主张与证据 <span className="font-normal text-[var(--lw-text-secondary)]">草稿</span></h3>
-        <p className="mt-1 text-xs text-[var(--lw-text-secondary)]">{state.claims.length} 项主张 · {state.relations.length} 条关系 · 第 {state.base.table.revision} 版{dirty ? " · 有未保存修改" : ""}</p>
+        <p role="status" className="mt-1 text-xs text-[var(--lw-text-secondary)]">{state.claims.length} 项主张 · {state.relations.length} 条关系 · 第 {state.base.table.revision} 版{dirty ? " · 有未保存修改" : ""}</p>
       </div>
       <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={refresh}><RefreshCw className={refreshing ? "animate-spin" : undefined} />刷新关系与目录</Button>
     </div>
     <p className="text-xs text-[var(--lw-text-secondary)]">两个视图使用同一份关系表。页码和段落指原件位置，合订顺序变化不会改写它们；未挂接提示不妨碍保存或证据导出。</p>
     {state.incoming && <div role="status" className="space-y-2 rounded-[var(--lw-radius-lg)] border border-border p-3">
       <p className="text-sm text-[var(--lw-text-secondary)]">服务器已有第 {state.incoming.table.revision} 版，本地修改仍保留。请核对后选择是否载入服务器版本。</p>
-      <details className="text-sm"><summary className="cursor-pointer">查看服务器版本</summary>
+      <details className="text-sm"><summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">查看服务器版本</summary>
         <div className="mt-2 space-y-3">{deriveClaimEvidenceViews(state.incoming.table, state.incoming.evidence).byClaim.map(group => <div key={group.claim.id}>
           <p className="whitespace-pre-wrap break-words font-medium">{group.claim.statement}</p>
           <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-[var(--lw-text-secondary)]">{group.rows.map(row => <li key={row.relation.id} className="whitespace-pre-wrap break-words">{row.relation.evidenceSnapshot.name} · {row.relation.purpose || "证明目的待补"} · {formatClaimEvidenceLocator(row.relation.locator)}</li>)}</ul>
@@ -250,8 +254,8 @@ function ClaimEvidenceEditor({ view, refreshing, refresh, ...props }: ClaimEvide
       {!state.base.evidence.length && <p className="text-xs text-[var(--lw-text-secondary)]">请先在证据目录添加并保存材料，再挂接证据；主张可以先独立保存。</p>}
     </fieldset>
     <div role="group" aria-label="关系视图" className="flex flex-wrap gap-2">
-      <Button type="button" size="sm" variant="choice" aria-pressed={mode === "claim"} onClick={() => setMode("claim")}>按主张看</Button>
-      <Button type="button" size="sm" variant="choice" aria-pressed={mode === "evidence"} onClick={() => setMode("evidence")}>按证据看</Button>
+      <Button ref={claimViewButton} type="button" size="sm" variant="choice" aria-pressed={mode === "claim"} onClick={() => setMode("claim")}>按主张看</Button>
+      <Button ref={evidenceViewButton} type="button" size="sm" variant="choice" aria-pressed={mode === "evidence"} onClick={() => setMode("evidence")}>按证据看</Button>
     </div>
     <div aria-live="polite" className="space-y-1 text-xs text-[var(--lw-text-secondary)]">
       {views.unlinkedClaimIds.length > 0 && <p>{views.unlinkedClaimIds.length} 项主张尚未挂接当前目录中的证据。</p>}
@@ -272,6 +276,7 @@ function ClaimEvidenceEditor({ view, refreshing, refresh, ...props }: ClaimEvide
             setState(current => ({ ...current, claims: current.claims.filter(claim => claim.id !== group.claim.id), relations: current.relations.filter(relation => relation.claimId !== group.claim.id) }));
             if (newClaimId === group.claim.id) setNewClaimId(null);
             markEdited();
+            focusViewButton();
           }}><X /></Button>
         </div>
         {!group.rows.length && <p className="text-xs text-[var(--lw-text-secondary)]">该主张尚无证据。在上方选择本主张和证据，点击「添加关系」。</p>}

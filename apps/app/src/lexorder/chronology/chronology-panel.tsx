@@ -70,7 +70,7 @@ function EventEditor({ event, revision, draft, changeDraft, changedSource, busy,
     </div>
     <p className="text-sm text-muted-foreground">日期原文：{event.date.text} · {precisions[event.date.precision]}</p>
     <Label htmlFor={id + "-event"}>事件说明</Label>
-    <Textarea id={id + "-event"} value={draft.event} maxLength={6000} required disabled={busy}
+    <Textarea id={id + "-event"} value={draft.event} maxLength={6000} required disabled={busy} autoFocus
       onChange={change => changeDraft(current => ({ ...current, event: change.target.value }))} />
     <Label htmlFor={id + "-note"}>律师备注</Label>
     <Textarea id={id + "-note"} value={draft.note} maxLength={4000} disabled={busy}
@@ -79,7 +79,7 @@ function EventEditor({ event, revision, draft, changeDraft, changedSource, busy,
       <p className="break-all text-xs text-muted-foreground">{chronologySourceLabel(event.source)}</p>
       {changedSource && <p role="status" className="text-xs text-muted-foreground">来源已变化或无法核对；下面保留提取时的原文，不影响出件。</p>}
       {!event.source.complete && <p role="status" className="text-xs text-muted-foreground">这份材料的文字提取不完整，请对照原件核对。</p>}
-      <blockquote className="max-h-52 overflow-y-auto whitespace-pre-wrap break-words border-s-2 border-border ps-3 text-sm">{event.source.quote}</blockquote>
+      <blockquote tabIndex={0} role="region" aria-label="提取时的原文摘录" className="max-h-52 overflow-y-auto whitespace-pre-wrap break-words border-s-2 border-border ps-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">{event.source.quote}</blockquote>
       <Button type="button" variant="outline" size="sm" onClick={onOpen}><FileText />打开原材料</Button>
     </div>
     {dirty && <p role="status" className="text-xs text-muted-foreground">事件说明或备注尚未保存，选择下方取舍动作后保存。</p>}
@@ -210,7 +210,7 @@ function ChronologyWorkspace({ client, workspaceId, onOpenFile, active }: Props 
       <p className="text-xs text-muted-foreground">只有年月就保留年月，没有固定页码就标明文本段。再次提取相同材料会保留已有取舍；来源变化后新增候选并保留旧摘录。</p>
     </section>
     {record && record.documents.length > 0 && <details className="space-y-2 rounded-[var(--lw-radius-lg)] border border-border p-3 text-sm">
-      <summary className="cursor-pointer">材料读取情况（{record.documents.length} 份，其中 {record.documents.filter(document => document.status !== "complete").length} 份待核对）</summary>
+      <summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">材料读取情况（{record.documents.length} 份，其中 {record.documents.filter(document => document.status !== "complete").length} 份待核对）</summary>
       <ul className="space-y-3">{record.documents.map(document => <li key={document.path}>
         <p className="break-all">{document.path} · {document.status === "complete" ? "文字读取完成" : document.status === "partial" ? "部分文字待核对" : "未能读取"} · {document.eventCount} 条候选</p>
         {document.notes.map((note, index) => <p key={index} className="text-xs text-muted-foreground">{note}</p>)}
@@ -220,7 +220,7 @@ function ChronologyWorkspace({ client, workspaceId, onOpenFile, active }: Props 
       {filters.map(item => <Button key={item.value} type="button" size="sm" variant="choice" aria-pressed={filter === item.value} onClick={() => setFilter(item.value)}>{item.label}</Button>)}
       <p className="text-xs text-muted-foreground">按已知时间排序，未明时间放在最后。</p>
     </div>
-    {record && <div className="max-h-80 min-w-0 overflow-auto rounded-[var(--lw-radius-lg)] border border-border">
+    {record && <div tabIndex={0} role="region" aria-label="大事记事件列表" className="max-h-80 min-w-0 overflow-auto rounded-[var(--lw-radius-lg)] border border-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
       {visible.length ? <table className="min-w-[32rem] w-full text-left text-sm">
         <thead className="sticky top-0 bg-background"><tr>{["日期", "事件", "出处", "取舍"].map(label => <th key={label} scope="col" className="p-3 font-medium">{label}</th>)}</tr></thead>
         <tbody>{visible.map(event => <tr key={event.id} className="border-t border-border">
@@ -231,7 +231,7 @@ function ChronologyWorkspace({ client, workspaceId, onOpenFile, active }: Props 
             {sourceHashes.get(event.source.path) !== event.source.sha256 && <p className="text-muted-foreground">来源已变化或无法核对</p>}</td>
           <td className="p-3 align-top">{decisions[event.decision]}</td>
         </tr>)}</tbody>
-      </table> : <p className="p-4 text-sm text-muted-foreground">{events.length ? "这个筛选条件下没有条目。" : "尚无大事记。选择材料后提取，再逐条取舍。"}</p>}
+      </table> : <p role="status" className="p-4 text-sm text-muted-foreground">{events.length ? "这个筛选条件下没有条目。" : "尚无大事记。选择材料后提取，再逐条取舍。"}</p>}
     </div>}
     {selected && record && <EventEditor key={selected.id} event={selected} revision={record.revision}
       draft={drafts[selected.id] ?? eventDraft(selected, record.revision)}

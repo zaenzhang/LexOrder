@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { LegalworkServerClient, LegalworkWorkspaceInfo } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,7 @@ function CitationWorkspace({ client, workspace }: { client: LegalworkServerClien
 }
 
 function WorkspaceTools({ client, workspace }: { client: LegalworkServerClient; workspace: LegalworkWorkspaceInfo }) {
+  const panelId = useId();
   const [panel, setPanel] = useState<Panel>("templates");
   const activePanel = useRef<Panel>("templates");
   const openResult = async (owner: "templates" | "styles", relativePath: string) => {
@@ -58,14 +59,15 @@ function WorkspaceTools({ client, workspace }: { client: LegalworkServerClient; 
   return <div className="grid min-w-0 gap-4">
     <nav aria-label="文档工具" className="flex flex-wrap gap-1 border-b pb-3">
       {panels.map(item => <Button key={item.id} type="button" variant="choice" size="sm"
-        aria-pressed={panel === item.id} onClick={() => { activePanel.current = item.id; setPanel(item.id); }}>{item.label}</Button>)}
+        aria-pressed={panel === item.id} aria-controls={`${panelId}-${item.id}`}
+        onClick={() => { activePanel.current = item.id; setPanel(item.id); }}>{item.label}</Button>)}
     </nav>
     {/* Keep mounted panels so a tab change preserves drafts and in-flight result state. */}
-    <div hidden={panel !== "templates"}><TemplatePanel client={client} workspaceId={workspace.id}
+    <div id={`${panelId}-templates`} hidden={panel !== "templates"}><TemplatePanel client={client} workspaceId={workspace.id}
       onOpenDocument={relativePath => openResult("templates", relativePath)} /></div>
-    <div hidden={panel !== "styles"}><StylePanel client={client} workspaceId={workspace.id} onRestyle={restyle}
+    <div id={`${panelId}-styles`} hidden={panel !== "styles"}><StylePanel client={client} workspaceId={workspace.id} onRestyle={restyle}
       onOpenDocument={relativePath => openResult("styles", relativePath)} /></div>
-    <div hidden={panel !== "citations"}><CitationWorkspace client={client} workspace={workspace} /></div>
+    <div id={`${panelId}-citations`} hidden={panel !== "citations"}><CitationWorkspace client={client} workspace={workspace} /></div>
   </div>;
 }
 
@@ -80,7 +82,7 @@ export function WpsAddinRoot({ onReconnect }: { onReconnect: () => void }) {
   });
   const items = (workspaces.data?.items ?? []).filter(workspace => workspace.preset !== "wiki" && workspace.preset !== "main-assistant");
   const selected = items.find(workspace => workspace.id === workspaceId);
-  return <main className="min-h-dvh min-w-0 space-y-4 bg-background p-4 text-foreground [overflow-wrap:anywhere]">
+  return <main lang="zh-CN" className="min-h-dvh min-w-0 space-y-4 bg-background p-4 text-foreground [overflow-wrap:anywhere]">
     <header className="flex flex-wrap items-center justify-between gap-2">
       <h1 className="text-lg font-semibold">律迹 · WPS 文字</h1>
       <Button type="button" size="sm" variant="ghost" onClick={onReconnect}>重新连接</Button>

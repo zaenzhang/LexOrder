@@ -15,7 +15,7 @@ const agingFields: { key: keyof FinanceAging; label: string }[] = [
 ];
 
 function AgingDetails({ aging }: { aging: FinanceAging }) {
-  return <details className="text-xs"><summary className="cursor-pointer">账龄明细</summary><dl className="mt-2 space-y-1">
+  return <details className="text-xs"><summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">账龄明细</summary><dl className="mt-2 space-y-1">
     {agingFields.map(field => <div key={field.key} className="flex justify-between gap-5"><dt>{field.label}</dt><dd className="tabular-nums">{aging[field.key]}</dd></div>)}
   </dl></details>;
 }
@@ -23,13 +23,15 @@ function AgingDetails({ aging }: { aging: FinanceAging }) {
 function LedgerTotals({ data }: { data: FinanceLedgerResponse }) {
   return <section className="space-y-2" aria-label="财务汇总">
     <h2 className="text-base font-medium">按币种汇总</h2>
-    <Table containerClassName="rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)]">
+    <div tabIndex={0} role="region" aria-label="按币种汇总的财务金额" className="min-w-0 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+    <Table containerClassName="overflow-visible rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)]">
       <TableHeader><TableRow>{["币种", "应收", "净已开票", "净已收", "已分配至应收", "未收", "未分配收款", "账龄"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
       <TableBody>{data.totals.map(total => <TableRow key={total.currency}><TableCell>{total.currency}</TableCell>
         <TableCell>{total.receivable}</TableCell><TableCell>{total.invoiced}</TableCell><TableCell>{total.received}</TableCell>
         <TableCell>{total.allocated}</TableCell><TableCell>{total.outstanding}</TableCell><TableCell>{total.unallocated}</TableCell>
         <TableCell><AgingDetails aging={total.aging} /></TableCell></TableRow>)}</TableBody>
     </Table>
+    </div>
   </section>;
 }
 
@@ -68,12 +70,13 @@ function FinanceLedgerContent({ client, onOpenMatter }: { client: LegalworkServe
       {ledger.data && <>
         <p className="text-sm text-[var(--lw-text-secondary)]">截止 {ledger.data.asOf}，共 {ledger.data.rows.length} 条案件币种记录。净已开票扣除红冲；净已收扣除退款，未分配收款单列。</p>
         {ledger.data.issues.length > 0 && <details className="space-y-2 text-sm" open>
-          <summary className="cursor-pointer">有 {ledger.data.issues.length} 项读取问题，以下汇总未包含无法读取的部分</summary>
+          <summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">有 {ledger.data.issues.length} 项读取问题，以下汇总未包含无法读取的部分</summary>
           <BillingNotes notes={ledger.data.issues.map(issue => `${issue.name}：${issue.message}`)} />
         </details>}
         {!ledger.data.rows.length ? <p role="status" className="text-sm text-[var(--lw-text-secondary)]">当前筛选下没有财务记录。可进入案件的“收费与发票”登记收费约定、应收及收款。</p> : <>
           <LedgerTotals data={ledger.data} />
-          <Table containerClassName="rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)]" className="min-w-max">
+          <div tabIndex={0} role="region" aria-label="案件财务明细" className="min-w-0 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+          <Table containerClassName="overflow-visible rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)]" className="min-w-max">
             <TableHeader><TableRow>{["案件", "案号", "委托人", "币种", "应收", "净已开票", "净已收", "未收", "未分配收款", "最长逾期", "明细"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
             <TableBody>{ledger.data.rows.map(row => <TableRow key={row.workspaceId + ":" + row.currency}>
               <TableCell className="max-w-60 whitespace-normal wrap-anywhere">{onOpenMatter ? <Button type="button" variant="link" className="h-auto max-w-full whitespace-normal wrap-anywhere p-0 text-start" onClick={() => onOpenMatter(row.workspaceId)}>{row.name}</Button> : row.name}</TableCell>
@@ -84,6 +87,7 @@ function FinanceLedgerContent({ client, onOpenMatter }: { client: LegalworkServe
               <TableCell className="max-w-72 whitespace-normal wrap-anywhere"><AgingDetails aging={row.aging} /><BillingNotes notes={row.notes} /></TableCell>
             </TableRow>)}</TableBody>
           </Table>
+          </div>
         </>}
       </>}
     </section>

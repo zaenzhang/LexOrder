@@ -379,10 +379,11 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
           <Input id={formId + "-title"} value={title} maxLength={200} disabled={busy} onChange={event => setTitle(event.target.value)} />
           <Label htmlFor={formId + "-text"}>{text("paste")}</Label>
           <Textarea id={formId + "-text"} rows={5} className="max-h-56 resize-y" value={sourceText} disabled={busy}
-            onChange={event => setSourceText(event.target.value)} aria-invalid={sourceText.length > CITE_CHECK_MAX_TEXT} />
-          {sourceText.length > CITE_CHECK_MAX_TEXT && <p role="alert" className="text-xs text-destructive">{text("text_limit", { limit: CITE_CHECK_MAX_TEXT })}</p>}
+            onChange={event => setSourceText(event.target.value)} aria-invalid={sourceText.length > CITE_CHECK_MAX_TEXT}
+            aria-describedby={sourceText.length > CITE_CHECK_MAX_TEXT ? formId + "-text-error" : undefined} />
+          {sourceText.length > CITE_CHECK_MAX_TEXT && <p id={formId + "-text-error"} role="alert" className="text-xs text-destructive">{text("text_limit", { limit: CITE_CHECK_MAX_TEXT })}</p>}
         </TabsContent>
-        {kind !== "text" && <div className="mt-3 space-y-2">
+        {kind !== "text" && <TabsContent value={kind} className="mt-3 space-y-2">
           <input ref={fileInput} hidden type="file" accept={kind === "docx" ? ".docx" : ".pdf"} onChange={event => {
             const next = event.currentTarget.files?.[0]; event.currentTarget.value = "";
             if (!next) return;
@@ -398,7 +399,7 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
           </div>
           <p className="text-xs text-muted-foreground">{text("file_limit", { limit: CITE_WORKBENCH_MAX_FILE_BYTES / 1024 / 1024 })}</p>
           {fileError && <p role="alert" className="text-xs text-destructive">{fileError}</p>}
-        </div>}
+        </TabsContent>}
       </Tabs>
       <p className="text-xs text-muted-foreground">{text("data_destination")}</p>
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -432,13 +433,13 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
         <section className="min-w-0 space-y-3" aria-label={text("references")}>
           <div className="space-y-2">
             <h2 className="font-medium">{text("references")}</h2>
-            <div className="flex flex-wrap gap-1" aria-label={text("filter")}>
+            <div role="group" className="flex flex-wrap gap-1" aria-label={text("filter")}>
               {filters.map(value => <Button key={value} type="button" size="xs" variant="choice" aria-pressed={filter === value}
                 onClick={() => { setFilter(value); setPage(0); }}>{text(value)}</Button>)}
             </div>
           </div>
           <div className="max-h-64 space-y-1 overflow-y-auto rounded-[var(--lw-radius-xl)] border border-border p-2">
-            {!visible.length && <p className="p-2 text-sm text-muted-foreground">{text("none_filtered")}</p>}
+            {!visible.length && <p role="status" className="p-2 text-sm text-muted-foreground">{text("none_filtered")}</p>}
             {visible.map(row => <button key={row.id} type="button" aria-pressed={selectedId === row.id}
               className={`block w-full space-y-1 rounded-[var(--lw-radius-lg)] border p-3 text-start outline-none transition-colors duration-[var(--lw-duration-fast)] ease-[var(--lw-ease-standard)] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-ring/40 ${selectedId === row.id ? "border-border bg-muted/60" : "border-transparent hover:bg-muted/40"}`}
               onClick={() => select(row.id)}>
