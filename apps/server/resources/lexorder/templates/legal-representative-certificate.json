@@ -1,0 +1,76 @@
+{
+  "id": "legal-representative-certificate",
+  "title": "法定代表人身份证明书",
+  "kind": "legal-representative-certificate",
+  "description": "法人出具法定代表人身份及任职证明。",
+  "status": "draft",
+  "sources": [
+    {
+      "title": "中华人民共和国民事诉讼法（2023年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html",
+      "article": "第五十一条"
+    },
+    {
+      "title": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释（2022年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6228.html",
+      "article": "第五十条、第五十一条"
+    },
+    {
+      "title": "法定代表人身份证明书（法人当事人用）",
+      "url": "https://www.court.gov.cn/susongyangshi/xiangqing/33.html"
+    }
+  ],
+  "notes": [
+    "以现行登记资料核对法人名称、人员姓名和职务。非法人组织应选择适用的负责人证明样式。"
+  ],
+  "fields": [
+    {
+      "key": "entity",
+      "label": "法人全称",
+      "description": "填写登记资料载明的法人全称。",
+      "type": "text",
+      "required": true,
+      "example": "示例商贸有限公司"
+    },
+    {
+      "key": "legalRepresentative",
+      "label": "法定代表人",
+      "description": "填写当前法定代表人的姓名。",
+      "type": "text",
+      "required": true,
+      "example": "李某"
+    },
+    {
+      "key": "position",
+      "label": "任职",
+      "description": "填写当前任职。",
+      "type": "text",
+      "required": true,
+      "example": "经理"
+    },
+    {
+      "key": "contact",
+      "label": "法定代表人联系方式",
+      "description": "填写实际联系方式。",
+      "type": "text",
+      "required": false,
+      "example": "联系电话已核对"
+    },
+    {
+      "key": "date",
+      "label": "落款日期",
+      "description": "填写文书落款日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年11月30日"
+    },
+    {
+      "key": "attachments",
+      "label": "附件及份数",
+      "description": "填写提交的副本及随附材料、份数。",
+      "type": "multiline",
+      "required": false,
+      "example": "营业执照复印件及法定代表人身份证明材料。"
+    }
+  ]
+}

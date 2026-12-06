@@ -1,0 +1,201 @@
+{
+  "id": "property-preservation-application",
+  "title": "财产保全申请书",
+  "kind": "property-preservation-application",
+  "description": "按诉前或诉中阶段填列保全请求、财产线索与担保。",
+  "status": "draft",
+  "sources": [
+    {
+      "title": "中华人民共和国民事诉讼法（2023年修正）",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html",
+      "article": "第一百零三条至第一百零八条"
+    },
+    {
+      "title": "申请书（申请诉讼财产保全用）",
+      "url": "https://www.court.gov.cn/susongyangshi/xiangqing/126.html"
+    },
+    {
+      "title": "最高人民法院关于人民法院办理财产保全案件若干问题的规定（2020年修正）",
+      "url": "https://www.court.gov.cn/fabu/xiangqing/282661.html",
+      "article": "第一条、第五条、第十条"
+    }
+  ],
+  "notes": [
+    "诉前和诉中保全的适用条件及担保要求不同。核对管辖、紧急性、保全限额和财产线索。"
+  ],
+  "fields": [
+    {
+      "key": "applicants",
+      "label": "申请人",
+      "description": "按诉讼地位逐一填写，可增加多名自然人、法人或非法人组织。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "张某",
+          "details": "女，1990年3月生，汉族，职员，工作单位为某公司，住所地为某市示例区某路，联系电话已核对。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "张某"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。",
+          "type": "multiline",
+          "required": true,
+          "example": "女，1990年3月生，汉族，职员，工作单位为某公司，住所地为某市示例区某路，联系电话已核对。"
+        }
+      ]
+    },
+    {
+      "key": "respondents",
+      "label": "被申请人",
+      "description": "按诉讼地位逐一填写，可增加多名自然人、法人或非法人组织。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "name": "示例商贸有限公司",
+          "details": "住所地为某市示例区某街。法定代表人李某，经理，联系电话已核对。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "name",
+          "label": "姓名或名称",
+          "description": "自然人填写姓名，法人或非法人组织填写登记全称。",
+          "type": "text",
+          "required": true,
+          "example": "示例商贸有限公司"
+        },
+        {
+          "key": "details",
+          "label": "当事人基本信息",
+          "description": "自然人填写性别、出生日期或年龄、民族、职业、工作单位、住所和联系方式。法人或非法人组织填写住所及法定代表人或主要负责人的姓名、职务和联系方式。对方信息以已知且本案需要的信息为限。",
+          "type": "multiline",
+          "required": true,
+          "example": "住所地为某市示例区某街。法定代表人李某，经理，联系电话已核对。"
+        }
+      ]
+    },
+    {
+      "key": "caseNumber",
+      "label": "案号",
+      "description": "填写法院已登记的完整案号，保留括号和案件类型代字。",
+      "type": "text",
+      "required": false,
+      "example": "（2026）某0101民初123号"
+    },
+    {
+      "key": "phase",
+      "label": "保全阶段",
+      "description": "填写诉前或者诉中财产保全。",
+      "type": "text",
+      "required": true,
+      "example": "诉中财产保全"
+    },
+    {
+      "key": "relief",
+      "label": "保全请求",
+      "description": "写明拟采取的措施、对象、范围及限额。",
+      "type": "multiline",
+      "required": true,
+      "example": "请求在人民币12000元范围内冻结被申请人的相应财产。"
+    },
+    {
+      "key": "limit",
+      "label": "申请保全限额（元）",
+      "description": "填写核对后的人民币保全限额。",
+      "type": "amount",
+      "required": true,
+      "example": "12000.00"
+    },
+    {
+      "key": "assets",
+      "label": "财产信息或线索",
+      "description": "逐项填写已掌握的财产信息或具体线索，可注明待查控财产。",
+      "type": "list",
+      "required": true,
+      "example": [
+        {
+          "type": "银行存款",
+          "details": "银行和账户信息见随附财产线索材料。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "type",
+          "label": "财产类型",
+          "description": "如银行存款、不动产、车辆或股权。",
+          "type": "text",
+          "required": true,
+          "example": "银行存款"
+        },
+        {
+          "key": "details",
+          "label": "财产信息或线索",
+          "description": "写明所有人、所在机构、位置、识别信息及证据出处。",
+          "type": "multiline",
+          "required": true,
+          "example": "银行和账户信息见随附财产线索材料。"
+        }
+      ]
+    },
+    {
+      "key": "facts",
+      "label": "事实和理由",
+      "description": "说明基础纠纷、执行风险、申请时间节点以及诉前申请的紧急性。",
+      "type": "multiline",
+      "required": true,
+      "example": "被申请人近期处置主要经营资产，申请人提交材料说明债权及难以执行的风险。"
+    },
+    {
+      "key": "security",
+      "label": "担保情况",
+      "description": "写明担保方式、价值和证明材料，或者具体的免予担保理由。",
+      "type": "multiline",
+      "required": true,
+      "example": "拟以保全责任保险提供担保，材料随附。"
+    },
+    {
+      "key": "court",
+      "label": "法院",
+      "description": "填写受文法院全称。",
+      "type": "text",
+      "required": true,
+      "example": "某市示例区人民法院"
+    },
+    {
+      "key": "signer",
+      "label": "签署人",
+      "description": "填写实际签署的自然人姓名或单位全称，按需签名或者盖章。",
+      "type": "text",
+      "required": true,
+      "example": "张某"
+    },
+    {
+      "key": "date",
+      "label": "落款日期",
+      "description": "填写文书落款日期。",
+      "type": "text",
+      "required": true,
+      "example": "2026年11月30日"
+    },
+    {
+      "key": "attachments",
+      "label": "附件及份数",
+      "description": "填写提交的副本及随附材料、份数。",
+      "type": "multiline",
+      "required": false,
+      "example": "相关证据、财产线索及担保材料。"
+    }
+  ]
+}
