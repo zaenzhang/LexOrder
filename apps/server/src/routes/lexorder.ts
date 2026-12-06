@@ -1,3 +1,4 @@
+import { registerLexorderNotifyRoutes } from "../lexorder/notify/routes.js";
 import { registerCorrespondenceRoutes } from "../lexorder/mail/routes.js";
 import type { WechatImportOptions } from "../lexorder/wechat/import.js";
 import { writeLegalworkRuntimeConfigFile } from "../legalwork-runtime-config.js";
@@ -580,6 +581,7 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
   ));
 
   registerP6Routes(options);
+  registerLexorderNotifyRoutes(options);
 registerCorrespondenceRoutes({
   ...options,
   listWorkspaces: options.listP6Workspaces,

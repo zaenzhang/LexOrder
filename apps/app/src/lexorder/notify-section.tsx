@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
@@ -268,7 +269,7 @@ function NotifySettings({ client }: { client: LegalworkServerClient }) {
 
   return <LayoutSection>
     <LayoutSectionHeader>
-      <LayoutSectionTitle>群机器人推送</LayoutSectionTitle>
+      <LayoutSectionTitle>{t("lexorder.notify.title")}</LayoutSectionTitle>
       <LayoutSectionDescription>将期限临近、开庭提醒和案件动态发送到你设置的群聊。每个平台可以单独选择内容和启用状态。</LayoutSectionDescription>
       <LayoutSectionDescription>
         {query.data

@@ -101,6 +101,11 @@
   ],
   "panels": [
     {
+      "id": "lexorder-notify-settings",
+      "guide": "15-integrations.md",
+      "source": "apps/app/src/lexorder/notify-section.tsx"
+    },
+    {
       "id": "lexorder-mail-settings",
       "guide": "16-mail-wechat.md",
       "source": "apps/app/src/lexorder/mail/mail-settings.tsx"
