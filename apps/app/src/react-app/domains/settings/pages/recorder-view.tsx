@@ -1,3 +1,4 @@
+import { TranscriptionServiceSelect } from "@/lexorder/transcription-service-select";
 /** @jsxImportSource react */
 /**
  * Settings → Recorder: local speech-to-text models (download, detect on
@@ -144,7 +145,18 @@ export function RecorderSettingsView(props: {
                 {t("recorder.engine_unavailable")} {engine.error ?? ""}
               </div>
             ) : null}
-            <ModelManagerList />
+            <TranscriptionServiceSelect
+              localModels={store.bootstrap?.models ?? []}
+              remoteModels={store.bootstrap?.cloud?.models ?? []}
+              services={store.bootstrap?.cnTranscription?.services ?? []}
+              selection={{ source: store.transcriptionSource, modelId: store.transcriptionSource === "cloud" ? store.cloudModelId : store.modelId }}
+              disabled={props.busy || Boolean(store.recording || store.starting || store.finalizing || store.importing)}
+              error={store.bootstrap?.cnTranscription?.error}
+              onSelect={({ source, modelId }) => source === "local" ? store.setModelId(modelId) : store.setTranscriptionSource("cloud", modelId)}
+              onManageModels={() => document.getElementById("lexorder-local-audio-models")?.scrollIntoView({ block: "start" })}
+              onRefresh={() => void store.refreshBootstrap()}
+            />
+            <div id="lexorder-local-audio-models"><ModelManagerList /></div>
           </LayoutSectionItem>
         </>
       ) : tab === "meetings" ? (
@@ -182,7 +194,7 @@ export function RecorderSettingsView(props: {
           </div>
           <p className="text-xs text-subtext">{t("recorder.meeting_detection_support")}</p>
           <p className="text-xs text-subtext">{t("recorder.meeting_recording_location")}</p>
-          {store.transcriptionSource === "cloud" ? <div className="space-y-4 border-t border-subtle pt-4">
+          {store.transcriptionSource === "cloud" && store.cloudModelId !== "lexorder-dashscope-asr" ? <div className="space-y-4 border-t border-subtle pt-4">
             <div>
               <label className="flex items-center justify-between gap-4 text-sm">
                 {t("recorder.meeting_notes_title")}
@@ -213,6 +225,9 @@ export function RecorderSettingsView(props: {
               </label>
             </> : null}
           </div> : null}
+          {store.transcriptionSource === "cloud" && store.cloudModelId === "lexorder-dashscope-asr" ? <p className="text-sm text-muted-foreground">
+            百炼返回转写原稿；请按 cn-transcript 技能整理笔录。该服务不自动调用会议总结模型。
+          </p> : null}
           <div className="flex flex-col gap-3 border-t border-subtle pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <div className="text-xs font-medium text-ink">{t("settings.hide_app_title")}</div>
@@ -247,7 +262,7 @@ export function RecorderSettingsView(props: {
         <LayoutSectionItemHeader>
           <div>
             <LayoutSectionItemTitle>{t("recorder.dictation_title")}</LayoutSectionItemTitle>
-            {store.transcriptionSource === "cloud" ? <p className="mt-1 text-sm text-subtext">{t("recorder.dictation_smart")}</p> : null}
+            {store.transcriptionSource === "cloud" && store.cloudModelId !== "lexorder-dashscope-asr" ? <p className="mt-1 text-sm text-subtext">{t("recorder.dictation_smart")}</p> : null}
             <LayoutSectionItemDescription>
               {t("recorder.dictation_description")}
             </LayoutSectionItemDescription>

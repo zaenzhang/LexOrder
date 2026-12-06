@@ -1,3 +1,15 @@
+import { createCnTranscriptionRegistry } from "./lexorder/transcription/provider.js";
+import { registerCnTranscriptionRoutes } from "./lexorder/transcription/routes.js";
+import { readDestinations, type DestinationContext, type DestinationTarget } from "./lexorder/destinations.js";
+import { connectorDestinationTargets, fileStorageDestinationTargets, researchDestinationTargets } from "./lexorder/destination-sources.js";
+import { readCnTranscriptionDestination } from "./lexorder/transcription/provider.js";
+import { connectorDefinitions } from "./connectors/schema.js";
+import { savedConnectorStatus } from "./connectors/broker.js";
+import { browserPasswords } from "./browser-passwords.js";
+import { StorageStore, publicConnection } from "./file-storage/store.js";
+import { searchProvider } from "./agent-sandbox/search-provider.js";
+import { applicationSandbox } from "./agent-sandbox/settings.js";
+import { engineStorageDir } from "./engine-storage.js";
 import { syncDesktopProfile } from "./time-capture/desktop-activity.js";
 import { workspaceContentPath, workspaceFileRoot } from "./project-storage.js";
 import { signOutBackOffice } from "./back-office/sync.js";
@@ -177,11 +189,11 @@ import { registerCalendarRoutes } from "./routes/calendar.js";
 import { p6ExpressOptions, readP6Settings, registerLexorderRoutes } from "./routes/lexorder.js";
 import { createLexorderDailyCheck } from "./lexorder/watch/daily-check.js";
 import { ensureLexorderSkills } from "./lexorder/skills-install.js";
-import { lexorderModelFetch } from "./lexorder/model-mirrors.js";
+import { lexorderModelFetch, readModelSource } from "./lexorder/model-mirrors.js";
 import { registerReviewRoutes } from "./routes/reviews.js";
 import { ReviewDefaults } from "./reviews/storage.js";
 import { ReviewLibrary } from "./reviews/library.js";
-import { runtimeStorageDir } from "./runtime-opencode-config-store.js";
+import { runtimeStorageDir, readGlobalMcpMap } from "./runtime-opencode-config-store.js";
 import { registerDocumentPreparationRoutes } from "./routes/document-preparation.js";
 import { registerOcrRoutes } from "./routes/ocr.js";
 import { OcrManager } from "./ocr/manager.js";
@@ -262,6 +274,7 @@ import {
   waitForEigenweltSignIn,
 } from "./eigenwelt-auth.js";
 import {
+  buildEigenweltPaidProviderBlock, EIGENWELT_PROVIDER_ID,
   eigenweltPaidManifestRevision,
   parseManifestModels,
   readCachedEigenweltPaidManifest,
@@ -308,7 +321,7 @@ import { appliedOrgPolicy, onOrgPolicyChange, readOrgPolicyView, releaseOrgPolic
 import { orgPolicyEngineLayerIntact, orgPolicyPermissions, writeOrgPolicyEngineLayer } from "./org-policy-engine.js";
 import { allowedMemberConnectors, requireConnectorAllowed, requireHubInstallAllowed } from "./org-policy-items.js";
 import { orgChatEngineIds, orgChatModelSelection, orgEnabledProviders, orgOcr } from "./org-policy-ai.js";
-import { isOrgPolicyKey } from "./org-policy-schema.js";
+import { isOrgPolicyKey, orgChatEngineId } from "./org-policy-schema.js";
 import {
   EIGENWELT_INTAKE_MAX_UPLOAD_BYTES,
   EIGENWELT_INTAKE_MAX_UPLOAD_FILES,
@@ -2069,6 +2082,7 @@ function createRoutes(
   });
   registerLexorderRoutes({
     routes, config, preparation, jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, resolveWorkspace, onWorkspacesChanged,
+    readDestinations: p7aReadDestinations,
     listP6Workspaces: async ctx => {
       const visible = await p6MatterWorkspaces(config, wikiStore, ctx.actor);
       return ctx.agentAccess ? visible.filter(workspace => workspace.id === ctx.agentAccess?.workspace?.id) : visible;
@@ -2100,6 +2114,140 @@ function createRoutes(
     // A runtime model catalog is not evidence that LegalWork owns its config.
     return { ...runtimeEngineConfiguration(persisted).providers };
   };
+  async function p7aReadDestinations(
+    ctx: RequestContext,
+    selection: Pick<DestinationContext, "workspaceId" | "selectedModel">,
+  ) {
+    const visible = await visibleTimekeepingProjects(config, ctx.actor);
+    const wikiList = await wikiStore.list({ registrationsOnly: true });
+    const requestedId = selection.workspaceId ?? ctx.agentAccess?.workspace?.id;
+    const candidates = requestedId ? visible.filter(item => item.id === requestedId) : visible;
+    let workspace: WorkspaceInfo | undefined;
+    for (const candidate of candidates) {
+      if (ctx.agentAccess && candidate.id !== ctx.agentAccess.workspace?.id) continue;
+      try {
+        const checked = resolveWorkspaceMetadata(config, candidate.id);
+        if (!await isAuthorizedRoot(checked.path, config.authorizedRoots)) continue;
+        const canonical = await realpath(checked.path);
+        assertWikiWorkspaceAccess(ctx.actor, wikiForDirectory(wikiList, canonical, config.workspaces));
+        workspace = checked;
+        break;
+      } catch {
+        // Same visibility and authorized-root rules as the existing project surfaces.
+      }
+    }
+    if (requestedId && !workspace) throw new ApiError(404, "lexorder_destinations_workspace", "找不到可访问的案件或工作区。");
+
+    const nativeConfiguration = async () => {
+      // Same authored/runtime priority used by the existing model connection UI.
+      const providers = workspace ? await readCustomProviders(workspace) : {};
+      const [manifest, connection, firm] = await Promise.all([
+        readCachedEigenweltPaidManifest(config), readEigenweltConnection(config),
+        appliedOrgPolicy(config, "ai.chat.providers"),
+      ]);
+      // A cached paid manifest is authoritative; never resurrect a stale block.
+      if (manifest) delete providers[EIGENWELT_PROVIDER_ID];
+      if (manifest && manifest.models.length && eigenweltHasPremiumModels(connection.entitlements)) {
+        providers[EIGENWELT_PROVIDER_ID] = buildEigenweltPaidProviderBlock(manifest);
+      }
+      for (const provider of firm?.value ?? []) {
+        const id = orgChatEngineId(provider);
+        const prior = providers[id];
+        const object = prior && typeof prior === "object" && !Array.isArray(prior)
+          ? Object.fromEntries(Object.entries(prior)) : {};
+        providers[id] = mergeNativeFields(object, {
+          name: provider.name,
+          settings: provider.source.type === "custom" ? { baseURL: provider.source.baseURL }
+            : provider.source.resourceName ? { resourceName: provider.source.resourceName } : {},
+        });
+      }
+      return { providers };
+    };
+
+    const cloudTargets = async (): Promise<DestinationTarget[]> => {
+      const results = await Promise.allSettled([
+        readCnTranscriptionDestination(config, { readProviders: readCustomProviders }),
+        Promise.all([readCachedEigenweltPaidManifest(config), readEigenweltEntitlementsView(config)]),
+      ]);
+      const rows: DestinationTarget[] = [];
+      const cn = results[0];
+      if (cn.status === "fulfilled") rows.push({
+        id: "transcription:dashscope", label: "阿里云百炼", endpoint: cn.value.endpoint,
+        state: cn.value.configured ? "configured" : "not-configured",
+        note: "复用默认工作区的百炼模型连接。这里只读取地址；凭据与账户额度以录音页状态为准。",
+      });
+      else rows.push({ id: "transcription:dashscope", label: "阿里云百炼", state: "unknown", note: "百炼连接配置读取失败。" });
+      const legacy = results[1];
+      if (legacy.status === "fulfilled") {
+        const [manifest, account] = legacy.value;
+        rows.push({ id: "transcription:legacy", label: "原有 Gemini 云转写网关",
+          endpoint: manifest?.baseURL, state: manifest && account.connected ? "configured" : "not-configured",
+          note: "仅显示已缓存网关域名；转写连接由上游核对同源。欧盟或美国模型、组织是否启用及可用性以录音页选择为准，查看本表不请求远程状态。" });
+      } else rows.push({ id: "transcription:legacy", label: "原有云转写网关", state: "unknown", note: "已缓存网关地址读取失败。" });
+      return rows;
+    };
+
+    const connectorTargets = async (): Promise<DestinationTarget[]> => {
+      const [saved, platform, files] = await Promise.allSettled([
+        savedConnectorStatus(config), readEigenweltEntitlementsView(config),
+        workspace ? new StorageStore(config).list(workspace.id) : Promise.resolve([]),
+      ]);
+      return [
+        ...(saved.status === "fulfilled"
+          ? connectorDestinationTargets(connectorDefinitions, saved.value, platform.status === "fulfilled" ? platform.value : undefined)
+          : [{ id: "native-connectors:unreadable", label: "原生连接器", state: "unknown" as const, note: "已保存连接状态读取失败。" }]),
+        ...(files.status === "fulfilled" ? fileStorageDestinationTargets(files.value.map(item => publicConnection(item)))
+          : [{ id: "file-storage:unreadable", label: "文件存储", state: "unknown" as const, note: "当前案件的文件连接配置读取失败。" }]),
+      ];
+    };
+
+    const view = await readDestinations({
+      workspaceId: workspace?.id,
+      selectedModel: selection.selectedModel,
+      readNativeConfiguration: nativeConfiguration,
+      readMcpConfiguration: async () => workspace
+        ? Object.fromEntries((await listMcp(config, workspace.id, workspace.path)).map(item => [item.name, item.config]))
+        : readGlobalMcpMap(config),
+      readOcr: () => ocr.view(true),
+      readCloudTranscription: cloudTargets,
+      readSearch: () => searchProvider(config, async () => selection.selectedModel
+        ? { providerID: selection.selectedModel.providerId, id: selection.selectedModel.modelId } : undefined),
+      readConnectors: connectorTargets,
+      readResearch: async () => researchDestinationTargets(await browserPasswords(config).list()),
+      readBusinessServices: async () => {
+        const saved = await readP6Settings(config);
+        return {
+          kdniao: Boolean((saved.kdniaoBusinessId && saved.kdniaoApiKey)
+            || (process.env.KDNIAO_EBUSINESS_ID?.trim() && process.env.KDNIAO_API_KEY?.trim())),
+          kuaidi100: Boolean((saved.kuaidi100Customer && saved.kuaidi100Key)
+            || (process.env.KUAIDI100_CUSTOMER?.trim() && process.env.KUAIDI100_KEY?.trim())),
+          yuandian: Boolean(saved.yuandianApiKey || process.env.YUANDIAN_API_KEY?.trim()),
+        };
+      },
+      readModelSource: () => readModelSource(config),
+      readSandbox: () => applicationSandbox(config),
+      releaseSandboxDefault: lexorderFlags.sandboxDefaults,
+      storage: {
+        configDirectory: config.configPath ? dirname(resolve(config.configPath)) : join(homedir(), ".config", "legalwork"),
+        desktopUserData: process.env.LEXORDER_DESKTOP_USER_DATA?.trim() || undefined,
+        engineStorageDirectory: config.engineConfigurationMode === "managed" ? engineStorageDir(config) : undefined,
+        projectsDirectory: config.projectsDirectory,
+        workspace,
+      },
+    });
+    if (!selection.workspaceId && workspace) view.notices.unshift("未指定案件；当前按可访问的默认工作区配置显示，保存位置列出该工作区的实际目录。");
+    return view;
+  }
+
+  const cnTranscription = createCnTranscriptionRegistry(config, { readProviders: readCustomProviders });
+  registerCnTranscriptionRoutes({
+    routes,
+    registry: cnTranscription,
+    jsonResponse,
+    readJsonBodyLimited,
+    requireClientScope,
+  });
+
   const refreshCustomModels = createCustomProviderModelRefresh({
     config,
     readProviders: readCustomProviders,

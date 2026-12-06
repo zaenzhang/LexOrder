@@ -619,3 +619,37 @@ trial.notice_title
 | `scripts/help-docs.mjs` | 110 |
 
 校验统一见 `integration/INT2-REPORT.md`；本任务不运行测试，不新增外发确认或门禁。
+
+## LW-INT2 · LW-P7A 已接入
+
+数据去向及实际配置来源、发行默认、系统密钥、中文模型与固定摘要、百炼云转写、录音所有入口、设置/输入框及帮助。
+
+由 LW-INT2 接入现有 main；保留 P2/P4/P5/P5C/P6 与先前已接包。下列行号对应本包接入提交，后续包可能使位置移动。
+
+| 实际修改文件 | 接点所在行 |
+| --- | --- |
+| `apps/app/src/react-app/domains/recorder/model-tiers.ts` | 10、23、39、56 |
+| `apps/app/src/react-app/domains/recorder/recorder-pane.tsx` | 53、427、718、727、735 |
+| `apps/app/src/react-app/domains/recorder/recorder-setup.tsx` | 1、45、187、562 |
+| `apps/app/src/react-app/domains/recorder/recorder-store.ts` | 285、332、450、896、1183、1357 |
+| `apps/app/src/react-app/domains/recorder/recording-transcript-panel.tsx` | 200、205 |
+| `apps/app/src/react-app/domains/session/surface/composer/composer.tsx` | 1、1161 |
+| `apps/app/src/react-app/domains/settings/pages/recorder-view.tsx` | 1、148、197、228、265 |
+| `apps/app/src/react-app/domains/settings/pages/shell-view.tsx` | 1、54 |
+| `apps/desktop/electron/audio/cloud-transcriber.mjs` | 1、14 |
+| `apps/desktop/electron/audio/model-catalog.mjs` | 1、40 |
+| `apps/desktop/electron/audio/recorder-service.mjs` | 1、96、104、472、920、963、966、1150 |
+| `apps/desktop/electron/audio/transcription-worker.cjs` | 209 |
+| `apps/desktop/electron/lexorder-model-fetch.mjs` | 1、12 |
+| `apps/desktop/electron/main.mjs` | 788、2564 |
+| `apps/desktop/electron/runtime.mjs` | 1、1368、1384、1430 |
+| `apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md` | 38 |
+| `apps/server/src/agent-sandbox/settings-schema.ts` | 1、7 |
+| `apps/server/src/routes/lexorder.ts` | 5、65、271 |
+| `apps/server/src/server.ts` | 1、192、196、277、324、2085、2117 |
+| `docs/user-guide/screens.json` | 26 |
+| `packages/types/package.json` | 39 |
+| `packages/types/src/audio.ts` | 1、15、117、159 |
+| `scripts/help-docs.mjs` | 111 |
+
+校验统一见 `integration/INT2-REPORT.md`；本任务不运行测试，不新增外发确认或门禁。
