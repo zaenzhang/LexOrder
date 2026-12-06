@@ -1,3 +1,4 @@
+import { projectLexorderEngineConnectors } from "./lexorder/engine/runtime.js";
 import { lexorderMailMcpDefinitions } from "./lexorder/mail/runtime-config.js";
 import { primaryContentFolderRules, projectFilePermissionRules, localProjectReferenceRoots } from "./project-storage.js";
 import { legalworkAssistantToolsPluginPath } from "./legalwork-extensions-plugin-path.js";
@@ -320,11 +321,14 @@ export async function buildLegalworkRuntimeSettings(
   const connectors = config
     ? await allowedMemberConnectors(config, requestedConnectors)
     : requestedConnectors;
+  const projectedConnectors = config && workspaceId
+    ? await projectLexorderEngineConnectors(config, workspaceId, connectors)
+    : connectors;
   // Resolve after the final policy merge; an earlier mcp spread was overwritten.
-  const servers = workspace ? Object.fromEntries(Object.entries(connectors).map(([name, input]) => {
+  const servers = workspace ? Object.fromEntries(Object.entries(projectedConnectors).map(([name, input]) => {
     const server = nativeMcpDefinition(input);
     return [name, server.type === "local" ? { ...server, ...connectedMcpServer(workspace, server, Boolean(workspace.previousPath)) } : server];
-  })) : connectors;
+  })) : projectedConnectors;
   const result = {
     ...runtimeEngineConfiguration(runtimeConfig),
     instructions: [...(runtimeConfig.instructions ?? []).map(path => workspace ? connectedConfigurationPath(workspace, path) : path),

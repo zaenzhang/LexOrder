@@ -422,6 +422,34 @@ editor.add(nativeTool(ctx, {
     request("POST", await casePath(context) + "/review-packs/import", input, context)),
 }));
       editor.add(nativeTool(ctx, {
+        name: "lexorder_engine_status",
+        description: "读取当前案件的律迹引擎安装、配置、连接和实际查询状态；此操作不会创建引擎案卷。",
+        schema: z.strictObject({}),
+        permission: "domain",
+        execute: (_input, context) => toolResult(async () =>
+          request("GET", await casePath(context) + "/engine/status", undefined, context)),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_engine_case",
+        description: "使用当前案件的律迹引擎。首次调用时建立独立引擎案卷；读取并核对案件编号，返回引擎实际提供的工具及参数。仅在需要使用本案引擎时调用。",
+        schema: z.strictObject({}),
+        permission: "domain",
+        execute: (_input, context) => toolResult(async () =>
+          request("POST", await casePath(context) + "/engine/case", {}, context, 180_000)),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_engine_call",
+        description: "调用 lexorder_engine_case 返回的当前案件引擎工具。按返回的 inputSchema 提供参数；案件编号由宿主绑定。结果来源为 Rust 引擎，失败时保留原错误，不能把 TS 结果冒充引擎结果。",
+        schema: z.strictObject({
+          name: z.string().regex(/^[A-Za-z0-9_.-]{1,128}$/),
+          arguments: z.record(z.string(), z.json()).default({}),
+        }),
+        permission: "domain",
+        execute: (value, context) => toolResult(async () =>
+          request("POST", await casePath(context) + "/engine/call", value, context, 180_000)),
+      }));
+
+      editor.add(nativeTool(ctx, {
         name: "lexorder_cite_check",
         description: "按当前案件法院地、准据法和比较法的引注档案并集识别稿件引用。中国内地法条沿用原文与版本核对；其他法域仅识别格式，多个档案命中时待核。请传入原文，asOf 可指定核对日期；留空先用案件日期，再用北京时间当天。是否适用及能否支持论点由律师判断。",
         schema: CiteCheckToolInputSchema,

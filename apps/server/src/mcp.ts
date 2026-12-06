@@ -1,3 +1,4 @@
+import { projectLexorderEngineConnectors } from "./lexorder/engine/runtime.js";
 import { existsSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
 import type { McpItem, ServerConfig, WorkspaceInfo } from "./types.js";
@@ -66,7 +67,7 @@ export async function runtimeMcpMapForWorkspace(
   workspaceId: string,
 ): Promise<Record<string, Record<string, unknown>>> {
   const rows = await readMcpRows(serverConfig, workspaceId);
-  return { ...rows.global, ...rows.workspace };
+  return projectLexorderEngineConnectors(serverConfig, workspaceId, { ...rows.global, ...rows.workspace });
 }
 
 export async function existingMcpScope(config: ServerConfig, workspaceId: string, name: string): Promise<McpScope | null> {

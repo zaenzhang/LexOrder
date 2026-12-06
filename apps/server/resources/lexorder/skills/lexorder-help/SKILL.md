@@ -43,6 +43,7 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 | 费用安排、律师费、收付款、发票、财务台账 | [14 收费与账务](references/14-billing.md) |
 | 企业微信、钉钉、飞书机器人、Webhook 通知、外部日历订阅、在 WPS 中打开文件 | [15 群机器人与外部 Office](references/15-integrations.md) |
 | 律迹引擎状态、核引工作屏、原文对照、律师标记、引擎接入状态 | [16 引擎与核引工作屏](references/16-engine-workbench.md) |
+| 引擎模型执行配置、Goose、案件移除与重新登记 | [引擎连接与配置](references/engine-connection.md) |
 | 国内邮箱、IMAP/SMTP、邮件导入、已保存 EML 重新提取、微信聊天证据导入 | [17 邮件与微信](references/17-mail-wechat.md) |
 | 仲裁机构、仲裁程序、仲裁期限 | [18 仲裁](references/18-arbitration.md) |
 | 法院地、准据法、比较法、资料核对日期、律所默认、案件同步、只读案件卡 | [19 多法域与同步](references/19-jurisdictions-sync.md) |

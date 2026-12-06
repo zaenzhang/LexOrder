@@ -1,3 +1,4 @@
+import { getLexorderEngineRuntime } from "./lexorder/engine/runtime.js";
 import { createLexorderDailyNotifier } from "./lexorder/notify/index.js";
 import { closeLexorderMailMcp } from "./lexorder/mail/runtime-config.js";
 import { createCnTranscriptionRegistry } from "./lexorder/transcription/provider.js";
@@ -1364,6 +1365,7 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
     invalidateRawHttpTrust: () => rawHttpTransport?.rotate(),
     stop: async () => {
       for (const stop of backgroundStops.splice(0).reverse()) stop();
+      await getLexorderEngineRuntime(config).closeAll();
       await closeLexorderMailMcp(config);
       await originalImageCleanup?.close();
       await agentSandbox.stop();

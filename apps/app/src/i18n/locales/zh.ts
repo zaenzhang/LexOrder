@@ -6,6 +6,12 @@
  */
 
 export default {
+  "lexorder.engine.title": "律迹引擎",
+  "lexorder.engine.enabled": "启用律迹引擎",
+  "lexorder.engine.rebuilding": "正在重建…",
+  "lexorder.engine.rebuild": "在本机重建引擎案卷",
+  "lexorder.engine.refreshing": "正在刷新…",
+  "lexorder.engine.refresh": "刷新状态",
   "lexorder.multi_cite_date_hint": "留空先用案件的资料核对日期；案件未设置时，使用北京时间当天。",
   "lexorder.multi_cite_no_profiles": "没有可用引注档案，尚无法核对",
   "lexorder.multi_cite_no_references": "所选档案范围内未识别到引用",

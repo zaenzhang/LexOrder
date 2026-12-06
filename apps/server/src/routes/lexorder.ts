@@ -1,3 +1,4 @@
+import { registerLexorderEngineRoutes } from "../lexorder/engine/routes.js";
 import { readLexorderOrgDefaults, initializeMatterLegalContext } from "../lexorder/org-defaults.js";
 import { NewMatterLegalContextInitializationSchema } from "../lexorder/org-defaults-schema.js";
 import { readCaseCard } from "../lexorder/matter/case-card.js";
@@ -682,4 +683,5 @@ registerCorrespondenceRoutes({
   });
   registerClaimEvidenceRoutes(options);
   registerChronologyRoutes(options);
+  registerLexorderEngineRoutes(options);
 }

@@ -5,6 +5,12 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 export default {
+  "lexorder.engine.title": "Lexorder engine",
+  "lexorder.engine.enabled": "Enable Lexorder engine",
+  "lexorder.engine.rebuilding": "Rebuilding…",
+  "lexorder.engine.rebuild": "Rebuild the engine case on this device",
+  "lexorder.engine.refreshing": "Refreshing…",
+  "lexorder.engine.refresh": "Refresh status",
   "lexorder.multi_cite_date_hint": "Leave blank to use the matter’s verification date, or today in Beijing if none is set.",
   "lexorder.multi_cite_no_profiles": "No citation profiles are available for verification",
   "lexorder.multi_cite_no_references": "No citations recognized within the selected profiles",
