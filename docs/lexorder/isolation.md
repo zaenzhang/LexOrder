@@ -19,7 +19,7 @@ Linux 和 macOS 的服务端配置默认在 `~/.config/lexorder`，遵循 `XDG_C
 
 安装包默认没有自动更新源，设置中的检查更新显示不可用。配置更新源后，安装版读取对应平台的更新清单。开发版始终保持自动更新不可用。
 
-在启动安装版之前设置环境变量。例如在 PowerShell 中：
+可以在 PowerShell 中用以下方式为本次启动设置环境变量。
 
 ```powershell
 $env:LEXORDER_UPDATE_FEED_URL = 'https://updates.example.com/lexorder'
@@ -29,6 +29,10 @@ $env:LEXORDER_RELEASE_REPOSITORY = 'your-org/your-repo'
 - `LEXORDER_UPDATE_FEED_URL` 指向包含更新清单的目录。Windows x64 的清单名为 `latest.yml`，ARM64 为 `latest-arm64.yml`。仅配置这个变量时，更新检查直接读取该目录。
 - `LEXORDER_RELEASE_REPOSITORY` 为可选的 GitHub `owner/repo`。配置后，发布页、版本元数据和 GitHub 回退地址使用此仓库，资产匹配 `lexorder-<os>-<arch>-<version>` 前缀。此变量本身不启用自动更新。
 - 两个变量都为空时，架构下载帮助仍使用 LegalWork 的原有地址。安装包叠加配置不指定发布源，运行时变量负责选择更新地址。
+
+## 订阅与遥测
+
+订阅和遥测开关在 `packages/types/src/lexorder-flags.ts` 中定义，默认均为关闭。默认构建直接开放助手和转写功能，界面隐藏订阅、升级和遥测同意选项，遥测密钥为空。
 
 ## 手工带入旧案件
 

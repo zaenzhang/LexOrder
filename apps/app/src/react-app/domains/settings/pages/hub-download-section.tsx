@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FirmHubItem, FirmHubSkillFile } from "@legalwork/types/firm-hub";
@@ -32,6 +33,7 @@ import {
   useEigenweltEntitlements,
 } from "@/react-app/domains/connections/eigenwelt-entitlements";
 import { FIRM_HUB_QUERY_KEY, useFirmHub } from "@/react-app/domains/connections/firm-hub";
+import { usePremiumUpsell } from "@/react-app/domains/recorder/premium-upsell-context";
 import { WORKFLOWS_PER_PAGE, WorkflowPagination } from "./workflow-pagination";
 import { IntegrationEmptyState, IntegrationLibraryRow, IntegrationLibrarySearchContext, useIntegrationLibraryLayout } from "./integration-library";
 import { FirmSkillDialog } from "./firm-skill-dialog";
@@ -139,6 +141,7 @@ export function HubDownloadSection({
   const librarySearch = useContext(IntegrationLibrarySearchContext);
   const search = librarySearch.query.trim().toLowerCase();
   const source = layout?.source ?? "all";
+  const upsell = usePremiumUpsell();
   const entitlementsQuery = useEigenweltEntitlements({ client: legalworkClient, workspaceId });
   const entitled = hasEigenweltFeature(entitlementsQuery.data?.entitlements, meta.feature);
   // Connected = we have a workspace to install into. Entitled = the firm has an
@@ -286,7 +289,28 @@ export function HubDownloadSection({
   const libraryEmpty = <IntegrationEmptyState icon={LibraryIcon} title={search ? t(kind === "workflow" ? "workflows.no_matches" : kind === "review_set" ? "review.library_empty" : "integrations.no_skill_matches") : meta.empty} description={search ? t("integrations.search_hint") : undefined} />;
   if (!connected) return library && (source === "team" || !librarySearch.hasOtherResults) ? libraryEmpty : null;
 
-  if (!entitled) return library && (source === "team" || !librarySearch.hasOtherResults) ? libraryEmpty : null;
+  if (!entitled && !lexorderFlags.subscription) return library && (source === "team" || !librarySearch.hasOtherResults) ? libraryEmpty : null;
+  // Connected but not on Plus: show the upsell, which opens the Plus modal.
+  if (!entitled) {
+    if (library && source !== "team") return librarySearch.hasOtherResults ? null : libraryEmpty;
+    return (
+      <div className="space-y-2">
+        {!library ? <div className="flex items-center gap-2 text-ink">
+          {meta.icon}
+          <h3 className="text-md font-semibold">{meta.title}</h3>
+        </div> : null}
+        {!library && meta.description ? <p className="text-sm text-subtext">{meta.description}</p> : null}
+        <button
+          type="button"
+          onClick={() => upsell.open()}
+          className="flex w-full flex-col items-start gap-1 rounded-2xl border border-dashed border-subtle bg-sunken/40 px-4 py-5 text-left transition-colors hover:border-brand/50 hover:bg-hover"
+        >
+          <span className="text-sm font-medium text-ink">{t("firm_hub.upsell_title")}</span>
+          <span className="text-xs text-subtext">{t("firm_hub.upsell_body")}</span>
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className={library ? "space-y-1 empty:hidden" : kind === "workflow" ? "flex h-full min-h-0 flex-col gap-2" : "space-y-2"}>

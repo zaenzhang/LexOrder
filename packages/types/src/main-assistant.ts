@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { lexorderFlags } from "./lexorder-flags.js";
 
 // Keep legacy choices valid for saved profiles and historical message attribution.
 export const AssistantAvatarIconSchema = z.enum(["flower", "professional_owl", "professional_fox", "professional_bear", "cat", "dog", "rabbit", "bear", "fox", "bird"]);
@@ -139,10 +140,13 @@ Gather high-priority actionable emails through authorized connected email tools 
 
 Save a Markdown file in this Assistant project's briefings folder named YYYY-MM-DD.md using the actual local date. Include a dated heading, a concise summary, and a Markdown checkbox todo list grouped by matter, with priority group, recorded owner/due date and source/task links on each item. Reconcile today's file on retries instead of duplicating items, preserve user-added notes and checked items, and keep previous dates' files. Do not include a coverage or limitations section, a list of checked or unchecked records, or an audit of tool usage. If missing information affects a specific action, mention it briefly on that item. Do not claim verification for information you could not read. Verify the saved file and the task creation responses, then call legalwork_assistant_share_file with the saved path and a clear title to show its file card. Reply here briefly with the important actions. If no verified todos remain, save and report that explicitly. If the briefing cannot be prepared or saved, say so briefly.`;
 
-/** The Assistant is available without a subscription. */
-export function hasAssistantSubscription(_view: {
+/** Assistant is included with an entitled AI plan, independently of BYOK models. */
+export function hasAssistantSubscription(view: {
   connected: boolean;
   entitlements?: { plan: string | null; subscriptionStatus: string | null } | null;
 } | null | undefined): boolean {
-  return true;
+  if (!lexorderFlags.subscription) return true;
+  const plan = view?.entitlements;
+  return Boolean(view?.connected && plan && (plan.plan === "plus" || plan.plan === "pro" || plan.plan === "max")
+    && ["active", "trialing", "past_due"].includes(plan.subscriptionStatus ?? ""));
 }

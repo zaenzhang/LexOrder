@@ -1,0 +1,35 @@
+import { lexorderFlags } from "./native-shared-values.js";
+import { afterEach, beforeEach, expect, test } from "bun:test";
+import { hasAssistantSubscription } from "./native-shared-values.js";
+import { assistantRouteRequiresSubscription } from "./assistant-subscription.js";
+
+const originalSubscription = lexorderFlags.subscription;
+beforeEach(() => { lexorderFlags.subscription = true; });
+afterEach(() => { lexorderFlags.subscription = originalSubscription; });
+
+test("Assistant follows Plus/Pro subscriptions when enabled", () => {
+  for (const plan of ["plus", "pro"]) {
+    for (const subscriptionStatus of ["active", "trialing", "past_due"]) {
+      expect(hasAssistantSubscription({ connected: true, entitlements: { plan, subscriptionStatus } })).toBe(true);
+    }
+    for (const subscriptionStatus of [null, "canceled", "unpaid", "incomplete", "incomplete_expired", "paused"]) {
+      expect(hasAssistantSubscription({ connected: true, entitlements: { plan, subscriptionStatus } })).toBe(false);
+    }
+  }
+  for (const plan of [null, "sync", "free", "unknown"]) {
+    expect(hasAssistantSubscription({ connected: true, entitlements: { plan, subscriptionStatus: "active" } })).toBe(false);
+  }
+  expect(hasAssistantSubscription({ connected: false, entitlements: { plan: "pro", subscriptionStatus: "active" } })).toBe(false);
+  expect(hasAssistantSubscription({ connected: true, entitlements: null })).toBe(false);
+  expect(hasAssistantSubscription(undefined)).toBe(false);
+});
+
+test("Assistant routes gate work but leave saved history and stop controls reachable", () => {
+  for (const path of ["/assistant/current", "/assistant/delegate", "/assistant/follow-up", "/assistant/briefing", "/assistant/tool-access"])
+    expect(assistantRouteRequiresSubscription("POST", path)).toBe(true);
+  for (const path of ["/assistant/projects", "/assistant/tasks", "/assistant/sessions/search"])
+    expect(assistantRouteRequiresSubscription("GET", path)).toBe(true);
+  expect(assistantRouteRequiresSubscription("POST", "/assistant/session-control")).toBe(false);
+  for (const path of ["/assistant", "/assistant/history", "/assistant/settings", "/assistant/activity", "/workspaces"])
+    expect(assistantRouteRequiresSubscription("GET", path)).toBe(false);
+});

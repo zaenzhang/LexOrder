@@ -16,7 +16,9 @@ import type { SessionCostSummary } from "@legalwork/types/session-cost";
 import type { AssistantAvatarIcon, AssistantOnboardingState, AssistantProfile, AssistantSettings, AssistantSettingsCatalog, AssistantAttentionPage, AssistantAttentionItem, AssistantAttentionReply } from "@legalwork/types/main-assistant";
 import type { ScheduledTask, ScheduledTaskInput, ScheduledRun, TaskSchedule } from "@legalwork/types/scheduled-tasks";
 import type { CalculationPresentation } from "@legalwork/types/calculation";
+import type { EigenweltCheckoutSelection } from "@legalwork/types/eigenwelt-checkout";
 import type { CalendarItem, CalendarOccurrence, DeadlineCalculation } from "@legalwork/types/calendar";
+import type { UsageControlAction, UsageControlView } from "@legalwork/types/usage-control";
 import type { OrgPolicyKey } from "@legalwork/types/org-policy";
 import type { OrgPolicyView } from "@legalwork/types/org-policy-view";
 import type { FirmHubSkillFile, FirmHubView } from "@legalwork/types/firm-hub";
@@ -56,6 +58,7 @@ import { desktopFetch, desktopReadFetch, desktopStreamFetch } from "./desktop";
 import { isDesktopRuntime } from "./runtime-env";
 import type { ExecResult, OpencodeConfigFile, WorkspaceInfo, WorkspaceList } from "./desktop";
 import type { ImportedMarketplace, ImportedPlugin } from "./extension-imports";
+import type { EigenweltPlanId } from "./eigenwelt-plans";
 import type {
   BenchmarkCatalogResponse,
   BenchmarkCustomTaskInput,
@@ -1835,6 +1838,16 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
     runtimeVersions: () =>
       requestJson<LegalworkRuntimeSnapshot>(baseUrl, "/runtime/versions", { token, hostToken, timeoutMs: timeouts.status }),
     status: () => requestJson<LegalworkServerDiagnostics>(baseUrl, "/status", { token, hostToken, timeoutMs: timeouts.status }),
+    // Sync analytics consent and our per-launch distinct id; the server
+    // answers with the id now in force (in-memory) for the caller to adopt.
+    setAnalyticsIdentity: (payload: { analyticsEnabled: boolean; distinctId: string }) =>
+      requestJson<{ ok: boolean; distinctId?: string }>(baseUrl, "/analytics/identity", {
+        token,
+        hostToken,
+        method: "PUT",
+        body: payload,
+        timeoutMs: timeouts.status,
+      }),
     getModelCatalogSettings: () =>
       requestJson<{ onlineUpdatesEnabled: boolean }>(baseUrl, "/model-catalog/settings", { token, hostToken, timeoutMs: timeouts.config }),
     setModelCatalogSettings: (onlineUpdatesEnabled: boolean) =>
@@ -2520,13 +2533,22 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
     },
     // Eigenwelt platform connect: the server owns the OAuth loopback + code
     // exchange; the app opens the authorize URL and long-polls for the payload.
-    // `intent` lands a signed-out browser on sign-in.
-    eigenweltOauthStart: (opts?: { intent?: "sign-in" }) =>
+    // `plan` (from the plan screen) sends a firm without a subscription to that
+    // plan's checkout; `intent` lands a signed-out browser on sign-in.
+    eigenweltOauthStart: (opts?: { intent?: "sign-in"; plan?: EigenweltPlanId; checkout?: EigenweltCheckoutSelection }) =>
       requestJson<{ sessionId: string; authorizeUrl: string }>(baseUrl, "/api/eigenwelt/oauth/start", {
         token,
         hostToken,
         method: "POST",
-        ...(opts?.intent ? { body: { intent: opts.intent } } : {}),
+        ...(opts?.intent || opts?.plan
+          ? {
+              body: {
+                ...(opts.intent ? { intent: opts.intent } : {}),
+                ...(opts.plan ? { plan: opts.plan } : {}),
+                ...(opts.checkout ? { checkout: opts.checkout } : {}),
+              },
+            }
+          : {}),
         timeoutMs: timeouts.config,
       }),
     eigenweltOauthWait: (sessionId: string) =>
@@ -2586,8 +2608,15 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
         body: payload,
         timeoutMs: timeouts.accountTransition,
       }),
+    // `refresh: true` forces the server to re-pull entitlements from the
+    // platform NOW (bypassing the access-token skew short-circuit) — used by the
+    // post-checkout "waiting for your subscription" poll so a fresh sub shows up
+    // within seconds instead of on the next lazy token refresh.
+    eigenweltUsage: (workspaceId: string) => requestJson<UsageControlView>(baseUrl,
+      `/workspace/${encodeURIComponent(workspaceId)}/eigenwelt/usage`, { token, hostToken }),
+    eigenweltUsageAction: (workspaceId: string, action: UsageControlAction) => requestJson<unknown>(baseUrl,
+      `/workspace/${encodeURIComponent(workspaceId)}/eigenwelt/usage`, { token, hostToken, method: "POST", body: action }),
     supportContact: (signal?: AbortSignal) => requestJson<{ contact: SupportContact | null }>(baseUrl, "/support/contact", { hostToken, signal }),
-    // `refresh: true` forces the server to re-pull entitlements from the platform now.
     eigenweltEntitlements: (workspaceId: string, opts?: { refresh?: boolean }) =>
       requestJson<EigenweltEntitlementsView>(
         baseUrl,

@@ -129,7 +129,7 @@ To support gradual updates, the updater creates a random installation ID at the 
 
 Workspace files and local processing remain on the selected worker, but provider requests and connector actions can transmit task data to the chosen service. Local transcription runs on-device; cloud transcription and Voice Mode transmit audio to their selected services. Shared projects, wiki sharing and published calendar feeds also copy the chosen data to the firm's service. Ordinary connected storage is not automatically ingested into a knowledge index.
 
-LegalWork does not send usage analytics. **Settings > Privacy** controls online model-catalog updates, which refresh provider/model metadata and do not download a local transcription model. These settings are separate from network access needed for a provider or connector. App-hiding controls live under Recorder > Meetings. They affect visibility, not provider data handling.
+Usage analytics are disabled in Lexorder. Builds with telemetry enabled show a consent choice on the welcome screen and in **Settings > Privacy**. **Settings > Privacy** also controls online model-catalog updates, which refresh provider/model metadata and do not download a local transcription model. These settings are separate from network access needed for a provider or connector. App-hiding controls live under Recorder > Meetings. They affect visibility, not provider data handling.
 
 Related: [Localization](localization.md), [Audio](audio.md), [Troubleshooting](troubleshooting.md).
 

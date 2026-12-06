@@ -3,7 +3,8 @@
  * device was replaced or revoked) must surface as "sign in again", not as the
  * raw 401 body, on both chat error paths (request errors and session errors).
  */
-import { afterEach, describe, expect, spyOn, test } from "bun:test";
+import { lexorderFlags } from "@legalwork/types/lexorder-flags";
+import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { QueryObserver } from "@tanstack/react-query";
 import { getReactQueryClient } from "../src/react-app/infra/query-client";
 import { eigenweltEntitlementsQueryKey, eigenweltEntitlementsQueryOptions } from "../src/react-app/domains/connections/eigenwelt-entitlements";
@@ -20,6 +21,10 @@ import {
   isEigenweltSignInExpiredError,
 } from "../src/react-app/domains/session/sync/eigenwelt-provider-error";
 import { describeOpencodeSessionError } from "../src/react-app/domains/session/sync/usechat-adapter";
+
+const originalSubscription = lexorderFlags.subscription;
+beforeEach(() => { lexorderFlags.subscription = true; });
+afterEach(() => { lexorderFlags.subscription = originalSubscription; });
 
 const LITELLM_MODEL_OFF_BODY =
   '{"error":{"message":"team not allowed to access model. This team can only access models=[\'Eigenwelt Europe\']. Tried to access Eigenwelt US","type":"team_model_access_denied","param":"model","code":"403"}}';
@@ -117,6 +122,113 @@ describe("describeOpencodeSessionError", () => {
   });
 });
 
+
+describe("subscription expiry recovery", () => {
+  function expiredAccount() {
+    getReactQueryClient().setQueryData(eigenweltEntitlementsQueryKey(), {
+      connected: true,
+      platformURL: "https://platform.example.test",
+      account: { orgName: "Example Firm" },
+      entitlements: { plan: null, subscriptionStatus: "canceled", features: [], seats: 3 },
+    });
+  }
+
+  test("a lapsed subscription is not blamed on sign-in or an administrator", () => {
+    expiredAccount();
+    const text = describeOpencodeSessionError({ name: "APIError", data: {
+      message: "Forbidden", statusCode: 403, responseBody: LITELLM_MODEL_OFF_BODY,
+    } }, "Session failed", "eigenwelt");
+    expect(text).toContain(t("ai_plans.title_ended"));
+    expect(text).toContain("Example Firm");
+    expect(text).toContain("Restart a plan");
+    expect(text).not.toContain(eigenweltSignInExpiredMessage());
+    expect(text).not.toContain(eigenweltModelDisabledMessage());
+    expect(text).not.toContain("403");
+    expect(text).not.toContain("team_model_access_denied");
+  });
+
+  test("the same expiry is explained when OpenCode only sends a string", () => {
+    expiredAccount();
+    expect(describeOpencodeSessionError(new Error(LITELLM_MODEL_OFF_BODY), "Session failed", "eigenwelt")).toContain(t("ai_plans.title_ended"));
+  });
+
+  test("an unclassified Eigenwelt 403 does not tell the user to sign in again", () => {
+    const text = describeOpencodeSessionError({ data: {
+      message: "Forbidden", statusCode: 403, responseBody: "<html>403 Forbidden</html>",
+    } }, "Session failed", "eigenwelt");
+    expect(text).toBe(t("session_route.model_unavailable"));
+  });
+
+  test("a subscription-required response has renewal guidance", () => {
+    const text = describeOpencodeSessionError({ data: {
+      statusCode: 403, providerID: "eigenwelt", responseBody: '{"code":"subscription_required"}',
+    } });
+    expect(text).toContain(t("ai_plans.title_ended"));
+    expect(text).not.toContain("subscription_required");
+  });
+
+  test("an unrelated provider keeps its own access error despite the expired Eigenwelt plan", () => {
+    expiredAccount();
+    const text = describeOpencodeSessionError({ data: {
+      statusCode: 403, providerID: "openai", message: "Forbidden", responseBody: "OpenAI access denied",
+    } });
+    expect(text).toContain("OpenAI access denied");
+    expect(text).not.toContain(t("ai_plans.title_ended"));
+  });
+
+  test("a denial refreshes a recently cached active plan and opens the ended-plan screen", async () => {
+    const queryClient = getReactQueryClient();
+    const account = { userId: "user_1", userName: null, userEmail: null, orgId: "org_1", orgName: "Example Firm" };
+    const initial: EigenweltEntitlementsView = {
+      connected: true, account, platformURL: "https://platform.example.test",
+      entitlements: { plan: "pro", subscriptionStatus: "active", trialEndsAt: null, seats: 3,
+        features: ["premium_models"],
+        usage: { window: "week", allowanceCents: 100, remainingCents: 100, usedPercent: 0, resetsAt: null,
+          dailyAllowanceCents: 100, dailyRemainingCents: 100, extraUsageEnabled: false, prepaidBalanceCents: 0 },
+      },
+    };
+    const expired: EigenweltEntitlementsView = {
+      ...initial,
+      entitlements: initial.entitlements ? { ...initial.entitlements, plan: null, subscriptionStatus: "canceled", features: [] } : null,
+    };
+    const requests: string[] = [];
+    const server = Bun.serve({ port: 0, fetch(request) {
+      const url = new URL(request.url);
+      requests.push(`${url.pathname}${url.search}`);
+      return Response.json(url.searchParams.get("refresh") === "1" ? expired : initial);
+    } });
+    const options = eigenweltEntitlementsQueryOptions({
+      client: createLegalworkServerClient({ baseUrl: server.url.href }), workspaceId: "workspace_1",
+    });
+    const now = Date.now();
+    const clock = spyOn(Date, "now").mockReturnValue(now + 60_000);
+    queryClient.setQueryData(options.queryKey, initial);
+    const observer = new QueryObserver(queryClient, options);
+    let unsubscribe = () => {};
+    try {
+      const refreshed = new Promise<void>((resolve) => {
+        unsubscribe = observer.subscribe((result) => {
+          if (result.data?.entitlements?.subscriptionStatus === "canceled") resolve();
+        });
+      });
+      const error = { statusCode: 403, providerID: "eigenwelt", responseBody: LITELLM_MODEL_OFF_BODY };
+      describeOpencodeSessionError(error);
+      describeOpencodeSessionError(error);
+      await refreshed;
+      expect(requests).toEqual(["/workspace/workspace_1/eigenwelt/entitlements?refresh=1"]);
+      const view = queryClient.getQueryData<EigenweltEntitlementsView>(options.queryKey);
+      expect(aiAccessState({ connectedProviders: [{ id: "eigenwelt", models: { claude: {} } }],
+        eigenwelt: view, signedInBefore: true })).toBe("ended");
+      expect(describeOpencodeSessionError(error)).toContain(t("ai_plans.title_ended"));
+      expect(aiAccessState({ connectedProviders: [{ id: "openai", models: { gpt: {} } }],
+        eigenwelt: view, signedInBefore: true })).toBe("ready");
+    } finally {
+      unsubscribe();
+      clock.mockRestore();
+      server.stop(true);
+    }
+  });
+});
 
 // These are generic LiteLLM errors, also returned by custom providers.
 test("unknown and custom providers never receive Eigenwelt account recovery advice", () => {

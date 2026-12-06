@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { useId, useState } from "react";
 import { FolderOpen, FolderPlus, Loader2, X } from "lucide-react";
 
@@ -6,6 +7,7 @@ import { contentLocale, t } from "@/i18n";
 import { Page, PageTitlebarRegion } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { folderNameFromPath } from "@/react-app/shell/route-workspaces";
 import type { CreateProjectInput } from "../workspace/create-project-modal";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -26,6 +28,8 @@ type WelcomePageProps = {
   busyPhase?: ProjectCreatePhase | null;
   error?: string | null;
   totalSteps: number;
+  analyticsEnabled: boolean;
+  onAnalyticsChange: (enabled: boolean) => void;
 };
 
 export function WelcomePage(props: WelcomePageProps) {
@@ -112,6 +116,14 @@ export function WelcomePage(props: WelcomePageProps) {
             </form>
           </div>
         </main>
+        {lexorderFlags.telemetry && (
+          <footer className="flex justify-center">
+            <label className="flex cursor-pointer items-start gap-3 text-xs leading-5 text-muted-foreground">
+              <Switch aria-label={t("welcome.analytics_aria")} checked={props.analyticsEnabled} onCheckedChange={props.onAnalyticsChange} disabled={disabled} className="data-checked:border-transparent data-checked:bg-foreground" />
+              {t("welcome.analytics_body")}
+            </label>
+          </footer>
+        )}
       </div>
     </Page>
   );

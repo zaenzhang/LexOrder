@@ -1,3 +1,4 @@
+import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { providerListQueryKey } from "@/react-app/infra/provider-list-query";
 import { ProjectFileImportContext } from "./react-app/domains/workspace/use-project-file-import";
 import { WorkspaceWindowButton } from "./react-app/domains/session/panel/workspace-window-button";
@@ -18,6 +19,7 @@ import { AssistantSettingsSchema, DEFAULT_ASSISTANT_SETTINGS, DEFAULT_ASSISTANT_
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, MemoryRouter, useLocation, useNavigate } from "react-router-dom";
+import { AssistantUpgradeModal } from "@/react-app/shell/assistant-upgrade";
 import { AssistantIntroModal } from "@/react-app/shell/assistant-intro";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
@@ -45,10 +47,14 @@ import { TimeWorkspacePanels } from "./react-app/domains/back-office/time-worksp
 import { TimeWorkspaceChat } from "./react-app/domains/back-office/time-workspace-chat";
 import "./react-app/domains/back-office/timesheet-workday.css";
 import { SessionPage } from "@/react-app/domains/session/chat/session-page";
+import { ProviderAuthModal } from "@/react-app/domains/connections/provider-auth";
+import { AiPlansOverlay } from "@/react-app/domains/onboarding/ai-plans-overlay";
+import type { AiPlansVariant } from "@/app/lib/eigenwelt-access";
 import { seedSessionState, snapshotKey, transcriptKey } from "@/react-app/domains/session/sync/session-sync";
 import { seedPermissionState, seedQuestionState } from "@/react-app/domains/session/sync/interaction-state";
 import { useSessionActivityStore } from "@/react-app/domains/session/status/session-activity-store";
 import { getReactQueryClient } from "@/react-app/infra/query-client";
+import { eigenweltEntitlementsQueryKey } from "@/react-app/domains/connections/eigenwelt-entitlements";
 import { LocalProvider } from "@/react-app/kernel/local-provider";
 import { LegalworkControlProvider } from "@/react-app/shell/control/control-provider";
 import { ShellConfigProvider } from "@/react-app/shell/shell-config";
@@ -61,6 +67,7 @@ import { CalendarView } from "@/react-app/domains/calendar/calendar-view";
 import { AppHome } from "@/react-app/domains/session/home/app-home";
 import { submitHomeMessage, type PendingHomeMessage } from "@/react-app/domains/session/home/home-submission";
 import { providerUsageLimitErrorText } from "@/app/lib/provider-usage-limit";
+import { organizationRequestLimit, usageLimitFixture } from "@/react-app/design-system/usage-limit-fixture";
 import { chatModelKey, useSessionModelStore } from "@/react-app/domains/session/chat/session-model-store";
 
 if (!import.meta.env.DEV) throw new Error("The session fixture is available only in development.");
@@ -74,14 +81,42 @@ const captionHeight = previewParams.has("tall-titlebar") ? 64 : 44;
 if (platform === "mac" || platform === "windows") document.documentElement.classList.add("legalwork-electron", `legalwork-platform-${platform}`);
 if (previewParams.has("lang")) setLocale(previewParams.get("lang") === "de" ? "de" : "en");
 if (previewParams.has("theme")) document.documentElement.dataset.theme = previewParams.get("theme") === "dark" ? "dark" : "light";
-const limitParam = previewParams.get("limit");
+// `?subscription=ended&role=member` previews expiry without connected services.
+const subscriptionPreview = lexorderFlags.subscription && previewParams.get("subscription") === "ended";
+const trialPreview = lexorderFlags.subscription && previewParams.has("trial");
+const fundedTrialPreview = previewParams.get("trial") === "member-limit";
+const limitParam = previewParams.get("limit") ?? (subscriptionPreview ? "pro" : trialPreview ? "plus" : null);
 const assistantPreview = previewParams.has("assistant");
 const timekeepingPreview = previewParams.has("timekeeping-chat");
 const keepPreviewWorkspace = () => {};
 const modelSettingsPreview = previewParams.has("model-settings");
 const assistantToday = "2026-10-07";
-const model = { providerID: previewParams.get("provider") ?? "openai", modelID: previewParams.has("composer-layout") ? "GPT-5.6 Terra" : "Preview model" };
+const limitPlan = limitParam === "sync" || limitParam === "plus" || limitParam === "pro" ? limitParam : null;
+const model = { providerID: previewParams.get("provider") ?? (trialPreview ? "eigenwelt" : "openai"), modelID: previewParams.has("composer-layout") ? "GPT-5.6 Terra" : "Preview model" };
+const requestTooLarge = previewParams.has("requestTooLarge");
 const searchLimitPreview = previewParams.has("search-limit");
+const limitFixture = usageLimitFixture(limitPlan, previewParams.get("role") !== "member", searchLimitPreview ? "eigenwelt" : model.providerID, requestTooLarge);
+const upgradePreview = previewParams.get("upgrade");
+const topUpPreview = previewParams.get("topup") ?? (trialPreview ? "success" : null);
+const intentPreview = requestTooLarge ? "request" : fundedTrialPreview ? "personal" : previewParams.get("intent");
+let topUpPending: { operationId: string; amountCents: number } | null = null;
+let topUpReadyAt = 0;
+let topUpQuote: { status: "requires_confirmation"; operationId: string; amountCents: number; taxCents: number; totalCents: number } | null = null;
+let failNextUsageRead = false;
+let hostedUpgrade: { plan: "plus" | "pro" | "max"; readyAt: number } | null = null;
+if (upgradePreview) limitFixture.usage.me.blockedReason = "wallet_empty";
+if (topUpPreview) {
+  limitFixture.usage.walletCents = 0;
+  limitFixture.usage.me.blockedReason = "wallet_empty";
+  limitFixture.usage.me.extraUsedCents = 0;
+  limitFixture.usage.me.extraRemainingCents = 0;
+}
+if (intentPreview === "personal" || intentPreview === "organization" || intentPreview === "enable") {
+  limitFixture.usage.me.blockedReason = intentPreview === "personal" ? "member_limit" : intentPreview === "organization" ? "organization_limit" : "extra_disabled";
+  if (intentPreview !== "personal") limitFixture.usage.me.extraUsedCents = 0;
+  if (intentPreview === "organization") limitFixture.usage.orgExtraLimitCents = limitFixture.usage.orgExtraUsedCents;
+  if (intentPreview === "enable") limitFixture.usage.extraEnabled = false;
+}
 const workspace: WorkspaceInfo = {
   id: "visual-workspace", name: "Northstar Legal", displayName: "Northstar Legal",
   path: "/workspaces/northstar-legal", preset: "starter", workspaceType: "local",
@@ -97,6 +132,36 @@ const reply = "I've reviewed the sample terms and organized the key points.\n\n#
 const snapshots = new Map<string, LegalworkSessionSnapshot>();
 const queryClient = getReactQueryClient();
 queryClient.setDefaultOptions({ queries: { retry: false, refetchOnWindowFocus: false } });
+if (trialPreview && limitFixture.entitlements.entitlements) {
+  const endsAt = new Date(now + 3 * 86_400_000).toISOString();
+  limitFixture.usage.trial = { endsAt };
+  limitFixture.usage.billingInterval = previewParams.has("annual") ? "year" : "month";
+  limitFixture.usage.me.allowanceCents = limitPlan === "pro" ? 7000 : 2900;
+  limitFixture.usage.me.extraLimitCents = 0;
+  limitFixture.usage.me.baseExtraLimitCents = 0;
+  limitFixture.usage.me.resetsAt = endsAt;
+  limitFixture.usage.extraEnabled = false;
+  limitFixture.usage.me.blockedReason = "extra_disabled";
+  if (fundedTrialPreview) {
+    limitFixture.usage.walletCents = 2500;
+    limitFixture.usage.extraEnabled = true;
+    limitFixture.usage.me.baseExtraLimitCents = 1500;
+    limitFixture.usage.me.extraLimitCents = 1500;
+    limitFixture.usage.me.extraUsedCents = 1500;
+    limitFixture.usage.me.blockedReason = "member_limit";
+  }
+  limitFixture.entitlements.entitlements.subscriptionStatus = "trialing";
+  limitFixture.entitlements.entitlements.trialEndsAt = endsAt;
+  queryClient.setQueryData(eigenweltEntitlementsQueryKey(), limitFixture.entitlements);
+}
+if (subscriptionPreview && limitFixture.entitlements.account && limitFixture.entitlements.entitlements) {
+  limitFixture.entitlements.account.orgRole = limitFixture.usage.isAdmin ? "org:admin" : "org:member";
+  limitFixture.entitlements.entitlements.subscriptionStatus = "canceled";
+  limitFixture.entitlements.entitlements.features = [];
+  limitFixture.usage.enabled = false;
+  limitFixture.usage.me.blockedReason = null;
+  queryClient.setQueryData(eigenweltEntitlementsQueryKey(), limitFixture.entitlements);
+}
 if (previewParams.has("review-checks")) {
   for (const directory of [workspace.path, otherWorkspace.path]) queryClient.setQueryData(providerListQueryKey({ baseUrl: "https://legalwork-preview.invalid/opencode", directory }), {
     all: [{ id: model.providerID, name: "Preview models", source: "api", models: { [model.modelID]: { id: model.modelID, name: model.modelID, capabilities: { reasoning: false } }, "Drafting model": { id: "Drafting model", name: "Drafting model", capabilities: { reasoning: false } } } }], connected: [model.providerID], default: { [model.providerID]: model.modelID },
@@ -341,7 +406,10 @@ if (limitParam) {
         state: { status: "error", input: { query: "§ 203 StGB" }, time: { start: now, end: now + 1 },
           error: 'Web search is blocked because your AI allowance or spending limit has been reached. Eigenwelt usage limit: {"reason":"member_limit","requiredMicros":1,"availableMicros":0}' } }],
     } : message.info.role === "assistant" ? {
-      ...message, parts: [], info: { ...message.info, error: { name: "UnknownError", data: { message: providerUsageLimitErrorText(model.providerID, null) } } },
+      ...message, parts: [], info: { ...message.info, error: subscriptionPreview ? {
+        name: "APIError", data: { statusCode: 403, providerID: "eigenwelt", message: "Forbidden",
+          responseBody: '{"error":{"message":"team not allowed to access model","type":"team_model_access_denied"}}' },
+      } : { name: "UnknownError", data: { message: providerUsageLimitErrorText(model.providerID, requestTooLarge ? organizationRequestLimit : null) } } },
     } : message),
   });
   if (previewParams.has("continued")) {
@@ -458,6 +526,101 @@ if (new URLSearchParams(window.location.search).get("memory") === "large") {
 }
 const previewNotice = () => { toast("Visual preview", { description: "This action needs the running desktop app or a connected service." }); };
 
+// `?plans=new|signed-out|ended|no-models|onboarding` lays the plan screen over
+// the session. Sign-in and upgrades are simulated: nothing leaves the page
+// except a blank tab where the platform would open.
+const PLAN_VARIANTS: AiPlansVariant[] = ["new", "signed-out", "ended", "no-models"];
+const plansParam = new URLSearchParams(window.location.search).get("plans");
+const initialPlans: { variant: AiPlansVariant; onboarding: boolean } | null =
+  plansParam === "onboarding"
+    ? { variant: "new", onboarding: true }
+    : PLAN_VARIANTS.includes(plansParam as AiPlansVariant)
+      ? { variant: plansParam as AiPlansVariant, onboarding: false }
+      : null;
+const previewAccount = { email: "anna.berg@kanzlei-berg.de", firmName: "Kanzlei Berg" };
+const previewDelay = (ms: number, cancelled: () => boolean) =>
+  new Promise<boolean>((resolve) => {
+    const started = Date.now();
+    const tick = () => {
+      if (cancelled()) resolve(false);
+      else if (Date.now() - started >= ms) resolve(true);
+      else window.setTimeout(tick, 200);
+    };
+    tick();
+  });
+
+function PlansPreview() {
+  const [plans, setPlans] = useState(initialPlans);
+  const [providersOpen, setProvidersOpen] = useState(previewParams.get("connect") === "openai");
+  const upgradeChecks = useRef(0);
+  if (!plans) return null;
+  const close = () => window.setTimeout(() => setPlans(null), 1_200);
+  return (
+    <>
+      <AiPlansOverlay
+        assistantUpgrade={previewParams.has("assistant-plans")}
+        mode={plans.onboarding ? "onboarding" : "gate"}
+        variant={plans.variant}
+        account={plans.variant === "new" ? null : previewAccount}
+        serverReady
+        onStartSignIn={async () => ({ authorizeUrl: "about:blank", sessionId: "preview" })}
+        onWaitSignIn={async (_sessionId, opts) => {
+          const done = await previewDelay(8_000, opts.cancelled);
+          return done ? { connected: true } : { connected: false, cancelled: true };
+        }}
+        onSignedIn={close}
+        onBringOwnModel={() => setProvidersOpen(true)}
+        onOpenBilling={previewNotice}
+        onCheckModels={async () => {
+          // The third check finds the upgraded plan.
+          upgradeChecks.current += 1;
+          if (upgradeChecks.current < 3) return false;
+          close();
+          return true;
+        }}
+        onUseOtherAccount={async () => setPlans({ ...plans, variant: "new" })}
+        onBack={plans.onboarding || previewParams.has("assistant-plans") ? previewNotice : undefined}
+        onOpenUpdates={previewNotice}
+      />
+      {providersOpen ? (
+        <ProviderAuthModal
+          open
+          allowChatGptSubscription={limitPlan !== null}
+          loading={false}
+          submitting={false}
+          error={null}
+          preferredProviderId={previewParams.get("connect") === "openai" ? "openai" : undefined}
+          providers={[
+            { id: "openai", name: "OpenAI", env: [] },
+            { id: "anthropic", name: "Anthropic", env: [] },
+            { id: "mistral", name: "Mistral", env: [] },
+          ]}
+          connectedProviderIds={[]}
+          authMethods={{
+            openai: [{ type: "oauth", label: "ChatGPT Plus/Pro (browser)", methodIndex: 0 }, { type: "api", label: "API key", methodIndex: 1 }],
+            anthropic: [{ type: "api", label: "API key" }],
+            mistral: [{ type: "api", label: "API key" }],
+          }}
+          onSelect={async (providerId, methodIndex) => {
+            throw new Error(`Preview only: ${providerId} sign-in method ${methodIndex} selected. No account is connected.`);
+          }}
+          onSubmitApiKey={async () => {
+            // A connected provider makes a model usable: the plan screen goes.
+            setProvidersOpen(false);
+            setPlans(null);
+          }}
+          onSubmitCustomProvider={async () => {
+            setProvidersOpen(false);
+            setPlans(null);
+          }}
+          onSubmitOAuth={async () => ({ connected: false })}
+          onClose={() => setProvidersOpen(false)}
+        />
+      ) : null}
+    </>
+  );
+}
+
 // Unimplemented operations point only at the reserved .invalid domain. No
 // existing server connection or provider credential is used by this fixture.
 const previewReview = SavedReviewSchema.parse({
@@ -532,7 +695,122 @@ const fixtureClient: LegalworkServerClient = {
   sessionMessageQueue: async (workspaceId, sessionId) => ({ workspaceId, sessionId, revision: 0, paused: false, entries: [], completedIds: [] }),
 
   assistantAttention: async () => ({ items: [], nextCursor: null, unavailable: [] }),
-  eigenweltEntitlements: async () => ({ connected: false, platformURL: null, account: null, entitlements: null }),
+  eigenweltEntitlements: async () => limitFixture.entitlements,
+  eigenweltUsage: async () => {
+    if (failNextUsageRead) { failNextUsageRead = false; throw new Error("Simulated usage refresh failure"); }
+    return limitFixture.usage;
+  },
+  eigenweltUsageAction: async (_workspaceId, action) => {
+    if (trialPreview && action.action === "trialSubscription") {
+      const quoteId = "215d5d04-97a9-431e-9ae7-67112023a0d4";
+      if (action.preview) return { quoteId, recurringAmountCents: previewParams.has("annual") ? limitPlan === "pro" ? 82800 : 34800 : limitPlan === "pro" ? 8900 : 3900, seatCount: 1, amountCents: previewParams.has("annual") ? limitPlan === "pro" ? 98532 : 41412 : limitPlan === "pro" ? 10591 : 4641, billingInterval: limitFixture.usage.billingInterval };
+      const allowance = limitPlan === "pro" ? 7000 : 3000;
+      const me = { ...limitFixture.usage.me, allowanceCents: allowance, remainingCents: allowance, availableMicros: allowance*10_000, blockedReason: null };
+      limitFixture.usage = { ...limitFixture.usage, trial: null, me, members: [me] };
+      return { status: "paid", quoteId };
+    }
+    if (intentPreview && (action.action === "increaseLimit" || action.action === "enableExtraUsage")) {
+      const previous = limitFixture.usage;
+      const personal = action.action === "increaseLimit" && action.scope === "personal";
+      const organization = action.action === "increaseLimit" && action.scope === "organization";
+      const me = { ...previous.me,
+        baseExtraLimitCents: personal ? action.limitCents : previous.me.baseExtraLimitCents,
+        extraLimitCents: personal ? action.limitCents : previous.me.extraLimitCents,
+        inheritsLimit: personal ? false : previous.me.inheritsLimit,
+      };
+      const orgLimit = organization ? action.limitCents : previous.orgExtraLimitCents;
+      const wallet = previewParams.get("intentRecovery") === "blocked" ? 0 : previous.walletCents ?? 0;
+      me.extraRemainingCents = Math.max(0, Math.min(me.extraLimitCents - me.extraUsedCents, orgLimit === null ? Infinity : orgLimit - (previous.orgExtraUsedCents ?? 0), wallet));
+      me.availableMicros = (me.remainingCents + me.extraRemainingCents) * 10_000;
+      me.blockedReason = me.extraRemainingCents > 0 ? null : "wallet_empty";
+      limitFixture.usage = { ...previous, me, members: [me], orgExtraLimitCents: orgLimit, walletCents: wallet,
+        extraEnabled: action.action === "enableExtraUsage" || previous.extraEnabled };
+      failNextUsageRead = previewParams.get("intentRecovery") === "refresh-failed";
+      return { ok: true };
+    }
+    if (action.action === "paymentDetails") {
+      if (topUpPending && Date.now() >= topUpReadyAt) {
+        const me = { ...limitFixture.usage.me,
+          extraRemainingCents: topUpPreview === "blocked" ? 0 : topUpPending.amountCents,
+          blockedReason: topUpPreview === "blocked" ? "member_limit" : null,
+        };
+        limitFixture.usage = { ...limitFixture.usage, me: { ...me, extraLimitCents: topUpPending.amountCents }, members: [me], extraEnabled: true, walletCents: topUpPending.amountCents };
+        topUpPending = null;
+      }
+      return {
+        card: { id: "visual-card", brand: "visa", last4: "4242", expMonth: 9, expYear: 2027 },
+        pendingTopUps: topUpPending ? [topUpPending] : topUpQuote ? [topUpQuote] : [],
+      };
+    }
+    // Explicit dev-only simulation. No payment service, account, or credentials are used.
+    if (action.action === "topUp" && topUpPreview) {
+      topUpPending = { operationId: action.operationId, amountCents: Math.round(action.amountCents / 1.19) };
+      topUpReadyAt = Date.now();
+      return { status: "paid", operationId: action.operationId };
+    }
+    if (action.action === "quoteTopUp" && topUpPreview) {
+      if (topUpPending) return { status: "paid", operationId: topUpPending.operationId };
+      const taxCents = Math.round(action.amountCents * 0.19);
+      topUpQuote = { status: "requires_confirmation", operationId: action.operationId,
+        amountCents: action.amountCents, taxCents, totalCents: action.amountCents + taxCents };
+      return topUpQuote;
+    }
+    if (action.action === "resumeTopUp" && topUpQuote) {
+      if (action.expectedTotalCents === undefined) {
+        if (!action.preview) throw new Error("top_up_confirmation_required");
+        return topUpQuote;
+      }
+      if (action.expectedTotalCents !== topUpQuote.totalCents) throw new Error("top_up_amount_changed");
+      topUpPending = { operationId: topUpQuote.operationId, amountCents: topUpQuote.amountCents };
+      topUpQuote = null;
+      topUpReadyAt = Date.now() + (topUpPreview === "delayed" ? 10_000 : 0);
+      failNextUsageRead = topUpPreview === "refresh-failed";
+      return { status: "paid", operationId: action.operationId };
+    }
+    if (action.action === "cancelTopUp" && topUpQuote) {
+      topUpQuote = null;
+      return { status: "canceled", operationId: action.operationId };
+    }
+    if (action.action === "memberChange" && action.preview) return {
+      quoteId: "visual-quote", amountCents: 1500, recurringAmountCents: 12800, billingInterval: "month",
+      paymentMethodRequired: previewParams.has("no-card"),
+    };
+    if (action.action === "cancelMemberChange" && upgradePreview) {
+      hostedUpgrade = null;
+      return { status: "canceled", quoteId: action.quoteId };
+    }
+    if (action.action === "resumeMemberChange" && hostedUpgrade && Date.now() < hostedUpgrade.readyAt)
+      return { status: "processing", quoteId: action.quoteId };
+    if (action.action === "memberChange" && action.hostedPayment && action.target.kind === "plan" &&
+        (action.target.plan === "plus" || action.target.plan === "pro")) {
+      // Offline simulation of an in-progress invoice payment. It never opens Stripe.
+      hostedUpgrade = { plan: action.target.plan, readyAt: Date.now() + (upgradePreview === "payment-pending" ? Infinity : 15_000) };
+      return { status: "processing", quoteId: "visual-quote" };
+    }
+    if (action.action === "memberChange" && !action.preview && upgradePreview && action.target.kind === "plan" && action.target.plan !== "none") {
+      const used = limitFixture.usage.me.allowanceCents - limitFixture.usage.me.remainingCents;
+      const updated = usageLimitFixture(action.target.plan, true, model.providerID);
+      const remaining = upgradePreview === "blocked" ? 0 : Math.max(0, updated.usage.me.allowanceCents - used);
+      updated.usage.me.remainingCents = remaining;
+      updated.usage.me.blockedReason = remaining > 0 ? null : "wallet_empty";
+      if (updated.entitlements.entitlements) {
+        updated.entitlements.entitlements.usage.remainingCents = remaining;
+        updated.entitlements.entitlements.usage.dailyRemainingCents = remaining;
+      }
+      limitFixture.usage = updated.usage;
+      limitFixture.entitlements = updated.entitlements;
+      failNextUsageRead = upgradePreview === "refresh-failed";
+      return { ok: true };
+    }
+    if (action.action === "resumeMemberChange" && hostedUpgrade) {
+      const updated = usageLimitFixture(hostedUpgrade.plan, true, model.providerID);
+      limitFixture.usage = updated.usage;
+      limitFixture.entitlements = updated.entitlements;
+      hostedUpgrade = null;
+      return { ok: true };
+    }
+    throw new Error("Billing changes and payments are disabled in this visual preview.");
+  },
   mainAssistantHistory: async (before = assistantToday, limit = 14) => {
     if (previewParams.has("onboarding")) return { days: [], nextBefore: null };
     const days = ["2026-10-06", "2026-10-05", "2026-10-04"].filter(date => date < before).map(date => ({ date, sessionId: `assistant-${date}` }));
@@ -626,7 +904,7 @@ function SessionPreview() {
     useSessionInboxStore.getState().receive([{ workspaceId: workspace.id, sessionId: welcomeId, updatedAt: Date.now(), assistantAt: 0,
       automation: { runId: "briefing-preview", at: Date.now(), pinRunId: null } }]);
   }, []);
-  const [announcementOpen, setAnnouncementOpen] = useState(previewParams.has("assistant-announcement"));
+  const [announcementOpen, setAnnouncementOpen] = useState(previewParams.has("assistant-announcement") || previewParams.has("assistant-upgrade"));
   const [modelPickerOpen, setModelPickerOpen] = useState(false);
   const [selectedModel, setSelectedModel] = useState(model);
   const [modelVariant, setModelVariant] = useState<string | null>("balanced");
@@ -725,7 +1003,8 @@ function SessionPreview() {
 
   return (
     <div className="flex h-dvh flex-col" data-preview-revision={revision}>
-      <AssistantIntroModal open={announcementOpen} onDismiss={() => setAnnouncementOpen(false)} onOpenAssistant={() => { setAnnouncementOpen(false); setShowHome(false); setSelectedSessionId(welcomeId); setOnboarding(state => state && { ...state, greetingUnread: false }); }} />
+      {lexorderFlags.subscription && <AssistantUpgradeModal open={previewParams.has("assistant-upgrade") && announcementOpen} onDismiss={() => setAnnouncementOpen(false)} onUpgrade={() => { window.location.href = "session-preview.html?assistant&messenger&assistant-plans&plans=new&lang=" + (previewParams.get("lang") ?? "en"); }} />}
+      <AssistantIntroModal open={!previewParams.has("assistant-upgrade") && announcementOpen} onDismiss={() => setAnnouncementOpen(false)} onOpenAssistant={() => { setAnnouncementOpen(false); setShowHome(false); setSelectedSessionId(welcomeId); setOnboarding(state => state && { ...state, greetingUnread: false }); }} />
       {platform === "windows" && <>
         {captionHeight === 64 && <style>{"html.legalwork-electron.legalwork-platform-windows .lw-window-frame { --lw-window-bar-height: 64px; }"}</style>}
         <div data-preview-caption-controls aria-hidden style={{ height: captionHeight }} className="fixed right-0 top-0 z-[2147483647] flex w-[138px] items-center justify-around bg-background text-foreground"><span>−</span><span>□</span><span>×</span></div>
@@ -841,6 +1120,15 @@ function SessionPreview() {
             } : undefined,
             assistantDate: assistantPreview && selectedSessionId === welcomeId ? assistantToday : undefined,
             workspaceRoot: activeWorkspace.path, developerMode: false, modelLabel: model.providerID === "eigenwelt" ? "LegalWork AI" : "ChatGPT", onModelClick: previewNotice,
+            onChooseAiPlan: async plan => {
+              if (!subscriptionPreview) { previewNotice(); return; }
+              await new Promise<void>(resolve => window.setTimeout(resolve, 1_500));
+              const updated = usageLimitFixture(plan, true, model.providerID);
+              if (updated.entitlements.account) updated.entitlements.account.orgRole = "org:admin";
+              limitFixture.entitlements = updated.entitlements;
+              limitFixture.usage = updated.usage;
+              queryClient.setQueryData(eigenweltEntitlementsQueryKey(), updated.entitlements);
+            },
             modelPickerOpen, modelSelectorLocked: !modelSettingsPreview && !chatErrorCase && !previewParams.has("composer-layout") && !previewParams.has("review-checks"), selectedModel, onModelPickerOpenChange: setModelPickerOpen,
             onModelChange: next => { setSelectedModel(next); setModelPickerOpen(false); },
             onSendDraft: sendDraft, onDraftChange: () => {}, attachmentsEnabled: timekeepingPreview, attachmentsDisabledReason: timekeepingPreview ? null : "Use the connected app to upload files.",
@@ -878,6 +1166,7 @@ previewRoot.render(
                       localStorage.setItem(`legalwork:synthetic-file:${path}`, JSON.stringify({ content: await file.text(), updatedAt: Date.now() }));
                       return { name: file.name, path, status: "copied" };
                     })) }; }}><SessionPreview /></ProjectFileImportContext>
+                    {lexorderFlags.subscription && <PlansPreview />}
                     <Toaster /><DocumentDiscardDialog />
                   </LegalworkControlProvider>
                 </PreviewRouter>

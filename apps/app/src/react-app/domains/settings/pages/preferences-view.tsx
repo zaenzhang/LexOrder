@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { Switch } from "@/components/ui/switch";
 
 import { t } from "@/i18n";
@@ -25,6 +26,8 @@ export type PreferencesViewProps = {
   autoCompactContext: boolean;
   autoCompactContextBusy: boolean;
   onToggleAutoCompactContext: () => void;
+  analyticsEnabled: boolean;
+  onToggleAnalytics: () => void;
   modelCatalogUpdatesEnabled: boolean;
   modelCatalogUpdatesBusy: boolean;
   modelCatalogUpdatesError: string | null;
@@ -32,6 +35,7 @@ export type PreferencesViewProps = {
 };
 
 export function PreferencesView(props: PreferencesViewProps) {
+  const analyticsLocked = useOrgPolicy("privacy.shareAnonymousUsage")?.locked === true;
   return (
     <LayoutStack>
       <LayoutSection>
@@ -57,6 +61,23 @@ export function PreferencesView(props: PreferencesViewProps) {
           </LayoutSectionItemHeader>
         </LayoutSectionItem>
 
+        {lexorderFlags.telemetry && (
+          <LayoutSectionItem>
+            <LayoutSectionItemHeader>
+              <LayoutSectionItemTitle>{t("settings.analytics_toggle")}</LayoutSectionItemTitle>
+              <LayoutSectionItemDescription>{t("settings.analytics_toggle_desc")}</LayoutSectionItemDescription>
+              <OrgPolicyNote policyKey="privacy.shareAnonymousUsage" />
+              <LayoutSectionItemHeaderActions>
+                <Switch
+                  aria-label={t("settings.analytics_toggle")}
+                  checked={props.analyticsEnabled}
+                  disabled={props.busy || analyticsLocked}
+                  onCheckedChange={props.onToggleAnalytics}
+                />
+              </LayoutSectionItemHeaderActions>
+            </LayoutSectionItemHeader>
+          </LayoutSectionItem>
+        )}
       </LayoutSection>
     </LayoutStack>
   );

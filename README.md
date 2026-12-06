@@ -28,6 +28,11 @@ https://github.com/user-attachments/assets/4a576c3a-7c2a-46c6-9856-1254282b1b70
 - **Runs on this machine** by default, with manual LegalWork server connection settings when needed.
 - **Extend it** with skills, plugins, and MCP connectors, managed in **Settings → Extensions** and shared across every workspace.
 
+## Telemetry and subscription
+
+Lexorder ships with usage telemetry and subscription features disabled. Both
+options are controlled by `packages/types/src/lexorder-flags.ts`.
+
 ## Develop
 
 Requirements: Node.js + `pnpm@10.27.0`, **Bun 1.4.2+**, the Rust toolchain (Tauri), and the `opencode` CLI on PATH. macOS needs Xcode Command Line Tools; Linux needs the WebKitGTK 4.1 dev packages.

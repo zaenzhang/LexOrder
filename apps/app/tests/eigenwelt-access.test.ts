@@ -9,6 +9,7 @@ import {
   rememberEigenweltAccount,
   type AiAccessInput,
 } from "../src/app/lib/eigenwelt-access";
+import { EIGENWELT_PLANS, formatEuroCents, isEigenweltPlanId } from "../src/app/lib/eigenwelt-plans";
 
 /**
  * The plan screen lies over the app whenever no model is usable. These cases
@@ -185,5 +186,24 @@ describe("the remembered account", () => {
     expect(readRememberedEigenweltAccount(null)).toBeNull();
     expect(() => rememberEigenweltAccount({ email: "a@b.c", firmName: null }, null)).not.toThrow();
     expect(() => forgetEigenweltAccount(null)).not.toThrow();
+  });
+});
+
+describe("the plan catalog", () => {
+  test("mirrors the platform's prices and included usage", () => {
+    expect(EIGENWELT_PLANS.map((plan) => [plan.id, plan.yearlyPerMonthCents, plan.monthlyCents, plan.includedMonthlyUsageCents])).toEqual([
+      ["plus", 3000, 4000, 3000],
+      ["pro", 9000, 10000, 10000],
+      ["max", 19000, 20000, 21000],
+    ]);
+    expect(isEigenweltPlanId("plus")).toBe(true);
+    expect(isEigenweltPlanId("hub")).toBe(false);
+  });
+
+  test("prices read naturally in both languages", () => {
+    // Intl separates amount and sign with a no-break space in German.
+    expect(formatEuroCents(2900, "en")).toBe("€29");
+    expect(formatEuroCents(2900, "de").replace(/\s/g, " ")).toBe("29 €");
+    expect(formatEuroCents(2950, "en")).toBe("€29.50");
   });
 });
