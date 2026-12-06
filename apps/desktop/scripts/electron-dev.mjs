@@ -8,6 +8,8 @@ import { prepareElectronDev } from "./prepare-electron-dev.mjs";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const desktopRoot = resolve(__dirname, "..");
 const repoRoot = resolve(desktopRoot, "../..");
+process.env.LEGALWORK_DEV_MODE ??= "1";
+await import("../electron/lexorder-distribution.mjs");
 const electronSidecarDir = resolve(desktopRoot, "resources", "sidecars");
 const defaultDevDataDir = resolve(
   process.env.HOME ?? process.env.USERPROFILE ?? repoRoot,
