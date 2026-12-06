@@ -801,6 +801,67 @@
       ],
       "file": "劳动合同法实施条例.json",
       "articleCount": 38
+    },
+    {
+      "id": "cn-consumer-rights-protection-law-2013",
+      "title": "中华人民共和国消费者权益保护法",
+      "shortName": "消费者权益保护法",
+      "citationTitle": "《中华人民共和国消费者权益保护法》",
+      "publisher": "全国人民代表大会常务委员会",
+      "publishedOn": "2013-10-25",
+      "effectiveFrom": "2014-03-15",
+      "versionId": "994d85616e7601d25fe3a643eecd64fceb7f6a3c23eeb1ed48a967e68ff624f3",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_0a323e046fba43f0b6e9e977f1e8d5fc.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2013年10月25日全国人大常委会《关于修改〈中华人民共和国消费者权益保护法〉的决定》第二次修正，中华人民共和国主席令第七号公布，自2014年3月15日起施行。",
+      "notes": [
+        "第六十三条保留原法施行日，本版施行日依修改决定；公布令及全文：https://bjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_bb5b935c39564bba99a05cbe7970bd40.html"
+      ],
+      "file": "消费者权益保护法.json",
+      "articleCount": 63
+    },
+    {
+      "id": "cn-copyright-law-2020",
+      "title": "中华人民共和国著作权法",
+      "shortName": "著作权法",
+      "citationTitle": "《中华人民共和国著作权法》",
+      "publisher": "全国人民代表大会常务委员会",
+      "publishedOn": "2020-11-11",
+      "effectiveFrom": "2021-06-01",
+      "versionId": "1b20c8728efc44f5876c7680de78cef4044c20954560dafe81105a07c2bd3d64",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.ncac.gov.cn/xxfb/flfg/flfg_532/202103/t20210309_50530.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2020年11月11日全国人大常委会《关于修改〈中华人民共和国著作权法〉的决定》第三次修正，中华人民共和国主席令第六十二号公布，自2021年6月1日起施行。",
+      "notes": [
+        "第六十七条保留原法施行日，本版施行日以修改决定为准；主席令：https://www.ncac.gov.cn/xxfb/ywxx/202011/t20201112_47359.html"
+      ],
+      "file": "著作权法.json",
+      "articleCount": 67
+    },
+    {
+      "id": "cn-insurance-law-2015",
+      "title": "中华人民共和国保险法",
+      "shortName": "保险法",
+      "citationTitle": "《中华人民共和国保险法》",
+      "publisher": "全国人民代表大会常务委员会",
+      "publishedOn": "2015-04-24",
+      "effectiveFrom": "2015-04-24",
+      "versionId": "44ebf0d3d5f1fa6389a9ab429cf923275c591365ad60696326ac1e3ee191c2cb",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://fgk.chinatax.gov.cn/zcfgk/c100009/c5211796/content.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "2015年4月24日全国人大常委会《关于修改〈中华人民共和国计量法〉等五部法律的决定》第三次修正，中华人民共和国主席令第二十六号公布，自公布之日起施行。",
+      "notes": [
+        "第一百八十五条保留2009年修订本的施行日；本版施行日以2015年修法决定为准：https://www.caac.gov.cn/XXGK/XXGK/FLFG/201510/t20151029_2811.html",
+        "2026年9月4日公开征求意见的保险法修订草案属于立法过程材料，未作为现行条文收入。官方征求意见通知：https://www.nfra.gov.cn/cn/view/pages/ItemDetail.html?docId=1270936"
+      ],
+      "file": "保险法.json",
+      "articleCount": 185
     }
   ]
 }
