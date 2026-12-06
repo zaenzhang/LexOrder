@@ -13,5 +13,9 @@ export function isInternalSession(session: unknown): boolean {
   const metadata = session.metadata;
   if (!metadata || typeof metadata !== "object") return false;
   return "legalworkReviewWorker" in metadata && metadata.legalworkReviewWorker === true
-    || "legalworkInternal" in metadata && (metadata.legalworkInternal === LEGALMEMORY_INTERNAL_SESSION || metadata.legalworkInternal === WORKDAY_INTERNAL_SESSION);
+    || "legalworkInternal" in metadata && (
+      metadata.legalworkInternal === LEGALMEMORY_INTERNAL_SESSION
+      || metadata.legalworkInternal === WORKDAY_INTERNAL_SESSION
+      || metadata.legalworkInternal === "lexorder-redaction"
+    );
 }

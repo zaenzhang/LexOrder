@@ -26,6 +26,7 @@ Use this map when you know what you want to do but not where to start. The assis
 | Project Home > Evidence catalog | Save evidence order and export matching Word/Excel catalogs and a numbered PDF; download earlier catalogs from their saved map | [Evidence catalog](evidence-catalog.md) |
 | Evidence catalog > Claims and evidence / Word/WPS to PDF | View one relationship table by claim or evidence; convert local Word files to a separate PDF on Windows | [Evidence catalog](evidence-catalog.md) |
 | Project Home > Chronology | Extract dated candidates with source locations, retain date precision, make per-event choices and export Word | [Evidence catalog](evidence-catalog.md) |
+| 案件首页 / 案件对话 > 材料脱敏 | 批量选择材料，左右核对，逐处勾选并统一代称，生成或还原副本 | [材料脱敏与还原](13-redaction.md) |
 | Project Home > deadlines, templates, SMS, delivery and matter feed | Calculate and confirm candidates, create drafts, import messages and inspect recorded changes | [Mainland matter tools](lexorder-mainland.md) |
 | Project chat > Cite check; Review library > Import pack | Verify session citations and import reusable review prompts | [Mainland matter tools](lexorder-mainland.md) |
 | Navigation rail > SMS inbox / matter ledger / Today | Review message imports, matter fields and current deadlines or changes | [Mainland matter tools](lexorder-mainland.md) |

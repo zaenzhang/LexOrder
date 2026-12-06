@@ -108,6 +108,7 @@ export function generateHelpScreens(root = repoRoot) {
     generatedBy: "scripts/gen-core-skills.mjs",
     note: "Source-defined routes and visible settings for the build that bundles this file. Runtime, platform, account and permissions can restrict them.",
     dialogs: [{"id":"lexorder-drafting","guide":"lexorder-mainland.md","source":"apps/app/src/lexorder/drafting/template-picker.tsx"}, {"id":"lexorder-cite-check","guide":"lexorder-mainland.md","source":"apps/app/src/lexorder/cite-check/cite-check-panel.tsx"}, {"id":"lexorder-sms-import","guide":"lexorder-mainland.md","source":"apps/app/src/lexorder/sms/sms-inbox.tsx"}, { id: "lexorder-evidence", guide: "evidence-catalog.md", source: "apps/app/src/lexorder/evidence/evidence-panel.tsx" },
+{ id: "lexorder-redaction", guide: "13-redaction.md", source: "apps/app/src/lexorder/redaction/redaction-preview.tsx" },
 { id: "lexorder-destinations", guide: "10-destinations.md", source: "apps/app/src/lexorder/destinations-section.tsx" },
 { id: "lexorder-cn-transcription", guide: "11-transcription.md", source: "apps/app/src/lexorder/transcription-service-select.tsx" },
 { id: "lexorder-chronology", guide: "evidence-catalog.md", source: "apps/app/src/lexorder/chronology/chronology-panel.tsx" },

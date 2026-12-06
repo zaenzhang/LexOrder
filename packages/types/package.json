@@ -44,6 +44,7 @@
     "./lexorder-claims": "./src/lexorder-claims.ts",
     "./lexorder-chronology": "./src/lexorder-chronology.ts",
     "./lexorder-office-convert": "./src/lexorder-office-convert.ts",
+    "./lexorder-redaction": "./src/lexorder-redaction.ts",
     "./lexorder-model-source": "./src/lexorder-model-source.ts",
     "./usage-control": "./src/usage-control.ts",
     "./provider-usage-limit": "./src/provider-usage-limit.ts",

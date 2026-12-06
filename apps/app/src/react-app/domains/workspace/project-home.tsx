@@ -1,5 +1,6 @@
 import { ChronologyEntry } from "@/lexorder/chronology/chronology-panel";
 import { desktopBridge } from "@/app/lib/desktop";
+import { RedactionButton } from "@/lexorder/redaction/redaction-preview";
 import { DeadlineCandidatesPanel } from "@/lexorder/deadlines/deadline-candidates-panel";
 import { DraftingTemplatePicker } from "@/lexorder/drafting/template-picker";
 import { SmsInboxButton } from "@/lexorder/sms/sms-inbox";
@@ -195,6 +196,7 @@ export function ProjectHome(props: {
               workspaceId={workspaceId}
               onOpenFile={props.onOpenFile}
             />
+            <RedactionButton key={`redaction:${workspaceId}`} client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />
             <Button variant="ghost" size="sm" className="shrink-0" aria-haspopup="dialog" onClick={() => openPersonalisation(props.projectId)}><WandSparkles />{t("personalisation.project_prompt_menu")}</Button>
             </div>
           </div>

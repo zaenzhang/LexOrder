@@ -2082,6 +2082,7 @@ function createRoutes(
   });
   registerLexorderRoutes({
     routes, config, preparation, jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, resolveWorkspace, onWorkspacesChanged,
+    redactionOcr: ocr,
     readDestinations: p7aReadDestinations,
     listP6Workspaces: async ctx => {
       const visible = await p6MatterWorkspaces(config, wikiStore, ctx.actor);

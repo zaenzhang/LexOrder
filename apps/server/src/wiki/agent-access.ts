@@ -238,6 +238,9 @@ function workspaceToolPath(method: string, pathname: string): string | null {
     if (/^chronology\/events\/[a-f0-9]{64}$/.test(route)) {
       return method === "PUT" ? decodeURIComponent(lexorder[1]) : null;
     }
+    if (route === "redaction/options") return method === "GET" ? decodeURIComponent(lexorder[1]) : null;
+    if (["redaction/preview", "redaction/apply", "redaction/restore"].includes(route))
+      return method === "POST" ? decodeURIComponent(lexorder[1]) : null;
     const allowed = /^(?:legal-context|matter-facts|evidence)$/.test(route) ? method === "GET" || method === "PUT"
       : /^(?:document-templates|drafting-lookups|review-packs|ledger)$/.test(route) ? method === "GET"
       : route === "service-records" ? method === "GET" || method === "POST"

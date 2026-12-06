@@ -1,3 +1,4 @@
+import { RedactionButton } from "@/lexorder/redaction/redaction-preview";
 import { CiteCheckButton } from "@/lexorder/cite-check/cite-check-panel";
 
 import { lexorderFlags } from "@legalwork/types/lexorder-flags";
@@ -2010,7 +2011,7 @@ export function SessionSurface(props: SessionSurfaceProps) {
     <div className="lw-session-typography relative flex h-full min-h-0 flex-col" data-assistant-chat={props.assistantDate ? "" : undefined}>
       <SessionSandbox key={`${props.workspaceId}:${props.sessionId}`} client={props.client} workspaceId={props.workspaceId} sessionId={props.sessionId} />
       {chatWorkspace === "project" && !props.assistantDate && (
-        <div className="flex shrink-0 justify-end px-4 pt-2 md:px-8">
+        <div className="flex shrink-0 justify-end gap-2 px-4 pt-2 md:px-8">
           <CiteCheckButton
             key={`${props.workspaceId}:${props.sessionId}`}
             client={props.client}
@@ -2018,6 +2019,22 @@ export function SessionSurface(props: SessionSurfaceProps) {
             sessionId={props.sessionId}
             label={t("lexorder.cite_check.open")}
           />
+          {props.onOpenTarget && (
+            <RedactionButton
+              key={`redaction:${props.workspaceId}:${props.sessionId}`}
+              client={props.client}
+              workspaceId={props.workspaceId}
+              sessionId={props.sessionId}
+              onOpenFile={entry => {
+                const target = resolvePathOpenTarget(entry.path, [], "lexorder-redaction");
+                if (!target) {
+                  toast.error("无法打开该副本，请从案件文件列表打开。");
+                  return;
+                }
+                props.onOpenTarget?.(target, undefined, props.sessionId);
+              }}
+            />
+          )}
         </div>
       )}
       {chatWorkspace === "wiki" && <WikiProjectFilesDialog open={projectPickerOpen} onOpenChange={setProjectPickerOpen} client={props.client} wikiId={chatWiki?.id} workspaceId={props.workspaceId} sessionId={props.sessionId} />}
