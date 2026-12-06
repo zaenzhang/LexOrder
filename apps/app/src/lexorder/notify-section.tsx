@@ -196,7 +196,7 @@ function NotifyChannelForm({ client, channel, revision, settingsReady, onSaved, 
             </Button>}
             {removingSecret && <p className="text-sm text-[var(--lw-text-secondary)]">保存后将清除签名密钥。请与平台机器人的签名设置保持一致。</p>}
           </div> : <p className="text-sm text-[var(--lw-text-secondary)]">
-            企业微信群机器人使用 Webhook 地址中的 key，不另填签名密钥。
+            企业微信群机器人使用 Webhook 地址中的密钥（key），不另填签名密钥。
           </p>}
           <fieldset className="space-y-2">
             <legend className="mb-2 text-sm font-medium">推送内容</legend>

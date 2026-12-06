@@ -64,6 +64,7 @@ function ImportPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProp
           } catch (error) { setFileError(error instanceof Error ? error : new Error("所选文件无法导入。")); }
         }} /></label>
         <p className="text-xs text-[var(--lw-text-secondary)]">一次最多 40 个文件，单个最多 24 MiB，合计最多 48 MiB。按下方顺序保存截图页码。微信数据库和迁移备份目录不属于此处的可读取文件。</p>
+        {files.length === 0 && <p className="text-sm text-[var(--lw-text-secondary)]">尚未添加文件。可选择聊天导出文件或截图，也可仅粘贴聊天文字后导入。</p>}
         <ol className="space-y-3" aria-label="原始文件顺序">{files.map((item, index) => <li key={item.id} className="space-y-3 rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)] p-3">
           <div className="flex flex-wrap items-center gap-2"><span className="min-w-0 flex-1 break-all text-sm">{index + 1}. {item.file.name}（{(item.file.size / 1024).toFixed(1)} KiB）</span>
             <Button type="button" size="xs" variant="ghost" disabled={index === 0} aria-label={`上移 ${item.file.name}`} onClick={() => moveFile(item.id, -1)}>上移</Button>

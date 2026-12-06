@@ -112,7 +112,7 @@ function InvoiceActions({ client, workspaceId, view, invoice, onSaved }: {
         <TextField label="实际开票日期" value={issuedOn} onChange={setIssuedOn} type="date" required />
         <TextField label="开票人（可留空）" value={issuer} onChange={setIssuer} />
       </fieldset>
-      <Button type="submit" disabled={pending}>登记已开票</Button>
+      <Button type="submit" disabled={pending}>{issue.isPending ? "正在登记…" : "登记已开票"}</Button>
     </form>}
     {(invoice.status === "issued" || invoice.status === "red") && <form className="space-y-3" onSubmit={event => { event.preventDefault(); red.mutate(); }}>
       <h4 className="text-sm font-medium">登记实际红冲</h4>
@@ -124,7 +124,7 @@ function InvoiceActions({ client, workspaceId, view, invoice, onSaved }: {
         <TextField label="本次红冲金额（正数，元）" value={redAmount} onChange={setRedAmount} inputMode="decimal" required />
         <TextField label="红冲原因" value={redReason} onChange={setRedReason} required maxLength={500} />
       </fieldset>
-      <Button type="submit" variant="outline" disabled={pending}>登记红冲</Button>
+      <Button type="submit" variant="outline" disabled={pending}>{red.isPending ? "正在登记…" : "登记红冲"}</Button>
     </form>}
     {(invoice.status === "pending" || invoice.status === "issued" && !electronic) && <details className="space-y-3">
       <summary className="cursor-pointer text-sm">{invoice.status === "pending" ? "撤销未开的申请" : "登记纸质票等已作废事实"}</summary>
@@ -133,7 +133,7 @@ function InvoiceActions({ client, workspaceId, view, invoice, onSaved }: {
           <TextField label="日期" type="date" value={voidDate} onChange={setVoidDate} required />
           <TextField label="原因" value={voidReason} onChange={setVoidReason} required maxLength={500} />
         </fieldset>
-        <Button type="submit" variant="outline" disabled={pending}>{invoice.status === "pending" ? "撤销申请" : "登记作废"}</Button>
+        <Button type="submit" variant="outline" disabled={pending}>{voidInvoice.isPending ? "正在保存…" : invoice.status === "pending" ? "撤销申请" : "登记作废"}</Button>
       </form>
     </details>}
     {electronic && invoice.status !== "pending" && invoice.status !== "void" && <p className="text-sm text-[var(--lw-text-secondary)]">已开数电票出现错误请按实际红字票登记红冲，电子票不作税务作废。</p>}
@@ -153,13 +153,16 @@ export function FapiaoPanel({ client, workspaceId, view, onSaved }: {
 }) {
   const [selection, setSelection] = useState("");
   const [formVersion, setFormVersion] = useState(0);
+  const [notice, setNotice] = useState<string | null>(null);
   const selected = view.state.fapiao.find(item => item.id === selection);
   return <BillingSection title="开票登记">
     <p className="text-sm text-[var(--lw-text-secondary)]">这里只登记申请、实际开票与红冲信息，不连接税务接口。税务开票完成后再回填号码和日期。</p>
     <details className="space-y-3" open={!view.state.fapiao.length}><summary className="cursor-pointer text-sm font-medium">新建开票申请</summary>
       <RequestForm key={formVersion} client={client} workspaceId={workspaceId} view={view}
-        onSaved={async () => { await onSaved(); setFormVersion(value => value + 1); }} />
+        onSaved={async () => { await onSaved(); setNotice("上一笔开票申请已登记。"); setFormVersion(value => value + 1); }} />
     </details>
+    {notice && <p role="status" className="text-sm">{notice}</p>}
+    {!view.state.fapiao.length && <p className="text-sm text-[var(--lw-text-secondary)]">暂无开票记录，可在上方登记开票申请。</p>}
     {view.state.fapiao.length > 0 && <>
       <Table><TableHeader><TableRow>{["抬头", "项目", "价税合计", "净已开票", "已对账收款", "状态", "操作"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
         <TableBody>{view.state.fapiao.map(item => {

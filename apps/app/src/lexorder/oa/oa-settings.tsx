@@ -50,7 +50,7 @@ const triggerLabels: Record<OaSyncRecord["trigger"], string> = {
 
 function ErrorNote({ error }: { error: unknown }) {
   return error ? <p role="alert" className="break-words text-sm text-[var(--lw-danger)]">
-    {error instanceof Error ? error.message : "操作未完成，请刷新后重试。"}
+    操作未完成。{error instanceof Error ? error.message : "请检查连接和填写内容后重试。"}
   </p> : null;
 }
 
@@ -152,6 +152,7 @@ function SettingsEditor({ client, initial, mappings, busy, onDirtyChange, onSave
         </div>
       </div>
       {selectedMapping && <p className={mutedClass}>{selectedMapping.description}</p>}
+      {mappings.length === 0 && <p className={mutedClass}>尚无可选字段映射，请刷新设置后重试。</p>}
       <div className="grid gap-1 text-sm"><Label htmlFor={authId}>鉴权方式</Label>
         <Select value={draft.auth.kind} onValueChange={value => {
           const parsed = OaAuthKindSchema.safeParse(value);
@@ -291,6 +292,10 @@ function Settings({ client }: { client: LegalworkServerClient }) {
     onSuccess: async () => { setNotice("冲突处理结果已保存。"); await refreshSync(); },
     onError: refreshSync,
   });
+  const clearFeedback = () => {
+    setNotice("");
+    push.reset(); pull.reset(); bind.reset(); resolve.reset();
+  };
   const busy = push.isPending || pull.isPending || bind.isPending || resolve.isPending;
   const rows = ledger.data?.rows ?? [];
   const currentSettings = settings.data;
@@ -300,7 +305,7 @@ function Settings({ client }: { client: LegalworkServerClient }) {
     <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 id={titleId} className="font-medium">律所 OA</h2>
       <p className={mutedClass}>把案件信息与律所办公系统同步。字段冲突保留双方值，由你选择如何处理。</p></div>
       <Button type="button" size="sm" variant="outline" disabled={busy || settings.isFetching || mappings.isFetching || settingsDirty} onClick={() => {
-        setNotice("");
+        clearFeedback();
         void queries.invalidateQueries({ queryKey: key });
       }}>刷新</Button>
     </div>
@@ -310,6 +315,7 @@ function Settings({ client }: { client: LegalworkServerClient }) {
     {currentSettings && mappings.data && <SettingsEditor key={currentSettings.revision} client={client} initial={currentSettings}
       mappings={mappings.data.mappings} busy={busy} onDirtyChange={setSettingsDirty} onSaved={value => {
         queries.setQueryData([...key, "settings"], value);
+        clearFeedback();
         setNotice("OA 设置已保存。");
         void refreshSync();
       }} />}
@@ -321,9 +327,9 @@ function Settings({ client }: { client: LegalworkServerClient }) {
       <div className="flex flex-wrap items-end gap-3"><WorkspaceSelect rows={rows} value={workspaceId} onChange={setWorkspaceId}
         disabled={busy || settingsDirty || ledger.isPending} label="选择要推送的案件" />
         <Button type="button" variant="outline" disabled={busy || settingsDirty || !currentSettings.enabled || !currentSettings.pushEnabled || !rows.some(row => row.workspaceId === workspaceId)}
-          onClick={() => { setNotice(""); push.mutate(workspaceId); }}>{push.isPending ? "正在推送…" : "推送一次"}</Button>
+          onClick={() => { clearFeedback(); push.mutate(workspaceId); }}>{push.isPending ? "正在推送…" : "推送一次"}</Button>
         <Button type="button" variant="outline" disabled={busy || settingsDirty || !currentSettings.enabled}
-          onClick={() => { setNotice(""); pull.mutate(); }}>{pull.isPending ? "正在拉取…" : "拉取一次"}</Button>
+          onClick={() => { clearFeedback(); pull.mutate(); }}>{pull.isPending ? "正在拉取…" : "拉取一次"}</Button>
       </div>
       {!currentSettings.pushEnabled && <p className={mutedClass}>推送已关闭。可在上方启用案件变更推送；拉取独立可用。</p>}
       {ledger.isPending && <p role="status" className={mutedClass}>正在读取案件清单…</p>}
@@ -338,7 +344,7 @@ function Settings({ client }: { client: LegalworkServerClient }) {
       {conflicts.isSuccess && !openConflicts.length && <p className={mutedClass}>没有待处理的字段冲突。</p>}
       <ul className="space-y-3">{openConflicts.map(conflict => <ConflictItem key={conflict.id} conflict={conflict}
         name={rows.find(row => row.workspaceId === conflict.workspaceId)?.name ?? conflict.workspaceId} busy={busy || settingsDirty}
-        onResolve={(item, choice) => { setNotice(""); resolve.mutate({ conflict: item, choice }); }} />)}</ul>
+        onResolve={(item, choice) => { clearFeedback(); resolve.mutate({ conflict: item, choice }); }} />)}</ul>
       {resolvedConflicts.length > 0 && <details className="space-y-3"><summary className="cursor-pointer text-sm">已处理冲突（{resolvedConflicts.length}）</summary>
         <ul className="space-y-3">{resolvedConflicts.map(conflict => <ConflictItem key={conflict.id} conflict={conflict}
           name={rows.find(row => row.workspaceId === conflict.workspaceId)?.name ?? conflict.workspaceId} busy={busy}
@@ -351,7 +357,7 @@ function Settings({ client }: { client: LegalworkServerClient }) {
       <ErrorNote error={unmatched.error || bind.error} />
       {unmatched.isSuccess && !unmatched.data.records.length && <p className={mutedClass}>没有待关联的 OA 记录。</p>}
       <ul className="space-y-3">{unmatched.data?.records.map(record => <UnmatchedItem key={record.remoteId + "/" + record.updatedAt}
-        record={record} rows={rows} busy={busy || settingsDirty} onBind={input => { setNotice(""); bind.mutate(input); }} />)}</ul>
+        record={record} rows={rows} busy={busy || settingsDirty} onBind={input => { clearFeedback(); bind.mutate(input); }} />)}</ul>
     </div>
     <div className={panelClass}><h3 className="font-medium">最近 20 条同步记录</h3>
       {history.isPending && <p role="status">正在读取同步记录…</p>}<ErrorNote error={history.error} />

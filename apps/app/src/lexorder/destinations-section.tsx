@@ -52,13 +52,17 @@ export function DestinationsSection({ client, folderHost, workspaceId, model, mo
     <LayoutSectionItem>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">查看当前配置会把哪些内容发往哪里，以及本地数据的保存位置。</p>
-        <Button type="button" size="sm" variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>
-          {query.isFetching ? "正在刷新…" : "刷新"}
+        <Button type="button" size="sm" variant="outline" disabled={query.isFetching || local.isFetching} onClick={() => {
+          void query.refetch();
+          if (folderHost) void local.refetch();
+        }}>
+          {query.isFetching || local.isFetching ? "正在刷新…" : "刷新"}
         </Button>
       </div>
       {query.isPending && <p role="status">正在读取数据去向…</p>}
       {query.isError && <p role="alert" className="text-sm text-destructive">数据去向读取失败，请刷新。发送与录音仍沿用当前设置。</p>}
       {view && <>
+        {view.destinations.length === 0 && <p className="text-sm text-muted-foreground">当前没有可显示的外发通道。</p>}
         <Table>
           <TableHeader><TableRow>
             <TableHead>通道</TableHead><TableHead>目的地</TableHead><TableHead>地域</TableHead>
@@ -99,9 +103,13 @@ export function DestinationsSection({ client, folderHost, workspaceId, model, mo
     {view && <LayoutSectionItem>
       <h4 className="text-sm font-medium">保存位置与删除办法</h4>
       {!canOpenFolders && <p className="text-xs text-muted-foreground">
-        {!folderHost ? "请在桌面应用中打开本机文件夹；网页端保留路径供查看。" : "尚未确认当前服务属于本机桌面。远程目录需要在运行服务的设备上打开。"}
+        {!folderHost ? "请在桌面应用中打开本机文件夹；网页端保留路径供查看。"
+          : local.isPending ? "正在确认当前服务是否属于本机桌面…"
+          : local.isError ? "本机服务信息读取失败，请点击上方“刷新”重试；保存路径仍可查看。"
+          : "尚未确认当前服务属于本机桌面。远程目录需要在运行服务的设备上打开。"}
       </p>}
       {folderError && <p role="alert" className="text-sm text-destructive">{folderError}</p>}
+      {view.storage.length === 0 && <p className="text-sm text-muted-foreground">当前没有可显示的保存位置。</p>}
       <div className="divide-y divide-border">{view.storage.map(item => <div key={item.id} className="space-y-2 py-4 first:pt-0 last:pb-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h5 className="text-sm font-medium">{item.label}</h5>

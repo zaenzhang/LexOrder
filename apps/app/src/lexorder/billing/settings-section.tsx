@@ -17,6 +17,7 @@ function SettingsEditor({ client, initial }: { client: LegalworkServerClient; in
       await queryClient.invalidateQueries({ queryKey: billingQueryKey(client) });
     },
   });
+  const change = (patch: Partial<BillingSettings>) => { setValues(old => ({ ...old, ...patch })); save.reset(); };
   const fields: { key: "firmName" | "firmTaxId" | "accountName" | "bankName" | "bankAccount" | "invoiceItemName"; label: string }[] = [
     { key: "firmName", label: "律师事务所名称" }, { key: "firmTaxId", label: "律所纳税人识别号" },
     { key: "accountName", label: "收款账户名称" }, { key: "bankName", label: "开户银行" },
@@ -27,11 +28,11 @@ function SettingsEditor({ client, initial }: { client: LegalworkServerClient; in
   return <form className="space-y-4" onSubmit={event => { event.preventDefault(); save.mutate(); }}>
     <fieldset disabled={save.isPending} className="grid gap-4 sm:grid-cols-2">
       <Choice label="默认计费币种" value={values.defaultCurrency} options={currencyOptions}
-        onChange={defaultCurrency => setValues(old => ({ ...old, defaultCurrency }))} />
+        onChange={defaultCurrency => change({ defaultCurrency })} />
       <Choice label="律所所在地" value={values.provinceCode} options={provinces}
-        onChange={provinceCode => setValues(old => ({ ...old, provinceCode }))} />
+        onChange={provinceCode => change({ provinceCode })} />
       {fields.map(field => <TextField key={field.key} label={field.label} value={values[field.key]}
-        required={field.key === "invoiceItemName"} onChange={value => setValues(old => ({ ...old, [field.key]: value }))} />)}
+        required={field.key === "invoiceItemName"} onChange={value => change({ [field.key]: value })} />)}
     </fieldset>
     <p className="text-sm text-[var(--lw-text-secondary)]">新收费约定使用默认币种，已有记录保留原币种。发票登记使用人民币，不自动换汇。账户信息用于中文账单。</p>
     <BillingError error={save.error} />

@@ -227,7 +227,7 @@ function CiteCheckPanelScope({ client, workspaceId, sessionId, onReadSnapshot, o
     {operation && <p role="status" className="text-sm text-muted-foreground">{operationLabels[operation]}</p>}
     {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
     {notice && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}
-    {report.status === "unchecked" ? <p role="status" className="text-sm text-muted-foreground">还没核对。</p> : <>
+    {report.status === "unchecked" ? !operation && !error && <p role="status" className="text-sm text-muted-foreground">还没核对。</p> : <>
       <div className="grid gap-2 rounded-[var(--lw-radius-lg)] border p-3 text-sm">
         <p className="font-medium" role="status">{report.status === "no_references" ? "核对过但没找到引用。" : `核对过并有结果，共 ${report.rows.length} 条引用。`}</p>
         <p className="text-xs text-muted-foreground">版本核对日期：{report.asOf} · 核对时间：{new Date(report.checkedAt).toLocaleString("zh-CN")}</p>
