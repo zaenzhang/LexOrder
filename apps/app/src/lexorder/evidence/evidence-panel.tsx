@@ -239,7 +239,7 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, view, viewUpdatedAt, 
         {dirty && <p className="text-xs text-muted-foreground">{t("lexorder.evidence.save_before_leaving")}</p>}
         {operation && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{t(operation === "saving" ? "lexorder.evidence.saving" : "lexorder.evidence.exporting")}</p>}
         {notice && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" className="break-all text-sm text-destructive">{error}</p>}
       </div>
       <DialogFooter className="items-center sm:justify-between">
         <p className="text-xs text-muted-foreground">{t("lexorder.evidence.keep_originals")}</p>
@@ -261,12 +261,12 @@ function EvidencePanel(props: CaseProps & { active: boolean }) {
     refetchOnWindowFocus: false,
   });
   if (!view.data) return <div className="space-y-2">
-    {view.error ? <><p role="alert" className="text-sm text-destructive">{requestError(view.error, "lexorder.evidence.load_failed")}</p>
+    {view.error ? <><p role="alert" className="break-all text-sm text-destructive">{requestError(view.error, "lexorder.evidence.load_failed")}</p>
       <Button variant="outline" size="sm" disabled={view.isFetching} onClick={() => void view.refetch()}>{t("workspace_files.try_again")}</Button></>
       : <p role="status" className="text-sm text-muted-foreground">{t("common.loading")}</p>}
   </div>;
   return <>
-    {view.error && <p role="alert" className="text-sm text-destructive">{requestError(view.error, "lexorder.evidence.load_failed")}</p>}
+    {view.error && <p role="alert" className="break-all text-sm text-destructive">{requestError(view.error, "lexorder.evidence.load_failed")}</p>}
     <EvidenceEditor {...props} view={view.data} viewUpdatedAt={view.dataUpdatedAt} refreshing={view.isFetching} refresh={() => void view.refetch()} />
   </>;
 }

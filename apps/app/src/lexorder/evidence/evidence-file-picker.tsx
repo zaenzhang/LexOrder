@@ -30,7 +30,7 @@ export function EvidenceFilePicker({ client, workspaceId, existingPaths, onAdd, 
     && entry.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => Number(b.kind === "dir") - Number(a.kind === "dir") || a.name.localeCompare(b.name));
   return <Dialog open onOpenChange={open => { if (!open) close(); }}>
-    <DialogContent className="gap-4 sm:max-w-xl">
+    <DialogContent className="max-h-[calc(100dvh-3rem)] gap-4 overflow-y-auto sm:max-w-xl">
       <DialogHeader>
         <DialogTitle>{t("lexorder.evidence.choose_files")}</DialogTitle>
         <DialogDescription>{t("lexorder.evidence.choose_description")}</DialogDescription>
