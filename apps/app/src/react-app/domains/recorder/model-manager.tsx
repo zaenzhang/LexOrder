@@ -17,6 +17,7 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { formatBytes } from "../../../app/utils";
 import { t } from "@/i18n";
+import { modelSourceError } from "@/lexorder/model-source-error";
 import type { AudioModelDiskCandidate, AudioModelState } from "@legalwork/types/audio";
 
 import { usePremiumEntitled, tierForModelId, tierName, tierTagline } from "./model-tiers";
@@ -104,7 +105,7 @@ function ModelRow(props: { model: AudioModelState; recommended: boolean; selecte
             </div>
           ) : null}
           {model.state === "error" && model.error ? (
-            <div className="mt-1 text-xs text-danger">{model.error}</div>
+            <div className="mt-1 text-xs text-danger">{modelSourceError(model.error)}</div>
           ) : null}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">

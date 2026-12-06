@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import type { OcrApiType, OcrSettingsView } from "@legalwork/types/ocr";
+import { modelSourceError } from "@/lexorder/model-source-error";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -264,7 +265,7 @@ export function OcrSettingsSection({ client }: { client: Pick<LegalworkServerCli
       {keyFor && client ? <MemberKeyDialog name={keyFor.label} onClose={() => setKeyFor(null)} onSave={(key) => update(() => client.setOcrMemberKey(keyFor.id, key))} /> : null}
       {settings?.installation && (installStage !== "complete" || showInstallSuccess) ? <SettingsNotice tone={settings.installation.stage === "failed" ? "error" : "neutral"}>
         <div role="status" className="flex items-center justify-between gap-3">
-          <div className="min-w-0 flex-1"><span>{settings.installation.engineId === "local-layout" ? `${t("ocr.layout")}: ` : ""}{ocrInstallLabel(settings.installation.stage)}</span>
+          <div className="min-w-0 flex-1"><span>{settings.installation.engineId === "local-layout" ? `${t("ocr.layout")}: ` : ""}{modelSourceError(settings.installation.modelSourceError) ?? ocrInstallLabel(settings.installation.stage)}</span>
             {installing && settings.installation.download && settings.installation.download.total > 0 ? <OcrDownloadProgress download={settings.installation.download} /> : null}
           </div>
           {installing ? <Button variant="outline" disabled={disabled} onClick={() => client && void update(() => client.cancelOcrInstall())}>{t("ocr.cancel")}</Button> : null}
