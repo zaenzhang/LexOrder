@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "lexorder-cn-ocr-synthetic-v1",
+  "status": "draft",
+  "synthetic": true,
+  "id": "page-029",
+  "category": "identity-card",
+  "title": "身份证字段样式识别练习",
+  "manifest": "page-029/manifest.json",
+  "image": "page-029/page.png",
+  "truth": "page-029/truth.txt",
+  "width": 1200,
+  "height": 1696,
+  "imageSha256": "160d293204ea6dfdd4b631e229394f28ea34c0426824df77d82f78b934317e89",
+  "truthSha256": "b24be43f873d9f1e2fc54627cf8b7c41ba13376c3aaabeed2ad9f1150e1573a9",
+  "pathBase": "dataset-root",
+  "categoryLabel": "身份证字段样式",
+  "variant": 1,
+  "contentGroup": "identity-card-1",
+  "generator": "scripts/lexorder/ocr-samples-generate.mjs",
+  "seed": 20261235,
+  "generation": {
+    "baseWidth": 1200,
+    "baseHeight": 1696,
+    "font": {
+      "file": "NotoSansCJK-Regular.ttc",
+      "sha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a"
+    },
+    "canvas": "@napi-rs/canvas",
+    "transforms": []
+  },
+  "readingOrder": "regions 数组 order 升序；表格行内制表符分隔；竖排正文按从右到左的列序；印章文字在正文之后、页脚之前。",
+  "regionCoordinateSystem": "normalized-input-image-top-left",
+  "regions": [
+    {
+      "text": "律迹中文 OCR 自制样张",
+      "role": "header",
+      "order": 1,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.036556603773584904,
+        "width": 0.21798332214355468,
+        "height": 0.019899764150943397
+      }
+    },
+    {
+      "text": "page-029  身份证字段样式",
+      "role": "sample-label",
+      "order": 2,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.06367924528301887,
+        "width": 0.22503334045410156,
+        "height": 0.018307783018867926
+      }
+    },
+    {
+      "text": "身份证字段样式识别练习",
+      "role": "title",
+      "order": 3,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.1179245283018868,
+        "width": 0.39416666666666667,
+        "height": 0.03422759433962264
+      }
+    },
+    {
+      "text": "无效示例卡片",
+      "role": "invalid-marker",
+      "order": 4,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.17688679245283018,
+        "width": 0.215,
+        "height": 0.03422759433962264
+      }
+    },
+    {
+      "text": "仅演示字段识别，不仿制正式身份证件。",
+      "role": "body",
+      "order": 5,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.21816037735849056,
+        "width": 0.42,
+        "height": 0.022287735849056606
+      }
+    },
+    {
+      "text": "姓名：虚构甲",
+      "role": "body",
+      "order": 6,
+      "rendering": "printed",
+      "box": {
+        "x": 0.10416666666666667,
+        "y": 0.2977594339622642,
+        "width": 0.145,
+        "height": 0.023083726415094343
+      }
+    },
+    {
+      "text": "出生：1990年01月01日",
+      "role": "body",
+      "order": 7,
+      "rendering": "printed",
+      "box": {
+        "x": 0.10416666666666667,
+        "y": 0.35141509433962265,
+        "width": 0.25230000813802084,
+        "height": 0.023083726415094343
+      }
+    },
+    {
+      "text": "住址：样例市虚构区演示路零号",
+      "role": "body",
+      "order": 8,
+      "rendering": "printed",
+      "box": {
+        "x": 0.10416666666666667,
+        "y": 0.4050707547169811,
+        "width": 0.3383333333333333,
+        "height": 0.023083726415094343
+      }
+    },
+    {
+      "text": "示例编号：ID-DEMO-0001",
+      "role": "body",
+      "order": 9,
+      "rendering": "printed",
+      "box": {
+        "x": 0.10416666666666667,
+        "y": 0.45872641509433965,
+        "width": 0.28337498982747394,
+        "height": 0.023083726415094343
+      }
+    },
+    {
+      "text": "签发机构：不存在的示例机构",
+      "role": "body",
+      "order": 10,
+      "rendering": "printed",
+      "box": {
+        "x": 0.10416666666666667,
+        "y": 0.5123820754716981,
+        "width": 0.31416666666666665,
+        "height": 0.023083726415094343
+      }
+    },
+    {
+      "text": "用途：仅供 OCR 字段识别观察",
+      "role": "body",
+      "order": 11,
+      "rendering": "printed",
+      "box": {
+        "x": 0.10416666666666667,
+        "y": 0.5660377358490566,
+        "width": 0.3253583272298177,
+        "height": 0.023083726415094343
+      }
+    },
+    {
+      "text": "卡片中的编号不符合居民身份证号码规则。",
+      "role": "body",
+      "order": 12,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.7075471698113207,
+        "width": 0.45916666666666667,
+        "height": 0.023083726415094343
+      }
+    },
+    {
+      "text": "头像为几何图形，全部字段由脚本编写。",
+      "role": "body",
+      "order": 13,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.7547169811320755,
+        "width": 0.435,
+        "height": 0.023083726415094343
+      }
+    },
+    {
+      "text": "纯属虚构 · 无效样张 · 不得用于办理任何业务",
+      "role": "footer",
+      "order": 14,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.9245283018867925,
+        "width": 0.40035832722981773,
+        "height": 0.019103773584905663
+      }
+    },
+    {
+      "text": "本页仅用于识别质量观察，不含真实个人或企业资料。",
+      "role": "footer",
+      "order": 15,
+      "rendering": "printed",
+      "box": {
+        "x": 0.075,
+        "y": 0.9504716981132075,
+        "width": 0.44,
+        "height": 0.01751179245283019
+      }
+    }
+  ],
+  "notes": [
+    "只有虚构字段与抽象头像，没有国徽、真实证号、真实地址、二维码或可办业务的证件版式。",
+    "所有可辨文字均纳入 truth.txt，几何头像、箭头、边框及印章圆圈不是文字。",
+    "不同版面模型可能返回不同阅读顺序；字符错误率不能独立证明版面、表格结构、签名或证照识别能力。",
+    "无真实法规条文、法律结论、收费规则或个人企业资料。"
+  ]
+}
