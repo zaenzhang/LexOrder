@@ -48,7 +48,7 @@ export function WorkbenchReader({ document, selected, selection }: {
     paragraph.focus({ preventScroll: true });
   }, [active, selection]);
 
-  return <section className="min-w-0 overflow-hidden rounded-[var(--lw-radius-xl)] border border-border bg-background" aria-label={text("document")}>
+  return <section className="min-w-0 overflow-hidden rounded-[var(--lw-radius-xl)] border border-border bg-background [overflow-wrap:anywhere]" aria-label={text("document")}>
     <header className="space-y-1 border-b border-border p-3">
       <h2 className="font-medium">{text("document")}</h2>
       <p className="break-words text-sm">{document.title}</p>

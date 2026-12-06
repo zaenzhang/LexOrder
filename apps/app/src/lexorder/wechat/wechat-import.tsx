@@ -45,15 +45,15 @@ function ImportPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProp
     updated.splice(target, 0, item);
     setFiles(updated); save.reset();
   };
-  return <div className="space-y-5">
+  return <div className="min-w-0 space-y-5 wrap-anywhere">
     <p className="text-sm text-[var(--lw-text-secondary)]">保存聊天原文和原图，识别发言人与时间，并生成可追溯出处的整理草稿。支持文本、JSON/XML 合并转发消息和 PNG/JPEG 截图。</p>
     <form className="space-y-4" onSubmit={event => { event.preventDefault(); if (!save.isPending) save.mutate(); }}>
-      <fieldset disabled={save.isPending} className="space-y-4">
-        <label className="grid gap-1 text-sm">整理稿标题<Input required maxLength={300} value={title} onChange={event => { setTitle(event.currentTarget.value); save.reset(); }} /></label>
-        <label className="grid gap-2 text-sm">粘贴聊天文字（可选）<Textarea rows={7} maxLength={CORRESPONDENCE_MAX_TEXT_LENGTH} value={text}
+      <fieldset disabled={save.isPending} className="min-w-0 space-y-4">
+        <label className="grid min-w-0 gap-1 text-sm">整理稿标题<Input required maxLength={300} value={title} onChange={event => { setTitle(event.currentTarget.value); save.reset(); }} /></label>
+        <label className="grid min-w-0 gap-2 text-sm">粘贴聊天文字（可选）<Textarea rows={7} maxLength={CORRESPONDENCE_MAX_TEXT_LENGTH} value={text}
           placeholder={"保留原始发言人、日期和时间。例如：\n2026-12-01 09:30 张某\n请确认收到附件。"}
           onChange={event => { setText(event.currentTarget.value); save.reset(); }} /></label>
-        <label className="grid gap-2 text-sm">添加原始文件<Input type="file" multiple accept=".txt,.json,.xml,.png,.jpg,.jpeg" onChange={event => {
+        <label className="grid min-w-0 gap-2 text-sm">添加原始文件<Input type="file" multiple accept=".txt,.json,.xml,.png,.jpg,.jpeg" onChange={event => {
           const chosen = Array.from(event.currentTarget.files ?? []);
           event.currentTarget.value = "";
           setFileError(null); save.reset();
@@ -73,7 +73,7 @@ function ImportPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProp
           </div>
           {isScreenshot(item.file) && <details className="space-y-2 text-sm"><summary className="cursor-pointer">补充这张截图的转写文字（可选）</summary>
             <p className="text-xs text-[var(--lw-text-secondary)]">请保留图中发言人和时间。此处填写的内容标为“用户转写”，并与原图同时保留。未填写时按既有 OCR 配置自动识别；未配置可用服务或识别失败的原图保留为待识别。</p>
-            <label className="grid gap-1">原图转写<Textarea rows={4} maxLength={CORRESPONDENCE_MAX_TEXT_LENGTH} value={item.transcription}
+            <label className="grid min-w-0 gap-1">原图转写<Textarea rows={4} maxLength={CORRESPONDENCE_MAX_TEXT_LENGTH} value={item.transcription}
               onChange={event => { const transcription = event.currentTarget.value; setFiles(current => current.map(file => file.id === item.id ? { ...file, transcription } : file)); save.reset(); }} /></label>
           </details>}
         </li>)}</ol>
@@ -95,7 +95,7 @@ export function WechatImport(props: CorrespondenceCaseProps) {
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger render={<Button type="button" size="sm" variant="ghost">{t("lexorder.wechat.open")}</Button>} />
     <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-3xl">
-      <DialogHeader><DialogTitle>{t("lexorder.wechat.title")}</DialogTitle><DialogDescription>保留原始文件和页码，整理为案件材料与证据清单候选。</DialogDescription></DialogHeader>
+      <DialogHeader className="pr-8"><DialogTitle>{t("lexorder.wechat.title")}</DialogTitle><DialogDescription>保留原始文件和页码，整理为案件材料与证据清单候选。</DialogDescription></DialogHeader>
       {open && <WechatImportPanel {...props} onOpenFile={entry => { props.onOpenFile(entry); setOpen(false); }} />}
     </DialogContent>
   </Dialog>;

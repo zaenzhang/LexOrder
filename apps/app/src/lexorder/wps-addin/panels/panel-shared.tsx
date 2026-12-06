@@ -67,7 +67,7 @@ export function DocumentResultSummary({ result, opening, openError, onOpen }: {
     ...result.warnings,
     ...(result.labelStatus === "not-written" ? ["生成内容标识未写入，请查看文书后续交付要求。"] : []),
   ]));
-  return <section aria-label="文书结果" className="grid gap-3 rounded-[var(--lw-radius-lg)] border p-3 text-sm">
+  return <section aria-label="文书结果" className="grid min-w-0 gap-3 rounded-[var(--lw-radius-lg)] border p-3 text-sm [overflow-wrap:anywhere]">
     <p role="status" className="font-medium">{result.message}</p>
     <p className="break-all">案件文件：{result.relativePath}</p>
     {result.labelStatus === "written" && <p>已写入生成内容标识。</p>}

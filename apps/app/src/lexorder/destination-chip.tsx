@@ -14,12 +14,12 @@ export function DestinationChip(props: DestinationsSectionProps) {
     : query.isError ? "目的地读取失败" : destination?.locality === "local" ? "服务设备本机"
     : destination?.domain ? "发送至 " + destination.domain : "模型目的地待核";
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger render={<Button type="button" size="xs" variant="ghost" className="max-w-64"
+    <DialogTrigger render={<Button type="button" size="xs" variant="ghost" className="min-w-0 max-w-[min(16rem,100%)]"
       aria-label={label + "，查看完整数据去向"} title={label + "；点击查看完整数据去向"} />}>
-      <span className="truncate">{label}</span>
+      <span className="min-w-0 truncate">{label}</span>
     </DialogTrigger>
     <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-5xl">
-      <DialogHeader>
+      <DialogHeader className="pr-8">
         <DialogTitle>数据去向</DialogTitle>
         <DialogDescription>按当前配置查看外发通道和本地保存位置。</DialogDescription>
       </DialogHeader>

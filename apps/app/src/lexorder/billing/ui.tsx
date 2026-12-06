@@ -60,25 +60,25 @@ export function useBillingRequestId() {
 }
 
 export function BillingSection({ title, children }: { title: string; children: ReactNode }) {
-  return <Card variant="outline" size="sm"><CardHeader><CardTitle>{title}</CardTitle></CardHeader><CardContent className="space-y-4">{children}</CardContent></Card>;
+  return <Card variant="outline" size="sm" className="min-w-0"><CardHeader><CardTitle>{title}</CardTitle></CardHeader><CardContent className="min-w-0 space-y-4 wrap-anywhere">{children}</CardContent></Card>;
 }
 export function BillingError({ error, retry }: { error: unknown; retry?: () => void }) {
   if (!error) return null;
-  return <div role="alert" className="space-y-2 rounded-[var(--lw-radius-lg)] border border-destructive/30 p-3 text-sm text-destructive">
+  return <div role="alert" className="min-w-0 space-y-2 wrap-anywhere rounded-[var(--lw-radius-lg)] border border-destructive/30 p-3 text-sm text-destructive">
     <p>{error instanceof Error ? `操作未完成：${error.message}` : "操作未完成，请重试。"}</p>
     {retry && <Button type="button" size="sm" variant="outline" onClick={retry}>重新加载</Button>}
   </div>;
 }
 export function BillingNotes({ notes }: { notes: readonly string[] }) {
   if (!notes.length) return null;
-  return <ul className="list-disc space-y-1 ps-4 text-sm text-[var(--lw-text-secondary)]">{[...new Set(notes)].map(note => <li key={note}>{note}</li>)}</ul>;
+  return <ul className="list-disc space-y-1 wrap-anywhere ps-4 text-sm text-[var(--lw-text-secondary)]">{[...new Set(notes)].map(note => <li key={note}>{note}</li>)}</ul>;
 }
 export function TextField({ label, value, onChange, type = "text", required = false, hint, maxLength = 2000, inputMode, min, step }: {
   label: string; value: string; onChange: (value: string) => void; type?: HTMLInputTypeAttribute; required?: boolean;
   hint?: string; maxLength?: number; inputMode?: "decimal" | "numeric" | "text"; min?: string; step?: string;
 }) {
   const id = useId();
-  return <div className="space-y-2"><Label htmlFor={id}>{label}</Label>
+  return <div className="min-w-0 space-y-2"><Label htmlFor={id}>{label}</Label>
     <Input id={id} type={type} value={value} onChange={event => onChange(event.currentTarget.value)} required={required}
       maxLength={maxLength} inputMode={inputMode} min={min} step={step} aria-describedby={hint ? id + "-hint" : undefined} />
     {hint && <p id={id + "-hint"} className="text-xs leading-relaxed text-[var(--lw-text-secondary)]">{hint}</p>}
@@ -86,14 +86,14 @@ export function TextField({ label, value, onChange, type = "text", required = fa
 }
 export function NotesField({ label = "备注", value, onChange }: { label?: string; value: string; onChange: (value: string) => void }) {
   const id = useId();
-  return <div className="space-y-2"><Label htmlFor={id}>{label}</Label><Textarea id={id} value={value}
+  return <div className="min-w-0 space-y-2"><Label htmlFor={id}>{label}</Label><Textarea id={id} value={value}
     maxLength={2000} onChange={event => onChange(event.currentTarget.value)} /></div>;
 }
 export function Choice<T extends string>({ label, value, options, onChange }: {
   label: string; value: T; options: readonly { value: T; label: string }[]; onChange: (value: T) => void;
 }) {
   const id = useId();
-  return <div className="space-y-2"><Label htmlFor={id}>{label}</Label>
+  return <div className="min-w-0 space-y-2"><Label htmlFor={id}>{label}</Label>
     <Select value={value} items={[...options]} onValueChange={next => { const item = options.find(option => option.value === next); if (item) onChange(item.value); }}>
       <SelectTrigger id={id} className="w-full"><SelectValue /></SelectTrigger><SelectContent>
         {options.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
@@ -102,7 +102,7 @@ export function Choice<T extends string>({ label, value, options, onChange }: {
   </div>;
 }
 export function CheckField({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) {
-  return <Label className="flex items-start gap-2 leading-relaxed"><input type="checkbox" checked={checked} className="mt-1 accent-current"
+  return <Label className="flex min-w-0 items-start gap-2 wrap-anywhere leading-relaxed"><input type="checkbox" checked={checked} className="mt-1 accent-current"
     onChange={event => onChange(event.currentTarget.checked)} /><span>{label}</span></Label>;
 }
 export function SourceLink({ url, children }: { url: string; children: ReactNode }) {
@@ -120,7 +120,7 @@ export function AllocationFields({ title, targets, values, onChange }: {
   title: string; targets: readonly AllocationTarget[]; values: Record<string, string>;
   onChange: (values: Record<string, string>) => void;
 }) {
-  return <fieldset className="space-y-3 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
+  return <fieldset className="min-w-0 space-y-3 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
     <legend className="px-1 text-sm font-medium">{title}</legend>
     <p className="text-xs text-[var(--lw-text-secondary)]">填写本次分配金额；留空表示暂不分配。应收分配和发票对账分别记录。</p>
     {!targets.length && <p className="text-sm text-[var(--lw-text-secondary)]">暂无可关联的记录。</p>}
