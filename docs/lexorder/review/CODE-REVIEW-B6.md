@@ -74,7 +74,7 @@
 
 ## 4. 新确认问题（P0/P1/P2）
 
-本节问题来自审查期间新增的 BRAND-A 提交。均为源码与平台合同可确定的缺陷；复现步骤尚未运行，未打包、发布或上传任何产物。
+本节问题来自审查期间新增的 BRAND-A / INT9 提交。均为源码与平台合同可确定的缺陷；复现步骤尚未运行，未打包、发布或上传任何产物。
 
 ### B6-01 / P2：Windows 本地发行包装器无法启动 pnpm.cmd
 
@@ -94,6 +94,38 @@
 - **建议：** 收录前解析 manifest，要求版本与目标 tag 一致，并核对全部更新资产引用属于本次实际产物及其摘要；有不匹配应明确拒绝或排除并报告，不能把“目录中有 latest 文件”等同于“本版本有有效更新清单”。
 - **已排除：** [apps/desktop/electron-builder.lexorder.yml:7–11](https://github.com/zaenzhang/Lexorder-lw/blob/992aa82e357324bd200e2b95d587df7c08393c5b/apps/desktop/electron-builder.lexorder.yml#L7-L11) 的 `lexorder-${os}-${arch}-${version}.${ext}` 与安装器过滤匹配；本问题是 manifest 归属遗漏，不是产物命名不匹配。
 
+### B6-03 / P2：收费冲突帮助把部分表单引向不存在的重载按钮
+
+- **归属提交／固定证据：** INT9 `c9cf39068eade4fa9197080bd10e401023a1993c`；[docs/user-guide-zh/14-billing.md:149–152](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/docs/user-guide-zh/14-billing.md#L149-L152) 及同名帮助副本。
+- **事实：** 新 FAQ 对“保存提示记录已更新”统一要求点击“重新载入（替换当前草稿）”。该动作只存在于有独立编辑基线的收费约定、应收计算和分配编辑器。[billing/fapiao-panel-fixui3a.tsx:23–75](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/billing/fapiao-panel-fixui3a.tsx#L23-L75) 的开票申请、同文件 `:95–159` 的票据操作以及 [billing/payments-panel-fixui3a.tsx:23–75](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/billing/payments-panel-fixui3a.tsx#L23-L75) 的新收退款表单均没有这个按钮；当前公共恢复入口是 [billing/billing-panel-fixui3a.tsx:27–41](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/billing/billing-panel-fixui3a.tsx#L27-L41) 的“刷新账务”。
+- **合成复现步骤（未执行）：** 一窗口填完开票申请，另一窗口先更新同案账务；原窗口使用旧修订提交。[apps/server/src/lexorder/billing/store.ts:14–25](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/server/src/lexorder/billing/store.ts#L14-L25) 会返回 409。此时按 FAQ 查找所指按钮，当前表单找不到；正确操作仍可用顶部“刷新账务”完成。
+- **影响：** 并发冲突后恢复说明错误，帮助技能也会重复该错误指路；不等于计费数据损坏，不重新打开已修复的 BIL-01。
+- **建议：** FAQ 明确区分基线编辑器的专用重载与开票／票据操作／新收退款表单的“刷新账务”，核对最新记录和保留输入后继续。同步正本与帮助副本即可，不新增确认步骤或门禁。
+
+## 5. UI-REVIEW-3：FIX-UI3A 九项
+
+FIX-UI3A 新组件在初始快照尚未接入；INT9 `c9cf39068eade4fa9197080bd10e401023a1993c` 已接通实际入口。以下判定针对接线后的源码，不把先前交付包等同于当时已生效。
+
+| 原编号 | 判定 | 固定 SHA `c9cf39068eade4fa9197080bd10e401023a1993c` 的主要证据 |
+| --- | --- | --- |
+| BIL-01 | **已关闭** | [billing/billing-panel-fixui3a.tsx:19–61](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/billing/billing-panel-fixui3a.tsx#L19-L61) 保留已访问子页，按连接/凭据/案件重挂载；[billing/fee-arrangement-editor-fixui3a.tsx:109–121](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/billing/fee-arrangement-editor-fixui3a.tsx#L109-L121)、[billing/fee-assessment-panel-fixui3a.tsx:62–138](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/billing/fee-assessment-panel-fixui3a.tsx#L62-L138)、[billing/payments-panel-fixui3a.tsx:97–170](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/billing/payments-panel-fixui3a.tsx#L97-L170) 按记录保留输入与原修订，后台更新不静默替换草稿。 |
+| BIL-02 | **已关闭** | [billing/fapiao-panel-fixui3a.tsx:94–119](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/billing/fapiao-panel-fixui3a.tsx#L94-L119) 用 latestAction 选择唯一当前回执，新动作清理旧 mutation 反馈；失败红冲保留幂等请求 ID，写入后读取失败由独立错误类型表示。 |
+| BIL-03 | **已关闭** | [billing/fee-arrangement-editor-fixui3a.tsx:43–108](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/billing/fee-arrangement-editor-fixui3a.tsx#L43-L108)、同文件 `:137–178` 给删除按钮对象/序号，用户增删才产生一次性焦点意图，回到新增/相邻项或添加按钮并播报数量。 |
+| OA-01 | **已关闭** | [oa/field-display-fixui3a.ts:5–25](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/oa/field-display-fixui3a.ts#L5-L25) 覆盖五种程序的展示映射，未知值保留；[oa/oa-settings-fixui3a.tsx:214–232](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/oa/oa-settings-fixui3a.tsx#L214-L232) 给本地/OA/基线及待关联案件传入字段名，比较和写入仍用原值。 |
+| OA-02 | **已关闭** | [oa/oa-settings-fixui3a.tsx:257–290](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/oa/oa-settings-fixui3a.tsx#L257-L290)、同文件 `:330–369,415–425` 跟踪发起按钮/冲突顺序；成功刷新后回焦后继或标题，用户主动移焦取消意图，后台刷新不抢焦点。 |
+| IM-01 | **已关闭** | [notify/apps-state-fixui3a.ts:8–38](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/notify/apps-state-fixui3a.ts#L8-L38) 保留按连接/凭据/案件/平台隔离的条件、预览、操作、回执；[notify/apps-section-fixui3a.tsx:94–169](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/notify/apps-section-fixui3a.tsx#L94-L169) 不按 settings revision 重挂载，旧预览明确失效，迟到结果写回发起范围，不自动重发。 |
+| IM-02 | **已关闭** | [notify/apps-section-fixui3a.tsx:251–263](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/notify/apps-section-fixui3a.tsx#L251-L263) 提供文字记录/来源文件打开，使用既有案件相对路径合同；共享案件页 `project-home.tsx:313` 已实际传入 `props.onOpenFile`。 |
+| IM-03 | **已关闭** | [notify/apps-state-fixui3a.ts:40–66](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/notify/apps-state-fixui3a.ts#L40-L66) 仅翻译已知系统类型/适配器占位，未知值保留；`apps-section-fixui3a.tsx:234–238` 保留 rawContent，导入仍提交 snapshotId，没有改写证据原文或来源 JSON。 |
+| AN-01 | **已关闭** | [notify/notify-section-fixui3a.tsx:87–90](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/notify/notify-section-fixui3a.tsx#L87-L90)、同文件 `:142–156,264–274,281–317` 的常驻刷新只读 GET，读取/发送状态分开，保存设置或刷新不抹去未知发送结果，也不把最近服务器记录硬配成未知 POST 的回执。 |
+
+### 实际接线、错误与三语
+
+- [apps/app/src/react-app/domains/workspace/project-home.tsx:1–14](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/react-app/domains/workspace/project-home.tsx#L1-L14)、同文件 `:313–314` 已切换收费/企业应用入口并传递文件打开回调；[apps/app/src/react-app/domains/settings/pages/shell-view.tsx:1–15](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/react-app/domains/settings/pages/shell-view.tsx#L1-L15) 已切换 OA/群机器人入口，原挂载位置保留。
+- [billing/billing-panel-fixui3a.tsx:27–31](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/billing/billing-panel-fixui3a.tsx#L27-L31) 检查保存后的 refetch 结果；[billing/write-refresh-fixui3a.tsx:6–20](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/app/src/lexorder/billing/write-refresh-fixui3a.tsx#L6-L20) 区分“写入已完成、随后读取失败”，没有吞成一般成功。
+- 计费服务仍在同案写锁内校验 revision，并先识别幂等重放；新草稿保留不等于跳过并发校验。未确认跨案件或跨连接串用的确定路径。
+- 实际调用的既有 `lexorder.im_apps.*` 19 个键，以及 billing.title、oa.title/description、notify.title 在 zh/en/de 均存在。未发现新增缺失的 `t()` 键；页面仍有中文直写说明，不能把“键未漏配”写成所有界面已完整三语化。
+- 本次接线新增的收费 FAQ 恢复说明缺口列为 **B6-03**，与上述九个产品逻辑原编号分开，不以此否定已闭合的草稿修复。
+
 ## 进度
 
 - 2026-12-07：完成 §1–2；B5-01、B5-02 静态已关闭。下一节：DOCS2/UIREVIEW2、SEC-01、UI3A/UI3B/SH-01 与期间新增 INT9/BRAND-A。
@@ -101,3 +133,5 @@
 - 2026-12-07：完成 §3；SEC-01 与金额候选静态关闭，已追入 INT9 `ea71b2e`，明确保留取消／超时／解析器资源限制及未定级观察。下一节：DOCS2/UIREVIEW2、已到达 UI3A 接线、UI3B/SH-01 与 BRAND-A 增量。
 
 - 2026-12-07：完成 §4；BRAND-A 新确认 B6-01/B6-02（均 P2），固定 `992aa82`，复现步骤未执行。仍继续 UI、文档与后续品牌增量。
+
+- 2026-12-07：完成 §5 和 B6-03；INT9 `c9cf390` 后 UI3A 九项均静态关闭，收费 FAQ 为新 P2 文档缺口。下一节：UI3B/SH-01、DOCS2/3 与品牌后续增量。
