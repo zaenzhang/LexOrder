@@ -1,6 +1,6 @@
 # Tabular Review
 
-Open in LegalWork: [Tabular Review settings](legalwork://app/settings/tabular-review), [Workflows](legalwork://app/workflows).
+Open in Lexorder: [Tabular Review settings](legalwork://app/settings/tabular-review), [Workflows](legalwork://app/workflows).
 
 A Tabular Review applies the same questions to a collection of documents. Documents form the rows; questions form the columns. The native project page saves the table, answers and evidence so you can reopen and continue it. Ask the assistant to use the bundled `start-tabular-review` skill to create a native review.
 
