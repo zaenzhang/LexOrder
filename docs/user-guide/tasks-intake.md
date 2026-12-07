@@ -1,6 +1,6 @@
 # Tasks and intake
 
-Open in LegalWork: [Tasks](legalwork://app/tasks), [Notifications](legalwork://app/settings/notifications).
+Open in Lexorder: [Tasks](legalwork://app/tasks), [Notifications](legalwork://app/settings/notifications).
 
 ## Manage the work list
 
@@ -24,7 +24,7 @@ deliverables; you do not need file paths pasted into the description.
 
 ## Local work and firm intake
 
-Tasks can be created locally. When the firm's Eigenwelt account is connected, the work list also syncs tasks visible to the signed-in user, including submissions received at the firm's platform intake addresses. Signing out affects access to the firm's synced work; it does not mean a local task creation flow requires a cloud account. Check the displayed sync status before assuming the list is current.
+Tasks can be created locally. If your installation enables and connects the optional third-party Eigenwelt firm account, the work list also syncs tasks visible to the signed-in user, including submissions received at the firm's platform intake addresses. Signing out affects access to the firm's synced work; it does not mean a local task creation flow requires a cloud account. Check the displayed sync status before assuming the list is current.
 
 Configure the firm's intake addresses and platform-side rules through the relevant firm account/platform surface. The desktop task view is not a full email inbox. The built-in task tools do not send mail back to a submitter. Sending a reply requires an appropriate separately connected communication tool or the user's mail app.
 

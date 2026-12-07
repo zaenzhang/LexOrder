@@ -1,6 +1,6 @@
 # Connected storage
 
-Open in LegalWork: [File storage](legalwork://app/settings/extensions/storage).
+Open in Lexorder: [File storage](legalwork://app/settings/extensions/storage).
 
 ## Add a connection
 
@@ -24,25 +24,25 @@ SMB accesses the share directly without mounting it. Access to RA-MICRO folders 
 
 Expand a root or folder to fetch its contents. Load additional pages when available. Search behavior is provider-dependent: filename searches and native provider search are different from full-text indexing. The returned search scope matters, especially for network shares. These connections do not automatically index their files in LegalMemory.
 
-Files in a whole-account Google Drive connection can still open after their folders move or are renamed. LegalWork checks the file's version before and after downloading it. If the file changes or a shortcut points to a different file while it opens, refresh and open it again. Folder views and linked project folders also check that the file and its parents remain inside the selected location.
+Files in a whole-account Google Drive connection can still open after their folders move or are renamed. Lexorder checks the file's version before and after downloading it. If the file changes or a shortcut points to a different file while it opens, refresh and open it again. Folder views and linked project folders also check that the file and its parents remain inside the selected location.
 
 In a writable folder, upload or drop files and create folders using the available controls. Existing-name and read-only errors should be resolved rather than ignored. Pausing a connection hides/disables access without deleting its source. Disconnecting removes the connection configuration, not the remote files. Deleting a file through a file action is a separate operation.
 
-To create a folder in chat, name the connection, the existing parent folder, and the new folder separately. For example: “In Google Drive, create a folder called Versandbestätigung inside Tax/Fragebogen Steuerliche Erfassung.” LegalWork uses the exact selected parent and the new name. Invalid names and conflicting folder arguments are rejected before creating anything; an existing folder's internal identity cannot become a new Google Drive, OneDrive or SharePoint folder name.
+To create a folder in chat, name the connection, the existing parent folder, and the new folder separately. For example: “In Google Drive, create a folder called Versandbestätigung inside Tax/Fragebogen Steuerliche Erfassung.” Lexorder uses the exact selected parent and the new name. Invalid names and conflicting folder arguments are rejected before creating anything; an existing folder's internal identity cannot become a new Google Drive, OneDrive or SharePoint folder name.
 
-Google Drive files and folders can be renamed in My Drive and shared drives when your account has permission. A rename keeps the same file or folder and its contents; it does not create a copy. LegalWork checks for intervening changes and refuses an existing destination. If a conflict is reported, refresh the parent folder and review its current contents before trying again.
+Google Drive files and folders can be renamed in My Drive and shared drives when your account has permission. A rename keeps the same file or folder and its contents; it does not create a copy. Lexorder checks for intervening changes and refuses an existing destination. If a conflict is reported, refresh the parent folder and review its current contents before trying again.
 
-To delete an item, open its menu in Memory Drive, choose **Delete file** or **Delete folder**, and confirm. Deleting a Google Drive item moves it to Google Drive's trash; a folder deletion includes its contents. Local working copies are kept. If the item changes while deletion is being checked, LegalWork stops and reports a conflict. Refresh and review the item before trying again.
+To delete an item, open its menu in Memory Drive, choose **Delete file** or **Delete folder**, and confirm. Deleting a Google Drive item moves it to Google Drive's trash; a folder deletion includes its contents. Local working copies are kept. If the item changes while deletion is being checked, Lexorder stops and reports a conflict. Refresh and review the item before trying again.
 
-Cloud file locations in search results, tooltips, and rename or delete dialogs show readable folder names. Before confirming a deletion, check both the connection name and the folder path. LegalWork keeps the provider's file identity internally so duplicate names still refer to the exact item you selected.
+Cloud file locations in search results, tooltips, and rename or delete dialogs show readable folder names. Before confirming a deletion, check both the connection name and the folder path. Lexorder keeps the provider's file identity internally so duplicate names still refer to the exact item you selected.
 
 ## Move and copy files
 
-In a project chat, ask LegalWork to move or copy a file or folder, naming its source connection and destination folder. For example: “Move Contract.docx from My Drive/Matters into My Drive/Archive.” The destination folder must already exist and allow writing. Moving also requires permission to change the source; copying keeps the original and can use a read-only source. An existing item with the same name prevents the transfer.
+In a project chat, ask Lexorder to move or copy a file or folder, naming its source connection and destination folder. For example: “Move Contract.docx from My Drive/Matters into My Drive/Archive.” The destination folder must already exist and allow writing. Moving also requires permission to change the source; copying keeps the original and can use a read-only source. An existing item with the same name prevents the transfer.
 
 Chat transfers use the connections available in the current project and keep the chat's access level. A chat with read-only access cannot move files or create copies, even when the storage connection itself allows writing.
 
-Dragging a file or folder between folders in Memory Drive copies it. Within the same Google Drive, OneDrive or SharePoint connection, files are copied inside the provider without downloading and uploading their contents through LegalWork. Google Docs, Sheets and Slides stay in their native format when copied this way. Originals are kept. Copies between different connections or through other providers can still require downloading and uploading.
+Dragging a file or folder between folders in Memory Drive copies it. Within the same Google Drive, OneDrive or SharePoint connection, files are copied inside the provider without downloading and uploading their contents through Lexorder. Google Docs, Sheets and Slides stay in their native format when copied this way. Originals are kept. Copies between different connections or through other providers can still require downloading and uploading.
 
 To move an item, ask in chat. Google Docs, Sheets and Slides copied to another connection become exported files; moving those native documents across connections is unavailable. If a transfer reports that it did not finish, refresh and inspect both folders before retrying: some copies may already exist or still be processing, and removal of originals during a move may be incomplete.
 
@@ -54,15 +54,17 @@ If another person changes the source, a save can report a conflict. Keep your lo
 
 ## Access changes
 
-LegalWork checks local account and permission changes before further requests. Firm access is checked automatically while browsing, normally within about 30 seconds, and again when an operation starts writing. If an access check fails, LegalWork stops further requests. Requests already sent may finish. Reconnect only when LegalWork asks you to; a temporary connection-service outage can be resolved by trying again later.
+Lexorder checks local account and permission changes before further requests. Firm access is checked automatically while browsing, normally within about 30 seconds, and again when an operation starts writing. If an access check fails, Lexorder stops further requests. Requests already sent may finish. Reconnect only when Lexorder asks you to; a temporary connection-service outage can be resolved by trying again later.
 
 If the firm connection service is temporarily unavailable, previously loaded firm connections stay visible in Memory Drive as **Connection unavailable**. Their files cannot be opened or changed until access is verified again. Use the refresh button to retry; Memory Drive also checks again automatically. Signing out, changing accounts, or confirmed removal of a firm connection clears its previous entry.
 
-In the desktop app, Memory Drive can still refresh through LegalWork's local server when the computer loses internet access. Previously loaded folders can remain visible until the next access check; allow about a minute for the cached access check and request timeout. Personal connections can remain listed because their configuration is stored locally; a visible entry alone does not confirm that its storage service is reachable.
+In the desktop app, Memory Drive can still refresh through Lexorder's local server when the computer loses internet access. Previously loaded folders can remain visible until the next access check; allow about a minute for the cached access check and request timeout. Personal connections can remain listed because their configuration is stored locally; a visible entry alone does not confirm that its storage service is reachable.
 
 ## Team storage
 
-Connections shared by your firm appear alongside your other connections and are marked **Firm managed** on their detail page. Personal connections are marked **My own**. The detail page shows status, ownership and access together, with **File Storage Integration** identifying the connection type. Admins can share a connection and choose whether everyone receives it automatically or members add it themselves with **Add to Memory Drive**. Removing it from one workspace differs from removing the team's connection. Team features depend on sign-in, entitlements and role. Local connection credentials belong to the LegalWork installation running the connection. A separately operated LegalWork server has its own credentials.
+Your own storage connections work separately from firm services. The following sharing controls require a configured third-party firm service and may be absent from the default distribution.
+
+Connections shared by your firm appear alongside your other connections and are marked **Firm managed** on their detail page. Personal connections are marked **My own**. The detail page shows status, ownership and access together, with **File Storage Integration** identifying the connection type. Admins can share a connection and choose whether everyone receives it automatically or members add it themselves with **Add to Memory Drive**. Removing it from one workspace differs from removing the team's connection. Team features depend on sign-in, entitlements and role. Local connection credentials belong to the Lexorder installation running the connection. A separately operated Lexorder server has its own credentials.
 
 When an admin shares a Google Drive, OneDrive or SharePoint location with **Share with team**, only the location and its settings are shared, never the admin's account. Each member signs in with their own account under **Settings > Integrations > Files & storage** and sees the files that account can access.
 

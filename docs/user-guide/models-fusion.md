@@ -1,12 +1,45 @@
 # Models and Fusion
 
-Open in LegalWork: [AI Providers](legalwork://app/settings/ai), [Tabular Review settings](legalwork://app/settings/tabular-review).
+Open in Lexorder: [AI Providers](legalwork://app/settings/ai), [Tabular Review settings](legalwork://app/settings/tabular-review).
+
+The default Lexorder setup uses your own model provider, API key or local model. Subscription-backed Eigenwelt features below are optional third-party services and may be absent from your installation.
+
+## Connect and select a model
+
+Open **Settings > AI Providers**, choose the connection action, then follow the provider's supported sign-in or API-key flow. The provider catalog includes hosted services and OpenAI-compatible custom endpoints. For a local service such as Ollama, install and start that service, make the intended model available, and configure its endpoint/model through the local provider flow.
+
+For ChatGPT, choose **Add provider > Continue with ChatGPT**, complete sign-in in your browser, and keep Lexorder open until its connection dialog closes. This also applies when an OpenAI API key or firm connection is already listed. After sign-in, open the chat's model picker to choose an available OpenAI model. The connection is available across local projects; project-specific model restrictions still apply.
+
+Select a connected model using the chat's model picker. Search by model or provider. Disabling a provider in the picker hides its models from selection; disconnecting its credentials is a separate settings action. A model listed by a provider may still be unavailable to your account, region or quota. Use the actual provider error to diagnose this.
+
+When no chat model has been selected yet, connecting your first provider selects its available default model automatically, including during onboarding. Onboarding continues to the remaining setup steps without opening the chat's model picker. You can change the model in the chat's model picker after setup. An existing available selection is kept. If Azure discovery replaces catalog model IDs with deployment names, the selection follows an available deployment from the same provider.
+
+If a provider is connected but no model is selected, the Home composer shows **Select model**, which opens the model picker. **Connect a model provider** appears when no provider is connected.
+
+For Azure, open **Settings > AI Providers > Add provider**, choose **Azure**, and enter your resource name and API key. Lexorder discovers the resource's deployments automatically; choose the deployment name in the chat's model picker. You do not need to enter model definitions yourself. A model marked deprecated in the public catalog can still appear when Azure reports a matching deployment. Deprecation does not extend Azure's retirement date or guarantee continued access.
+
+After adding a deployment, reconnect Azure to reload its deployment list. If discovery fails, the provider can show its general catalog instead of your resource's deployments. Check the resource name, key, network access and Azure firewall rules before retrying. Switching accounts loads the new account's deployments.
+
+Choosing a model in a regular chat also sets the default for new regular chats.
+Existing chats keep their own selections. The personal Assistant has its own
+model and thinking effort under **Customize assistant > Advanced**; regular chat
+choices do not change them. See [Personal Assistant](assistant.md).
+
+When upgrading from the earlier engine, Lexorder keeps custom providers and their selected models. You do not need to recreate a provider. Models you excluded from that provider stay excluded from the project's model selection.
+
+Team AI Connectors can limit which models are available. Lexorder starts with those limits in place; your team does not need to choose **All Models**. Only models allowed by both the team and your project's selection remain available. If a saved chat uses an excluded model, choose an allowed model in its model picker. Other permitted connections remain available. If no models remain on a connection, ask your team administrator to check its allowed models or use another permitted connection.
+
+Older Azure Cognitive Services and Google Vertex Anthropic settings move to **Azure** and **Google Vertex**. Saved endpoints, API keys in those settings, selected models and provider restrictions carry forward. This also repairs settings already transferred by an earlier upgrade. Choose the connected model in the chat's model picker after upgrading.
+
+Keys can originate from a settings connection, environment variables or managed configuration. The AI Providers page identifies their source. An environment-managed connection may not be removable through the ordinary disconnect button; change it at the source instead. Store service secrets under **Settings > Secrets** when the relevant integration needs environment variables. Never paste a secret into a prompt as a setup shortcut.
 
 ## Web search
 
 Ask the assistant to search the web in a chat. Search follows the chat's web permissions and network settings. Opening a result's complete page is a separate web request and follows those settings too.
 
-With an entitled paid LegalWork account, searches use AWS Web Search through Eigenwelt's gateway in your firm's platform hosting region. Your firm's region choices on the Model API **Models** page control the search endpoint:
+### Optional third-party Eigenwelt search
+
+This paid service applies only when Eigenwelt integration is enabled and your firm has an entitled third-party Eigenwelt account. It is not a Lexorder subscription. In that case, searches use AWS Web Search through Eigenwelt's gateway in your firm's platform hosting region. Your firm's region choices on the Model API **Models** page control the search endpoint:
 
 | Enabled regions | Search endpoint |
 | --- | --- |
@@ -19,7 +52,7 @@ An account that has never chosen regions defaults to Europe. If neither supporte
 
 Gateway hosting and the AWS search endpoint are separate choices. Shared services and compatibility endpoints follow the processing locations in the Eigenwelt Plus privacy notice; selecting a US search endpoint alone does not guarantee US-only processing. Endpoint selection does not change the customer's saved chat history or the handling of a subsequent page read by its source website. Search costs **€0.01 per completed search** in either region, including searches without matches, and uses the account's existing AI allowance. Standalone Jev API keys cannot use paid search.
 
-Firm administrators manage **Policies > Tool Permissions > Web Search** on the Model API platform, using **Not set**, **Allow**, **Ask first** or **Never allow**. LegalWork reuses the same permission in **Settings > Tool Permissions > Web Search** for managed web searches and page reads. Firm restrictions are applied through the existing policy sync; members can keep stricter settings. **Never allow** hides these tools and blocks requests. **Ask first** requires approval before sending requests. The paid-search gateway also checks the firm’s unconditional block, so a stale client cannot bypass it. Chat models remain available. This is not a general block on browser tools, shell commands or connected apps.
+Firm administrators manage **Policies > Tool Permissions > Web Search** on the Model API platform, using **Not set**, **Allow**, **Ask first** or **Never allow**. Lexorder reuses the same permission in **Settings > Tool Permissions > Web Search** for managed web searches and page reads. Firm restrictions are applied through the existing policy sync; members can keep stricter settings. **Never allow** hides these tools and blocks requests. **Ask first** requires approval before sending requests. The paid-search gateway also checks the firm’s unconditional block, so a stale client cannot bypass it. Chat models remain available. This is not a general block on browser tools, shell commands or connected apps.
 
 Free and lapsed accounts continue to use free Exa search. No separate AWS or Exa key is needed. Paid-search failures and usage limits are reported in the chat; they do not silently send the query to Exa. Check your account connection or request more usage when prompted.
 
@@ -31,40 +64,11 @@ If a search reports **The web search service is unavailable**, retry later. Chan
 
 Paid searches accept up to **200 characters per query**. The assistant must reformulate longer searches instead of truncating legal citations. Results include excerpts and source links; ask the assistant to open the relevant sources when excerpts omit an important passage. Search processing does not change the app's saved chat history or the destination website's handling of a subsequent page read.
 
-For searches within a website, use a domain-only restriction such as `site:ris.bka.gv.at`. Adding a URL path, such as `site:ris.bka.gv.at/GeltendeFassung`, can miss available sources. Keep the domain and add relevant words such as `Geltende Fassung`, then check the returned source URLs. Keywords do not guarantee that a result belongs to a particular URL path. No matches do not establish that a law or decision is absent. LegalWork sends the query as requested; it does not silently broaden it or run another billed search.
+For searches within a website, use a domain-only restriction such as `site:ris.bka.gv.at`. Adding a URL path, such as `site:ris.bka.gv.at/GeltendeFassung`, can miss available sources. Keep the domain and add relevant words such as `Geltende Fassung`, then check the returned source URLs. Keywords do not guarantee that a result belongs to a particular URL path. No matches do not establish that a law or decision is absent. Lexorder sends the query as requested; it does not silently broaden it or run another billed search.
 
-## Connect and select a model
+## Provider billing
 
-Open **Settings > AI Providers**, choose the connection action, then follow the provider's supported sign-in or API-key flow. The provider catalog includes hosted services and OpenAI-compatible custom endpoints. For a local service such as Ollama, install and start that service, make the intended model available, and configure its endpoint/model through the local provider flow.
-
-For ChatGPT, choose **Add provider > Continue with ChatGPT**, complete sign-in in your browser, and keep LegalWork open until its connection dialog closes. This also applies when an OpenAI API key or firm connection is already listed. After sign-in, open the chat's model picker to choose an available OpenAI model. The connection is available across local projects; project-specific model restrictions still apply.
-
-Select a connected model using the chat's model picker. Search by model or provider. Disabling a provider in the picker hides its models from selection; disconnecting its credentials is a separate settings action. A model listed by a provider may still be unavailable to your account, region or quota. Use the actual provider error to diagnose this.
-
-When no chat model has been selected yet, connecting your first provider selects its available default model automatically, including during onboarding. Onboarding continues to the remaining setup steps without opening the chat's model picker. You can change the model in the chat's model picker after setup. An existing available selection is kept. If Azure discovery replaces catalog model IDs with deployment names, the selection follows an available deployment from the same provider.
-
-If a provider is connected but no model is selected, the Home composer shows **Select model**, which opens the model picker. **Connect a model provider** appears when no provider is connected.
-
-For Azure, open **Settings > AI Providers > Add provider**, choose **Azure**, and enter your resource name and API key. LegalWork discovers the resource's deployments automatically; choose the deployment name in the chat's model picker. You do not need to enter model definitions yourself. A model marked deprecated in the public catalog can still appear when Azure reports a matching deployment. Deprecation does not extend Azure's retirement date or guarantee continued access.
-
-After adding a deployment, reconnect Azure to reload its deployment list. If discovery fails, the provider can show its general catalog instead of your resource's deployments. Check the resource name, key, network access and Azure firewall rules before retrying. Switching accounts loads the new account's deployments.
-
-Choosing a model in a regular chat also sets the default for new regular chats.
-Existing chats keep their own selections. The personal Assistant has its own
-model and thinking effort under **Customize assistant > Advanced**; regular chat
-choices do not change them. See [Personal Assistant](assistant.md).
-
-When upgrading from the earlier engine, LegalWork keeps custom providers and their selected models. You do not need to recreate a provider. Models you excluded from that provider stay excluded from the project's model selection.
-
-Team AI Connectors can limit which models are available. LegalWork starts with those limits in place; your team does not need to choose **All Models**. Only models allowed by both the team and your project's selection remain available. If a saved chat uses an excluded model, choose an allowed model in its model picker. Other permitted connections remain available. If no models remain on a connection, ask your team administrator to check its allowed models or use another permitted connection.
-
-Older Azure Cognitive Services and Google Vertex Anthropic settings move to **Azure** and **Google Vertex**. Saved endpoints, API keys in those settings, selected models and provider restrictions carry forward. This also repairs settings already transferred by an earlier upgrade. Choose the connected model in the chat's model picker after upgrading.
-
-Keys can originate from a settings connection, environment variables or managed configuration. The AI Providers page identifies their source. An environment-managed connection may not be removable through the ordinary disconnect button; change it at the source instead. Store service secrets under **Settings > Secrets** when the relevant integration needs environment variables. Never paste a secret into a prompt as a setup shortcut.
-
-## Use your own AI
-
-Connect your own AI subscription, API key or local model under **Settings > AI Providers**; your provider bills its usage separately.
+Your own model provider bills its usage separately. Connecting it does not create an Eigenwelt or Lexorder subscription.
 
 ## Model behavior
 
@@ -80,9 +84,9 @@ Fusion is intended for substantial work; ordinary follow-ups may stay with the m
 
 ## Data and usage
 
-When upgrading from v1, LegalWork transfers saved provider logins and API keys into its current connection store, including when it creates a new chat database. Existing connections are kept, and disconnecting an imported account prevents it from being imported again on restart. An expired or revoked credential still needs to be renewed in **Settings > AI Providers**.
+When upgrading from v1, Lexorder transfers saved provider logins and API keys into its current connection store, including when it creates a new chat database. Existing connections are kept, and disconnecting an imported account prevents it from being imported again on restart. An expired or revoked credential still needs to be renewed in **Settings > AI Providers**.
 
-Saved **Azure Cognitive Services** and **Google Vertex Anthropic** connections transfer to **Azure** and **Google Vertex**, including their separately saved keys and sign-ins. If you saved connections under both the older and current names, LegalWork keeps the connection under the current name.
+Saved **Azure Cognitive Services** and **Google Vertex Anthropic** connections transfer to **Azure** and **Google Vertex**, including their separately saved keys and sign-ins. If you saved connections under both the older and current names, Lexorder keeps the connection under the current name.
 
 An authentication error belongs to the provider selected for that request. A custom provider rejecting its API key does not require you to sign into your Eigenwelt account again.
 
@@ -102,8 +106,8 @@ The separate local layout model identifies page regions and reading order where 
 
 For Chinese OCR, the optional local server recognizer, local PaddleOCR/MinerU setup and the synthetic sample comparison, see [中文 OCR 使用说明](12-ocr.md). Choose **中文高精度 · 本地** in the OCR settings to download the optional recognizer. The sample comparison script does not change your default provider.
 
-Newer AI Providers pages also expose JEV/SystemOne models for structured review questions. They are separate from chat providers. Managed Eigenwelt models depend on firm subscription, region permission and model enablement. A custom JEV-compatible provider uses its own endpoint/key and available model IDs. Test the intended model and check its status. Review defaults belong under **Settings > Tabular Review**; saved reviews retain their own selection.
+Where those controls are available, AI Providers pages also expose JEV/SystemOne models for structured review questions. They are separate from chat providers. Managed Eigenwelt models depend on firm subscription, region permission and model enablement. A custom JEV-compatible provider uses its own endpoint/key and available model IDs. Test the intended model and check its status. Review defaults belong under **Settings > Tabular Review**; saved reviews retain their own selection.
 
-Microsoft Decision 1.1 is available through Eigenwelt in the EU and US. Models enabled by your firm appear under SystemOne with the region shown. They use your existing subscription sign-in; you do not need an Azure API key. Microsoft Decision costs **€0.05 per million input tokens**, with free output, in both regions; usage counts toward your subscription's AI allowance. Existing review selections remain valid. Check the model's current name and status before starting a review. An unavailable model does not automatically switch to another region or provider. The TypeSafe preset continues to connect directly to TypeSafe.
+When your installation enables the third-party Eigenwelt service, Microsoft Decision 1.1 may be offered through that service in the EU and US. Models enabled by your firm appear under SystemOne with the region shown. They use your existing subscription sign-in; you do not need an Azure API key. Microsoft Decision costs **€0.05 per million input tokens**, with free output, in both regions; usage counts toward your subscription's AI allowance. Existing review selections remain valid. Check the model's current name and status before starting a review. An unavailable model does not automatically switch to another region or provider. The TypeSafe preset continues to connect directly to TypeSafe.
 
 Related: [Evaluations](evaluations.md), [Integrations](integrations.md), [Troubleshooting](troubleshooting.md).

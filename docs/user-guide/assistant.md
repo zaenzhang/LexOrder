@@ -3,6 +3,8 @@
 The Assistant needs no plan or add-on. It works with the models you have
 connected.
 
+The Personal Assistant is available in the default Lexorder distribution without an Eigenwelt subscription. Connect an appropriate model provider for its work.
+
 Click the Assistant avatar in the navigation rail to coordinate work across your
 projects. It appears below **Home** by default. The conversation uses the space beside the rail
 and hides the chat sidebar. On first use, choose a name and appearance. Each
@@ -14,7 +16,7 @@ shows your previous conversation until today's chat is ready. Sending a message
 still checks your current access and uses today's chat.
 
 The Assistant receives your name, email address and organization from your
-signed-in LegalWork account when available. It updates this context when you
+connected third-party firm account when available. It updates this context when you
 switch accounts or sign out. Your account profile is separate from the name
 and appearance you choose for the Assistant.
 
@@ -97,7 +99,8 @@ open until the work returns a final result.
 The Assistant delegates all browser work, including short website tasks, to a
 browser worker. This keeps the conversation available while the worker uses a
 separate model, independent of the model you choose for the Assistant.
-The **Automatic** default chooses the first available model in your Eigenwelt
+Choose a connected browser model under **Customize assistant > Advanced > Browser model** when your installation has no third-party Eigenwelt subscription.
+Where that optional service is enabled, **Automatic** chooses the first available model in the Eigenwelt
 subscription in this order: **GPT-6.1 Terra**, **Claude Sonnet 5.5**,
 **Gemini 3.8 Flash**, **GPT-6.1 Sol**, **Claude Opus 5.5**, **Gemini 4 Argon**,
 **GPT-6 Luna**, **DeepSeek V4.1 Flash**, **GLM 5.3 Flash**, then **Mistral Large 4**.
@@ -110,7 +113,7 @@ The setting shows the model chosen from this order, with an **Automatic** label.
 Click the Assistant at the top of the chat, expand **Advanced**, and choose
 **Browser model**. You can also change it under **Settings > Assistant**. Changes
 save automatically. An explicit choice takes precedence over Automatic. If that
-model becomes unavailable, LegalWork asks you to change it instead of substituting
+model becomes unavailable, Lexorder asks you to change it instead of substituting
 another model. Use **Use automatic browser model** to return to the default order.
 
 The worker's browser appears as a small preview tile in the main Assistant chat,
@@ -154,7 +157,7 @@ complete required approvals or checks on your behalf. Questions that can wait
 come with the prepared work; it asks earlier when no useful work can proceed
 without your answer or a decision is time-sensitive.
 
-While LegalWork is running, it checks new or changed tasks, project calendar
+While Lexorder is running, it checks new or changed tasks, project calendar
 entries, and newly received mail and calendar changes from activated Gmail,
 Outlook, Google Calendar and Outlook Calendar accounts about every three minutes.
 To connect an account, open the connector’s **+** button, select the connector and connect
@@ -180,7 +183,7 @@ The existing desktop notification preference applies to new Assistant messages.
 
 Checks require a connected source and an available EU decision model. If a
 source or model is unavailable, the check waits and retries. An empty scratchpad
-means there are no follow-ups being checked. Closing LegalWork stops the local
+means there are no follow-ups being checked. Closing Lexorder stops the local
 checks until it runs again. Saved follow-ups resume after restarting, including
 in the next day's Assistant chat, with the access available when you requested
 them. Later access restrictions still apply. Follow-ups saved by older versions
@@ -216,7 +219,7 @@ Related: [Dashboards and reports](dashboards.md), [Files](files-documents.md), [
 
 ## If the Assistant does not open
 
-If the Assistant takes too long to open, LegalWork stops that attempt and shows
+If the Assistant takes too long to open, Lexorder stops that attempt and shows
 an error. Wait for the engine to become available, then select **Your assistant**
 again. Saved Assistant conversations remain available while it reconnects.
 

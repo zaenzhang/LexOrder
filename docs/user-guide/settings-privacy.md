@@ -1,12 +1,12 @@
 # Settings and privacy
 
-Open in LegalWork: [Settings](legalwork://app/settings), [Customization](legalwork://app/settings/shell), [Privacy](legalwork://app/settings/preferences).
+Open in Lexorder: [Settings](legalwork://app/settings), [Customization](legalwork://app/settings/shell), [Privacy](legalwork://app/settings/preferences).
 
 Open **Settings** using the gear at the bottom left, directly above your account button, or from the native app menu. The gear remains available when the sidebar is collapsed. The overview links to the active sections. The selected workspace matters for folder permissions; many other settings apply globally.
 
 | Section | Purpose |
 | --- | --- |
-| Account | Eigenwelt firm sign-in and account/organization context. |
+| Account (when enabled) | Optional third-party Eigenwelt firm sign-in and organization context; hidden in the default Lexorder distribution. |
 | AI Providers | Connect, inspect, replace or disconnect model credentials and configure model-related options. |
 | Tabular Review | Default review mode, models and minimum answer probability for new reviews. |
 | Recorder | Transcription models/source, language, dictation and meeting settings. See [Recorder settings](recorder-settings.md). |
@@ -25,7 +25,7 @@ Open **Settings** using the gear at the bottom left, directly above your account
 
 ## Account and firm-managed controls
 
-Open **Account** to sign in and inspect the current firm. A saved account can be reconnecting rather than fully disconnected. Use the displayed error and refresh controls before entering credentials again. If sign-out reports unsent project changes, resolve them first.
+The default Lexorder distribution uses local projects and your own providers under **AI Providers**. Where third-party Eigenwelt integration is explicitly enabled, open **Account** to sign in and inspect that service's current firm. A saved account can be reconnecting rather than fully disconnected. Use the displayed error and refresh controls before entering credentials again. If sign-out reports unsent project changes, resolve them first.
 
 Firm policies can supply models, connectors or settings and can lock individual controls. A disabled control with a firm-policy note requires an administrator change; replacing a personal key does not override it. Signing into the firm, connecting a personal model provider and signing into file storage are separate operations.
 
@@ -43,19 +43,19 @@ File access outside the project and its added folders requires approval before t
 
 Document search follows the same folder approvals. When you ask the agent in a chat to search the documents in a folder outside the project, a folder already allowed for this chat or the project is searched straight away. Otherwise the chat asks **Search documents in an external folder?** Choose **Allow once** for this search, **Allow for this chat** to remember the folder for this chat and its subtasks, or **Deny**. Approving does not add the folder to the project. A denied folder is never searched. Searches started outside a chat cover only the project's own folders. To search a set of folders regularly, open their common parent folder as the project.
 
-Other permission requests also offer **Allow for this chat**. The approval stays with that chat after restarting LegalWork; a different chat must ask separately. **Allow once** remains temporary. Project-wide approvals saved previously remain project-wide until revoked; this change does not silently move or delete them. Changed tool or firm permissions can revoke earlier approvals; an approval never overrides a denial.
+Other permission requests also offer **Allow for this chat**. The approval stays with that chat after restarting Lexorder; a different chat must ask separately. **Allow once** remains temporary. Project-wide approvals saved previously remain project-wide until revoked; this change does not silently move or delete them. Changed tool or firm permissions can revoke earlier approvals; an approval never overrides a denial.
 
-Existing chat-specific permissions remain limited to their original chat after an engine upgrade. Project permissions remain with their original project. If LegalWork reports that saved settings are missing or damaged, it pauses affected operations instead of resetting permissions. Restore the original LegalWork profile from a backup or contact support; deleting the saved settings is not a repair.
+Existing chat-specific permissions remain limited to their original chat after an engine upgrade. Project permissions remain with their original project. If Lexorder reports that saved settings are missing or damaged, it pauses affected operations instead of resetting permissions. Restore the original Lexorder profile from a backup or contact support; deleting the saved settings is not a repair.
 
-With **Sandboxing** off, commands follow your configured tool, chat and firm permissions without an additional computer-access prompt. In **Settings > Tool Permissions**, use **Ask before running computer commands** to choose whether commands require approval. With sandboxing off, a command can read and change files anywhere your computer account can access; turn on **Sandboxing** in **Settings > Tool Permissions** to confine commands to shared folders. Commands can also reach the internet while sandboxing is off; the **Web Search** permission does not apply to them. To limit their network access, turn on **Sandboxing** and use **Sandbox network traffic**. Explicit access denials still apply. A shell approval remembers the exact command, not every command in the displayed project folder. Expand **Details** to review the command. For protected network requests, remembered approval applies to the exact request: changing its destination, headers or contents requires another approval. macOS or Windows can still deny access independently of LegalWork's approval.
+With **Sandboxing** off, commands follow your configured tool, chat and firm permissions without an additional computer-access prompt. In **Settings > Tool Permissions**, use **Ask before running computer commands** to choose whether commands require approval. With sandboxing off, a command can read and change files anywhere your computer account can access; turn on **Sandboxing** in **Settings > Tool Permissions** to confine commands to shared folders. Commands can also reach the internet while sandboxing is off; the **Web Search** permission does not apply to them. To limit their network access, turn on **Sandboxing** and use **Sandbox network traffic**. Explicit access denials still apply. A shell approval remembers the exact command, not every command in the displayed project folder. Expand **Details** to review the command. For protected network requests, remembered approval applies to the exact request: changing its destination, headers or contents requires another approval. macOS or Windows can still deny access independently of Lexorder's approval.
 
-Enter API keys and passwords in the relevant connection/Secrets form. Local connection credentials belong to this LegalWork installation; team-managed connections have their own access rules. Do not expose secrets in screenshots, chat examples or diagnostic reports. Changing environment/configuration can require an engine reload; wait for active work or use the app's offered controls.
+Enter API keys and passwords in the relevant connection/Secrets form. Local connection credentials belong to this Lexorder installation; team-managed connections have their own access rules. Do not expose secrets in screenshots, chat examples or diagnostic reports. Changing environment/configuration can require an engine reload; wait for active work or use the app's offered controls.
 
-Open **Settings > Secrets**. Use **Browser passwords > Add password** for website logins or **Environment variables > Add secret** for API keys and other service credentials. Both sections show a compact list and one add action. Expand **Storage and access** below the lists for how these values are stored and used. For an environment variable, enter the exact name expected by the integration and its value, then save. **Saved, not in use yet** means the running engine still needs the offered apply/reload action. Editing a stored value and applying it are distinct steps. If you use a separately operated LegalWork server, configure its integrations on that server.
+Open **Settings > Secrets**. Use **Browser passwords > Add password** for website logins or **Environment variables > Add secret** for API keys and other service credentials. Both sections show a compact list and one add action. Expand **Storage and access** below the lists for how these values are stored and used. For an environment variable, enter the exact name expected by the integration and its value, then save. **Saved, not in use yet** means the running engine still needs the offered apply/reload action. Editing a stored value and applying it are distinct steps. If you use a separately operated Lexorder server, configure its integrations on that server.
 
 ### Browser passwords
 
-Saved browser logins also work when you browse yourself. Click a username, email or password field on a matching website to see **Fill saved login**, then select an account. You can also press **Arrow Down** to enter the suggestions and **Enter** to select one. **Escape** dismisses the list. LegalWork fills the username and password without submitting the form. For a two-step sign-in, choose the account again on the password page. Suggestions use the same saved logins as Settings and Integrations and appear on top-level sign-in forms in visible local browser tabs. Embedded frames, password-creation fields and verification-code fields do not receive suggestions.
+Saved browser logins also work when you browse yourself. Click a username, email or password field on a matching website to see **Fill saved login**, then select an account. You can also press **Arrow Down** to enter the suggestions and **Enter** to select one. **Escape** dismisses the list. Lexorder fills the username and password without submitting the form. For a two-step sign-in, choose the account again on the password page. Suggestions use the same saved logins as Settings and Integrations and appear on top-level sign-in forms in visible local browser tabs. Embedded frames, password-creation fields and verification-code fields do not receive suggestions.
 
 To save a login for any website from chat, give the assistant its sign-in URL and ask to set it up. It shows the secure **Sign-in details needed** card directly. For a known provider, its name is enough. If the URL is missing, the assistant asks you for it first. The card uses the same vault as this settings page. Browser verification happens after you save or select an existing login.
 
@@ -67,7 +67,7 @@ Saving one from any chat or onboarding makes it available across your chats on t
 
 Ask the assistant to open that website and use the saved entry to fill the password field. It can find entries for the current website by name and username, then fill by ID without a password value in its tool arguments or results. The same browser tab remains available for you to inspect, take over and continue using. Filling alone does not press the sign-in button. If you ask the assistant to sign in, it can fill the observed fields and press that button together, then check the result. A two-step login requires checking the next page before entering the password; complete any MFA or CAPTCHA yourself when needed. No engine restart or **Apply changes** action is needed for browser passwords.
 
-Choose **Edit password** to update an entry. Leave **Password** empty to retain it; enter it again if changing to a different website. Changing only a subdomain retains it. The saved value is not revealed by this form. **Delete** removes the saved entry from this device’s encrypted vault; it does not sign you out of an existing website session. Browser passwords are not environment variables. This first version is available only in the local desktop browser, not through a separately connected LegalWork server.
+Choose **Edit password** to update an entry. Leave **Password** empty to retain it; enter it again if changing to a different website. Changing only a subdomain retains it. The saved value is not revealed by this form. **Delete** removes the saved entry from this device’s encrypted vault; it does not sign you out of an existing website session. Browser passwords are not environment variables. This first version is available only in the local desktop browser, not through a separately connected Lexorder server.
 
 To use the same account at more URLs, choose **Edit password > Add URL**. Enter one address under **Website**, then choose **Save URL**. Use **Add URL** again for another address. To allow the password on a separate sign-in website, use **Sign-in websites > Add sign-in URL**, which has its own single address field. Changes save immediately without re-entering your password. Each list has remove buttons; removing a starting page does not revoke its sign-in permission. See [adding URLs to a saved login](integrations.md#add-urls-to-an-existing-login) for the full steps and the automatic repair of older Lexis entries for Austria, France, the UK and the US.
 
@@ -99,6 +99,8 @@ The Memory section can contain cleanup controls for legacy local memories. The a
 
 ## Customization
 
+Lexorder defaults do not overwrite saved personal or firm branding. A saved sidebar name, including a previously saved LegalWork name, stays until you edit or reset it with the existing customization controls. Organization branding keeps its existing priority.
+
 Change the display language in **Customization**. Use the appearance selector to choose light, dark or system appearance. Task suggestions controls starter suggestions; showing model reasoning changes what is displayed, not the model's reasoning budget.
 
 ### Show prompt and conversation costs
@@ -121,7 +123,7 @@ In the usage details, **Input tokens** is **New input** plus **Reused input**. N
 
 ## App updates
 
-Under **Settings > Updates**, automatic checks run at startup and periodically while the app is visible. They can check again after you return to a long-running app. Turning automatic checks off stops these periodic checks. A download in progress or an update ready to install is left alone. Website outages fall back to GitHub for the same selected release.
+Under **Settings > Updates**, automatic checks run at startup and periodically while the app is visible. They can check again after you return to a long-running app. Turning automatic checks off stops these periodic checks. A download in progress or an update ready to install is left alone. Checks and downloads use the configured Lexorder release source. A GitHub fallback is used only when that release repository is explicitly configured. If no source is configured, updating is unavailable; the app must not offer an upstream LegalWork installer.
 
 To support gradual updates, the updater creates a random installation ID at the first update check and stores it locally. It uses this ID to keep your installation in a consistent rollout group. The ID is included in requests to the update feed, together with the selected update channel and app version.
 
@@ -129,7 +131,7 @@ To support gradual updates, the updater creates a random installation ID at the 
 
 Workspace files and local processing remain on the selected worker, but provider requests and connector actions can transmit task data to the chosen service. Local transcription runs on-device; cloud transcription and Voice Mode transmit audio to their selected services. Shared projects, wiki sharing and published calendar feeds also copy the chosen data to the firm's service. Ordinary connected storage is not automatically ingested into a knowledge index.
 
-Usage analytics are disabled in Lexorder. Builds with telemetry enabled show a consent choice on the welcome screen and in **Settings > Privacy**. **Settings > Privacy** also controls online model-catalog updates, which refresh provider/model metadata and do not download a local transcription model. These settings are separate from network access needed for a provider or connector. App-hiding controls live under Recorder > Meetings. They affect visibility, not provider data handling.
+Usage analytics are disabled in Lexorder. Builds with telemetry enabled show a consent choice on the welcome screen and in **Settings > Privacy**. **Settings > Privacy** also controls online model-catalog updates, which refresh provider/model metadata and do not download a local transcription model. The current default online catalogue is supplied by the third-party Eigenwelt service; disabling telemetry or subscriptions does not disable that independent catalogue setting. These settings are separate from network access needed for a provider or connector. App-hiding controls live under Recorder > Meetings. They affect visibility, not provider data handling.
 
 Related: [Localization](localization.md), [Audio](audio.md), [Troubleshooting](troubleshooting.md).
 
@@ -137,9 +139,9 @@ Opening a project does not require a separate project-automation approval. Chat 
 
 ## Unsaved changes when closing or restarting
 
-When you close LegalWork or choose **Settings > Updates > Install and restart**, LegalWork checks for unsaved work, including workflow instructions and files open behind another page. The dialog lists the affected files, with its actions together in the bottom row. The discard action appears in red.
+When you close Lexorder or choose **Settings > Updates > Install and restart**, Lexorder checks for unsaved work, including workflow instructions and files open behind another page. The dialog lists the affected files, with its actions together in the bottom row. The discard action appears in red.
 
-- **Save and close** or **Save and restart** saves the changes before continuing. If a save fails or changes arrive during saving, LegalWork stays open so you can resolve them.
+- **Save and close** or **Save and restart** saves the changes before continuing. If a save fails or changes arrive during saving, Lexorder stays open so you can resolve them.
 - **Discard and close** or **Discard and restart** discards the listed changes before continuing.
 - **Open unsaved file** cancels closing or restarting and brings an affected file to the front. This button appears only when an unsaved file is not already visible.
 
@@ -147,6 +149,6 @@ Use the dialog's close button or press **Esc** to keep working without closing o
 
 ## Firm infrastructure region
 
-The Eigenwelt firm's infrastructure region is chosen once by its administrator during platform onboarding. LegalWork saves the deployment with **Settings > Account** and sends firm features to that deployment after sign-in. Existing firms are assigned by Eigenwelt. Switching the firm's region requires a coordinated migration; there is no region toggle in desktop Settings. See [Getting started](getting-started.md).
+For installations connected to the optional third-party Eigenwelt firm service, its infrastructure region is chosen once by its administrator during platform onboarding. Lexorder saves the deployment with **Settings > Account** and sends firm features to that deployment after sign-in. Existing firms are assigned by Eigenwelt. Switching the firm's region requires a coordinated migration; there is no region toggle in desktop Settings. See [Getting started](getting-started.md).
 
 This setting covers Eigenwelt's platform, gateway and storage. It does not choose where an AI model performs inference. Model and connector providers keep their own hosting arrangements, and Clerk remains the shared sign-in service. API-key integrations need the regional base URL supplied by the Eigenwelt platform.
