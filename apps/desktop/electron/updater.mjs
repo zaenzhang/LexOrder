@@ -4,7 +4,7 @@ import { execFile } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { LEXORDER_RELEASE_REPOSITORY, LEXORDER_UPDATE_FEED_URL, lexorderUpdateEnabled } from "./lexorder-distribution.mjs";
+import { LEXORDER_RELEASE_CONFIG, LEXORDER_RELEASE_REPOSITORY, LEXORDER_UPDATE_FEED_URL, lexorderUpdateEnabled } from "./lexorder-distribution.mjs";
 import { createUpdaterPreferences } from "./updater-preferences.mjs";
 import { compareVersions, resolveReleaseFeed } from "./release-feeds.mjs";
 
@@ -34,42 +34,24 @@ function resolveAppVersion(app) {
   }
   return _cachedAppVersion;
 }
-export function alphaFeedUrl(platform = process.platform, arch = process.arch) {
-  if (LEXORDER_UPDATE_FEED_URL) return LEXORDER_UPDATE_FEED_URL;
-  if (platform === "win32") return "https://github.com/eigenweltlabs/legalwork/releases/download/alpha-windows-latest";
-  if (platform === "darwin" && arch === "arm64") return "https://github.com/eigenweltlabs/legalwork/releases/download/alpha-macos-latest";
-  return "https://eigenweltlabs.com/legalwork/update";
+// Every download surface consumes the configured distribution feed. With no
+// feed, the existing unavailable state applies; never inherit upstream installers.
+export function alphaFeedUrl(_platform = process.platform, _arch = process.arch) {
+  return LEXORDER_RELEASE_CONFIG.feedUrl;
 }
 
-// Exported (with the fallback map below) so main.mjs's arch-mismatch download
-// flow resolves against the exact same feeds — one definition per URL.
 export const ELECTRON_UPDATER_FEEDS = Object.freeze({
-  // Stable is served via our domain; the route (eigenwelt-website
-  // app/legalwork/update/[file]/route.ts) redirects every file to the same
-  // GitHub release assets this URL used to point at:
-  //   https://github.com/eigenweltlabs/legalwork/releases/latest/download
-  stable: "https://eigenweltlabs.com/legalwork/update",
-  prerelease: "https://eigenweltlabs.com/legalwork/update",
-  // Alpha is a per-platform rolling release: each platform's alpha workflow
-  // (alpha-macos-aarch64.yml / alpha-windows-x64.yml) refreshes its own
-  // updater manifest on its own tag.
+  stable: LEXORDER_RELEASE_CONFIG.feedUrl,
+  prerelease: LEXORDER_RELEASE_CONFIG.feedUrl,
   alpha: alphaFeedUrl(),
-  ...(LEXORDER_UPDATE_FEED_URL ? { stable: LEXORDER_UPDATE_FEED_URL, prerelease: LEXORDER_UPDATE_FEED_URL } : {}),
 });
 
-const lexorderFallbackUrl = LEXORDER_RELEASE_REPOSITORY
-  ? `https://github.com/${LEXORDER_RELEASE_REPOSITORY}/releases/latest/download`
-  : LEXORDER_UPDATE_FEED_URL;
 const feedOnly = Boolean(LEXORDER_UPDATE_FEED_URL && !LEXORDER_RELEASE_REPOSITORY);
 
-// Safety net: if the tracked feed host is unreachable (outage, or the domain
-// is gone entirely), checks retry directly against GitHub so shipped apps can
-// ALWAYS self-update as long as releases exist. Alpha already points at
-// GitHub, so only stable needs a fallback.
+// Keep the existing fallback algorithm, but only give it the configured source.
 export const ELECTRON_UPDATER_FALLBACK_FEEDS = Object.freeze({
-  stable: "https://github.com/eigenweltlabs/legalwork/releases/latest/download",
-  prerelease: "https://github.com/eigenweltlabs/legalwork/releases/latest/download",
-  ...(lexorderFallbackUrl ? { stable: lexorderFallbackUrl, prerelease: lexorderFallbackUrl } : {}),
+  stable: LEXORDER_RELEASE_CONFIG.fallbackFeedUrl,
+  prerelease: LEXORDER_RELEASE_CONFIG.fallbackFeedUrl,
 });
 
 const ALPHA_CHANNEL_PLATFORMS = new Set(["darwin", "win32"]);
@@ -141,7 +123,7 @@ async function applyElectronUpdaterFeed(app, updater) {
   updater.allowPrerelease = state.channel !== "stable";
   // A channel change never grants permission to install an older version.
   updater.allowDowngrade = false;
-  if (updater?.setFeedURL) {
+  if (state.feedUrl && updater?.setFeedURL) {
     updater.setFeedURL(electronUpdaterFeedConfig(state.feedUrl));
   }
   return state;
@@ -151,6 +133,7 @@ async function applyElectronUpdaterFeed(app, updater) {
 // redirect. Outages and stale manifests retry the SAME release on GitHub.
 export async function checkForUpdatesWithFeedFallback(app, updater, { resolveFeed = resolveReleaseFeed } = {}) {
   const channelState = await applyElectronUpdaterFeed(app, updater);
+  if (!lexorderUpdateEnabled()) return { channelState, result: null, selectedRelease: null };
   updater.requestHeaders = {
     ...updater.requestHeaders,
     "x-legalwork-update-channel": channelState.channel,
@@ -170,7 +153,7 @@ export async function checkForUpdatesWithFeedFallback(app, updater, { resolveFee
   // GitHub metadata already determined channel eligibility, including a
   // manually promoted release whose version still has a prerelease suffix.
   updater.allowPrerelease = true;
-  const websiteFeed = LEXORDER_UPDATE_FEED_URL || `https://eigenweltlabs.com/legalwork/update/releases/${encodeURIComponent(selected.tag)}`;
+  const websiteFeed = LEXORDER_UPDATE_FEED_URL || selected.feedUrl;
   for (const feedUrl of new Set([websiteFeed, selected.feedUrl])) {
     updater.setFeedURL(electronUpdaterFeedConfig(feedUrl));
     try {
