@@ -30,6 +30,17 @@
 - 并发测试只断言恰有一笔有效更新或一笔幂等应收，不假定竞态胜者；保存失败后重新读取并核对完整账本。
 - 静态核对：导入对齐 `fee-arrangements.ts`、`schema.ts`、`store.ts`；未运行。
 
+### P8 · 发票、收退款核销、分段计费及账单导出（另增 25 项；P8 合计 35 项）
+
+| 新文件（相对 `apps/server/src/lexorder/billing/`） | 项数 | 关键路径 |
+| --- | ---: | --- |
+| `fapiao.test.ts` | 8 | 申请/开票幂等、价税分离、分币边界、数电/纸票号码、部分及全额红冲、业务日期投影、作废与历史号码、跨案件、并发号码唯一性。 |
+| `reconciliation.test.ts` | 9 | 双轴核销、收退款日期投影、未分配款、退款家族限制、原子联合核销、跨案件、并发冲突后重试、红冲超配逐步处理、重复记录阻断汇总。 |
+| `contingency.test.ts` | 4 | 整数分精度、分段边界与舍入、非法阶梯、未触发基础费、外币不自动换汇。 |
+| `service.test.ts` | 4 | 真实 DOCX 输出及 XML 转义、导出只读、跨案/重复/作废选择、币种/客户/收款设置错误、金额精度与明细合计不符。 |
+
+采用仓库现有 DOCX 模板并填入合成资料，不运行模板生成器；`fflate` 是既有依赖。临时案件及设置独立创建并清理。断言使用独立金额预期值，未调用同一函数生成预期；只静态核对，未运行。
+
 ### P11ARB / P11MJ · 机构资料与统一法律环境保存（32 项）
 
 - 新增 `apps/server/src/lexorder/arbitration/reference-data.test.ts`（8 项）：全部使用独立临时资源包，覆盖机构别名/区域/类型筛选、严格查询边界、全局重复规则 ID、待核版本说明、坏/缺目录、术语复核追溯、重复/悬空复核及并发读取隔离。
@@ -50,7 +61,7 @@
 从仓库根目录，在 Zhang 批准后执行：
 
 ```bash
-pnpm --dir apps/server exec bun test src/lexorder/billing/fee-arrangements.test.ts
+pnpm --filter legalwork-server test src/lexorder/billing/fee-arrangements.test.ts src/lexorder/billing/fapiao.test.ts src/lexorder/billing/reconciliation.test.ts src/lexorder/billing/contingency.test.ts src/lexorder/billing/service.test.ts
 pnpm --filter legalwork-server test src/lexorder/arbitration/reference-data.test.ts src/lexorder/legal-context-store.test.ts
 pnpm --filter legalwork-server test src/lexorder/notify/digest.test.ts
 ```
@@ -65,3 +76,4 @@ pnpm --filter legalwork-server test src/lexorder/notify/digest.test.ts
 - 阶段 2：新增 P8 收费约定与应收 10 项测试，随本报告分段提交。测试、类型检查、构建均未运行；下一步继续票据/核销及其他模块。
 - 阶段 3：新增 P11ARB 资料目录 8 项及统一 writer 24 项测试，覆盖 B2-06 双入口并发与案件隔离，随报告提交。未运行；下一步继续多法域核引、通知、邮件/微信及收费余项。
 - 阶段 4：新增 P9AN 摘要 10 项测试，覆盖匿名、字节/时间边界及采集案件范围，随报告提交。未运行；下一步通知设置/传输以及其余模块。
+- 阶段 5：补齐 P8 票据、收退款、分段计费和账单导出 4 文件/25 项，P8 合计 5 文件/35 项，随报告提交。未运行；P8 测试编写完成。
