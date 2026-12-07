@@ -33,8 +33,12 @@
 
 | STATUTES（LW-INT4 接续，2026-12-07） | 核引按原款号消费部分废止映射，校验完整/唯一/不冲突，历史匹配保留当前汇编的废止说明；通用查询保留 draft、汇编及映射元数据，更新过期数据说明和帮助。 | 无共享接线遗漏；保留法规库 draft，未把历史文字匹配作为现行适用结论。 | 待本轮三端最终检查。 | `bun test apps/server/src/lexorder/cite-check/statutes.test.ts`：17 pass / 0 fail，65 assertions；实际随包劳动解释与合成历史/异常映射目录，含通用lookup；docs:generate/check通过（126 files）。 |
 
+| FIXB2（LW-INT7，2026-12-07） | 核对邮件 MCP 工作区依赖、完整 importer 与 PostalMime 4.0.5 锁条目、MCP 先构建及服务端 runtime 内联均已接入；邮件历史/重提取复用唯一注册，通知保险库迁移和 Office 独立实例保护由既有入口消费。补齐现第17章邮件日期状态、附件字节/解析说明及重提取说明，同步帮助副本并保留 INT6 日历转换标记；第04/13/15章对应 FIXB2 文案已接，无重复注册。 | 无该包共享接线遗漏；真实邮箱、加密迁移、Windows/WPS 与安装包未运行验收。 | 本项仅文档补齐及登记；按 INT7 任务单，三端类型检查交下一轮，未声称通过。 | 按用户要求不跑测试；仅静态核对依赖/入口及文档正副本。 |
+
 ## 验证与边界
 
 - 使用合成测试材料；不上传真实案件材料，不调用真实邮箱、OA、企业群或模型执行。
 - 普通 git clone 缺少非交互凭证；源码及提交通过 GitHub 插件操作。每次提交核对最新 main 与目标路径，保留并行提交。
 - 报告持续追加；完成状态以最后一条记录和收尾结论为准。
+- LW-INT7（2026-12-07）范围限定为 FIXB2、FIXB3E、FIXB3O、B4-02，逐项提交推送；不运行测试、构建或帮助生成器。当前环境仅按需读取相关文件，未安装仓库依赖，不取全仓快照。三端类型检查依任务单由后续执行者在完整 PC checkout 执行：`pnpm --filter @legalwork/app typecheck`、`pnpm --filter legalwork-server exec tsc -p tsconfig.json --noEmit`、`pnpm --dir apps/server exec tsc -p ../desktop/tsconfig.electron.json --noEmit`；最后一条需已有 browser 类型产物，不能将缺少生成资源误报为通过。帮助生成/校验亦待完整 checkout 按原流程执行 `pnpm docs:generate`、`pnpm docs:check`。
+
