@@ -36,7 +36,22 @@ let idleNotice = "";
 let meetingStartNotice = "";
 const meteringStates = ["starting", "listening", "meeting-starting", "meeting-recording"];
 const translations = {
+  zh: {
+    setup: "设置听写", chooseMicrophone: "选择麦克风",
+    stopwatchTitle: "秒表", stopwatchMatter: "案件（可选）", quickNote: "简短备注", noMatches: "没有匹配的案件", noMatters: "没有可选案件",
+    stopwatchStart: "开始计时", stopwatchStop: "停止计时并保存", stopwatchRetry: "重新连接秒表",
+    stopwatchUnavailable: "秒表不可用 · 重试", stopwatchFailed: "无法更新计时，请重试。", stopwatchSaved: "已保存到工时记录",
+    starting: "正在启动听写", listening: "正在聆听", transcribing: "正在转写…", inserting: "正在插入…",
+    copied: "无法插入文字", copyInstructions: "已复制到剪贴板。选择文本框并按 {paste} 粘贴。",
+    success: "已插入文字", cancelled: "已取消", error: "听写需要处理",
+    start: "开始听写", dictate: "听写", stop: "结束并插入文字", cancel: "取消听写", dismiss: "关闭",
+    click: "点击开始听写", release: "松开 {shortcut} 插入文字", finish: "按 {shortcut} 结束",
+    slow: "耗时比平时稍长…",
+    "meeting-starting": "正在启动录音…", "meeting-recording": "正在录制会议", "meeting-saving": "正在保存会议…", "meeting-error": "录音需要处理",
+    meetingStart: "录制会议", meetingStop: "停止并保存会议", meetingOpen: "在 {appName} 中打开录音", meetingDetected: "检测到会议", meetingDescription: "录制麦克风和会议声音", meetingDismiss: "暂不", meetingRecord: "录制",
+  },
   en: {
+    setup: "Set up dictation", chooseMicrophone: "Choose microphone",
     stopwatchTitle: "Stopwatch", stopwatchMatter: "Matter (optional)", quickNote: "Quick note", noMatches: "No matching matters", noMatters: "No matters available",
     stopwatchStart: "Start stopwatch", stopwatchStop: "Stop stopwatch and save time", stopwatchRetry: "Reconnect stopwatch",
     stopwatchUnavailable: "Stopwatch unavailable · Retry", stopwatchFailed: "Time could not be updated. Try again.", stopwatchSaved: "Time saved in Time tracking",
@@ -47,9 +62,10 @@ const translations = {
     click: "Click to dictate", release: "Release {shortcut} to insert", finish: "{shortcut} to finish",
     slow: "Taking longer than usual…",
     "meeting-starting": "Starting recording…", "meeting-recording": "Recording meeting", "meeting-saving": "Saving meeting…", "meeting-error": "Recording needs attention",
-    meetingStart: "Record meeting", meetingStop: "Stop and save meeting", meetingOpen: "Open recording in LegalWork", meetingDetected: "Meeting detected", meetingDescription: "Record microphone and meeting audio", meetingDismiss: "Not now", meetingRecord: "Record",
+    meetingStart: "Record meeting", meetingStop: "Stop and save meeting", meetingOpen: "Open recording in {appName}", meetingDetected: "Meeting detected", meetingDescription: "Record microphone and meeting audio", meetingDismiss: "Not now", meetingRecord: "Record",
   },
   de: {
+    setup: "Diktieren einrichten", chooseMicrophone: "Mikrofon auswählen",
     stopwatchTitle: "Stoppuhr", stopwatchMatter: "Mandat (optional)", quickNote: "Kurznotiz", noMatches: "Keine passenden Mandate", noMatters: "Keine Mandate verfügbar",
     stopwatchStart: "Stoppuhr starten", stopwatchStop: "Stoppuhr stoppen und Zeit speichern", stopwatchRetry: "Stoppuhr erneut verbinden",
     stopwatchUnavailable: "Stoppuhr nicht verfügbar · Erneut versuchen", stopwatchFailed: "Zeit konnte nicht aktualisiert werden. Erneut versuchen.", stopwatchSaved: "Zeit in der Zeiterfassung gespeichert",
@@ -60,7 +76,7 @@ const translations = {
     click: "Klicken zum Diktieren", release: "{shortcut} loslassen zum Einfügen", finish: "{shortcut} zum Beenden",
     slow: "Dauert länger als üblich…",
     "meeting-starting": "Aufnahme wird gestartet…", "meeting-recording": "Besprechung wird aufgenommen", "meeting-saving": "Besprechung wird gespeichert…", "meeting-error": "Aufnahme braucht Aufmerksamkeit",
-    meetingStart: "Besprechung aufnehmen", meetingStop: "Aufnahme beenden und speichern", meetingOpen: "Aufnahme in LegalWork öffnen", meetingDetected: "Besprechung erkannt", meetingDescription: "Mikrofon und Besprechungston aufnehmen", meetingDismiss: "Nicht jetzt", meetingRecord: "Aufnehmen",
+    meetingStart: "Besprechung aufnehmen", meetingStop: "Aufnahme beenden und speichern", meetingOpen: "Aufnahme in {appName} öffnen", meetingDetected: "Besprechung erkannt", meetingDescription: "Mikrofon und Besprechungston aufnehmen", meetingDismiss: "Nicht jetzt", meetingRecord: "Aufnehmen",
   },
 };
 
@@ -201,7 +217,8 @@ bridge.onState((value) => {
   document.body.dataset.hint = String(hint);
   document.documentElement.dataset.theme = value.dark ? "dark" : "light";
   const shortcut = shortcutLabel(value.accelerator, value.platform);
-  const labels = translations[value.locale] || translations.en;
+  const localeLabels = translations[value.locale] || translations.en;
+  const labels = { ...localeLabels, meetingOpen: localeLabels.meetingOpen.replace("{appName}", value.appName || "Lexorder") };
   const previousStopwatch = stopwatch;
   stopwatch = value.stopwatch;
   if (stopwatch && (awaitingMatterContext || previousStopwatch?.version !== stopwatch.version)) {
@@ -239,7 +256,7 @@ bridge.onState((value) => {
   meetingStartedAt = value.meeting?.startedAt;
   document.body.dataset.meetingAvailable = "true";
   document.getElementById("start").disabled = false;
-  document.getElementById("microphone-menu").setAttribute("aria-label", value.locale === "de" ? "Mikrofon auswählen" : "Choose microphone");
+  document.getElementById("microphone-menu").setAttribute("aria-label", labels.chooseMicrophone);
   const detected = value.state === "idle" ? value.meeting?.detected : null;
   document.getElementById("meeting-prompt").hidden = !detected;
   document.getElementById("meeting-title").textContent = detected ? `${labels.meetingDetected} · ${detected.app}` : "";
@@ -255,9 +272,9 @@ bridge.onState((value) => {
     const button = document.getElementById(action);
     const actionLabel = action === "stop" && value.state === "starting" ? labels.cancel : labels[action];
     button.setAttribute("aria-label", actionLabel);
-    button.title = action === "start" ? (value.enabled ? "" : value.locale === "de" ? "Diktieren einrichten" : "Set up dictation") : actionLabel + (action === "cancel" ? " · Esc" : "");
+    button.title = action === "start" ? (value.enabled ? "" : labels.setup) : actionLabel + (action === "cancel" ? " · Esc" : "");
   }
-  startLabel.textContent = value.enabled ? labels.dictate : value.locale === "de" ? "Diktieren einrichten" : "Set up dictation";
+  startLabel.textContent = value.enabled ? labels.dictate : labels.setup;
   label.textContent = value.state.startsWith("meeting-") ? value.meeting?.error || labels[value.state] : value.state === "error" ? (value.dock !== "bottom" && value.message) || labels.error : value.message || labels[value.state] || "";
   const copyInstructions = labels.copyInstructions.replace("{paste}", value.platform === "darwin" ? "⌘V" : "Ctrl+V");
   document.getElementById("copy-instructions").textContent = copyInstructions;

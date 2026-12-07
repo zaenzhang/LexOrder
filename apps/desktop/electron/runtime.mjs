@@ -1,3 +1,4 @@
+import { desktopAppName } from "./lexorder-brand.mjs";
 import { prepareLexorderVaultKey } from "./lexorder-vault-key.mjs";
 import { randomUUID } from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
@@ -40,7 +41,7 @@ export function locateEmbeddedServerPath() {
     ? [devPath, ...packagedPaths]
     : [...packagedPaths, devPath];
   const embeddedPath = candidates.find((candidate) => existsSync(candidate));
-  if (!embeddedPath) throw new Error(`Cannot find LegalWork embedded server bundle. Checked: ${candidates.join(", ")}`);
+  if (!embeddedPath) throw new Error(`Cannot find ${desktopAppName()} embedded server bundle. Checked: ${candidates.join(", ")}`);
   return embeddedPath;
 }
 
@@ -330,13 +331,13 @@ function redactedExecutionSnapshot(command, args, cwd, injectedEnv) {
 
 function assertLegalworkServerReady(snapshot) {
   if (!snapshot?.running) {
-    throw new Error("LegalWork server did not stay running after startup.");
+    throw new Error(`${desktopAppName()} server did not stay running after startup.`);
   }
   if (!snapshot.baseUrl) {
-    throw new Error("LegalWork server did not report a base URL after startup.");
+    throw new Error(`${desktopAppName()} server did not report a base URL after startup.`);
   }
   if (!snapshot.ownerToken && !snapshot.clientToken) {
-    throw new Error("LegalWork server did not report an access token after startup.");
+    throw new Error(`${desktopAppName()} server did not report an access token after startup.`);
   }
   return snapshot;
 }
@@ -1066,7 +1067,7 @@ export function createRuntimeManager({ app, desktopRoot, listLocalWorkspacePaths
     if (opencodeEngineSelection.kind === "derivative") {
       const selected = findSelectedOpencodeBinary();
       if (selected) return selected;
-      throw new Error("The selected LegalWork engine is missing. Restore its verified application resources or install its reviewed archive.");
+      throw new Error(`The selected ${desktopAppName()} engine is missing. Restore its verified application resources or install its reviewed archive.`);
     }
     const binary = resolveBinaryInfo("opencode");
     if (!binary) throw new Error("OpenCode is not installed. Install the engine before starting a chat.");
@@ -1733,7 +1734,7 @@ export function createRuntimeManager({ app, desktopRoot, listLocalWorkspacePaths
         opencodeBinPath: options.opencodeBinPath,
       });
     } catch (error) {
-      appendOutput(engineState, "lastStderr", `LegalWork server: ${error instanceof Error ? error.message : String(error)}\n`);
+      appendOutput(engineState, "lastStderr", `${desktopAppName()} server: ${error instanceof Error ? error.message : String(error)}\n`);
       throw error;
     }
 
@@ -1989,12 +1990,12 @@ export function createRuntimeManager({ app, desktopRoot, listLocalWorkspacePaths
         const current = findSelectedOpencodeBinary();
         if (current) {
           await verifyOpencodeForExecution(current.path, opencodeCandidateBuild);
-          return { ok: true, status: 0, stdout: `Verified selected LegalWork engine ${opencodeEngineSelection.version}.`, stderr: "" };
+          return { ok: true, status: 0, stdout: `Verified selected ${desktopAppName()} engine ${opencodeEngineSelection.version}.`, stderr: "" };
         }
         const target = opencodeReleaseTarget();
         const installed = await installSelectedOpencodeEngine({ directory: path.join(userDataDir, "engines", opencodeEngineSelection.artifactId, target),
           cacheDirectory: path.join(userDataDir, "downloads", "opencode"), target });
-        return { ok: true, status: 0, stdout: `Installed selected LegalWork engine ${installed.version} from its verified cache.`, stderr: "" };
+        return { ok: true, status: 0, stdout: `Installed selected ${desktopAppName()} engine ${installed.version} from its verified cache.`, stderr: "" };
       }
       const installDir = path.join(app.getPath("home"), ".opencode", "bin");
       const result = await downloadOpencodeBinary({

@@ -281,6 +281,7 @@ export class DictationHud {
 
   sendState() {
     if (!this.window || this.window.isDestroyed()) return;
+    const locale = (this.locale || app.getLocale()).split("-")[0];
     this.window.webContents.send(`${CHANNEL}:state`, {
       state: this.displayState,
       meeting: this.meeting,
@@ -288,8 +289,9 @@ export class DictationHud {
       message: this.message,
       microphoneName: this.microphoneName,
       dock: this.dock,
-      locale: this.locale || (app.getLocale().startsWith("de") ? "de" : "en"),
+      locale: locale === "de" || locale === "zh" ? locale : "en",
       ...this.status,
+      appName: app.getName(),
       dark: this.dark,
     });
   }
