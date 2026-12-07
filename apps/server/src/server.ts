@@ -195,7 +195,6 @@ import { createOaAdapter } from "./lexorder/oa/adapter.js";
 import { createOaMinuteChecker } from "./lexorder/oa/scheduler.js";
 import { registerLexorderOaRoutes } from "./lexorder/oa/routes.js";
 import { readOaDestinations } from "./lexorder/oa/destinations.js";
-import { ensureLexorderSkills } from "./lexorder/skills-install.js";
 import { lexorderModelFetch, readModelSource } from "./lexorder/model-mirrors.js";
 import { registerReviewRoutes } from "./routes/reviews.js";
 import { ReviewDefaults } from "./reviews/storage.js";
@@ -1019,7 +1018,6 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
       if (entry?.status === "failed" || entry?.status === "uncertain") throw new ApiError(409, "schedule_send", entry.error ?? "Check the chat before resuming this task.");
     },
   });
-  await ensureLexorderSkills(config).catch(error => console.warn("[lexorder] Skill installation failed", error));
   const checkLexorder = createLexorderDailyCheck(config, {
     listWorkspaces: () => p6MatterWorkspaces(config, wikiStore, { type: "host", scope: "owner" }),
     yuandianApiKey: async () => (await readP6Settings(config)).yuandianApiKey || process.env.YUANDIAN_API_KEY,

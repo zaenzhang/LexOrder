@@ -69,6 +69,7 @@ export function useSyncEvents(client: LegalworkServerClient | null): void {
 ...(poke.reload || poke.resync ? ["lexorder-installed-packs"] : []),
               ...(poke.projects || poke.resync ? ["lexorder-p8"] : []),
               ...(poke.projects || poke.resync ? ["lexorder-legal-context"] : []),
+              ...(poke.policy || poke.resync ? ["lexorder-personal-preferences", "lexorder-org-defaults", "lexorder-resource-catalog"] : []),
               ...(poke.projectNotes || poke.projects || poke.resync ? ["project-notes"] : []),
               ...(poke.suggestions || poke.resync ? ["wiki-suggestion", "wiki-suggestions"] : []),
               ...(poke.views || poke.resync ? ["ui-view", "ui-views"] : []),

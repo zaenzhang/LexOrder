@@ -96,6 +96,11 @@ async function readIndex(directory: string, external: boolean) {
   }
 }
 
+/** Discovery reads the bundled index without altering the user's external query library. */
+export function readBundledStatuteIndex() {
+  return readIndex(join(lexorderResources(), "statutes"), false);
+}
+
 function nameKey(title: string): string {
   return title.normalize("NFKC").replace(/[\s《》〈〉]/gu, "");
 }

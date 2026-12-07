@@ -26,7 +26,7 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 | 第一次使用、一个案子从头到尾 | [快速上手](references/00-quick-start.md) |
 | 左边图标、侧栏去哪找 | [左侧导航](references/00-sidebar.md) |
 | 想做某件事但不知道功能名称 | [按任务找章节](references/00-index.md) |
-| 适用法域、案件信息、法条库 | [01 案件法域](references/01-jurisdiction.md) |
+| 常用办案地区、建案确认、适用法域、案件信息、法条库 | [01 案件法域](references/01-jurisdiction.md) |
 | 国内模型、DeepSeek、通义、智谱、API 密钥、模型下载源、离线导入 | [02 国内模型与下载](references/02-models.md) |
 | 期限在哪里算、上诉期、举证期、候选期限、日历登记、诉讼费、迟延履行利息 | [03 期限与费用计算](references/03-deadlines.md) |
 | 证据目录怎么导出、Word/Excel 目录、PDF 合订本、页码、主张与证据、大事记、Word/WPS 转 PDF | [04 证据与大事记](references/04-evidence.md) |
@@ -46,7 +46,7 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 | 引擎模型执行配置、Goose、案件移除与重新登记 | [引擎连接与配置](references/engine-connection.md) |
 | 国内邮箱、IMAP/SMTP、邮件导入、已保存 EML 重新提取、微信聊天证据导入 | [17 邮件与微信](references/17-mail-wechat.md) |
 | 仲裁机构、仲裁程序、仲裁期限 | [18 仲裁](references/18-arbitration.md) |
-| 法院地、准据法、比较法、资料核对日期、律所默认、案件同步、只读案件卡 | [19 多法域与同步](references/19-jurisdictions-sync.md) |
+| 无案资料范围、法院地、准据法、比较法、资料核对日期、律所默认、案件同步、只读案件卡 | [19 多法域与同步](references/19-jurisdictions-sync.md) |
 | WPS 加载项、任务窗格、WPS 文书起草或核引 | [20 WPS 加载项](references/20-wps-addin.md) |
 | OA、案件同步、字段映射、导入冲突 | [21 OA](references/21-oa.md) |
 | 企业微信、钉钉、飞书自建应用凭据、权限和平台配置 | [22 企业应用配置](references/22-im-apps.md) |

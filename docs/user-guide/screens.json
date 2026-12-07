@@ -4,6 +4,16 @@
   "note": "Source-defined routes and visible settings for the build that bundles this file. Runtime, platform, account and permissions can restrict them.",
   "dialogs": [
     {
+      "id": "lexorder-content-original",
+      "guide": "skills-workflows.md",
+      "source": "apps/app/src/lexorder/content-catalog.tsx"
+    },
+    {
+      "id": "lexorder-review-original",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/review-pack-import.tsx"
+    },
+    {
       "id": "lexorder-multi-jurisdiction",
       "guide": "lexorder-mainland.md",
       "source": "apps/app/src/lexorder/multi-jurisdiction-editor.tsx"
@@ -120,6 +130,11 @@
     }
   ],
   "panels": [
+    {
+      "id": "lexorder-common-region",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/default-legal-context-section.tsx"
+    },
     {
       "id": "lexorder-notify-settings",
       "guide": "15-integrations.md",
