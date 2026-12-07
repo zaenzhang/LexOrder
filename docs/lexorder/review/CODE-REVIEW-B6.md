@@ -141,7 +141,7 @@ INT9 `4a57c21b9e536c83f35333e9a177e06953610e97` 到达后，已重新核对全�
 
 | 原编号 | 判定 | 固定 SHA `4a57c21b9e536c83f35333e9a177e06953610e97` 的主要证据 |
 | --- | --- | --- |
-| AM-01 | **已关闭** | [mail/compose-panel-ui3b.tsx:53–55](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/mail/compose-panel-ui3b.tsx#L53-L55)、同文件 `:101–117,169–172` 为字段和附件稳定 ID 生成指纹，区分当前修改与上次草稿回执；`mail-import-dialog.tsx:198` 已实际挂载。 |
+| AM-01 | **已关闭** | [mail/compose-panel-ui3b.tsx:53–55](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/mail/compose-panel-ui3b.tsx#L53-L55)、同文件 `:101–117,169–172` 为字段和附件稳定 ID 生成指纹，区分当前修改与上次草稿回执；`mail-import-dialog.tsx:222` 已实际挂载。 |
 | AM-02 | **已关闭** | [correspondence/use-retained-correspondence-state.ts:4–20](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/correspondence/use-retained-correspondence-state.ts#L4-L20) 与 [mail/compose-panel-ui3b.tsx:37–45](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/mail/compose-panel-ui3b.tsx#L37-L45)、`:77–80,101–126,162–167` 按连接/凭据/案件/账号保留状态，以 operation ID 处理迟到结果；`mail-import-dialog.tsx:219–236` 已使用保留视图状态。 |
 | AM-03 | **已关闭** | [mail/compose-panel-ui3b.tsx:82–97](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/mail/compose-panel-ui3b.tsx#L82-L97)、同文件 `:145–155,178–181` 用附件稳定 ID，删除/清空后回焦相邻项或文件输入，新写一封回焦收件人；使用同一已接入组件。 |
 | AM-04 | **已关闭** | [mail/mailbox-errors-ui3b.tsx:3–10](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/mail/mailbox-errors-ui3b.tsx#L3-L10) 分开显示文件夹和邮件搜索错误；`mail-import-dialog.tsx:85` 已替换旧 `mailboxes.error || search.error`，旧错误不再遮住新动作的错误。 |
@@ -163,6 +163,35 @@ INT9 `4a57c21b9e536c83f35333e9a177e06953610e97` 到达后，已重新核对全�
 - SH-01 的原关注是普通模式 token 一致性。固定 `894489a51e0854cc1e4ff73a7554f7a92ee4c1e3` 的 `packages/ui/src/styles/tokens.css:163,166` 已定义对应 token，`app/index.css:10–11` 实际导入，`styles/design-system.css:130–143` 的全元素 reduced-motion 覆盖保留。**没有把既有减弱动态误报为失效。**
 - 本节未确认新的独立 P0/P1/P2。焦点、辅助技术、WPS 宿主和长时间通信结果只作源码审查，未执行运行验收。
 
+## 7. DOCS2、UIREVIEW2 与帮助一致性
+
+### 7.1 DOCS2（480b428）：接线已完成
+
+归属：`480b4288b2f5e5684dde40b63cf1c4e3d557748c`；证据固定 `cfaffc8c21cac605d8ebe2d413e42498c1812859`。
+
+- [docs-site/.vitepress/config.mts:8–30](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/docs-site/.vitepress/config.mts#L8-L30) 通过模块相对 URL 读取既有 `docs/user-guide-zh/navigation.json`，真实赋给 nav/sidebar；srcDir、README 重写、base、搜索和 Vue 解析保留。不是只修改 JSON 而没有消费接点。
+- 按该快照的目录元数据静态核对，4 个导航项和 58 个侧栏项的目标均有对应手册文件；根路径沿用 README → index 重写。没有把后来的第 24/25 章视为此时已进入导航。
+- [apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md:8–14](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md#L8-L14) 保留网站登录动作优先；中文律迹如何使用的问题转给已安装的 lexorder-help，以加载结果中的确切资源路径读取。缺包时说明版本/可用性边界，不宣称新包已安装。
+- [apps/server/resources/lexorder/skills/lexorder-help/SKILL.md:9–21](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/server/resources/lexorder/skills/lexorder-help/SKILL.md#L9-L21) 与对应主题表有明确读取合同；期限路径为案件对话计算、案件首页审阅/登记候选，没有创造独立计算页面。
+- 第 15 章帮助副本补齐已有企业应用说明，没有新增网络动作。用户现有已安装帮助副本的升级、构建/生成库存和站点运行仍未在本轮执行。
+
+本项未确认新增 P0/P1/P2；源码接线完整不等于已构建或发布文档站。
+
+### 7.2 UIREVIEW2（f274a8c）：六组帮助增补与实际源码相符
+
+归属：`f274a8cc7fb62a022b7f8aba32ecb97462656613`。六组中文正本与帮助副本的变更片段逐字一致；回读源码后，搜索、键盘、加载错误和操作反馈均有对应实现。
+
+| 帮助页 | 对应源码与边界（固定 c9cf39068eade4fa9197080bd10e401023a1993c） |
+| --- | --- |
+| 04-evidence | `chronology-file-picker.tsx:25–48` 搜索/空态；`chronology-panel.tsx:82,206–208,222` 阅读区键盘入口和独立 OCR 重读。 |
+| 13-redaction | `redaction-preview.tsx:329–331,432–441` 区分初次读取失败与空批次，刷新失败保留已有结果，使用实际重试入口。 |
+| 14-billing | 币种、上次操作、下载请求与宽表格说明对应实现；后续 INT9 新增 FAQ 的不准确重载指引单列 B6-03，不归到本次原增补。 |
+| 16-engine-workbench | `workbench-reader.tsx:60–61`、`workbench-citation.tsx:79–80,135–136` 可聚焦阅读区；`workbench.tsx:277–284,383–386,416–420` 输入错误和首次/刷新状态区分。 |
+| 17-mail-wechat | `mail-settings.tsx:59–62,82,131–143` 表单进入/退出焦点与保存刷新顺序；`mail-import-dialog.tsx:88–90` 搜索空态。 |
+| 20-wps-addin | `template-panel.tsx:22–34`、`style-panel.tsx:18–28` 空目录重读；生成/排版/打开反馈分开，未将原 WPS-02 的旧产物归属缺陷当作本段已经解决。 |
+
+本提交本身只有帮助及接线记录，没有重新改业务源码。原 UIREVIEW2 后续交互建议已经通过 UI3A/UI3B 的对应编号另行复核；不重复计数。没有运行 docs:generate、docs:check、站点或图形验收。
+
 ## 进度
 
 - 2026-12-07：完成 §1–2；B5-01、B5-02 静态已关闭。下一节：DOCS2/UIREVIEW2、SEC-01、UI3A/UI3B/SH-01 与期间新增 INT9/BRAND-A。
@@ -176,3 +205,5 @@ INT9 `4a57c21b9e536c83f35333e9a177e06953610e97` 到达后，已重新核对全�
 - 2026-12-07：确认 B6-04（P2），固定 `d58e889`；任务默认时区解析新增全局日历的无关法域依赖。复现仅静态推导，未修改合成或真实案件文件。UI3B/SH-01 接线复核已收到，继续逐项入表。
 
 - 2026-12-07：完成 §6；已追入 `4a57c21` 与 `894489a`，UI3B 十二项和 SH-01 静态关闭；连同 §5 已逐条覆盖 UI-REVIEW-3 全部22项。下一节：DOCS2/3、品牌汇总与最终截止。
+
+- 2026-12-07：完成 §7.1–7.2；DOCS2 导航/帮助及 UIREVIEW2 六组增补静态闭合。DOCS3 等 INT9 第五项到达后按新增差异核对；继续品牌汇总与最终截止。
