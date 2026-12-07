@@ -6,6 +6,7 @@ import {
   type PDFFont, type PDFImage, type PDFPage,
 } from "pdf-lib";
 import { ApiError } from "../../errors.js";
+import { assertEvidenceExportItems, assertEvidenceExportPages, assertEvidenceOutputBytes, assertEvidenceReferencedBytes } from "./export-budget.js";
 import type { EvidenceSourceSnapshot } from "./sources.js";
 
 const MAX_IMAGE_EDGE = 20_000;
@@ -66,9 +67,29 @@ function addBookmarks(document: PDFDocument, entries: EvidenceBundleEntry[]) {
 }
 
 export async function buildEvidencePdf(sources: EvidenceSourceSnapshot[], position: EvidenceListInput["pageNumberPosition"], createdAt: string) {
+  assertEvidenceExportItems(sources.length);
+  assertEvidenceReferencedBytes(sources.map(source => source.bytes.byteLength));
+  const pdfs = new Map<Uint8Array, PDFDocument>();
+  const plan: { source: EvidenceSourceSnapshot; pdf: PDFDocument | null }[] = [];
+  let plannedPages = 0;
+  // Validate the entire plan before allocating copied pages, page maps or images.
+  for (const source of sources) {
+    let pdf: PDFDocument | null = null;
+    try {
+      if (source.kind === "pdf") {
+        pdf = pdfs.get(source.bytes) ?? await PDFDocument.load(source.bytes, { updateMetadata: false });
+        pdfs.set(source.bytes, pdf);
+        if (pdf.getPageCount() === 0) throw new Error("empty_pdf");
+      }
+    } catch {
+      throw new ApiError(422, "lexorder_evidence_unreadable", `无法合订“${source.item.name}”。请确认它是可打开、未加密的 PDF，或有效的 JPG/PNG 图片。原材料没有改动。`);
+    }
+    plannedPages += pdf ? pdf.getPageCount() : 1;
+    assertEvidenceExportPages(plannedPages);
+    plan.push({ source, pdf });
+  }
   const document = await PDFDocument.create();
   const font = await document.embedFont(StandardFonts.Helvetica);
-  const pdfs = new Map<Uint8Array, PDFDocument>();
   const images = new Map<Uint8Array, PDFImage>();
   const entries: EvidenceBundleEntry[] = [];
   let totalImagePixels = 0;
@@ -77,13 +98,10 @@ export async function buildEvidencePdf(sources: EvidenceSourceSnapshot[], positi
   document.setSubject("草稿：证据目录与本合订本使用同一份材料版本和页码映射。");
   document.setCreationDate(new Date(createdAt));
   document.setModificationDate(new Date(createdAt));
-  for (const source of sources) {
+  for (const { source, pdf } of plan) {
     const startPage = document.getPageCount() + 1;
     try {
-      if (source.kind === "pdf") {
-        let pdf = pdfs.get(source.bytes);
-        if (!pdf) { pdf = await PDFDocument.load(source.bytes, { updateMetadata: false }); pdfs.set(source.bytes, pdf); }
-        if (pdf.getPageCount() === 0) throw new Error("empty_pdf");
+      if (pdf) {
         for (const page of await document.copyPages(pdf, pdf.getPageIndices())) document.addPage(page);
       } else {
         const info = imageSize(source.bytes);
@@ -114,5 +132,7 @@ export async function buildEvidencePdf(sources: EvidenceSourceSnapshot[], positi
   }
   document.getPages().forEach((page, index) => drawPageNumber(page, index + 1, position, font));
   addBookmarks(document, entries);
-  return { bytes: await document.save(), entries, pageCount: document.getPageCount() };
+  const bytes = await document.save();
+  assertEvidenceOutputBytes(bytes.byteLength);
+  return { bytes, entries, pageCount: document.getPageCount() };
 }

@@ -4,6 +4,7 @@ import { open, realpath, type FileHandle } from "node:fs/promises";
 import { extname } from "node:path";
 import { ApiError } from "../../errors.js";
 import { resolveWorkspaceFile, type WorkspaceRoots } from "../../project-storage-paths.js";
+import { assertEvidenceExportItems } from "./export-budget.js";
 
 const MAX_SOURCE_BYTES = 64 * 1024 * 1024;
 const MAX_TOTAL_SOURCE_BYTES = 256 * 1024 * 1024;
@@ -79,6 +80,7 @@ async function sourceSnapshot(path: string, name: string, remainingBytes: number
 
 /** Freeze each physical source once; repeated references reuse its bytes and digest. */
 export async function snapshotEvidenceSources(workspace: WorkspaceRoots, items: EvidenceItem[]): Promise<EvidenceSourceSnapshot[]> {
+  assertEvidenceExportItems(items.length);
   const versions = new Map<string, Awaited<ReturnType<typeof sourceSnapshot>>>();
   const result: EvidenceSourceSnapshot[] = [];
   let remainingBytes = MAX_TOTAL_SOURCE_BYTES;

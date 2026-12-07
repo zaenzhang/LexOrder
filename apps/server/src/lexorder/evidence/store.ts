@@ -15,6 +15,7 @@ import { renderEvidenceCatalog } from "./catalog-export.js";
 import { renderEvidenceCatalogXlsx } from "./catalog-xlsx.js";
 import { createEvidenceBundleMap, evidenceExportNames, evidenceMetadataPath, readEvidenceBundleMap, writeEvidenceBundleMap } from "./bundle-map.js";
 import { evidenceSourceStates, resolveEvidenceFile, snapshotEvidenceSources } from "./sources.js";
+import { assertEvidenceExportItems, assertEvidenceOutputBytes } from "./export-budget.js";
 
 const listPath = (workspace: WorkspaceRoots) => evidenceMetadataPath(workspace, "evidence-list.json");
 
@@ -50,6 +51,7 @@ export async function readEvidenceView(workspace: WorkspaceRoots): Promise<Evide
 export async function writeEvidenceList(workspace: WorkspaceRoots, input: EvidenceListWrite): Promise<EvidenceList> {
   const parsed = EvidenceListWriteSchema.safeParse(input);
   if (!parsed.success) throw new ApiError(400, "lexorder_evidence_input", "请检查证据名称、材料路径和证据编号，编号不能重复。", { issues: parsed.error.issues });
+  assertEvidenceExportItems(parsed.data.items.length);
   const path = await listPath(workspace);
   return withFileWriteLock(path, async () => {
     const current = await readSavedList(workspace);
@@ -67,6 +69,8 @@ export async function writeEvidenceList(workspace: WorkspaceRoots, input: Eviden
 }
 
 async function publishExport(workspace: WorkspaceRoots, map: EvidenceBundleMap, pdf: Uint8Array, catalog: Uint8Array, excel: Uint8Array) {
+  const mapJson = JSON.stringify(map, null, 2) + "\n";
+  assertEvidenceOutputBytes(pdf.byteLength, catalog.byteLength, excel.byteLength, Buffer.byteLength(mapJson, "utf8"));
   const parent = resolveWorkspaceFile(workspace, "证据导出").path;
   const folder = `证据导出/${map.exportId}`;
   const temporary = `证据导出/.${map.exportId}.tmp`;
@@ -82,7 +86,7 @@ async function publishExport(workspace: WorkspaceRoots, map: EvidenceBundleMap, 
     await writeFile(join(staging, evidenceExportNames.pdf), pdf, { mode: 0o600, flag: "wx" });
     await writeFile(join(staging, evidenceExportNames.word), catalog, { mode: 0o600, flag: "wx" });
     await writeFile(join(staging, evidenceExportNames.excel), excel, { mode: 0o600, flag: "wx" });
-    await writeFile(join(staging, evidenceExportNames.map), JSON.stringify(map, null, 2) + "\n", { mode: 0o600, flag: "wx" });
+    await writeFile(join(staging, evidenceExportNames.map), mapJson, { mode: 0o600, flag: "wx" });
     resolveWorkspaceFile(workspace, folder);
     resolveWorkspaceFile(workspace, temporary);
     await rename(staging, target);
