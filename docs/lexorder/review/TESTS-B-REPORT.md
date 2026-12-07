@@ -29,3 +29,19 @@
 ## 分段进度
 
 - 2026-12-07 · 盘点完成：已确认七个范围、既有覆盖与缺口；新增本报告并提交 main。尚未运行任何测试；下一步分段提交引擎、工作屏、Office/应用和期限/STATUTES 测试。
+
+## 2. P9BW · WPS 文档与路径（已编写，待执行）
+
+| 新文件 | 用例数 | 新覆盖 |
+| --- | ---: | --- |
+| `apps/app/tests/wps-document-adapter.tests-b.test.ts` | 15 | 正文/选区；CRLF、空段、表格/换页坐标；编辑/换案件/正文起点变化后的过期快照；脚注/尾注与无效位置不定位；修订模式在成功/异常后恢复；只读、未保存、保存失败与保存中切换；旧宿主和原生 Open |
+| `apps/app/tests/wps-document-path.tests-b.test.ts` | 5 | contentPath 材料根；Windows file URL/扩展路径/UNC；相邻案件与同前缀目录隔离；绝对/相对路径、穿越、空段及控制字符边界 |
+
+- 静态复核：导入路径、公开文档适配器与 CiteCheckRow/CiteCheckLocation 形状、中文异常和原生字符偏移逐项核对；测试结束恢复 window 描述符。
+- 此文档适配层为同步原生接口，无 AbortSignal 或超时参数，未声称覆盖不存在的取消/超时 API；长请求在客户端/传输层补充。
+- 未发现本节可确认的源码 bug；未执行测试或连接真实 WPS。
+- Zhang 批准后可在仓库根执行：`pnpm exec node scripts/ci/run-tests.mjs app tests/wps-document-adapter.tests-b.test.ts tests/wps-document-path.tests-b.test.ts`（最终命令在收尾节统一核对）。
+
+### 进度追加
+
+- 2026-12-07 · WPS 小节完成：新增 2 文件、20 个用例；静态核对完毕，随本报告推送 main；盘点提交为 `38f86c9bdb23acb9cd446627b9f9c9f6aaba814d`。下一步为引擎/工作屏/OA/企业应用/期限与法条映射。
