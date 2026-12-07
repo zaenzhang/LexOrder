@@ -47,6 +47,7 @@
 | D08 / 低 | `apps/desktop/electron/browser-native-host.mjs:163,167,180,196`；`browser-panel.mjs:1000`；`ui-control-server.mjs:91,98,117,119,125`；`opencode-state-dir.mjs:53`；`app-url.mjs:58` | (a) 浏览器、自动化、重启和连接失败的外显错误仍 LegalWork。 | 由共用品牌资源或不带品牌的明确错误表达；origin/鉴权/工具连接逻辑保持其原有行为。 |
 | D09 / 中，条件 | `.github/workflows/release-macos-aarch64.yml:130,137,147`；`alpha-macos-aarch64.yml:100`；`alpha-windows-x64.yml:81`；`apps/desktop/package.json:17-19`；`electron-builder.azure.yml:10-13` | (a) 若沿用上游发布入口，会生成 LegalWork Release 标题、正文和上游下载链接；Azure 模板仍是上游签名身份。没有据此断言当前包已经这样发布或签名。 | 新增 Lexorder 发布包装，复用现有 overlay；发布名、资产前缀、正文链接和更新源来自同一实际配置。证书主体以真实证书为准。 |
 | D10 / 低，条件 | `.github/ISSUE_TEMPLATE/bug.yml:2,52-55`；`feature.yml:34` | (a) 用户打开该仓库反馈表单时，仍被要求报告 LegalWork 版本。 | Lexorder 专用反馈表单使用本产品称谓；保留 OpenCode 事实。私有源码仓库不自动等于公开客服入口。 |
+| D11 / 低，仅演示 | `scripts/dev-electron-regions.mjs:31`；`scripts/dev-two-electron-demo.mjs:18,30` | (a) 显式启动开发演示时的窗口名仍为 LegalWork Onboarding/Regions/Demo A/B，不是正式版默认标题。 | 用已有 appName override 注入对应 Lexorder 演示名称；隔离 profile、appIdentifier、进程匹配及环境键保留 (b)。 |
 
 ### 2.1 已生效覆盖及需要保留的桌面标识
 
@@ -180,9 +181,95 @@
 - `docs/user-guide-zh/lw-index.md:3,5` 已自称律迹并引导 lexorder-help；正文无须改回上游。
 - 中文源与绝大多数包内同名副本 blob 完全一致；少数不一致需分别核实，不能想当然套行号。refs/15-integrations 的 Berlin 说明是 152，而中文源是 154。
 
+
+### 4.5 H13：外部 UI MCP 帮助与旧发现路径（条件可见）
+
+| ID | 文件:行 | 类别与事实 | 建议 |
+| --- | --- | --- | --- |
+| H13 | `packages/legalwork-ui-mcp/index.mjs:83-84,165,185,192,200,210,230,235,240,243`；`apps/app/src/react-app/design-system/extension-detail-modal.tsx:122-129,608,637,645,653,656-662` | (a) 启用 MCP 时的工具描述、未连接错误和通用外部客户端复制示例仍有上游名称/旧目录。成功状态 :240 已优先显示 `data.app`；复制的通用示例未带当前 discovery env。 | 复用已有真实环境覆盖及宿主名称；只改展示/示例，不更名协议、文件或工具。正式版与开发版的包消费方式不同，不能只改仓库 package 就声称生产已覆盖。 |
+
+**已有覆盖反证**：`apps/desktop/electron/ui-control-server.mjs:175,182,205` 已向实际 userData 写 discovery 并设置 `LEGALWORK_UI_CONTROL_DISCOVERY`；`main.mjs:2119-2122`、`apps/app/src/react-app/domains/connections/store.ts:330-339`、`extension-detail-modal.tsx:131-141,585,619` 传递真实环境值。正常内置连接不是已证实故障，剩余风险限于外部客户端照抄无 env 的示例或落到旧默认路径。`main.mjs:2085-2088` 在 dev 使用源码、prod 使用 `npx -y legalwork-ui-mcp`。
+
+**帮助关联补充**：`docs/word-addin.md:118,133,165` 的手工加载/菜单步骤随 H06/U05/S01 更新；`:202` 的 OOXML fallback 作者属于 U07 的 Word 路径，与 H11 的脚本作者不同。`docs/windows-code-signing.md:29,47,51,93,97,104,107,109` 的真实上游签名主体和验证来源需保留，Lexorder 的实测发行说明按 H05 单独补充。`docs/lexorder/isolation.md:9-14,31` 已记录独立身份及架构下载仍可能回上游的限制，不能先改说明掩盖尚未修复的行为。
+
+## 5. (a) 本地服务端、生成内容与通用时区
+
+| ID / 优先级 | 文件:行 | 类别、实际状态与建议 |
+| --- | --- | --- |
+| S01 / 高 | `apps/server/src/word-addin.ts:261-267,292-296,472` | (a) Office manifest 的 ProviderName、DisplayName、描述、菜单/按钮/tooltip、SupportUrl 以及清缓存回复仍是 Eigenwelt Labs / LegalWork / 上游网站。由发行配置覆盖展示与真实支持目标；保留 GUID 和 XML resource ID 的稳定引用。ProviderName 必须是真实发行者。 |
+| S02 / 高 | `apps/server/src/word-addin-shell.ts:35-43,52,92-98,112-116,169,217`；`word-addin.ts:415-425,430-438` | (a) 离线 shell 独立硬编码 `legalwork://open`，并显示旧产品名。只修前端 U05 不足。使用自包含的发行名/协议/三语文本；现有 shell-vN 不可变 URL 当前版本为 6，改 HTML 必须递增版本。redirector 标题还需协调既有 ETag/导航缓存，不能覆盖同一 immutable URL 后声称老安装已更新。 |
+| S03 / 中 | `apps/server/src/calendar/ical.ts:49-50,80-81`；`calendar-event-drafts/ics.ts:2,18`；`calendar/store.ts:231-233` | (a) 新建、草稿及合并导出的 ICS 生成者仍为 `-//Eigenwelt Labs//LegalWork//EN`。它不是版权声明，可通过品牌配置更新新生成 PRODID；事件 UID、附件 URI、用户导入内容和扩展字段属另层合同，保留。 |
+| S04 / 高，条件 | `apps/server/src/support-ticket.ts:20-39,51-70,113-168`；`opencode-plugins/legalwork-support-tools.ts:9,31,36,44,48` | (a) 支持资格和联系人/工单目标仍绑定上游平台与已认证 Eigenwelt 账户；本地桌面可用且符合账户条件时才可达。上游邮箱/工单不能只改显示名称后继续作为律迹客服。复用真实支持配置与本地帮助/诊断路径，区分本产品支持和用户明确使用的第三方服务支持。 |
+| S05 / 中 | `apps/server/src/opencode-plugins/legalwork-capabilities-knowledge.ts:14-22,102,112-114`；`legalwork-assistant-tools.ts:29`；`apps/server/src/legalwork-runtime-config.ts:361,367-386`；下方插件明细 | (a) 产品提示、默认 agent 描述和能力说明会引导助手自称 LegalWork；这不是只有内部类名。现有 runtime 实际加载这些插件，含文件名为 extensions-preview 的生产插件。使用 Lexorder 资源/会话初始化覆盖自然语言，保留工具与 plugin ID；不在进行中的会话动态改 system prompt。 |
+| S06 / 中，真实来源 | `apps/server/src/provider-model-catalog.ts:4-15`；`eigenwelt-endpoints.ts:4-7`；`packages/types/src/eigenwelt-deployment.ts:2`；`apps/server/src/model-catalog.ts:41-48,77-81,100-111,125` | (a) 默认模型目录确实来自 `https://platform.eigenweltlabs.com/api/public/model-catalog/api.json`；设置文件缺失时独立的 onlineUpdatesEnabled 为 true。subscription/telemetry=false 不关闭此来源。可覆盖自己的产品自称，来源必须据实；更换目录不能仅改全局平台 URL，因为它也影响账号/同步/连接身份。 |
+| S07 / 中，条件 | `apps/server/src/mcp-probe.ts:100-120,273,477-482,513-514`；`extensions/google-workspace.ts:12-16,526,1108,1132,1154`；`plugin-import-checks.ts:67,82-100` | (a) 新 OAuth 动态注册的 client_name 为 LegalWork，客户端返回页/连接说明也含产品名。新动态客户端的显示名可来自真实发行配置；固定的 GitHub/Google 等客户端名称应匹配实际注册身份，不能靠改提示把上游 OAuth 冒称自有。保留 client_id、redirect URI、已有凭据和协议语义。 |
+| S08 / 中 | `apps/server/src/server.ts:1172,3126`；`engine-project.ts:34,74,310,343`；`agent-sandbox/service.ts:116,319,367`；`corpus/folder-access.ts:60`；`file-storage/file-servers.ts:308`；`inapp-document-bridge.ts:60`；`native-command-control.ts:13`；`managed-opencode-service.ts:34`；`extensions/index.ts:62`；`plugin-imports.ts:382` | (a) 自有可显示错误、恢复步骤仍把本产品称 LegalWork。通过窄文案覆盖/等义无品牌说明处理；API 错误码、鉴权、已有权限行为、数据路径及外部服务原始错误不改。 |
+| S09 / 中，条件 | `apps/server/src/push/apns.ts:28`；`push/service.ts:58,77,87,96`；`project-file-sync.ts:205`；`project-sync.ts:740`；`time-capture/routes.ts:916` | (a) APNs 未展示预览时的通用通知标题、测试通知、新生成副本/操作标签回退和计时说明仍含产品名。只给新输出/展示提供产品名称，保留真实用户/设备标签、通知事件类型、既有文件和记录。`back-office/journal.ts:301-308` 的历史审计 actor 另归 (b)，不得重写已签名历史来清品牌。 |
+| S10 / 低，条件 | `apps/server/src/project-store.ts:214-216,223`；`routes/workspaces.ts:181,270`；`project-sync.ts:457,611` | (a) 无显式项目目录/发行路径时，新建目录仍可回落 `~/LegalWork/Projects`。桌面通常已有 projectsDirectory/发行覆盖，不据此声称当前桌面都落旧目录。独立服务器入口沿已有配置提供实际新建根目录；既有路径和用户配置不迁移。 |
+| S11 / 高 | `packages/types/src/calendar.ts:49-57`；`calendar-event-draft.ts:5-13`；`apps/server/src/calendar/store.ts:108-117,217-219`；`routes/calendar.ts:105-123`；`routes/calendar-event-drafts.ts:19-23,36-45`；`opencode-plugins/legalwork-calendar-tools.ts:29,55-61`；`legalwork-draft-tools.ts:31,39-42,49-52` | (a) 通用创建/草稿省略 timeZone 会在 schema.parse 时补 Berlin，工具端可能先补，不能只在 HTTP handler 后置判断。按既有个人/案件/发行上下文先解析并显式传值，保留明确输入及计算回执。CN 导入已通过 `lexorder/calendar-import.ts:4-9` 显式用 Asia/Shanghai；只处理其余缺省路径，不重复报告中国案件导入未修。 |
+| S12 / 高 | `apps/server/src/calendar/service.ts:19-31,35-55,69-85`；`routes/calendar.ts:62-63,161-164,183-187`；`routes/assistant-search.ts:76-92`；`calendar/subscriptions.ts:57,62` | (a) 任务聚合按 Berlin 日界线筛选后返回 Berlin 元数据，导出/订阅也沿用。UI 后置转本地显示无法补回已被日期过滤的项。聚合筛选、返回字段和导出使用同一有效时区；明确 offset 保持绝对时刻、全天日期保持日期值，不批量平移旧事项或更改 UID。 |
+
+### 5.1 S05 插件自然语言的具体定位
+
+这些条目按同一 Lexorder 提示/资源覆盖接点归组，不改工具标识：
+
+- `apps/server/src/opencode-plugins/legalwork-extensions-preview.ts:130,133,136,259,389,393,472,482,487,502,522,565,589,610,617,625,633,640,655,671,680,689,724,737`：实际运行插件的产品自称、工具描述和编辑/控制提醒；`legalwork-runtime-config.ts:368` 是生产加载依据。
+- `apps/server/src/opencode-plugins/legalwork-word-tools.ts:34,38,155,174`；`legalwork-excel-tools.ts:29,105,114`；`legalwork-powerpoint-tools.ts:33,46,49,107,123,132`：Office pane/内置编辑器指引随 S01/U05 同步。
+- `apps/server/src/opencode-plugins/legalwork-draft-tools.ts:36,40`；`legalwork-calendar-tools.ts:55`：与 U08 草稿按钮文案同步，避免助手指引寻找已不存在的旧标签。
+- `apps/server/src/opencode-plugins/legalwork-project-tools.ts:126`；`legalwork-skill-tools.ts:295`；`legalwork-task-tools.ts:87,522`；`legalwork-benchmark-tools.ts:171`：本产品的项目/技能/任务/基准能力说明。
+- `apps/server/src/opencode-plugins/legalwork-legalmemory-knowledge.ts:22,38`：把 LegalMemory 明确表述为可选第三方服务，保留 Eigenwelt Labs 真实供应商事实。
+
+### 5.2 时区与输出身份的保留项
+
+| 文件:行 | 类别与处置 |
+| --- | --- |
+| `apps/server/src/calendar/deadline-rules.ts:8`；`calendar/calculator-code.ts:2` | (b) 德国专用规则的 Berlin 是规则上下文；生成 bundle 还含 (c) 第三方许可。全部保留，不把 Berlin 全局替换成 Shanghai。 |
+| `apps/server/src/lexorder/calendar-import.ts:4-9`；`packages/types/src/lexorder-dates.ts:4`；`routes/calendar.ts:114-123` | (a 已覆盖) CN forum 且没有显式时区时已用 Asia/Shanghai；显式用户值仍优先。ICS 的 VTIMEZONE/TZID/absolute time 原语义不改。 |
+| `apps/server/src/calendar/store.ts:117,231-233`；`calendar/service.ts:29,52,76`；`calendar-event-drafts/ics.ts:21`；`calendar/ical.ts:64-76,90-92,115-116,130-135` | (b) `@legalwork` / `@legalwork.local` UID、`legalwork-file:` 附件和 `x-legalwork-*` 扩展参与去重/导入/同步，保留。PRODID 的 (a) 身份不能被扩大到这些字段。 |
+| `apps/server/src/opencode-plugins/tool-progress-guard.ts:28,54,62`；`legalwork-legalmemory.ts:252`；`legalwork-runtime-config.ts:359` | (b) 成对恢复标记、MCP clientInfo/agent key 保留；自然语言产品自称单独处理。 |
+| `apps/server/src/extensions/google-workspace.ts:988-1012` | 条件诊断样例的文件/草稿标题有 LegalWork；本次未发现从该函数定义到正常用户操作的调用证据，不当作已发生外发或默认入口。保留样例性质；将来重新暴露操作时再同步展示资源。 |
+
+
+## 6. (a) 数据服务与 CLI/TUI（X01–X07）
+
+仅部署或运行相应组件时可见，不能把条件残留描述为默认桌面已经访问该服务。
+
+| 编号 | 位置 | 证据、可达性与建议 |
+| --- | --- | --- |
+| X01 | `data-service/core/src/calendar/schema.ts:52`；`data-service/core/src/calendar/service.ts:25-28` | schema 省略 timeZone 默认 `Europe/Berlin`；服务端把有截止日期的任务转换成日历项时直接写 `timeZone: "Europe/Berlin"`。后者生产路径可达：`routes/calendar/feed/[token]/route.ts:24` → `calendar/feeds.ts:51` → `visibleCalendarExportItems`。应与桌面/服务器日历一起使用用户/案件/律所既有明确时区，兜底由 Lexorder 配置提供，不要把每个 Berlin 生硬替换为 Shanghai。创建/导出解析新默认时区，保存的事项、导入 ICS、全天日期、现有 UID 不做迁移。注意当前 projects calendar sync route 用显式 `CalendarItemSchema`（`routes/projects/[id]/calendar/route.ts:28-32`），不能声称 data-service 的每次创建都使用 :52 的省略默认。 |
+| X02 | `data-service/core/src/calendar/ical.ts:60-62,91-93` | `emptyCalendar()` 生成 `PRODID:-//Eigenwelt Labs//LegalWork//EN`，用于新日历项和合并导出。它是生成器显示元数据，不是版权声明；可通过 Lexorder 日历输出品牌配置替换新输出的 PRODID，与服务器端同一选择一致。`calendar/ical.ts:75-89` 的 legalwork-file 附件协议和 `calendar/service.ts:25` / `feeds.ts:57` 的 `@legalwork` UID 是机器识别契约，保留。 |
+| X03 | `data-service/core/src/back-office/service.ts:209,326,347,480` | 有序列表能力不匹配返回 `IntakeError(..., "Update LegalWork ...")`，属于客户端能看到的业务错误。仅把这些显示消息接到品牌文案/等义“请更新客户端”；不得改 conflict 状态码、能力参数或校验行为。 |
+| X04 | `data-service/self-hosted/src/http/server.ts:69,78`；`self-hosted/src/main.ts:29,31-33,102`；`self-hosted/src/eigenwelt/client.ts:32`、`connect.ts:59,87`、`state.ts:37` | self-hosted 服务 HTTP 503 的 message、运营者连接恢复提示及连接错误固定称 Eigenwelt/LegalWork。这是“部署该服务并触发相应状态时”才可见，不等同桌面默认已启用云服务。建议显示“配置的平台”“数据服务”“客户端”或使用实际平台显示名；已连接的上游服务仍应真实识别为 Eigenwelt，不能改字后假称连接到了 Lexorder。连接 URL 已通过 `config.platformUrl()` 读取，文案应同来源。 |
+| X05 | `data-service/updater/src/updater.ts:87,103`；`data-service/updater/src/main.ts:40` | updater 的拒绝结果和操作者日志硬编码“Eigenwelt 的发布密钥/最低支持版本”。`updater.ts:86-87` 调用 `report()`，并非仅注释。对 Lexorder 呈现可改为真实发行方/“受信任的发行密钥”“发行方支持的最低版本”；不把签名验证键直接换掉，不把上游签名谎称为 Lexorder 签名。发布密钥和镜像身份为(b)，具体区别见下节。 |
+| X06 | `apps/orchestrator/src/tui/app.tsx:476,478,481,484`；`apps/orchestrator/src/cli.ts:2493,2510,5641,5646-5651` | 仍支持的 CLI/TUI 状态面板显示 LegalWork URL/Collaborator Token/Owner Token/Host Admin Token，serve 文本模式“LegalWork orchestrator running”等。新增品牌配置只接显示标签，`legalwork` 命令、`--legalwork-*` 参数、JSON property、鉴权令牌名称都保留。该项为 CLI 操作者界面，不应夸大为桌面启动必见。 |
+| X07（条件） | `apps/orchestrator/package.json:4,33,35` | 包描述/主页/bugs URL指向上游。在当前源包归属仍为上游命名时，不凭名称擅自向该 npm 包发布。若将其作为 Lexorder 独立分发的人类帮助/反馈入口，使用发行包装提供真实维护地址；保留源 repository / 原作者来源信息，不把私有仓库 Issues 当然视为公开支持入口。该项优先级低于实际日历/错误显示。 |
+
+### 6.1 自托管镜像与更新身份
+
+- `data-service/self-hosted/compose/.env.example:6,9-16`：上游 attestation/镜像写在注释示例中，`DATA_SERVICE_IMAGE=`、`UPDATER_IMAGE=` 实际为空；区域平台 URL 示例为 `https://eu.platform.eigenweltlabs.com`。
+- `self-hosted/compose/docker-compose.yml:67,77,102`：镜像和平台 URL 都由操作者明确配置传入，不存在运行代码自动推导 `ghcr.io/eigenweltlabs` 的默认下载。原有容器/数据库/桶名 `legalwork` 是内部部署资源，不做品牌重命名。
+- `self-hosted/src/config.ts:16-19,50-52`：`DATA_SERVICE_PLATFORM_URL` 是必填环境设置，URL 示例不是编译进运行时的缺省回退。`self-hosted/src/main.ts:27` 的管理员链接从该配置生成。
+- `updater/src/config.ts:44-49`：目标 DATA_SERVICE_URL/令牌为明确配置，`UPDATER_IMAGE_REPOSITORY` 是已有镜像仓库覆盖；`updater/src/release.ts:50-53` 使用**已验证 release.image**，或只把同一 digest 改走明确配置的镜像。
+- `updater/src/release.ts:21-24,28-40` 与 `core/src/contract/data-service.ts:380-395`：发布构建使用内置的上游 Ed25519 公钥；本地构建/测试可读显式公钥配置。公钥、manifest 字节和 digest 是真实性契约，不是标题；本任务不变更其信任关系、不添加/削减校验。独立发行数据服务是另一个实际发行身份工作，不能仅改上游 URL/公钥注释便认为已完成。
+- `data-service/RELEASING.md:22,29-36`、各 package 的 `@teameigenweltlabs/data-service-core` 是上游来源/包发布定位。保留，不在(a)清品牌计划里批量替换 npm 组织或镜像地址。
+
+### 6.2 认证与默认邮箱
+
+- 本次两域品牌命中记录中没有发现默认认证邮箱常量。不能据此扩张为“全仓没有默认邮箱”。
+- 已核实 `apps/orchestrator/src/cli.ts:1112-1115` 使用固定 `username: "opencode"` 与随机生成密码；`:1156-1162` 校验该固定 username，属于引擎契约而不是应改成 Lexorder 的品牌账号。
+- `data-service/self-hosted/src/auth/data-tokens.ts:16-24,39-45,54-58` 采用连接时设定 issuer/JWKS/org，验证 bearer JWT claims，不预置邮箱登录。
+- `core/src/contract/data-service.ts:13,65` 的 audience、`self-hosted/src/eigenwelt/client.ts:49` 的 User-Agent、`http/server.ts:45` 的 `X-LegalWork-Storage-Capabilities`、DB notify/lock 名称属于(b)。
+
+### 6.3 哈希、签名与稳定标识
+
+- `core/src/back-office/audit-authority.js:19`、`audit-integrity.ts:23`、`history-export.ts:20`、`revision-history.ts:72,139-143,543`，以及 `core/migrations/0000_init.sql:152,285` 的 `LegalWork.*` domain/lock 常量不改。这些即便出现在导出 JSON，也参与密码学/版本合同，不能按“用户能看见字节”就视作显示品牌。
+- `core/src/secrets/moving.ts:30` HKDF INFO、`self-hosted/src/eigenwelt/identity.ts:18` AAD、`database/leader.ts:9` / `database/migrate.ts:56,117` 锁名同理保留。
+- `apps/orchestrator` 包名、二进制、CLI参数、`LEGALWORK_*` env、旧配置路径与退役开发器恢复提示保留。只对确实呈现的通用产品标签提供覆盖，不扩展退役命令。
+
 ## 进度（只追加）
 
 - 2026-12-07 · 阶段 1：完成任务规则、基线、搜索索引限制、文件树校验和分类方法；下一步汇入桌面发行、界面/帮助、服务端/时区的逐项证据。
 - 2026-12-07 · 阶段 2：完成桌面/安装/发行 10 组 (a) 清单及已生效覆盖反证；下一步汇入界面、帮助、服务端/时区，并完善同编号集成方案。
 - 2026-12-07 · 阶段 3：完成 UI U01–U16、三语覆盖、Office 旧协议、新文档作者与条件入口反证；下一步汇入文档/帮助和服务端/时区。
 - 2026-12-07 · 阶段 4：完成帮助/文档 H01–H12、用户目录说明、新 DOCX 作者与许可来源分类；下一步汇入服务端、数据服务和全仓搜索收尾。
+- 2026-12-07 · 阶段 5：补齐 H13、D11、本地服务端 S01–S12 与数据服务/CLI X01–X07；全仓文本检索完成，下一步仅做条目对应、引用路径与提交范围复核并写收尾结论。
