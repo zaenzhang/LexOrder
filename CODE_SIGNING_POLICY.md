@@ -1,4 +1,7 @@
-# Code signing policy
+# Upstream LegalWork code signing policy
+
+> Provenance: the policy below describes upstream LegalWork and its real signing identities and maintainers. It does not certify a Lexorder artifact or state that Lexorder uses those accounts. For this distribution, see [Lexorder distribution and signing status](docs/lexorder/brand-and-distribution.md).
+
 
 LegalWork's Windows builds use Microsoft Azure Artifact Signing with the
 public-trust certificate profile owned by Eigenwelt Labs UG
