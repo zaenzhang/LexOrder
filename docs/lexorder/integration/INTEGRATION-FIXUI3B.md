@@ -212,3 +212,73 @@
 - A 成功后选择 B 不执行；结果仍显示 A、原来源与原产物。让 B 请求失败，旧产物可打开且明确属于 A；随后 B 成功才更新快照。
 - 切换到另一份合成 DOCX、在 WPS 与侧边栏间切换焦点；核对来源变化提示。Windows 路径大小写/分隔符不同但指向同一文件时不应误报；重新连接/切案件不保留前一连接的回执。
 - 本轮没有真实文件、凭据、案件材料、宿主截图或网络实发；手册应由集成者将 WPS 帮助条目补为实际按钮名称“按对话标题搜索 / 搜索对话 / 清除搜索 / 上一页 / 下一页 / 在 WPS 中打开上次生成的文书”。
+
+
+## 邮箱：AM-01、AM-02、AM-03、AM-04
+
+### 新增实现
+
+| 路径 | 用途 |
+| --- | --- |
+| `apps/app/src/lexorder/correspondence/use-retained-correspondence-state.ts` | 使用当前 QueryClient 的禁用查询保存会话内存状态；没有网络 query、自动写入或自动重试。关闭页面不 GC，连接缓存清理后迟到响应不重新创建状态。 |
+| `apps/app/src/lexorder/mail/compose-panel-ui3b.tsx` | 邮箱视图选择、收件人/正文/附件及提交操作按连接 URL、credentialScope、案件、邮箱账号隔离；保存提交快照、回执和附件稳定 ID；恢复未知结果提示与只读核对入口；移除附件和新写一封按用户动作回焦。 |
+| `apps/app/src/lexorder/mail/mailbox-errors-ui3b.tsx` | 文件夹读取和搜索错误分别标明操作、分别展示，不以旧目录错误遮住新搜索错误。 |
+
+AM-01：提交前捕获字段和附件 ID 指纹，回执只对应那次快照。任何收件人、抄送、密送、主题、正文或附件变化均使提示变为“当前修改尚未保存”。保留每次保存新增一封草稿的语义。
+
+AM-02：异步过程不依附 ComposePanel 的 mutation observer。请求开始时同步写入操作 ID、种类和时间，完成后只更新相同身份键、相同操作 ID。切换邮箱、案件或关闭重开不会把旧回执显示到新对象，返回原对象可恢复 pending、成功或错误。`saveMailDraft` / `sendMail` 的未知结果措辞原样保留，不声称中断已回滚，也不自动重发。“查找邮箱中的记录”切回现有只读邮箱搜索，可选择草稿/发信文件夹核对。
+
+AM-03：附件使用 `crypto.randomUUID()` 稳定 ID；删除后聚焦下一项、上一项或文件输入；清空附件回焦文件输入；“新写一封”重置后回焦收件人。用每次 React 提交后消费一次请求的 layout effect，只由用户操作设置焦点，不依赖字段对象必须变化，也不设置定时器。文件输入不再通过 key 重建。
+
+AM-04：原 `mailboxes.error || search.error` 改为两个带操作名的错误段。目录失败仍可手填文件夹；搜索成功后旧目录错误仍明确属于目录读取，搜索失败原因始终可见，不把失败写成无邮件。
+
+### 既有业务文件接线（未改）
+
+目标 `apps/app/src/lexorder/mail/mail-import-dialog.tsx`，读取基线 blob `1f8604ba10968d5236c0bc7159df387a75aca743`。这组不需要修改 project-home 或 Dialog；原 `MailImportDialog` 导出和调用方式保持不变。
+
+1. 在本文件 imports 中加入：
+
+   ```ts
+   import { ComposePanelUi3b, useMailViewUi3b } from "./compose-panel-ui3b";
+   import { MailboxErrorsUi3b } from "./mailbox-errors-ui3b";
+   ```
+
+2. 删除旧 `splitAddresses` 和 `ComposePanel` 两个局部函数完整定义（基线 198–260 行）。同时从 schemas import 删除 `MAX_ATTACHMENT_BYTES`、`MailComposeInput`；删除整行 `CORRESPONDENCE_MAX_TEXT_LENGTH` import；从 `./client` import 删除 `saveMailDraft`、`sendMail`。其余 imports、MailboxPanel、EmlPanel、SavedMailPanel 保留。
+
+3. `MailboxPanel` 的唯一合并错误段替换为：
+
+   ```tsx
+   <MailboxErrorsUi3b folderError={mailboxes.error} searchError={search.error} />
+   ```
+
+4. `MailPanel` 的 mode/accountId 两个 useState 替换为：
+
+   ```ts
+   const { mode, setMode, accountId, setAccountId } = useMailViewUi3b(props);
+   ```
+
+5. 原 ComposePanel 调用替换为：
+
+   ```tsx
+   <div hidden={mode !== "compose"}>
+     <ComposePanelUi3b {...props} account={account} onInspectMailbox={() => setMode("mailbox")} />
+   </div>
+   ```
+
+不要保留旧 ComposePanel 声明或同挂两份发信表单。账户选择、邮箱查询、导入和保存接口不变。不要把本轮提供的源码包当作已经修改旧入口；接线前仍执行旧实现。
+
+### 存储与运行边界
+
+这是当前应用会话的内存保留，不写 localStorage、不保存凭据、不增加服务端接口。关闭/重开弹层和普通页面切换可恢复；应用进程退出或连接 QueryClient 被清理后不会承诺持久恢复。最后一次输入中的 File 对象保留到新写一封、输入替换或连接缓存清理，大小仍受原 20 MiB 限制。任何未知结果都应通过已有邮箱记录核对；没有新增拦截、确认框或白名单。
+
+关联读取：`mail/client.ts` blob `2910cbb38378c49649af94ec57cab61743a3c6a2`（保留写结果未知语义）；`correspondence/client.ts` blob `e00ba30a44fb1ce96ae33d90434bf31b4fbe1be7`（身份键与文件读取）；`correspondence/import-result.tsx` blob `1e4db2c56a2a1fdbafbe202a2e9539fdb49e9590`（现有错误展示与结果入口）。mail/wechat/correspondence 目录未发现嵌套 AGENTS.md。
+
+### 合成复核步骤（未执行）
+
+- 保存合成草稿成功后分别改正文、收件人、附件；旧回执仍标为上次草稿并提示当前修改未保存；再次主动保存后新回执对应新快照。
+- 延迟发信/存草稿响应，关闭重开、切到另一邮箱再返回；同一邮箱恢复 pending，另一邮箱无旧回执，成功或未知结果仍能返回查看。重复点击不重复发起正在执行的操作；不会自动重试。
+- 使用键盘移除中间/最后附件、清空附件和“附件为空但文件选择报错”的状态；焦点都正确落到相邻按钮或文件输入。发信成功后点“新写一封”，焦点在收件人，不由后台响应抢焦。
+- 文件夹读取失败后手填路径，再使搜索失败或成功；两种错误各有操作名，新搜索错误不被遮住。“查找邮箱中的记录”只进入原查找页，不触发发送或保存。
+- 用不同连接 URL、credentialScope、案件和邮箱做隔离核对；清理连接缓存后迟到响应不得重建旧会话数据。
+
+以上只做源码复核，没有运行测试、类型检查、构建、浏览器或真实邮箱投递。需要同步用户帮助时由集成者更新实际的邮箱帮助条目；本包没有改现有手册或 i18n 文件。
