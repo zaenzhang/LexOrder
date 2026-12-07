@@ -1,6 +1,12 @@
 import { z } from "zod"
 
-export const CnMoneyInputSchema = z.union([z.string().trim().min(1), z.number().finite()])
+const MAX_CN_AMOUNT_CHARACTERS = 128
+const MAX_CN_AMOUNT_FEN = 10n ** 130n
+const amountLimitMessage = "人民币金额文本过长，最多支持 128 个字符，请检查金额后重试。"
+export const CnMoneyInputSchema = z.union([
+  z.string().max(MAX_CN_AMOUNT_CHARACTERS, amountLimitMessage).trim().min(1),
+  z.number().finite(),
+])
 
 export interface CnAmount {
   fen: string
@@ -12,10 +18,12 @@ const digits = "零壹贰叁肆伍陆柒捌玖"
 const digitUnits = ["", "拾", "佰", "仟"]
 
 export function yuanToFen(yuan: string | number): bigint {
+  const input = String(yuan)
+  if (input.length > MAX_CN_AMOUNT_CHARACTERS) throw new RangeError(amountLimitMessage)
   if (typeof yuan === "number" && Math.abs(yuan) >= 2 ** 46) {
     throw new RangeError("大额人民币请以字符串传入，以免丢失分位精度。")
   }
-  const match = /^([+-]?)(\d+)(?:\.(\d{1,2}))?$/.exec(String(yuan).trim())
+  const match = /^([+-]?)(\d+)(?:\.(\d{1,2}))?$/.exec(input.trim())
   if (!match) throw new RangeError("人民币金额须以元为单位，最多保留两位小数。")
   const [, sign, whole, decimal = ""] = match
   const fen = BigInt(whole) * 100n + BigInt(decimal.padEnd(2, "0"))
@@ -64,6 +72,9 @@ function spellWholeYuan(whole: string): string {
 export function formatCnAmount(fen: bigint): CnAmount {
   const negative = fen < 0n
   const absolute = negative ? -fen : fen
+  if (absolute >= MAX_CN_AMOUNT_FEN) {
+    throw new RangeError("人民币金额计算结果超出格式化范围，请检查金额、利率及期限后重试。")
+  }
   const whole = (absolute / 100n).toString()
   const fraction = (absolute % 100n).toString().padStart(2, "0")
   const [jiao, cent] = [...fraction].map(Number)
