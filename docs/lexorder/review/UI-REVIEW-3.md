@@ -114,8 +114,47 @@
 
 后续合成复核（未执行）：保存草稿后改正文；以延迟的本地模拟请求执行发信/存草稿并切邮箱、关开弹层；键盘删除附件及新写一封；先让文件夹读取失败、再让搜索失败；微信导入 pending 时关开；设置 GET 成功、测试 POST 结果未知时使用只读刷新。真实投递和网络时序未验收。
 
+
+## 5. P10W / P10B / P9BW · 核引工作屏、引擎状态、WPS
+
+### 5.1 覆盖、组件规范与已接入项
+
+| 页面/文件 | 本轮检查范围与结论 |
+| --- | --- |
+| `cite-check/workbench.tsx` | 文本/Word/PDF、首次读/错/空、刷新、草稿队列与冲突、筛选分页、导出、Dialog；自定义列表按钮已有统一 token/减弱动态/焦点（444），不因其为 button 就判错。筛选详情问题见 CW-01。 |
+| `cite-check/workbench-citation.tsx`、`workbench-reader.tsx` | 引文、库内全文、版本、差异、标记/备注、失败重试、修订；独立阅读区有键盘入口与焦点，原文定位保留原始匹配条件。 |
+| `cite-check/jurisdiction-coverage.tsx` | 旧报告无覆盖信息、空档案、法院地/准据法/比较法与草案说明；该显示组件无独立异步操作，不人为要求加载态。亦计入 P11MJ 覆盖。 |
+| `engine-status.tsx:17–98` | 未安装/待配置/已连接/实际查询成功、关闭、首读/失败/刷新、保存/重建、版本与摘要；有中文状态、label、status/alert/live，未发现独立新增的确定性页面问题。共享 Switch 规范单独合并记录，不按页面重复计数。 |
+| `wps-addin/index.tsx`、`wps-addin-root.tsx` | 自动连接/连接码/重连、QueryClient 清理、案件/对话三态、宿主说明、保持挂载的三个工具面板及其控制关系；对话上限见 WPS-01。 |
+| `wps-addin/panels/panel-shared.tsx` | ChoiceField 共享 Select、标签、目录读取重试、生成结果与打开错误。 |
+| `wps-addin/panels/template-panel.tsx` | 模板/版式三态、必填、稳定 draftId、重试、生成/打开失败；126–128 已有“上次生成”与当前输入未生成说明，UI2 EW-05 已修仍成立。 |
+| `wps-addin/panels/style-panel.tsx` | 目录三态、原件保存说明、副本生成/打开、失败与忙碌；当前选择与旧结果关系见 WPS-02。 |
+| `wps-addin/panels/cite-check-panel.tsx`、`draft-fields.tsx` | 当前正文/旧报告、长度/日期、快照一致性、定位、标记、导出分页；动态嵌套表单、必填与增删回焦。 |
+
+当前入口已接入，不能复报旧 P1：`cite-check/cite-check-panel.tsx:319–326` 挂工作屏；`packs-section.tsx:45–54、78` 按安装 pluginId 去重并挂引擎状态；`apps/app/package.json:12–16` 有 WPS build/dev/typecheck 脚本，Word 构建后接 WPS 构建。这里只验证接线与脚本存在，没有执行构建或宿主验收，也不把工作屏当前来源标签当作引擎已经执行的证明。
+
+主题对照：`apps/app/src/app/index.css:80–101` 把 bg-background/text-muted-foreground/border-border/text-destructive 等语义类映射到 --lw token；`packages/ui/src/styles/tokens.css:142–169` 定义圆角与动效。消费页使用这些语义类符合规范。WPS 连接异常还由 server-connection 的中文包装处理，不把所有 Error.message 都当作裸英文缺陷。
+
+### 5.2 核引工作屏问题
+
+| 编号 / 严重度 | 文件:行 | 现象、触发条件与影响 | 建议改法 |
+| --- | --- | --- | --- |
+| **CW-01 · P2** | `cite-check/workbench.tsx:338–345、436–442、456–467` | 筛选/分页使用 filtered/visible，详情却一直从全部 rows 按旧 selectedId 取得。切筛选或翻页只更新 filter/page，空筛选仍可保留上一条可编辑标记/备注；给“未标记”中的最后一条完成标记也会触发。当前列表与正在编辑对象不一致，且未说明选中项已离开筛选/当前页。 | 明确选择规则：转到当前可见首项、无结果时收起详情，或为保留备注而显式提示“当前条目不在本页/筛选中”并给返回动作。保留按 rowId 管理的草稿与串行保存，不能靠丢弃草稿解决。 |
+
+合成复核（未执行）：两条引用分别已确认/未标记，选已确认项后切“未标记”及无匹配筛选；再用 26 条引用翻到第二页，确认列表与编辑对象一致或有明确解释。
+
+### 5.3 WPS 问题
+
+| 编号 / 严重度 | 文件:行 | 现象、触发条件与影响 | 建议改法 |
+| --- | --- | --- | --- |
+| **WPS-01 · P2**（续 UI2 U-02/EW-U1） | `wps-addin/wps-addin-root.tsx:19–35`；`apps/app/src/app/lib/legalwork-server.ts:2105–2119` | 对话固定请求 roots:true、limit:100，下拉仅列这一批，刷新也是同一请求，没有搜索/后续页/截断说明。案件超过 100 条根对话时，返回集合外的旧报告不能从此入口选择。它是未闭环的选择范围问题，非入口未接。 | 使用已有 search/start/limit 接入搜索或分页，保留当前选择及已加载项，说明集合是否完整；不要只把固定 limit 调大。 |
+| **WPS-02 · P2** | `wps-addin/panels/style-panel.tsx:33–34、60–65、80–88`；`panel-shared.tsx:70–83`；`apps/server/src/lexorder/drafting/service.ts:272–276` | 先成功套版式 A，再选 B 只 setStyleId，旧 result 仍显示“版式已应用”与打开按钮；新尝试失败也保留旧成功结果且未标明归属。服务端回执为固定文字，随机产物路径也不显示版式名，容易把 A 的结果理解为 B 已应用。 | 随结果记录版式 ID/名称与来源身份，输入与结果不一致时显示“下方为上次结果，当前选择尚未应用”；打开动作明确指向上次产物。保留旧文件，可复用 template-panel:126–128 的旧结果说明方式。 |
+
+合成复核（未执行）：101 条根对话查找最后一条；A 成功后选择 B 不执行，再使 B 失败，核对结果与打开动作一直准确标明所属版本。真实 WPS 文档定位、焦点、字体和文件打开仍需宿主验收。
+
 ## 进度记录
 
 - 2026-12-07 · 阶段 1：完成固定基线、共享规范及 P8 八个界面文件审查，登记 BIL-01–03；本提交只新增本报告。下一步接续 P11ARB/P11MJ 与并行审查结果。
 - 2026-12-07 · 阶段 2：完成 P9BO/P9BI，两类页面新增 OA-01–02、IM-01–03，确认两类入口已接入；上一阶段提交 efee06089f96db856ffa8fb00782937568deeef8。下一步接续邮件/微信/通知。
 - 2026-12-07 · 阶段 3：完成 P9AM/P9AN，登记 AM-01–05、AN-01；U-03 已修，邮箱/微信/通知入口已接入；上一阶段提交 ad3def20dad1c5860ea3f7a8bba3ea033eec54de。下一步接续 P10W/P10B/P9BW。
+- 2026-12-07 · 阶段 4：完成 P10W/P10B/P9BW，登记 CW-01、WPS-01–02；工作屏/引擎/WPS 构建入口已接入；上一阶段提交 b8522b22a8719795863cbec252dd184bf283fb08。下一步接续 P11ARB/P11MJ、共享交接及最终统计。
