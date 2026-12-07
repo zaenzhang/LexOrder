@@ -1,3 +1,4 @@
+import { ORCHESTRATOR_APP_NAME } from "../lexorder-brand.js";
 import { RGBA, TextAttributes, type KeyEvent, type TabSelectRenderable } from "@opentui/core";
 import { render, useKeyboard, useRenderer, useSelectionHandler, useTerminalDimensions } from "@opentui/solid";
 import { For, Show, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
@@ -473,15 +474,15 @@ export function startOrchestratorTui(options: TuiOptions): TuiHandle {
                 <text fg={theme.text} attributes={TextAttributes.BOLD}>
                   Connect
                 </text>
-                <text fg={theme.textMuted}>LegalWork URL (LAN)</text>
+                <text fg={theme.textMuted}>{ORCHESTRATOR_APP_NAME} URL (LAN)</text>
                 <text fg={theme.text}>{state.connect.legalworkUrl}</text>
-                <text fg={theme.textMuted}>LegalWork Collaborator Token</text>
+                <text fg={theme.textMuted}>{ORCHESTRATOR_APP_NAME} Collaborator Token</text>
                 <text fg={theme.text}>{state.connect.legalworkToken}</text>
                 <Show when={state.connect.ownerToken}>
-                  <text fg={theme.textMuted}>LegalWork Owner Token</text>
+                  <text fg={theme.textMuted}>{ORCHESTRATOR_APP_NAME} Owner Token</text>
                   <text fg={theme.text}>{state.connect.ownerToken}</text>
                 </Show>
-                <text fg={theme.textMuted}>LegalWork Host Admin Token</text>
+                <text fg={theme.textMuted}>{ORCHESTRATOR_APP_NAME} Host Admin Token</text>
                 <text fg={theme.text}>{state.connect.hostToken}</text>
                 <text fg={theme.textMuted}>OpenCode URL</text>
                 <text fg={theme.text}>{state.connect.opencodeUrl}</text>
