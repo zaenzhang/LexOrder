@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { ORCHESTRATOR_APP_NAME } from "./lexorder-brand.js";
 import {
   spawn,
   type ChildProcess,
@@ -1150,7 +1151,7 @@ function resolveManagedOpencodeCredentials(args: ParsedArgs): {
   if (requestedUsername && requestedPassword && hasExplicitCredentialFlags) {
     if (!allowInjectedCredentials) {
       throw new Error(
-        "OpenCode credentials are managed by LegalWork. Custom --opencode-username/--opencode-password values are not supported.",
+        "OpenCode credentials are managed by the host. Custom --opencode-username/--opencode-password values are not supported.",
       );
     }
     if (requestedUsername !== "opencode") throw new Error("OpenCode v2 uses the fixed username opencode; update the injected credentials.");
@@ -1174,7 +1175,7 @@ function assertManagedOpencodeAuth(args: ParsedArgs) {
   );
   if (!authEnabled) {
     throw new Error(
-      "OpenCode basic auth is always enabled when LegalWork launches OpenCode.",
+      "OpenCode basic auth is always enabled when the host launches OpenCode.",
     );
   }
 }
@@ -2427,7 +2428,7 @@ async function waitForManagedOpencodeHealthy(client: OpenCodeClient, owner: Chil
     }
     await new Promise(resolve => setTimeout(resolve, 250));
   }
-  throw new Error("The managed LegalWork server exited before its native engine became ready.");
+  throw new Error("The managed server exited before its native engine became ready.");
 }
 
 /**
@@ -2453,7 +2454,7 @@ async function waitForHealthyViaProxy(
 ): Promise<void> {
   const client=OpenCode.make({baseUrl:proxyBaseUrl,headers:token?{Authorization:`Bearer ${token}`}:{}});
   const healthURL = new URL(proxyBaseUrl);
-  if (!/\/opencode\/?$/.test(healthURL.pathname)) throw new Error("The LegalWork engine proxy URL must end in /opencode.");
+  if (!/\/opencode\/?$/.test(healthURL.pathname)) throw new Error("The engine proxy URL must end in /opencode.");
   healthURL.pathname = healthURL.pathname.replace(/\/opencode\/?$/, "/health"); healthURL.search = ""; healthURL.hash = "";
   while (true) {
     const info = await client.server.info({ signal: AbortSignal.timeout(timeoutMs) });
@@ -2461,7 +2462,7 @@ async function waitForHealthyViaProxy(
     const response = await fetch(healthURL, { signal: AbortSignal.timeout(timeoutMs) });
     const health: unknown = await response.json();
     if (!response.ok || !health || typeof health !== "object" || !("engine" in health) || !health.engine || typeof health.engine !== "object" || !("status" in health.engine)) {
-      throw new Error("The LegalWork server did not return managed engine readiness. Update the server before attaching its engine.");
+      throw new Error("The server did not return managed engine readiness. Update the server before attaching its engine.");
     }
     if (health.engine.status === "ready") return;
     // The managed server owns HTTP failure and child-exit watchdogs. Native
@@ -2490,7 +2491,7 @@ function printHelp(): void {
     "  approvals list           List pending approval requests",
     "  approvals reply <id>     Approve or deny a request",
     "  files                   Manage file sessions and batch file sync",
-    "  status                  Check OpenCode/LegalWork health",
+    `  status                  Check OpenCode/${ORCHESTRATOR_APP_NAME} health`,
     "",
     "Options:",
     "  --workspace <path>        Workspace directory (default: cwd)",
@@ -2507,7 +2508,7 @@ function printHelp(): void {
     "  --opencode-password <p>   Internal-only override for managed OpenCode auth password",
     "  --legalwork-host <host>    Bind host for legalwork-server (default: 127.0.0.1)",
     "  --legalwork-port <port>    Port for legalwork-server (default: 8787)",
-    "  --remote-access           Expose LegalWork on 0.0.0.0 for remote sharing",
+    `  --remote-access           Expose ${ORCHESTRATOR_APP_NAME} on 0.0.0.0 for remote sharing`,
     "  --legalwork-token <token>  Client token for legalwork-server",
     "  --legalwork-host-token <t> Host token for approvals",
     "  --workspace-id <id>       Workspace id for file session commands",
@@ -2526,7 +2527,7 @@ function printHelp(): void {
     "  --recursive               Recursive delete for files delete",
     "  --approval <mode>         manual | auto (default: manual)",
     "  --approval-timeout <ms>   Approval timeout in ms",
-    "  --read-only               Start LegalWork server in read-only mode",
+    `  --read-only               Start ${ORCHESTRATOR_APP_NAME} server in read-only mode`,
     "  --cors <origins>          Comma-separated CORS origins or *",
     "  --connect-host <host>     Override LAN host used for pairing URLs",
     "  --legalwork-server-bin <p> Path to legalwork-server binary (requires --allow-external)",
@@ -3356,7 +3357,7 @@ async function selectedServerProject(items: unknown, requested: string, canonica
       matches = resolved.filter(item => item.roots.some(root => root && key(root) === key(selected))).map(item => item.project);
     }
   }
-  if (matches.length !== 1) throw new Error(`LegalWork server workspace mismatch. Expected one registered project for ${requested}.`);
+  if (matches.length !== 1) throw new Error(`Server workspace mismatch. Expected one registered project for ${requested}.`);
   return matches[0]!;
 }
 
@@ -3403,7 +3404,7 @@ async function verifyLegalworkServer(input: {
     opencode?.baseUrl !== input.expectedOpencodeBaseUrl
   ) {
     throw new Error(
-      `LegalWork server OpenCode base URL mismatch: expected ${input.expectedOpencodeBaseUrl}, got ${opencode?.baseUrl ?? "<missing>"}.`,
+      `Server OpenCode base URL mismatch: expected ${input.expectedOpencodeBaseUrl}, got ${opencode?.baseUrl ?? "<missing>"}.`,
     );
   }
   if (
@@ -3411,20 +3412,20 @@ async function verifyLegalworkServer(input: {
     normalizeWorkspacePath(opencode?.directory ?? "") !== normalizeWorkspacePath(expectedDirectory)
   ) {
     throw new Error(
-      `LegalWork server OpenCode directory mismatch: expected ${expectedDirectory}, got ${opencode?.directory ?? "<missing>"}.`,
+      `Server OpenCode directory mismatch: expected ${expectedDirectory}, got ${opencode?.directory ?? "<missing>"}.`,
     );
   }
   if (
     input.expectedOpencodeUsername &&
     opencode?.username !== input.expectedOpencodeUsername
   ) {
-    throw new Error("LegalWork server OpenCode username mismatch.");
+    throw new Error("Server OpenCode username mismatch.");
   }
   if (
     input.expectedOpencodePassword &&
     opencode?.password !== input.expectedOpencodePassword
   ) {
-    throw new Error("LegalWork server OpenCode password mismatch.");
+    throw new Error("Server OpenCode password mismatch.");
   }
 
   const hostHeaders = { "X-LegalWork-Host-Token": input.hostToken };
@@ -3479,7 +3480,7 @@ async function runChecks(input: {
   const hostHeaders = { "X-LegalWork-Host-Token": input.hostToken };
   const workspaces = await fetchJson(`${baseUrl}/workspaces`, { headers });
   if (!workspaces?.items?.length) {
-    throw new Error("LegalWork server returned no workspaces");
+    throw new Error("Server returned no workspaces");
   }
 
   const selected = await selectedServerProject(workspaces.items, input.directory);
@@ -4400,7 +4401,7 @@ async function runStatus(args: ParsedArgs) {
         proxy.pathname = proxy.pathname.replace(/\/(?:w\/[^/]+\/)?opencode\/?$/, "/health"); proxy.search = ""; proxy.hash = "";
         const response = await fetch(proxy, { signal: AbortSignal.timeout(5000) });
         const readiness: unknown = await response.json();
-        if (!response.ok || !readiness || typeof readiness !== "object" || !("engine" in readiness) || !readiness.engine || typeof readiness.engine !== "object" || !("status" in readiness.engine)) throw new Error("The LegalWork server did not return managed engine readiness.");
+        if (!response.ok || !readiness || typeof readiness !== "object" || !("engine" in readiness) || !readiness.engine || typeof readiness.engine !== "object" || !("status" in readiness.engine)) throw new Error("The server did not return managed engine readiness.");
         const healthy = readiness.engine.status === "ready";
         status.opencode = { ok: healthy, url: opencodeUrl, health: { healthy, version: info.version, pid: info.pid, status: readiness.engine.status } };
       } else {
@@ -4422,7 +4423,7 @@ async function runStatus(args: ParsedArgs) {
         error?: string;
       };
       console.log(
-        `LegalWork server: ${legalwork.ok ? "ok" : "error"} (${legalwork.url})`,
+        `${ORCHESTRATOR_APP_NAME} server: ${legalwork.ok ? "ok" : "error"} (${legalwork.url})`,
       );
       if (legalwork.error) console.log(`  ${legalwork.error}`);
     }
@@ -4797,7 +4798,7 @@ async function runStart(args: ParsedArgs) {
 
   const opencodeBaseUrl = `${legalworkBaseUrl}/opencode`;
   const opencodeConnectUrl = `${legalworkConnectUrl.replace(/\/$/, "")}/opencode`;
-  const attachCommand = `OpenCode is proxied via ${opencodeConnectUrl} (requires LegalWork token)`;
+  const attachCommand = `OpenCode is proxied via ${opencodeConnectUrl} (requires ${ORCHESTRATOR_APP_NAME} token)`;
   const managedEngineStorageDirectory = join(opencodeStateLayout.rootDir, "managed-engine-v2");
   const managedOpencodeOptions = {
     bin: opencodeBinary.bin,
@@ -5079,7 +5080,7 @@ async function runStart(args: ParsedArgs) {
             `Stop: ${sandboxStopCommand} ${sandboxContainerName}`,
           ]
         : []),
-      `LegalWork URL: ${legalworkConnectUrl}`,
+      `${ORCHESTRATOR_APP_NAME} URL: ${legalworkConnectUrl}`,
       "Credentials withheld from detached stdout.",
       `OpenCode URL: ${opencodeConnectUrl}`,
       `Attach: ${redactSensitiveString(attachCommand)}`,
@@ -5638,17 +5639,17 @@ async function runStart(args: ParsedArgs) {
         "legalwork-orchestrator",
       );
     } else {
-      console.log("LegalWork orchestrator running");
+      console.log(`${ORCHESTRATOR_APP_NAME} orchestrator running`);
       console.log(`Run ID: ${runId}`);
       console.log(`Workspace: ${payload.workspace}`);
       console.log(`OpenCode: ${payload.opencode.baseUrl}`);
       console.log(`OpenCode connect URL: ${payload.opencode.connectUrl}`);
-      console.log("OpenCode auth: LegalWork token through its scoped proxy");
-      console.log(`LegalWork server: ${payload.legalwork.baseUrl}`);
-      console.log(`LegalWork connect URL: ${payload.legalwork.connectUrl}`);
-      console.log("LegalWork collaborator token: issued (withheld from stdout)");
+      console.log(`OpenCode auth: ${ORCHESTRATOR_APP_NAME} token through its scoped proxy`);
+      console.log(`${ORCHESTRATOR_APP_NAME} server: ${payload.legalwork.baseUrl}`);
+      console.log(`${ORCHESTRATOR_APP_NAME} connect URL: ${payload.legalwork.connectUrl}`);
+      console.log(`${ORCHESTRATOR_APP_NAME} collaborator token: issued (withheld from stdout)`);
       console.log("  Routine remote access for shared workers.");
-      console.log("LegalWork host admin token: issued (withheld from stdout)");
+      console.log(`${ORCHESTRATOR_APP_NAME} host admin token: issued (withheld from stdout)`);
       console.log(
         "  Internal host/admin token for approvals CLI and host-only APIs.",
       );

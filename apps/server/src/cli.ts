@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+import { LEXORDER_APP_NAME } from "./lexorder-brand.js";
 import { stopManagedOpencodeService } from "./managed-opencode-service.js";
 import { completeProjectMigrationProgress, localProjectsDirectory, prepareLocalProjects } from "./project-storage.js";
 import { updateMigrationProgress } from "./migration-progress.js";
@@ -172,7 +173,7 @@ const server = await startServer(config, { onListening: async (port) => {
 
 
 const url = `http://${config.host}:${server.port}`;
-logger.log("info", `LegalWork server listening on ${url}`);
+logger.log("info", `${LEXORDER_APP_NAME} server listening on ${url}`);
 
 if (config.tokenSource === "generated") {
   logger.log("info", `Client token: ${config.token}`);
