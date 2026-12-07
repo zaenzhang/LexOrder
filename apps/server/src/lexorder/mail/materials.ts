@@ -15,7 +15,7 @@ import {
   type CorrespondenceEvidenceInput, type CorrespondenceImportResult, type CorrespondenceOriginal,
   type CorrespondenceRecord,
 } from "./schema.js";
-import { mailDateNote, parseMailDate, MailImportHistorySchema } from "./runtime.js";
+import { isCalendarAttachmentMime, mailDateNote, parseMailDate, MailImportHistorySchema } from "./runtime.js";
 
 export type TranscriptPdfRenderer = (html: string) => Promise<Uint8Array>;
 export type CorrespondenceImportOptions = { renderTranscriptPdf?: TranscriptPdfRenderer };
@@ -139,6 +139,12 @@ async function validatePdf(bytes: Uint8Array): Promise<void> {
 const metadataPath = (workspace: WorkspaceRoots, importId: string) =>
   projectLexorderPath(workspace.path, "lexorder", "correspondence", `${importId}.json`);
 
+function isV2CalendarDerivation(result: CorrespondenceImportResult): boolean {
+  return result.kind === "mail"
+    && result.importId === `mail-${sha256(`mail\0${result.sourceHash}\0lexorder-mail-v2-postal-mime-4.0.5`)}`
+    && result.originals.some(item => item.role === "attachment" && isCalendarAttachmentMime(item.mediaType));
+}
+
 /** Small pages of existing case-local imports; mailbox credentials and other cases are never read. */
 export async function listMailImports(workspace: WorkspaceRoots, cursor: string | null = null) {
   if (cursor) CorrespondenceImportIdSchema.parse(cursor);
@@ -150,7 +156,7 @@ export async function listMailImports(workspace: WorkspaceRoots, cursor: string 
   const imports = await Promise.all(ids.slice(0, 50).map(async importId => {
     const saved = await readCorrespondenceImport(workspace, importId);
     return { importId, title: saved.title, createdAt: saved.createdAt,
-      legacy: !saved.generatedFiles.some(file => file.path === `${saved.folder}/解析说明.json`) };
+      legacy: isV2CalendarDerivation(saved) || !saved.generatedFiles.some(file => file.path === `${saved.folder}/解析说明.json`) };
   }));
   return MailImportHistorySchema.parse({ imports, nextCursor: ids.length > 50 ? ids[49] : null });
 }
@@ -162,6 +168,15 @@ export async function readCorrespondenceImport(workspace: WorkspaceRoots, import
   const parsed = CorrespondenceImportResultSchema.safeParse(saved);
   if (!parsed.success || parsed.data.importId !== id) throw new ApiError(503, "lexorder_correspondence_metadata", "导入记录无法读取，请恢复案件元数据后重试；原文件保留。");
   const result = parsed.data;
+  if (isV2CalendarDerivation(result)) {
+    // Display a correction without changing historical bytes, hashes or lawyer edits.
+    return { ...result,
+      notes: [...result.notes.filter(note => !note.startsWith("原始邮件按完整 RFC822 字节保存；二进制附件仅还原 MIME 传输编码")),
+        "旧版日历附件可能经过字符集或换行转换，当前摘要仅证明旧副本，原字节状态待核；请从保存的 EML 重新提取。旧材料与人工修改保留。"],
+      originals: result.originals.map(item => item.role === "attachment" && isCalendarAttachmentMime(item.mediaType)
+        ? { ...item, name: `${item.name}（旧版·保真未核）` } : item),
+    };
+  }
   if (result.kind !== "mail" || result.generatedFiles.some(file => file.path === `${result.folder}/解析说明.json`)) return result;
   // Old snapshots stay immutable; the read projection makes their unverified derivation explicit.
   const sourceDate = parseMailDate(result.mail?.dateText ?? result.records[0]?.sentAtText ?? "");
