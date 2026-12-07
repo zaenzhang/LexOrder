@@ -84,7 +84,7 @@ export class Updater {
       // The version it claims, only to name it: Eigenwelt then stops asking for it.
       const claimed = (() => { try { return DataServiceReleaseSchema.shape.version.safeParse(JSON.parse(target.manifest).version).data ?? null; } catch { return null; } })();
       await this.report({ state: "refused", version: claimed,
-        message: "The release is not signed by a release key this updater knows. Nothing was changed. If Eigenwelt changed its release key, update the updater." });
+        message: "The release is not signed by a release key this updater knows. Nothing was changed. If the publisher changed its release key, update the updater." });
       return "refused";
     }
     const order = compareDataServiceVersions(release.version, running);
@@ -100,7 +100,7 @@ export class Updater {
     }
     // Signed, newer, and yet older than what Eigenwelt still supports: a platform must not pick an old, flawed release.
     if (this.floor && (compareDataServiceVersions(release.version, this.floor) ?? 0) < 0) {
-      await this.report({ state: "refused", version: release.version, message: `Version ${release.version} is older than ${this.floor}, the oldest version Eigenwelt supports. Nothing was changed.` });
+      await this.report({ state: "refused", version: release.version, message: `Version ${release.version} is older than ${this.floor}, the oldest version supported by the publisher. Nothing was changed.` });
       return "refused";
     }
     const image = imageFor(release, this.options.imageRepository ?? null);

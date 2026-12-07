@@ -206,7 +206,7 @@ async function applyDirectory(caller: DataCaller, input: z.infer<typeof BackOffi
             !input.orderedListFields &&
             (hasOrderedListFields(model) || hasOrderedListFields(candidate))
           )
-            throw new IntakeError(409, "conflict", "Update LegalWork to edit this data model. It uses ordered list fields.");
+            throw new IntakeError(409, "conflict", "Update your client to edit this data model. It uses ordered list fields.");
           try {
             assertModelChange(model, candidate);
           } catch (error) {
@@ -323,7 +323,7 @@ async function applyDirectory(caller: DataCaller, input: z.infer<typeof BackOffi
             !existing &&
             object.fields.some(field => field.required && !supportsLegacyField(field))
           )
-            throw new IntakeError(409, "conflict", "Update LegalWork to create this record. It needs a required ordered list field.");
+            throw new IntakeError(409, "conflict", "Update your client to create this record. It needs a required ordered list field.");
           for (const key of change.changedFields ??
             Object.keys(candidate.values)) {
             const field = object.fields.find((field) => field.id === key);
@@ -344,7 +344,7 @@ async function applyDirectory(caller: DataCaller, input: z.infer<typeof BackOffi
               "Private work notes belong to their author.",
             );
             if (!input.orderedListFields && !supportsLegacyField(field))
-              throw new IntakeError(409, "conflict", "Update LegalWork to edit ordered list fields.");
+              throw new IntakeError(409, "conflict", "Update your client to edit ordered list fields.");
             const value = candidate.values[key] ?? null;
             if (field.type === "file" && value !== null) {
               for (const file of BackOfficeFilesSchema.parse(value)) {
@@ -477,7 +477,7 @@ async function applyDirectory(caller: DataCaller, input: z.infer<typeof BackOffi
             !input.orderedListFields &&
             (viewUsesOrderedLists(model, view) || (previous && viewUsesOrderedLists(model, previous)))
           )
-            throw new IntakeError(409, "conflict", "Update LegalWork to edit this view. It uses ordered list fields.");
+            throw new IntakeError(409, "conflict", "Update your client to edit this view. It uses ordered list fields.");
           try {
             validateBackOfficeView(model, view);
           } catch (error) {

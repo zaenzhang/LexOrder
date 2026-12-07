@@ -26,11 +26,11 @@ function connectHint(error: unknown): string {
   if (error instanceof ConnectTokenMissingError || code === "connect_token_invalid") {
     return `A firm admin creates a connect token at ${config.platformUrl()}/data-service. Set it as DATA_SERVICE_CONNECT_TOKEN and start the data service again.`;
   }
-  if (code === "invalid_data_url") return "Eigenwelt refused DATA_SERVICE_PUBLIC_URL: it must be the HTTPS address LegalWork reaches this data service at.";
+  if (code === "invalid_data_url") return "The configured platform refused DATA_SERVICE_PUBLIC_URL: it must be the HTTPS address clients use to reach this data service.";
   if (code === "enrollment_expired" || code === "enrollment_not_found") return "No firm admin approved the code in time; a new one follows.";
-  if (code === "unauthorized") return "Eigenwelt did not accept this data service's signature. Check that this machine's clock is right.";
-  if (error instanceof PlatformError) return "Eigenwelt could not take the request now; the data service tries again.";
-  return "Eigenwelt could not be reached; the data service tries again.";
+  if (code === "unauthorized") return "The configured platform did not accept this data service's signature. Check that this machine's clock is right.";
+  if (error instanceof PlatformError) return "The configured platform could not take the request now; the data service tries again.";
+  return "The configured platform could not be reached; the data service tries again.";
 }
 
 async function serve(): Promise<void> {
@@ -99,7 +99,7 @@ async function serve(): Promise<void> {
       // A firm admin stopped the copy (or an operator reset the firm): this partial copy serves nothing.
       if (error instanceof PlatformError && (error.code === "data_service_unknown" || error.code === "data_service_replaced")) {
         log("data_service_move_cancelled", {
-          hint: "The copy was stopped on Eigenwelt. This data service's partial copy serves nothing. To connect the firm, start a data service on an empty database and approve its code.",
+          hint: "The copy was stopped on the configured platform. This data service's partial copy serves nothing. To connect the firm, start a data service on an empty database and approve its code.",
         });
         for (;;) await sleep(60 * 60_000);
       }
