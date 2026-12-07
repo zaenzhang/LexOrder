@@ -191,3 +191,17 @@
 ### 进度追加
 
 - 2026-12-07 · 引擎 runtime 小节完成：新增 1 文件、19 个用例并推送 main；三平台合同提交 `03b91fccc70688d84d92f669389917dc03b56f16`。测试累计 16 文件、219 个展开用例，均未执行。
+
+
+## 13. P9BW · WPS 本机连接与正文超时回归（已编写，待执行）
+
+- 新增 `apps/app/tests/wps-server-connection.tests-b.test.ts`，12 个用例；P9BW 本轮合计 3 文件、32 个用例。
+- 真实 WPS 连接协议；仅替换桌面设置、window 与 fetch。覆盖正常交换、同源 office 凭据复用、失效后重新交换、不同端口/主机/协议隔离、普通 host/client 凭据不复用、启动片段消费、坏码/坏 JSON/HTTP 错误及设置未保存。
+- 12 秒响应头超时由手动虚拟时钟触发；bootstrap 和 session 的正文超时各有一条主动回归，均以正确行为（到期拒绝、不得提前持久化凭据）为断言，未使用 skip/todo/failing 标记。
+- **TESTSB-WPS-01 的两条正文回归静态预计在当前实现失败，尚未运行确认。** 受控 stream 在 finally 中释放，等待所有 promise 收尾，不真实等待 12 秒、不遗留悬挂正文。
+- 精确证据核准：当前 `server-connection.ts` blob `91c5a044506b8dcf797c184871d04b4dcd090639` 的第 7–9 行读取正文，第 12–19 行在响应头完成后清除超时；bootstrap 在第 37 行、session 在第 60 行才读取 JSON。此处行位作为前述问题记录的精确补充。
+- WPS 连接协议没有 workspace 参数，本文件检查服务 origin/凭据边界；文档案件归属由前述 adapter/path 测试覆盖。未运行测试或连接真实 WPS。
+
+### 进度追加
+
+- 2026-12-07 · WPS 连接小节完成：新增 1 文件、12 个用例并推送 main；引擎 runtime 提交 `effbcb279e3e8c1cd5683e908d5384d4079ba338`。WPS 已确认问题仅报告，未修改源码。
