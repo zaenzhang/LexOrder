@@ -1,3 +1,5 @@
+import { LEXORDER_RELEASE_CONFIG } from "./lexorder-distribution.mjs";
+
 export function normalizeRuntimeArch(value) {
   const normalized = String(value || "").trim().toLowerCase();
   if (["arm64", "aarch64", "arm64e"].includes(normalized)) return "arm64";
@@ -42,7 +44,10 @@ export function parseUpdaterManifestFiles(raw) {
 export function selectArchitectureDownload(files, platform, arch) {
   const assetArch = platform === "linux" && arch === "x64" ? "x86_64" : arch;
   const extension = platform === "darwin" ? "dmg" : platform === "win32" ? "exe" : "AppImage";
-  const matching = files.filter((file) => file.url.includes(`-${assetArch}-`));
+  const matching = files.filter((file) => {
+    const name = file.url.split(/[?#]/, 1)[0].split("/").pop();
+    return name?.startsWith(`${LEXORDER_RELEASE_CONFIG.assetPrefix}-`) && name.includes(`-${assetArch}-`);
+  });
   return matching.find((file) => file.url.endsWith(`.${extension}`)) ||
     matching.find((file) => file.url.endsWith(".zip")) || null;
 }
@@ -50,6 +55,7 @@ export function selectArchitectureDownload(files, platform, arch) {
 /** Called on demand. No network request belongs in the startup architecture check. */
 export async function findArchitectureDownload({ platform, arch, feeds, fetchImpl = fetch, timeoutMs = 5_000 }) {
   const manifest = platform === "darwin" ? "latest-mac.yml" : platform === "win32" ? (arch === "arm64" ? "latest-arm64.yml" : "latest.yml") : arch === "arm64" ? "latest-linux-arm64.yml" : "latest-linux.yml";
+  feeds = [...new Set(feeds.filter((url) => typeof url === "string" && url.trim()))];
   let readManifest = false;
   let missingManifests = 0;
   for (const baseUrl of feeds) {

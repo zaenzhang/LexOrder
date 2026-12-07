@@ -28,7 +28,9 @@ $env:LEXORDER_RELEASE_REPOSITORY = 'your-org/your-repo'
 
 - `LEXORDER_UPDATE_FEED_URL` 指向包含更新清单的目录。Windows x64 的清单名为 `latest.yml`，ARM64 为 `latest-arm64.yml`。仅配置这个变量时，更新检查直接读取该目录。
 - `LEXORDER_RELEASE_REPOSITORY` 为可选的 GitHub `owner/repo`。配置后，发布页、版本元数据和 GitHub 回退地址使用此仓库，资产匹配 `lexorder-<os>-<arch>-<version>` 前缀。此变量本身不启用自动更新。
-- 两个变量都为空时，架构下载帮助仍使用 LegalWork 的原有地址。安装包叠加配置不指定发布源，运行时变量负责选择更新地址。
+- 两个变量都为空时，架构下载不发出请求并返回不可用；仅配置更新目录时不会回退上游 GitHub。安装包叠加配置不指定发布源，运行时变量负责选择更新地址。发布页按钮的空地址接线由 `INTEGRATION-BRAND-SHARED.md` 跟踪，尚须集成到共享 `main.mjs`。
+
+独立发行准备入口为 `node scripts/release/lexorder-release.mjs --tag v<实际版本> --assets-dir <产物目录>`。加 `--package` 会先调用既有 `package:lexorder` 生成本地包；随后只为实际匹配版本的 Lexorder 资产生成 `SHA256SUMS`、`LEXORDER-RELEASE.md` 和 `lexorder-release.json`。此脚本不发布 release、不触发上游工作流、不配置签名。配置了真实发行仓库时，正文链接才使用该仓库；未配置时仅列实际文件名。
 
 ## 订阅与遥测
 

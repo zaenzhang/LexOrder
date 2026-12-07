@@ -1,8 +1,9 @@
 import semver from "semver";
-import { LEXORDER_RELEASE_REPOSITORY } from "./lexorder-distribution.mjs";
+import { LEXORDER_RELEASE_CONFIG, LEXORDER_RELEASE_REPOSITORY } from "./lexorder-distribution.mjs";
 
-export const RELEASE_REPOSITORY = LEXORDER_RELEASE_REPOSITORY || "eigenweltlabs/legalwork";
-const INSTALLER_NAME = LEXORDER_RELEASE_REPOSITORY ? "lexorder" : "legalwork";
+export const RELEASE_REPOSITORY = LEXORDER_RELEASE_CONFIG.repository;
+export const RELEASE_PAGE_URL = LEXORDER_RELEASE_CONFIG.releasePageUrl;
+const INSTALLER_NAME = LEXORDER_RELEASE_CONFIG.assetPrefix;
 const RELEASE_API = `https://api.github.com/repos/${RELEASE_REPOSITORY}/releases`;
 
 export function compareVersions(left, right) {
@@ -97,6 +98,7 @@ export function createReleaseFeedResolver({ fetchImpl = fetch, now = Date.now, c
     return releases;
   }
   return async (channel, platform = process.platform, arch = process.arch) => {
+    if (!RELEASE_REPOSITORY) return null;
     if (!cached || now() >= expires) {
       pending ??= load().finally(() => { pending = null; });
       await pending;
