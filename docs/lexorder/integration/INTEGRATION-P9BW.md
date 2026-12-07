@@ -66,7 +66,7 @@
 
 ## 3. 静态服务与安装包：复用既有接点
 
-已核对 `apps/server/src/word-addin.ts`：`handleWordAddinRequest` 的静态回退会服务 `/word-addin/wps/*`，无需新加服务端路由。`resolveWordAddinDistPath` 要求输出根存在原 Word 的 `taskpane.html`，所以不能只构建 WPS 子目录而省略 Word 构建。
+LW-INT5 接线时补正 `apps/server/src/word-addin.ts`：`/word-addin/wps` 重定向到带末尾斜杠的根，`/word-addin/wps/` 明确服务 `wps/index.html`；WPS 缺失资源返回 404，不再落入 Word SPA 回退。其余 `/word-addin/wps/*` 复用既有静态服务，无新增业务路由。`resolveWordAddinDistPath` 要求输出根存在原 Word 的 `taskpane.html`，所以不能只构建 WPS 子目录而省略 Word 构建。
 
 `apps/desktop/electron-builder.yml` 已整目录复制 `../app/dist-word-addin` 为 `word-addin-dist`，WPS 子目录可沿用该规则；不要再新增一个重复 `extraResources`。独立服务部署时，`--word-addin-dist` 仍指向包含 Word 根入口和 WPS 子目录的完整目录。
 
@@ -241,3 +241,4 @@ pnpm --filter @legalwork/app exec tsc --noEmit -p src/lexorder/wps-addin/tsconfi
 6. 核引的三态、版本日期、差异、草稿来源、误识别、旧报告和 reportId 冲突口径一致；Excel 下载是否被目标 WPS WebView 支持须现场确认。
 
 宿主安装包是否提供桌面 JS 加载项、内嵌浏览器对 ES2022/现有 React 依赖的支持、证书信任、字体解析和下载行为无法由 TypeScript 检查证明。本包不声称完成真实 WPS 验收，也不声称支持在线 WebOffice、WPS 表格/演示或所有个人版/旧版客户端。
+

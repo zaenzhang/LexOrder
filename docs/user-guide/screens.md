@@ -62,6 +62,7 @@ Opening a project or changing a filter can reveal items hidden in an aggregate l
 | Recorder: Dictate anywhere | How do I set the shortcut, microphone, activation mode and startup behavior? | [Recorder settings](recorder-settings.md) |
 | Recorder: Meetings | How do meeting detection, Meeting Summarisation, mini-bar visibility and screen-share visibility work? | [Recorder settings](recorder-settings.md) |
 | Office Add-ins | How do I install and connect the Office sidebars? | [Office Add-ins](office-addins.md) |
+| WPS 文字 > 律迹 > 律迹侧边栏 | Select a matter and use templates, document formatting and current-body citation checks | [WPS 文字加载项](../user-guide-zh/20-wps-addin.md) |
 | Integrations: category catalogue and connector details | How do I connect an external service, sign in directly with Microsoft or manage an OAuth app override? | [Integrations](integrations.md), [Email](email.md) |
 | Integrations: Austrian RIS | How do I enable Austrian legal research, test access or disable local API tools? | [Austrian RIS](integrations.md#austrian-ris) |
 | Integrations: Files & storage | Where are cloud drives and network shares configured? | [Storage](connected-storage.md) |

@@ -508,12 +508,20 @@ export async function handleWordAddinRequest(input: {
 
   // The real pane page (the vite-built entry), reached via the shell's
   // hand-off. Stays no-store so app updates apply on every load.
-  const relativePath = rest === "app.html" ? "taskpane.html" : rest;
+  // WPS loads its native bootstrap at the directory root; relative ribbon
+  // and task-pane URLs must remain under /word-addin/wps/.
+  if (rest === "wps") {
+    return new Response(null, {
+      status: 308,
+      headers: { Location: `${WORD_ADDIN_PATH_PREFIX}/wps/`, "Cache-Control": "no-store" },
+    });
+  }
+  const relativePath = rest === "wps/" ? "wps/index.html" : rest === "app.html" ? "taskpane.html" : rest;
   const file = await serveStaticFile(distPath, relativePath);
   if (file) return file;
   // SPA-style fallback: unknown non-asset paths load the task pane entry so
   // deep links (hash routing) and reloads keep working.
-  if (!relativePath.includes(".")) {
+  if (!rest.startsWith("wps/") && !relativePath.includes(".")) {
     const fallback = await serveStaticFile(distPath, "taskpane.html");
     if (fallback) return fallback;
   }

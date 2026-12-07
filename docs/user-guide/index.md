@@ -38,6 +38,7 @@ This manual is bundled with the app. Ask the assistant a question about LegalWor
 | How do recording, dictation and Voice Mode differ? | [Audio](audio.md) |
 | How do I configure transcription models, dictation and meeting detection? | [Recorder settings](recorder-settings.md) |
 | How do I use LegalWork inside Word, Excel or PowerPoint? | [Office Add-ins](office-addins.md) |
+| How do I use Lexorder templates, formatting and citation checks in WPS Writer? | [WPS 文字加载项](../user-guide-zh/20-wps-addin.md) |
 | Where are privacy, secrets, permissions and other settings? | [Settings and privacy](settings-privacy.md) |
 | Why is something unavailable, disconnected or not saving? | [Troubleshooting](troubleshooting.md) |
 | What is this button called in my language? | [Localization](localization.md) and [all UI translations](i18n.json) |
