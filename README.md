@@ -1,20 +1,18 @@
-# LegalWork
+# 律迹 / Lexorder
 
-A local computer-use agent for law firms, from Eigenwelt Labs. Point it at a folder of documents and ask in plain English — it reads, drafts, and redlines them on your own machine, using the model you connect. Everything stays owned by the firm.
+Lexorder is a local desktop workspace for legal work, based on the open-source LegalWork project. Open a case folder to review, draft, and redline documents using a model provider you configure.
 
-User documentation: [LegalWork guide](docs/user-guide/index.md), including settings, integrations, email, calendar and recorder help. The bundled `legalwork-help` skill makes this guide available to the agent.
+User documentation: [律迹中文手册](docs/user-guide-zh/lw-index.md) and [Lexorder guide](docs/user-guide/index.md), including settings, integrations, email, calendar and recorder help. The bundled `lexorder-help` skill provides Chinese help; `legalwork-help` remains the compatible English help route.
 
 ## Download
 
-**[macOS (Apple Silicon)](https://eigenweltlabs.com/legalwork/download/mac?src=readme)** · [macOS (Intel)](https://eigenweltlabs.com/legalwork/download/mac-intel?src=readme) · **[Windows](https://eigenweltlabs.com/legalwork/download/win?src=readme)** · [Linux x64](https://eigenweltlabs.com/legalwork/download/linux?src=readme) · [Linux arm64](https://eigenweltlabs.com/legalwork/download/linux-arm64?src=readme)
+A public Lexorder installer destination is not configured in this repository. Use the installer supplied for your Lexorder release by the project maintainer, or follow the [local packaging instructions](docs/lexorder/isolation.md). Upstream LegalWork installers are a separate product. The private source repository is not a public download feed.
 
 [Verify downloads](docs/verify-downloads.md) using the release's `SHA256SUMS` file.
 
-[Code signing policy](CODE_SIGNING_POLICY.md): Windows production signing is
-being set up with free code signing provided by [SignPath.io](https://signpath.io),
-certificate by [SignPath Foundation](https://signpath.org).
+[Distribution and signing status](docs/lexorder/brand-and-distribution.md): the local Lexorder packaging command produces an unsigned package. Verify each distributed artifact's actual signature; upstream signing policies are recorded separately in [Code signing policy](CODE_SIGNING_POLICY.md).
 
-https://github.com/user-attachments/assets/4a576c3a-7c2a-46c6-9856-1254282b1b70
+Upstream project: [LegalWork by Eigenwelt Labs](https://github.com/eigenweltlabs/legalwork).
 
 
 
@@ -25,7 +23,7 @@ https://github.com/user-attachments/assets/4a576c3a-7c2a-46c6-9856-1254282b1b70
 - **Draft** briefs, memos, contracts, and engagement letters.
 - **Bring your own model** — AWS Bedrock, Azure OpenAI, or any provider. Your data is only ever shared with the model you choose.
 - **Voice mode and recording** — the recorder and its transcription run entirely on this machine. Voice mode is the exception: it streams microphone audio and a chat excerpt to OpenAI under your own OpenAI key, and is off until you start it.
-- **Runs on this machine** by default, with manual LegalWork server connection settings when needed.
+- **Runs on this machine** by default, with manual Lexorder server connection settings when needed.
 - **Extend it** with skills, plugins, and MCP connectors, managed in **Settings → Extensions** and shared across every workspace.
 
 ## Telemetry and subscription
@@ -57,4 +55,4 @@ MIT — see `LICENSE`.
 
 ## Acknowledgements
 
-We thank the teams at Different AI and Opencode for previous work.
+Lexorder is based on LegalWork by Eigenwelt Labs. We thank the teams at Different AI and Opencode for previous work. Upstream copyright and third-party notices remain in `LICENSE` and `THIRD_PARTY_NOTICES/`.
