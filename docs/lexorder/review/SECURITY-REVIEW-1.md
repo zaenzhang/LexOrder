@@ -7,7 +7,7 @@
 - 固定源码 SHA：`f6ade821f4c89a04dfc490676a029c0603512550`。下文源码行号和链接均指向该提交；审查期间并行进入 main 的变更不自动算作本报告已经验收。
 - 任务依据：[`full-SECREVIEW.md`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/docs/lexorder/dispatch/batch7/full-SECREVIEW.md)，已读根 `AGENTS.md`、`registration-points.md` 中相关接点；所经源码与报告父目录未发现额外 `AGENTS.md`。
 - 写入范围：仅本次新增的 `docs/lexorder/review/SECURITY-REVIEW-1.md`。后续分段提交只续写本报告，不修改共享文件、应用代码、既有报告或手册。
-- 当前状态：**分段 3 已完成：公共边界、通信适配器、桌面／WPS／sidecar 已核验；待归并已复核的证据合订问题及最终覆盖记录。**
+- 当前状态：**分段 4 已完成：已确认 1 项中危（SEC-01）；公共边界、适配器、宿主和案件处理已归并。收尾发现的金额格式化预算候选尚在独立核验，当前不是最终统计。**
 
 ## 1. 范围、方法与安全边界
 
@@ -104,10 +104,70 @@
 
 该验证没有证明公网地址到私网的真实部署链、内部数据回传、metadata 读取、副作用或 RCE；也没有把主人主动配置私网镜像当作漏洞。因此该项不并入确认漏洞计数。建议显式处理有限次数重定向、每跳核对协议与解析后的地址类别，阻止公网源暗中转入本机／链路本地目标，并保留用户主动配置私网源的能力；不添加域名白名单或人工确认。
 
-## 5. 待完成
+## 5. 已确认中危：SEC-01 证据合订的重复引用放大输出
 
-- 将已独立复核的证据合订输出放大列为中危，并附有界验证和修法。
-- 汇总其余案件模块与配置／资源／同步面的覆盖；核对分级结论和本次实际提交差异。
+**级别：中危（P2），可用性／资源消耗；证据置信度：高。状态：未修复，本任务只报告。**
+
+### 5.1 文件位置和实际调用链
+
+| 固定 SHA 的位置 | 代码事实 |
+| --- | --- |
+| [`routes/lexorder.ts:340–350,454–457`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/routes/lexorder.ts#L340-L457) | 清单 PUT 和导出 POST 要求 collaborator、可写模式及合法案件；JSON 默认上限 512 KiB；POST 将 revision 直接交给 exportEvidence。 |
+| [`packages/types/src/lexorder-evidence.ts:19–26`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/packages/types/src/lexorder-evidence.ts#L19-L26) | items 检查 ID 唯一，没有显式条目数预算，允许不同 ID 指向同一文件。请求体预算存在，但不等于输出成本预算。 |
+| [`evidence/sources.ts:82–102`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/evidence/sources.ts#L82-L102) | canonical path 去重后只扣一次物理输入字节预算；每个引用仍加入输出列表。单份 64 MiB／合计 256 MiB 控制因此不能限制重复复制页数。 |
+| [`evidence/bundle.ts:80–87,110–117`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/evidence/bundle.ts#L80-L117) | 每个 PDF 引用复制全部页面，无单份／累计输出页数检查；随后逐页建 map、画页码并整份 save。 |
+| [`evidence/store.ts:104–122`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/evidence/store.ts#L104-L122) | 同案文件锁内依次处理源快照、整份合订、map 和 Word／Excel，未传入 request AbortSignal。 |
+| [`evidence/catalog-xlsx.ts:39–44`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/evidence/catalog-xlsx.ts#L39-L44) | 每个输出页再展开一行 Excel 映射，放大效应延续到目录生成。 |
+
+### 5.2 利用场景与影响
+
+请求方已拥有某可写案件的 collaborator 或等价宿主／会话权限，能提供一个页数较多但字节很小的 PDF，并保存多个唯一证据 ID 指向同一文件，再以当前 revision 发起导出。这不是匿名攻击，也没有绕过案件鉴权、realpath 或输入文件大小检查。
+
+物理文件只读取一次，而输出页数为“源页数 × 引用次数”。小清单可使 PDF 对象、逐页映射、页码和导出缓冲区显著扩张；这条代码链在服务端直接运行，放大后的 CPU／内存占用会影响同进程其他请求。客户端断开也没有通过该接口传入的取消信号来终止循环。极端资源耗尽是代码结构支持的风险推断；本次没有运行 OOM／压力测试，没有观测生产崩溃或测定其阈值。
+
+### 5.3 实际受限验证
+
+使用固定提交的原 `bundle.ts`，Node 去掉 TypeScript 类型，仅调整测试依赖 import 与 ApiError 导入。依赖为环境现有 pdf-lib 1.17.1、image-size 1.2.1；没有安装依赖、联网、启动应用服务器或读取真实材料。
+
+| 项目 | 实际结果 |
+| --- | ---: |
+| 物理来源 | 1 份合成空白 PDF |
+| 源 PDF | 100 页、1,773 字节 |
+| 清单 | 20 个不同 ID、同一 path／字节数组 |
+| 对应 PUT JSON | 2,424 字节，低于 512 KiB |
+| 输出 | 2,000 页、2,000 页码映射行 |
+| 输出 PDF 大小 | 388,196 字节 |
+| 本次耗时 | 696 ms |
+| 运行结果 | 正常完成；未做资源耗尽测试 |
+
+实际命令为 `node --max-old-space-size=256 --no-warnings /workspace/scratch/310a95050afa/lw-sec-review/evidence-poc/run.mjs`。脚本是内部临时复核材料，未提交仓库。复核可按以下步骤重建：由 pdf-lib 创建 100 个 72×72 空白页并保存；构造 20 个 EvidenceSourceSnapshot，其 item.id 各不相同、bytes 指向同一来源；调用原 buildEvidencePdf 并核对 pageCount 和 entries[].pages 总数。该验证证明合订器的实际放大行为；HTTP 入口的可达性由上述源码链支持，没有伪称 HTTP 端到端测试通过。193 MiB 的进程总 RSS 不代表漏洞净增内存，因此不作风险阈值依据。
+
+### 5.4 修法与验收
+
+在 schema 和合订计划阶段约束条目数、每份 PDF 页数、累计输出页数／映射行数与处理预算；**重复引用必须按实际复制次数计入**，并在 copyPages／大数组分配前检查。图片新增页和 Word／Excel 后续输出也要纳入同一预算。保留业务合法的重复引用，大案可分卷／分批；超限返回清晰的 413／422，不截断原材料或覆盖旧导出。
+
+把 request AbortSignal／处理超时传入生成过程并在条目或页批次检查；大卷可交由有资源上限、可终止的隔离任务处理。单纯添加 await／Promise 或只限上传字节不能修复该放大。无需新增权限门禁、确认弹窗或名单。
+
+验收应覆盖：普通小卷不变；同一来源重复引用按实际页数累计；到达预算前的最后一页成功、超过预算在分配前拒绝；取消后停止生成；历史导出保留。修复提交需另行执行这些回归，本报告未实施修改。
+
+## 6. 案件处理的其他有效控制
+
+| 面向 | 已检查的控制与固定 SHA 证据 |
+| --- | --- |
+| 脱敏路径／DOCX | [`redaction/service.ts:44–88`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/redaction/service.ts#L44-L88) canonical 复核、材料与支持根分离；[`apply-docx.ts:57–91`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/redaction/apply-docx.ts#L57-L91) 拒绝实体声明、危险／重复部件路径和原型属性，限制 ZIP 条目、展开字节和单 XML。 |
+| 脱敏 PDF | [`apply-pdf.ts:11–16,50–75,228–274`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/redaction/apply-pdf.ts#L11-L274) 有页数／像素／输出图像预算，新建光栅化 PDF 并将黑块固化进像素，不复制原文字层、注释、表单或附件。此结论不是所有脱敏规则识别准确率验收。 |
+| 文书生成／排版 | [`drafting/apply-style.ts:101–123,240–273`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/drafting/apply-style.ts#L101-L273) 固定 execFile 参数与 ZIP／XML 限额；[`drafting/render.ts:67–75,220–326`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/drafting/render.ts#L67-L326) 只读模板自身数据属性、通过 DOM 文本赋值，并对展开拷贝计数。 |
+| 核引导入／导出 | [`cite-check/extract.ts:98–110,162–200`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/cite-check/extract.ts#L98-L200) 与 [`workbench-document.ts:34–46,97–147,160–210`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/cite-check/workbench-document.ts#L34-L210) 限上传／解压 XML，拒绝实体声明；导出 XML 转义，Excel 使用 inlineStr。 |
+| 台账导入 | [`ledger/import.ts:41–49,158–191,360–376`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/ledger/import.ts#L41-L376) 有 5 MiB 输入／32 MiB 解压预算，检查 CSV/XLSX、Base64 与工作表关系，existing case 只能来自允许访问的案件集合。 |
+| 录音转写 | [`transcription/dashscope.ts:12–20,29–76,94–118`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/transcription/dashscope.ts#L12-L118) 校验 PCM WAV、时长、endpoint 结构、响应预算、超时，使用 redirect:error，不回显 provider body/key。 |
+| 案件与财务输出 | [`billing/routes.ts:38–59`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/billing/routes.ts#L38-L59) 限设置身份和可见案件；[`matter/case-card.ts:28–34`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/matter/case-card.ts#L28-L34) 转义显示文本；[`evidence/catalog-xlsx.ts:10–22`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/evidence/catalog-xlsx.ts#L10-L22) 将用户字符串写为 inlineStr，不能把前导等号误认成已执行公式。 |
+
+同时走查 chronology、deadlines／candidates、service-records、claims、billing 的固定存储与引用边界。全局路由／agent 约束见第 2 节，不能因局部 wrapper 没有重复检查就推断跨案件越权。
+
+## 7. 待完成
+
+- 对收尾发现的金额字符串／中文大写输出预算候选做独立有界复核。
+- 汇总其余配置、资源、同步边界，完成最终分级、覆盖限制与 main 增量核对。
 
 ## 进度（只追加）
 
@@ -116,3 +176,5 @@
 - 2026-12-07／分段 2：完成 OA、邮箱、企业群、微信、短信、快递、监测和日历导入的输入—鉴权—操作链核验；记录现有防护和未定级响应预算观察，续写本报告并推送 main。前段提交：`654cf40289fa5d865496b9b74eaeffdff0c74454`。
 
 - 2026-12-07／分段 3：完成 desktop IPC、Office 转换、WPS、sidecar、Vault 与模型来源链；归档未定级观察和隔离重定向验证，续写本报告并推送 main。前段提交：`f275db9d64dbc071f5f65f9f94d4eac48023d247`。
+
+- 2026-12-07／分段 4：确认并完成 SEC-01 中危报告、受限合成验证、权限前提和修法，归并案件处理的现有控制；续写本报告并推送 main。前段提交：`a7d39280edf45e3756e0e6e39bfe494811f7c778`。收尾金额格式化预算候选仍在复核，不作为已确认结论。
