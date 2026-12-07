@@ -29,6 +29,8 @@
 
 | 日历草稿接口 + B4-01（LW-INT5 接续复核，2026-12-07） | 接续时确认 `46c32cae4be190baa9ace855d2048ce98db1cc87` 已在 main，核对草稿 GET/POST、权限/案件/会话范围、文件锁和双版本冲突；两条邮件解析链统一日历 MIME converted、v3 派生及 v2 只读提示，重提取保留旧件和人工编辑，提交内 11 个文件与远端 blob 一致。 | 未连接真实邮箱/平台；测试隔离外围计算/后台同步和证据登记，实际执行 SQLite、草稿文件、PostalMime 4.0.5 与 EML 导入/重提取。 | 依 INT5 范围仍由下一轮执行三端类型检查。 | 本轮重跑 `bun test apps/server/src/calendar/draft-routes.test.ts packages/lexorder-mail-mcp/tests/parse-source.test.ts apps/server/tests/lexorder-mail-import.test.ts`：15 pass / 0 fail，86 assertions；复用本轮内容未变的 `pnpm docs:check` 通过结果（126 files）。 |
 
+| CONTENTB（LW-INT4 接续，2026-12-07） | 接入八条增量期限，主表优先、损坏降级和重复诊断；更新程序文书技能、帮助主题及中文正副本。原48条与增量8条合为56条，沿用现有模板扫描与资源打包。 | 无共享接线遗漏；既有VERIFY-DL九条疑点保留，DOCX排版留宿主验收。 | 待本轮三端统一检查。 | `bun test apps/server/src/lexorder/deadlines/contentb.test.ts`：7 pass / 0 fail，43 assertions；实际资源、规则schema、期限计算与回执内容执行，回执存储为合成实现；docs:generate/check通过（126 files）。 |
+
 ## 验证与边界
 
 - 使用合成测试材料；不上传真实案件材料，不调用真实邮箱、OA、企业群或模型执行。
