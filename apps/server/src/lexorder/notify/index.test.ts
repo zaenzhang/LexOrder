@@ -15,9 +15,14 @@ let previousKey: string | undefined;
 let restoreClock = () => {};
 let restoreDigest = () => {};
 const webhook = "https://notify.example.test/synthetic-bot?key=synthetic-test-token";
+const nativeFetch = globalThis.fetch;
+
+function fetchImplementation(handler: () => Promise<Response>) {
+  return Object.assign(handler, { preconnect: nativeFetch.preconnect });
+}
 
 function interceptFetch() {
-  return spyOn(globalThis, "fetch").mockImplementation(async () => Response.json({ code: 0, errcode: 0 }));
+  return spyOn(globalThis, "fetch").mockImplementation(fetchImplementation(async () => Response.json({ code: 0, errcode: 0 })));
 }
 
 let fetchMock: ReturnType<typeof interceptFetch>;
@@ -86,7 +91,7 @@ test("a live pending test is deduplicated and its late completion cannot replace
   const started = new Promise<void>(resolve => { markStarted = resolve; });
   let respond: (response: Response) => void = () => {};
   const response = new Promise<Response>(resolve => { respond = resolve; });
-  fetchMock.mockImplementation(async () => { markStarted(); return response; });
+  fetchMock.mockImplementation(fetchImplementation(async () => { markStarted(); return response; }));
   const first = sendNotifyTest(config, "feishu", 1);
   const newer: NotifyDeliveryView = {
     kind: "test", status: "sent", attemptedAt: new Date().toISOString(), message: "Synthetic newer attempt",
@@ -159,7 +164,7 @@ test("concurrent notifier instances send a nonempty daily digest once and advanc
   const started = new Promise<void>(resolve => { markStarted = resolve; });
   let respond: (response: Response) => void = () => {};
   const response = new Promise<Response>(resolve => { respond = resolve; });
-  fetchMock.mockImplementation(async () => { markStarted(); return response; });
+  fetchMock.mockImplementation(fetchImplementation(async () => { markStarted(); return response; }));
   const options = { listWorkspaces: () => [] };
   const signal = new AbortController().signal;
   const first = createLexorderDailyNotifier(config, options);
