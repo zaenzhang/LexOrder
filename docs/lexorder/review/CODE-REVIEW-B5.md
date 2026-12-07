@@ -156,6 +156,65 @@ P10W 结果继续明确为 `source: ts`。P10B 可选引擎连接不会把这些
 
 已核查六路由、三个工具、当前案件限制、正常 stdio 唯一持有、配置生成及热恢复投影、移除前 revokeCase、登记成功后 registerCase、退出 closeAll、案卷身份绑定、错误传播及六个引擎入口词条；除上述两项外未确认独立新增缺陷。真正引擎协议、Windows Job、模型执行仍需独立运行验收。本报告没有新增门禁、确认弹窗或业务白名单。
 
+## 6. CONTENTB 与 STATUTES
+
+### 6.1 CONTENTB：期限增量加载与帮助接入完成
+
+归属：`05b3ac694ed8773d7e16ba75df532a9d88ec9f77`。已对照 INTEGRATION-CONTENTB 的加载契约及本次提交的全部改动，未确认新增 P0/P1/P2。
+
+- [apps/server/src/lexorder/deadlines/service.ts:33–49](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/deadlines/service.ts#L33-L49) 复用原规则 schema 并校验每张表内部编号唯一；[apps/server/src/lexorder/deadlines/service.ts:124–174](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/deadlines/service.ts#L124-L174) 读取原表与八条增量，原表优先，跨表重复编号跳过并输出诊断。
+- [apps/server/src/lexorder/deadlines/service.ts:105–113](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/deadlines/service.ts#L105-L113) 对缺文件/非法 JSON 提供可见降级；增量无效不丢弃有效原表，原表无效也不会借增量伪装成完整资源。版本串、notes、issues 和日历沿原返回接口传播。
+- [apps/server/src/lexorder/deadlines/service.ts:187–214](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/deadlines/service.ts#L187-L214) 从合并后 rules 选规则；[apps/server/src/lexorder/deadlines/service.ts:256–304](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/deadlines/service.ts#L256-L304) 沿用原计算、适用说明、版本/日历来源与回执路径。未新增路由、计算核心或暗中改写法律期间。
+- 实际增量数据仍为 draft，使用既有日/月计算与参数形状。新增测试源码覆盖 48+8、增量可计算、缺失/非法降级、重复优先级及主表不可用；本轮仅阅读这些断言，没有运行，也未重认证期限实体法律适用。
+- cn-legal-drafting 的程序和身份核对提示、legalwork-help 主题以及中文起草指南/帮助副本相互对应。交接单曾引用 README 入口，实际仓库使用既有 00-index；该索引已登记程序文书指南，本轮没有把文件名的历史差异报成漏接。模板继续由原目录扫描，无新硬编码枚举要求。
+
+### 6.2 STATUTES：原款号、废止与历史匹配语义闭合
+
+归属：`45d7fc62bd09f49eba1f761c57e72eaafb3f582d`。已对照 INTEGRATION-STATUTES，未确认新增 P0/P1/P2。
+
+| 核查点 | 固定源码证据与结论 |
+| --- | --- |
+| 映射不被 schema 剥离 | [apps/server/src/lexorder/cite-check/verify.ts:39–48](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/cite-check/verify.ts#L39-L48) 显式声明款号映射和废止记录，并用于 Article/statuteSchema。 |
+| 映射完整性 | [apps/server/src/lexorder/cite-check/verify.ts:258–301](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/cite-check/verify.ts#L258-L301) 结合正整数 schema，检查双向唯一、完整覆盖、位置越界和废止冲突；按原款号查现存位置，未映射时不退回数组下标。 |
+| 实际资源 | [apps/server/resources/lexorder/statutes/劳动争议解释（一）.json:308–339](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/resources/lexorder/statutes/劳动争议解释（一）.json#L308-L339) 的一个现存正文款映射到原第二款，原第一款单独列在废止元数据中。代码不把现存位置误称第一款。 |
+| 已废止款与无引文 | [apps/server/src/lexorder/cite-check/verify.ts:278–287](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/cite-check/verify.ts#L278-L287) 返回明确废止说明和不可比较范围；[apps/server/src/lexorder/cite-check/verify.ts:490–492](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/cite-check/verify.ts#L490-L492) 无引文时也会运行款级定位，保留 not_quoted 与整条 found 的既有契约。 |
+| 历史引文 | [apps/server/src/lexorder/cite-check/verify.ts:508–533](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/cite-check/verify.ts#L508-L533) 合并历史回退前的 scopeNotes，并按真正匹配到的版本计算 status/asOfStatus；文字匹配不被等同为所选日期有效。 |
+| 通用法条查询 | [apps/server/src/lexorder/statute-library.ts:21–55](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/statute-library.ts#L21-L55) 保留 draft、汇编来源/日期、notes、款映射与废止字段；[apps/server/src/lexorder/statute-library.ts:125–145](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/statute-library.ts#L125-L145) 的查询返回携带这些字段，既有路由与工具原样传递。 |
+
+已阅读相关测试源码：实际随包数据、旧款/错款/无引文、历史回退、普通款项、映射异常、重复废止及通用查询。未运行测试。通用库仍是整条查询接口，没有宣称新增款号 API；未收录的完整旧版也不会由本次修复自动生成。本节核查代码与数据合同，不代替法源现行性或案件适用性核验。
+
+## 7. P9BI 与三语注册
+
+### 7.1 P9BI：七路由、案件边界与请求预算闭合
+
+归属：`e6394824660f7f0876c32fb8c033fe42c14ab048`。已对照 INTEGRATION-P9BI、完整接线 diff 和相关调用链，未确认新增 P0/P1/P2。
+
+- [apps/server/src/lexorder/notify/apps/routes.ts:25–77](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/notify/apps/routes.ts#L25-L77) 注册七条端点，沿用 host-token/owner/host actor、32 KiB 请求限制、只读模式和可见案件解析；不接收客户端目录。[apps/server/src/server.ts:1257–1278](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/server.ts#L1257-L1278) 的真实认证路径与这些 handler 条件相符。路由聚合、设置和案件首页、类型出口均已挂载；未加助手工具符合本包合同。
+- [apps/server/src/lexorder/notify/apps/store.ts:27–85](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/notify/apps/store.ts#L27-L85) 将配置保存在既有 vault 独立条目，公开投影剔除 Secret；设置锁内核对 revision，损坏配置报错而非当新配置覆盖。vault 自身的锁保留其他条目。
+- [apps/server/src/lexorder/notify/apps/sync.ts:106–201](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/notify/apps/sync.ts#L106-L201) 在同案锁内记录 pending→sent/uncertain，外发前再核配置 revision；不确定状态不自动重发。[apps/server/src/lexorder/notify/apps/sync.ts:209–237](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/notify/apps/sync.ts#L209-L237) 的恢复使用相同案件/目标身份。源身份包含案件和原始事项，目标身份区分应用、操作及接收目标。
+- [apps/server/src/lexorder/notify/apps/materials.ts:75–82](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/notify/apps/materials.ts#L75-L82)、[apps/server/src/lexorder/notify/apps/materials.ts:197–310](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/notify/apps/materials.ts#L197-L310) 将群快照绑定到配置位置、案件 ID、两个根目录、平台和设置修订；导入再次验证绑定/时效，复用前校验来源摘要和整理稿，完整暂存后原子发布。浏览器回传快照 ID，不能回传正文替代平台内容。
+- [apps/app/src/lexorder/notify/apps-section.tsx:258–259](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/lexorder/notify/apps-section.tsx#L258-L259)、[apps/app/src/lexorder/notify/apps-section.tsx:462–469](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/lexorder/notify/apps-section.tsx#L462-L469) 的组件 scope 包含服务器/凭据/案件；卸载取消且异步回写检查 signal，设置冲突保留编辑。
+- [apps/app/src/lexorder/notify/apps-client.ts:65–96](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/lexorder/notify/apps-client.ts#L65-L96) 给同步 300 秒、预览/导入 45 秒并传 signal；共享 wrapper 公开 timeoutMs 后没有被其他长请求分支覆盖。服务端批次 240 秒、单平台请求 15 秒，响应体和重试有既有边界。
+- 只读目的地投影返回三平台的认证/API 六个稳定目标；不取令牌、不联络平台，也不展示 Secret。配置读取失败保留 unknown，未伪装成未配置。
+
+排除的疑点：日历来源提供本案完整 items，不只是 deadlines；主服务器的 120 秒设置在 Bun 对在途请求关闭超时，Node 仅用于 keep-alive，不能据此认定 240 秒同步被截断。平台不支持的动作返回 unsupported，没有假成功。上述线程锁均指仓库现有单进程串行化，不宣称跨进程事务。
+
+已阅读服务端集成测试和客户端请求测试；其 mock 范围包括平台/批次边界，不能当作三个真实租户的端到端验收。本轮未运行测试或真实平台请求。
+
+### 7.2 本范围新增共享词条
+
+对初始比较中的全部新增词条做键集合和占位符对照，每种语言共 **146 个唯一新键**；zh/en/de 的键集合和参数集合一致。
+
+| 前缀 | zh | en | de |
+| --- | ---: | ---: | ---: |
+| lexorder.cite_workbench.* | 119 | 119 | 119 |
+| lexorder.engine.* | 6 | 6 | 6 |
+| lexorder.oa.* | 2 | 2 | 2 |
+| lexorder.im_apps.* | 19 | 19 | 19 |
+| 合计 | 146 | 146 | 146 |
+
+证据为固定快照的 `apps/app/src/i18n/locales/{zh,en,de}.ts` 与 `c686b91..f6ade82` 变更。P10W 另与 workbench-copy 的 119 键对照；P9BI 的 {platform} 参数一致。此结论只说明本批交接要求的共享词条齐全，不代表所有叶面板已翻译；WPS 和企业应用的既有中文说明保留其交付边界，未被计为新漏键。
+
 ## 进度（末行供接替者续接）
 
 - 2026-12-07 / 阶段 1：已完成规则读取、固定快照和 14 项提交盘点；接着核查 P10W/P10S/P10B、P9BW/P9BO、P9BI、日历/B4-01、CONTENTB/STATUTES，并在结束前复核 main 增量。未发布最终问题计数。
@@ -163,3 +222,5 @@ P10W 结果继续明确为 `source: ts`。P10B 可选引擎连接不会把这些
 - 2026-12-07 / 阶段 3：P10W/P10S 静态核查完成，未确认新增缺陷；P10B 的设置列表投影问题正在独立复核。下一节落盘 WPS/OA 与 CONTENTB/STATUTES，再整理 P9BI 和新增提交。
 - 2026-12-07 / 阶段 4：WPS/OA 接线、锁、调度与取消链静态审查完成，未确认新增缺陷。下一节继续 CONTENTB/STATUTES、P9BI、P10B 问题复核及 main 增量。
 - 2026-12-07 / 阶段 5：P10B 已完成二次源码复核，确认 B5-01/P1（配置入口丢失）、B5-02/P2（长调用阻塞状态轮询）。已给出固定行号、触发链、修法和合成回归建议；下一节落盘其余包并做最终增量核对。
+- 2026-12-07 / 阶段 6：CONTENTB/STATUTES 静态核查完成，未确认新增缺陷；待补 P9BI 完整记录、全量新增词条核对和最终 main 增量截止点。
+- 2026-12-07 / 阶段 7：P9BI 及 146×3 新增共享词条核对完成，未确认新增缺陷。全部指定九项已覆盖；接下来只做 main 新到集成/修复差异与最终报告/写入范围核验。
