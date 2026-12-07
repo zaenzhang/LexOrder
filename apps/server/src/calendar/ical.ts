@@ -1,3 +1,4 @@
+import { LEXORDER_CALENDAR_PRODID } from "../lexorder-brand.js";
 import ICAL from "ical.js";
 import type { CalendarItem, CalendarOccurrence } from "@legalwork/types/calendar";
 import { CalendarAttachmentPathSchema } from "./schema.js";
@@ -47,7 +48,7 @@ export function serializeCalendar(root: ICAL.Component): string {
   }).join("\r\n") + "\r\n";
 }
 export function emptyCalendar(): ICAL.Component {
-  const root = new ICAL.Component("vcalendar"); root.addPropertyWithValue("version", "2.0"); root.addPropertyWithValue("prodid", "-//Eigenwelt Labs//LegalWork//EN"); return root;
+  const root = new ICAL.Component("vcalendar"); root.addPropertyWithValue("version", "2.0"); root.addPropertyWithValue("prodid", LEXORDER_CALENDAR_PRODID); return root;
 }
 function valueTime(value: string, zone: string): ICAL.Time {
   if (value.length === 10) return ICAL.Time.fromDateString(value);

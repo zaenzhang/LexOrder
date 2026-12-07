@@ -42,15 +42,15 @@ async function checkRemote(check: ConnectorImportCheck, config: Record<string, u
   const oauth = importRecord(config.oauth) ? config.oauth : {};
   const hasCredentials = check.code === "api_key" || importRecord(config.headers) && Object.keys(config.headers).some(isCredentialHeader);
   if ([...new URL(url).searchParams.keys()].some(name => /token|api.?key|secret|password|authorization/i.test(name))) return { ...check, status: "setup", code: "address_credentials", inputs, message: "This address contains a credential. Configure and check it after importing. Import checks do not send credentials from the source address to the provider." };
-  const credentialSetup: ConnectorImportCheck = { ...check, status: "setup", code: "credentials", inputs, message: new URL(url).hostname === "api.githubcopilot.com" ? "Enter a GitHub personal access token after importing. The original app's GitHub login cannot be reused. Your firm may also require token approval and allowlisting the LegalWork server's IP address." : "Finish credential setup after importing. Credentials saved in the original app are not transferred; your account's access is checked when you connect." };
+  const credentialSetup: ConnectorImportCheck = { ...check, status: "setup", code: "credentials", inputs, message: new URL(url).hostname === "api.githubcopilot.com" ? "Enter a GitHub personal access token after importing. The original app's GitHub login cannot be reused. Your firm may also require token approval and allowlisting the Lexorder server's IP address." : "Finish credential setup after importing. Credentials saved in the original app are not transferred; your account's access is checked when you connect." };
   // Anonymous access cannot test account permissions or static credential validity.
   // Never send source secrets to redirects, discovery or registration endpoints.
   const probe = await probeMcpServer(url, { ...options, headers: undefined, exactUrl: true });
   if (check.declaredTransport && probe.transport && check.declaredTransport !== probe.transport) return blocked("transport_mismatch", "This endpoint does not accept the portable connector’s declared Streamable HTTP transport. Obtain the correct endpoint before importing.");
-  if (!probe.reachable) return blocked("unreachable", "This connector could not be reached from the LegalWork server. Check the address, network access and any provider IP allowlist, then check again.", true);
+  if (!probe.reachable) return blocked("unreachable", "This connector could not be reached from the Lexorder server. Check the address, network access and any provider IP allowlist, then check again.", true);
   if (!probe.steps.find(step => step.id === "connect")?.ok) {
     if (hasCredentials && probe.steps[0]?.status === 403) return credentialSetup;
-    return blocked("access_refused", "The provider did not accept a connection from the LegalWork server. Check provider access, the address and any IP allowlist, then check again. Sign-in alone may not resolve this.", true);
+    return blocked("access_refused", "The provider did not accept a connection from the Lexorder server. Check provider access, the address and any IP allowlist, then check again. Sign-in alone may not resolve this.", true);
   }
   if (hasCredentials || inputs.length) return credentialSetup;
   if (probe.auth === "none") {
@@ -58,46 +58,46 @@ async function checkRemote(check: ConnectorImportCheck, config: Record<string, u
   }
   if (config.oauth === false) return blocked("missing_authentication", "This provider requires authentication, but this export has no usable sign-in or credential configuration. Obtain a complete configuration from the provider.");
   if (probe.auth !== "oauth") return blocked("unknown_authentication", "The provider requires credentials but does not describe a supported sign-in method. Obtain an API key or registered OAuth configuration from the provider before importing.");
-  if (probe.transport === "sse") return blocked("legacy_sse_oauth", "This connector requires OAuth on a legacy SSE-only endpoint. LegalWork's sign-in flow requires a Streamable HTTP endpoint. Ask the provider for its current HTTP configuration.");
+  if (probe.transport === "sse") return blocked("legacy_sse_oauth", "This connector requires OAuth on a legacy SSE-only endpoint. Lexorder's sign-in flow requires a Streamable HTTP endpoint. Ask the provider for its current HTTP configuration.");
   // Native v2 sends an explicit configured scope unchanged. Advertising broader
   // permissions does not justify replacing or rejecting the source restriction.
   if (typeof oauth.client_id === "string" && oauth.client_id) {
     if (oauth.client_id === (options.clientMetadataUrl || process.env.LEGALWORK_MCP_CLIENT_METADATA_URL)) {
       try { await legalworkMcpClientIdentity(probe, typeof oauth.redirect_uri === "string" ? oauth.redirect_uri : mcpOAuthRedirectUri(), options); }
-      catch (error) { return blocked("client_metadata", error instanceof Error ? error.message : "LegalWork's client metadata is unavailable.", true); }
+      catch (error) { return blocked("client_metadata", error instanceof Error ? error.message : "Lexorder's client metadata is unavailable.", true); }
     }
     const methods = probe.oauth?.tokenEndpointAuthMethods;
-    if (methods?.length && !methods.includes("none") && !methods.includes("client_secret_post")) return blocked("client_authentication", "This provider requires a client authentication method LegalWork cannot use.");
+    if (methods?.length && !methods.includes("none") && !methods.includes("client_secret_post")) return blocked("client_authentication", "This provider requires a client authentication method Lexorder cannot use.");
     if (methods?.length && !methods.includes("none") && methods.includes("client_secret_post") && !oauth.client_secret) {
       config.oauth = { ...oauth, client_secret: "${OAUTH_CLIENT_SECRET}" };
       return { ...check, status: "setup", code: "inputs", inputs: ["OAUTH_CLIENT_SECRET"], message: "This provider requires the registered application's client secret. Enter it in connector setup after importing; secrets saved in the original app are not transferred." };
     }
-    return { ...check, status: "setup", code: "sign_in", message: "Sign in after importing. The provider must allow this registered application's callback, your account and connections from the LegalWork server." };
+    return { ...check, status: "setup", code: "sign_in", message: "Sign in after importing. The provider must allow this registered application's callback, your account and connections from the Lexorder server." };
   }
   const redirectUri = typeof oauth.redirect_uri === "string" ? oauth.redirect_uri : typeof oauth.callback_port === "number" ? `http://127.0.0.1:${oauth.callback_port}/mcp/oauth/callback` : mcpOAuthRedirectUri();
   try {
     const identity = await legalworkMcpClientIdentity(probe, redirectUri, options);
     if (identity) {
       config.oauth = { ...oauth, client_id: identity, redirect_uri: redirectUri };
-      return { ...check, status: "setup", code: "sign_in", message: "LegalWork's own OAuth client identity is configured. Sign in after importing; the provider will check approval and account access." };
+      return { ...check, status: "setup", code: "sign_in", message: "The configured OAuth client identity is configured. Sign in after importing; the provider will check approval and account access." };
     }
-  } catch (error) { return blocked("client_metadata", error instanceof Error ? error.message : "LegalWork's OAuth client metadata is unavailable.", true); }
-  if (!probe.oauth?.dynamicRegistration) return blocked("registration_required", probe.oauth?.clientIdMetadataDocuments ? "This provider requires an OAuth client metadata identity. Configure LegalWork's own public client metadata or a registered OAuth application; the original app's identity cannot be transferred." : "This provider does not allow automatic OAuth registration. Ask your administrator or the provider for an OAuth application registered for LegalWork.");
+  } catch (error) { return blocked("client_metadata", error instanceof Error ? error.message : "Lexorder's OAuth client metadata is unavailable.", true); }
+  if (!probe.oauth?.dynamicRegistration) return blocked("registration_required", probe.oauth?.clientIdMetadataDocuments ? "This provider requires an OAuth client metadata identity. Configure public client metadata for this installation or a registered OAuth application; the original app's identity cannot be transferred." : "This provider does not allow automatic OAuth registration. Ask your administrator or the provider for an OAuth application registered for Lexorder.");
   const registration = await registerMcpClient(url, { ...options, headers: undefined, probe, redirectUri, ...(typeof oauth.scope === "string" ? { scope: oauth.scope } : {}) });
   if (!registration.registered) {
     const temporary = registration.reason === "unreachable" || registration.status === 429 || registration.status !== null && registration.status >= 500;
     const message = temporary ? "The sign-in provider is unavailable or is limiting requests. Check again before importing."
-      : /trusted partner|approved app|pre.registered.*partner/i.test(registration.message) ? "This provider only accepts approved applications. LegalWork needs an approved OAuth registration before this connector can be imported."
-      : /IP (?:address|allow|white)|whitelist|allowlist/i.test(registration.message) ? "The sign-in provider reports an IP access restriction. Ask your administrator to allow connections from the LegalWork server, then check again."
+      : /trusted partner|approved app|pre.registered.*partner/i.test(registration.message) ? "This provider only accepts approved applications. Lexorder needs an approved OAuth registration before this connector can be imported."
+      : /IP (?:address|allow|white)|whitelist|allowlist/i.test(registration.message) ? "The sign-in provider reports an IP access restriction. Ask your administrator to allow connections from the Lexorder server, then check again."
       : /redirect|callback/i.test(registration.message) ? "The provider rejected this sign-in callback. Correct the source callback configuration or register a compatible OAuth application before importing."
-      : registration.reason === "unsupported" ? "The provider requires a client registration method LegalWork cannot use. Obtain a compatible OAuth registration before importing."
-      : "The sign-in provider did not register LegalWork. Ask your administrator to check application approval and network access, including any IP allowlist, then check again.";
+      : registration.reason === "unsupported" ? "The provider requires a client registration method Lexorder cannot use. Obtain a compatible OAuth registration before importing."
+      : "The sign-in provider did not register Lexorder. Ask your administrator to check application approval and network access, including any IP allowlist, then check again.";
     return blocked(temporary ? "registration_unreachable" : "registration_refused", message, registration.reason !== "unsupported");
   }
   // Retain the registered identity only in the server-owned prepared plan. It is
   // installed with exactly the callback/scopes checked here, without a second DCR.
   config.oauth = { ...oauth, client_id: registration.client.clientId, ...(registration.client.clientSecret ? { client_secret: registration.client.clientSecret } : {}), redirect_uri: redirectUri };
-  return { ...check, status: "setup", code: "sign_in", message: "LegalWork's sign-in application is registered. Sign in after importing; the provider will then check your account's access." };
+  return { ...check, status: "setup", code: "sign_in", message: "Lexorder's sign-in application is registered. Sign in after importing; the provider will then check your account's access." };
 }
 
 async function checkLocal(check: ConnectorImportCheck, config: Record<string, unknown>, plan: PluginImportPlan, target: ImportTarget): Promise<ConnectorImportCheck> {
@@ -105,8 +105,8 @@ async function checkLocal(check: ConnectorImportCheck, config: Record<string, un
   const program = Array.isArray(config.command) && typeof config.command[0] === "string" ? config.command[0] : "";
   const packaged = plan.resourceFiles.some(file => resolveWorkspaceInstallPath(target.workspace, file.path, target.scope === "global") === program && (process.platform === "win32" || (file.mode & 0o111) !== 0));
   const available = packaged || await connectorProgramAvailable(program);
-  if (!available) return { ...check, status: "blocked", code: "program_missing", message: `The program “${program}” is not available on the LegalWork server. Install it there or correct the source configuration, then check again.`, retryable: true };
-  return { ...check, status: "setup", code: "local_program", message: "The program is available on the LegalWork server. Configure any dependencies and enable the connector after importing. Import checks do not execute the program." };
+  if (!available) return { ...check, status: "blocked", code: "program_missing", message: `The program “${program}” is not available on the Lexorder server. Install it there or correct the source configuration, then check again.`, retryable: true };
+  return { ...check, status: "setup", code: "local_program", message: "The program is available on the Lexorder server. Configure any dependencies and enable the connector after importing. Import checks do not execute the program." };
 }
 
 async function prepare(plan: PluginImportPlan, target: ImportTarget, options: McpProbeOptions, recheck: boolean): Promise<PluginImportPlan> {
@@ -187,7 +187,7 @@ export function reviewedPluginImport(plan: PluginImportPlan, target: ImportTarge
   if (!plan.preview.connectors?.length && !plan.preview.provenance && !plan.preview.requirements?.length) return plan;
   const prepared = validationId ? preparations.get(validationId) : undefined;
   if (!prepared || prepared.expires <= Date.now() || prepared.key !== keyFor(plan, target)) throw new ApiError(409, "connector_review_expired", "The connector review expired or its configuration changed. Check the import again.");
-  if (!prepared.plan.preview.components.length) throw new ApiError(400, "connectors_not_supported", "None of these connectors can be used by LegalWork. Review the reasons before choosing another configuration.");
+  if (!prepared.plan.preview.components.length) throw new ApiError(400, "connectors_not_supported", "None of these connectors can be used by Lexorder. Review the reasons before choosing another configuration.");
   return structuredClone(prepared.plan);
 }
 
