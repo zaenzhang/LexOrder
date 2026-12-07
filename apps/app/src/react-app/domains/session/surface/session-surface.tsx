@@ -1,3 +1,4 @@
+import { LEXORDER_APP_NAME } from "@/app/lexorder-brand";
 import { RedactionButton } from "@/lexorder/redaction/redaction-preview";
 import { CiteCheckButton } from "@/lexorder/cite-check/cite-check-panel";
 
@@ -160,7 +161,7 @@ import {
 
 const EMPTY_TRANSCRIPT: UIMessage[] = [];
 const IDLE_STATUS: SessionStatus = { type: "idle" };
-const DEFAULT_COMPOSER_CONTROL_TEXT = "Help me outline the next LegalWork task.";
+const DEFAULT_COMPOSER_CONTROL_TEXT = `Help me outline the next ${LEXORDER_APP_NAME} task.`;
 const VOICE_JOB_COMPLETION_SETTLE_MS = 3_000;
 
 type SessionError = {
@@ -258,7 +259,7 @@ export type SessionSurfaceProps = {
 };
 
 function messageToReadableText(message: UIMessage) {
-  const header = message.role === "user" ? "You" : message.role === "assistant" ? "LegalWork" : message.role;
+  const header = message.role === "user" ? "You" : message.role === "assistant" ? LEXORDER_APP_NAME : message.role;
   const body = message.parts
     .flatMap((part) => {
       if (part.type === "text") return [part.text];
