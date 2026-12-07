@@ -1,8 +1,8 @@
-# LegalWork Word Add-in
+# Lexorder Word Add-in
 
-The Word add-in shows the LegalWork agent UI (the session view from the app)
+The Word add-in shows the Lexorder agent UI (the session view from the app)
 in a task pane inside Microsoft Word. Everything else — settings, providers,
-workspace management — stays in the LegalWork app.
+workspace management — stays in the Lexorder app.
 
 ## How it works
 
@@ -13,10 +13,10 @@ legalwork-server itself:
 
 ```
 Word task pane (WebView2 / WKWebView)
-  └─ https://localhost:47443/word-addin/shell-v6.html   ← HTTPS add-in listener
+  └─ https://localhost:47443/word-addin/shell-v7.html   ← HTTPS add-in listener
        ├─ /word-addin/bootstrap   public availability/version metadata
        ├─ /word-addin/session     automatic installed-add-in connection
-       ├─ /workspaces, /sessions… regular LegalWork server API (same origin)
+       ├─ /workspaces, /sessions… regular Lexorder server API (same origin)
        └─ /opencode/*             existing OpenCode proxy (same origin)
 ```
 
@@ -30,7 +30,7 @@ Key properties:
   manifest with an Office-only credential in its URL fragment. The fragment
   never travels in an HTTP request. The pane exchanges it automatically for
   an origin-bound Office credential; there is no code, approval dialog, or
-  recurring pairing. The connection survives LegalWork restarts. Existing
+  recurring pairing. The connection survives Lexorder restarts. Existing
   panes holding the former app credential migrate automatically, replacing
   that credential after a successful exchange.
 - **Limited authority.** Office has collaborator access plus the workspace
@@ -62,7 +62,7 @@ On this branch, `pnpm dev` sets up everything automatically:
    account's sequence, see "Port per user").
 
 Then open Word/Excel/PowerPoint → Home → Add-ins → Developer Add-ins →
-LegalWork. (Restart the Office app once after the very first sideload.)
+Lexorder. (Restart the Office app once after the very first sideload.)
 
 Opt out with `LEGALWORK_WORD_ADDIN=0 pnpm dev`; re-run just the sideload
 with `pnpm office:sideload`. On Windows the sideload writes the manifest to
@@ -115,7 +115,7 @@ cp legalwork-word-addin.manifest.xml \
   ~/Library/Containers/com.microsoft.Word/Data/Documents/wef/
 ```
 
-Then in Word: **Home → Add-ins ▾ (or Insert → My Add-ins) → Developer Add-ins → LegalWork**.
+Then in Word: **Home → Add-ins ▾ (or Insert → My Add-ins) → Developer Add-ins → Lexorder**.
 
 **Word on Windows** — register the manifest in the registry (what
 `pnpm office:sideload` automates): save the manifest somewhere stable, then
@@ -130,7 +130,9 @@ npx office-addin-debugging start legalwork-word-addin.manifest.xml desktop --app
 
 (or configure a network share catalog and drop the manifest there).
 
-The ribbon gets an **Open LegalWork** button (Home tab) that opens the pane.
+The ribbon gets an **Open Lexorder** button (Home tab) that opens the pane.
+
+The offline shell is versioned as `shell-v7.html` and opens the desktop app with `lexorder://open`; the same protocol is registered for the current production and development distributions. The unversioned redirector retains its routing contract and uses ETag `lw-redirector-v2`. Office must reconnect while the server is available to refresh an older cached shell. Internal `legalwork://app/...` help navigation, manifest GUIDs, XML resource IDs and saved Office connection keys remain compatible.
 
 ## Configuration reference
 
@@ -141,6 +143,8 @@ The ribbon gets an **Open LegalWork** button (Home tab) that opens the pane.
 | `--word-addin-cert` | `LEGALWORK_WORD_ADDIN_CERT` | `wordAddin.certPath` | `~/.office-addin-dev-certs/localhost.crt` |
 | `--word-addin-key` | `LEGALWORK_WORD_ADDIN_KEY` | `wordAddin.keyPath` | `~/.office-addin-dev-certs/localhost.key` |
 | `--word-addin-dist` | `LEGALWORK_WORD_ADDIN_DIST` | `wordAddin.distPath` | `apps/app/dist-word-addin` (monorepo layout) |
+
+Manifest display strings identify Lexorder. `LEXORDER_PUBLISHER_NAME` can supply the verified publisher; its default `Lexorder project` is project attribution, not a company or signing-identity claim. `LEXORDER_SUPPORT_URL` supplies an explicit HTTPS support destination. Without it, the optional manifest support link is omitted; there is no upstream-support fallback.
 
 ## PowerPoint
 
@@ -162,7 +166,7 @@ outline" to chat.
 
 The same manifest declares Excel (`Workbook`) as a host: sideload it into
 `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/` and the same
-task pane opens in Excel (Home → Add-ins → LegalWork). The pane detects the
+task pane opens in Excel (Home → Add-ins → Lexorder). The pane detects the
 host via Office.js and registers `excel_*` tools instead of `word_*`:
 `excel_read_workbook`, `excel_read_range`, `excel_read_selection`,
 `excel_write_cells`, `excel_highlight_range`, `excel_add_worksheet`,
@@ -199,7 +203,7 @@ text snippets, not offsets) and run with Word change tracking forced to
 rejects in Word. On Word versions without WordApi 1.4 (change-tracking
 control), typed edits are synthesized as OOXML `w:ins`/`w:del` revision
 markup via `insertOoxml` (WordApi 1.1) — still real, accept/rejectable
-redlines, attributed to author "LegalWork". Only if the host rejects that
+redlines, attributed to author "Lexorder". Only if the host rejects that
 package does the edit apply untracked, flagged `trackedChange: false` with
 a warning (including the detected Office build) that instructs the agent
 to spell out exactly what changed and to suggest updating Word. Comments
@@ -263,7 +267,7 @@ Windows:
   removes manifests, untrusts + deletes the CA, and stops the listener.
 - **Port per user.** Loopback is shared by every session on a terminal
   server (RDS, Azure Virtual Desktop), so a common port would let the first
-  user's LegalWork answer every other user's Office. A first install picks
+  user's Lexorder answer every other user's Office. A first install picks
   a port derived from the account name (`DOMAIN\user`, range 41000–46999,
   `apps/server/src/loopback-ports.ts`), the same on every host a roaming
   (FSLogix) profile lands on. The listener keeps the stored port while it
@@ -274,7 +278,7 @@ Windows:
   Installs from before this change keep 47443 until it collides.
 - **Windows uninstaller.** The NSIS uninstaller
   (`apps/desktop/build/installer.nsh`) removes the registry registrations
-  and the trusted CA when LegalWork itself is uninstalled, so Office apps
+  and the trusted CA when Lexorder itself is uninstalled, so Office apps
   are not left pointing at a dead manifest. Auto-updates skip this cleanup.
 
 The packaged task pane bundle ships via electron-builder `extraResources`
@@ -297,4 +301,4 @@ the sole control and its status is authoritative.
 ## Known limitations
 
 - Settings navigation inside the pane is intentionally disabled; flows that
-  need it (e.g. connecting a model provider) must be done in the LegalWork app.
+  need it (e.g. connecting a model provider) must be done in the Lexorder app.

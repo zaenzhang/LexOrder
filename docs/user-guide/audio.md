@@ -1,6 +1,6 @@
 # Recording, dictation and Voice Mode
 
-Open in LegalWork: [Recorder](legalwork://app/recorder), [Recorder settings](legalwork://app/settings/recorder).
+Open in Lexorder: [Recorder](legalwork://app/recorder), [Recorder settings](legalwork://app/settings/recorder).
 
 Recorder captures audio and produces a transcript. Dictation inserts recognized speech at a cursor. Voice Mode is a realtime conversation with the assistant. Local transcription uses a downloaded model on this device; cloud transcription is also available subject to account access. Check the selected source before assuming audio stays on the device. Voice Mode uses a separate provider connection.
 
@@ -12,7 +12,7 @@ Choose microphone, system audio or app audio from the sources available on your 
 
 Choose **Record**, speak briefly and check that the expected audio appears in the live transcript. Use the stop control to finish and wait for finalization. Playback's Pause control is separate from capture. Open the completed recording to play it or inspect the transcript.
 
-If cloud transcription disconnects during a meeting, audio continues recording on this device while LegalWork reconnects the live transcript. A reconnecting notice disappears automatically when the connection returns. The saved transcript flags the interruption because some speech may be missing, even when audio capture continued. Network reconnection does not restart the microphone or system-audio capture. You can still press **Stop** while offline.
+If cloud transcription disconnects during a meeting, audio continues recording on this device while Lexorder reconnects the live transcript. A reconnecting notice disappears automatically when the connection returns. The saved transcript flags the interruption because some speech may be missing, even when audio capture continued. Network reconnection does not restart the microphone or system-audio capture. You can still press **Stop** while offline.
 
 Use **Import file** or the supported drop area to transcribe an existing audio/video recording. Import requires a ready local transcription model; switch to local transcription if a cloud source is selected. **Save to workspace** or the project-linking action makes the recording/transcript available in the selected project. Check the destination rather than assuming every global recording belongs to the current matter. Rename recordings to make them findable. Deleting a recording is distinct from deleting a downloaded model.
 
@@ -20,7 +20,7 @@ In the transcript panel, select a transcript segment to inspect it alongside pla
 
 For saved cloud transcripts, select **Summarize** to generate a meeting title, summary and speaker names supported by the transcript. By default, notes contain **Main takeaways**, **Action items**, then two short **Summary** paragraphs, in the transcript's language. Action owners and deadlines are included only when supported by the conversation. Custom meeting instructions can request a different format. This remains available when automatic **Meeting Summarisation** is off. Speaker processing finishes before summary generation. Review the result and correct names in **Speaker settings** when needed.
 
-If summary generation fails, the transcript shows the error and **Retry summary** remains available. If LegalWork says it is disconnected, open **Settings** and reconnect first, then return to the recording and select **Retry summary**. A failed or interrupted recording can still be summarized from its saved transcript. Retrying the summary does not start recording or open the microphone.
+If summary generation fails, the transcript shows the error and **Retry summary** remains available. If Lexorder says it is disconnected, open **Settings** and reconnect first, then return to the recording and select **Retry summary**. A failed or interrupted recording can still be summarized from its saved transcript. Retrying the summary does not start recording or open the microphone.
 
 ## Dictate anywhere
 
@@ -30,7 +30,7 @@ On macOS, allow Microphone and Accessibility; Hold mode also needs Input Monitor
 
 Successful system dictations are ephemeral and do not become normal recording history. If insertion fails, the dictation is retained in Recorder history so the text can be recovered. Inspect the active cursor before inserting into another application.
 
-With dictation enabled, closing the window can leave LegalWork running in the menu bar/tray. **Start at login** enables background startup; **Quit** actually exits. Sleeping finalizes a call recording and cancels an in-flight dictation to prevent unexpected insertion after waking.
+With dictation enabled, closing the window can leave Lexorder running in the menu bar/tray. **Start at login** enables background startup; **Quit** actually exits. Sleeping finalizes a call recording and cancels an in-flight dictation to prevent unexpected insertion after waking.
 
 ## Voice Mode
 
