@@ -1,3 +1,4 @@
+import { lexorderBrandText } from "@/app/lexorder-brand-messages";
 /** @jsxImportSource react */
 import { useEffect } from "react";
 
@@ -116,7 +117,7 @@ export function useDesktopRuntimeBoot() {
         };
 
         const startServerWithoutDesktopWorkspace = async () => {
-          setPhase("starting-engine", "Starting LegalWork server");
+          setPhase("starting-engine", lexorderBrandText("serverStarting"));
           const serverInfo = await legalworkServerRestart({ remoteAccessEnabled: preferredRemoteAccess }).catch((error) => {
             console.warn("[desktop-boot] legalworkServerRestart failed:", error);
             return null;
@@ -134,7 +135,7 @@ export function useDesktopRuntimeBoot() {
               lastStdout: info?.lastStdout ?? null,
               lastStderr: info?.lastStderr ?? null,
             });
-            setError("LegalWork server did not finish starting. Please restart LegalWork.");
+            setError(lexorderBrandText("serverStartFailed"));
             return;
           }
           publishLegalworkServerInfo(serverInfo);
@@ -195,7 +196,7 @@ export function useDesktopRuntimeBoot() {
               boot,
             );
             if (boot.diagnostics) console.error("[desktop-boot] diagnostics:", boot.diagnostics);
-            setError("LegalWork server did not finish starting. Please restart LegalWork.");
+            setError(lexorderBrandText("serverStartFailed"));
             return;
           }
 
