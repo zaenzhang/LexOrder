@@ -226,7 +226,7 @@
 
 AM-01：提交前捕获字段和附件 ID 指纹，回执只对应那次快照。任何收件人、抄送、密送、主题、正文或附件变化均使提示变为“当前修改尚未保存”。保留每次保存新增一封草稿的语义。
 
-AM-02：异步过程不依附 ComposePanel 的 mutation observer。请求开始时同步写入操作 ID、种类和时间，完成后只更新相同身份键、相同操作 ID。切换邮箱、案件或关闭重开不会把旧回执显示到新对象，返回原对象可恢复 pending、成功或错误。`saveMailDraft` / `sendMail` 的未知结果措辞原样保留，不声称中断已回滚，也不自动重发。“查找邮箱中的记录”切回现有只读邮箱搜索，可选择草稿/发信文件夹核对。
+AM-02：异步过程不依附 ComposePanel 的 mutation observer。请求开始时同步写入操作 ID、种类和时间，并固定当前使用的邮箱 ID，避免默认首项排序变化后恢复到另一邮箱。读取附件之后再核对操作 ID，连接缓存清理后不开始过期写入；已经发出的请求不据此声称被远端取消。完成后只更新相同身份键、相同操作 ID。切换邮箱、案件或关闭重开不会把旧回执显示到新对象，返回原对象可恢复 pending、成功或错误。`saveMailDraft` / `sendMail` 的未知结果措辞原样保留，不声称中断已回滚，也不自动重发。“查找邮箱中的记录”切回现有只读邮箱搜索，可选择草稿/发信文件夹核对。
 
 AM-03：附件使用 `crypto.randomUUID()` 稳定 ID；删除后聚焦下一项、上一项或文件输入；清空附件回焦文件输入；“新写一封”重置后回焦收件人。用每次 React 提交后消费一次请求的 layout effect，只由用户操作设置焦点，不依赖字段对象必须变化，也不设置定时器。文件输入不再通过 key 重建。
 
@@ -282,3 +282,55 @@ AM-04：原 `mailboxes.error || search.error` 改为两个带操作名的错误�
 - 用不同连接 URL、credentialScope、案件和邮箱做隔离核对；清理连接缓存后迟到响应不得重建旧会话数据。
 
 以上只做源码复核，没有运行测试、类型检查、构建、浏览器或真实邮箱投递。需要同步用户帮助时由集成者更新实际的邮箱帮助条目；本包没有改现有手册或 i18n 文件。
+
+
+## AM-05 · 微信导入的进度与产物恢复
+
+### 新增实现
+
+- `apps/app/src/lexorder/wechat/wechat-import-ui3b.tsx`，保留原 `WechatImport` 和 `WechatImportPanel` 导出及 `CorrespondenceCaseProps` 参数。
+- 依赖本包新增的 `correspondence/use-retained-correspondence-state.ts`；本分工没有修改该 hook。
+
+按 `correspondenceQueryKey(client, "wechat-import-ui3b", workspaceId)` 保存会话内状态。该 key 包含服务器 URL、凭据 scope 和案件 ID；缓存保留字段、原始 File 引用、稳定文件 ID/顺序/转写、文件选择错误、提交快照、进行中操作及最近成功结果。关闭/重开弹层、切换案件后返回，可以恢复同一上下文的状态；切到其他服务器/凭据/案件不会显示旧上下文的数据。
+
+每次显式提交先同步写入唯一 requestId 的 pending 状态；紧接着及文件读取完成后都复核当前 operation ID。关闭窗口不会再次调用导入；组件重新挂载没有自动提交 effect。异步成功/错误仅更新原 query key 中仍匹配 requestId 的操作，清除连接缓存后不会把旧记录重新创建，也不会在尚未开始请求时继续提交已清除的上下文。
+
+成功结果独立于当前输入保存。修改标题、文字、文件顺序、截图转写或文件列表后，旧整理稿/原始文件/加入证据清单入口仍使用原 `CorrespondenceImportResultView` 展示，并标明“上次成功导入”与其提交标题。当前内容与已保存快照相同则显示“已存入案件”并保持原防重复提交语义；当前输入改变则显示尚未取得新的成功回执。一次新的导入进行中或失败，不会清掉上次成功产物。
+
+保留原有表单结构、文件类型/大小限制、排序、截图可选转写、删除后的相邻项/文件输入回焦、原始数据去向说明、案件文件列表失效刷新和产物打开回调。进行中仍禁用原 fieldset，Dialog 的 X/Escape 关闭能力保持。没有新增确认、门槛或自动重试。
+
+文件读取/输入校验失败保留中文错误。请求发出后遇到网络/结果解析异常、408 或 5xx，显示结果尚不能确定并提示先核对案件文件；不把关闭窗口、异常或缺少成功回执表述成远端回滚。旧失败如对应不同输入，也明确指出是上次提交的反馈。
+
+### 待集成接线（未改）
+
+已读取 `project-home.tsx` 当前 import 及 185–235 行调用片段：基线只使用 `WechatImport`，props 已传 `client/workspaceId/onOpenFile`。将现有 import 替换一行：
+
+```diff
+-import { WechatImport } from "@/lexorder/wechat/wechat-import";
++import { WechatImport } from "@/lexorder/wechat/wechat-import-ui3b";
+```
+
+无需修改 JSX 调用、传递额外 props 或再给共享 Dialog 增加保持挂载逻辑。新组件内部仍条件挂载面板，进度/回执由同一 QueryClient 的受控会话缓存恢复。如果集成时其他入口新增了 `WechatImportPanel` 的直接 import，也应将该 import 指向 `@/lexorder/wechat/wechat-import-ui3b`，其 API 完全保持；本次代码搜索没有提供额外调用点证据，不假定已覆盖未知入口。
+
+接线前原业务入口仍执行旧实现。该机制只跨当前 QueryClient/应用会话的面板卸载恢复，不宣称重启应用、重新载入页面或清理连接缓存后仍持久保存未提交 File 对象。
+
+### 源码基线
+
+| 路径 | 内容 blob SHA / 范围 |
+| --- | --- |
+| `apps/app/src/lexorder/wechat/wechat-import.tsx` | `d8df6216c96fa0c8fa3a1db9df6f2d8ee79476b7`；复用主代理已读本地基线 |
+| `apps/app/src/lexorder/wechat/client.ts` | `f104d43e33d7ba881aa59c9568b1184e7ec7e2b4`；导入函数/回执 schema 契约 |
+| `apps/app/src/lexorder/correspondence/client.ts` | `e00ba30a44fb1ce96ae33d90434bf31b4fbe1be7`；query key、文件检查/编码 API |
+| `apps/app/src/react-app/domains/workspace/project-home.tsx` | `8ebbba53ac94064ea3a1a459c34b47bdd744203f`；1–25、185–235 行入口片段 |
+
+### 合成复核步骤（未执行）
+
+1. 在合成案件 A 选择文字、两张截图，调整顺序、填写用户转写并提交。延迟回应时关闭弹层，再打开；仍显示同一次 pending，字段与顺序一致，不再次发请求。
+2. 导入 pending 时切到案件 B，再返回 A；B 不显示 A 状态，A 恢复原操作。分别改变服务端 URL/凭据 scope，检查状态隔离。
+3. 关闭后让请求成功，再打开；整理稿、原件及加入证据清单入口恢复。修改内容或重排文件，原产物链接仍在且标明上次成功结果。
+4. 已有成功结果时提交改变后的内容，再模拟本地读文件失败、请求超时/5xx；旧成功结果保留，新错误可恢复，未知远端结果不会标作取消或回滚。
+5. 快速重复提交、同一 key 同时挂两个面板时只产生一笔新提交；在 FileReader 过程中清理该连接缓存，旧闭包不再开始请求；清理后到达的旧回执不重建缓存。
+6. 同一成功输入维持“已存入案件”；编辑后才可再次明确提交。无文件时仍可只导入文字；原 40 个/24 MiB/48 MiB 限制和中文文件错误保持。
+7. 删除文件后回焦相邻移除按钮/文件输入；关闭重开保留选中 File 引用和截图转写，打开产物依旧调用传入的 onOpenFile。
+
+未运行测试、类型检查、构建或界面；只进行源码人工核对。没有使用或上传真实案件材料。
