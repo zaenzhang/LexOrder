@@ -975,7 +975,7 @@
         "consolidationBasisPublishedOn为引起部分废止的另一解释，即劳动争议解释（二）的公布日2025年7月31日；不得将其作为解释（一）的重新公布日。",
         "废止规则及适用衔接依据：法释〔2025〕12号第二十一条；最高人民法院此前发布的司法解释与解释（二）不一致的，以解释（二）为准。官方全文：https://www.court.gov.cn/zixun/xiangqing/472691.html",
         "第三十二条仅有原第二款的现行文字，paragraphMapping保留原款号，repealedParagraphs记录原第一款的废止边界；未向text加入占位、编者说明或已废止的旧规范。",
-        "已知消费端局限：截至本次交付，cite-check/verify.ts的articleSchema不保留paragraphMapping，articleScope按非空正文行计款；会把第三十二条原第二款当作第一款，并无法定位原第二款。新增映射须由后续集成读取后方能正确核对该条款号；本数据任务不改消费端代码。"
+        "款级核引按paragraphMapping定位原款号；第三十二条的现存第一段对应原第二款。引用原第一款时提示废止日期、依据和来源；历史版本文字匹配不表示该款在所选核对日期仍有效。"
       ],
       "versionKind": "consolidated",
       "consolidatedAsOf": "2025-09-01",
