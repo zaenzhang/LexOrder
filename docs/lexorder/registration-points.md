@@ -1011,3 +1011,15 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | 总索引/README/FAQ、第10/14/15/18/22/24/25章、lw-screens及同名帮助副本 | 增补互链、连续阅读、实际入口/下载按钮，纠正企业应用和机构期间待接描述，保持草稿/日历/平台边界。 |
 | `lexorder-help/SKILL.md`；`legalwork-help/SKILL.md` | 24入口与恢复、22平台配置、25数据/下载与14业务分别路由；保留15群Webhook及现有中文包回退/登录优先级。 |
 | `scripts/help-docs.mjs`；`docs/user-guide/screens.json` | 两个现有企业面板指向24章，matter来源同步修正版；手动同步映射，未运行生成器，不增加UI屏幕。 |
+
+## LW-INT10 · 共享品牌接线（2026-12-07）
+
+| 文件/位置 | 接入内容 |
+| --- | --- |
+| `apps/desktop/electron/main.mjs` / release import、原生提示 | 直接消费 `RELEASE_PAGE_URL`，空发行配置保持空链接；两处架构下载仍复用原 feed map。退出/启动/恢复的本产品文字使用 `APP_NAME`，HTML 文本转义，开发显式覆盖继续优先；诊断默认文件名原派生已兼容，无需额外改动。 |
+| `apps/desktop/electron-builder.lexorder.yml` / extraMetadata、mac.extendInfo | 覆盖产品描述及 Apple Events、麦克风、系统音频、输入监控四项权限用途。作者、许可证、真实证书主体和未签名配置保留。 |
+| `apps/app/src/i18n/lexorder-overrides.ts`、`i18n/index.ts` | 中英德各356个静态逐 key 覆盖；lookupEntry 依次取同语覆盖、同语原表、英文覆盖、英文原表，保留复数/插值、语言偏好键及原始表。中文律迹、英德Lexorder；系统权限和Office查找按实际Lexorder名称。第三方Eigenwelt/LegalMemory、固定OAuth注册名、历史路径与内部协议保持真实含义。 |
+| `app/lexorder-brand-messages.ts`；`settings-route.tsx`、`settings/pages/skills-view.tsx`、`settings/state/extensions-store.ts` | 五个三语消息接入内置技能徽标、服务连接/插件写入失败和OPENAI_API_KEY保存回执；字段、权限及动作未改。preferences-view继续经既有key消费模型目录来源与隐私说明。 |
+| `packages/legalwork-ui-mcp/package.json`、`apps/desktop/scripts/electron-build.mjs`、`apps/desktop/electron-builder.yml`、`main.mjs` | UI MCP沿既有Bun/Node构建方式生成本仓库bundle；三个桌面打包入口共用基础资源配置，Lexorder overlay继承。正式包使用随包Node和本版MCP绝对路径；开发版使用仓库源码，缺资源明确报错，不拉取未更新远端npm包。discovery环境变量及工具/server/package标识保留，不复制bridge token。 |
+| `docs/user-guide-zh/` 的10/15章与11份lw帮助，以及同名 `lexorder-help/references/` | H07/H08/H09/H10、S11/S12/X01共13对逐字一致；自配模型/本地工作前置，第三方账号/同步/工单条件与真实OAuth对象明确，路径以应用实际显示为准，显式/已有时区优先与案件缺省时区保持。 |
+| `scripts/help-docs.mjs` / generateHelpI18n | 复用现有TypeScript AST静态读取同一显式品牌覆盖，仅合并当前发布三语；保留未发布语种/回退及原表hash，另记录覆盖源与hash，后续gen-core-skills自动消费。屏幕路由映射不变。 |

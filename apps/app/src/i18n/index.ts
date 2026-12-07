@@ -1,6 +1,7 @@
 import en from "./locales/en";
 import de from "./locales/de";
 import zh from "./locales/zh";
+import { LEXORDER_TRANSLATION_OVERRIDES } from "./lexorder-overrides";
 export const LANGUAGE_PREF_KEY = "legalwork.language";
 
 /**
@@ -208,11 +209,15 @@ export const setLanguagePreference = (preference: LanguagePreference) => {
 };
 
 /**
- * Resolve a translation entry with the locale → English → null fallback chain.
+ * Resolve each locale through its product override and original table, then English.
  */
 const lookupEntry = (loc: Language, candidateKey: string): string | null => {
+  if (LEXORDER_TRANSLATION_OVERRIDES[loc][candidateKey]) return LEXORDER_TRANSLATION_OVERRIDES[loc][candidateKey];
   if (TRANSLATIONS[loc]?.[candidateKey]) return TRANSLATIONS[loc][candidateKey];
-  if (loc !== "en" && TRANSLATIONS.en?.[candidateKey]) return TRANSLATIONS.en[candidateKey];
+  if (loc !== "en") {
+    if (LEXORDER_TRANSLATION_OVERRIDES.en[candidateKey]) return LEXORDER_TRANSLATION_OVERRIDES.en[candidateKey];
+    if (TRANSLATIONS.en?.[candidateKey]) return TRANSLATIONS.en[candidateKey];
+  }
   return null;
 };
 
