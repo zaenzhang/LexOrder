@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { MarkdownBlock } from "@/components/markdown/markdown";
 import { Button } from "@/components/ui/button";
+import { CaseCardReadingRegion } from "./case-card-reading-region";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
@@ -44,11 +45,11 @@ function CaseCardContent({ client, workspaceId, onClose }: CaseCardProps & { onC
   });
   const card = !query.isError && !query.isFetching ? query.data : undefined;
   return <>
-    <div className="min-h-0 flex-1 overflow-y-auto rounded-[var(--lw-radius-lg)] border border-border p-4" aria-busy={query.isFetching}>
+    <CaseCardReadingRegion busy={query.isFetching}>
       {query.isFetching || query.isPending ? <p role="status" className="text-[var(--lw-text-secondary)]">正在读取案件卡…</p>
         : query.isError ? <p role="alert" className="text-destructive">无法读取案件卡，请重试。</p>
         : card && <article aria-label="只读案件卡内容"><MarkdownBlock text={card.content} /></article>}
-    </div>
+    </CaseCardReadingRegion>
     {downloadError && <p role="alert" className="text-sm text-destructive">下载失败，请重试。</p>}
     <p className="text-xs text-[var(--lw-text-secondary)]">下载文件是当前显示内容的快照。编辑下载副本不会回写案件。</p>
     <DialogFooter>
