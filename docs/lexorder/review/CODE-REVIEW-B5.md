@@ -76,8 +76,36 @@ P10W 结果继续明确为 `source: ts`。P10B 可选引擎连接不会把这些
 
 归属：`6870d02b52293a7ba66a51658a00779548f2ea0f`。该提交只给 INT4 报告增加两行验收记录，没有修改样本、预期或脚本。[docs/lexorder/integration/INTEGRATION-P10S.md:3–31](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/docs/lexorder/integration/INTEGRATION-P10S.md#L3-L31) 明确该包没有产品路由、工具和构建接点，脚本由维护人员手工运行。因此不把“没有自动注册样本脚本”作为产品漏接，也不把已有报告中的样本核对数量解释为本轮已执行样本。本节未确认新增 P0/P1/P2。
 
+## 4. P9BW 与 P9BO
+
+### 4.1 P9BW：WPS 接点与交接契约一致
+
+归属：`7c1828d3b3541177de856becf62351fb0d1fca7a`。已对照 INTEGRATION-P9BW 与实际 build/托管/宿主调用路径，未确认新增 P0/P1/P2。
+
+- `apps/app/package.json` 先构建 Word 再构建 WPS，WPS 独立 build/dev/typecheck 脚本存在。[apps/app/src/lexorder/wps-addin/vite.config.ts:24–44](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/lexorder/wps-addin/vite.config.ts#L24-L44) 把 WPS 输出放在 `dist-word-addin/wps`，清单复制与输出目录相符，不清空 Word 根产物。
+- [apps/server/src/word-addin.ts:508–529](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/word-addin.ts#L508-L529) 保留 Word 原行为；WPS 根使用 308 补斜杠并映射自己的 index，WPS 缺失路径不再落入 Word SPA 回退。
+- [apps/app/src/lexorder/wps-addin/server-connection.ts:32–73](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/lexorder/wps-addin/server-connection.ts#L32-L73) 复用既有 bootstrap/session 协议，连接码不持久保存，启动 fragment 被消费移除。
+- [apps/app/src/lexorder/wps-addin/document-path.ts:21–52](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/lexorder/wps-addin/document-path.ts#L21-L52) 优先使用内容根并校验所选案件；面板 scope 与生命周期防止旧案件/卸载后的结果继续操作当前宿主。[apps/app/src/lexorder/wps-addin/wps.ts:123–169](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/lexorder/wps-addin/wps.ts#L123-L169) 定位前复核文档身份、正文快照和原生 Range 文本。
+- 本包约定叶面板中文文案，不新增公共三语词条；共享入口、帮助和屏幕登记与合同相符。
+
+上述为静态接线和调用链结论；未运行真实 WPS、部署清单、字体或原生 API 兼容性验收，也未运行新增测试。
+
+### 4.2 P9BO：OA 实例、同步与取消链闭合
+
+归属：`34b75f2e6431105bbea713b6c633ac2ce28c1055`。已对照 INTEGRATION-P9BO，未确认新增 P0/P1/P2。
+
+- [apps/server/src/server.ts:1028–1052](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/server.ts#L1028-L1052) 创建一个 adapter，路由与原分钟回调共享实例；[apps/server/src/lexorder/oa/routes.ts:23–51](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/oa/routes.ts#L23-L51) 覆盖 settings GET/PUT、mappings、history、conflicts、unmatched、push、pull、bind、resolve。它沿用 host/owner 边界，契约没有要求助手凭据或全所自动同步工具。
+- [apps/server/src/lexorder/oa/adapter.ts:66–140](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/oa/adapter.ts#L66-L140) 以 operation 锁、配置 generation、活动 AbortController 与 revision/connection-key 使旧队列失效。合并/冲突解决使用与 matter store 一致的事实文件锁，并在锁内重读案件和工作区路径；已关联编号冲突不会静默改绑他案。
+- [apps/server/src/lexorder/oa/adapter.ts:313–374](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/oa/adapter.ts#L313-L374) 先规划整批匹配，重复目标进入待关联；单案失败及部分成功有显式结果。
+- [apps/server/src/lexorder/oa/scheduler.ts:115–145](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/oa/scheduler.ts#L115-L145) 的后台任务有 running/finally 防重入；[apps/server/src/scheduled-tasks/runner.ts:41–61](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/scheduled-tasks/runner.ts#L41-L61) 提供的是整个 runner 的停止信号，回调返回不会立即取消 OA，同一 stop 能中止在途请求。
+- [apps/app/src/app/lib/legalwork-server.ts:1769–1788](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/app/lib/legalwork-server.ts#L1769-L1788) 对 push/pull/bind/resolve 四类操作使用无限制客户端等待并保留调用方 AbortSignal；[apps/server/src/lexorder/oa/transport.ts:76–107](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/oa/transport.ts#L76-L107) 的单次请求预算仍覆盖响应体读取。设置页实际提供取消，提示也说明远端已执行的操作不会因此回滚。
+- 类型出口、运行时 schema bundle、两份映射资源复制、设置入口和 OA 目的地投影均存在；读取目的地失败展示 unknown。标题/说明各有 zh/en/de 注册，未用缺省“未配置”吞掉错误。
+
+已排除：第二个 timer/adapter、bind/resolve 漏设长请求、scheduler 回调返回即取消、映射 JSON 只留在源码等疑点。通用 OA 没有服务端条件写入时的 GET→write 窗口是已说明的能力边界，本轮没有把它误报为新集成缺陷。已阅读相关测试源码，未运行 OA 或测试。
+
 ## 进度（末行供接替者续接）
 
 - 2026-12-07 / 阶段 1：已完成规则读取、固定快照和 14 项提交盘点；接着核查 P10W/P10S/P10B、P9BW/P9BO、P9BI、日历/B4-01、CONTENTB/STATUTES，并在结束前复核 main 增量。未发布最终问题计数。
 - 2026-12-07 / 阶段 2：已完成日历草稿与 B4-01 静态复核；B4-01 源码闭合，未确认该小节新增缺陷。下一节继续其余集成包及 main 增量；尚未发布整体结论。
 - 2026-12-07 / 阶段 3：P10W/P10S 静态核查完成，未确认新增缺陷；P10B 的设置列表投影问题正在独立复核。下一节落盘 WPS/OA 与 CONTENTB/STATUTES，再整理 P9BI 和新增提交。
+- 2026-12-07 / 阶段 4：WPS/OA 接线、锁、调度与取消链静态审查完成，未确认新增缺陷。下一节继续 CONTENTB/STATUTES、P9BI、P10B 问题复核及 main 增量。
