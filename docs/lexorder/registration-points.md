@@ -925,3 +925,12 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | `docs/lexorder/integration/INTEGRATION-P9BO.md`；第21、22章及 `lexorder-help/references/` 同名副本 | 明确单次HTTP超时、凭据加密迁移及备份边界、取消后核对、三平台失败日程恢复；同步当前企业应用入口。 |
 
 本项不新增路由、工具、页面或 i18n 键。代码接点沿用已有集成；静态核对及运行边界见 `integration/INT4-REPORT.md`。
+
+## LW-INT7 · B4-02 法域保存帮助同步
+
+| 文件与锚点 | 同步内容 |
+| --- | --- |
+| `docs/user-guide-zh/01-jurisdiction.md`、`19-jurisdictions-sync.md` 及 `lexorder-help/references/` 同名副本 | 沿用 P11MJ 已更新正本，补齐滞后副本；完整保存、默认优先级、同步条件与案件卡状态保持一致。 |
+| `docs/user-guide-zh/23-faq.md` 及同名帮助副本 | 改为统一保存已接通，说明保存后刷新核对、并发冲突保留输入及“重新加载（替换当前编辑）”。 |
+
+对照现有 `LegalContextUpdateSchema` → `writeLegalContext` 与编辑器完整快照/409处理确认文案；三组正文与 `lw-screens.md` 的已开放状态一致。未新增路由、工具、i18n 或修改已有安装技能的更新策略；后者仍随 DOCS2 后续接入。
