@@ -102,6 +102,15 @@
 - **影响：** 并发冲突后恢复说明错误，帮助技能也会重复该错误指路；不等于计费数据损坏，不重新打开已修复的 BIL-01。
 - **建议：** FAQ 明确区分基线编辑器的专用重载与开票／票据操作／新收退款表单的“刷新账务”，核对最新记录和保留输入后继续。同步正本与帮助副本即可，不新增确认步骤或门禁。
 
+### B6-04 / P2：无关案件的坏法域文件会阻断全局日历
+
+- **归属提交／固定证据：** BRAND-A `d58e88988f66e9670053f16ac28c1532ec602d84`；[apps/server/src/calendar/service.ts:37–50](https://github.com/zaenzhang/Lexorder-lw/blob/d58e88988f66e9670053f16ac28c1532ec602d84/apps/server/src/calendar/service.ts#L37-L50)。
+- **事实与新增依赖：** 为解析任务默认时区，函数在收集日历条目前无条件 `Promise.all` 读取所有可见案件的法域。即使某案件没有任何带日期任务，或调用方关闭了 tasks 来源，也会读取它。`calendar/time-zone.ts:6–9` → [apps/server/src/lexorder/legal-context-store.ts:11–14](https://github.com/zaenzhang/Lexorder-lw/blob/d58e88988f66e9670053f16ac28c1532ec602d84/apps/server/src/lexorder/legal-context-store.ts#L11-L14) → [apps/server/src/lexorder/json-store.ts:8–14](https://github.com/zaenzhang/Lexorder-lw/blob/d58e88988f66e9670053f16ac28c1532ec602d84/apps/server/src/lexorder/json-store.ts#L8-L14) 让非缺文件的 I/O、JSON 或 schema 错误直接向外拒绝整个查询。此依赖是该提交新增；原来的已保存显式时区事件并不需要读取其他案件的法域。
+- **真实入口：** [apps/server/src/routes/calendar.ts:162–165](https://github.com/zaenzhang/Lexorder-lw/blob/d58e88988f66e9670053f16ac28c1532ec602d84/apps/server/src/routes/calendar.ts#L162-L165) 的 `GET /calendar/occurrences` 直接等待这个函数，未隔离单案时区读取失败。
+- **合成复现步骤（未执行）：** 使用两个合成可见案件。A 已有显式 `Europe/Berlin` 时区的日历条目；B 没有带日期任务，但 B 支持根中的 `.legalwork/legal-context.json` 是无效 JSON（也可用受控读取错误模拟，不改真实案件）。请求 `/calendar/occurrences?from=2026-12-01&to=2027-01-01`。当前路径因 B 的错误整体失败，A 的有效日历也无法返回。
+- **影响：** 一份与本次日历结果无关的损坏元数据会影响所有正常案件的全局日历读取；这是可用性回归，不是跨案数据泄漏。单案 occurrence／ICS 导出也增加了预先读取时区的依赖，应在同一修复中核对。
+- **建议：** 先筛选实际需要输出的任务，仅按相关案件解析省略的时区，跳过无任务或关闭任务来源的案件；必要时区读取失败应明确局部报错，保留无关案件已保存日历，不能静默改写为另一个时区。显式输入时区和德国专用期间规则继续保留。
+
 ## 5. UI-REVIEW-3：FIX-UI3A 九项
 
 FIX-UI3A 新组件在初始快照尚未接入；INT9 `c9cf39068eade4fa9197080bd10e401023a1993c` 已接通实际入口。以下判定针对接线后的源码，不把先前交付包等同于当时已生效。
@@ -135,3 +144,5 @@ FIX-UI3A 新组件在初始快照尚未接入；INT9 `c9cf39068eade4fa9197080bd1
 - 2026-12-07：完成 §4；BRAND-A 新确认 B6-01/B6-02（均 P2），固定 `992aa82`，复现步骤未执行。仍继续 UI、文档与后续品牌增量。
 
 - 2026-12-07：完成 §5 和 B6-03；INT9 `c9cf390` 后 UI3A 九项均静态关闭，收费 FAQ 为新 P2 文档缺口。下一节：UI3B/SH-01、DOCS2/3 与品牌后续增量。
+
+- 2026-12-07：确认 B6-04（P2），固定 `d58e889`；任务默认时区解析新增全局日历的无关法域依赖。复现仅静态推导，未修改合成或真实案件文件。UI3B/SH-01 接线复核已收到，继续逐项入表。

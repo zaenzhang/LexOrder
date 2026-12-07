@@ -50,7 +50,7 @@ export async function ensureOpencodeStateDir(workspaceRoot, now = Date.now()) {
       const reason = error instanceof Error ? error.message : String(error);
       throw new Error(
         `${statePath} must be a folder, but a file is in its place and it could not be moved aside (${reason}). ` +
-          `Rename or remove that file, then restart LegalWork.`,
+          `Rename or remove that file, then restart the app.`,
       );
     }
   }

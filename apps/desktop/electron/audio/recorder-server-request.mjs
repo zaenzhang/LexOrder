@@ -1,7 +1,7 @@
 /** Only messages authored here are safe to display as recorder request errors. */
 export class RecorderRequestError extends Error {}
 
-const DISCONNECTED = "LegalWork is disconnected. Open Settings to reconnect, then try again. Your transcript is saved.";
+const DISCONNECTED = "The app is disconnected. Open Settings to reconnect, then try again. Your transcript is saved.";
 
 export async function requestRecorderServer(info, route, body, signal = AbortSignal.timeout(10_000)) {
   if (!info?.running || !info.baseUrl || (!info.ownerToken && !info.clientToken)) {

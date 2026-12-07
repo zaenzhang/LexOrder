@@ -28,7 +28,7 @@ export function openComputerUseRelease(platform, arch) {
       executable: "open-computer-use.exe",
     };
   }
-  throw new Error("Open Computer Use is available in LegalWork Desktop on Mac and Windows.");
+  throw new Error("Open Computer Use is available in the desktop app on macOS and Windows.");
 }
 
 async function fetchRelease(url) {

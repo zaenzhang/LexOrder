@@ -70,14 +70,14 @@ function section(title, body) {
 /** Timestamped default file name offered in the save dialog. */
 export function defaultSupportBundleFileName() {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-  return `legalwork-support-${stamp}.txt`;
+  return `lexorder-support-${stamp}.txt`;
 }
 
 /** Collect desktop traces locally; the server removes chat bodies and credentials before returning the export. */
 export async function collectTechnicalSupportBundle({ app, runtimeManager, serverInfo, days = 2, signal = undefined, fetchImpl = fetch }) {
   if (!Number.isInteger(days) || days < 1 || days > 365) throw new Error("Choose a whole number of days from 1 to 365.");
   if (!serverInfo.running || !serverInfo.baseUrl || !serverInfo.hostToken) {
-    throw new Error("Start the local LegalWork service before exporting technical diagnostics.");
+    throw new Error("Start the local service before exporting technical diagnostics.");
   }
   const logs = [];
   let logsError = null;
@@ -128,7 +128,7 @@ export async function collectTechnicalSupportBundle({ app, runtimeManager, serve
   if (diagnostics?.format !== "legalwork-technical-diagnostics" || diagnostics.schemaVersion !== 2) {
     throw new Error("This service does not support the technical diagnostics export.");
   }
-  if (diagnostics.scope?.days !== days) throw new Error("Restart the local LegalWork service to use the selected export period.");
+  if (diagnostics.scope?.days !== days) throw new Error("Restart the local service to use the selected export period.");
   return JSON.stringify(diagnostics, null, 2);
 }
 
@@ -194,5 +194,5 @@ export async function buildSupportBundleText({ app, runtimeManager, network = nu
     if (versions) parts.push(section(`Sidecar versions (${dir})`, versions));
   }
 
-  return scrubSecrets(`LegalWork support bundle\n${parts.join("")}`);
+  return scrubSecrets(`${app.getName()} support bundle\n${parts.join("")}`);
 }

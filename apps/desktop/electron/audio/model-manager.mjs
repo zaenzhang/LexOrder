@@ -290,7 +290,7 @@ export class AudioModelManager {
       ok: false,
       modelId: null,
       error:
-        "No compatible model found in this folder. LegalWork needs sherpa-onnx ONNX exports (encoder/decoder int8 + tokens.txt) — ggml/CoreML models from other apps are a different format.",
+        "No compatible model found in this folder. The app needs sherpa-onnx ONNX exports (encoder/decoder int8 + tokens.txt) — ggml/CoreML models from other apps are a different format.",
     };
   }
 

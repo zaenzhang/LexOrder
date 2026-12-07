@@ -28,7 +28,7 @@ const child = spawn(process.platform === "win32" ? "pnpm.cmd" : "pnpm", ["dev:el
     LEGALWORK_DEV_MODE: "1",
     LEGALWORK_DEV_REGIONAL_ROUTING: "1",
     EIGENWELT_PLATFORM_URL: onboarding ? "http://127.0.0.1:3006" : "https://eu.platform.eigenweltlabs.com",
-    LEGALWORK_ELECTRON_APP_NAME: onboarding ? "LegalWork Onboarding" : "LegalWork Regions",
+    LEGALWORK_ELECTRON_APP_NAME: onboarding ? "Lexorder Onboarding" : "Lexorder Regions",
     LEGALWORK_ELECTRON_APP_IDENTIFIER: onboarding ? "com.eigenweltlabs.legalwork.onboarding-dev" : "com.eigenweltlabs.legalwork.regional-dev",
     LEGALWORK_ELECTRON_USERDATA: path.join(profile, "electron"),
     LEGALWORK_DATA_DIR: path.join(profile, "data"),

@@ -55,7 +55,7 @@ export function guardIpcMain(ipcMain, { isTrustedUrl, openChannels = [], onRejec
       ipcMain.handle(channel, (event, ...args) => {
         if (!trusted(channel, event)) {
           onRejected(channel, event);
-          throw new Error(`Refused ${channel} from a page outside LegalWork`);
+          throw new Error(`Refused ${channel} from a page outside the app`);
         }
         return listener(event, ...args);
       });
