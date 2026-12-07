@@ -1,7 +1,7 @@
 
 # LW-BRAND · 用户可见品牌残留集成方案
 
-> 接收方：集成对话「执行LW INT4」。状态：分段进行中；本节桌面方案已完成，后续追加 UI、帮助、服务端/时区。
+> 接收方：集成对话「执行LW INT4」。状态：59 组 (a) 逐条替换方案已全部完成，待集成实施。
 >
 > 依据 [BRAND-RESIDUE.md](../review/BRAND-RESIDUE.md)，基线 `6284f44d98e7e7367c5a78664f96558800fadaa2`。本任务仅提交方案，以下源码修改和验收均**未执行**。
 
@@ -20,10 +20,10 @@
 
 | 对应 ID | 最小替换/覆盖方案与接点 | 保持的行为 | 集成后核对（未执行） |
 | --- | --- | --- | --- |
-| D01 | 在现有发行配置中形成统一的 feed/repository/assetPrefix 结果；让 `main.mjs` 的发布页和 architecture-download 与 `updater.mjs` 使用同一结果。空配置走 `architecture.mjs:51-72` 已有 unavailable 分支；feed-only 不偷偷拼上游 GitHub 回退。 | 保留上游发行代码的 fallback，Lexorder 路径不选它；不把私有源码仓库当公开安装源。 | 空配置、独立 feed、feed+repository，分别核对 stable/prerelease/alpha 与 CPU 架构下载、发布页、资产名前缀。无自动/手动路径回到上游安装包。 |
+| D01 | 在现有发行配置中形成统一的 feed/repository/assetPrefix 结果；让 `main.mjs` 的发布页和 architecture-download 与 `updater.mjs` 使用同一结果。空配置走 `apps/desktop/electron/architecture.mjs:51-72` 已有 unavailable 分支；feed-only 不偷偷拼上游 GitHub 回退。 | 保留上游发行代码的 fallback，Lexorder 路径不选它；不把私有源码仓库当公开安装源。 | 空配置、独立 feed、feed+repository，分别核对 stable/prerelease/alpha 与 CPU 架构下载、发布页、资产名前缀。无自动/手动路径回到上游安装包。 |
 | D02 | 在 `electron-builder.lexorder.yml` 补 `mac.extendInfo` 四项权限说明；用 overlay 的 `extraMetadata` 或现有发行配置覆盖产品描述和真实维护联系人。无需重写上游 package.json author。 | 原许可/作者归属、真实证书 issuer、现有权限用途描述保留。 | 查看打包后的 Info.plist、Windows 文件属性/安装器和包描述，应用名与系统权限项一致。未签名包不能宣称已签名。 |
 | D03 | `main.mjs` / `runtime.mjs` 已有 APP_NAME 或发行名可用处直接参数化；其余显示错误由小范围品牌资源导出覆盖。 | 不对用户文档、第三方异常或所有字符串做 replaceAll；IPC/错误码不变。 | 合成启动失败、缺引擎、退出和断连场景，标题与正文不再把本产品称 LegalWork。 |
-| D04 | 支持导出新文件名改用 `lexorder-support-*` / `lexorder-diagnostics-*`，标题用产品显示名；改 `support-bundle.mjs` 与 `main.mjs:404` 配套派生逻辑。 | header、format、schemaVersion 和采集内容原样兼容；不改变上传行为。 | 本地保存框默认名、导出文本头一致；旧诊断消费者仍可读取新文件。 |
+| D04 | 支持导出新文件名改用 `lexorder-support-*` / `lexorder-diagnostics-*`，标题用产品显示名；改 `support-bundle.mjs` 与 `apps/desktop/electron/main.mjs:404` 配套派生逻辑。 | header、format、schemaVersion 和采集内容原样兼容；不改变上传行为。 | 本地保存框默认名、导出文本头一致；旧诊断消费者仍可读取新文件。 |
 | D05 | 沿原生 HUD 既有初始化/状态数据带入显示名；英/德/中文文案采用同一品牌资源。录音请求和模型不兼容错误可使用等义无品牌表达。 | 不改变音频、模型格式检测或权限请求。 | 录音 HUD 打开、断连、不兼容模型三个分支；真实技术名称和错误含义仍准确。 |
 | D06 | 给既有宿主动作标题、Automation 恢复、Office/Actaport/电脑操作错误提供当前产品名。 | 不新增任何权限询问、确认步骤或检查名单；保留第三方真实名称。 | 当前动作数量和流程一致；用户能按说明在系统中找到实际安装的应用。 |
 | D07 | 在新安装证书生成配置上提供 Lexorder subject；OpenSSL 和 WebCrypto 两路径共用。卸载显示语句覆盖产品名，同时让既有卸载逻辑识别本发行新证书与已有旧证书。 | 不重写存量证书、不更改 registry GUID/旧文件名/指纹，不借品牌任务重建证书。 | 新安装证书显示、旧安装继续识别、两代证书的正常卸载均核对；只验显示不足以认定迁移完成。 |
@@ -39,10 +39,10 @@
 | U01 | 新增 Lexorder UI 品牌资源，在 `shell-config.tsx` 的默认 ShellConfig 层提供显示名与图标；已有组织 `branding` 继续最后覆盖，侧栏仍读取 `sidebarBrandName/sidebarBrandLogo`。 | 不重置用户/组织外观；`appName` 目前没有实际 HTML 标题消费者，不能拿它替代 U02。 | 无自定义、个人自定义、组织自定义三种配置均核对名称和图标优先级。 |
 | U02 | 在 Lexorder 构建包装或 Vite HTML 转换接点覆盖主 app、taskpane、overlay、live-overlay 的默认 title/favicon；兼顾主 app 与 Word add-in 两套构建入口。 | 保留 `session-page.tsx` 的案件/页面动态标题；原生生产窗口可接收到正确初始标题。 | 冷启动、会话打开、Office、录音两个悬浮页，浏览器及原生窗口标题均正确。 |
 | U03 | 新增 Lexorder 图形资源，由上述品牌配置选择；覆盖公开 logo 中实际“LegalWork”文字及本产品默认图标引用。 | 旧资源文件名、真实 Eigenwelt provider 图标和第三方品牌保留；不因文件名判定全部图形都错误。 | 检查侧栏、外观自定义预览、默认扩展及 favicon；正式图形需实际查看，本轮仅静态查引用。 |
-| U04 | 新增 zh/en/de 按 key 的品牌覆盖表，在 `i18n/index.ts:213-216,234-242,254-279` 现有查找/复数/插值接点消费。顺序建议：同语覆盖→同语原表→英文覆盖→英文原表。逐 key 核对审计列出的文案族。 | 键名、占位符、复数、语言设置键和回退契约保留；不全局 replaceAll。未加载语种不冒称默认可达。 | 三语主页/启动/帮助/设置/录音/错误路径，变量插值和复数正常；真实外部服务名称不被篡改。 |
-| U05 | `word-addin/office.ts:139-148` 的 OS 启动 URL 从同一发行协议生成，默认 `lexorder://open`；开发模式跟随发行配置。联动 S01/S02 的 manifest 和离线 shell。 | `openLegalworkApp` 函数名、旧入站协议兼容保留；内部 `legalwork://app/...` 导航另有解析器，不能一并重命名。 | 干净机器和装有旧客户端的机器，Office“打开应用”都定位本发行；加载项名称/帮助步骤一致。 |
+| U04 | 新增 zh/en/de 按 key 的品牌覆盖表，在 `apps/app/src/i18n/index.ts:213-216,234-242,254-279` 现有查找/复数/插值接点消费。顺序建议：同语覆盖→同语原表→英文覆盖→英文原表。逐 key 核对审计列出的文案族。 | 键名、占位符、复数、语言设置键和回退契约保留；不全局 replaceAll。未加载语种不冒称默认可达。 | 三语主页/启动/帮助/设置/录音/错误路径，变量插值和复数正常；真实外部服务名称不被篡改。 |
+| U05 | `apps/app/src/word-addin/office.ts:139-148` 的 OS 启动 URL 从同一发行协议生成，默认 `lexorder://open`；开发模式跟随发行配置。联动 S01/S02 的 manifest 和离线 shell。 | `openLegalworkApp` 函数名、旧入站协议兼容保留；内部 `legalwork://app/...` 导航另有解析器，不能一并重命名。 | 干净机器和装有旧客户端的机器，Office“打开应用”都定位本发行；加载项名称/帮助步骤一致。 |
 | U06 | 给录音/语音权限错误和三语权限指引插入实际 prod/dev 应用名；开发环境仍如实区分 Electron/终端。 | 系统权限名、权限申请次数和行为不变。 | 按提示能在 macOS 权限面板找到当前应用，不要求用户寻找不存在的 LegalWork。 |
-| U07 | 在新修订/评论/AI回复生成调用点传用户 reviewer 或 Lexorder 默认作者；覆盖 `word-document-tools.ts:113-114` 与 `artifact-docx-editor.tsx` 列出的 fallback。 | 已有作者、历史修订、用户填写 reviewer 不重写。和 H11 的脚本默认作者一起验收。 | 合成新文档、含历史修订文档、显式 reviewer 三种输入，检查输出作者和旧信息保留。 |
+| U07 | 在新修订/评论/AI回复生成调用点传用户 reviewer 或 Lexorder 默认作者；覆盖 `apps/app/src/word-addin/word-document-tools.ts:113-114` 与 `artifact-docx-editor.tsx` 列出的 fallback。 | 已有作者、历史修订、用户填写 reviewer 不重写。和 H11 的脚本默认作者一起验收。 | 合成新文档、含历史修订文档、显式 reviewer 三种输入，检查输出作者和旧信息保留。 |
 | U08 | 草稿卡的错误及 Add/Update/Added 文案改成明确三语 key，例如“添加到案件日历”“更新案件日历”；沿 U04 覆盖。 | `run("legalwork")` 是动作协议值，路由及状态不改。 | 新建、更新、已加入和失败四个状态，显示一致且动作仍到原案件日历。 |
 | U09 | 在会话向 provider-auth-modal 注入内置 Eigenwelt 登录 handler 的接点复用 `lexorderFlags.subscription`；false 不注入内置订阅推广，true 维持原功能。 | 不删除用户已配置的 provider、不更名 `eigenwelt` ID 或伪造为“律迹订阅”；不新增开关/门禁。 | 默认开关下常规模型连接不出现上游 Subscription 推广；用户配置的第三方服务仍能如实显示。 |
 | U10 | UI 支持菜单、加载恢复页、工单标题与 S04/桌面支持目标共用真实发行支持配置；未配置时保留本地帮助和诊断导出，不回退上游邮箱。 | 若用户显式使用 Eigenwelt 服务，其供应商支持须如实标明；不能只换标题继续发上游。现有流程不新增确认。 | 未登录、有旧上游账户、动态联系人缺失三种状态；显示对象与实际收件/服务目标一致。本轮不发送测试邮件。 |
@@ -51,12 +51,12 @@
 | U13 | 对审计列出的 runtime boot、route/settings、provider-auth、extensions、wiki 等 setError/setStatus/显示错误逐项抽出品牌覆盖 key，必要时使用明确无品牌措辞。 | `LegalworkServerClient`、HTTP 头、类型名和底层调用不改；不要替换外部服务原始报错内容。 | 用合成异常覆盖启动、连接、扩展与 wiki 路径，错误含义和恢复动作不变。 |
 | U14 | 在现有 Lexorder 资源层覆盖 browser-setup/skill-creator 的产品自称；会话复制/导出助手头读取产品显示名。服务端提示同 S05 协调。 | `legalwork_skill_*` 工具、技能 slug、内容来源和用户文本保留；不创建平行别名工具。 | 助手回答本产品使用问题、复制会话和导出时称谓一致，实际工具路由仍有效。 |
 | U15 | 在产品目录/文案覆盖层把 LegalMemory 明确描述为可选的第三方服务；保留真实服务名、供应商图标及官网，纠正“第一方/默认推荐”的语境。 | 不把提供者/服务 URL 改成虚构 Lexorder 服务；不新增许可白名单。 | 目录说明区分当前应用和服务提供者；未接入服务时不误导为已提供自有服务。 |
-| U16 | 模型目录设置中的产品名按 U04 覆盖；来源部分以 S06 记录的实际 catalog endpoint/配置为准。 | 不把真实 Eigenwelt 来源改字冒称 Lexorder；telemetry=false 不等于模型目录来源已替换。 | 显示的目录来源与实际请求目标一致；离线/默认关闭状态的说明准确。 |
+| U16 | 模型目录设置中的产品名按 U04 覆盖；来源部分以 S06 记录的实际 catalog endpoint/配置为准。 | 不把真实 Eigenwelt 来源改字冒称 Lexorder；telemetry=false 不等于模型目录来源已替换。 | 显示的目录来源与实际请求目标一致；离线/用户关闭在线更新状态的说明准确。 |
 
 ### 3.1 旧入口和真实认证名称的处理
 
 - `release-channels.ts` 是 legacy Tauri helper，`electron-alpha.ts` 的旧迁移节受 `electronMigrationAvailable:false` 隐藏，`web-unavailable-surface.tsx` 当前未见引用。若未来重新挂载这些用户入口，先沿 D01 发行配置生成下载链接；本轮不把它们算作当前默认自动更新问题。
-- `i18n/locales/en.ts:4844` 的 GitHub device 指引及 `7353-7355` 的 Google OAuth 说明必须与实际注册的 OAuth 客户端相符。如果仍使用上游客户端，就明确它的真实名称；只有更换了实际客户端配置后才同步改显示名称。不能仅将认证页面提示改为 Lexorder。
+- `apps/app/src/i18n/locales/en.ts:4844` 的 GitHub device 指引及 `7353-7355` 的 Google OAuth 说明必须与实际注册的 OAuth 客户端相符。如果仍使用上游客户端，就明确它的真实名称；只有更换了实际客户端配置后才同步改显示名称。不能仅将认证页面提示改为 Lexorder。
 - `legalwork://app/...` 是应用内帮助导航，`legalwork://open` 是 OS 启动链接，两者不是同一接点。仅后者按 U05/S02 改为发行协议。
 
 
@@ -87,7 +87,7 @@
 | 对应 ID | 逐条替换方案与接点 | 保持的行为及集成后核对（未执行） |
 | --- | --- | --- |
 | S01 | 给 `word-addin.ts` 的 manifest 生成函数传发行显示名、真实发布者、真实支持地址；覆盖 DisplayName/Description/GroupLabel/OpenPane/Tooltip 和清缓存回复。可复用同一新增品牌资源，不逐处硬写常量。 | 保留 manifest GUID 和 `LegalWork.*` XML resource ID 的配对；真实发行者未知时不能编造公司。核对 Word/Excel/PowerPoint 的生成 XML、图标与界面文案一致。 |
-| S02 | 离线 shell 在生成时内联显示名/协议/三语文本，与 U05 同源；`word-addin-shell.ts:169` 也生成 `lexorder://open`。按现有契约递增 `WORD_ADDIN_SHELL_VERSION`（基线为 6），利用 bootstrap 升级已缓存 shell；redirector 标题若调整，应配套维护当前 ETag/manifest 导航缓存策略。 | 离线页保持自包含；不依赖在线品牌请求，不只在相同 immutable URL 覆盖内容。分别核对新安装、旧缓存升级、server-down 打开按钮、dev/prod 协议。 |
+| S02 | 离线 shell 在生成时内联显示名/协议/三语文本，与 U05 同源；`apps/server/src/word-addin-shell.ts:169` 也生成 `lexorder://open`。按现有契约递增 `WORD_ADDIN_SHELL_VERSION`（基线为 6），利用 bootstrap 升级已缓存 shell；redirector 标题若调整，应配套维护当前 ETag/manifest 导航缓存策略。 | 离线页保持自包含；不依赖在线品牌请求，不只在相同 immutable URL 覆盖内容。分别核对新安装、旧缓存升级、server-down 打开按钮、dev/prod 协议。 |
 | S03 | 给 `emptyCalendar()` 的新 PRODID 输入发行生成器名，草稿和导出复用；与数据服务 X02 使用同一生成器身份。 | 只改新输出生成器头，不改 UID、TZID、附件 URI、`x-legalwork-*`、导入事件内容或历史材料。核对普通导出、草稿、再次导入及重复订阅不产生重复事件。 |
 | S04 | 让本产品支持入口/工单/联系人说明消费真实发行支持配置；保留原上游服务适配用于用户确实使用的第三方服务支持。目标未配置时走已有本地帮助/诊断能力，不把上游个人邮箱或平台作为本产品默认客服。 | 不能以改品牌为由扩大原认证允许目标、改 token 用途或新增白名单。也不能仅替换“发送给谁”的标题却仍发往原平台。与 U10/D04 联动，使用合成配置静态核对收件/请求目标，不在此任务发送工单。 |
 | S05 | 在现有 Lexorder 资源层或窄文本导出中维护产品自称与能力说明；插件初始化/会话创建时消费固定品牌提示，帮助路由复用现有 Lexorder 包和兼容 fallback。按审计 5.1 覆盖所有列出的插件组。 | 不重命名 plugin/tool/agent key，也不在会话进行中修改 system prompt。保留真实第三方身份、恢复 sentinel 及工具 schema；核对助手能按新 UI 标签给出正确步骤。 |
@@ -103,7 +103,7 @@
 
 | 对应 ID | 逐条替换方案 | 集成后核对及保留边界（未执行） |
 | --- | --- | --- |
-| X01 | `data-service/core/src/calendar/schema.ts:52` 的缺省输入与 `calendar/service.ts:25-28` 的任务导出采用 S11/S12 同一策略；同步路由已显式传值的 CalendarItemSchema 保持其语义。 | 订阅 feed 和本地导出对同一任务一致；不宣称每次同步创建都用省略默认，不改存量数据/明确时区/UID。 |
+| X01 | `data-service/core/src/calendar/schema.ts:52` 的缺省输入与 `data-service/core/src/calendar/service.ts:25-28` 的任务导出采用 S11/S12 同一策略；同步路由已显式传值的 CalendarItemSchema 保持其语义。 | 订阅 feed 和本地导出对同一任务一致；不宣称每次同步创建都用省略默认，不改存量数据/明确时区/UID。 |
 | X02 | `data-service/core/src/calendar/ical.ts:61,92` 的新 PRODID 与本地 S03 同源，从发行配置生成。 | 保留 `@legalwork` UID、`legalwork-file:`、附件与事件扩展；仅生成者元数据改名，不动 LICENSE。 |
 | X03 | Back Office 中“Update LegalWork”能力不匹配消息改为实际产品显示名或“请更新客户端”。 | 保留能力参数、conflict 状态码与校验逻辑；核对客户端确实收到同含义错误。 |
 | X04 | self-hosted HTTP 503、连接及恢复说明分别使用“本数据服务”“配置的平台”或真实平台显示名；文案与实际 `config.platformUrl()` 来源相符。 | 不把仍连接到 Eigenwelt 的平台改字冒称自有；保持连接配置、token 和镜像契约。部署该组件才核验，不推断默认桌面已启用它。 |
@@ -125,9 +125,32 @@
 - 安装器显示名、说明文案可覆盖；真实证书 issuer、OAuth client identity、第三方服务供应商和上游版权不能只做名称替换。
 
 
+
+## 7. 建议实施次序与交接边界
+
+| 次序 | 涉及 ID | 集成结果 |
+| --- | --- | --- |
+| 1 | D01/D09、U05、S01/S02、U10/S04、S11/S12/X01 | 先纠正下载/启动/支持目标与日期范围/省略时区行为，保持明确输入和已有合同 |
+| 2 | D02–D08、U01–U08/U11–U14、S03/S05/S07–S10 | 让 UI、权限、安装/导出、助手提示和新生成内容一致消费发行显示资源 |
+| 3 | H01–H13、U15/U16、S06 | 同步实际按钮/路径与帮助，明确真实来源/供应商及可用条件 |
+| 4 | D10/D11、X02–X07 | 按实际使用的反馈/开发演示/数据服务/CLI 分发入口完成条件覆盖 |
+
+以上次序用于安排工作，不增设任何门禁。跨条目的真实下载、支持、OAuth 与发行者配置尚未由本任务创建；字段不存在时由集成者在现有配置层补窄接点，保留已有 unavailable/本地帮助能力，不能杜撰目标值或要求用户通过新确认流程。
+
+### 7.1 可复核的交付范围
+
+- [BRAND-RESIDUE.md](../review/BRAND-RESIDUE.md) 的 59 组 ID 与本文件完整对应：D 11 组、U 16 组、H 13 组、S 12 组、X 7 组。
+- 本文件没有要求批量替换 (b) 包名、IPC、数据格式、历史 UID、OAuth/签名身份，也没有把 (c) 原版权当作待清除品牌。
+- 上述验收都是**待集成后执行的步骤**；LW-BRAND 没有改代码、运行产品测试/类型检查/构建、发布产品或发送反馈。
+- 基线为 `6284f44d98e7e7367c5a78664f96558800fadaa2`；收尾对照 main `effbcb279e3e8c1cd5683e908d5384d4079ba338` 未发现改变本结论的生产代码变化。发生并行更新的 14 份帮助已补核，其新命中为 (b) 数据/条件配置路径。
+- 独立静态复核已纠正默认在线目录状态、工单/联系人资格差异、开发名及模板预填 URL 表述。本方案仍明确保留现有产品功能与真实第三方来源。
+- 只有本任务新建的两份 Markdown 文档进入本任务提交；共享接线、现有 zh/en/de、main.mjs、builder、registration-points、INT4-REPORT 和已有手册均由集成者按具体条目处理。
+
+
 ## 进度（只追加）
 
 - 2026-12-07 · 阶段 2：桌面/安装/发行 D01–D10 方案与未执行验收步骤完成；下一步追加 UI、帮助、服务端/时区，同审计 ID 一一对应。
 - 2026-12-07 · 阶段 3：U01–U16 逐条接线方案完成，补充内部导航/OS 启动协议及真实 OAuth 客户端的区分；下一步追加帮助与服务端专项。
 - 2026-12-07 · 阶段 4：H01–H12 的替换/条件说明/作者方案完成，明确真实第三方主体与许可保留；下一步追加服务端与最终交接。
 - 2026-12-07 · 阶段 5：S01–S12、X01–X07 及 H13/D11 方案完成；明确工具端时区解析、Office 缓存升级与真实供应商身份，下一步仅核对文档对应及提交范围。
+- 2026-12-07 · 阶段 6：方案全部完成，59 组编号与审计清单一致；下一步为集成者按上表实施和验收，本任务没有待补方案。
