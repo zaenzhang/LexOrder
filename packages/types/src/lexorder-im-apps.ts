@@ -51,6 +51,21 @@ export type AppSettingsPatch = {
 };
 export type AppOperationInput = { platform: NotifyPlatform; expectedRevision: number };
 export type AppMatterSyncInput = AppOperationInput;
+/** A read-only preview binds confirmation to one saved calendar version and destination. */
+export type AppSyncTarget = {
+  operation: "todo" | "event"; targetKey: string;
+  calendarId: string; operatorId: string; assigneeIds: string[];
+};
+export type AppMatterSyncPreview = {
+  platform: NotifyPlatform; workspaceId: string; expectedRevision: number; from: string; through: string;
+  targets: AppSyncTarget[];
+  items: { sourceId: string; sourceVersion: string; itemId: string; itemRevision: number;
+    occurrenceId: string | null; title: string; startAt: string; endAt: string; dueAt: string; timeZone: string }[];
+  notes: string[];
+};
+export type AppItemSyncInput = AppOperationInput & {
+  sourceId: string; sourceVersion: string; operation: "todo" | "event"; targetKey: string;
+};
 export type AppSyncResolutionInput = AppOperationInput & {
   sourceId: string; operation: "todo" | "event";
   /** Existing remote record, or null after the user found no record at the destination. */

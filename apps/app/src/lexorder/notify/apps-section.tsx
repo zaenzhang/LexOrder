@@ -168,7 +168,8 @@ function AppChannelForm({ client, channel, revision, onSaved, onRefresh }: {
           </div>
           <fieldset className="min-w-0 space-y-2">
             <legend className="mb-2 text-sm font-medium">同步内容</legend>
-            {contentOptions.map(option => <div key={option.key} className="flex items-center gap-3">
+            {contentOptions.filter(option => option.key !== "todos" || channel.capabilities.sendTodo.supported)
+              .filter(option => option.key !== "events" || channel.capabilities.syncEvent.supported).map(option => <div key={option.key} className="flex items-center gap-3">
               <Checkbox id={`${id}-${option.key}`} checked={content[option.key]} disabled={request.busy}
                 onCheckedChange={checked => change({ content: { ...content, [option.key]: checked } })} />
               <Label htmlFor={`${id}-${option.key}`}>{option.label}</Label>
@@ -200,11 +201,11 @@ function AppChannelForm({ client, channel, revision, onSaved, onRefresh }: {
             <Input id={`${id}-detail`} type="url" value={values.detailUrl} maxLength={2048} spellCheck={false}
               placeholder="填写实际可访问的业务详情页" onChange={event => change({ detailUrl: event.currentTarget.value })} />
           </div>}
-          <div className="space-y-2">
+          {channel.capabilities.readGroupMessages.supported && <div className="space-y-2">
             <Label htmlFor={`${id}-group`}>默认读取群 ID</Label>
             <Input id={`${id}-group`} value={values.groupId} maxLength={512} spellCheck={false}
               onChange={event => change({ groupId: event.currentTarget.value })} />
-          </div>
+          </div>}
           <div className="space-y-1 text-sm text-[var(--lw-text-secondary)]">
             <p>待办：{channel.capabilities.sendTodo.detail}</p>
             <p>日历：{channel.capabilities.syncEvent.detail}</p>
@@ -233,7 +234,7 @@ function AppChannelForm({ client, channel, revision, onSaved, onRefresh }: {
   </LayoutSection>;
 }
 
-function AppsSettings({ client }: { client: LegalworkServerClient }) {
+function AppsSettings({ client, platform }: { client: LegalworkServerClient; platform?: NotifyPlatform }) {
   const cache = useQueryClient();
   const queryKey = notifyAppsSettingsKey(client);
   const query = useQuery({ queryKey, queryFn: ({ signal }) => getNotifyAppsSettings(client, signal) });
@@ -250,13 +251,13 @@ function AppsSettings({ client }: { client: LegalworkServerClient }) {
     {query.isPending && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在读取自建应用设置…</p>}
     {query.isError && <LayoutSectionItem className="min-w-0 wrap-anywhere"><p role="alert" className="wrap-anywhere text-sm text-destructive">{notifyAppsRequestError(query.error)}</p>
       <Button type="button" variant="outline" onClick={() => void query.refetch()}>{notifyAppsText("lexorder.im_apps.reload")}</Button></LayoutSectionItem>}
-    {view ? view.channels.map(channel => <AppChannelForm key={channel.platform} client={client} channel={channel}
+    {view ? view.channels.filter(channel => !platform || channel.platform === platform).map(channel => <AppChannelForm key={channel.platform} client={client} channel={channel}
       revision={view.revision} onSaved={saved} onRefresh={refresh} />) : null}
   </LayoutSection>;
 }
 
-export function NotifyAppsSection({ client }: { client: LegalworkServerClient }) {
-  return <AppsSettings key={`${client.baseUrl}:${client.credentialScope}`} client={client} />;
+export function NotifyAppsSection({ client, platform }: { client: LegalworkServerClient; platform?: NotifyPlatform }) {
+  return <AppsSettings key={`${client.baseUrl}:${client.credentialScope}:${platform}`} client={client} platform={platform} />;
 }
 
 function SyncResultRow({ item, busy, onResolve }: {

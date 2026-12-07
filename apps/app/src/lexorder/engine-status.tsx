@@ -28,7 +28,9 @@ function displayTime(value: string): string {
 }
 
 /** Mount beside PacksSection's existing package rows; it uses the same server client. */
-export function EngineStatusSection({ client, workspaceId }: { client: LegalworkServerClient; workspaceId: string }) {
+export function EngineStatusSection({ client, workspaceId, controls = false }: {
+  client: LegalworkServerClient; workspaceId: string; controls?: boolean;
+}) {
   const switchId = useId();
   const queryClient = useQueryClient();
   const query = useQuery({
@@ -51,7 +53,7 @@ export function EngineStatusSection({ client, workspaceId }: { client: Legalwork
   return <LayoutSection>
     <LayoutSectionHeader><LayoutSectionTitle>{t("lexorder.engine.title")}</LayoutSectionTitle></LayoutSectionHeader>
     <LayoutSectionItem>
-      <LayoutSectionItemHeader>
+      {controls && <LayoutSectionItemHeader>
         <LayoutSectionItemTitle><label htmlFor={switchId}>{t("lexorder.engine.enabled")}</label></LayoutSectionItemTitle>
         <LayoutSectionItemDescription>默认开启。使用引擎工具时，每个案件单独连接。</LayoutSectionItemDescription>
         <LayoutSectionItemHeaderActions>
@@ -59,12 +61,13 @@ export function EngineStatusSection({ client, workspaceId }: { client: Legalwork
             disabled={!status || save.isPending}
             onCheckedChange={enabled => save.mutate(enabled)} />
         </LayoutSectionItemHeaderActions>
-      </LayoutSectionItemHeader>
+      </LayoutSectionItemHeader>}
+      {!controls && <p className="text-sm text-muted-foreground">使用引擎工具时按案连接。安装、配置和连接状态以本次读取为准；手动停用在高级设置中。</p>}
       {query.isPending && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在读取引擎状态…</p>}
       {query.isError && <p role="alert" className="text-sm text-destructive">{observedAt
         ? t("lexorder.engine.status_stale", { time: displayTime(observedAt) })
         : t("lexorder.engine.status_unavailable")}</p>}
-      {query.isError && !status?.enabled && <Button type="button" variant="outline" disabled={save.isPending}
+      {controls && query.isError && !status?.enabled && <Button type="button" variant="outline" disabled={save.isPending}
         onClick={() => save.mutate(false)}>{t("lexorder.engine.disable")}</Button>}
       {save.isPending && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在保存引擎开关…</p>}
       {save.isSuccess && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">引擎开关已保存。</p>}

@@ -7,7 +7,8 @@ Open **Settings** using the gear at the bottom left, directly above your account
 | Section | Purpose |
 | --- | --- |
 | Account (when enabled) | Optional third-party Eigenwelt firm sign-in and organization context; hidden in the default Lexorder distribution. |
-| AI Providers | Connect, inspect, replace or disconnect model credentials and configure model-related options. |
+| AI Providers | Connect, inspect, replace or disconnect model credentials; choose the download source under 下载与离线导入 and manage OCR services and local models. |
+| Billing settings | Existing billing preferences and Firm billing and payment account. Matter billing stays on Project Home. |
 | Tabular Review | Default review mode, models and minimum answer probability for new reviews. |
 | Recorder | Transcription models/source, language, dictation and meeting settings. See [Recorder settings](recorder-settings.md). |
 | Office Add-ins | Install/manage the local Word, Excel and PowerPoint add-ins on supported desktops. |
@@ -16,12 +17,28 @@ Open **Settings** using the gear at the bottom left, directly above your account
 | Notifications | Task arrivals, due/overdue reminders, notification scope and system/badge delivery. |
 | Tool Permissions | Which tool actions may proceed automatically or require approval, across workspaces. |
 | Customization | App language, task suggestions and display of reasoning. Appearance, project defaults, branding and new-window choices depend on the build. |
-| Secrets | Browser passwords and environment variables for services and integrations. |
-| Privacy | Online model-catalog updates. |
+| Secrets | Browser passwords and environment variables for services and integrations, plus Lexorder engine installation and usage status. |
+| Privacy | Data destinations and save locations, alongside online model-catalog updates. |
+| Advanced | The Enable Lexorder engine switch and the advanced options available in this build. |
 | Updates | Version/channel, update checks, download and install/restart controls. |
 | Permissions | Authorized folders and file access for the selected workspace. |
 
 **Evaluations** and **Workflows** have main-sidebar entries. The separate Language/Appearance and Recovery routes are not normal sidebar sections in this build. Advanced and Debug screens are diagnostic surfaces; Debug is shown in developer mode. Old translation keys for cloud sections, theme controls or other screens do not establish a visible menu item.
+
+## Matter resources and service settings
+
+Customization contains appearance, language, project metadata template, workspace window behavior, task suggestions, Show costs and Show reasoning. **Common practice region** supplies resources outside a matter; confirm a new matter's forum and choose governing law separately.
+
+| Action | Entry |
+| --- | --- |
+| Browse legal resources, change the scope for this action or inspect coverage | **Wiki → 法律资料**. The 法规库高级设置 section holds the external statute directory; it applies to individual statute lookups and short quotation checks. Matter cite checks keep the bundled version library. |
+| Save a mainland database login | **Integrations → Legal databases → 北大法宝 / 威科先行 / 元典智库**. The resource directory uses the same saved login record; 返回原事项 returns to its scope and filters. Saved credentials do not verify a subscription or full-text access. |
+| Inspect installed packages | **Integrations → Installed → package name**. Optional Chinese skills and workflows are previewed and installed explicitly in their existing libraries. |
+| Configure mail, group notifications or enterprise apps | **Integrations → Communication → 邮箱账号**, or **飞书 / 钉钉 / 企业微信 → 群提醒 / 企业应用**. Case actions remain in the selected matter. |
+| Configure tracking and litigation monitoring | **Integrations → 快递查询 → 快递鸟 / 快递 100**, or **涉诉查询 → 元典开放平台**. Each vendor has independent credentials. Automatic queries require separately saved matter grants for 快递鸟 or 元典; 快递 100 is manual only. |
+| Configure firm OA or process associations and conflicts | **Integrations → 案件同步 → 律所 OA** saves the connection. 在后台处理案件关联与同步记录 opens operations in Back Office; 返回原位置 restores the original location. |
+
+View engine status in **Secrets → Lexorder engine**. **高级设置** opens **Advanced → Enable Lexorder engine** for manual control. An unset server preference defaults to enabled and preserves an explicit saved disable; actual installation and an on-demand matter connection are still required.
 
 ## Account and firm-managed controls
 

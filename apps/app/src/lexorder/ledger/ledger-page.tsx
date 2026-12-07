@@ -1,6 +1,7 @@
-import { useDeferredValue, useId, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Upload } from "lucide-react";
+import { ArrowLeft, Download, Upload } from "lucide-react";
+import { t } from "@/i18n";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,7 +49,18 @@ function FilterSelect({ value, label, all, options, onChange }: {
   </div>;
 }
 
-function LedgerRows({ rows, onOpenMatter }: { rows: MatterLedgerRow[]; onOpenMatter?: (workspaceId: string) => void }) {
+function LedgerRows({ rows, onOpenMatter, focusMatterId }: {
+  rows: MatterLedgerRow[];
+  onOpenMatter?: (workspaceId: string) => void;
+  focusMatterId?: string | null;
+}) {
+  const buttons = useRef(new Map<string, HTMLButtonElement>());
+  const focused = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focusMatterId) { focused.current = null; return; }
+    const target = buttons.current.get(focusMatterId);
+    if (target && focused.current !== focusMatterId) { target.focus(); focused.current = focusMatterId; }
+  }, [focusMatterId, rows]);
   return <Table containerClassName="rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)]" className="min-w-max">
     <TableHeader><TableRow className="bg-[var(--lw-sunken)]">
       {headings.map(heading => <TableHead key={heading} scope="col">{p6Text(heading)}</TableHead>)}
@@ -60,6 +72,7 @@ function LedgerRows({ rows, onOpenMatter }: { rows: MatterLedgerRow[]; onOpenMat
         <TableCell className="max-w-56 whitespace-normal">
           {onOpenMatter
             ? <Button type="button" variant="link" className="h-auto whitespace-normal p-0 text-start"
+                ref={element => { if (element) buttons.current.set(row.workspaceId, element); else buttons.current.delete(row.workspaceId); }}
                 onClick={() => onOpenMatter(row.workspaceId)}>{row.name}</Button>
             : <span className="font-medium">{row.name}</span>}
           <P6Sources basis={[row.basis, ...row.notes]} links={row.sourceUrls} />
@@ -99,16 +112,22 @@ function ImportSummary({ result }: { result: MatterLedgerImportResult }) {
   </div>;
 }
 
-export function LedgerPage({ client, onOpenMatter }: {
+export function LedgerPage({ client, onOpenMatter, filterValues, onFiltersChange, onBack, focusMatterId }: {
   client: LegalworkServerClient;
   onOpenMatter?: (workspaceId: string) => void;
+  filterValues?: LedgerFilters;
+  onFiltersChange?: (filters: LedgerFilters) => void;
+  onBack?: () => void;
+  focusMatterId?: string | null;
 }) {
   const queryClient = useQueryClient();
-  const [stage, setStage] = useState("");
-  const [assignee, setAssignee] = useState("");
-  const [search, setSearch] = useState("");
+  const [localFilters, setLocalFilters] = useState(emptyFilters);
+  const { stage, assignee, query: search } = filterValues ?? localFilters;
+  const changeFilters = (filters: LedgerFilters) => { setLocalFilters(filters); onFiltersChange?.(filters); };
   const query = useDeferredValue(search.trim());
   const fileInput = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const entered = useRef(false);
   const filters = { stage, assignee, query };
   const usingFilters = Boolean(stage || assignee || query);
   const key = p6QueryKey(client, "ledger");
@@ -124,6 +143,11 @@ export function LedgerPage({ client, onOpenMatter }: {
     retry: false,
   });
   const ledger = usingFilters ? filtered : inventory;
+  useEffect(() => {
+    if (!onBack || entered.current || focusMatterId && !ledger.isSuccess) return;
+    if (!focusMatterId || !ledger.data?.rows.some(row => row.workspaceId === focusMatterId)) heading.current?.focus();
+    entered.current = true;
+  }, [onBack, focusMatterId, ledger.isSuccess, ledger.data]);
   const importFile = useMutation({
     mutationFn: (file: File) => {
       if (file.size === 0 || file.size > 5 * 1024 * 1024 || !/\.(csv|xlsx)$/i.test(file.name)) {
@@ -140,7 +164,10 @@ export function LedgerPage({ client, onOpenMatter }: {
   const busy = importFile.isPending || exportFile.isPending;
   return <section className="mx-auto min-h-0 min-w-0 w-full max-w-[100rem] flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="font-heading text-2xl font-semibold">{p6Text("lexorder.p6.ledger.title")}</h1>
+      <div className="flex min-w-0 items-center gap-2">
+        {onBack && <Button type="button" variant="ghost" size="icon-sm" onClick={onBack} aria-label={t("common.back")}><ArrowLeft /></Button>}
+        <h1 ref={heading} tabIndex={-1} className="font-heading text-2xl font-semibold">{p6Text("lexorder.p6.ledger.title")}</h1>
+      </div>
       <div className="flex flex-wrap gap-2">
         <Input ref={fileInput} className="hidden" type="file" accept=".csv,.xlsx" aria-label={p6Text("lexorder.p6.ledger.import")}
           onChange={event => {
@@ -159,12 +186,12 @@ export function LedgerPage({ client, onOpenMatter }: {
     </header>
     <div className="flex flex-wrap items-end gap-3">
       <Label className="grid min-w-48 flex-1 gap-2">{p6Text("lexorder.p6.ledger.search")}
-        <Input type="search" value={search} onChange={event => setSearch(event.currentTarget.value)}
+        <Input type="search" value={search} onChange={event => changeFilters({ stage, assignee, query: event.currentTarget.value })}
           placeholder={p6Text("lexorder.p6.ledger.search_hint")} />
       </Label>
-      <FilterSelect value={stage} onChange={setStage} options={stages} label={p6Text("lexorder.p6.ledger.stage")}
+      <FilterSelect value={stage} onChange={stage => changeFilters({ stage, assignee, query: search })} options={stages} label={p6Text("lexorder.p6.ledger.stage")}
         all={p6Text("lexorder.p6.ledger.all_stages")} />
-      <FilterSelect value={assignee} onChange={setAssignee} options={assignees} label={p6Text("lexorder.p6.ledger.assignee")}
+      <FilterSelect value={assignee} onChange={assignee => changeFilters({ stage, assignee, query: search })} options={assignees} label={p6Text("lexorder.p6.ledger.assignee")}
         all={p6Text("lexorder.p6.ledger.all_assignees")} />
     </div>
     {importFile.isError && <P6Error title={p6Text("lexorder.p6.ledger.import_failed")} error={importFile.error} />}
@@ -177,7 +204,7 @@ export function LedgerPage({ client, onOpenMatter }: {
         <summary className="cursor-pointer">{p6Text("lexorder.p6.ledger.issues")}</summary>
         <P6Notes notes={ledger.data.issues.map(issue => issue.name + " · " + issue.message)} />
       </details>}
-      {ledger.data.rows.length > 0 ? <LedgerRows rows={ledger.data.rows} onOpenMatter={onOpenMatter} />
+      {ledger.data.rows.length > 0 ? <LedgerRows rows={ledger.data.rows} onOpenMatter={onOpenMatter} focusMatterId={focusMatterId} />
         : <p role="status" className="text-sm text-[var(--lw-text-secondary)]">
           {p6Text(usingFilters ? "lexorder.p6.ledger.empty" : "lexorder.p6.ledger.no_cases")}
         </p>}

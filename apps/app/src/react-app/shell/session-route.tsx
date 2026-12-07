@@ -1,5 +1,4 @@
 import { FinanceLedgerPage } from "@/lexorder/ledger/finance-ledger-page";
-import { LedgerPage } from "@/lexorder/ledger/ledger-page";
 import { SmsInbox } from "@/lexorder/sms/sms-inbox";
 import { TodayPage } from "@/lexorder/watch/today-page";
 import { p6Text } from "@/lexorder/p6-ui";
@@ -2912,7 +2911,7 @@ export function SessionRoute() {
             <p>{t("timeWorkspace.trackingOff")}</p>
             <Button variant="outline" size="sm" onClick={() => navigate("/settings/time-tracking")}>{t("timesheets.ai_settings")}</Button>
           </div>
-        ) : backOfficePage ? (client ? <BackOfficePage client={client} /> : <PageLoading><PageLoadingSpinner /></PageLoading>) : openingWiki ? <PageLoading role="status" aria-label={t("wiki.loading")}><PageLoadingSpinner /></PageLoading>
+        ) : backOfficePage ? (client ? <BackOfficePage client={client} onOpenMatter={openLexorderMatter} /> : <PageLoading><PageLoadingSpinner /></PageLoading>) : openingWiki ? <PageLoading role="status" aria-label={t("wiki.loading")}><PageLoadingSpinner /></PageLoading>
         : showWikis && (manageWikis || !activeWiki) ? <WikiManager client={client} serverUrl={baseUrl} workspaces={sidebarWorkspaces} onChanged={() => void refreshRouteState()} onOpen={openWikiWorkspace} onNewChat={handleOpenWikiSession} /> : scheduledPage ? (
           <ScheduledTasksPage client={client}
             projects={[...projectPickerWorkspaces].sort((a, b) => Number(b.id === selectedWorkspaceId) - Number(a.id === selectedWorkspaceId)).map(workspace => ({ id: workspace.id, name: workspace.preset === "main-assistant" ? assistant.data?.profile.name ?? t("assistant.title") : workspace.displayNameResolved || workspace.name || workspace.id, assistant: workspace.preset === "main-assistant", assistantIcon: assistant.data?.profile.icon }))}
@@ -2927,9 +2926,8 @@ export function SessionRoute() {
           client
             ? <FinanceLedgerPage client={client} onOpenMatter={openLexorderMatter} />
             : <PageLoading><PageLoadingSpinner /></PageLoading>
-        ) : lexorderPage === "ledger" || lexorderPage === "today" || lexorderPage === "sms" ? (
-          client ? lexorderPage === "ledger" ? <LedgerPage client={client} onOpenMatter={openLexorderMatter} />
-            : lexorderPage === "today" ? <TodayPage client={client} onOpenMatter={openLexorderMatter} />
+        ) : lexorderPage === "today" || lexorderPage === "sms" ? (
+          client ? lexorderPage === "today" ? <TodayPage client={client} onOpenMatter={openLexorderMatter} />
             : <main className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-8">
                 <div className="mx-auto max-w-3xl space-y-4">
                   <h1 className="font-heading text-2xl font-semibold">{p6Text("lexorder.p6.sms.title")}</h1>
