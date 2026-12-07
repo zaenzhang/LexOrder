@@ -10,7 +10,7 @@ export async function assertManagedCommandIntegration(client: OpenCodeClient, lo
   const plugins = (await client.plugin.list({ location })).data;
   if (!plugins.some(plugin => plugin.id === commandSettingsRpc.id && plugin.state.status === "active")
     || plugins.some(plugin => plugin.id === "opencode.config.command")) {
-    throw new ApiError(503, "managed_commands_unavailable", "LegalWork's managed command integration is not ready. Reload the engine before running this shortcut so its shell steps use this chat's permissions and sandbox.");
+    throw new ApiError(503, "managed_commands_unavailable", "Lexorder's managed command integration is not ready. Reload the engine before running this shortcut so its shell steps use this chat's permissions and sandbox.");
   }
 }
 

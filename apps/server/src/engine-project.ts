@@ -31,7 +31,7 @@ function projectFileFailure(error: unknown, directory: string): string | undefin
   if (!("path" in error) || typeof error.path !== "string") return;
   const path = relative(directory, error.path);
   if (isAbsolute(path) || path === ".." || path.startsWith("../") || path.startsWith("..\\")) return;
-  return "LegalWork cannot access or update this project's settings. Reconnect the project folder and allow access to its .opencode folder, then refresh. Other projects remain available.";
+  return "Lexorder cannot access or update this project's settings. Reconnect the project folder and allow access to its .opencode folder, then refresh. Other projects remain available.";
 }
 
 async function readRecord(config: ServerConfig, workspace: WorkspaceInfo, directory: string): Promise<ProjectRecord> {
@@ -67,11 +67,11 @@ async function projectionStatus(record: ProjectRecord): Promise<EngineProjectSta
   if (!record.projection) {
     const candidates = names.map(name => join(record.directory, ".opencode", name));
     const occupied = await Promise.all(candidates.map(path => lstat(path).then(() => true, error => { if (missing(error)) return false; throw error; })));
-    return occupied.every(Boolean) ? { diagnostic: "Both native OpenCode files inside .opencode are already authored. Preserve them and reserve .opencode/opencode.json or .opencode/opencode.jsonc for LegalWork's generated project settings." } : {};
+    return occupied.every(Boolean) ? { diagnostic: "Both native OpenCode files inside .opencode are already authored. Preserve them and reserve .opencode/opencode.json or .opencode/opencode.jsonc for Lexorder's generated project settings." } : {};
   }
   try {
     if (digest(await readFile(record.projection.path, "utf8")) !== record.projection.digest) {
-      return { path: record.projection.path, diagnostic: "The LegalWork-generated OpenCode file was changed outside LegalWork. Preserve your edits by moving them into another native OpenCode config file, then remove this generated file and retry." };
+      return { path: record.projection.path, diagnostic: "The Lexorder-generated OpenCode file was changed outside Lexorder. Preserve your edits by moving them into another native OpenCode config file, then remove this generated file and retry." };
     }
     return { path: record.projection.path };
   } catch (error) { if (missing(error)) return {}; throw error; }
@@ -231,14 +231,14 @@ async function writeProjectProjection(config: ServerConfig, workspace: Workspace
   const opencodeDirectory = join(directory, ".opencode");
   const opencode = await lstat(opencodeDirectory).catch(error => { if (missing(error)) return undefined; throw error; });
   if (opencode && (!opencode.isDirectory() || opencode.isSymbolicLink())) {
-    throw new ApiError(409, "project_engine_configuration_conflict", "The project's .opencode path must be an ordinary folder before LegalWork can own its generated settings.");
+    throw new ApiError(409, "project_engine_configuration_conflict", "The project's .opencode path must be an ordinary folder before Lexorder can own its generated settings.");
   }
   // Earlier migration builds created a visible root config. Retire only an
   // unchanged, receipt-owned file, preserving its full private original.
   const existing = await readRecord(config, workspace, directory);
   if (existing.projection && dirname(existing.projection.path) === directory) await archiveNativeProjectProjection(config, workspace);
   const privateDirectory = join(runtimeStorageDir(config), "native-config-strings");
-  if (privateDirectory.includes("}")) throw new ApiError(409, "native_config_reference_path", "The private LegalWork configuration path contains a closing brace, which OpenCode file references cannot represent. Choose another LegalWork data folder.");
+  if (privateDirectory.includes("}")) throw new ApiError(409, "native_config_reference_path", "The private Lexorder configuration path contains a closing brace, which OpenCode file references cannot represent. Choose another Lexorder data folder.");
   await mkdir(privateDirectory, { recursive: true, mode: 0o700 });
   const published = new Map<string, Promise<void>>();
   const reference = async (value: unknown): Promise<unknown> => {
@@ -271,7 +271,7 @@ async function writeProjectProjection(config: ServerConfig, workspace: Workspace
             try { await link(temporary, path); }
             catch (error) {
               if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
-              if (await readFile(path, "utf8") !== content) throw new ApiError(409, "native_config_library_changed", "A private shared configuration value was changed outside LegalWork. Restore the private library before running the engine.");
+              if (await readFile(path, "utf8") !== content) throw new ApiError(409, "native_config_library_changed", "A private shared configuration value was changed outside Lexorder. Restore the private library before running the engine.");
             }
           } finally { await rm(temporary, { force: true }); }
         })();
@@ -307,7 +307,7 @@ async function writeProjectProjection(config: ServerConfig, workspace: Workspace
         if (record.projection?.path !== path || !current?.startsWith(generatedHeader)) return false;
         try { recoveryBackup = await preserveDivergedProjection(config, workspace, currentBytes); }
         catch {
-          throw new ApiError(409, "project_engine_configuration_conflict", "LegalWork could not back up this project's generated settings before repairing them. Check available disk space and access to LegalWork's data folder, then retry. The existing file has been preserved.");
+          throw new ApiError(409, "project_engine_configuration_conflict", "Lexorder could not back up this project's generated settings before repairing them. Check available disk space and access to Lexorder's data folder, then retry. The existing file has been preserved.");
         }
         const after = await lstat(path);
         if (!before || !after.isFile() || after.isSymbolicLink() || before.dev !== after.dev || before.ino !== after.ino
@@ -340,8 +340,8 @@ async function writeProjectProjection(config: ServerConfig, workspace: Workspace
     if (written) return path;
   }
   throw new ApiError(409, "project_engine_configuration_conflict", record.projection
-    ? "The LegalWork-generated OpenCode file contains edits. Preserve them in an authored config file, remove the generated file and retry."
-    : "Both native OpenCode files inside .opencode are authored. Keep them intact and reserve .opencode/opencode.json or .opencode/opencode.jsonc for LegalWork's generated project settings.",
+    ? "The Lexorder-generated OpenCode file contains edits. Preserve them in an authored config file, remove the generated file and retry."
+    : "Both native OpenCode files inside .opencode are authored. Keep them intact and reserve .opencode/opencode.json or .opencode/opencode.jsonc for Lexorder's generated project settings.",
   { directory, paths: candidates });
   });
 }

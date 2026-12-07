@@ -306,19 +306,19 @@ function planPluginFiles(files: PackageFiles, root: string, target: { provider: 
       .replace(/\$\{CLAUDE_SKILL_DIR\}/g, join(absoluteBundle, dirname(sourcePath)))
       .replace(/\$\{CLAUDE_PROJECT_DIR\}/g, workspaceRoot)
       .replace(/\$\{(?:CLAUDE_)?PLUGIN_DATA\}/g, absoluteData);
-    if (/\$\{CLAUDE_(SESSION_ID|EFFORT)\}|!`/.test(body)) warnings.push(`${type} ${originalName}: Claude runtime substitutions and dynamic commands will not run in LegalWork.`);
+    if (/\$\{CLAUDE_(SESSION_ID|EFFORT)\}|!`/.test(body)) warnings.push(`${type} ${originalName}: Claude runtime substitutions and dynamic commands will not run in Lexorder.`);
     // Links and code paths retain a usable location even when outside a skill's folder.
     body = body.replace(/\]\((\.\.?\/[^)]+)\)/g, (_, relative: string) => `](${join(absoluteBundle, dirname(sourcePath), relative).replace(/\\/g, "/")})`);
     body += `\n\nImported package resources: ${absoluteBundle.replace(/\\/g, "/")}. Resolve package-relative paths there.\n`;
-    if (components.some(entry => entry.type === "mcp")) body += "\nImported connector names are listed in the package's LegalWork import report.\n";
-    if (str(parsed.data.model) && !str(parsed.data.model)?.includes("/")) warnings.push(`${type} ${originalName}: the source model "${str(parsed.data.model)}" will not be selected automatically. LegalWork's current model will be used instead.`);
+    if (components.some(entry => entry.type === "mcp")) body += "\nImported connector names are listed in the package's Lexorder import report.\n";
+    if (str(parsed.data.model) && !str(parsed.data.model)?.includes("/")) warnings.push(`${type} ${originalName}: the source model "${str(parsed.data.model)}" will not be selected automatically. Lexorder's current model will be used instead.`);
     const unsupportedExecution = {
       "allowed-tools": "tool restrictions", "disable-model-invocation": "manual-only invocation", context: "separate execution context",
       hooks: "automatic hooks", permissionMode: "permission mode", skills: "automatic skill loading", mcpServers: "embedded connector declarations",
     };
     const ignored = Object.entries(unsupportedExecution).filter(([field]) => parsed.data[field]).map(([, label]) => label);
-    if (target.provider === "legalwork" && ignored.length) warnings.push(`${type} ${originalName}: ${ignored.join(", ")} will not carry over. LegalWork's own execution and tool permissions apply.`);
-    if (target.provider !== "legalwork" && ignored.length) requirements.push({ kind: "permission", name: originalName, code: "execution_semantics", required: Boolean(parsed.data["allowed-tools"] || parsed.data["disable-model-invocation"] || parsed.data.context), status: parsed.data["allowed-tools"] || parsed.data["disable-model-invocation"] || parsed.data.context ? "blocked" : "changed", message: `${originalName} requires ${ignored.join(", ")}. LegalWork cannot preserve this behavior; adapt the skill before using it here.` });
+    if (target.provider === "legalwork" && ignored.length) warnings.push(`${type} ${originalName}: ${ignored.join(", ")} will not carry over. Lexorder's own execution and tool permissions apply.`);
+    if (target.provider !== "legalwork" && ignored.length) requirements.push({ kind: "permission", name: originalName, code: "execution_semantics", required: Boolean(parsed.data["allowed-tools"] || parsed.data["disable-model-invocation"] || parsed.data.context), status: parsed.data["allowed-tools"] || parsed.data["disable-model-invocation"] || parsed.data.context ? "blocked" : "changed", message: `${originalName} requires ${ignored.join(", ")}. Lexorder cannot preserve this behavior; adapt the skill before using it here.` });
     if (target.provider !== "legalwork") requirements.push(...instructionRequirements(originalName, raw, type));
     const content = buildFrontmatter({ ...parsed.data, name: installedName }) + "\n" + body;
     memberships.push({ configObjectId: key, configObject: { id: key, objectType: type, title: installedName, description: str(parsed.data.description) ?? originalName, currentRelativePath: destination, status: "active", updatedAt: null, latestVersion: { id: createHash("sha256").update(raw).digest("hex"), rawSourceText: content, normalizedPayloadJson: null } } });
@@ -379,7 +379,7 @@ function planPluginFiles(files: PackageFiles, root: string, target: { provider: 
     }
     const portableConnector = portableNames.has(serverName) && target.provider !== "legalwork";
     let portableError = portableConnector ? portableEntryError(original) : undefined;
-    if (portableNames.has(serverName) && original.type === "sse") portableError = "LegalWork cannot preserve the required SSE-first transport for this portable connector. Obtain a Streamable HTTP configuration instead.";
+    if (portableNames.has(serverName) && original.type === "sse") portableError = "Lexorder cannot preserve the required SSE-first transport for this portable connector. Obtain a Streamable HTTP configuration instead.";
     if (portableError) { connectorChecks.push({ name: serverName, installedName, status: "blocked", code: "portable_entry", message: portableError }); continue; }
     const imported = normalizeImportedConnector(original, warnings, target.provider);
     const expanded = portableConnector ? { ...imported, ...Object.fromEntries(["args", "env", "cwd"].filter(key => imported[key] !== undefined).map(key => [key, expandRoot(imported[key], absoluteBundle, absoluteData)])) } : expandRoot(imported, absoluteBundle);
@@ -436,13 +436,13 @@ function planPluginFiles(files: PackageFiles, root: string, target: { provider: 
     workflows: "Platform workflow definitions", userConfig: "Provider setup forms", channels: "Provider message channels", themes: "Themes", monitors: "Background monitors", evals: "Evaluation runners",
   };
   const hasBehavior = (field: string) => Boolean(manifest[field] || (field === "hooks" && files.has("hooks/hooks.json")) || (field === "lspServers" && files.has(".lsp.json")) || (field === "settings" && files.has("settings.json")) || [...files.keys()].some(path => path.startsWith(`${field === "outputStyles" ? "output-styles" : field}/`)));
-  for (const [field, label] of Object.entries(unsupported)) if (target.provider === "legalwork" && hasBehavior(field)) warnings.push(`${label} (${field}) will not run in LegalWork. Their source files will be saved without activating them.`);
-  if (manifest.experimental) warnings.push("Experimental Claude features will not run in LegalWork. Their source files will be saved without activating them.");
+  for (const [field, label] of Object.entries(unsupported)) if (target.provider === "legalwork" && hasBehavior(field)) warnings.push(`${label} (${field}) will not run in Lexorder. Their source files will be saved without activating them.`);
+  if (manifest.experimental) warnings.push("Experimental Claude features will not run in Lexorder. Their source files will be saved without activating them.");
   const appPaths = paths(manifest.apps ?? (files.has(".app.json") ? ".app.json" : undefined)).map(safePath);
   for (const path of appPaths) {
     requirements.push(...appConnectionRequirements(files.has(path) ? textFile(files, path) : "", path));
   }
-  if (target.provider !== "legalwork") for (const [field, label] of Object.entries(unsupported)) if (hasBehavior(field)) requirements.push({ kind: "runtime", name: label, code: `unsupported_${field}`, required: false, status: "changed", message: `${label} will not run in LegalWork. Workflows that depend on this behavior must be adapted.` });
+  if (target.provider !== "legalwork") for (const [field, label] of Object.entries(unsupported)) if (hasBehavior(field)) requirements.push({ kind: "runtime", name: label, code: `unsupported_${field}`, required: false, status: "changed", message: `${label} will not run in Lexorder. Workflows that depend on this behavior must be adapted.` });
   if (components.length === 0 && !connectorChecks.length) warnings.push("This package has no supported skills, agents, commands or connectors to import.");
   const hash = createHash("sha256").update(JSON.stringify({ provider: target.provider, root, scope: target.scope, workspaceRoot: resolve(workspaceRoot), marketplaceEntry: target.marketplaceEntry }));
   for (const file of [...files.values()].sort((a, b) => a.path.localeCompare(b.path))) hash.update(file.path).update(String(file.mode)).update(file.bytes);
