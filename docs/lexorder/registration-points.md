@@ -883,3 +883,15 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | `docs/user-guide/calendar.md`、`docs/user-guide-zh/17-mail-wechat.md` | 聊天草稿保存操作、日历附件转换与旧版重新提取说明。 |
 
 日历修复恢复既有接口，不新增入口或确认流程；B4-01 两条邮件解析链继续复用固定 PostalMime 4.0.5 的共享 helper。相关真实存储/合成 EML 测试及边界见 INT4-REPORT。
+
+## LW-CONTENT-B · 行政、执行与常用文书内容包
+
+| 已有文件与定位 | 接入内容 |
+| --- | --- |
+| `apps/server/src/lexorder/deadlines/service.ts` 的 `loadDeadlineResources` | 在原规则表外读取 CONTENT-B 八条增量，复用 schema、日历和计算核心，保留主表优先及可见诊断。 |
+| `apps/server/resources/lexorder/skills/cn-legal-drafting/SKILL.md` 的 description 和第 2 步后 | 补充行政、执行、保全及程序申请的选择和身份核对提示，沿用既有 AIGC 流程。 |
+| `apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md` 的文书帮助行后 | 新增程序文书使用指南的主题映射。 |
+| `docs/user-guide-zh/00-index.md` 的国内版索引 | 核对 DOCS2 已登记的新指南，沿用现有入口。 |
+| `docs/user-guide-zh/05-drafting.md` 的模板说明段后 | 关联行政、执行及程序文书说明。 |
+
+18 套 JSON + DOCX 由原模板目录扫描发现；已有四套复用，22 类任务文书覆盖齐全。资源、生成脚本、期限覆盖及法源登记见 `templates/README-CONTENTB.md` 和 `integration/CONTENTB-DEADLINE-COVERAGE.md`。本包不新增路由、工具名、界面、设置或权限机制；AIGC 沿用 P4。中文指南由现有 `helpDocFiles()` 随帮助资源收录。

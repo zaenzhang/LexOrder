@@ -122,24 +122,48 @@ async function loadCalendars(root: string): Promise<CnCalendar[]> {
 
 async function loadDeadlineResources() {
   const root = lexorderResources();
-  const [rawTable, rawProfile, calendars] = await Promise.all([
+  const [rawTable, rawContentbTable, rawProfile, calendars] = await Promise.all([
     readResource(join(root, "deadlines", "cn-rules.json"), JSON.parse),
+    readResource(join(root, "deadlines", "cn-rules-contentb.json"), JSON.parse),
     readResource(join(root, "jurisdictions", JURISDICTION, "profile.toml"), parseToml),
     loadCalendars(root),
   ]);
   const table = RuleTableSchema.safeParse(rawTable);
+  const contentbTable = RuleTableSchema.safeParse(rawContentbTable);
   const profile = z.object({ id: z.literal(JURISDICTION), version: z.string().min(1) }).safeParse(rawProfile);
+  const baseRules = table.success ? table.data.rules : [];
+  const baseIds = new Set(baseRules.map(rule => rule.id));
+  const supplementRules = contentbTable.success ? contentbTable.data.rules : [];
+  const duplicateIds = supplementRules.filter(rule => baseIds.has(rule.id)).map(rule => rule.id);
+  const contentbIssues = [
+    ...(!contentbTable.success ? ["内容补充规则表缺失或格式无法读取；仍使用已有规则。"] : []),
+    ...(duplicateIds.length ? [`内容补充规则编号已存在，保留主表并跳过增量：${duplicateIds.join("、")}`] : []),
+  ];
+  const rules = table.success
+    ? [...baseRules, ...supplementRules.filter(rule => !baseIds.has(rule.id))]
+    : [];
+  const version = table.success
+    ? [table.data.version, ...(contentbTable.success ? [contentbTable.data.version] : [])].join(" + ")
+    : null;
+  const notes = table.success
+    ? [...new Set([
+      ...table.data.notes,
+      ...(contentbTable.success ? contentbTable.data.notes : []),
+      ...contentbIssues,
+    ])]
+    : [];
   return {
     jurisdiction: JURISDICTION,
     status: "draft" as const,
-    version: table.success ? table.data.version : null,
+    version,
     profileVersion: profile.success ? profile.data.version : null,
     coveredYears: calendars.map(calendar => calendar.year),
-    notes: table.success ? table.data.notes : [],
-    rules: table.success ? table.data.rules : [],
+    notes,
+    rules,
     issues: [
       ...(!table.success ? ["期限规则表缺失或格式无法读取。"] : []),
       ...(!profile.success ? ["中国内地法域档案缺失或格式无法读取。"] : []),
+      ...contentbIssues,
     ],
     calendars,
   };
