@@ -47,7 +47,7 @@ export function PacksSection({ client, workspaceId, connectorStatuses, successfu
     queryFn: ({ signal }) => getEngineStatus(client, workspaceId, signal),
     refetchInterval: 5_000,
   });
-  const enginePluginId = engine.isError ? undefined : engine.data?.installation?.pluginId;
+  const enginePluginId = engine.data?.installation?.pluginId;
   const packs = Object.values(query.data?.plugins ?? {}).filter(pack =>
     (pack.sourceKind === undefined || pack.sourceKind === "plugin")
     && (pack.pluginId.startsWith("lexorder:") || pack.name.startsWith("lexorder-")),

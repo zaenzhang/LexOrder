@@ -943,3 +943,11 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | `apps/server/src/lexorder/engine/runtime.ts` / readEnginePackageCandidates、lexorderEngineConnectorNames | 共用项目引擎识别；配置展示只读名称，不排业务队列或同步连接。 |
 | `packages/types/src/connector-config.ts`；`apps/app/src/app/types.ts`；connector-status、mcp-view；三语 locales | 传递 managedBy，中性管理标识不计作原生离线；实际宿主状态和开关在引擎区块，配置详情保留编辑。 |
 | `INTEGRATION-P10B.md` §4.2；第16章正本/帮助副本 | 更正投影适用范围与配置入口说明。 |
+
+## LW-INT8 · B5-02 非阻塞引擎状态（2026-12-07）
+
+| 既有文件与定位 | 接入内容 |
+| --- | --- |
+| `apps/server/src/lexorder/engine/runtime.ts` / inCase、status、readStatus | 状态绕开业务队列，只读采集且不启停连接；按配置/绑定/现役连接身份过滤旧状态，保留撤销/关闭校验；业务计数提供忙态。 |
+| `packages/types/src/lexorder-engine.ts`；`apps/app/src/lexorder/{engine-status,engine-client,packs-section}` | 添加兼容旧服务端的 busy/observedAt；刷新失败保留并标时快照，忙态/重建可关闭，设置回收等待180秒；保留精确包去重。 |
+| 三语 locales；`INTEGRATION-P10B.md` §7；第16章正本/帮助副本 | 状态时间、忙态、刷新失败与关闭文案及实际行为说明。 |

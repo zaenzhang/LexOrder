@@ -30,6 +30,11 @@ export default {
   "lexorder.oa.description": "把案件信息与律所办公系统同步。字段冲突保留双方值，由你选择如何处理。",
 
   "lexorder.engine.title": "律迹引擎",
+  "lexorder.engine.busy": "引擎正在处理本案操作；仍可关闭引擎。",
+  "lexorder.engine.observed_at": "状态读取时间：{time}",
+  "lexorder.engine.status_stale": "暂时无法刷新状态。以下显示 {time} 读取的状态，可重试刷新或关闭引擎。",
+  "lexorder.engine.status_unavailable": "暂时无法读取引擎状态。可以重试刷新，或关闭引擎。",
+  "lexorder.engine.disable": "关闭引擎",
   "lexorder.engine.host_managed": "由律迹引擎管理",
   "lexorder.engine.host_managed_hint": "在此编辑连接配置。连接状态和启用开关请到「设置 → 自定义 → Lexorder 包 → 律迹引擎」查看。",
   "lexorder.engine.enabled": "启用律迹引擎",

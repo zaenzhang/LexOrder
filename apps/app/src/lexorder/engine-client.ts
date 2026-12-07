@@ -14,7 +14,7 @@ export const getEngineStatus = (client: LegalworkServerClient, workspaceId: stri
   client.lexorder<LexorderEngineStatus>(workspaceEnginePath(workspaceId) + "/status", { signal });
 
 export const saveEngineSettings = (client: LegalworkServerClient, enabled: boolean) =>
-  client.lexorder<LexorderEngineSettings>("/engine/settings", { method: "PUT", body: { enabled } });
+  client.lexorder<LexorderEngineSettings>("/engine/settings", { method: "PUT", body: { enabled }, timeoutMs: 180_000 });
 
 export const rebuildEngineCase = (client: LegalworkServerClient, workspaceId: string) =>
   client.lexorder<LexorderEngineStatus>(workspaceEnginePath(workspaceId) + "/rebuild", { method: "POST", body: {} });

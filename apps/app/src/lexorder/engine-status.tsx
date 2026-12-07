@@ -36,8 +36,9 @@ export function EngineStatusSection({ client, workspaceId }: { client: Legalwork
     queryFn: ({ signal }) => getEngineStatus(client, workspaceId, signal),
     refetchInterval: 5_000,
   });
-  // A failed refresh must not keep presenting an earlier successful connection as current.
-  const status = query.isError ? undefined : query.data;
+  // Keep the last known switch available, but explicitly label stale observations.
+  const status = query.data;
+  const observedAt = status?.observedAt ?? (query.dataUpdatedAt ? new Date(query.dataUpdatedAt).toISOString() : undefined);
   const save = useMutation({
     mutationFn: (enabled: boolean) => saveEngineSettings(client, enabled),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: engineStatusQueryPrefix(client) }),
@@ -55,12 +56,16 @@ export function EngineStatusSection({ client, workspaceId }: { client: Legalwork
         <LayoutSectionItemDescription>默认开启。使用引擎工具时，每个案件单独连接。</LayoutSectionItemDescription>
         <LayoutSectionItemHeaderActions>
           <Switch id={switchId} aria-label={t("lexorder.engine.enabled")} checked={status?.enabled ?? true}
-            disabled={!status || save.isPending || rebuild.isPending}
+            disabled={!status || save.isPending}
             onCheckedChange={enabled => save.mutate(enabled)} />
         </LayoutSectionItemHeaderActions>
       </LayoutSectionItemHeader>
       {query.isPending && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在读取引擎状态…</p>}
-      {query.isError && <p role="alert" className="text-sm text-destructive">读取引擎状态失败。其他功能可以照常使用。</p>}
+      {query.isError && <p role="alert" className="text-sm text-destructive">{observedAt
+        ? t("lexorder.engine.status_stale", { time: displayTime(observedAt) })
+        : t("lexorder.engine.status_unavailable")}</p>}
+      {query.isError && !status?.enabled && <Button type="button" variant="outline" disabled={save.isPending}
+        onClick={() => save.mutate(false)}>{t("lexorder.engine.disable")}</Button>}
       {save.isPending && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在保存引擎开关…</p>}
       {save.isSuccess && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">引擎开关已保存。</p>}
       {save.isError && <p role="alert" className="text-sm text-destructive">保存引擎开关失败，请重试。</p>}
@@ -68,6 +73,8 @@ export function EngineStatusSection({ client, workspaceId }: { client: Legalwork
       {rebuild.isSuccess && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">引擎案卷已重建。</p>}
       {rebuild.isError && <p role="alert" className="text-sm text-destructive">重建引擎案卷未完成，请刷新状态后重试。</p>}
       {status && <div className="min-w-0 space-y-3 [overflow-wrap:anywhere]" aria-live="polite">
+        {observedAt && <p className="text-xs text-[var(--lw-text-secondary)]">{t("lexorder.engine.observed_at", { time: displayTime(observedAt) })}</p>}
+        {status.busy && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">{t("lexorder.engine.busy")}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline">{phaseLabels[status.phase]}</Badge>
           {!status.enabled && <Badge variant="outline">已关闭</Badge>}
@@ -85,7 +92,7 @@ export function EngineStatusSection({ client, workspaceId }: { client: Legalwork
           {status.lastQueryAt && <p className="text-xs text-[var(--lw-text-secondary)]">本次连接最近查询：{displayTime(status.lastQueryAt)}</p>}
           <p className="text-xs text-[var(--lw-text-secondary)]">连接前显示包版本，连接后显示引擎返回的版本。SHA-256 用于查看当前程序信息。</p>
         </>}
-        {status.bindingState === "missing-local-case" && status.installation && status.enabled && <div className="space-y-2">
+        {!query.isError && !status.busy && status.bindingState === "missing-local-case" && status.installation && status.enabled && <div className="space-y-2">
           <p className="text-sm text-[var(--lw-text-secondary)]">将在本机新建引擎案卷，案件原材料保留。</p>
           <Button type="button" variant="outline" className="h-auto min-h-9 max-w-full whitespace-normal" disabled={save.isPending || rebuild.isPending}
             onClick={() => rebuild.mutate()}>{rebuild.isPending ? t("lexorder.engine.rebuilding") : t("lexorder.engine.rebuild")}</Button>

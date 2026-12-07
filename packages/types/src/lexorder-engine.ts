@@ -36,6 +36,9 @@ export type LexorderEngineInstallation = {
 
 export type LexorderEngineStatus = {
   workspaceId: string;
+  /** Additive snapshot metadata; older servers may omit these fields. */
+  busy?: boolean;
+  observedAt?: string;
   enabled: boolean;
   phase: LexorderEnginePhase;
   installation: LexorderEngineInstallation | null;

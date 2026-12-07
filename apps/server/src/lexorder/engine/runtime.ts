@@ -42,6 +42,7 @@ type ActiveCase = {
 };
 type WorkspaceState = {
   generation: number;
+  pendingOperations: number;
   revoked: boolean;
   revoking?: Promise<void>;
   names: Set<string>;
@@ -125,7 +126,7 @@ export class LexorderEngineRuntime {
   private state(workspaceId: string): WorkspaceState {
     let value = this.states.get(workspaceId);
     if (!value) {
-      value = { generation: 0, revoked: false, names: new Set(), owned: null, active: null };
+      value = { generation: 0, pendingOperations: 0, revoked: false, names: new Set(), owned: null, active: null };
       this.states.set(workspaceId, value);
     }
     return value;
@@ -155,12 +156,13 @@ export class LexorderEngineRuntime {
     const state = this.state(workspaceId);
     // Capture before joining the queue: re-registration cannot revive old work.
     const lease = { generation: state.generation, stopRevision: this.stopRevision };
+    state.pendingOperations += 1;
     return this.locked(workspaceId, async () => {
       this.assertCurrent(state, lease);
       const value = await operation(state, lease);
       this.assertCurrent(state, lease);
       return value;
-    });
+    }).finally(() => { state.pendingOperations -= 1; });
   }
 
   private async executableInfo(path: string): Promise<{ identity: string; sha256: string | null }> {
@@ -182,11 +184,13 @@ export class LexorderEngineRuntime {
     return value;
   }
 
-  private async resolvePackage(workspaceId: string): Promise<PackageResolution> {
+  private async resolvePackage(workspaceId: string, rememberConnectors = true): Promise<PackageResolution> {
     const candidates = await readEnginePackageCandidates(this.config, workspaceId);
     const names = [...new Set(candidates.map(candidate => candidate.connectorName))];
-    const state = this.state(workspaceId);
-    for (const name of names) state.names.add(name);
+    if (rememberConnectors) {
+      const state = this.state(workspaceId);
+      for (const name of names) state.names.add(name);
+    }
     const first = candidates[0];
     if (!first) return { installation: null, configuration: null, identity: "not-installed", connectorNames: [] };
     const observed = first.definition ? await this.executableInfo(first.definition.executable) : { identity: "not-configured", sha256: null };
@@ -345,36 +349,44 @@ export class LexorderEngineRuntime {
   private async status(workspace: EngineWorkspace, state: WorkspaceState, lease: CaseLease): Promise<LexorderEngineStatus> {
     this.assertCurrent(state, lease);
     const [resolved, settings, inspection] = await Promise.all([
-      this.resolvePackage(workspace.id), readEngineSettings(this.config),
+      this.resolvePackage(workspace.id, false), readEngineSettings(this.config),
       inspectEngineBinding(workspace, runtimeStorageDir(this.config)),
     ]);
     this.assertCurrent(state, lease);
-    await this.synchronize(state, resolved);
+    // No awaits or lifecycle mutations below: publish one consistent observation.
+    // A changed package/binding cannot inherit an old connection or query result.
     const expectedIdentity = inspection.binding ? digest({ package: resolved.identity, workspace, binding: inspection.binding }) : null;
-    if (!settings.enabled || inspection.state !== "ready" || (state.active && state.active.identity !== expectedIdentity)) {
-      await this.release(state);
-    }
-    const active = state.active;
+    const candidate = state.active;
+    const active = settings.enabled && inspection.state === "ready" && candidate
+      && candidate.identity === expectedIdentity && state.owned === candidate.connection && candidate.connection.isAlive()
+      ? candidate : null;
+    const failure = state.packageIdentity === resolved.identity ? state.failure : undefined;
     const installation = resolved.installation && active?.connection.serverVersion
       ? { ...resolved.installation, version: active.connection.serverVersion } : resolved.installation;
     const configuration = resolved.configuration && inspection.state === "ready"
       ? { fingerprint: active?.fingerprint ?? resolved.identity } : null;
-    return deriveEngineStatus({
-      workspaceId: workspace.id, enabled: settings.enabled, installation,
-      bindingState: inspection.state === "ready" ? state.failure?.bindingState ?? inspection.state : inspection.state,
-      configuration, configurationError: resolved.configurationError ?? state.failure?.message,
-      executionConfigured: resolved.configuration?.execution !== undefined,
-      connection: active ? {
-        workspaceId: workspace.id, configurationFingerprint: active.fingerprint,
-        connectionId: active.connection.connectionId, connectedAt: active.connection.connectedAt,
-      } : null,
-      lastQuery: active?.lastQuery ?? null,
-    });
+    return {
+      ...deriveEngineStatus({
+        workspaceId: workspace.id, enabled: settings.enabled, installation,
+        bindingState: inspection.state === "ready" ? failure?.bindingState ?? inspection.state : inspection.state,
+        configuration, configurationError: resolved.configurationError ?? failure?.message,
+        executionConfigured: resolved.configuration?.execution !== undefined,
+        connection: active ? {
+          workspaceId: workspace.id, configurationFingerprint: active.fingerprint,
+          connectionId: active.connection.connectionId, connectedAt: active.connection.connectedAt,
+        } : null,
+        lastQuery: active?.lastQuery ?? null,
+      }),
+      busy: state.pendingOperations > 0,
+      observedAt: new Date().toISOString(),
+    };
   }
 
-  /** Read-only except that obsolete processes are released. Never opens/creates a case. */
+  /** Read a snapshot without joining the business queue or opening/closing a case. */
   readStatus(workspace: EngineWorkspace): Promise<LexorderEngineStatus> {
-    return this.inCase(workspace.id, (state, lease) => this.status(workspace, state, lease));
+    const state = this.state(workspace.id);
+    const lease = { generation: state.generation, stopRevision: this.stopRevision };
+    return this.status(workspace, state, lease);
   }
 
   /** `stateful` is chosen by a host tool contract, never copied from HTTP input. */

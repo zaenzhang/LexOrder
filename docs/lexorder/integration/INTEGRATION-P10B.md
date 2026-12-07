@@ -207,7 +207,7 @@ lexorder: <T = unknown>(path: string, options: { method?: "GET" | "POST" | "PUT"
   }),
 ```
 
-首次建案和本机重建可能需要等待 Windows 启动引擎。该分支使设置页的重建请求与上文助手入口同样等待最多 180 秒，避免默认短等待先于实际结果结束；状态查询继续使用原有等待时间。
+首次建案和本机重建可能需要等待 Windows 启动引擎。该分支使设置页的重建请求与上文助手入口同样等待最多 180 秒。`saveEngineSettings` 单独传递 `timeoutMs: 180_000`，允许关闭连接与回收完成。状态查询继续使用原有短等待，但 `readStatus` 已绕开单案业务队列：只读安装、设置、绑定并同步采集匹配身份的活跃连接，不调用 synchronize/release。快照带 busy/observedAt；配置身份变化不会继承旧连接、查询或 failure。撤销/关闭仍用 generation/stopRevision 校验，业务生命周期继续负责回收。
 
 ### 7.2 专用引擎状态区块
 
@@ -226,7 +226,7 @@ const engine = useQuery({
   queryFn: ({ signal }) => getEngineStatus(client, workspaceId, signal),
   refetchInterval: 5_000,
 });
-const enginePluginId = engine.isError ? undefined : engine.data?.installation?.pluginId;
+const enginePluginId = engine.data?.installation?.pluginId;
 ```
 
 把当前 `packs` 过滤表达式末尾再接一层精确过滤：
@@ -267,7 +267,7 @@ return <>
 </>;
 ```
 
-真正新增的渲染只有 `EngineStatusSection` 一行。其查询与外层使用同一个缓存键；键包含服务器、凭据范围和 workspaceId。
+真正新增的渲染只有 `EngineStatusSection` 一行。其查询与外层使用同一个缓存键；键包含服务器、凭据范围和 workspaceId。LW-INT8/B5-02 保留有时间标识的已知快照；刷新错误不丢弃已知开关，也不让专用引擎包重新混入通用状态行。忙态和本机重建期间仍可关闭；读取失败且旧快照为关闭或没有快照时提供独立关闭入口。旧状态明确标识，刷新失败或忙碌时不据旧绑定发起本机重建。
 
 原叶组件的状态说明沿用中文；LW-INT4 将引擎标题、开关、重建和刷新入口接入 zh/en/de 六个 lexorder.engine 词条。组件继续复用 `Badge`、`Button`、`Switch`、`LayoutSection` 和现有 `--lw-*` 变量。
 
