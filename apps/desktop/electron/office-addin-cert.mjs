@@ -1,3 +1,4 @@
+import { LEXORDER_OFFICE_CERTIFICATE } from "./lexorder-brand.mjs";
 /**
  * Certificate material for the Office add-in HTTPS listener.
  *
@@ -21,9 +22,11 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { platform } from "node:os";
 import { join } from "node:path";
 
-const CA_SUBJECT = "/CN=LegalWork Local CA/O=LegalWork";
-const LEAF_SUBJECT = "/CN=localhost/O=LegalWork";
-export const CA_COMMON_NAME = "LegalWork Local CA";
+const CA_SUBJECT = `/CN=${LEXORDER_OFFICE_CERTIFICATE.commonName}/O=${LEXORDER_OFFICE_CERTIFICATE.organization}`;
+const LEAF_SUBJECT = `/CN=localhost/O=${LEXORDER_OFFICE_CERTIFICATE.organization}`;
+export const CA_COMMON_NAME = LEXORDER_OFFICE_CERTIFICATE.commonName;
+// Old valid material is reused; both generations remain removable.
+export const CA_COMMON_NAMES = Object.freeze([CA_COMMON_NAME, "LegalWork Local CA"]);
 const CA_VALID_DAYS = 825; // Apple caps leaf validity at 825d; keep the CA modest too.
 const LEAF_VALID_DAYS = 397;
 

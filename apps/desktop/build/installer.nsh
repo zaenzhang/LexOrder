@@ -15,7 +15,7 @@
 
 !macro customUnInstall
   ${ifNot} ${isUpdated}
-    DetailPrint "Removing LegalWork Office add-in registrations..."
+    DetailPrint "Removing ${PRODUCT_NAME} Office add-in registrations..."
     ; Word
     ExecWait 'reg delete "HKCU\Software\Microsoft\Office\16.0\WEF\Developer" /v "fdea378d-ff62-4a4f-af08-d1622c083957" /f'
     ; Excel
@@ -25,7 +25,10 @@
     ; Remove the localhost-constrained CA from the user trust store. When the
     ; CA is present Windows shows one confirmation dialog; denying it keeps
     ; the CA (the user's call). When absent certutil fails fast and silently.
-    ; Two passes sweep a stale duplicate from older installs.
+    ; Match LEXORDER_OFFICE_CERTIFICATE.commonName in lexorder-brand.mjs.
+    ; Two passes per generation sweep stale duplicates, retaining old-CA cleanup.
+    ExecWait 'certutil -user -delstore Root "Lexorder Local CA"'
+    ExecWait 'certutil -user -delstore Root "Lexorder Local CA"'
     ExecWait 'certutil -user -delstore Root "LegalWork Local CA"'
     ExecWait 'certutil -user -delstore Root "LegalWork Local CA"'
   ${endIf}
