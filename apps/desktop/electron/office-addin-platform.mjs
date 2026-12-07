@@ -1,3 +1,4 @@
+import { desktopAppName } from "./lexorder-brand.mjs";
 /**
  * Platform backends for the Office add-in manager (see
  * office-addin-manager.mjs for the overall install/uninstall flow).
@@ -25,7 +26,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync }
 import { homedir, platform, userInfo } from "node:os";
 import { dirname, join } from "node:path";
 
-import { CA_COMMON_NAME } from "./office-addin-cert.mjs";
+import { CA_COMMON_NAMES } from "./office-addin-cert.mjs";
 
 const MANIFEST_FILENAME = "legalwork-office-addin.manifest.xml";
 
@@ -197,13 +198,15 @@ function createDarwinBackend({ certPaths }) {
           return { ok: false, error: detail };
         }
       }
-      for (let i = 0; i < 8; i += 1) {
-        const result = spawnSync(
-          "security",
-          ["delete-certificate", "-c", CA_COMMON_NAME, loginKeychain()],
-          { encoding: "utf8", timeout: 30_000 },
-        );
-        if (result.status !== 0) break;
+      for (const commonName of CA_COMMON_NAMES) {
+        for (let i = 0; i < 8; i += 1) {
+          const result = spawnSync(
+            "security",
+            ["delete-certificate", "-c", commonName, loginKeychain()],
+            { encoding: "utf8", timeout: 30_000 },
+          );
+          if (result.status !== 0) break;
+        }
       }
       return { ok: true };
     },
@@ -342,7 +345,7 @@ function createWin32Backend({ userDataDir, certPaths }) {
           manifestInstalled: existsSync(manifestPathFor(entry.id)) && registryValuePresent(entry.id),
           ...(executable && isStoreOfficeExecutable(executable)
             ? {
-                unsupportedReason: `${entry.label} is installed from the Microsoft Store, which cannot load locally installed add-ins. Install the Microsoft 365 desktop apps (from office.com) to use the LegalWork add-in.`,
+                unsupportedReason: `${entry.label} is installed from the Microsoft Store, which cannot load locally installed add-ins. Install the Microsoft 365 desktop apps (from office.com) to use the ${desktopAppName()} add-in.`,
               }
             : {}),
         };
@@ -378,10 +381,12 @@ function createWin32Backend({ userDataDir, certPaths }) {
         // Delete by common name so stale CAs from older installs are swept
         // too; delstore removes one match per invocation.
         let lastResult = null;
-        for (let i = 0; i < 8; i += 1) {
-          const result = runCertutil(["-user", "-delstore", "Root", CA_COMMON_NAME], 120_000);
-          lastResult = result;
-          if (result.status !== 0) break;
+        for (const commonName of CA_COMMON_NAMES) {
+          for (let i = 0; i < 8; i += 1) {
+            const result = runCertutil(["-user", "-delstore", "Root", commonName], 120_000);
+            lastResult = result;
+            if (result.status !== 0) break;
+          }
         }
         // Like the keychain on macOS, removal shows a confirmation dialog;
         // the store state is the truth about whether the user allowed it.

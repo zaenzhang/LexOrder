@@ -1,3 +1,4 @@
+import { LEXORDER_OFFICE_CERTIFICATE } from "./lexorder-brand.mjs";
 /**
  * Pure-JS certificate generation for the Office add-in — the Windows path.
  *
@@ -37,8 +38,8 @@ import * as x509 from "@peculiar/x509";
 x509.cryptoProvider.set(/** @type {Crypto} */ (/** @type {unknown} */ (webcrypto)));
 
 // Keep in sync with the OpenSSL constants in office-addin-cert.mjs.
-const CA_SUBJECT = "CN=LegalWork Local CA, O=LegalWork";
-const LEAF_SUBJECT = "CN=localhost, O=LegalWork";
+const CA_SUBJECT = `CN=${LEXORDER_OFFICE_CERTIFICATE.commonName}, O=${LEXORDER_OFFICE_CERTIFICATE.organization}`;
+const LEAF_SUBJECT = `CN=localhost, O=${LEXORDER_OFFICE_CERTIFICATE.organization}`;
 const CA_VALID_DAYS = 825;
 const LEAF_VALID_DAYS = 397;
 
