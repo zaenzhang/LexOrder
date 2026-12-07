@@ -161,3 +161,54 @@
 
 本组只新增三个源码文件。未改共享组件、i18n、入口、既有业务源码、既有手册或 INT4 报告。未执行测试、类型检查、构建或界面运行；以上只做源码人工核对。没有真实案件材料、真实发送或上传。提交后仍需集成者执行上述三处接线，才能在原业务入口生效；不能将本包提交视为对应问题已完成运行验收。
 
+
+
+## WPS-01 / WPS-02：新增修复实现，待既有入口接线
+
+本组遵守任务单“只新增文件”：没有修改已有业务源码、`legalwork-server.ts`、共享组件、i18n 或手册。三个新增源码都位于 `apps/app/src/lexorder/wps-addin/`；只完成源码检查，没有运行测试、类型检查、构建或 WPS 宿主。由集成者完成下述一行接线后，WPS 入口才会使用这些实现。
+
+### 新增文件
+
+| 路径 | 用途 |
+| --- | --- |
+| `apps/app/src/lexorder/wps-addin/citation-workspace-ui3.tsx` | WPS-01：提交标题搜索、完整匹配读取、本地每页 25 条、当前选择保留、结果范围与读取/刷新失败说明。 |
+| `apps/app/src/lexorder/wps-addin/panels/style-panel-ui3.tsx` | WPS-02：保存版式 ID/名称与来源/产物身份快照，明确上次成功结果；当前选择/来源不一致、失败或无法确认来源时分别说明；打开动作始终指向已记录的上次产物。 |
+| `apps/app/src/lexorder/wps-addin/wps-addin-root-ui3.tsx` | 保留原 WPS 根界面和三个保持挂载的工具页，改接上两组件；版式请求返回其实际来源身份；工作区身份额外包含连接 URL/credentialScope。 |
+
+### 既有入口接线（唯一必需改动）
+
+`apps/app/src/lexorder/wps-addin/index.tsx`，读取基线 blob `97e242882521538c8787fb9ebef8ba408ef0a820`，第 9 行：
+
+```diff
+-import { WpsAddinRoot } from "./wps-addin-root";
++import { WpsAddinRoot } from "./wps-addin-root-ui3";
+```
+
+新旧导出名与 `onReconnect` 属性一致，不改启动凭据、连接状态、主题、QueryClient 或卸载清理。旧根组件和旧 StylePanel 保留，不需要另改共享注册表。接线前请回读这一行，保留 main 上其他并行改动。
+
+### WPS-01 契约与选择规则
+
+1. `apps/app/src/app/lib/legalwork-server.ts` 的 `listSessions` 已接受 `roots/start/search/limit`，所以本组无需修改这个共享文件。读取 blob `d7aeb18d286cc05a4c594a5c6ff497e692a3301f`，第 2105–2121 行。
+2. `apps/server/src/routes/sessions.ts` 第 203–211 行明确把 `start` 解释为 `session.time.updated >= start`，并非 offset/向旧记录翻页的游标。本实现没有误用 `start`。读取 blob `71494c171f9546132cecab494a8042086617cf0b`。
+3. `apps/server/src/engine-client.ts` 第 128–143 行的 `listEngineSessions` 在省略 `limit` 时遍历原生 cursor 的所有页面。新增搜索调用 `{ roots: true, search }`，因此“完整读取”来自已确认的现有契约，而不是把 100 改成更大的固定上限。读取 blob `9177d350d160a622aaa8d4627f0da40143094579`。
+4. 完整匹配集合在前端按 25 条分页；切页保留已加载项，提交另一个关键词不自动切换保存对话，QueryClient 保留各关键词的读取缓存。当前已选对话不在本页/本次结果时仍放入选择项，并明确显示当前保存对象与其不在当前范围的原因。用户选择另一个对话才改变 `sessionId`。
+5. 后台刷新失败保留上次列表与选择，文案标明上次结果；首次读取失败不显示为空目录。所有状态按连接 URL、credentialScope 和案件隔离。
+6. 此方案复用现有服务端全页读取，案件对话很多时初次读取可能较慢；正在读取/刷新状态会展示。后续若要网络层逐页加载，应另设计真实 cursor 接口，不能把现有 `start` 当页偏移。
+
+### WPS-02 回执归属
+
+提交前捕获版式 ID/名称；根组件在实际请求中捕获 DOCX `sourcePath`，与 `result.relativePath` 一起形成来源/产物身份。路径通过已有 `documentRelativePath` / `workspaceDocumentPath` 规范化，Windows/UNC 路径比较忽略大小写，避免 WPS 反斜杠与服务器斜杠形成假变化。
+
+结果一直明确显示“上次使用版式”“上次操作结果”“上次来源”“上次产物”。选择 B、切到其他文档或新请求失败不会把 A 的结果重新标成 B；新失败保留旧产物并明确归属。打开按钮使用“在 WPS 中打开上次生成的文书”，闭包只读保存的回执路径。使用浏览器焦点/可见性变化和面板焦点/指针进入更新当前文档身份，无计时器、弹窗或自动重试。原先成功后打开副本的流程保持不变。
+
+当前文档身份表示来源文件，不声称路径相同就证明正文未改；结果旁始终说明“后续正文修改不会自动更新该副本”。连接/案件切换会隔离旧状态，后台响应沿用 `usePanelLifetime` 防止更新已卸载的面板。
+
+读取基线：原根组件 blob `822ba9a509a0b9bca19a51d0626326188cda7f35`，原 style-panel blob `9747aa7e6cbc5302d353531766136b04ddb4330c`，共享 panel-shared blob `0c056aa7270ea94c0ac724e56229773e971d119a`，document-path blob `fbb93f345d8543c809d158d38a73a56b52111e4b`。目录元数据未发现 WPS 目录或 panels 目录另有 AGENTS.md。
+
+### 合成复核步骤（本轮未执行）
+
+- 准备 101 条根对话，以第 101 条独有标题搜索并选中；清除搜索、翻页及刷新后保存目标仍相同，列表没有 100 条截断。再准备同标题的 101 条，翻到第 5 页可选择最后一条。
+- 选择一条后搜索无匹配标题；核对“当前保存对话”及当前选择不在结果中的说明，核引面板仍属于原对话。让刷新失败，确认上次列表与选择保留且错误不被当作空数据。
+- A 成功后选择 B 不执行；结果仍显示 A、原来源与原产物。让 B 请求失败，旧产物可打开且明确属于 A；随后 B 成功才更新快照。
+- 切换到另一份合成 DOCX、在 WPS 与侧边栏间切换焦点；核对来源变化提示。Windows 路径大小写/分隔符不同但指向同一文件时不应误报；重新连接/切案件不保留前一连接的回执。
+- 本轮没有真实文件、凭据、案件材料、宿主截图或网络实发；手册应由集成者将 WPS 帮助条目补为实际按钮名称“按对话标题搜索 / 搜索对话 / 清除搜索 / 上一页 / 下一页 / 在 WPS 中打开上次生成的文书”。
