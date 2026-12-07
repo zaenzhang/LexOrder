@@ -18,6 +18,7 @@
 import { audioLoopbackDisable, audioLoopbackEnable } from "@/app/lib/desktop";
 import type { AudioCaptureSourceKind } from "@legalwork/types/audio";
 import { t } from "@/i18n";
+import { lexorderBrandText } from "@/app/lexorder-brand-messages";
 import { dictationMeterLevel } from "./dictation-meter";
 import { refreshDictationMicrophones } from "./dictation-microphone";
 
@@ -189,7 +190,7 @@ async function requestMicStream(withEchoCancellation: boolean, dictation: boolea
     const result = await ask();
     if (result.platform === "darwin" && !result.granted) {
       throw new Error(
-        "macOS denied microphone access. Enable LegalWork under System Settings → Privacy & Security → Microphone, then restart.",
+        lexorderBrandText("microphoneDeniedRestart"),
       );
     }
   }
@@ -233,7 +234,7 @@ async function requestSystemStream(): Promise<MediaStream> {
     if (stream.getAudioTracks().length === 0) {
       for (const track of stream.getTracks()) track.stop();
       throw new Error(
-        "System audio track unavailable. On macOS 13+ allow Screen & System Audio Recording for LegalWork; on older systems system audio capture is not supported.",
+        lexorderBrandText("systemAudioUnavailable"),
       );
     }
     return stream;

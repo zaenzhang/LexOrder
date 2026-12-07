@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { useControlAction, type LegalworkControlAction } from "../../../shell/control/control-provider";
 import type { VoiceActivityItem } from "./voice-activity";
 import { t } from "@/i18n";
+import { lexorderBrandText } from "@/app/lexorder-brand-messages";
 import {
   updateVoiceCompletionDelivery,
   type VoiceCompletionDeliveryAttempt,
@@ -421,7 +422,7 @@ export function VoicePanel(props: VoicePanelProps) {
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error(t("voice.mic_unavailable"));
       if (!(await requestMacMicrophoneAccess())) {
-        throw new Error("macOS denied microphone access. Enable LegalWork in System Settings > Privacy & Security > Microphone.");
+        throw new Error(lexorderBrandText("microphoneDenied"));
       }
 
       const stream = await navigator.mediaDevices.getUserMedia({

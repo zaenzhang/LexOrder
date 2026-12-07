@@ -1,3 +1,5 @@
+import { lexorderBrandText } from "@/app/lexorder-brand-messages";
+import { useLocale } from "@/i18n/use-locale";
 import { isLocalDraftServer } from "./draft-file-actions";
 import { artifactDocumentKey, registerUnsavedDocument } from "@/react-app/domains/session/artifacts/docx-document-state";
 import { useEffect, useId, useRef, useState } from "react";
@@ -36,6 +38,7 @@ export function CalendarEventDraftToolCard({ part }: { part: ToolUIPart | Dynami
 }
 
 function CalendarEventDraftCard({ initial }: { initial: CalendarEventDraft }) {
+  const language = useLocale();
   const { legalworkClient: client, workspaceId, sessionId } = useMessageList();
   const cache = useQueryClient();
   const key = ["calendar-event-draft", client?.baseUrl, workspaceId, initial.id];
@@ -96,7 +99,7 @@ function CalendarEventDraftCard({ initial }: { initial: CalendarEventDraft }) {
         const link = saved.delivery?.webUrl ?? (saved.connectorTarget?.connectorId === "google-calendar" ? "https://calendar.google.com" : "https://outlook.office.com/calendar");
         if (popup) popup.location.href = link; else await openDesktopUrl(link);
       } else if (action === "legalwork") {
-        if (!calendarQuery.data) throw new Error("Could not load the LegalWork calendar. Try again.");
+        if (!calendarQuery.data) throw new Error(lexorderBrandText("calendarLoadError", language));
         const result = await client.addCalendarEventDraft(workspaceId, saved.id, { draftRevision: saved.revision, calendarRevision: calendarQuery.data.item?.revision, ...(sessionId ? { sessionId } : {}) });
         cache.setQueryData(calendarKey, result);
         void cache.invalidateQueries({ queryKey: ["calendar"] });
@@ -170,7 +173,7 @@ function CalendarEventDraftCard({ initial }: { initial: CalendarEventDraft }) {
     {error && <div role="alert" className="mx-5 mb-4 rounded-lg bg-destructive/5 px-3 py-2 text-xs text-destructive">{error}<Button size="xs" variant="ghost" className="mt-1 text-destructive" disabled={busy} onClick={() => void query.refetch().then(result => { if (result.data) { setDraft(result.data.draft); setBaseline(result.data.draft); setAllDay(result.data.draft.start.length === 10); setError(null); autosave.keepMine(); } })}>Discard edits and reload</Button></div>}
     {autosave.replaced && <DraftReplacedNotice onUseAssistant={autosave.takeAssistantVersion} onKeepMine={autosave.keepMine} />}
     <div className="flex flex-wrap items-center gap-2 border-t border-border/60 px-4 py-3">
-      {!update && <Button size="sm" variant="ghost" disabled={!actionable || calendarQuery.isPending || added} className="gap-2" onClick={() => void run("legalwork")}>{added ? <Check className="size-3.5" /> : <CalendarDays className="size-3.5" />}{added ? "Added to LegalWork calendar" : calendarQuery.data?.item ? "Update LegalWork calendar" : "Add to LegalWork calendar"}</Button>}
+      {!update && <Button size="sm" variant="ghost" disabled={!actionable || calendarQuery.isPending || added} className="gap-2" onClick={() => void run("legalwork")}>{added ? <Check className="size-3.5" /> : <CalendarDays className="size-3.5" />}{added ? lexorderBrandText("calendarAdded", language) : calendarQuery.data?.item ? lexorderBrandText("calendarUpdate", language) : lexorderBrandText("calendarAdd", language)}</Button>}
       {current.connectorTarget && !update && <Button variant="ghost" size="icon-sm" disabled={!actionable} aria-label="Download .ics" title="Download .ics" onClick={() => void run("download")}><Download className="size-4" /></Button>}
       {current.connectorTarget ? <ConnectorDraftActions draft={current} disabled={!actionable} onSave={() => void run("provider-save")} onOpen={() => void run("provider-open")} /> : <div className="ml-auto flex items-center gap-0">
         <Button size="sm" disabled={!editable} className="gap-2 rounded-l-lg rounded-r-none border-r-0 bg-clip-border px-3.5 motion-safe:active:not-aria-[haspopup]:translate-y-0" onClick={() => void run("system")}>Open in Calendar<ArrowUpRight className="size-3.5" /></Button>
