@@ -1,6 +1,7 @@
 import type { EvidenceBundleMap } from "@legalwork/types/lexorder-evidence";
 import { strToU8, zipSync } from "fflate";
 import { evidenceCatalogHeadings, evidenceCatalogRows, evidenceMatterLines } from "./catalog-export.js";
+import { assertEvidenceCatalogBudget, assertEvidenceOutputBytes } from "./export-budget.js";
 
 const declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const spreadsheet = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
@@ -27,6 +28,7 @@ function columns(widths: number[]): string {
 
 /** Both sheets only read the completed map; no source files or pagination libraries. */
 export function renderEvidenceCatalogXlsx(map: EvidenceBundleMap): Uint8Array {
+  assertEvidenceCatalogBudget(map);
   const last = map.entries.length + 8;
   const rows = [
     row(["证据目录（草稿）"], 1, 2),
@@ -51,5 +53,7 @@ export function renderEvidenceCatalogXlsx(map: EvidenceBundleMap): Uint8Array {
   add("xl/styles.xml", `<styleSheet xmlns="${spreadsheet}"><fonts count="3"><font><sz val="11"/><name val="宋体"/></font><font><b/><sz val="11"/><name val="黑体"/></font><font><b/><sz val="16"/><name val="黑体"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="49" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="49" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
   add("xl/worksheets/sheet1.xml", `<worksheet xmlns="${spreadsheet}"><dimension ref="A1:G${last}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="8" topLeftCell="A9" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="24"/>${columns([8, 30, 26, 56, 16, 8, 12])}<sheetData>${rows.join("")}</sheetData><autoFilter ref="A8:G${last}"/><mergeCells count="7">${Array.from({ length: 7 }, (_, index) => `<mergeCell ref="A${index + 1}:G${index + 1}"/>`).join("")}</mergeCells><pageMargins left="0.35" right="0.35" top="0.5" bottom="0.5" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`);
   add("xl/worksheets/sheet2.xml", `<worksheet xmlns="${spreadsheet}"><dimension ref="A1:F${detailRows.length}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${columns([8, 30, 50, 68, 16, 16])}<sheetData>${detailRows.join("")}</sheetData><autoFilter ref="A1:F${detailRows.length}"/></worksheet>`);
-  return zipSync(parts);
+  const bytes = zipSync(parts);
+  assertEvidenceOutputBytes(bytes.byteLength);
+  return bytes;
 }
