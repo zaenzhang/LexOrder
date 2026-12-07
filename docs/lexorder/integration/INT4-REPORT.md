@@ -35,6 +35,8 @@
 
 | FIXB2（LW-INT7，2026-12-07） | 核对邮件 MCP 工作区依赖、完整 importer 与 PostalMime 4.0.5 锁条目、MCP 先构建及服务端 runtime 内联均已接入；邮件历史/重提取复用唯一注册，通知保险库迁移和 Office 独立实例保护由既有入口消费。补齐现第17章邮件日期状态、附件字节/解析说明及重提取说明，同步帮助副本并保留 INT6 日历转换标记；第04/13/15章对应 FIXB2 文案已接，无重复注册。 | 无该包共享接线遗漏；真实邮箱、加密迁移、Windows/WPS 与安装包未运行验收。 | 本项仅文档补齐及登记；按 INT7 任务单，三端类型检查交下一轮，未声称通过。 | 按用户要求不跑测试；仅静态核对依赖/入口及文档正副本。 |
 
+| FIXB3E（LW-INT7，2026-12-07） | 复核既有 P10B 接入 `165de923`：正常 host 配置选择 lexorder_host，建案仅用 creationTarget；真实插件环境读取可选 target/Goose 完整组。共用 unregisterWorkspace 首步 await revokeCase，registerLocalProject 完成配置发布后 await registerCase，stop 在停止后台回调后 await closeAll；P10B 说明、接线登记及第16章/engine-connection 正副本已同步，沿用既有接线。 | 无该包共享接线遗漏；保留旧仓 Rust `685602e9` 配合修复，未运行引擎、Goose、Windows Job 或双案生命周期实机验收。 | 本项仅追加复核记录，未改产品代码；三端类型检查按 INT7 任务单交下一轮。 | 按用户要求不跑测试；静态核对调用顺序、宿主/执行配置合同及正副本一致性。 |
+
 ## 验证与边界
 
 - 使用合成测试材料；不上传真实案件材料，不调用真实邮箱、OA、企业群或模型执行。
