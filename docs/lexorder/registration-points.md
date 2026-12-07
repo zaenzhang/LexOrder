@@ -976,3 +976,11 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | --- | --- |
 | `apps/server/src/lexorder/calc/cn-amount.ts` / schema、yuanToFen、formatCnAmount | 原始金额128字符及计算结果绝对分值小于10^130；两条计算路由沿用原注册和中文400，无新增工具、权限或i18n键。 |
 | `docs/user-guide-zh/{03-deadlines,04-evidence,05-drafting}.md` 及同名帮助副本 | 补齐直接计算、单卷条目/页数/字节、旧目录再生成及文书金额累计预算说明；保留原材料和历史导出。 |
+
+## LW-INT9 · FIXUI3A 业务修正版入口（2026-12-07）
+
+| 文件/位置 | 接入内容 |
+| --- | --- |
+| `domains/settings/pages/shell-view.tsx` / OaSettings、NotifySection import | 指向 OA 字段/焦点和群机器人只读刷新修正版；原 props 与企业应用设置入口保留。 |
+| `domains/workspace/project-home.tsx` / BillingPanel、NotifyAppsMatterPanel | 指向收费草稿/回执/焦点及企业应用状态/预览修正版；企业导入打开动作透传原 onOpenFile。 |
+| 第14/15/21/22章及 `lexorder-help/references/` 同名副本 | 同步草稿版本、操作反馈、只读记录刷新、焦点和平台状态保留边界；沿用现有屏幕映射。 |

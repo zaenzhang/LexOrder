@@ -1,5 +1,5 @@
 import { NotifyAppsSection } from "@/lexorder/notify/apps-section";
-import { NotifySection } from "@/lexorder/notify-section";
+import { NotifySection } from "@/lexorder/notify/notify-section-fixui3a";
 import { MailSettings } from "@/lexorder/mail/mail-settings";
 import { BillingSettingsSection } from "@/lexorder/billing/settings-section";
 import { DestinationsSection } from "@/lexorder/destinations-section";
@@ -11,7 +11,7 @@ import type { McpStatusMap } from "@/app/types";
 import { ResearchSourcesSection } from "@/lexorder/research-sources-section";
 import { PacksSection } from "@/lexorder/packs-section";
 import { MatterWatchSettings } from "@/lexorder/watch/watch-settings";
-import { OaSettings } from "@/lexorder/oa/oa-settings";
+import { OaSettings } from "@/lexorder/oa/oa-settings-fixui3a";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 
