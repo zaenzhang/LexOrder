@@ -218,3 +218,147 @@
 ### 进度追加
 
 - 2026-12-07 · 企业应用同步小节完成：新增 1 文件、9 个用例并推送 main；WPS 连接提交 `8553109148c0d9a383d96c745696eca41964bf0d`。累计 18 个测试文件、240 个展开用例，均未运行。
+
+
+## 15. P10W · 实际组件交互与取消回归（已编写，待执行）
+
+- 新增 `apps/app/tests/lexorder-tests-b-workbench-interactions.test.tsx`，14 个展开用例；P10W 本轮合计 5 文件、60 个展开用例。
+- happy-dom/createRoot/React act 挂载真实 CiteCheckWorkbench、引文详情、阅读器与既有 UI；只替换 workbench-client 边界和备注 650ms debounce。
+- 覆盖案件/会话/服务器/凭据四类切换的初读取消及迟到成功隔离；迟到错误、卸载、核对运行的切案/卸载取消；备注自动保存边界、保存途中继续输入与串行修订续写。
+- 覆盖 503 保存失败保留备注/标记并显式重试、409 修订冲突保稿且停止自动重试、按最新修订提交、换报告后旧失败草稿独立保留且不得套到新行。
+- 两条 TESTSB-P10W-02 用例要求刷新/冲突重试读取在切案或卸载时被取消，静态预计在当前实现失败；统一 cleanup 有界完成合成 promise，不等待悬挂请求，不标记 skip/todo/failing。
+- 静态复核公开 props、共享类型、控件标签、凭据 scope 身份与响应顺序。未运行测试、构建或类型检查；DOM 模拟不能替代真实桌面滚动/焦点及 Office 验收。
+
+### TESTSB-P10W-02 · 刷新与冲突重试遗漏取消信号（仅报告，不改源码）
+
+- 文件：`apps/app/src/lexorder/cite-check/workbench.tsx`，blob `8a154a91dbc29a5a919b6a18cf03fb0b5f1a32b2`。
+- 证据：`reload()` 第 282 行及 `retry()` 第 316 行调用 `getCiteWorkbench(scope)`，未创建/传递本次读取的 AbortSignal；第 260–264 行卸载清理只能中止已有 initial-load/run controller。
+- 触发：刷新或冲突后重试的读取仍在等待时切换案件、会话、服务器、凭据或卸载组件。后果：旧读取不被生命周期清理中止，可能继续等待；第 42–48 行的 scopeKey 组件重建和 mounted 检查仍能隔离旧结果，因此此处没有确认跨案件显示泄漏。
+- 建议集成修复：把 reload/retry 的读取纳入现有取消生命周期并校验取消后的回写。本任务只补正确行为回归，不改生产代码。
+- 对应测试名：`regression TESTSB-P10W-02: switching cases aborts an in-flight refresh read`；`regression TESTSB-P10W-02: unmount aborts an in-flight conflict-retry read`。两者当前 signal 为 undefined 的判断来自静态分析，未执行验证。
+
+### 进度追加
+
+- 2026-12-07 · 核引组件小节完成：新增 1 文件、14 个展开用例并推送 main；企业应用同步提交 `d0ea2a0cd422a7b6fe38c8c9af22c34e568186ab`。全部补测已编写：19 个测试文件、254 个展开用例，另有本报告；4 条回归因两项已确认源码缺口静态预计失败，全部测试未执行。
+
+
+## 16. 最终交付与静态验收（2026-12-07）
+
+**任务 LW-TESTS-B 的补测编写和分段推送完成：19 个新测试文件、254 个展开用例，以及本报告。执行次数为 0；本报告没有测试通过结论。**
+
+| 范围 | 新测试文件 | 展开用例 | 主要补足 |
+| --- | ---: | ---: | --- |
+| P10W 核引工作屏 | 5 | 60 | 标记事务、正文定位、Word/Excel 导出、真实客户端与组件交互、修订/草稿、取消和 scope 隔离 |
+| P10B 引擎运行与案件生命周期 | 3 | 48 | 建案绑定恢复、宿主配置/状态、真实 runtime、撤销/关闭/重登记和双案隔离 |
+| P9BW WPS | 3 | 32 | 文档坐标、保存与路径、本机连接/凭据边界、响应头及正文超时 |
+| P9BO OA | 2 | 16 | HTTP/HMAC/限额、取消/超时、双案绑定与同步失败隔离 |
+| P9BI 企业应用 | 3 | 31 | 传输/令牌、三平台能力合同、真实同步回执与恢复/取消/预算 |
+| 期限 cn-rules / CONTENTB / 2027 | 2 | 46 | 跨年、月末/闰年、随包调休、节假日顺延、到达日/届满日和案件回执 |
+| STATUTES 部分废止原款号 | 1 | 21 | 多处废止间隙、原款/项定位、版本生效边界、历史歧义和缓存隔离 |
+| **合计** | **19** | **254** | **全部已编写，全部未执行** |
+
+### 最终文件清单
+
+以下用例数由源码中的注册语句及参数化集合静态展开统计，不是测试 runner 输出。Git blob 已在 main 快照 `a81dfaf72694c2d5bddf740222b77bd748def311` 逐文件比对，19 项全部与本地候选一致。
+
+| 新文件 | 展开用例数 | 已核对 Git blob |
+| --- | ---: | --- |
+| `apps/app/tests/lexorder-tests-b-workbench-client.test.ts` | 13 | `4787c03b5f1339b3c0a633d0af259b26e3493b3f` |
+| `apps/app/tests/lexorder-tests-b-workbench-interactions.test.tsx` | 14 | `4c73791789badec53268c124be6c19f52027a92f` |
+| `apps/app/tests/lexorder-tests-b-workbench-reader.test.tsx` | 9 | `9635b378b6cbdee59d320ff46c28dac8b62c2ba6` |
+| `apps/app/tests/wps-document-adapter.tests-b.test.ts` | 15 | `987ebc26fe30d957e77fce62784a7ce2d89ec232` |
+| `apps/app/tests/wps-document-path.tests-b.test.ts` | 5 | `93170fa09041973a2105a48db37739aa09febae8` |
+| `apps/app/tests/wps-server-connection.tests-b.test.ts` | 12 | `d1eb7fba143bb207b188bc626564badd8146da6f` |
+| `apps/server/src/lexorder/cite-check/statutes-tests-b.test.ts` | 21 | `bbb04b36a981019dd52f03beaa3106c4d478b8fb` |
+| `apps/server/src/lexorder/cite-check/tests-b-marks.test.ts` | 11 | `eb0652e12718890582764b749cbdbe9c4f6879f3` |
+| `apps/server/src/lexorder/cite-check/tests-b-workbench.test.ts` | 13 | `21b296ea075946cf64d7a04dd5a3ff0beb42ae53` |
+| `apps/server/src/lexorder/deadlines/cn-periods-tests-b.test.ts` | 23 | `15160bc612c942d20bc8a30e548cfdfa8d658183` |
+| `apps/server/src/lexorder/deadlines/service-tests-b.test.ts` | 23 | `1c7445b632d9c8ba068d3adaca9996c002785cda` |
+| `apps/server/src/lexorder/engine/binding.tests-b.test.ts` | 13 | `59789eca428241f66ef5cae820307bc8c4d72f3c` |
+| `apps/server/src/lexorder/engine/runtime.tests-b.test.ts` | 19 | `2e418d21340170b44890b019720bf168cf87be68` |
+| `apps/server/src/lexorder/engine/status-config.tests-b.test.ts` | 16 | `cc36de07a5fa3b306b7819293e6f34ae472226b8` |
+| `apps/server/src/lexorder/notify/apps/platform-contracts.tests-b.test.ts` | 10 | `08a2d030fc3af1acb29dbe88fa6addfb90faac39` |
+| `apps/server/src/lexorder/notify/apps/sync-state.tests-b.test.ts` | 9 | `a6000933921ddf81af8c2d6fd613cc4a8d95ca83` |
+| `apps/server/src/lexorder/notify/apps/transport-token.tests-b.test.ts` | 12 | `1f7710fb20d438f15c5a23cc292923183bc4cb15` |
+| `apps/server/src/lexorder/oa/case-isolation.tests-b.test.ts` | 7 | `e143cd14314eddecb8773bcc5eb6fb9ac4502e64` |
+| `apps/server/src/lexorder/oa/transport.tests-b.test.ts` | 9 | `4bb71a8e9b9a77879bd4f30d77dcd7b2be6ff3ac` |
+
+### 源码问题与四条静态预期失败回归
+
+| 问题 | 主动回归 | 当前静态结论 | 处理 |
+| --- | --- | --- | --- |
+| TESTSB-WPS-01 | `TESTSB-WPS-01: bootstrap JSON must remain within the connection deadline after response headers` | 响应头返回后计时器已清除，正文挂起不会按期拒绝 | 待源码修复；本任务未改生产文件 |
+| TESTSB-WPS-01 | `TESTSB-WPS-01: session JSON must remain within the connection deadline after response headers` | 会话响应正文有同样缺口 | 待源码修复；本任务未改生产文件 |
+| TESTSB-P10W-02 | `regression TESTSB-P10W-02: switching cases aborts an in-flight refresh read` | reload 未传信号，切案时没有可中止的刷新读取 | 待源码修复；本任务未改生产文件 |
+| TESTSB-P10W-02 | `regression TESTSB-P10W-02: unmount aborts an in-flight conflict-retry read` | retry 未传信号，卸载未取消该读取 | 待源码修复；本任务未改生产文件 |
+
+这四条用例表达所需正确行为，当前静态预计失败；其他 250 条同样未执行，没有宣称它们会通过。所有异步缺陷回归都安排有界收尾。最终文本扫描没有 test/it/describe 的 only、skip、todo、failing 注册标记。
+
+### 静态验收范围与保留边界
+
+- 已逐笔审查本任务截至补测完成的 15 次 GitHub 提交：第一笔新增报告；其余仅新增专属 tests-b 文件并追加本任务报告。未更改既有共享文件、生产源码、依赖、规则资源或测试配置。
+- 直接在 main 分段提交，未新建分支/PR，未强推。更新引用使用期望父提交；main 并行变更时重新读取最新提交并保留其他执行者内容。
+- 各源码审查仅读取相关片段和必要目录元数据，没有下载全仓快照。最终再次比对引擎 runtime/binding/host-config/status、核引服务/文书/标记、OA adapter/transport/settings、企业应用 sync、期限 cn-periods/service 的 13 个被测源码 blob，均与静态审查记录一致。
+- 所有用例只使用合成案件、文书、凭据和平台返回；期限服务读取/复制当前随包公共资源。2027 日期回归固定仓库草案资料的语义，不代表另行确认其法律正确性。
+- 未执行任何测试、测试集合收集、构建、类型检查、真实引擎、Office 操作或平台请求。提交消息均带 `[skip ci]`，没有手动派发 workflow。
+- 后续运行仍须确认实际通过状态；真实 stdio/操作系统进程树、桌面交互、Office 原生宿主、真实 PDF 提取和三方平台联调没有被 mock/DOM 测试替代。
+
+### 留给后续统一执行的命令（本次未运行）
+
+在依赖已就绪的仓库根目录，按任务约定由 Zhang 统一批准后使用既有文件 worker runner。该 runner 隔离各文件的 globals/env/module mocks；server 自动加载既有 preload。命令仅选择本次新增文件：
+
+```bash
+pnpm exec node scripts/ci/run-tests.mjs server \
+  src/lexorder/cite-check/statutes-tests-b.test.ts \
+  src/lexorder/cite-check/tests-b-marks.test.ts \
+  src/lexorder/cite-check/tests-b-workbench.test.ts \
+  src/lexorder/deadlines/cn-periods-tests-b.test.ts \
+  src/lexorder/deadlines/service-tests-b.test.ts \
+  src/lexorder/engine/binding.tests-b.test.ts \
+  src/lexorder/engine/runtime.tests-b.test.ts \
+  src/lexorder/engine/status-config.tests-b.test.ts \
+  src/lexorder/notify/apps/platform-contracts.tests-b.test.ts \
+  src/lexorder/notify/apps/sync-state.tests-b.test.ts \
+  src/lexorder/notify/apps/transport-token.tests-b.test.ts \
+  src/lexorder/oa/case-isolation.tests-b.test.ts \
+  src/lexorder/oa/transport.tests-b.test.ts
+```
+
+```bash
+pnpm exec node scripts/ci/run-tests.mjs app \
+  tests/lexorder-tests-b-workbench-client.test.ts \
+  tests/lexorder-tests-b-workbench-interactions.test.tsx \
+  tests/lexorder-tests-b-workbench-reader.test.tsx \
+  tests/wps-document-adapter.tests-b.test.ts \
+  tests/wps-document-path.tests-b.test.ts \
+  tests/wps-server-connection.tests-b.test.ts
+```
+
+执行前应先处理上表两项源码问题，或在执行记录中明确保留这四条已知回归的实际失败结果。不要将它们 skip 或把缺陷行为改写为成功条件。最终验收再补充真实宿主/平台集成记录。
+
+### 分段提交账本
+
+下表记录补测代码完成前的全部 15 次成功 main 提交；本收尾报告提交由当前文件 Git 历史及最终交付回复给出。
+
+| 序号 | 小节 | 提交 SHA |
+| --- | --- | --- |
+| 1 | 盘点报告 | [`38f86c9bdb23acb9cd446627b9f9c9f6aaba814d`](https://github.com/zaenzhang/Lexorder-lw/commit/38f86c9bdb23acb9cd446627b9f9c9f6aaba814d) |
+| 2 | WPS 文档与路径 | [`81b1c07d0c8813d04b26f41d4e8170a63f60f3af`](https://github.com/zaenzhang/Lexorder-lw/commit/81b1c07d0c8813d04b26f41d4e8170a63f60f3af) |
+| 3 | 期限 | [`4271da63f262bb3465aef8c85807d119f386f0b6`](https://github.com/zaenzhang/Lexorder-lw/commit/4271da63f262bb3465aef8c85807d119f386f0b6) |
+| 4 | STATUTES | [`5e747af2bdba7c70dc5213f736a3b10de04ec494`](https://github.com/zaenzhang/Lexorder-lw/commit/5e747af2bdba7c70dc5213f736a3b10de04ec494) |
+| 5 | 核引标记 | [`fddb4f1e8d8b35d61d963418d0c0ad263254a834`](https://github.com/zaenzhang/Lexorder-lw/commit/fddb4f1e8d8b35d61d963418d0c0ad263254a834) |
+| 6 | OA | [`0933868eb152eef37cbc9b684e7d4291999ea69e`](https://github.com/zaenzhang/Lexorder-lw/commit/0933868eb152eef37cbc9b684e7d4291999ea69e) |
+| 7 | 核引服务 | [`e0eec7edf63a1ab34ca5e8ec8fb82d7c46925cf5`](https://github.com/zaenzhang/Lexorder-lw/commit/e0eec7edf63a1ab34ca5e8ec8fb82d7c46925cf5) |
+| 8 | 核引客户端/阅读器 | [`70b98c1399de45051d40f02fbbaa419176080e28`](https://github.com/zaenzhang/Lexorder-lw/commit/70b98c1399de45051d40f02fbbaa419176080e28) |
+| 9 | 企业应用传输/令牌 | [`0bd6d429a176cff731123a6098aed94d10943877`](https://github.com/zaenzhang/Lexorder-lw/commit/0bd6d429a176cff731123a6098aed94d10943877) |
+| 10 | 引擎绑定/配置 | [`da77b04ef6eac806aeda83be01aaa25c3c59cb8f`](https://github.com/zaenzhang/Lexorder-lw/commit/da77b04ef6eac806aeda83be01aaa25c3c59cb8f) |
+| 11 | 三平台合同 | [`03b91fccc70688d84d92f669389917dc03b56f16`](https://github.com/zaenzhang/Lexorder-lw/commit/03b91fccc70688d84d92f669389917dc03b56f16) |
+| 12 | 引擎运行时 | [`effbcb279e3e8c1cd5683e908d5384d4079ba338`](https://github.com/zaenzhang/Lexorder-lw/commit/effbcb279e3e8c1cd5683e908d5384d4079ba338) |
+| 13 | WPS 连接/正文超时 | [`8553109148c0d9a383d96c745696eca41964bf0d`](https://github.com/zaenzhang/Lexorder-lw/commit/8553109148c0d9a383d96c745696eca41964bf0d) |
+| 14 | 企业应用真实同步 | [`d0ea2a0cd422a7b6fe38c8c9af22c34e568186ab`](https://github.com/zaenzhang/Lexorder-lw/commit/d0ea2a0cd422a7b6fe38c8c9af22c34e568186ab) |
+| 15 | 核引组件交互 | [`a81dfaf72694c2d5bddf740222b77bd748def311`](https://github.com/zaenzhang/Lexorder-lw/commit/a81dfaf72694c2d5bddf740222b77bd748def311) |
+
+### 最终进度
+
+- 2026-12-07 · 七个任务范围均完成盘点、补测、静态复核和分段推送；代码终点 `a81dfaf72694c2d5bddf740222b77bd748def311`。本次仅追加完整交付清单、缺陷回归说明、待执行命令和提交账本。
+- **完成结论：测试补充任务完成；运行验收尚未进行。两项源码问题已报告，生产代码未改。**
