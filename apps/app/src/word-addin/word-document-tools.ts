@@ -1,3 +1,5 @@
+import { LEXORDER_REVIEWER_NAME } from "@/app/lexorder-brand";
+
 /**
  * Office.js implementations of the agent's word_* tools.
  *
@@ -111,7 +113,7 @@ async function withTrackedChanges(context: WordRunContext, mutate: () => void): 
 }
 
 /** Author shown on synthesized revisions in Word's Review ribbon. */
-export const REVISION_AUTHOR = "LegalWork";
+export const REVISION_AUTHOR = LEXORDER_REVIEWER_NAME;
 
 let revisionIdCounter = 0;
 

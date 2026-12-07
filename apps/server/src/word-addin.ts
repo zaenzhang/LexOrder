@@ -6,6 +6,7 @@
  * bootstrap is metadata only; installed manifests carry the Office credential.
  */
 import { lexorderFlags } from "./native-shared-values.js";
+import { LEXORDER_APP_NAME, lexorderPublisherName, lexorderSupportUrl } from "./lexorder-brand.js";
 import { readFile, stat } from "node:fs/promises";
 import { homedir, userInfo } from "node:os";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
@@ -234,6 +235,9 @@ export function buildWordAddinManifest(input: {
   connectionToken?: string;
 }): string {
   const base = xmlEscape(input.baseUrl.replace(/\/+$/, ""));
+  const displayName = xmlEscape(LEXORDER_APP_NAME);
+  const publisher = xmlEscape(lexorderPublisherName());
+  const supportUrl = lexorderSupportUrl();
   const taskpane = input.connectionToken
     ? `${base}/word-addin/shell-v${WORD_ADDIN_SHELL_VERSION}.html#office_launch=${encodeURIComponent(input.connectionToken)}`
     : `${base}/word-addin/taskpane.html`;
@@ -258,13 +262,13 @@ export function buildWordAddinManifest(input: {
   xsi:type="TaskPaneApp">
   <Id>${manifestId}</Id>
   <Version>${version}</Version>
-  <ProviderName>Eigenwelt Labs</ProviderName>
+  <ProviderName>${publisher}</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="LegalWork"/>
-  <Description DefaultValue="The LegalWork agent in the Word sidebar. Draft, review, and rework documents with your workspaces."/>
+  <DisplayName DefaultValue="${displayName}"/>
+  <Description DefaultValue="The ${displayName} agent in the Office sidebar. Draft, review, and rework documents with your workspaces."/>
   <IconUrl DefaultValue="${base}/word-addin/favicon-32x32.png"/>
   <HighResolutionIconUrl DefaultValue="${base}/word-addin/apple-touch-icon.png"/>
-  <SupportUrl DefaultValue="https://eigenweltlabs.com"/>
+${supportUrl ? `  <SupportUrl DefaultValue="${xmlEscape(supportUrl)}"/>` : ""}
   <AppDomains>
     <AppDomain>${base}</AppDomain>
   </AppDomains>
@@ -289,11 +293,11 @@ ${versionOverrideHosts}
         <bt:Url id="LegalWork.Taskpane.Url" DefaultValue="${taskpane}"/>
       </bt:Urls>
       <bt:ShortStrings>
-        <bt:String id="LegalWork.GroupLabel" DefaultValue="LegalWork"/>
-        <bt:String id="LegalWork.OpenPane.Label" DefaultValue="Open LegalWork"/>
+        <bt:String id="LegalWork.GroupLabel" DefaultValue="${displayName}"/>
+        <bt:String id="LegalWork.OpenPane.Label" DefaultValue="Open ${displayName}"/>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="LegalWork.OpenPane.Tooltip" DefaultValue="Open the LegalWork agent in the sidebar to work on this document."/>
+        <bt:String id="LegalWork.OpenPane.Tooltip" DefaultValue="Open the ${displayName} agent in the sidebar to work on this document."/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>
@@ -413,7 +417,7 @@ export async function handleWordAddinRequest(input: {
   // restarts the clock. Only a user who hasn't opened the pane with
   // LegalWork running for 30+ days falls back to Office's error page.
   if (rest === "" || rest === "taskpane.html") {
-    const etag = '"lw-redirector-v1"';
+    const etag = '"lw-redirector-v2"';
     if (request.headers.get("if-none-match") === etag) {
       return new Response(null, { status: 304, headers: { ETag: etag } });
     }
@@ -469,7 +473,7 @@ export async function handleWordAddinRequest(input: {
   // Debug/support utility: clears the origin's HTTP cache (including the
   // long-cached shell) in browsers that honor Clear-Site-Data.
   if (rest === "clear-cache") {
-    return new Response("LegalWork add-in cache cleared. Reopen the pane.", {
+    return new Response(`${LEXORDER_APP_NAME} add-in cache cleared. Reopen the pane.`, {
       status: 200,
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
