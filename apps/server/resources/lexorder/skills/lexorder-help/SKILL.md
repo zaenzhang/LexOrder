@@ -23,7 +23,7 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 
 | 用户的问题或关键词 | 读取页面 |
 | --- | --- |
-| 第一次使用、一个案子从头到尾 | [快速上手](references/00-quick-start.md) |
+| 第一次使用、模型/常用地区/WPS 或 Word 三步、稍后配置、打开演练案件、取消或重开首次设置、一个案子从头到尾 | [快速上手](references/00-quick-start.md) |
 | 左边图标、侧栏去哪找 | [左侧导航](references/00-sidebar.md) |
 | 想做某件事但不知道功能名称 | [按任务找章节](references/00-index.md) |
 | 常用办案地区、建案确认、适用法域、案件信息、法条库 | [01 案件法域](references/01-jurisdiction.md) |

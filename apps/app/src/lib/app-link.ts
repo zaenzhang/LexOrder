@@ -7,6 +7,8 @@ const integrationSections = new Set(["mcp", "storage", "skills", "plugins"]);
 const workflowSections = new Set(["skills", "prompts"]);
 
 export function parseAppLink(href: string): string | null {
+  const setup = /^legalwork:\/\/app\/welcome\?(trial|setup)=1$/.exec(href.trim());
+  if (setup) return `/welcome?${setup[1]}=1`;
   const record = /^legalwork:\/\/app\/back-office\/([a-zA-Z][a-zA-Z0-9_-]{0,99})\?record=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(&archived=true)?$/i.exec(href.trim());
   if (record) return `/back-office/${record[1]}?record=${record[2]}${record[3] ?? ""}`;
   // Match the authored form before URL normalization can hide traversal or escapes.
