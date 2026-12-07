@@ -1002,3 +1002,12 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | --- | --- |
 | `apps/app/src/components/ui/switch.tsx` / Root与Thumb className | Root收窄过渡属性，两层使用既有fast/standard动效token；保留状态、RTL、焦点和全局减弱动态。 |
 | `project-home.tsx` / 企业应用文件打开 | 复用FIXUI3A已接回调与案件相对路径合同，无重复挂载；其他页面接线沿FIXUI3A/FIXUI3B。 |
+
+## LW-INT9 · DOCS3 导航与帮助索引（2026-12-07）
+
+| 文件/位置 | 接入内容 |
+| --- | --- |
+| `docs/user-guide-zh/navigation.json` / 17–23组后 | 新增24–25组；VitePress沿用INT8已接navigation.json读取。 |
+| 总索引/README/FAQ、第10/14/15/18/22/24/25章、lw-screens及同名帮助副本 | 增补互链、连续阅读、实际入口/下载按钮，纠正企业应用和机构期间待接描述，保持草稿/日历/平台边界。 |
+| `lexorder-help/SKILL.md`；`legalwork-help/SKILL.md` | 24入口与恢复、22平台配置、25数据/下载与14业务分别路由；保留15群Webhook及现有中文包回退/登录优先级。 |
+| `scripts/help-docs.mjs`；`docs/user-guide/screens.json` | 两个现有企业面板指向24章，matter来源同步修正版；手动同步映射，未运行生成器，不增加UI屏幕。 |

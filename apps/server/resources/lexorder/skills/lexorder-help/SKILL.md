@@ -49,8 +49,10 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 | 法院地、准据法、比较法、资料核对日期、律所默认、案件同步、只读案件卡 | [19 多法域与同步](references/19-jurisdictions-sync.md) |
 | WPS 加载项、任务窗格、WPS 文书起草或核引 | [20 WPS 加载项](references/20-wps-addin.md) |
 | OA、案件同步、字段映射、导入冲突 | [21 OA](references/21-oa.md) |
-| 企业微信应用、钉钉应用、飞书应用、平台待办与日程、飞书指定群消息 | [22 企业应用](references/22-im-apps.md) |
+| 企业微信、钉钉、飞书自建应用凭据、权限和平台配置 | [22 企业应用配置](references/22-im-apps.md) |
 | 多个入门疑问、常见问题汇总 | [23 常见问题](references/23-faq.md) |
+| 企业应用入口、首次同步、同步本案期限与开庭、结果待核对、结果恢复、飞书消息保存 | [24 企业应用入口与同步](references/24-im-apps-connected.md) |
+| 收费数据在哪里、下载中文账单、已请求下载、账单留档、换机账务 | [25 收费数据与导出](references/25-billing-data-and-exports.md) |
 
 ## 通用功能问题路由
 

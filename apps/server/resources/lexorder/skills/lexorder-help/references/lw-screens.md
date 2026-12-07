@@ -16,6 +16,8 @@
 
 “源码依据”编号用于维护者复核，完整路径列在文末。普通使用者只需阅读“入口”和“手册”。
 
+2026-12-07 增量仅复核企业应用的现有设置、案件面板和服务端路由，并更新对应行及来源 I；不代表对整表重新实测。入口已接入，目标平台权限与真实租户运行结果仍需按实际配置核对。
+
 ## 一、主导航与项目页面
 
 | 实际界面或入口 | 状态与使用条件 | 手册 | 源码依据 |
@@ -118,6 +120,7 @@
 | 更新 → 详细支持日志 → 导出诊断轨迹 | 条件开放：桌面版提供；可选 1–365 天。导出文件可能含路径和文档摘录，分享前先查看文件。 | [日志与故障排除](lw-troubleshooting.md) | D |
 | 录音 → 模型 / 随处听写 / 会议 | 条件开放：设置导航仅桌面显示，并受组织录音设置影响；模型页已接入国内转写来源选择。 | [录音设置](lw-recorder-settings.md)、[国内转写](11-transcription.md) | S、L |
 | 自定义 → 律所 OA | 已接入（LW-INT5）：配置、手动同步、字段冲突、待关联及最近记录；分钟调度与手动入口共用同一适配器。真实 OA 按本所接口配置联调。 | [律所 OA 同步](21-oa.md) | U、L |
+| 自定义 → 企业自建应用；案件首页 → 企业自建应用 | 已接入、依配置可用：设置、测试连接、手动同步、结果恢复、飞书按页读取及保存材料；与群 Webhook 分开配置。需有效凭据、平台权限及相应案件访问权，真实租户按本所配置联调。 | [首次操作与结果恢复](24-im-apps-connected.md)、[三平台配置](22-im-apps.md) | I |
 | Office 加载项 | 条件开放：设置导航仅桌面显示；这是现有 Office 加载项设置，WPS 新侧边栏另见下表。 | [Office 加载项](lw-office-addins.md) | S |
 
 ## 四、已有组件但尚待接入的界面
@@ -126,7 +129,6 @@
 
 | 组件或功能 | 基线中缺少的入口 / 接入状态 | 手册 | 源码依据 |
 | --- | --- | --- | --- |
-| 企业应用设置、案件日程同步与群消息导入 | `NotifyAppsSection`、`NotifyAppsMatterPanel` 已存在，设置和项目首页尚未挂载；与群 Webhook 是不同功能。 | [飞书、钉钉与企业微信应用](22-im-apps.md) | P、U、L |
 | WPS 文字侧边栏：选模板、套版式、核对引文 | 条件开放（LW-INT5）：独立加载项已接入 Word→WPS 构建、本机静态服务和帮助；在 WPS 的「律迹 → 律迹侧边栏」进入。维护者仍需完成目标电脑的 WPS 清单部署，真实宿主验收另行进行。 | [WPS 加载项](20-wps-addin.md) | W |
 
 ## 五、隐藏、兼容及条件显示的界面
@@ -168,6 +170,7 @@
 
 | 编号 | 复核文件与定位点 |
 | --- | --- |
+| I | `apps/app/src/react-app/domains/settings/pages/shell-view.tsx` 的 `NotifyAppsSection`；`apps/app/src/react-app/domains/workspace/project-home.tsx` 的 `NotifyAppsMatterPanel` 与原 `onOpenFile` 回调；`apps/app/src/lexorder/notify/apps-section-fixui3a.tsx` 的材料打开；`apps/server/src/routes/lexorder.ts` 的 `registerLexorderImAppRoutes`。本行仅记录该组接线的源码增量核对，未运行真实平台联调。 |
 | R | `apps/app/src/react-app/shell/app-root.tsx` 的 `Routes`；`shell/session-route.tsx` 的 `lexorderPage` 分发、项目过滤和主页面分发；`shell/workspace-routes.ts`；`shell/shell-config.tsx`；`domains/session/sidebar/main-action-rail.tsx` 的 `lexorderNavItems`、`firmOff`；`domains/session/sidebar/app-sidebar.tsx` 的导航动作。 |
 | P | `apps/app/src/react-app/domains/workspace/project-home.tsx` 的标题栏按钮、`MailImportDialog`、`WechatImport`、`DeadlineCandidatesPanel`、`ServiceRecordsPanel`、`MatterFeedPanel`、`BillingPanel` 及 `convertOffice` 条件。 |
 | O | `apps/app/src/react-app/domains/back-office/back-office-page.tsx` 的 `!timesheet && !embeddedObject` 导航条件，以及链接到 `/home?lexorder=finance` 的“收费台账”按钮。 |
