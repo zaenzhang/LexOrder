@@ -23,6 +23,17 @@
 
 ## 2. 新增覆盖清单
 
+| 模块 | 新增测试文件 | 编写案例数（参数化展开） |
+| --- | ---: | ---: |
+| P8 收费账单 | 5 | 35 |
+| P9AM 邮箱/微信 | 4 | 46 |
+| P9AN 通知 | 4 | 40 |
+| P11ARB 仲裁资料目录 | 1 | 8 |
+| P11MJ 多法域核引及统一法律环境保存（含仲裁兼容 writer） | 3 | 55 |
+| **合计** | **17** | **184** |
+
+另新增本报告，共 18 个新增路径。案例数来自源码静态计数，**不是已运行/通过数量**；运行通过数未测量。
+
 ### P8 · 收费约定与应收（10 项）
 
 - 新增 `apps/server/src/lexorder/billing/fee-arrangements.test.ts`，沿用 `bun:test`、真实临时目录及公开业务函数。
@@ -77,6 +88,11 @@
 - 新增 `apps/server/src/lexorder/notify/store.test.ts`（9 项）：使用真实临时 OAuthVault 核对密文/公开视图、并发 revision 单胜和重试、清空地址自动禁用、旧明文迁移及相同崩溃残留、差异备份/坏 JSON/异版本保留、错误密钥不覆盖、通道及服务器配置状态隔离、错误输入不增加修订。
 - vault 测试先隔离 `LEGALWORK_STORAGE_STORE` / `LEGALWORK_ENCRYPTION_KEY`，并在每项结束恢复；不读取用户凭据。对照 store/transport/三平台发送器源码及仓库现有 `spyOn` 写法完成静态核对；未运行。
 
+### P9AN · 发送状态与每日去重（另增 7 项；P9AN 合计 40 项）
+
+- 新增 `apps/server/src/lexorder/notify/index.test.ts`：自动通知关闭时仍可手工测试、合成无案件消息及状态落盘、未配置/旧修订/已取消不发送、pending 并发去重、迟到回包不能覆盖新 attempt、网络失败一次落盘及异常脱敏、空日报的当天持久化跳过、非空日报在两个独立 notifier 同时启动时只发送一次且重建后不重发、北京时间 09:00/只读/迁移/取消/无主题边界。
+- 使用真实 store/Vault/锁、合成摘要及 fetch 替身；无 sleep，阻塞请求在 `finally` 释放并等待结束，时钟/读取器/传输替身及凭据环境变量均恢复。仅静态核对，未运行。
+
 ## 3. 以后统一运行的命令
 
 以下命令使用仓库现有 server runner 的独立文件 worker，避免既有邮件测试的模块替身污染其他文件。本任务没有执行这些命令，也未准备或安装运行依赖。
@@ -93,7 +109,7 @@ pnpm --filter @lexorder/mail-mcp build
 pnpm --filter legalwork-server test src/lexorder/billing/fee-arrangements.test.ts src/lexorder/billing/fapiao.test.ts src/lexorder/billing/reconciliation.test.ts src/lexorder/billing/contingency.test.ts src/lexorder/billing/service.test.ts
 pnpm --filter legalwork-server test src/lexorder/mail/bridge.test.ts src/lexorder/mail/import.test.ts src/lexorder/wechat/parse.test.ts src/lexorder/wechat/import.test.ts
 pnpm --filter legalwork-server test src/lexorder/arbitration/reference-data.test.ts src/lexorder/legal-context-store.test.ts src/lexorder/cite-check/multi-jurisdiction.test.ts src/lexorder/cite-check/multi-jurisdiction-profiles.test.ts
-pnpm --filter legalwork-server test src/lexorder/notify/digest.test.ts src/lexorder/notify/transport.test.ts src/lexorder/notify/store.test.ts
+pnpm --filter legalwork-server test src/lexorder/notify/digest.test.ts src/lexorder/notify/transport.test.ts src/lexorder/notify/store.test.ts src/lexorder/notify/index.test.ts
 ```
 
 ## 4. 静态核对发现与边界
@@ -105,6 +121,22 @@ pnpm --filter legalwork-server test src/lexorder/notify/digest.test.ts src/lexor
 - 静态依据：入口在进入 `persistCorrespondenceImport` 前没有检查 signal；粘贴分支也没有检查；当前 `throwIfAborted()` 位于 files 循环，空数组会绕过该检查。相邻文件导入路径会检查预取消。
 - 影响：纯粘贴导入可能在取消后仍发布原件、整理稿及案件索引。两次独立源码阅读确认该控制流；**没有运行复现，不能宣称动态复现通过**。
 - 交集成者：评估在进入持久化构建及发布前检查取消信号。本任务未改源码，未把错误行为写成应当成功的测试，也未加入跳过/待办测试掩盖问题。
+
+### TESTS-A-02 · 通知设置保存成功后仍可能返回失败（静态疑点）
+
+- 位置：`apps/server/src/lexorder/notify/store.ts:179–187`，基线 blob `46945560bca85846aa4ab264632142656b837c97`。
+- 条件：当前通知投递状态文件损坏，设置输入和 `expectedRevision` 有效。
+- 静态依据：先递增设置修订并 `await vault.setEntry(...)`，随后才 `await readNotifyState(config)` 生成返回视图；后者失败会抛 `500 / lexorder_notify_state`，但先前设置已写入。
+- 影响：界面可能显示保存失败，用户携旧修订重试又收到 409，无法从失败响应判断新配置已生效。**没有运行复现**。
+- 交集成者：评估在提交前读取所需状态，或使投递状态读取失败不抹去明确的设置保存结果。本任务未改源码，未把该部分提交行为写成成功契约。
+
+### 静态复核与运行边界
+
+- 导入路径、公开类型、schema 输入、错误码、并发校验先后、断言和被测分支逐项静态核对；邮件/微信及根代理的仲裁/摘要/传输文件额外作交叉阅读。
+- 对 37 个直接引用的源码和共享类型仅重新读取必要片段并比较 Git blob，核对期间未见相对于盘点基线的源码漂移。
+- 文本扫描未见新增 `test.skip` / `test.todo` / `test.only`、`any` 类型或不必要的类型断言；未以跳过测试处理疑点。
+- 逐提交检查新增路径与变更状态：除本任务新建报告的进度更新外，仅新增同目录测试；不含共享源码、现有测试、依赖或锁文件变更。
+- 本任务没有执行测试、类型检查、构建、资源生成、应用启动或真实平台请求。浏览器/桌面交互、真实邮箱/机器人及安装包验证不在这次静态编写的运行证据内。
 
 P8 与 P11MJ 的定向静态检查未发现另有充分证据的问题；这不是全仓审查结论。未执行的测试均不视为已通过。
 
@@ -118,3 +150,4 @@ P8 与 P11MJ 的定向静态检查未发现另有充分证据的问题；这不�
 - 阶段 6：补齐 P11MJ 核引和档案加载 2 文件/31 项，P11MJ 合计 3 文件/55 项，随报告提交。未运行；P11ARB/P11MJ 测试编写完成。
 - 阶段 7：新增 P9AM 4 文件/46 项并记录 TESTS-A-01，完成交叉静态核对，随报告提交。未运行；邮箱/微信测试编写完成。后续只剩通知余项及最终提交复核。
 - 阶段 8：新增 P9AN 传输 14 项与真实 vault 设置存储 9 项，随报告提交。未运行；后续只剩发送状态/每日去重测试及最终提交复核。
+- 阶段 9：补齐通知发送状态及空/非空日报去重 7 项，追加 TESTS-A-02，并汇总精确运行命令和静态复核边界。全部 17 个测试文件、184 个编写案例及本报告已分段交付；没有剩余编写小节。**测试、类型检查、构建均未运行**，后续由 Zhang 批准后统一运行。

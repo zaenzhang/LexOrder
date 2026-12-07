@@ -81,8 +81,53 @@
 集成者实际修改帮助/UI 翻译后，按仓库 `AGENTS.md` 执行其要求的文档生成与检查（`pnpm docs:generate`、`pnpm docs:check`），只提交属于该次改动的生成映射；这些命令**本轮没有运行**。这里只记录已有仓库要求，不新增门禁或确认流程。
 
 
+
+## 5. 本地服务端、生成内容与时区：S01–S12
+
+| 对应 ID | 逐条替换方案与接点 | 保持的行为及集成后核对（未执行） |
+| --- | --- | --- |
+| S01 | 给 `word-addin.ts` 的 manifest 生成函数传发行显示名、真实发布者、真实支持地址；覆盖 DisplayName/Description/GroupLabel/OpenPane/Tooltip 和清缓存回复。可复用同一新增品牌资源，不逐处硬写常量。 | 保留 manifest GUID 和 `LegalWork.*` XML resource ID 的配对；真实发行者未知时不能编造公司。核对 Word/Excel/PowerPoint 的生成 XML、图标与界面文案一致。 |
+| S02 | 离线 shell 在生成时内联显示名/协议/三语文本，与 U05 同源；`word-addin-shell.ts:169` 也生成 `lexorder://open`。按现有契约递增 `WORD_ADDIN_SHELL_VERSION`（基线为 6），利用 bootstrap 升级已缓存 shell；redirector 标题若调整，应配套维护当前 ETag/manifest 导航缓存策略。 | 离线页保持自包含；不依赖在线品牌请求，不只在相同 immutable URL 覆盖内容。分别核对新安装、旧缓存升级、server-down 打开按钮、dev/prod 协议。 |
+| S03 | 给 `emptyCalendar()` 的新 PRODID 输入发行生成器名，草稿和导出复用；与数据服务 X02 使用同一生成器身份。 | 只改新输出生成器头，不改 UID、TZID、附件 URI、`x-legalwork-*`、导入事件内容或历史材料。核对普通导出、草稿、再次导入及重复订阅不产生重复事件。 |
+| S04 | 让本产品支持入口/工单/联系人说明消费真实发行支持配置；保留原上游服务适配用于用户确实使用的第三方服务支持。目标未配置时走已有本地帮助/诊断能力，不把上游个人邮箱或平台作为本产品默认客服。 | 不能以改品牌为由扩大原认证允许目标、改 token 用途或新增白名单。也不能仅替换“发送给谁”的标题却仍发往原平台。与 U10/D04 联动，使用合成配置静态核对收件/请求目标，不在此任务发送工单。 |
+| S05 | 在现有 Lexorder 资源层或窄文本导出中维护产品自称与能力说明；插件初始化/会话创建时消费固定品牌提示，帮助路由复用现有 Lexorder 包和兼容 fallback。按审计 5.1 覆盖所有列出的插件组。 | 不重命名 plugin/tool/agent key，也不在会话进行中修改 system prompt。保留真实第三方身份、恢复 sentinel 及工具 schema；核对助手能按新 UI 标签给出正确步骤。 |
+| S06 | 当前仍使用 Eigenwelt 目录时保留真实来源说明，只覆盖本产品名称；若将来有独立目录，则通过既有 `OPENCODE_MODELS_URL` / 独立在线更新设置及实际目录契约接入，先核实当前校验支持的 origin。 | 不为更换目录而改全局 `EIGENWELT_PLATFORM_URL`，不把订阅/遥测 flags 当目录开关，不新增来源名单；没有新服务时不写虚假来源。核对新安装、关闭在线更新、缓存/内置目录和手动刷新显示一致。 |
+| S07 | 仅新创建的动态 OAuth 客户端按实际发行配置设置 `client_name`；回调页与连接说明用实际应用显示名。固定客户端指引根据真实注册名称，不以替换文案改变身份。 | 已保存 client_id、secret、redirect URI、账号来源与协议保持不变；Google Workspace 的运营方配置也需如实表达。核对新注册与既有连接两条路径，避免把真实上游认证页面称为律迹自有。 |
+| S08 | 对审计所列 server、engine、sandbox、corpus、storage、bridge、extension/import 的自写外显错误逐处提供品牌参数或明确的无品牌措辞。 | 只改自然语言，不改错误码、授权结果、原有提示次数、恢复逻辑或外部原始错误。核对合成失败分支的 API message 与 UI 展示保持含义一致。 |
+| S09 | APNs 通用/测试通知标题、无用户/设备名称时的新副本/操作标签回退、计时说明读当前产品显示名。 | 不覆盖用户/设备标签，不改事件类型、稳定标识或通知隐私偏好；不迁移已有文件或记录。已签名审计 actor/name 原文保留，不能批量改账本。检查预览开/关与新输出，旧数据不受影响。 |
+| S10 | 对缺少项目目录的独立服务器入口，沿已有 `LEGALWORK_PROJECTS_DIR` / `config.projectsDirectory` 提供发行的新建根目录；已由桌面传入的路径继续优先。 | 不批量改 `~/LegalWork` 旧目录，不改用户显式目录/迁移后缀；仅新建/默认位置说明一致。分别检查桌面已配置与独立服务未配置场景。 |
+| S11 | 在首次 schema.parse **之前**保留“省略时区”状态并做 Lexorder 输入适配：工具和 HTTP 同时接入；明确值先验证，已有草稿/回执值优先，其他只用实际存在的案件法域/调用方时区上下文，最后采用拟新增的通用发行默认。之后显式向现有持久化 schema 传入确定时区。普通 import 复用已存在 CN helper 的模式补足其余调用路径。 | 不杜撰用户设置字段；不得让工具先 default(Berlin) 后假装用户显式选择。保留已修 CN import、用户值、TZID/VTIMEZONE、计算回执及德国规则。用省略/明确/无效时区、草稿编辑、浮动时间与 Z/offset 合成样例核对；只写方案未执行。 |
+| S12 | 任务聚合在 from/to 日期筛选之前解析有效时区；筛选、返回元数据、任务 ICS 导出和订阅复用同一结果，data-service X01 同步。没有任务自身时区字段时，只采用实际存在的上下文与明确的发行兜底，不能只在 UI 后置转换。 | dueDate 原值、绝对瞬时、全天日期、UID 保留；不统一给所有国家改成上海。合成检查中国时区午夜附近、Berlin 夏令时边界、全天事项、带 Z/offset、案件/全局/助手/订阅同一任务结果。 |
+
+## 6. 数据服务与 CLI/TUI：X01–X07
+
+| 对应 ID | 逐条替换方案 | 集成后核对及保留边界（未执行） |
+| --- | --- | --- |
+| X01 | `data-service/core/src/calendar/schema.ts:52` 的缺省输入与 `calendar/service.ts:25-28` 的任务导出采用 S11/S12 同一策略；同步路由已显式传值的 CalendarItemSchema 保持其语义。 | 订阅 feed 和本地导出对同一任务一致；不宣称每次同步创建都用省略默认，不改存量数据/明确时区/UID。 |
+| X02 | `data-service/core/src/calendar/ical.ts:61,92` 的新 PRODID 与本地 S03 同源，从发行配置生成。 | 保留 `@legalwork` UID、`legalwork-file:`、附件与事件扩展；仅生成者元数据改名，不动 LICENSE。 |
+| X03 | Back Office 中“Update LegalWork”能力不匹配消息改为实际产品显示名或“请更新客户端”。 | 保留能力参数、conflict 状态码与校验逻辑；核对客户端确实收到同含义错误。 |
+| X04 | self-hosted HTTP 503、连接及恢复说明分别使用“本数据服务”“配置的平台”或真实平台显示名；文案与实际 `config.platformUrl()` 来源相符。 | 不把仍连接到 Eigenwelt 的平台改字冒称自有；保持连接配置、token 和镜像契约。部署该组件才核验，不推断默认桌面已启用它。 |
+| X05 | updater 返回结果/操作者日志用真实发行方或“受信任的发行密钥”“发行方支持的最低版本”等准确表述。 | **公钥、manifest 字节、digest、信任来源不变**；不把上游签名谎称 Lexorder，也不以品牌替换削弱或新增验证规则。 |
+| X06 | TUI 与仍支持的 serve 命令文本标签由发行显示配置覆盖；`apps/server/src/cli.ts:175` 的服务启动日志可沿同样显示层处理。 | `legalwork` 二进制、CLI 参数、JSON property、鉴权令牌字段和 `opencode` 认证用户名保持兼容。只核对文本模式，不重构退役开发命令。 |
+| X07 | 若将 orchestrator 包作为 Lexorder 独立分发的用户入口，使用发行包装提供真实 description/homepage/bugs，当前源包 repository/author 仍如实保留。 | 不擅自向上游 npm 名称发布；不存在公开支持目标时不把私有 Issues 伪称公开客服。只有实际采用该发行包装后才声称用户端已覆盖。 |
+
+### 6.1 H13 与 D11 补充接点
+
+| 对应 ID | 逐条替换方案 | 保留与核对（未执行） |
+| --- | --- | --- |
+| H13 | MCP 工具描述和未连接错误用宿主 appName 或“桌面应用”；外部通用客户端复制示例复用 `getLegalworkUiMcpEnvironment` 的实际 discovery env，不复制 token。旧路径说明显示宿主当前路径。 | 内置 env 链已正确，不当故障修复；保留包/server/tool id 和 discovery 文件名。prod 使用 npm、dev 使用源码，必须经实际发行/启动配置消费本版包再核对，不能只改源码便声称正式版已生效。 |
+| D11 | 仅用于 Lexorder 的显式开发演示，通过已有 appName override 注入对应名称。 | 保留隔离 appIdentifier/profile、环境键和进程匹配；不更改清理/kill 范围，不冒称正式版入口残留。 |
+
+### 6.2 三组容易误改的具体字段
+
+- `legalwork://open` 的 OS 目标、Office manifest 的显示资源和缓存 shell 必须一起接线；`legalwork://app/...` 的内部帮助导航保留。
+- `PRODID` 和新文档默认作者可以从产品配置生成；`@legalwork` UID、审计 hash domain、HKDF/AAD、签名公钥、历史修订/审计作者字节必须保留。
+- 安装器显示名、说明文案可覆盖；真实证书 issuer、OAuth client identity、第三方服务供应商和上游版权不能只做名称替换。
+
+
 ## 进度（只追加）
 
 - 2026-12-07 · 阶段 2：桌面/安装/发行 D01–D10 方案与未执行验收步骤完成；下一步追加 UI、帮助、服务端/时区，同审计 ID 一一对应。
 - 2026-12-07 · 阶段 3：U01–U16 逐条接线方案完成，补充内部导航/OS 启动协议及真实 OAuth 客户端的区分；下一步追加帮助与服务端专项。
 - 2026-12-07 · 阶段 4：H01–H12 的替换/条件说明/作者方案完成，明确真实第三方主体与许可保留；下一步追加服务端与最终交接。
+- 2026-12-07 · 阶段 5：S01–S12、X01–X07 及 H13/D11 方案完成；明确工具端时区解析、Office 缓存升级与真实供应商身份，下一步仅核对文档对应及提交范围。
