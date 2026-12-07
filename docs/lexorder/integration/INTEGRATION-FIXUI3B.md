@@ -101,3 +101,63 @@
 3. 机构目录首次失败，手填机构与规则，点击“重新读取目录”；请求成功/失败均不覆盖手填内容，按钮在请求及结果切换时不卸载。成功空数组和仅 guidance 项均显示“目录中暂无可选机构”及重读按钮。
 4. 缓存目录背景刷新失败，显示上次目录说明；重读中按钮说明进度，保存流程不额外设确认。
 
+
+
+## 多法域与案件卡：MJ-01、MJ-02
+
+### 已新增文件
+
+- `apps/app/src/lexorder/matter/laws-field-ui3b.tsx`：导出与原局部函数同签名的 `LawsField`，保留规范化、多选、添加、Enter/输入法组合状态、disabled 与说明文本。自定义项取消时仅在用户事件回调中将焦点给“其他法域”输入框；预设项取消及后台变更不移动焦点。选项控件 ID 由法域值生成，避免删除自定义项时其后控件 ID 因 index 移动。
+- `apps/app/src/lexorder/matter/case-card-reading-region.tsx`：导出 `CaseCardReadingRegion({ busy, children })`；实际 `overflow-y-auto` 元素提供 `tabIndex=0`、命名 `region`、原 `aria-busy` 和共享 ring token 焦点样式，不改内部 article。
+
+### 待集成接线（未改）
+
+**MJ-01：** 在 `apps/app/src/lexorder/multi-jurisdiction-editor.tsx`：
+
+1. 加入：
+   ```ts
+   import { LawsField } from "./matter/laws-field-ui3b";
+   ```
+2. 删除原局部 `function LawsField(...)` 完整定义（基线 37–80 行），保持两个 JSX 调用及全部编辑/保存逻辑原样。
+3. 删除该文件不再使用的 Checkbox import；把 multi-jurisdiction 的 import 改为：
+   ```ts
+   import { normalizeJurisdictionCode } from "@legalwork/types/lexorder-multi-jurisdiction";
+   ```
+   原来的 `uniqueLaws`、`editableContext` 和 `withEnteredLaw` 必须保留，保存时仍会合入尚未点击“添加”的输入。
+
+**MJ-02：** 在 `apps/app/src/lexorder/matter/case-card.tsx`：
+
+1. 加入：
+   ```ts
+   import { CaseCardReadingRegion } from "./case-card-reading-region";
+   ```
+2. 用以下组件**替换** `CaseCardContent` 里现有实际滚动 div 的开/闭标签（基线 47–51 行）；内部加载/错误/有名称的 article 三种分支原样保留：
+   ```tsx
+   <CaseCardReadingRegion busy={query.isFetching}>
+     {query.isFetching || query.isPending ? <p role="status" className="text-[var(--lw-text-secondary)]">正在读取案件卡…</p>
+       : query.isError ? <p role="alert" className="text-destructive">无法读取案件卡，请重试。</p>
+       : card && <article aria-label="只读案件卡内容"><MarkdownBlock text={card.content} /></article>}
+   </CaseCardReadingRegion>
+   ```
+   不要将新组件套在旧 overflow div 外面；焦点和 region 必须处于实际滚动层。
+
+### 人工复核步骤（未执行）
+
+1. 使用合成自定义法域，以 Tab 和 Space 取消；控件移除后焦点转到同一字段组“其他法域”输入框，可继续输入。准据法和比较法分别验证；预设项取消不回焦。
+2. 改变父组件传入 selected（模拟后台变化）不应触发自动 focus；disabled 与 Enter 添加行为保持原样。
+3. 打开没有链接的合成长案件卡，Tab 可到达命名阅读区，有可见焦点；方向键/PageDown 滚动正文。内层 article 的“只读案件卡内容”语义及下载/重试流程保持。
+4. 加载、读取失败和重新读取时，滚动区仍携带原 busy 状态，不把请求下载标作已落盘。
+
+## 阅读基线与交付边界
+
+| 路径 | 已读范围 | 内容 blob SHA |
+| --- | --- | --- |
+| `apps/app/src/lexorder/arbitration/forum-picker.tsx` | 1–167（该业务组件） | `a8e81134f41e57f71d0d5e27d35c5d22b3800a2e` |
+| `apps/app/src/lexorder/multi-jurisdiction-editor.tsx` | 1–166（字段组件及调用/保存关联） | `5519fcd15c214c69cf0d713609823f4934e7e87d` |
+| `apps/app/src/lexorder/matter/case-card.tsx` | 1–83（实际滚动层和卡片生命周期） | `dedd6f38f214da6f810e1e7ae988453944e45bb7` |
+| `apps/app/src/react-app/domains/workspace/project-home.tsx` | import 片段 | `8ebbba53ac94064ea3a1a459c34b47bdd744203f` |
+
+检查了 arbitration/、matter/ 目录元数据，没有嵌套 AGENTS.md。根 AGENTS 与 registration 按主代理已有阅读结果执行。另只读 legal-context-badge 的会话归属模式，以及 Checkbox/Input/Button/台账阅读区的必要 API/焦点片段。
+
+本组只新增三个源码文件。未改共享组件、i18n、入口、既有业务源码、既有手册或 INT4 报告。未执行测试、类型检查、构建或界面运行；以上只做源码人工核对。没有真实案件材料、真实发送或上传。提交后仍需集成者执行上述三处接线，才能在原业务入口生效；不能将本包提交视为对应问题已完成运行验收。
+
