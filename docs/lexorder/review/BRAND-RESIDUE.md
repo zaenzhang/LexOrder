@@ -111,8 +111,78 @@
 
 `apps/app/src/react-app/domains/calendar/deadline-dialog.tsx:63` 为 `item?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone`；`:101` 创建请求显式带 `timeZone`。`calendar-view.tsx:59-60` 将非全天事件按本机时区展示；`calendar-queries.ts:58-60` 查询外部日历也用本机时区。`components/chat/calendar-event-draft-card.tsx:123-124,151,156` 使用草稿已有 `current.timeZone`，未在 UI 改成 Berlin。所以不能写“全部日历默认 Berlin”；更准确是服务端省略字段的 schema 默认、聚合/导出兜底仍需改，已有事件/个人时区必须保留。
 
+
+## 4. (a) 产品文档、随包帮助与新文档作者
+
+| ID | 文件:行（基线） | 证据与可达性 | 建议 |
+|---|---|---|---|
+| H01 | `README.md:1,3,5,9,28` | 根 README 仍自称 LegalWork、from Eigenwelt Labs，5 平台下载链接均到 `eigenweltlabs.com/legalwork/download/*`；本文同时在 33–34 说 Lexorder 默认关闭订阅/遥测，品牌混用。 | 当前产品描述和帮助入口改为律迹 / Lexorder；下载跟随已核验 Lexorder 发行配置/产物，未发布的平台不继续链接上游安装包，不杜撰域名。保留出处/致谢。 |
+| H02 | `docs/verify-downloads.md:3-4,19-21` | 下载验证指向 `github.com/eigenweltlabs/legalwork/releases`，命令示例固定 `/Applications/LegalWork.app`；README:11 引导用户到此。 | 给 Lexorder 发行覆盖后的同版产物和 SHA256SUMS 链接；示例使用本发行实际 app 名，证书验证方式保留，不能声称未验证的发行已签名。 |
+| H03 | `TERMS.md:1,3-7` | “LegalWork Terms & Conditions”及隐私链接指向上游网站，另有 Eigenwelt Plus 单独条款。 | 区分本产品说明与真正使用上游服务时适用的第三方说明；保留上游条款的真实主体，不把 Eigenwelt Plus 改称自有服务。自有产品条款仅使用项目已批准的真实内容/地址；未有内容时不伪造链接。 |
+| H04 | `SECURITY.md:5-6,14-15` | 文档将安全报告引导到 `chris@eigenweltlabs.com`，主题为 LegalWork security，维护分支仍写 dev。 | 使用项目明确配置的维护方和收件入口；没配置联系人时只交付本地诊断/项目维护说明，不猜邮箱，不代发。分支描述按本发行实际维护方式修订。 |
+| H05 | `CODE_SIGNING_POLICY.md:3-5,8-9,15,20,30-31`；`README.md:13-15` | 政策自称使用 Eigenwelt Labs UG 的 Azure 证书，签名验证也声明 Eigenwelt；README 却仍称 SignPath 设置中。这是当前发行承诺与来源混用，不能把 issuer 文字替换成 Lexorder。 | 保留为明确标记的上游发行来源说明，另在 Lexorder 发行文档说明实证的签名状态/主体；关于页/下载页只展示本包实际信息。现有第三方证书主体和来源事实不伪造。 |
+| H06 | `docs/user-guide/index.md:1,3,5,40`；`getting-started.md:3,7,9,14,16,18,20,22`；`office-addins.md:3,5,9,11,13,17,23,27,29`；`troubleshooting.md:3,7,9,11,13,18,21-22,25,35,40,45,49,57,59,61,65-68,70` | 上游英文手册自称 LegalWork；由 `scripts/help-docs.mjs:231-237` 纳入 `legalwork-help/references`，`scripts/gen-core-skills.mjs:23-24,63-65` 随包。不是仅仓库历史文件。 | 优先用已有 Lexorder 独立帮助包及文档生成接点覆盖展示文本；保持 skill slug 和工具名兼容。默认帮助遵循实际功能状态，逐条保留准确按钮名后与 UI 同批变更。 |
+| H07 | `docs/user-guide-zh/10-destinations.md:36`；`lw-office-addins.md:17`；`lw-troubleshooting.md:49,59,67-68`（对应 `apps/server/resources/lexorder/skills/lexorder-help/references/<同名文件>` 相同行） | 中文手册仍有“LegalWork 服务”“打开 LegalWork”“LegalWork 无法重新连接”“重启 LegalWork”“询问 LegalWork”；既可在 VitePress 读到，也能由中文帮助包返回。 | 与 UI 改名同步改展示名称，服务说明使用“律迹服务”；源文档和包内副本一起处理，不保留一个旧副本继续误导。旧协议/文件名不动。 |
+| H08 | `docs/user-guide/workspaces-chats.md:11`；`docs/user-guide-zh/lw-workspaces-chats.md:11`；`apps/server/resources/lexorder/skills/lexorder-help/references/lw-workspaces-chats.md:11` | 文档仍把当前项目主目录写为 `com.eigenweltlabs.legalwork`。这属于给用户的路径指引，须与发行覆盖后的实际 profile 路径匹配，不能因标识看似内部就忽略。 | 优先描述应用内能展示的实际路径；如列默认路径，按 Lexorder 配置的 prod/dev/Linux/macOS/Windows 分别核对。不重命名已有数据、迁移后缀或内部键。 |
+| H09 | `docs/user-guide-zh/lw-models-fusion.md:9,15,20,26,86,102,106`；对应包内副本相同行；英文 `docs/user-guide/models-fusion.md:9,15,20,26,87,105,107` | 中文文本“付费律迹账户”实际描述 Eigenwelt 网关、EUR 价格和 Plus 隐私；这是容易把上游服务误当律迹自有服务的一组残留。 | 对应功能默认关闭的文档先说明可用性，默认说明走自配提供商；若保留上游服务章节，清楚称“第三方 Eigenwelt 服务”，保留真实提供者/价格来源，不改成“律迹订阅”。不改变模型/网关 endpoint 作为品牌清理。 |
+| H10 | `docs/user-guide-zh/lw-getting-started.md:9,16,18,20,22,24`；`lw-email.md:14,18,22,25,31,37,70`；`lw-integrations.md:53,117,127,151`；`lw-assistant.md:41`；`lw-feature-availability.md:26`；`lw-tasks-intake.md:23,33`；`lw-settings-privacy.md:9,114,158,160`；`lw-workspaces-chats.md:72`；`lw-troubleshooting.md:45,59,69,74`（同名包内副本相同行） | 真实第三方身份/默认隐藏的账户、OAuth、托管同步、模型/支持描述。很多段落后置“国内版默认关闭”（如 getting-started:18,26、email:20,33、models:104,108、troubleshooting:61,72,76），但仍以可执行步骤/第一人称服务写在默认手册。troubleshooting:74 明确写上游邮箱。 | 将默认可用操作前置、上游可选功能标明条件；保持真实 OAuth/LegalMemory/Eigenwelt 服务名，不谎称自有。帮助和反馈入口跟统一支持配置，不能靠把邮箱/品牌单纯改名解决路由。 |
+| H11 | `apps/server/resources/core-opencode/skills/docx-edit/assets/docx-agent.mjs:148,178`；同包 `SKILL.md:210` | apply 的 author 优先级是 `--author > plan.author > "Eigenwelt Reviewer"`，默认名能落入 Word 批注/修订；示例计划同样硬编码。resolve-all:178 也传此 author，但只 accept/reject，未验证产物前不应断言必新增作者。 | 优先利用现有 --author / plan.author 显式传入用户作者或“律迹审阅”，保持用户指定优先。在 Lexorder 技能覆盖/调用适配中纠正示例；如需 fallback 接点再做最小补丁。历史文档作者不得批量重写。 |
+| H12 | `apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md:3,6,57,72`；`benchmark-task/SKILL.md:4,12`；`author-review-prompts/SKILL.md:3`；`start-tabular-review/SKILL.md:3`；`docx-edit/SKILL.md:9,58,61,162` | skill description/标题/使用说明仍称 LegalWork，可能在能力列表或助手回答中出现；不要把工具调用标识与展示文本混淆。 | 优先在现有 Lexorder 资源层覆盖展示文案/帮助路由，保持 slug/tool id 不动，不创建一套别名工具。 |
+
+### H06 的其他英文手册展示名称位置（均已匹配远端 blob）
+
+以下文件是随包用户手册，内部 token 与显示名称需逐处区分，不能整个文件机械替换：
+
+- `docs/user-guide/audio.md:3,15,23,33`
+- `docs/user-guide/back-office.md:57,67,75,77,115,117`
+- `docs/user-guide/calendar.md:3,33,35,57`
+- `docs/user-guide/connected-storage.md:3,27,31,33,35,37,41,45,57,61,65`
+- `docs/user-guide/dashboards.md:10,28,32,44,52`
+- `docs/user-guide/email.md:3,11-12,14,18,20,23,26,29,33,36,38,40,46,48,54,58,60,66-67,76,80`
+- `docs/user-guide/feature-availability.md:7,15,18,26`
+- `docs/user-guide/files-documents.md:13,17,37,49,69`
+- `docs/user-guide/integrations.md:3,13,19,29,38-39,51,53,55,57,61,81,103,105,111,121,123,129,131,133,143`
+- `docs/user-guide/localization.md:3,17,20-22`
+- `docs/user-guide/projects-sharing.md:3,19,21,23,84,88`
+- `docs/user-guide/scheduled-tasks.md:3,22`
+- `docs/user-guide/settings-privacy.md:3,9,46,48,50,52,54,58,70,112,140,142,150,152`
+- `docs/user-guide/skills-workflows.md:3,29,45,47`
+- `docs/user-guide/tasks-intake.md:3,27,35`
+- `docs/user-guide/time-tracking.md:23,27,29,31,35,37,41,45,77,79`
+- `docs/user-guide/troubleshooting.md`、`workspaces-chats.md` 的一般自然语言称谓与上述专项相同，参见本表 H06、H08、H10 的文件定位。
+- `docs/user-guide/assistant.md:17,78,100,113,157,183,219` 含自然语言 LegalWork、真实 Eigenwelt 模型说明和内部路径，应逐句处理。
+
+只命中 app-link 的 `evaluations.md:3`、`recorder-settings.md:3`、`reviews.md:3` 仍保留协议（若句首“Open in LegalWork”是展示称谓则仅改该称谓）。
+
+### 4.2 帮助中的兼容接口与真实路径
+
+| 文件:行 | 内容 | 处置 |
+|---|---|---|
+| `apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md:2,8,10,12,76`；`scripts/gen-core-skills.mjs:23-24,56,65`；`scripts/help-docs.mjs:236` | legalwork-help 包名、legalwork_* 工具、生成资源路径 | 保留路由/slug；只覆盖展示与正文。 |
+| `apps/server/resources/lexorder/skills/lexorder-help/SKILL.md:10,89,94`；`docs/user-guide-zh/README.md:21`；`lw-localization.md:23,27` | 明确要求当前 `legalwork://app/...` 内部导航及上游标签查询包 | 这些是有意兼容，不造 lexorder://app 替换。 |
+| `docs/user-guide-zh/10-destinations.md:47,52,66`；`lw-assistant.md:32`；`lw-files-documents.md:69`；`lw-projects-sharing.md:21,87`；`lw-workspaces-chats.md:13`；`lw-wiki.md:15`（包内同名相同行） | .legalwork 支持目录、加密配置键、迁移后缀、既有数据位置 | 作为内部协议/数据兼容保留；H08 中对发行根目录的说明另核对，不迁移数据。 |
+| `docs/user-guide-zh/lw-dashboards.md:32` | `legalwork-view` fenced reference | 保留渲染格式，不能把格式名当品牌。 |
+| `core-opencode/skills/author-review-prompts/SKILL.md:10,14,16`；`start-tabular-review/SKILL.md:10-13,18,32`；`legal-research/SKILL.md:3,8,10,18,20,26,42,48`；`libra-research/SKILL.md:12,39`；`workflow-assistant-due-diligence/SKILL.md:13-16,20,26`；`workflow-firm-knowledge/SKILL.md:16`；`workflow-suggest-timesheet/SKILL.md:8` | 工具名/注释锚点/文件布局 | 保留，不属于用户显示品牌替换。 |
+| `docs/user-guide-zh/15-integrations.md:154`；`apps/server/resources/lexorder/skills/lexorder-help/references/15-integrations.md:152` | 手册如实描述通用 API 缺省 Europe/Berlin；本身不是时区设置代码 | 留作现状证据；修默认策略后同步说明，不把所有 Berlin 文本删成看似已修。 |
+| `CONTRIBUTING.md:1,9`；`docs/release-channels.md:18-27,49,84-85` | 上游贡献/发行流程、源地址、包名命令 | 技术/历史材料，保持来源可辨；若作为本发行操作指南，则加 Lexorder 差异说明，不批量改包名或上游来源 URL。 |
+
+### 4.3 必须保留的来源/版权（c）
+
+- `LICENSE:3,12-13`：`Copyright (c) 2026 Eigenwelt Labs` 与版权/许可随副本保留条款，保留全文。
+- `THIRD_PARTY_NOTICES/mike-workflows.txt:1-4,6-26`：上游来源、改编说明与 MIT 许可；不得为清品牌删除真实来源或版权。其“rewritten for LegalWork”是来源说明，不能伪造为本次原创。
+- `THIRD_PARTY_NOTICES/opencv.txt`、`paddlex.txt`、`pillow.txt`、`twenty-ui-LICENSE.txt` 等完整声明保持原样（未发现应替换的产品残留，不为零命中删除）。
+- `README.md:54-60`：MIT 链接、Different AI 与 Opencode 致谢保留。产品介绍可表达“基于上游 LegalWork”，不要把本产品宣传与版权归属混写。
+
+### 4.4 已有正确帮助覆盖
+
+- `docs-site/.vitepress/config.mts:10-15` 已用 zh-CN、“律迹使用说明”、Lexorder 描述，并从 `docs/user-guide-zh` 取源。不要把它报为待改品牌。
+- `apps/server/resources/lexorder/skills/lexorder-help/SKILL.md:2-6` 已是正确独立中文帮助包；默认中文回答应优先这条现有路径。
+- `docs/user-guide-zh/lw-index.md:3,5` 已自称律迹并引导 lexorder-help；正文无须改回上游。
+- 中文源与绝大多数包内同名副本 blob 完全一致；少数不一致需分别核实，不能想当然套行号。refs/15-integrations 的 Berlin 说明是 152，而中文源是 154。
+
 ## 进度（只追加）
 
 - 2026-12-07 · 阶段 1：完成任务规则、基线、搜索索引限制、文件树校验和分类方法；下一步汇入桌面发行、界面/帮助、服务端/时区的逐项证据。
 - 2026-12-07 · 阶段 2：完成桌面/安装/发行 10 组 (a) 清单及已生效覆盖反证；下一步汇入界面、帮助、服务端/时区，并完善同编号集成方案。
 - 2026-12-07 · 阶段 3：完成 UI U01–U16、三语覆盖、Office 旧协议、新文档作者与条件入口反证；下一步汇入文档/帮助和服务端/时区。
+- 2026-12-07 · 阶段 4：完成帮助/文档 H01–H12、用户目录说明、新 DOCX 作者与许可来源分类；下一步汇入服务端、数据服务和全仓搜索收尾。
