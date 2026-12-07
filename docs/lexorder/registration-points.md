@@ -960,3 +960,12 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | `apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md` / ordinary how-to 前 | 保留网站登录动作优先；中文律迹问题转接 lexorder-help 并读已加载包的确切资源路径；缺包沿用旧包中文页，不声称已安装。 |
 | `INTEGRATION-DOCS2.md` | 记录共享接入完成、首次安装stamp及后续构建/运行/用户副本升级边界；自动发现、打包和现有技能工具无需重复注册。 |
 | `apps/server/resources/lexorder/skills/lexorder-help/references/15-integrations.md` | 同步正本已存在的企业应用说明；当前68组Markdown正副本一致，未把24/25增量接入导航。 |
+
+## LW-INT8 · UIREVIEW2 共享跟进（2026-12-07）
+
+| 既有文件与定位 | 接入内容 |
+| --- | --- |
+| `apps/app/package.json`、`pnpm-lock.yaml`、`packages/types/package.json`；shell-view/project-home/session-route/back-office-page/cite-check-panel/packs-section | 静态复核 Zod及邮件锁版本、七项类型出口、OA/企业应用/收费/核引/引擎入口与WPS脚本已接；保留原代码，不重复挂载。 |
+| `apps/app/src/lexorder/correspondence/import-result.tsx` / importError | 复核已有中文上下文保留Zod、修订冲突和邮件发送不确定的原始详情，无需重复修改。 |
+| `docs/user-guide-zh/{04-evidence,13-redaction,14-billing,16-engine-workbench,17-mail-wechat,20-wps-addin}.md` 及同名帮助副本 | 按当前源码补齐搜索/键盘/重试、批次读取、金额和保存下载反馈、核引读取状态、邮箱焦点和WPS进度说明；保留B5、日历附件和既有手册内容。 |
+| `INTEGRATION-UIREVIEW2.md` | 更新实际接线状态，修正过期锁版本与引擎去重片段；§10仍为后续交互建议，本轮不展开。 |
