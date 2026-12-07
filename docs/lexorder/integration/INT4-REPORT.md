@@ -31,6 +31,8 @@
 
 | CONTENTB（LW-INT4 接续，2026-12-07） | 接入八条增量期限，主表优先、损坏降级和重复诊断；更新程序文书技能、帮助主题及中文正副本。原48条与增量8条合为56条，沿用现有模板扫描与资源打包。 | 无共享接线遗漏；既有VERIFY-DL九条疑点保留，DOCX排版留宿主验收。 | 待本轮三端统一检查。 | `bun test apps/server/src/lexorder/deadlines/contentb.test.ts`：7 pass / 0 fail，43 assertions；实际资源、规则schema、期限计算与回执内容执行，回执存储为合成实现；docs:generate/check通过（126 files）。 |
 
+| STATUTES（LW-INT4 接续，2026-12-07） | 核引按原款号消费部分废止映射，校验完整/唯一/不冲突，历史匹配保留当前汇编的废止说明；通用查询保留 draft、汇编及映射元数据，更新过期数据说明和帮助。 | 无共享接线遗漏；保留法规库 draft，未把历史文字匹配作为现行适用结论。 | 待本轮三端最终检查。 | `bun test apps/server/src/lexorder/cite-check/statutes.test.ts`：17 pass / 0 fail，65 assertions；实际随包劳动解释与合成历史/异常映射目录，含通用lookup；docs:generate/check通过（126 files）。 |
+
 ## 验证与边界
 
 - 使用合成测试材料；不上传真实案件材料，不调用真实邮箱、OA、企业群或模型执行。

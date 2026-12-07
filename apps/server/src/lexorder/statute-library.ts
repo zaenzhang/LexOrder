@@ -18,6 +18,14 @@ const metadata = z.object({
   versionId: z.string().min(1),
   profileVersion: z.string().min(1),
   sourceUrl: z.url(),
+  status: z.literal("draft").optional(),
+  versionKind: z.literal("consolidated").optional(),
+  consolidatedAsOf: z.iso.date().optional(),
+  originalPublishedOn: z.iso.date().optional(),
+  originalEffectiveFrom: z.iso.date().optional(),
+  consolidationBasisPublishedOn: z.iso.date().optional(),
+  consolidationBasisSourceUrl: z.url({ protocol: /^https?$/ }).optional(),
+  notes: z.array(z.string()).optional(),
 });
 const statuteIndex = z.object({
   schemaVersion: z.literal(1),
@@ -33,6 +41,18 @@ const statuteArticle = z.object({
   label: z.string().min(1),
   text: z.string().min(1),
   versionId: z.string().min(1),
+  status: z.literal("draft").optional(),
+  notes: z.array(z.string()).optional(),
+  paragraphMapping: z.array(z.object({
+    textParagraph: z.int().positive(),
+    originalParagraph: z.int().positive(),
+  })).nonempty().optional(),
+  repealedParagraphs: z.array(z.object({
+    number: z.int().positive(),
+    effectiveTo: z.iso.date(),
+    basis: z.string().min(1),
+    sourceUrl: z.url({ protocol: /^https?$/ }),
+  })).optional(),
 });
 const statuteFile = metadata.extend({
   schemaVersion: z.literal(1),

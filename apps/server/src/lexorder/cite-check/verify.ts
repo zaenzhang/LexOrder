@@ -36,6 +36,16 @@ const articleSchema = z.object({
   label: z.string().min(1),
   text: z.string().min(1),
   versionId: z.string().min(1),
+  paragraphMapping: z.array(z.object({
+    textParagraph: z.int().positive(),
+    originalParagraph: z.int().positive(),
+  })).nonempty().optional(),
+  repealedParagraphs: z.array(z.object({
+    number: z.int().positive(),
+    effectiveTo: z.iso.date(),
+    basis: z.string().min(1),
+    sourceUrl: z.url({ protocol: /^https?$/ }),
+  })).optional(),
 });
 
 const statuteSchema = metadataSchema.extend({
@@ -245,10 +255,50 @@ function articleScope(article: Article, citation: LawCitation, notes: string[]):
     }
   }
 
-  const paragraph = citation.paragraph === undefined ? undefined : paragraphs[citation.paragraph - 1];
+  const mapping = article.paragraphMapping;
+  const repealedParagraphs = article.repealedParagraphs ?? [];
+  if (new Set(repealedParagraphs.map(part => part.number)).size !== repealedParagraphs.length) {
+    notes.push("库内条文的废止款记录重复，无法可靠定位所引款项。");
+    return;
+  }
+  if (mapping) {
+    const textNumbers = new Set(mapping.map(part => part.textParagraph));
+    const originalNumbers = new Set(mapping.map(part => part.originalParagraph));
+    const invalid = mapping.length !== paragraphs.length
+      || textNumbers.size !== mapping.length
+      || originalNumbers.size !== mapping.length
+      || mapping.some(part => part.textParagraph > paragraphs.length
+        || repealedParagraphs.some(repealed => repealed.number === part.originalParagraph));
+    if (invalid) {
+      notes.push("库内条文的原款号映射不完整、重复或与废止款冲突，无法可靠定位所引款项。");
+      return;
+    }
+  }
+
+  if (citation.paragraph !== undefined) {
+    const repealed = repealedParagraphs.find(part => part.number === citation.paragraph);
+    if (repealed) {
+      notes.push(`所引原第${repealed.number}款自${repealed.effectiveTo}起废止，所选汇编不收录该款；核对更早事实须使用相应历史版本。依据：${repealed.basis}；${repealed.sourceUrl}`);
+      return;
+    }
+    if (repealedParagraphs.length > 0 && !mapping) {
+      notes.push("库内条文含部分废止记录，但缺少现存正文与原款号的映射，无法可靠定位所引款号。");
+      return;
+    }
+  }
+
+  let textParagraphNumber = citation.paragraph;
+  if (mapping && citation.paragraph !== undefined) {
+    textParagraphNumber = mapping.find(part => part.originalParagraph === citation.paragraph)?.textParagraph;
+  }
+  const paragraph = textParagraphNumber === undefined ? undefined : paragraphs[textParagraphNumber - 1];
   if (citation.paragraph !== undefined && !paragraph) {
     notes.push("库内条文找不到所引款号。");
     return;
+  }
+  if (mapping && citation.paragraph !== undefined && textParagraphNumber !== undefined
+    && textParagraphNumber !== citation.paragraph) {
+    notes.push(`所选汇编的第${textParagraphNumber}个现存正文款对应原第${citation.paragraph}款，引用仍使用原款号。`);
   }
   if (citation.item === undefined) {
     if (!paragraph) return;
@@ -460,7 +510,7 @@ export async function verifyCitation(
       const match = otherMatches[0];
       entry = match.entry;
       article = match.article;
-      scopeNotes = match.notes;
+      scopeNotes = [...scopeNotes, ...match.notes];
       result.quote = { status: "matches", expected: match.expected };
       result.notes.push("引文与所选日期版本的相应条文未能匹配，与库内另一版本的相应条文一致。");
     } else if (otherMatches.length > 1) {

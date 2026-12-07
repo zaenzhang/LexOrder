@@ -895,3 +895,11 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | `docs/user-guide-zh/05-drafting.md` 的模板说明段后 | 关联行政、执行及程序文书说明。 |
 
 18 套 JSON + DOCX 由原模板目录扫描发现；已有四套复用，22 类任务文书覆盖齐全。资源、生成脚本、期限覆盖及法源登记见 `templates/README-CONTENTB.md` 和 `integration/CONTENTB-DEADLINE-COVERAGE.md`。本包不新增路由、工具名、界面、设置或权限机制；AIGC 沿用 P4。中文指南由现有 `helpDocFiles()` 随帮助资源收录。
+
+## LW-INT4 · STATUTES 原款号与法规元数据
+
+| 文件与定位 | 已接入内容 |
+| --- | --- |
+| `apps/server/src/lexorder/cite-check/verify.ts` 的 `articleSchema`、`articleScope`、历史匹配分支 | 消费原款号映射和部分废止记录；校验映射完整性，保留历史回退前的废止说明。 |
+| `apps/server/src/lexorder/statute-library.ts` 的 `metadata` / `statuteArticle` | 通用法规查询保留 draft、汇编来源及原款号/废止元数据，沿用既有路由与工具。 |
+| `docs/user-guide-zh/07-cite-check.md` 与对应 `lexorder-help` 副本 | 解释原款号、已废止款及历史引文匹配的结果语义；不新增 UI 或三语键。 |
