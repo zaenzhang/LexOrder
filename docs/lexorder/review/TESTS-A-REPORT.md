@@ -71,6 +71,12 @@
 - 采集测试替换案件 feed 读取器，核对仅访问传入案件集合、同根去重、不误取配置中的其他案件、单案失败不吞掉其他案件以及取消向上传递；每项测试恢复替身。
 - 静态核对 `digest.ts`、`watch/feed.ts` 的公开类型与实际筛选分支；未运行。
 
+### P9AN · 群机器人传输与设置存储（另增 23 项）
+
+- 新增 `apps/server/src/lexorder/notify/transport.test.ts`（14 项）：HTTPS Webhook 输入、2048 字节文本及 mention 替换后预算、严格整数返回码、单次 POST/禁止重定向、预取消、网络/HTTP/坏响应错误脱敏、不重试、响应 64 KiB 边界及流式上限、飞书新旧响应、钉钉旧签名清理和企业微信独立错误分支。所有 fetch 均替换并在每项结束恢复。
+- 新增 `apps/server/src/lexorder/notify/store.test.ts`（9 项）：使用真实临时 OAuthVault 核对密文/公开视图、并发 revision 单胜和重试、清空地址自动禁用、旧明文迁移及相同崩溃残留、差异备份/坏 JSON/异版本保留、错误密钥不覆盖、通道及服务器配置状态隔离、错误输入不增加修订。
+- vault 测试先隔离 `LEGALWORK_STORAGE_STORE` / `LEGALWORK_ENCRYPTION_KEY`，并在每项结束恢复；不读取用户凭据。对照 store/transport/三平台发送器源码及仓库现有 `spyOn` 写法完成静态核对；未运行。
+
 ## 3. 以后统一运行的命令
 
 以下命令使用仓库现有 server runner 的独立文件 worker，避免既有邮件测试的模块替身污染其他文件。本任务没有执行这些命令，也未准备或安装运行依赖。
@@ -87,7 +93,7 @@ pnpm --filter @lexorder/mail-mcp build
 pnpm --filter legalwork-server test src/lexorder/billing/fee-arrangements.test.ts src/lexorder/billing/fapiao.test.ts src/lexorder/billing/reconciliation.test.ts src/lexorder/billing/contingency.test.ts src/lexorder/billing/service.test.ts
 pnpm --filter legalwork-server test src/lexorder/mail/bridge.test.ts src/lexorder/mail/import.test.ts src/lexorder/wechat/parse.test.ts src/lexorder/wechat/import.test.ts
 pnpm --filter legalwork-server test src/lexorder/arbitration/reference-data.test.ts src/lexorder/legal-context-store.test.ts src/lexorder/cite-check/multi-jurisdiction.test.ts src/lexorder/cite-check/multi-jurisdiction-profiles.test.ts
-pnpm --filter legalwork-server test src/lexorder/notify/digest.test.ts
+pnpm --filter legalwork-server test src/lexorder/notify/digest.test.ts src/lexorder/notify/transport.test.ts src/lexorder/notify/store.test.ts
 ```
 
 ## 4. 静态核对发现与边界
@@ -111,3 +117,4 @@ P8 与 P11MJ 的定向静态检查未发现另有充分证据的问题；这不�
 - 阶段 5：补齐 P8 票据、收退款、分段计费和账单导出 4 文件/25 项，P8 合计 5 文件/35 项，随报告提交。未运行；P8 测试编写完成。
 - 阶段 6：补齐 P11MJ 核引和档案加载 2 文件/31 项，P11MJ 合计 3 文件/55 项，随报告提交。未运行；P11ARB/P11MJ 测试编写完成。
 - 阶段 7：新增 P9AM 4 文件/46 项并记录 TESTS-A-01，完成交叉静态核对，随报告提交。未运行；邮箱/微信测试编写完成。后续只剩通知余项及最终提交复核。
+- 阶段 8：新增 P9AN 传输 14 项与真实 vault 设置存储 9 项，随报告提交。未运行；后续只剩发送状态/每日去重测试及最终提交复核。
