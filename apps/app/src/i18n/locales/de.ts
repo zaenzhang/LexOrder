@@ -39,6 +39,11 @@ const de = {
   "lexorder.oa.description": "Synchronisieren Sie Aktendaten mit dem Bürosystem Ihrer Kanzlei. Bei Feldkonflikten bleiben beide Werte erhalten, damit Sie die Übernahme auswählen können.",
 
   "lexorder.engine.title": "Lexorder-Prüfmodul",
+  "lexorder.engine.busy": "Das Prüfmodul bearbeitet diesen Fall. Sie können es weiterhin ausschalten.",
+  "lexorder.engine.observed_at": "Status gelesen um: {time}",
+  "lexorder.engine.status_stale": "Der Status konnte nicht aktualisiert werden. Der angezeigte Status wurde um {time} gelesen. Versuchen Sie es erneut oder schalten Sie das Prüfmodul aus.",
+  "lexorder.engine.status_unavailable": "Der Status des Prüfmoduls ist vorübergehend nicht verfügbar. Versuchen Sie es erneut oder schalten Sie das Prüfmodul aus.",
+  "lexorder.engine.disable": "Prüfmodul ausschalten",
   "lexorder.engine.host_managed": "Vom Lexorder-Prüfmodul verwaltet",
   "lexorder.engine.host_managed_hint": "Bearbeiten Sie hier die Verbindungseinstellungen. Den Verbindungsstatus und den Ein-/Ausschalter finden Sie unter Einstellungen → Anpassung → Lexorder-Pakete → Lexorder-Prüfmodul.",
   "lexorder.engine.enabled": "Lexorder-Prüfmodul aktivieren",
