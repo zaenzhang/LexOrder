@@ -368,3 +368,7 @@ AM-04：原 `mailboxes.error || search.error` 改为两个带操作名的错误�
 ### 状态保存的准确范围
 
 本修复只在当前 QueryClient 内存中保存状态，不主动写入 localStorage；页面重载或进程重启后不保证恢复。静态核对了主应用 `index.react.tsx:36–43`、`react-app/infra/query-client.ts:7–46`、`query-cache-state.ts:11–27` 以及 WPS `index.tsx:12、67–72` 的初始化链。主应用复用内存 QueryClient，WPS 使用独立内存 QueryClient 并在重连时清理；本实现不宣称跨进程持久化。未使用代码搜索零结果作为不存在持久化的证明。
+
+## LW-INT9 接入记录（2026-12-07）
+
+六处必需接线已接入：邮箱新Compose/视图状态/分项错误；案件页仲裁与微信入口；核引选中上下文与用户返回回焦；WPS修正版根入口；多法域LawsField；案件卡实际阅读滚动层。保留FIXUI3A同文件改动、原查询/保存/文件合同及关闭能力，删除旧局部表单与失效imports。第16/17/18/19/20章及同名帮助副本同步实际按钮和会话内状态边界；无新增路由、工具、i18n键或屏幕。SH-01按INT9顺序留下一项 UIREVIEW-3。未运行测试、构建、类型检查、帮助生成器、界面或真实邮箱/WPS操作。

@@ -6,15 +6,14 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  MAX_ATTACHMENT_BYTES, type MailAccountSummary, type MailComposeInput,
-  type MailMessageView, type MailSearchInput, type MailSearchResult,
+import type {
+  MailAccountSummary, MailMessageView, MailSearchInput, MailSearchResult,
 } from "../../../../../packages/lexorder-mail-mcp/src/schemas";
-import { CORRESPONDENCE_MAX_TEXT_LENGTH } from "../../../../../packages/types/src/lexorder-correspondence";
 import { checkImportFiles, fileBase64 } from "../correspondence/client";
 import { CorrespondenceImportResultView, ImportError, type CorrespondenceCaseProps } from "../correspondence/import-result";
-import { importEml, importMail, listMailAccounts, listMailboxes, listSavedMail, mailAccountsKey, readMail, reextractMail, saveMailDraft, searchMail, sendMail } from "./client";
+import { importEml, importMail, listMailAccounts, listMailboxes, listSavedMail, mailAccountsKey, readMail, reextractMail, searchMail } from "./client";
+import { ComposePanelUi3b, useMailViewUi3b } from "./compose-panel-ui3b";
+import { MailboxErrorsUi3b } from "./mailbox-errors-ui3b";
 
 type AccountCaseProps = CorrespondenceCaseProps & { account: MailAccountSummary };
 
@@ -83,7 +82,7 @@ function MailboxPanel({ client, workspaceId, onOpenFile, account }: AccountCaseP
         <div className="sm:col-span-2"><Button type="submit">{search.isPending ? "正在搜索…" : "搜索邮件"}</Button></div>
       </fieldset>
     </form>
-    <ImportError error={mailboxes.error || search.error} />
+    <MailboxErrorsUi3b folderError={mailboxes.error} searchError={search.error} />
     {mailboxes.isSuccess && mailboxes.data.length === 0 && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">邮箱没有返回可选文件夹。可在上方填写文件夹名称后搜索。</p>}
     {result && <div className="space-y-2">
       <p role="status" className="text-sm text-[var(--lw-text-secondary)]">共匹配 {result.totalMatches} 封，已显示 {result.messages.length} 封。</p>
@@ -194,75 +193,9 @@ function EmlPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProps) 
   </section>;
 }
 
-function splitAddresses(text: string): string[] {
-  return text.split(/[\s,;，；]+/).map(value => value.trim()).filter(Boolean);
-}
-
-function ComposePanel({ client, workspaceId, account }: AccountCaseProps) {
-  const [to, setTo] = useState("");
-  const [cc, setCc] = useState("");
-  const [bcc, setBcc] = useState("");
-  const [subject, setSubject] = useState("");
-  const [text, setText] = useState("");
-  const [files, setFiles] = useState<File[]>([]);
-  const [fileError, setFileError] = useState<Error | null>(null);
-  const [fileInputKey, setFileInputKey] = useState(0);
-  const input = async (): Promise<MailComposeInput> => {
-    if (files.some(file => file.size > MAX_ATTACHMENT_BYTES)) throw new Error("单个发信附件不能超过 20 MiB。");
-    if (files.reduce((sum, file) => sum + file.size, 0) > MAX_ATTACHMENT_BYTES) throw new Error("附件合计不能超过 20 MiB，请减少附件。");
-    const attachments = [];
-    for (const file of files) attachments.push({ name: file.name, mimeType: file.type || "application/octet-stream", contentBase64: await fileBase64(file) });
-    return { accountId: account.id, to: splitAddresses(to), cc: splitAddresses(cc), bcc: splitAddresses(bcc), subject, text, attachments };
-  };
-  const draft = useMutation({ retry: false, mutationFn: async () => saveMailDraft(client, workspaceId, await input()) });
-  const send = useMutation({ retry: false, mutationFn: async () => {
-    const body = await input();
-    if (!body.to?.length && !body.cc?.length && !body.bcc?.length) throw new Error("请填写至少一个收件邮箱地址。");
-    return sendMail(client, workspaceId, body);
-  } });
-  const busy = draft.isPending || send.isPending;
-  const recipients = [...splitAddresses(to), ...splitAddresses(cc), ...splitAddresses(bcc)];
-  return <section className="min-w-0 space-y-4 wrap-anywhere" aria-label="写邮件">
-    <p className="text-sm text-[var(--lw-text-secondary)]">发件人：{account.email}。收件地址用逗号、分号或换行分隔。</p>
-    <fieldset aria-busy={busy} disabled={busy || send.isSuccess} className="min-w-0 space-y-3">
-      <label className="grid min-w-0 gap-1 text-sm">收件人<Input value={to} maxLength={26000} onChange={event => setTo(event.currentTarget.value)} /></label>
-      <div className="grid min-w-0 gap-3 sm:grid-cols-2"><label className="grid min-w-0 gap-1 text-sm">抄送<Input value={cc} maxLength={26000} onChange={event => setCc(event.currentTarget.value)} /></label>
-        <label className="grid min-w-0 gap-1 text-sm">密送<Input value={bcc} maxLength={26000} onChange={event => setBcc(event.currentTarget.value)} /></label></div>
-      <label className="grid min-w-0 gap-1 text-sm">主题<Input maxLength={1000} value={subject} onChange={event => setSubject(event.currentTarget.value)} /></label>
-      <label className="grid min-w-0 gap-1 text-sm">正文<Textarea rows={8} maxLength={CORRESPONDENCE_MAX_TEXT_LENGTH} value={text} onChange={event => setText(event.currentTarget.value)} /></label>
-      <label className="grid min-w-0 gap-1 text-sm">附件<Input key={fileInputKey} type="file" multiple onChange={event => {
-        const selected = Array.from(event.currentTarget.files ?? []); setFileError(null); setFiles([]);
-        if (selected.length > 50) return setFileError(new Error("每封邮件最多 50 个附件。"));
-        if (selected.some(file => file.size > MAX_ATTACHMENT_BYTES)) return setFileError(new Error("单个发信附件不能超过 20 MiB。"));
-        if (selected.reduce((sum, file) => sum + file.size, 0) > MAX_ATTACHMENT_BYTES) return setFileError(new Error("附件合计不能超过 20 MiB，请减少附件。"));
-        setFiles(selected);
-      }} /></label>
-      {files.length > 0 && <ul className="space-y-1 text-sm">{files.map((file, index) => <li key={`${index}/${file.name}`} className="flex flex-wrap items-center justify-between gap-2">
-        <span className="min-w-0 flex-1 break-all">{file.name}（{(file.size / 1024).toFixed(1)} KiB）</span><Button type="button" variant="ghost" size="xs" aria-label={`移除附件 ${file.name}`} onClick={() => { setFiles(current => current.filter((_, position) => position !== index)); setFileInputKey(value => value + 1); }}>移除</Button>
-      </li>)}</ul>}
-      {(fileError || files.length > 0) && <Button type="button" variant="ghost" size="sm" onClick={() => { setFiles([]); setFileError(null); setFileInputKey(value => value + 1); }}>清空附件</Button>}
-      <p className="break-words text-sm text-[var(--lw-text-secondary)]">数据去向：保存草稿 → {account.imap.host}:{account.imap.port}；发送邮件 → {account.smtp.host}:{account.smtp.port}，收件地址：{recipients.join("；") || "尚未填写"}。正文与所选附件随对应操作发往邮箱服务器。每次保存会新增一封草稿。</p>
-      <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" disabled={Boolean(fileError)} onClick={() => { send.reset(); draft.mutate(); }}>{draft.isPending ? "正在保存…" : draft.isSuccess ? "另存一份新草稿" : "保存到邮箱草稿箱"}</Button>
-        <Button type="button" disabled={Boolean(fileError)} onClick={() => { draft.reset(); send.mutate(); }}>{send.isPending ? "正在发送…" : "发送邮件"}</Button></div>
-    </fieldset>
-    <ImportError error={fileError || draft.error || send.error} />
-    {draft.data && <p role="status" className="text-sm">已保存到邮箱草稿文件夹：{draft.data.mailbox}。</p>}
-    {send.data && <div role="status" className="space-y-2 text-sm">
-      <p>{send.data.status === "sent" ? "发信服务器已接收邮件。" : "邮件已向部分地址提交。"} 这不代表收件人已收妥或已读。</p>
-      <p className="break-words">已接收地址：{send.data.accepted.join("；") || "无"}</p>
-      {send.data.rejected.length > 0 && <p className="break-words">未接收地址：{send.data.rejected.join("；")}。请核对退信与地址后另写邮件。</p>}
-      <p className="break-all text-xs text-[var(--lw-text-secondary)]">邮件编号：{send.data.messageId}</p>
-      <Button type="button" variant="outline" size="sm" onClick={() => {
-        setTo(""); setCc(""); setBcc(""); setSubject(""); setText(""); setFiles([]); setFileError(null); setFileInputKey(value => value + 1); draft.reset(); send.reset();
-      }}>新写一封</Button>
-    </div>}
-  </section>;
-}
-
 function MailPanel(props: CorrespondenceCaseProps) {
   const accountSelectId = useId();
-  const [mode, setMode] = useState<"mailbox" | "eml" | "compose">("mailbox");
-  const [accountId, setAccountId] = useState("");
+  const { mode, setMode, accountId, setAccountId } = useMailViewUi3b(props);
   const accounts = useQuery({ queryKey: mailAccountsKey(props.client), queryFn: ({ signal }) => listMailAccounts(props.client, signal), refetchOnWindowFocus: false });
   const account = accounts.data?.find(item => item.id === accountId) ?? (!accountId ? accounts.data?.[0] : undefined);
   return <div className="min-w-0 space-y-4 wrap-anywhere">
@@ -285,7 +218,9 @@ function MailPanel(props: CorrespondenceCaseProps) {
     </div>}
     {account && <div key={account.id} className="space-y-4">
       <div hidden={mode !== "mailbox"}><MailboxPanel {...props} account={account} /></div>
-      <div hidden={mode !== "compose"}><ComposePanel {...props} account={account} /></div>
+      <div hidden={mode !== "compose"}>
+        <ComposePanelUi3b {...props} account={account} onInspectMailbox={() => setMode("mailbox")} />
+      </div>
     </div>}
     <div hidden={mode !== "eml"}><EmlPanel {...props} /></div>
   </div>;

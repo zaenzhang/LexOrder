@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { connectWpsServer, consumeLaunchCredential } from "./server-connection";
-import { WpsAddinRoot } from "./wps-addin-root";
+import { WpsAddinRoot } from "./wps-addin-root-ui3";
 import "@/app/index.css";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });

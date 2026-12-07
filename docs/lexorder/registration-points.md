@@ -984,3 +984,14 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | `domains/settings/pages/shell-view.tsx` / OaSettings、NotifySection import | 指向 OA 字段/焦点和群机器人只读刷新修正版；原 props 与企业应用设置入口保留。 |
 | `domains/workspace/project-home.tsx` / BillingPanel、NotifyAppsMatterPanel | 指向收费草稿/回执/焦点及企业应用状态/预览修正版；企业导入打开动作透传原 onOpenFile。 |
 | 第14/15/21/22章及 `lexorder-help/references/` 同名副本 | 同步草稿版本、操作反馈、只读记录刷新、焦点和平台状态保留边界；沿用现有屏幕映射。 |
+
+## LW-INT9 · FIXUI3B 交互修正版接线（2026-12-07）
+
+| 文件/位置 | 接入内容 |
+| --- | --- |
+| `lexorder/mail/mail-import-dialog.tsx` | 接入保留会话状态的Compose及邮箱/搜索独立错误；旧局部Compose和失效imports删除。 |
+| `domains/workspace/project-home.tsx` | 仲裁和微信import指向ui3b，保留原props与FIXUI3A入口。 |
+| `lexorder/cite-check/workbench.tsx` | ScopedWorkbench顶层选择恢复hook、列表ref和筛选/分页外选中项提示；保留rowId草稿/保存队列。 |
+| `lexorder/wps-addin/index.tsx` | 指向wps-addin-root-ui3，沿用启动/连接合同。 |
+| `lexorder/multi-jurisdiction-editor.tsx`；`matter/case-card.tsx` | 使用独立LawsField和实际滚动层CaseCardReadingRegion；保留完整法域保存与只读article。 |
+| 第16/17/18/19/20章及同名帮助副本 | 对齐查询/回执/返回焦点及状态恢复范围，沿用现有topic和屏幕映射。 |
