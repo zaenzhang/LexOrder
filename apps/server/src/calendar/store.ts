@@ -7,7 +7,7 @@ import { z } from "zod";
 import type { CalendarItem, DeadlineCalculation } from "@legalwork/types/calendar";
 import type { CalendarEventDraft } from "@legalwork/types/calendar-event-draft";
 import { renderEventDraft } from "../calendar-event-drafts/ics.js";
-import { CalendarCreateSchema, CalendarItemSchema, CalendarPatchSchema, DeadlineCalculationSchema } from "./schema.js";
+import { CalendarCreateSchema, CalendarCreateRequestSchema, CalendarItemSchema, CalendarPatchSchema, DeadlineCalculationSchema, DEFAULT_CALENDAR_TIME_ZONE } from "./schema.js";
 import { ApiError } from "../errors.js";
 import { openSqlite, runtimeDbPath, type SqliteHandle } from "../runtime-db.js";
 import type { ServerConfig } from "../types.js";
@@ -54,7 +54,7 @@ export class CalendarStore {
     if (draft.workspaceId !== projectId) throw new ApiError(404, "calendar_draft_missing", "Calendar event draft not found.");
     const { item: previous } = this.eventDraftStatus(projectId, draft);
     if (previous && previous.revision !== revision) throw new ApiError(409, "calendar_conflict", "This calendar entry changed. Reload before updating it.");
-    if (previous?.deletedAt) throw new ApiError(410, "calendar_deleted", "Restore the entry in LegalWork calendar before updating it.");
+    if (previous?.deletedAt) throw new ApiError(410, "calendar_deleted", "Restore the entry in the project calendar before updating it.");
     const now = new Date().toISOString(), root = parseCalendar(renderEventDraft(draft, draft.id, draft.sequence));
     root.getFirstSubcomponent("vevent")!.addPropertyWithValue("x-legalwork-draft-revision", draft.revision);
     const item: CalendarItem = {
@@ -105,11 +105,17 @@ export class CalendarStore {
     if (input.kind !== "deadline" || input.start !== calculation.deadlineDay || input.timeZone !== calculation.timeZone) throw new ApiError(400, "calculation_mismatch", "The entered deadline must match the calculation receipt.");
     return calculation;
   }
-  create(projectId: string, raw: unknown, calculationId?: string, review?: { id: string; transaction: boolean }, id: string = randomUUID(), writeLinks?: WriteLinks): CalendarItem {
-    const input = CalendarCreateSchema.parse(raw), now = new Date().toISOString();
+  create(projectId: string, raw: unknown, calculationId?: string, review?: { id: string; transaction: boolean }, id: string = randomUUID(), writeLinks?: WriteLinks, defaultTimeZone = DEFAULT_CALENDAR_TIME_ZONE): CalendarItem {
+    const fields = CalendarCreateRequestSchema.parse(raw), now = new Date().toISOString();
     const previous = this.db.get("SELECT data FROM calendar_items WHERE id=?", [id]);
-    if (previous) {
-      const item = CalendarItemSchema.parse(JSON.parse(String(previous.data)));
+    const previousItem = previous ? CalendarItemSchema.parse(JSON.parse(String(previous.data))) : null;
+    const receipt = fields.timeZone === undefined && calculationId
+      ? this.db.get("SELECT data FROM deadline_calculations WHERE id = ? AND project_id = ?", [calculationId, projectId])
+      : null;
+    const receiptTimeZone = receipt ? DeadlineCalculationSchema.parse(JSON.parse(String(receipt.data))).timeZone : undefined;
+    const input = CalendarCreateSchema.parse({ ...fields, timeZone: fields.timeZone ?? previousItem?.timeZone ?? receiptTimeZone ?? defaultTimeZone });
+    if (previousItem) {
+      const item = previousItem;
       if (!item.deletedAt && item.projectId === projectId && item.revision === 1 && item.title === input.title && item.start === input.start && item.kind === input.kind && item.timeZone === input.timeZone) return item;
       throw new ApiError(409,"calendar_identity","This calendar entry already exists.");
     }
@@ -214,9 +220,9 @@ export class CalendarStore {
       this.db.exec("COMMIT"); return card;
     } catch (error) { this.db.exec("ROLLBACK"); throw error; }
   }
-  import(projectId: string, text: string, source: string, expected: Record<string, number> = {}, zone = "Europe/Berlin"): CalendarItem[] {
+  import(projectId: string, text: string, source: string, expected: Record<string, number> = {}, zone?: string, defaultTimeZone = DEFAULT_CALENDAR_TIME_ZONE): CalendarItem[] {
     const root = parseCalendar(text), grouped = new Map<string, ICAL.Component[]>();
-    if (!zoneValid(zone)) throw new ApiError(400, "invalid_timezone", "Choose a valid time zone for floating calendar dates.");
+    if (!zoneValid(zone ?? defaultTimeZone)) throw new ApiError(400, "invalid_timezone", "Choose a valid time zone for floating calendar dates.");
     for (const c of root.getAllSubcomponents()) {
       if (c.name === "vtimezone") continue;
       const uid = String(c.getFirstPropertyValue("uid")); grouped.set(uid, [...(grouped.get(uid) ?? []), c]);
@@ -239,7 +245,7 @@ export class CalendarStore {
         kind: localKind === "deadline" ? "deadline" : master.name === "vtodo" ? "deadline" : master.name === "vjournal" ? "journal" : master.name === "vfreebusy" ? "freebusy" : "event",
         title: String(master.getFirstPropertyValue("summary") ?? "Calendar entry"), description: String(master.getFirstPropertyValue("description") ?? ""),
         start: start instanceof ICAL.Time ? start.toString() : null, end: end instanceof ICAL.Time ? end.toString() : null,
-        timeZone: zone, status: localStatus === "cancelled" || status === "CANCELLED" ? "cancelled" : localStatus === "completed" || status === "COMPLETED" ? "completed" : "active", verified: false,
+        timeZone: zone ?? previous?.timeZone ?? defaultTimeZone, status: localStatus === "cancelled" || status === "CANCELLED" ? "cancelled" : localStatus === "completed" || status === "COMPLETED" ? "completed" : "active", verified: false,
         attachmentPaths: (previous?.attachmentPaths ?? []).filter(path => calendarAttachmentPaths(master).includes(path)), sessionIds: previous?.sessionIds ?? [],
         assigneeUserId: previous?.assigneeUserId ?? null, taskIds: previous?.taskIds ?? [], reminders: [], provenance: { kind: "imported", source },
         ical: serializeCalendar(calendar), revision: (previous?.revision ?? 0) + 1, createdAt: previous?.createdAt ?? now, updatedAt: now, deletedAt: null };

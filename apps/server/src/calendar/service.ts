@@ -1,4 +1,5 @@
 import type { CalendarItem, CalendarOccurrence } from "@legalwork/types/calendar";
+import { calendarDefaultTimeZone } from "./time-zone.js";
 import { ApiError } from "../errors.js";
 import type { ServerConfig, WorkspaceInfo } from "../types.js";
 import { taskStore } from "../task-store.js";
@@ -21,13 +22,13 @@ export async function calendarOccurrences(config: ServerConfig, workspace: Works
   if (!(await calendarVisible(config, workspace))) return [];
   const store = await calendarStore(config), name = workspace.name || workspace.id;
   const result = store.list(workspace.id).flatMap(item => occurrences(item, name, from, to));
-  const tasks = await datedTasks(config, workspace.id);
+  const tasks = await datedTasks(config, workspace.id), timeZone = await calendarDefaultTimeZone(workspace);
   for (const task of tasks) {
     if (!task.dueDate || task.deletedAt || task.status === "cancelled") continue;
-    const allDay = task.dueDate.length === 10, day = allDay ? task.dueDate : dayInZone(task.dueDate, "Europe/Berlin");
+    const allDay = task.dueDate.length === 10, day = allDay ? task.dueDate : dayInZone(task.dueDate, timeZone);
     if (day < from || day >= to) continue;
     result.push({ id: `task:${task.id}`, itemId: task.id, uid: `task-${task.id}@legalwork`, projectId: workspace.id, projectName: name,
-      kind: "task", title: task.title, start: task.dueDate, end: null, allDay, timeZone: "Europe/Berlin", status: task.status,
+      kind: "task", title: task.title, start: task.dueDate, end: null, allDay, timeZone, status: task.status,
       assigneeUserId: task.assigneeUserId, provenance: null, verified: true, recurring: false });
   }
   return result.sort((a, b) => a.start.localeCompare(b.start));
@@ -39,6 +40,11 @@ export async function globalCalendarOccurrences(config: ServerConfig, from: stri
   const visible = (await Promise.all(workspaces.map(async workspace => await calendarVisible(config, workspace) ? workspace : null)))
     .filter((workspace): workspace is WorkspaceInfo => workspace !== null);
   const names = new Map(visible.map(workspace => [workspace.id, workspace.displayName || workspace.name || workspace.id]));
+  const taskTimeZones = new Map<string, string>();
+  await Promise.all(visible.map(async workspace => {
+    taskTimeZones.set(workspace.id, await calendarDefaultTimeZone(workspace));
+  }));
+  const inboxTimeZone = await calendarDefaultTimeZone();
   const result = store ? visible.flatMap(workspace => store.list(workspace.id).flatMap(item => occurrences(item, names.get(workspace.id)!, from, to, sources.worker))) : [];
   // Load tasks once for the global view, rather than once per project.
   for (const task of sources.tasks ? await datedTasks(config) : []) {
@@ -47,11 +53,12 @@ export async function globalCalendarOccurrences(config: ServerConfig, from: stri
       const link = links.linkByWorkspace(task.projectId);
       if (!names.has(task.projectId) || (link?.role === "member" && !link.settings.scope.tasks)) continue;
     }
-    const day = task.dueDate.length === 10 ? task.dueDate : dayInZone(task.dueDate, "Europe/Berlin");
+    const timeZone = task.projectId ? taskTimeZones.get(task.projectId)! : inboxTimeZone;
+    const day = task.dueDate.length === 10 ? task.dueDate : dayInZone(task.dueDate, timeZone);
     if (day < from || day >= to) continue;
     result.push({ id: `task:${task.id}`, itemId: task.id, uid: `task-${task.id}@legalwork`, projectId: task.projectId ?? null,
       projectName: task.projectId ? names.get(task.projectId)! : "Inbox", kind: "task", title: task.title,
-      start: task.dueDate, end: null, allDay: task.dueDate.length === 10, timeZone: "Europe/Berlin", status: task.status,
+      start: task.dueDate, end: null, allDay: task.dueDate.length === 10, timeZone, status: task.status,
       assigneeUserId: task.assigneeUserId, provenance: null, verified: true, recurring: false });
   }
   return result.sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
@@ -69,12 +76,13 @@ export async function datedTasks(config: ServerConfig, projectId?: string) {
 export async function calendarExportItems(config: ServerConfig, workspace?: WorkspaceInfo, privateTasksOnly = false) {
   if (workspace && !(await calendarVisible(config, workspace))) return [];
   const items = workspace ? (await calendarStore(config)).list(workspace.id) : [];
+  const timeZone = await calendarDefaultTimeZone(workspace);
   for (const task of await datedTasks(config, workspace?.id)) {
     if (!workspace && task.projectId) continue;
     if (privateTasksOnly && task.sync.orgId !== null) continue;
     if (!task.dueDate || task.status === "cancelled") continue;
     const item: CalendarItem = { id: task.id, uid: `task-${task.id}@legalwork`, projectId: workspace?.id ?? "inbox", title: task.title, description: task.description,
-      kind: "deadline", start: task.dueDate, end: null, timeZone: "Europe/Berlin", status: task.status === "done" ? "completed" : "active", verified: true,
+      kind: "deadline", start: task.dueDate, end: null, timeZone, status: task.status === "done" ? "completed" : "active", verified: true,
       assigneeUserId: task.assigneeUserId, taskIds: [], attachmentPaths: [], sessionIds: [], reminders: [], provenance: { kind: "manual", source: "Task due date", reason: "" },
       revision: 0, createdAt: task.createdAt, updatedAt: task.updatedAt, deletedAt: null, ical: "" };
     item.ical = itemCalendar(item); items.push(item);
