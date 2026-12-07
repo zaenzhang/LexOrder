@@ -29,6 +29,11 @@ export default {
   "lexorder.oa.description": "Sync matter details with your firm’s office system. Field conflicts retain both values so you can choose how to resolve them.",
 
   "lexorder.engine.title": "Lexorder engine",
+  "lexorder.engine.busy": "The engine is processing this case. You can still turn it off.",
+  "lexorder.engine.observed_at": "Status read at: {time}",
+  "lexorder.engine.status_stale": "Status could not be refreshed. The status below was read at {time}. Retry the refresh or turn off the engine.",
+  "lexorder.engine.status_unavailable": "Engine status is temporarily unavailable. Retry the refresh or turn off the engine.",
+  "lexorder.engine.disable": "Turn off the engine",
   "lexorder.engine.host_managed": "Managed by the Lexorder engine",
   "lexorder.engine.host_managed_hint": "Edit the connection settings here. View connection status and the enable switch in Settings → Customization → Lexorder packs → Lexorder engine.",
   "lexorder.engine.enabled": "Enable Lexorder engine",
