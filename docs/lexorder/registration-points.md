@@ -831,3 +831,14 @@ INT3/B2-06：PUT、助手更新和兼容仲裁接口统一使用 `LegalContextUp
 | `docs/lexorder/integration/INTEGRATION-P10B.md`；第 16 章及 engine-connection 正本/帮助副本 | 模型目标和 Goose 作为完整可选组；删除案件移除依赖后续状态读取的旧说明。 |
 
 B3-01/02 继续使用 f46da18a 的 host 角色/可选执行配置及旧仓 685602e9 的受理前检查。这里补齐 B3-04 的实际生命周期调用，不增加审批、确认弹窗或业务白名单；真实引擎、模型和 Windows Job 行为不以静态接线宣称通过。
+
+## LW-P9B-W · WPS 加载项接线（LW-INT5）
+
+| 文件 | 用途 |
+| --- | --- |
+| `apps/app/package.json` | 注册 WPS build/dev/typecheck；Word 先构建、WPS 后构建。 |
+| `apps/server/src/word-addin.ts` | WPS 根重定向及 index 映射；WPS 缺失资源返回 404，保留 Word 页面回退。 |
+| `scripts/help-docs.mjs`、`docs/user-guide/screens.json` | 登记 WPS 独立宿主面板和第 20 章帮助。 |
+| `docs/user-guide/index.md`、`docs/user-guide/screens.md`、`legalwork-help/SKILL.md` | 手册入口、宿主位置及问题路由。 |
+
+沿用现有 `/word-addin/wps/` 静态资源、Word 本机连接与 P4/P5C 业务接口，无新增业务路由或工具；叶面板中文文案不新增公共 i18n。相关测试与宿主验收边界见 INT4-REPORT。

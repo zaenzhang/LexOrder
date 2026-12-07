@@ -26,7 +26,7 @@
 | 项目 / 新建项目 | 已开放；创建时可选默认适用法域。 | [项目](lw-projects-sharing.md)、[法域与案件信息](01-jurisdiction.md) | R、B |
 | 项目首页 | 已开放；选中案件后查看案件信息、任务、期限、笔记和录音等。 | [项目](lw-projects-sharing.md)、[大陆案件工具](lw-lexorder-mainland.md) | P |
 | 项目文件 | 已开放；本地材料、关联存储与随文件类型变化的预览。 | [文件与文档](lw-files-documents.md)、[关联存储](lw-connected-storage.md) | R、P |
-| 本地文件链接菜单 → 打开方式 → WPS | 条件开放：Windows 桌面已接入 WPS 发现与实际启动；仅在发现适合当前文件类型的已安装组件时显示。远程文件需先取得本地可访问副本。这是外部打开入口，独立 WPS 侧边栏见待接入表。 | [用 WPS 打开文件](15-integrations.md)、[文件与文档](lw-files-documents.md) | X |
+| 本地文件链接菜单 → 打开方式 → WPS | 条件开放：Windows 桌面已接入 WPS 发现与实际启动；仅在发现适合当前文件类型的已安装组件时显示。远程文件需先取得本地可访问副本。这是外部打开入口，独立 WPS 侧边栏见下表的宿主部署说明。 | [用 WPS 打开文件](15-integrations.md)、[文件与文档](lw-files-documents.md) | X |
 | 项目会话、会话列表、文档标签页 | 已开放；文件、终端和会话工具在工作区内打开，不是新的案件。 | [会话](lw-workspaces-chats.md)、[文件与文档](lw-files-documents.md) | R、C |
 | 任务 / 项目任务 | 已开放；分别提供跨案件及案件内的范围。 | [任务与收件箱](lw-tasks-intake.md) | R、P |
 | 日历 / 项目日历 | 已开放；创建订阅链接仍取决于账号服务能力。 | [日历](lw-calendar.md)、[中国期限](03-deadlines.md)、[日历订阅](15-integrations.md) | R |
@@ -127,7 +127,7 @@
 | --- | --- | --- | --- |
 | OA 连接与同步设置 | `OaSettings` 已存在，设置页尚未挂载。 | [OA 接入](21-oa.md) | U、L |
 | 企业应用设置、案件日程同步与群消息导入 | `NotifyAppsSection`、`NotifyAppsMatterPanel` 已存在，设置和项目首页尚未挂载；与群 Webhook 是不同功能。 | [飞书、钉钉与企业微信应用](22-im-apps.md) | P、U、L |
-| WPS 文字侧边栏：选模板、套版式、核对引文 | 有独立加载项入口、连接页和三个面板，不属于主应用路由。需要独立构建、服务端静态分发、WPS 清单部署并在 WPS 中打开，基线不能证明安装包已提供此入口。 | [WPS 加载项](20-wps-addin.md) | W |
+| WPS 文字侧边栏：选模板、套版式、核对引文 | 条件开放（LW-INT5）：独立加载项已接入 Word→WPS 构建、本机静态服务和帮助；在 WPS 的「律迹 → 律迹侧边栏」进入。维护者仍需完成目标电脑的 WPS 清单部署，真实宿主验收另行进行。 | [WPS 加载项](20-wps-addin.md) | W |
 
 ## 五、隐藏、兼容及条件显示的界面
 
