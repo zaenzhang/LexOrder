@@ -1,7 +1,7 @@
 import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { db } from "../db/client.ts";
 import { calendarReminders, dataDirTaskSettings, dataDirTaskSources, intakeTasks, projectCalendars, projects } from "../db/schema.ts";
-import { CalendarItemSchema, type CalendarItem } from "./schema.ts";
+import { DEFAULT_CALENDAR_TIME_ZONE, CalendarItemSchema, type CalendarItem } from "./schema.ts";
 import { firmIsActive } from "../host/index.ts";
 import { projectVisible, type ProjectCaller } from "../projects/access.ts";
 import { addDays } from "./dates.ts";
@@ -23,7 +23,7 @@ export async function visibleCalendarExportItems(caller: ProjectCaller, projectI
   for (const { task } of tasks) {
     const start = task.dueDateDay ?? task.dueDate?.toISOString(); if (!start || task.status === "cancelled") continue;
     const item: CalendarItem = { id: task.id, uid: `task-${task.id}@legalwork`, projectId: task.projectId ?? "inbox", title: task.title, description: task.description, start, end: null,
-      kind: "deadline", status: task.status === "done" ? "completed" : "active", timeZone: "Europe/Berlin", assigneeUserId: task.assigneeUserId, taskIds: [], attachmentPaths: [], sessionIds: [], reminders: [],
+      kind: "deadline", status: task.status === "done" ? "completed" : "active", timeZone: DEFAULT_CALENDAR_TIME_ZONE, assigneeUserId: task.assigneeUserId, taskIds: [], attachmentPaths: [], sessionIds: [], reminders: [],
       provenance: { kind: "manual", source: "Task due date", reason: "" }, verified: true, revision: 0, createdAt: task.createdAt.toISOString(), updatedAt: task.updatedAt.toISOString(), deletedAt: null, ical: "" };
     item.ical = itemCalendar(item); items.push(item);
   }

@@ -1,3 +1,4 @@
+import { calendarDefaultTimeZone } from "../calendar/time-zone.js";
 import { importCnCalendar } from "../lexorder/calendar-import.js";
 import { readLegalContext } from "../lexorder/legal-context-store.js";
 import { prepareFormLinks } from "../back-office/native-links.js";
@@ -12,7 +13,7 @@ import { projectSyncStore } from "../project-sync-store.js";
 import { connectedTaskOrgId } from "../tasks-api.js";
 import { z } from "zod";
 import { resolve } from "node:path";
-import { CalendarCreateSchema, CalendarPatchSchema } from "../calendar/schema.js";
+import { CalendarCreateRequestSchema, CalendarPatchSchema } from "../calendar/schema.js";
 import { CalendarEventDraftSchema } from "../calendar-event-drafts/schema.js";
 import { draftPaths, readDraft } from "../email-drafts/store.js";
 import { withFileWriteLocks } from "../file-write-lock.js";
@@ -104,10 +105,10 @@ export function registerCalendarRoutes(options: {
   });
   route("POST", "", async (ctx, workspace) => {
     const { calculationId, backOfficeLinks, id, ...input } = await body(ctx);
-    await validateCalendarLinks(workspace, CalendarCreateSchema.parse(input), undefined, options.getSession);
+    await validateCalendarLinks(workspace, CalendarCreateRequestSchema.parse(input), undefined, options.getSession);
     if (Array.isArray(input.taskIds)) { const tasks = await datedTasks(config, workspace.id); if (input.taskIds.some(id => !tasks.some(task => task.id === id))) throw new ApiError(400, "calendar_task_link", "Link only tasks in this project."); }
     const links = await prepareFormLinks(config, backOfficeLinks, "deadline", workspace.id);
-    const item = (await calendarStore(config)).create(workspace.id, input, z.uuid().optional().parse(calculationId), undefined, z.uuid().optional().parse(id), links?.write);
+    const item = (await calendarStore(config)).create(workspace.id, input, z.uuid().optional().parse(calculationId), undefined, z.uuid().optional().parse(id), links?.write, input.timeZone === undefined && calculationId === undefined ? await calendarDefaultTimeZone(workspace) : undefined);
     links?.committed();
     return { item };
   });
@@ -120,7 +121,7 @@ export function registerCalendarRoutes(options: {
     if (input.timeZone === undefined && (await readLegalContext(workspace.path)).forum === "cn-mainland") {
       return { items: importCnCalendar(store, workspace.id, input) };
     }
-    return { items: store.import(workspace.id, input.ical, input.source, input.revisions, input.timeZone) };
+    return { items: store.import(workspace.id, input.ical, input.source, input.revisions, input.timeZone, input.timeZone === undefined ? await calendarDefaultTimeZone(workspace) : undefined) };
   });
 
   for (const method of ["GET", "POST"]) route(method, "/drafts/:draft", async (ctx, workspace) => {
