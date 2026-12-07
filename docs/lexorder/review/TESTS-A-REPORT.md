@@ -1,0 +1,38 @@
+# LW-TESTS-A · 测试补充报告
+
+## 范围与执行约束
+
+- 任务单：`docs/lexorder/dispatch/batch7/full-TESTSA.md`。
+- 源码盘点基线：`f6ade821f4c89a04dfc490676a029c0603512550`；提交时以最新 `main` 为父提交，保留并行任务的提交。
+- 已读取根 `AGENTS.md` 及 `registration-points.md` 中 P8、P9A-M、P9A-N、P11ARB、P11MJ 与 B2-06 统一 writer 接点。
+- 只新增同目录 `*.test.ts` 和本报告；不修改已有源码、测试、共享文件，不建分支、不建 PR。
+- **本任务只写测试，不运行任何测试、类型检查或构建。** 导入、类型、输入及断言仅作静态核对。所有运行命令仅供 Zhang 以后统一批准执行，不能据此认定测试通过。
+- 测试仅使用合成文本、合成标识和临时目录；外部传输须使用测试替身。提交消息使用 `[skip ci]`，本任务不主动触发 Actions。
+
+## 1. 既有测试盘点与关键缺口
+
+盘点使用 GitHub 插件读取相关目录和必要文件片段，未获取整个仓库快照。
+
+| 模块 | 已有测试及边界 | 本轮需要补充 |
+| --- | --- | --- |
+| P8 收费账单 | server/app 的 `lexorder/billing` 无同目录测试。`apps/app/tests/billing-review.test.ts` 属于上游工时/账单叙述审核，不覆盖 Lexorder P8 的收费存储。 | 收费累计、发票及红冲、收退款核销；无效金额/状态、重复记录、并发修订冲突与跨案件隔离。 |
+| P9AM 邮箱/微信 | `apps/server/tests/lexorder-mail-import.test.ts` 已覆盖 EML、历史保真投影及再提取；`packages/lexorder-mail-mcp/tests/parse-source.test.ts` 已覆盖日历附件转换。server/app 的 `lexorder/mail`、`lexorder/wechat` 无同目录测试。 | 邮箱桥认证/错误/并发容量/案件能力隔离；微信解析边界、入卷幂等、持久化冲突和跨案件隔离。 |
+| P9AN 通知 | `lexorder/notify` 的摘要、群机器人设置、传输和三平台适配器无同目录测试；企业自建应用属于 P9BI，已有对应测试，不重复作为 P9AN 覆盖。 | 匿名摘要、主题和时间边界、字节预算；设置修订与凭据迁移；平台异常、取消及不重试。 |
+| P11ARB 仲裁 | `lexorder/arbitration` 无同目录测试。 | 机构目录 schema 的重复编号、版本证据、筛选边界；兼容仲裁写入口与统一 writer 的历史/CAS/隔离。 |
+| P11MJ 多法域与法律环境 | `legal-context-store.ts`、`cite-check/multi-jurisdiction.ts` 无同目录测试；`cite-check/statutes.test.ts` 主要覆盖大陆法规核验。 | 法域覆盖/歧义与核验边界；完整快照、同值保存、历史、并发冲突、失败恢复、跨案件隔离及 B2-06 统一 writer。 |
+
+## 2. 新增覆盖清单
+
+模块完成后逐节追加文件、案例数及静态核对结果。
+
+## 3. 以后统一运行的命令
+
+最终文件清单确定后追加精确命令。本任务没有执行这些命令。
+
+## 4. 静态核对发现与边界
+
+模块完成后追加疑似源码问题、定位及影响；只记录，不修改源码。不把未运行的测试描述为已通过。
+
+## 5. 分段进度
+
+- 阶段 1：完成五模块现有测试盘点及覆盖缺口清单；先提交本报告。测试、类型检查、构建均未运行。下一步新增各模块测试。
