@@ -109,3 +109,35 @@ B5-01、B5-02、DOCS2、UIREVIEW2 四项已按顺序完成，每项单独提交�
 | B6-02（LW-INT10） | 复用desktop已有yaml解析完整manifest；同版path与全部files[].url必须指向本次所选安装器，核对SHA-512和可选size，两种形式并存时path也必须列于files。拒绝缺失/异产品/目录或远程URL/blockmap引用、坏YAML和缺版本；合法异版仍排除。校验在SHA256SUMS/发行JSON等输出前完成，资产单次读取缓存摘要。 | 未执行真实安装器准备、更新下载或发行；无manifest的既有纯安装器准备路径保留，Windows包装命令未改。 | 留第5项统一尝试；本项JavaScript修改已静态核对。 | 按用户要求不跑测试；不发布或上传发行产物。 |
 | B6-03（LW-INT10） | 第14/25章正文及随包同名副本逐字一致。明确区分收费约定/应收计算/既有流水分配的专用“重新载入（替换当前草稿）”与新建开票/票据操作/收退款的顶部“刷新账务”；后者保留输入、处理读取错误、核对最新记录和分配对象后按原按钮继续。网络结果未知/已写入后刷新失败另行核对，不承诺盲目重复登记。 | 只修帮助，不增加按钮、确认步骤或业务写入行为；未执行实际收费或并发冲突操作。 | 文档修改无新增类型；留第5项。 | 按用户要求不跑测试；静态对照现有表单、版本读取与刷新调用链，两对正副本一致。 |
 | B6-04（LW-INT10） | 全局及单案日历先筛选有日期、有效且可能在范围内的任务，再按需读取各案法域并缓存成功/失败；tasks关闭或无相关任务不预读法域。失败仅省略该案需要默认时区的任务，正常案件/Inbox/已保存显式时区条目保留，HTTP及Assistant结果携带局部unavailable，日历沿已有提示显示。ICS/订阅无实际任务不查法域；真正需要但失败时明确422/calendar_task_timezone_unavailable，不导出伪完整副本。中英文帮助及中文副本同步。 | 不扩展其他存储/权限错误处理；未执行实际日历、订阅或损坏文件场景。显式时区、全天/绝对时间、UID及德国期限规则未改。 | 留第5项统一尝试；已静态复核服务→路由→客户端→已有局部错误提示和Assistant调用链。 | 按用户要求不跑测试；未使用真实案件或修改用户法域文件。 |
+| 三端类型检查（LW-INT10） | app、server、desktop的既有typecheck入口各尝试一次（加--fail-if-no-match防止空匹配假通过），三条命令均exit 1：No projects found。命令、环境原因和PC精确复核步骤见下。 | 当前执行目录只有本轮按需读取/编辑材料，没有挂载完整pnpm工作副本；遵守不取全仓快照约束，没有为了检查获取全仓。tsc、帮助生成器和browser类型产物生成均未启动，不构成三端通过证据。 | 三端均“环境阻塞，未能启动”，不是源码类型检查通过，也不能据此判源码有类型错误。 | 按用户要求不跑测试；未运行构建/产品/外部平台或发行。 |
+
+## LW-INT10 类型检查与收尾（2026-12-07）
+
+前四项各自独立推送：共享品牌 `bd89d4236beb546761497058bb30da182df50aaf`；B6-02 `59bc8b3d791ecf9311813eceee9b16c91873ee62`；B6-03 `b3d54734dec9b7a815dbfae53c864df30f7b7e99`；B6-04 `e50af1aac65eec9508a0210dedfd5740c8609c37`。本节及上方第五行作为第五项单独提交。每次更新使用最新main的预期SHA，未强推或覆盖并行改动。
+
+### 实际尝试
+
+当前工具环境：Node `v24.22.3`，pnpm `11.25.0`。GitHub插件可按路径读写仓库，但执行目录未挂载 `Lexorder-lw` 的pnpm工作副本，没有根 `package.json`、`pnpm-workspace.yaml` 或项目依赖安装。以下命令在当前执行目录各执行一次，均在项目选择阶段停止；没有安装失败或网络故障的实测证据，因此不把原因写成依赖下载失败。
+
+| 端 | 实际命令 | 退出码及输出 | 判定 |
+| --- | --- | --- | --- |
+| app | `pnpm --filter @legalwork/app --fail-if-no-match run typecheck` | `1`；`No projects found in "/workspace/scratch/04422e699b88"` | 未启动tsc，环境阻塞。 |
+| server | `pnpm --filter legalwork-server --fail-if-no-match run typecheck` | `1`；同上 | 未启动帮助生成检查或tsc，环境阻塞。 |
+| desktop | `pnpm --filter @legalwork/desktop --fail-if-no-match run typecheck:electron` | `1`；同上 | 未启动browser类型产物生成或tsc，环境阻塞。 |
+
+### 完整PC工作副本的精确命令
+
+在已同步到本轮main的仓库根目录执行，使用仓库 `packageManager` 所指定的pnpm及现有Bun环境。这里只列必要依赖/帮助资源准备与三端类型检查，不包含测试命令：
+
+```sh
+pnpm install --frozen-lockfile
+pnpm docs:generate
+pnpm docs:check
+pnpm --filter @legalwork/app --fail-if-no-match run typecheck
+pnpm --filter legalwork-server --fail-if-no-match run typecheck
+pnpm --filter @legalwork/desktop --fail-if-no-match run typecheck:electron
+```
+
+server现有typecheck脚本先检查帮助生成资源，再执行 `tsc -p tsconfig.json --noEmit`；desktop现有typecheck:electron先生成browser类型产物，再从server工作区执行 `tsc -p ../desktop/tsconfig.electron.json --noEmit`。这些前置步骤不能被省略后把缺资源当成类型通过。本轮没有执行帮助生成器，`screens.json`的路由/屏幕映射未变，生成的翻译/核心技能产物仍待完整环境生成。
+
+本轮对源代码、显式翻译键/占位符、资产引用/摘要校验位置、局部日历错误调用链，以及全部16对改动中文正文/随包副本做了静态核对。没有运行测试、打包、发行、证书操作、真实案件/UI/平台验收或消息发送；源码接线完成不等于已安装产品的运行验收。统一全量测试继续等待Zhang授权，本轮不启动。
