@@ -1,6 +1,6 @@
 # Recorder settings
 
-Open in LegalWork: [Recorder settings](legalwork://app/settings/recorder).
+Open in Lexorder: [Recorder settings](legalwork://app/settings/recorder).
 
 Open **Settings > Recorder** in the desktop app. **Models** configures transcription; **Dictate anywhere** configures insertion into other apps. **Meetings** controls meeting detection, meeting summaries and recording visibility. These settings are separate from the chat model and from Voice Mode.
 
@@ -21,7 +21,7 @@ Open **Settings > Recorder** in the desktop app. **Models** configures transcrip
 
 ### Cloud transcription, when offered
 
-The app lists **Cloud · Europe** and/or **Cloud · US** alongside local models when the firm's subscription and model permissions allow them. Select **Use** on the desired available option. Cloud transcription offers high quality transcription in your selected region with zero data retention (ZDR) and uses subscription allowance; the recording is still saved on this device. It needs network access. The selected region and actual account availability matter.
+These cloud options belong to an optional configured transcription service; they are not a Lexorder subscription. The app lists **Cloud · Europe** and/or **Cloud · US** alongside local models when the firm's subscription and model permissions allow them. Select **Use** on the desired available option. Cloud transcription offers high quality transcription in your selected region with zero data retention (ZDR) and uses subscription allowance; the recording is still saved on this device. It needs network access. The selected region and actual account availability matter.
 
 Do not tell someone recording is always offline merely because the audio file is saved locally. Check the selected transcription source. Speaker detection runs automatically. Microphone and System audio labels keep the two inputs separate; detected voices can still need correction in **Speaker settings**.
 

@@ -4,18 +4,18 @@ Use this page to distinguish core, optional and account-dependent surfaces. The 
 
 | Capability | Availability and prerequisites |
 | --- | --- |
-| Chats, folder/workspace context, file outputs | LegalWork running with access to the selected project folder. Cloud sources need their own connected account. |
+| Chats, folder/workspace context, file outputs | Lexorder running with access to the selected project folder. Cloud sources need their own connected account. |
 | Model providers and Fusion | Connected providers and eligible models; Fusion needs selected candidate models. |
 | Document editors and previews | A supported file and an available file/editor surface. Format fidelity varies by editor. |
 | Connected file storage | Configured connection, service reachability, provider permissions and appropriate access role. |
-| Team libraries/storage and synced intake tasks | Connected firm account, supported platform capabilities and role. |
+| Team libraries/storage and synced intake tasks | Optional third-party firm service, explicitly connected account, supported platform capabilities and role. These are separate from default local projects. |
 | Local Tasks and Workflows | Local server/workspace; starting a workflow also needs an installed workflow and reachable folder. |
 | Project Home, Files, Chats and sharing | Firm sharing also needs service support, membership and sharing scope. See [Projects](projects-sharing.md). |
 | Native Calendar and legal deadlines | Calculated deadlines require the appropriate installed, supported skill. Sharing/subscription links require firm-service support. See [Calendar](calendar.md). |
-| Scheduled assistant runs | Local computer awake and LegalWork running. A task due date alone never schedules a run. See [Scheduled tasks](scheduled-tasks.md). |
+| Scheduled assistant runs | Local computer awake and Lexorder running. A task due date alone never schedules a run. See [Scheduled tasks](scheduled-tasks.md). |
 | Native Tabular Review and prompt library | Available configured review/OCR models. See [Reviews](reviews.md). |
 | Wiki and saved dashboards/reports | Shared content needs appropriate access and service support. See [Wiki](wiki.md) and [Dashboards](dashboards.md). |
-| Evaluations | Connected tested models and judge, benchmark tasks, and LegalWork remaining available. |
+| Evaluations | Connected tested models and judge, benchmark tasks, and Lexorder remaining available. |
 | Recorder and dictation | Desktop/native audio support, a ready transcription source and required OS permissions. Local models need downloads; optional cloud models need account/region availability and network access. |
 | Meeting detection, microphone picker and overlay settings | Recorder settings; available controls and OS readiness determine support. Detection offers recording rather than starting it automatically. |
 | Per-app audio capture | Supported macOS capture runtime; the UI reports unsupported systems. Windows uses system audio for call capture. |
@@ -23,9 +23,9 @@ Use this page to distinguish core, optional and account-dependent surfaces. The 
 | Office Add-ins installation | Desktop on macOS or Windows, installed Office apps and trusted local connection. |
 | Computer Use built-in integration | This build's manifest targets macOS; needs Accessibility and Screen Recording grants. |
 | Google calendar/mail or other external services | Whatever operations the enabled connector exposes under its actual scopes. A connector is not a native inbox/calendar UI. |
-| Gmail and Outlook Email connectors | Follow [Email setup](email.md). Requires a reachable worker, account consent and either Eigenwelt sign-in or a configured personal OAuth app. Outlook Email and Calendar share an account but activate separately. |
-| App updates | Supported installed desktop distribution; browser/dev and some package-managed environments differ. |
-| UI language | English and German ship. Other existing locale tables are archival and incomplete. |
+| Gmail and Outlook Email connectors | Follow [Email setup](email.md). Requires a reachable worker and provider consent. Outlook supports its existing Microsoft sign-in or a personal OAuth app; Gmail can use a personal OAuth app, or third-party Eigenwelt sign-in when enabled. Outlook Email and Calendar share an account but activate separately. |
+| App updates | Supported installed desktop distribution with a configured Lexorder release source. Unconfigured sources remain unavailable; browser/dev and package-managed environments differ. |
+| UI language | Simplified Chinese, English and German ship. Other existing locale tables are archival and incomplete. |
 
 ## Retained and planned features
 
