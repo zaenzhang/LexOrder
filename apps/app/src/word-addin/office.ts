@@ -1,3 +1,5 @@
+import { LEXORDER_PROTOCOL } from "@/app/lexorder-brand";
+
 /**
  * Minimal Office.js bridge for the Word task pane.
  *
@@ -132,12 +134,12 @@ export function openOfficeBrowserWindow(url: string): boolean {
 }
 
 /**
- * Launch (or foreground) the LegalWork desktop app via its registered
- * legalwork:// URL scheme. Prefers the Office API and falls back to
+ * Launch (or foreground) the Lexorder desktop app via its registered
+ * lexorder:// URL scheme. Prefers the Office API and falls back to
  * navigation.
  */
 export function openLegalworkApp(): void {
-  const url = "legalwork://open";
+  const url = `${LEXORDER_PROTOCOL}://open`;
   if (openOfficeBrowserWindow(url)) return;
   try {
     const opened = window.open(url, "_blank");
