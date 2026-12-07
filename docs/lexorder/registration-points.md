@@ -903,3 +903,14 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | `apps/server/src/lexorder/cite-check/verify.ts` 的 `articleSchema`、`articleScope`、历史匹配分支 | 消费原款号映射和部分废止记录；校验映射完整性，保留历史回退前的废止说明。 |
 | `apps/server/src/lexorder/statute-library.ts` 的 `metadata` / `statuteArticle` | 通用法规查询保留 draft、汇编来源及原款号/废止元数据，沿用既有路由与工具。 |
 | `docs/user-guide-zh/07-cite-check.md` 与对应 `lexorder-help` 副本 | 解释原款号、已废止款及历史引文匹配的结果语义；不新增 UI 或三语键。 |
+
+## LW-INT7 · FIXB2 接入复核与帮助补齐
+
+| 文件与锚点 | 接线结果 |
+| --- | --- |
+| `apps/server/package.json` 的 `prepare:mail-mcp`、build 与 devDependencies；`pnpm-lock.yaml` 的 mail-mcp importer | 已有工作区依赖、PostalMime 4.0.5 的完整锁条目和先准备 MCP 再内联 runtime 的顺序；保留其他模块的 4.0.1，不重复修改。 |
+| `apps/desktop/scripts/electron-build.mjs`、`electron-dev.mjs` 与 `electron-builder.lexorder.yml` | 已有 MCP 构建和独立资源分发，复用 P9AM 接点。 |
+| `apps/server/src/routes/lexorder.ts` 的 `registerCorrespondenceRoutes` / `registerLexorderNotifyRoutes`；`apps/desktop/electron/main.mjs` 的 `lexorderOfficeToPdf` | 既有唯一入口已消费历史/重提取、保险库迁移和独立 Office 实例保护，不加重复路由、迁移或锁。 |
+| `docs/user-guide-zh/17-mail-wechat.md` 及 `apps/server/resources/lexorder/skills/lexorder-help/references/17-mail-wechat.md` | 按现行章节补齐原始日期状态、一般附件字节和解析说明；同步 INT6 日历转换/历史提示，保留第16章跳转。 |
+
+第04/13/15章的独立实例、脱敏附加文字和通知加密迁移说明已存在。本项不新增界面、工具或 i18n 键；静态核对及运行边界见 `integration/INT4-REPORT.md` 的 LW-INT7 记录。
