@@ -218,3 +218,25 @@
 ### 进度追加
 
 - 2026-12-07 · 企业应用同步小节完成：新增 1 文件、9 个用例并推送 main；WPS 连接提交 `8553109148c0d9a383d96c745696eca41964bf0d`。累计 18 个测试文件、240 个展开用例，均未运行。
+
+
+## 15. P10W · 实际组件交互与取消回归（已编写，待执行）
+
+- 新增 `apps/app/tests/lexorder-tests-b-workbench-interactions.test.tsx`，14 个展开用例；P10W 本轮合计 5 文件、60 个展开用例。
+- happy-dom/createRoot/React act 挂载真实 CiteCheckWorkbench、引文详情、阅读器与既有 UI；只替换 workbench-client 边界和备注 650ms debounce。
+- 覆盖案件/会话/服务器/凭据四类切换的初读取消及迟到成功隔离；迟到错误、卸载、核对运行的切案/卸载取消；备注自动保存边界、保存途中继续输入与串行修订续写。
+- 覆盖 503 保存失败保留备注/标记并显式重试、409 修订冲突保稿且停止自动重试、按最新修订提交、换报告后旧失败草稿独立保留且不得套到新行。
+- 两条 TESTSB-P10W-02 用例要求刷新/冲突重试读取在切案或卸载时被取消，静态预计在当前实现失败；统一 cleanup 有界完成合成 promise，不等待悬挂请求，不标记 skip/todo/failing。
+- 静态复核公开 props、共享类型、控件标签、凭据 scope 身份与响应顺序。未运行测试、构建或类型检查；DOM 模拟不能替代真实桌面滚动/焦点及 Office 验收。
+
+### TESTSB-P10W-02 · 刷新与冲突重试遗漏取消信号（仅报告，不改源码）
+
+- 文件：`apps/app/src/lexorder/cite-check/workbench.tsx`，blob `8a154a91dbc29a5a919b6a18cf03fb0b5f1a32b2`。
+- 证据：`reload()` 第 282 行及 `retry()` 第 316 行调用 `getCiteWorkbench(scope)`，未创建/传递本次读取的 AbortSignal；第 260–264 行卸载清理只能中止已有 initial-load/run controller。
+- 触发：刷新或冲突后重试的读取仍在等待时切换案件、会话、服务器、凭据或卸载组件。后果：旧读取不被生命周期清理中止，可能继续等待；第 42–48 行的 scopeKey 组件重建和 mounted 检查仍能隔离旧结果，因此此处没有确认跨案件显示泄漏。
+- 建议集成修复：把 reload/retry 的读取纳入现有取消生命周期并校验取消后的回写。本任务只补正确行为回归，不改生产代码。
+- 对应测试名：`regression TESTSB-P10W-02: switching cases aborts an in-flight refresh read`；`regression TESTSB-P10W-02: unmount aborts an in-flight conflict-retry read`。两者当前 signal 为 undefined 的判断来自静态分析，未执行验证。
+
+### 进度追加
+
+- 2026-12-07 · 核引组件小节完成：新增 1 文件、14 个展开用例并推送 main；企业应用同步提交 `d0ea2a0cd422a7b6fe38c8c9af22c34e568186ab`。全部补测已编写：19 个测试文件、254 个展开用例，另有本报告；4 条回归因两项已确认源码缺口静态预计失败，全部测试未执行。
