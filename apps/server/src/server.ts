@@ -191,6 +191,10 @@ import { registerWorkdayRoutes, checkScheduledWorkday, readCaptureSettings } fro
 import { registerCalendarRoutes } from "./routes/calendar.js";
 import { p6ExpressOptions, readP6Settings, registerLexorderRoutes } from "./routes/lexorder.js";
 import { createLexorderDailyCheck } from "./lexorder/watch/daily-check.js";
+import { createOaAdapter } from "./lexorder/oa/adapter.js";
+import { createOaMinuteChecker } from "./lexorder/oa/scheduler.js";
+import { registerLexorderOaRoutes } from "./lexorder/oa/routes.js";
+import { readOaDestinations } from "./lexorder/oa/destinations.js";
 import { ensureLexorderSkills } from "./lexorder/skills-install.js";
 import { lexorderModelFetch, readModelSource } from "./lexorder/model-mirrors.js";
 import { registerReviewRoutes } from "./routes/reviews.js";
@@ -1021,6 +1025,19 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
     yuandianApiKey: async () => (await readP6Settings(config)).yuandianApiKey || process.env.YUANDIAN_API_KEY,
     expressOptions: () => p6ExpressOptions(config),
   });
+  const oaAdapter = createOaAdapter({
+    config,
+    listWorkspaces: () => p6MatterWorkspaces(config, wikiStore, { type: "host", scope: "owner" }),
+    onMatterChanged: () => {
+      restartReloadWatchers();
+      announceSyncChange(config, "projects");
+    },
+  });
+  const checkOa = createOaMinuteChecker(config, {
+    readSchedule: () => oaAdapter.readSchedule(),
+    pull: signal => oaAdapter.pull(signal, "scheduled"),
+    pushChanges: signal => oaAdapter.pushChanges(signal),
+  });
   const notifyLexorder = createLexorderDailyNotifier(config, {
     listWorkspaces: () => p6MatterWorkspaces(config, wikiStore, { type: "host", scope: "owner" }),
   });
@@ -1030,6 +1047,9 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
   };
 
   const routes = createRoutes(config, approvals, tokens, env, officeTools, restartReloadWatchers, benchmarkRunner, ocr, preparation, reviews, corpus, scheduledTasks, wikiStore, wikiSync, assistantRuntime.startTimeReview);
+  registerLexorderOaRoutes({
+    routes, config, adapter: oaAdapter, jsonResponse, readJsonBodyLimited, requireClientScope, ensureWritable,
+  });
   await assistantRuntime.register(routes, { jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, requireApproval });
   registerToolImageOriginalRoutes({ routes, config, raster: toolImageRaster, jsonResponse, resolveWorkspace, ensureWritable, requireClientScope, requireApproval });
   configureWikiAgentSessionLookup(config, async (workspace, sessionID, directory, signal) => {
@@ -1415,6 +1435,7 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
       await Promise.allSettled([
         checkScheduledWorkday(config, { signal, startChat: assistantRuntime.startTimeReview }),
         checkLexorderAndNotify(signal),
+        checkOa(signal),
       ]);
     }));
     await toolImageOriginalStore(config).retryReferenceDeletions().catch(error => {
@@ -2228,7 +2249,10 @@ function createRoutes(
       readCloudTranscription: cloudTargets,
       readSearch: () => searchProvider(config, async () => selection.selectedModel
         ? { providerID: selection.selectedModel.providerId, id: selection.selectedModel.modelId } : undefined),
-      readConnectors: connectorTargets,
+      readConnectors: async () => [
+        ...await connectorTargets(),
+        ...await readOaDestinations(config),
+      ],
       readResearch: async () => researchDestinationTargets(await browserPasswords(config).list()),
       readBusinessServices: async () => {
         const saved = await readP6Settings(config);

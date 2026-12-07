@@ -15,6 +15,9 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 const de = {
+  "lexorder.oa.title": "Kanzlei-OA",
+  "lexorder.oa.description": "Synchronisieren Sie Aktendaten mit dem Bürosystem Ihrer Kanzlei. Bei Feldkonflikten bleiben beide Werte erhalten, damit Sie die Übernahme auswählen können.",
+
   "lexorder.engine.title": "Lexorder-Prüfmodul",
   "lexorder.engine.enabled": "Lexorder-Prüfmodul aktivieren",
   "lexorder.engine.rebuilding": "Wird neu angelegt…",

@@ -19,6 +19,8 @@
 
 | P9BW（LW-INT5） | 已接入 Word→WPS 构建顺序、独立开发/类型检查命令、WPS 根静态服务与帮助/屏幕登记；同步现第 20 章及帮助副本。 | 无共享接线遗漏；真实 WPS 安装、字体和下载仍待宿主验收。 | 三端类型检查按 INT5 单留给下轮。 | `bun test apps/server/src/office-connection.test.ts apps/server/src/word-addin-shell.test.ts apps/server/src/word-addin-wps.test.ts apps/app/tests/wps-addin-host.test.ts`：17 pass / 0 fail；`pnpm docs:generate`、`pnpm docs:check` 通过（126 files）。 |
 
+| P9BO（LW-INT5） | 已接入类型/schema及映射打包、唯一 OA adapter、10 路由、原分钟回调、案件刷新、数据去向、设置入口、三语标题/描述及第21章帮助；B3-05 四类长操作保留取消信号且不再受10秒默认限制。 | 无共享接线遗漏；真实律所 OA 厂商接口留目标环境联调。 | 三端类型检查按 INT5 单留给下轮。 | `bun test apps/server/src/lexorder/oa/integration.test.ts apps/app/tests/lexorder-oa-client.test.ts`：16 pass / 0 fail；`pnpm --filter legalwork-server build:lexorder-oa` 通过，schema及两份映射核对一致；docs:generate/check 通过（126 files）。 |
+
 ## 验证与边界
 
 - 使用合成测试材料；不上传真实案件材料，不调用真实邮箱、OA、企业群或模型执行。

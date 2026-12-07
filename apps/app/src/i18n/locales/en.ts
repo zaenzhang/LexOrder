@@ -5,6 +5,9 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 export default {
+  "lexorder.oa.title": "Firm OA",
+  "lexorder.oa.description": "Sync matter details with your firm’s office system. Field conflicts retain both values so you can choose how to resolve them.",
+
   "lexorder.engine.title": "Lexorder engine",
   "lexorder.engine.enabled": "Enable Lexorder engine",
   "lexorder.engine.rebuilding": "Rebuilding…",

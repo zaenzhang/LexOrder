@@ -58,6 +58,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | Evaluations | [evaluations.md](references/evaluations.md) |
 | Word, Excel or PowerPoint add-ins | [office-addins.md](references/office-addins.md) |
 | WPS 文字加载项、安装启用、本机连接码、选模板、套版式与 WPS 正文核引 | [20-wps-addin.md](references/20-wps-addin.md) |
+| 律所 OA、办公系统连接、案件同步、字段映射、待关联案件或同步冲突 | [21-oa.md](references/21-oa.md) |
 | Browser passwords, inline sign-in card, automatic password filling, account, billing, invoices, PDF downloads, usage credits, top-ups, tax, language, appearance, permissions, secrets or privacy | [settings-privacy.md](references/settings-privacy.md) |
 | Chat shield icon, sandbox on/off, network settings or application-default inheritance | [settings-privacy.md](references/settings-privacy.md#sandboxing) |
 | Firm infrastructure region, EU/US hosting or account routing | [settings-privacy.md](references/settings-privacy.md#firm-infrastructure-region) |
