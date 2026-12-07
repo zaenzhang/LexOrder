@@ -8,6 +8,7 @@ import {
   type AiPlansOverlayProps,
 } from "../src/react-app/domains/onboarding/ai-plans-overlay";
 import { OfficeStep } from "../src/react-app/domains/onboarding/office-step";
+import { t } from "../src/i18n";
 
 /**
  * Onboarding steps replace each other in one render. A step that renders
@@ -41,7 +42,7 @@ describe("onboarding transitions", () => {
 
   test("offers a free banner below Plus, Pro and Max with the new prices", () => {
     const html = plans("onboarding");
-    expect(html.indexOf("Use LegalWork for free")).toBeGreaterThan(html.indexOf('data-testid="ai-plan-max"'));
+    expect(html.indexOf(t("ai_plans.free_banner"))).toBeGreaterThan(html.indexOf('data-testid="ai-plan-max"'));
     for (const plan of ["plus", "pro", "max"]) expect(html).toContain('data-testid="ai-plan-' + plan + '"');
     expect(html).not.toContain('data-testid="ai-plan-sync"');
     expect(html).not.toContain('role="tablist"');
@@ -74,7 +75,7 @@ describe("onboarding transitions", () => {
   test("the plan screen appears at once as the onboarding step before permissions and research", () => {
     const html = plans("onboarding");
     expect(html).toContain('data-testid="ai-plans-overlay"');
-    expect(html).not.toContain("fade-in");
+    expect(html).not.toContain("lw-fade-enter");
     expect(html).toContain('aria-valuemax="7"');
     expect(html).toContain('aria-valuenow="5"');
   });
@@ -86,7 +87,7 @@ describe("onboarding transitions", () => {
   });
 
   test("the plan screen fades in over a working app", () => {
-    expect(plans("gate")).toContain("fade-in");
+    expect(plans("gate")).toContain("lw-fade-enter");
   });
 });
 

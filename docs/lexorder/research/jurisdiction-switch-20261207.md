@@ -5,9 +5,11 @@
 - **A1 · `e3e5819d`**：已实施服务端常用地区、共享建案确认和失败重试、真实资料目录与中文内容选装。主代理集成，三个子代理分别实施偏好、目录、内容保留。开工已有修改另存补丁并按块排除；未改 Rust、未推送或打包。
 - **A1 验证**：App 12 项定向测试（48 断言）、Server 47 项（权限补验后合计 214 断言）通过；App/Server 类型检查、帮助生成/校验、依赖镜像和差异检查通过。`lexorder-preview.html` 使用真实组件与隔离合成状态，1280×900、390×844、浅/深色无横向溢出；验证采用德国法院地、独立选择内地准据法、个人地区保存不覆盖表单，Escape 返回控件焦点。端到端产物留 C；真实账号、安装包、WPS 和 Rust 仍待实机。
 - **A2 · `5d7fd73f`**：共用本案期限判断、快照与登记复核；法院/机构动作分开，旧候选有显式重算入口，短信先确认最终归属。服务端真实路由/计算器与一次 HTTP 验证在内，231 项相关回归（770 断言）、前端 18 项（76 断言）及类型检查通过。手工法定期限和浮动导入补案件时区，保留显式请求、回执、ICS TZID/UTC 和旧项。TS 引擎验证缺法院地、真实档案映射与旧卷不一致保留；未运行 Rust。行政复议程序字段不足时明确拒绝自动计算，原规则及历史仍可读。
-- **A3**：已逐项对齐 20 项设置去向，保留上游七项设置顺序；独立厂商凭据与案件授权、真实来源登录记录、OA 配置/后台操作分开。单事项同步按事项版本、目标及操作验证，失败保留确认页。后台台账在原后台路由内保留筛选、案件往返和焦点，旧全局台账分支移除。接管并修正开工已有的错误台账菜单及其测试块；其它侧栏/今日撤除与规划文档变更仍未纳入提交。
+- **A3 · `15878fc0`**：已逐项对齐 20 项设置去向，保留上游七项设置顺序；独立厂商凭据与案件授权、真实来源登录记录、OA 配置/后台操作分开。单事项同步按事项版本、目标及操作验证，失败保留确认页。后台台账在原后台路由内保留筛选、案件往返和焦点，旧全局台账分支移除。接管并修正开工已有的错误台账菜单及其测试块；其它侧栏/今日撤除与规划文档变更仍未纳入提交。
 - **A3 验证**：官方隔离 runner 的 Server 26 项（456 断言）、App 37 项（224 断言）通过；两端类型检查、128 份帮助生成/校验、依赖镜像和差异检查通过。Server：`node scripts/ci/run-tests.mjs server src/lexorder/notify/apps/sync-state.tests-b.test.ts src/lexorder/notify/apps/integration.test.ts src/lexorder/watch/authorization.test.ts src/legal-research.test.ts`。App：`node scripts/ci/run-tests.mjs app tests/single-sync-dialog.test.tsx tests/lexorder-im-apps-client.test.ts tests/connector-browser.test.tsx tests/resource-catalog-scope.test.tsx tests/research-databases.test.tsx tests/back-office-simple-flow.test.ts`。实际组件的 1366×900/390×844、浅/深色及返回焦点已用合成响应验证；选 B 只留 B 一条合成回执，保存 key 不授权逐案外查。真实商业账号、企业应用、实包、WPS 和 Rust 仍待实机。
-- **B、C**：待按执行单继续。各阶段提交及后续运行证据在本实施条目更新。
+- **B**：已接三步首次上手、原模型授权及明确的地区保存、Office 状态和真实权限/沙箱流程；帮助可重进或重开样例。服务端复用原生登记创建幂等可写副本，失败沿原 ID 重试，重开保留编辑/删除及德国个人偏好；不会猜测已有同名案件。原目录移除或登记损坏时保留错误，不另建空案。
+- **B 验证**：`node scripts/ci/run-tests.mjs server src/lexorder/trial-case.test.ts` 为 7 pass / 49 断言（含 actual startServer HTTP）；`node scripts/ci/run-tests.mjs app tests/lexorder-onboarding.test.tsx tests/lexorder-onboarding-links.test.ts tests/app-link.test.ts tests/onboarding-transitions.test.tsx tests/onboarding-permissions-policy.test.ts` 为 32 pass / 252 断言。两端类型检查、128 份帮助生成/校验与差异检查通过。1366×900 浅色及 390×844 深色的真实组件采用合成响应，原授权 Escape 回到触发按钮、三步后到权限页、无横溢且无控制台错误/警告。WPS/Word 宿主、实际模型请求、安装版首次启动计时仍待实机；不据组件预览宣称安装版十分钟验收已过。
+- **C**：待按执行单继续工具入口、五项演练与真实出件。各阶段提交及后续运行证据在本实施条目更新。
 
 2026-12-07 · Codex Astra 源码分项审查，Codex 主代理交叉核对。基线为本地及远端 `main@350eca21`，相对 `43249fbf` 只增加两份文档。本次审查覆盖应用、桌面、类型包、LegalWork Server、云端组织策略和 Rust 引擎的宿主边界。以下现状来自源码，验收场景是实施后的要求。未运行安装包、外部引擎、商业数据库或测试套件。
 

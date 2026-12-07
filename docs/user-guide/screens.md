@@ -6,9 +6,10 @@ Use this map when you know what you want to do but not where to start. The assis
 
 | Screen | What it is for | Guide |
 | --- | --- | --- |
-| Welcome | First-run account, folder, audio and integration setup | [Getting started](getting-started.md) |
+| Welcome | Start model, usual practice region and WPS/Word setup; prepare or reopen the writable synthetic matter | [Getting started](getting-started.md) |
+| Connect a model → Usual practice region → Choose WPS or Word | Optional provider setup, explicit personal region saving and device editor choice; followed by the normal tool permissions | [First setup](getting-started.md#set-up-the-app) |
 | Save logins for the in-app browser | Save your own logins for legal research websites so you and your agent can use them | [Research databases](integrations.md#research-databases) |
-| Help above Settings | Open a blank chat in your last project or reach the support person on duty when signed in | [Get support in chat](troubleshooting.md#get-support-in-chat) |
+| Help above Settings | Open a blank chat, reopen the practice matter, review initial setup or reach the support person on duty when signed in | [Practice and setup](getting-started.md#reopen-the-practice-matter-or-setup), [Support](troubleshooting.md#get-support-in-chat) |
 | Home / New Chat | Start an assistant conversation, attach inputs and choose a model | [Chats](workspaces-chats.md) |
 | Chat and document tabs, View > Select Tab | Continue work, switch tabs with Cmd/Ctrl+1–9, respond to approvals, inspect files and use the terminal | [Chats](workspaces-chats.md), [Files](files-documents.md) |
 | Shield icon in the top-right of a chat | Choose the chat's sandbox and network settings, restore inheritance or retry a status check | [Sandboxing](settings-privacy.md#sandboxing) |
