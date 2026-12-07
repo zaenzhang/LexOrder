@@ -25,6 +25,8 @@
 
 | 日历草稿接口 + B4-01（LW-INT6） | 恢复日历草稿 GET/POST，保留权限、案件/会话范围、文件锁、双版本冲突及中国时区导入；两条邮件解析链统一将日历 MIME 标 converted，派生升 v3，旧 v2 只读提示与 history legacy 已补，重提取保留旧件和人工编辑；更新两篇手册及登记。 | 无该项代码遗漏；未连接真实邮箱/平台。测试隔离外围计算/后台同步和证据登记，实际执行日历 SQLite、草稿文件、固定 PostalMime 4.0.5、EML 导入/重提取。 | 三端类型检查按 INT5 单留给下轮；7个改动/新增 TS 语法诊断0。 | `bun test apps/server/src/calendar/draft-routes.test.ts packages/lexorder-mail-mcp/tests/parse-source.test.ts apps/server/tests/lexorder-mail-import.test.ts`：15 pass / 0 fail（7+8），86 assertions；`pnpm docs:generate`、`pnpm docs:check` 通过（126 files）。 |
 
+| P9BI（LW-INT5 接续复核，2026-12-07） | 接续时确认 `e6394824660f7f0876c32fb8c033fe42c14ab048` 已在 main，逐项核对类型出口、七路由、设置/案件入口、超时/取消、三语、数据去向和帮助登记，无遗漏；相关产品文件及测试与远端 blob 一致，沿用既有接线提交。 | 真实三平台租户接口未联调；模拟与真实实现边界沿用上方 P9BI 记录。 | 依 INT5 范围仍由下一轮执行三端类型检查。 | 本轮重跑 `bun test apps/server/src/lexorder/notify/apps/integration.test.ts apps/app/tests/lexorder-im-apps-client.test.ts`：16 pass / 0 fail，116 assertions；`pnpm docs:check` 通过（126 files）。 |
+
 ## 验证与边界
 
 - 使用合成测试材料；不上传真实案件材料，不调用真实邮箱、OA、企业群或模型执行。
