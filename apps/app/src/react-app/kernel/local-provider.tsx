@@ -89,6 +89,8 @@ export type LocalPreferences = {
   onboardingReturnStage: OnboardingStage | null;
   /** Device choice only; never proof that an editor or add-in is connected. */
   preferredOfficeEditor: "wps" | "word" | null;
+  /** One explicit request, consumed after setup and real permission choices. */
+  trialPracticePending: { workspaceId: string } | null;
   researchCountry: string;
   /**
    * User preference committed from the welcome-screen toggle (nothing is
@@ -134,6 +136,7 @@ const INITIAL_PREFS: LocalPreferences = {
   onboardingStage: "done",
   onboardingReturnStage: null,
   preferredOfficeEditor: null,
+  trialPracticePending: null,
   researchCountry: "",
   // null until the user chooses on the welcome screen — persisting a concrete
   // value here would make getStoredAnalyticsConsent() report a choice that was

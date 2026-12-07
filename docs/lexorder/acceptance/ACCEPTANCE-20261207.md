@@ -68,3 +68,33 @@
 ## 用户接手
 
 完成当前权限页的个人选择后，进入左侧虚构案件的 Home。先测试证据目录的“每份证据前插入隔页”、保存/后台生成/进度/下载，再看期限、文书和核引。三份合成 PDF、Word/Excel/PDF 输出与合成 Markdown 备忘已备好。中文界面可在 Settings 中选择。Word/WPS 排版、OCR 评测、真实服务配置和第二机同步仍各自验收，Rust 暂缓。
+
+## ABC 本机实施追加验收（2026-12-07）
+
+本条追加记录 A→B→C，不改写上文旧轮次的已验和待验结论。A1/A2/A3 分别为 `e3e5819d`、`5d7fd73f`、`15878fc0`；B 为 `0b3395f5`。按本机共享执行单实施，规划方原评审正文与开工已有修改按块保留。D 留下一轮，未推送、打包或改 Rust。
+
+主代理以 `node scripts/lexorder/accept-practice.mjs --out <新的绝对临时目录> --serve` 执行隔离验收；先运行 `pnpm --filter legalwork-server build`。测试进程的默认路径全部限制在该新目录，fetch 只允许 loopback。合成引擎只提供会话归属，不执行模型。实际 HTTP 建案保留德国个人偏好，再由编译后的 Node worker 输出八页合订本及同批 Word/Excel 目录，实际保存起诉稿、以原路径及完整哈希核引、补送达日期并复核后登记，五项状态都读到对应真实结果。
+
+首轮证据：导出 ID `20261207T194338457Z-4ea17b83-25e2-4cc4-a531-6fd595478e6e`，PDF 971214 字节，SHA256 `fe3c76e208f442d12acff446d8cec7fda30009268e211018a163911039e247ce`。PDF 子代理使用随运行时 Poppler 150 dpi 逐页视检 8/8 页，连续页码 1–8，目录页段 1–2/3–5/6/7/8、五个书签及正文顺序一致，没有可见重叠、缺字或裁剪。同批目录由主代理用实际 `ArtifactDocxEditor` 打开，一页完整；源判决和回证各一页也已渲染视检。所有图片只在本机私有临时目录，未纳入仓库或共享媒体。
+
+| 冒烟项 | 现象与证据 | 处理状态 |
+| --- | --- | --- |
+| C-DOCX-01 | 实际要素式起诉稿在原生编辑器中为两页，长签名段在页底显示不完整，日期独占第二页。原签名/日期段缺 `keepLines` / `keepNext`；原生分页已有对应支持。 | 已修复两套文书版式：签名段防拆、相邻签名/日期连续，链在普通段落、空段、表格或单元格边界终止。字体字号/行距/完整措辞未变。正式构建后在全新隔离案件再跑五步，原生编辑器逐页复核 2/2 页：完整签名和日期同在第二页，无截断或日期孤页；旧产物保留。15 项真实模板/边界与相关文书回归（70 断言）通过。 |
+
+第二轮由主代理用真实卡片/原 EvidencePanel 操作：把第五项现场示意移至第二，保存、Escape 回原卡焦点，再重开、导出、打开 Word、返回原工具、打开 PDF、再次返回及 Escape。实际批次 `20261207T200205029Z-776984fb-6b6c-4fa7-b643-be38349e72e4` 的目录页段为 1–2/3/4–6/7/8，原生编辑器一页完整。子代理重新渲染并视检这个新 PDF 的 8/8 页，书签目标 1/3/4/7/8，未见缺字、重叠或裁剪；PDF 为 971219 字节，SHA256 `51856607f895f95690cbc4bb604a98fdcc1e3cbe2956608b77edbbc54a24b3c2`。脚本和子代理分别读取第 2 修订与实际文件，核对五份源文件和上次 Word/PDF/Excel、原草稿 SHA256 全部保留，五项状态仍有对应真实结果。普通核引原面板也从实际练习结果重开了指定历史报告，显示对应案件、会话、原路径和完整输入哈希。此开发组件组合使用真实服务端与原生文件组件，独立于已安装桌面包；开发构建有既存 `stream` 浏览器外置提示，未发生该流程业务错误。
+
+| 命令/范围 | 最终结果 |
+| --- | --- |
+| `node scripts/ci/run-tests.mjs server src/lexorder/trial-practice.test.ts src/lexorder/trial-case.test.ts src/lexorder/cite-check` | 113 pass / 581 assertions，10 files |
+| `node scripts/ci/run-tests.mjs server src/lexorder/drafting/closing-pagination.test.ts src/lexorder/drafting/amount-output-budget.test.ts src/lexorder/drafting/markdown.test.ts` | 15 pass / 70 assertions，3 files；服务端两组共 128 pass / 651 assertions |
+| `node scripts/ci/run-tests.mjs app tests/cite-check-input.test.tsx tests/word-cite-check-snapshot.test.ts tests/wps-document-adapter.tests-b.test.ts tests/trial-practice.test.tsx tests/lexorder-onboarding.test.tsx tests/lexorder-onboarding-links.test.ts tests/app-link.test.ts tests/onboarding-transitions.test.tsx tests/onboarding-permissions-policy.test.ts` | 65 pass / 393 assertions，9 files |
+| `node scripts/ci/run-tests.mjs app tests/case-tools.test.tsx tests/task-reference.test.ts tests/task-draft-cache.test.ts tests/task-format.test.ts tests/calendar-format.test.ts` | 工具子代理执行，47 pass / 160 assertions，5 files；App 两组共 112 pass / 553 assertions |
+| `pnpm --filter @legalwork/app typecheck`、`pnpm --filter legalwork-server typecheck`、`pnpm --filter @legalwork/app typecheck:wps-addin` | exit 0；版式修复后正式服务端 build 内的 tsc 也通过 |
+| `pnpm --filter legalwork-server build`、`node apps/desktop/scripts/check-server-deps.mjs` | exit 0；编译后的 Node 路径实际出件成功 |
+| `pnpm docs:generate`、`pnpm docs:check`、`git diff --check` | 131 files / exit 0；按最终源文档集中生成、校验 |
+
+提交前按索引再做 App 语义检查，使用索引中的九个保留源码覆盖工作区差异，诊断 0；确认本轮提交自身仍可编译。共享手册中短信和工具新入口由 C 接管重写，邻接的既有“今日”撤除等修改仍留未暂存；评审文档只暂存本机实施状态块。
+
+不把 API fixture 的短用时换算成安装版十分钟验收。验收进程与渲染图仅保存在本机私有临时目录；仓库只保存可复现脚本、合成原件及文本记录。
+
+真实模型/OCR、Word/WPS 宿主排版和连接、外部账号与投递、实包干净机器首启及升级仍未执行；原系统权限页仍由用户明确选择。原生任务与多次会话的恢复按独立合成组件证据验收，未声称实际模型工作流已运行。

@@ -7,15 +7,33 @@ export const CITE_CHECK_XLSX_MIME = "application/vnd.openxmlformats-officedocume
 
 const text = z.string().max(CITE_CHECK_MAX_TEXT).refine(value => /\S/u.test(value), "请输入要核对的文字。");
 const asOf = z.iso.date().optional();
-const textInput = z.strictObject({ kind: z.literal("text"), text, asOf });
+const sha256 = z.string().regex(/^[a-f0-9]{64}$/u);
+export const CiteCheckHostSourceSchema = z.strictObject({
+  kind: z.literal("host_body"), host: z.enum(["word", "wps"]),
+  documentKey: z.string().min(1).max(4096), documentPath: z.string().min(1).max(4096).optional(),
+});
+const textInput = z.strictObject({ kind: z.literal("text"), text, asOf, source: CiteCheckHostSourceSchema.optional() });
 const docxInput = z.strictObject({
   kind: z.literal("docx"),
   base64: z.base64().min(4).max(4 * Math.ceil(CITE_CHECK_MAX_DOCX_BYTES / 3)),
-  asOf,
+  asOf, fileName: z.string().min(1).max(200).optional(),
 });
-export const CiteCheckInputSchema = z.discriminatedUnion("kind", [textInput, docxInput]);
-export const CiteCheckToolInputSchema = textInput.omit({ kind: true });
+export const CiteCheckInputSchema = z.discriminatedUnion("kind", [textInput, docxInput, z.strictObject({
+  kind: z.literal("project_file"), path: z.string().min(1).max(4096), expectedSha256: sha256.optional(), asOf,
+})]);
+// An agent submitting text cannot attest that it came from an Office host.
+export const CiteCheckToolInputSchema = textInput.omit({ kind: true, source: true });
 export const CiteCheckMarkInputSchema = z.strictObject({ reportId: z.uuid(), misidentified: z.boolean() });
+export const CiteCheckInputSnapshotSchema = z.object({
+  schemaVersion: z.literal(1), workspaceId: z.string().min(1).max(200), sessionId: z.string().min(1).max(200),
+  kind: z.enum(["text", "docx"]), sha256, byteLength: z.int().nonnegative(),
+  source: z.discriminatedUnion("kind", [
+    z.strictObject({ kind: z.literal("submitted_text") }),
+    z.strictObject({ kind: z.literal("uploaded_docx"), fileName: z.string().min(1).max(200).optional() }),
+    z.strictObject({ kind: z.literal("project_file"), path: z.string().min(1).max(4096) }),
+    CiteCheckHostSourceSchema,
+  ]),
+});
 
 const positive = z.int().positive();
 const location = z.object({
@@ -75,12 +93,18 @@ const checkedFields = {
   checkedAt: z.iso.datetime(),
   asOf: z.iso.date(),
   source: z.enum(["text", "docx"]),
+  // Old records keep their original, unknown input provenance.
+  inputSnapshot: CiteCheckInputSnapshotSchema.optional(),
 };
 export const CiteCheckReportSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("unchecked"), rows: z.tuple([]) }),
   z.object({ status: z.literal("no_references"), ...checkedFields, rows: z.tuple([]) }),
   z.object({ status: z.literal("checked"), ...checkedFields, rows: z.array(row).min(1) }),
 ]);
+export const CiteCheckReportSummarySchema = z.object({
+  ...checkedFields, status: z.enum(["checked", "no_references"]), rowCount: z.int().nonnegative(),
+});
+export const CiteCheckHistorySchema = z.array(CiteCheckReportSummarySchema);
 export const CiteCheckExportSchema = z.object({
   fileName: z.string().min(1),
   mimeType: z.literal(CITE_CHECK_XLSX_MIME),
@@ -88,10 +112,13 @@ export const CiteCheckExportSchema = z.object({
 });
 
 export type CiteCheckInput = z.infer<typeof CiteCheckInputSchema>;
+export type CiteCheckHostSource = z.infer<typeof CiteCheckHostSourceSchema>;
+export type CiteCheckInputSnapshot = z.infer<typeof CiteCheckInputSnapshotSchema>;
 export type CiteCheckMarkInput = z.infer<typeof CiteCheckMarkInputSchema>;
 export type CiteCheckLocation = z.infer<typeof location>;
 export type CiteCheckCitation = z.infer<typeof citation>;
 export type CiteCheckVerification = z.infer<typeof verification>;
 export type CiteCheckRow = z.infer<typeof row>;
 export type CiteCheckReport = z.infer<typeof CiteCheckReportSchema>;
+export type CiteCheckReportSummary = z.infer<typeof CiteCheckReportSummarySchema>;
 export type CiteCheckExport = z.infer<typeof CiteCheckExportSchema>;

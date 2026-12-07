@@ -7,7 +7,7 @@ import { withFileWriteLock } from "../file-write-lock.js";
 import { projectHome } from "../project-storage.js";
 import { resolveWorkspaceFile, workspaceContentPath } from "../project-storage-paths.js";
 import { createLocalProjectFolder, registerLocalProject } from "../routes/workspaces.js";
-import type { ServerConfig } from "../types.js";
+import type { ServerConfig, WorkspaceInfo } from "../types.js";
 import { isMissingFile, readJson, writeJson } from "./json-store.js";
 import { lexorderResources } from "./resources.js";
 import { lexorderSettingsPath } from "./settings-path.js";
@@ -31,6 +31,13 @@ async function readTrialReceipt(path: string) {
     const raw = await readJson(path);
     return raw === undefined ? undefined : receiptSchema.parse(raw);
   } catch { throw new ApiError(503, "lexorder_trial_state", "无法读取原演练案件登记，请检查服务器存储后重试；未建立第二份样例。"); }
+}
+
+export async function assertTrialWorkspace(config: ServerConfig, workspace: WorkspaceInfo) {
+  const receipt = await readTrialReceipt(trialCaseReceiptPath(config));
+  if (receipt?.stage !== "ready" || receipt.workspaceId !== workspace.id || workspace.workspaceType !== "local"
+    || resolve(workspaceContentPath(workspace)) !== resolve(receipt.allocation.folderPath))
+    throw new ApiError(404, "lexorder_trial_not_registered", "请从帮助中的五步演练打开本机的演练案件。");
 }
 
 async function copyOriginals(source: string, roots: { path: string; contentPath: string }, relative = "") {

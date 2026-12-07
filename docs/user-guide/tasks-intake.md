@@ -1,5 +1,7 @@
 # Tasks and intake
 
+Each local run keeps its own conversation in the task’s **会话** records. **返回原任务** restores the original task and focus. If its association was not saved, **重试保存任务关联** saves the existing conversation link without starting the workflow again. See [matter tools and return paths](case-tools.md).
+
 Open in Lexorder: [Tasks](legalwork://app/tasks), [Notifications](legalwork://app/settings/notifications).
 
 ## Manage the work list

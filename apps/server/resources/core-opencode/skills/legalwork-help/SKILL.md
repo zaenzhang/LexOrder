@@ -16,6 +16,9 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | Question | Read |
 | --- | --- |
 | First setup, model/region/WPS or Word steps, skipping setup, reopening the synthetic practice matter or cancelling setup review | [getting-started.md](references/getting-started.md) |
+| Five practice exercises, real exported files, draft versions, citation report history, court SMS review and calendar receipts | [26-trial-practice.md](references/26-trial-practice.md) |
+| Case tools, grouped tool cards, opening a result, returning to a tool or task, and workflow run history | [case-tools.md](references/case-tools.md) |
+| Citation input versions, saved document hashes, original sources and reopening a particular report | [07-cite-check.md](references/07-cite-check.md) |
 | Personal Assistant, proactive updates, scratchpad, morning briefings, daily chats or custom instructions | [assistant.md](references/assistant.md) |
 | Austrian RIS, Austrian laws or decisions, enabling or testing the public RIS integration | [integrations.md](references/integrations.md#austrian-ris) |
 | Gmail or Outlook email, direct Microsoft sign-in, or an OAuth app override | [email.md](references/email.md) |

@@ -22,6 +22,12 @@ Choose **Help > Initial setup > Review setup** to revisit the same three steps. 
 
 Meeting recording and legal-research website logins can be configured later in their existing Settings screens. See [recording settings](recorder-settings.md) and [research database setup](integrations.md#research-databases).
 
+## Open the five practice actions
+
+On the first welcome page, **Set up and open practice** explicitly requests the five-action guide after setup and the normal permission choices. **Start setup** alone does not open it. Returning users choose **Help > Open five practice actions**, then confirm **Open five practice actions**; their saved preferences remain unchanged. You can also open its [confirmation page](legalwork://app/welcome?practice=1).
+
+The independent evidence/drafting and delivery/deadline sections cover evidence catalogs, drafting, citations in the same version, court SMS review and deadline registration. Progress is read from the matter’s actual saved outputs, reports and calendar receipts. There are no manual completion boxes or timed scores. Reopen recent results, inspect their source paths and versions, or continue a pending review. **Refresh progress** rechecks records without background polling. See the [five-action practice guide (Chinese)](26-trial-practice.md).
+
 ## Set up meeting recording
 
 Open **Recorder** and complete its setup prompts on **Record meetings.** Choose an available transcription source. Local transcription requires a model download and uses your computer’s CPU power. Optional cloud transcription appears only when a configured service is available; review its displayed region and data-handling terms before selecting it. Select your source and choose **Continue**; an installed local model is reused.

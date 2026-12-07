@@ -10,6 +10,7 @@ type WorkspaceContextValue = {
   workspaces: RouteWorkspace[];
   baseUrl: string;
   token: string;
+  hostToken?: string;
   onOpenSession: (workspaceId: string, sessionId: string) => void;
 };
 
@@ -26,12 +27,13 @@ export function WorkspaceProvider({
   workspaces,
   baseUrl,
   token,
+  hostToken,
   onOpenSession,
   children,
 }: WorkspaceProviderProps) {
   const value = React.useMemo(
-    () => ({ client, opencodeBaseUrl, selectedWorkspaceRoot, workspaces, baseUrl, token, onOpenSession }),
-    [client, opencodeBaseUrl, selectedWorkspaceRoot, workspaces, baseUrl, token, onOpenSession],
+    () => ({ client, opencodeBaseUrl, selectedWorkspaceRoot, workspaces, baseUrl, token, hostToken, onOpenSession }),
+    [client, opencodeBaseUrl, selectedWorkspaceRoot, workspaces, baseUrl, token, hostToken, onOpenSession],
   );
 
   return React.createElement(WorkspaceContext.Provider, { value }, children);

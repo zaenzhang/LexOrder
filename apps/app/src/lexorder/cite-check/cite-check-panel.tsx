@@ -20,11 +20,16 @@ import {
   type CiteCheckCitation,
   type CiteCheckLocation,
   type CiteCheckRow,
+  type CiteCheckHostSource,
 } from "@legalwork/types/lexorder-cite-check";
 import {
   downloadCiteCheckReport, getCiteCheckReport, submitCiteCheck, updateCiteCheckRow,
   type CiteCheckInput, type CiteCheckScope,
 } from "./cite-check-client";
+import { CiteCheckReportHistory, CiteCheckReportSource, citeCheckHistoryKey } from "./report-source";
+import { isWordDocumentHost } from "@/word-addin/office";
+import { readWordCiteCheckSnapshot } from "@/word-addin/cite-check-snapshot";
+import { matchesCiteCheckHostSnapshot } from "./input-snapshot";
 
 const chinese = {
   open: "引文核对",
@@ -51,6 +56,7 @@ const chinese = {
   mark_error: "无法保存标记，请重试。",
   export_error: "无法导出核对结果，请重试。",
   stale_report: "这份报告已更新，请查看最新结果。",
+  input_changed: "这份文书的保存版本已变化，本次未核对。请打开当前文书后重新选择版本。",
   loading: "正在加载核对结果…",
   unchecked: "还没核对",
   no_references: "核对过但没找到引用",
@@ -248,30 +254,41 @@ function ResultTable({ rows, busy, onMark }: { rows: CiteCheckRow[]; busy: boole
   </>;
 }
 
-type CiteCheckPanelProps = CiteCheckScope & { initialText?: string };
+export type CiteCheckPanelProps = CiteCheckScope & {
+  initialText?: string;
+  initialDocument?: { path: string; expectedSha256?: string };
+  reportId?: string;
+  onReportCreated?: (report: CiteCheckReport) => void;
+  onOpenSource?: (path: string) => void;
+};
 
-function reportKey(scope: CiteCheckScope) {
-  return ["lexorder-cite-check", scope.client.baseUrl, scope.client.credentialScope, scope.workspaceId, scope.sessionId];
+function reportKey(scope: CiteCheckScope, reportId?: string) {
+  return ["lexorder-cite-check", scope.client.baseUrl, scope.client.credentialScope, scope.workspaceId, scope.sessionId, reportId ?? "latest"];
 }
 
 export function CiteCheckPanel(props: CiteCheckPanelProps) {
-  return <ScopedCiteCheckPanel key={JSON.stringify(reportKey(props))} {...props} />;
+  return <ScopedCiteCheckPanel key={JSON.stringify([...reportKey(props, props.reportId), props.initialDocument])} {...props} />;
 }
 
-function ScopedCiteCheckPanel({ initialText = "", ...scope }: CiteCheckPanelProps) {
+function ScopedCiteCheckPanel({ initialText = "", initialDocument, reportId: initialReportId, onReportCreated, onOpenSource, ...scope }: CiteCheckPanelProps) {
   const queryClient = useQueryClient();
-  const queryKey = reportKey(scope);
+  const [selectedReportId, setSelectedReportId] = useState(initialReportId);
+  const queryKey = reportKey(scope, selectedReportId);
   const reportQuery = useQuery({
     queryKey,
-    queryFn: ({ signal }) => getCiteCheckReport(scope, signal),
+    queryFn: ({ signal }) => getCiteCheckReport(scope, signal, selectedReportId),
     refetchOnMount: "always",
   });
-  const [kind, setKind] = useState<CiteCheckInput["kind"]>("text");
+  const [kind, setKind] = useState<CiteCheckInput["kind"]>(initialDocument ? "project_file" : "text");
   const [text, setText] = useState(initialText);
+  const [hostSource, setHostSource] = useState<CiteCheckHostSource>();
+  const [hostReading, setHostReading] = useState(false);
+  const [hostError, setHostError] = useState<string>();
+  const [hostVersionNotice, setHostVersionNotice] = useState<{ reportId: string; message: string }>();
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<"docx_limit" | "docx_invalid" | null>(null);
   const [asOf, setAsOf] = useState("");
-  const [actionError, setActionError] = useState<"submit_error" | "mark_error" | "export_error" | "stale_report" | "permission_denied" | null>(null);
+  const [actionError, setActionError] = useState<"submit_error" | "mark_error" | "export_error" | "stale_report" | "input_changed" | "permission_denied" | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const textId = useId();
   const dateId = useId();
@@ -284,15 +301,21 @@ function ScopedCiteCheckPanel({ initialText = "", ...scope }: CiteCheckPanelProp
   const maxFileSizeMb = CITE_CHECK_MAX_DOCX_BYTES / (1024 * 1024);
   const textTooLong = text.length > CITE_CHECK_MAX_TEXT;
 
-  const cacheReport = async (value: CiteCheckReport) => {
+  const cacheReport = async (value: CiteCheckReport, created = false) => {
     await queryClient.cancelQueries({ queryKey });
-    queryClient.setQueryData(queryKey, value);
+    if (value.status !== "unchecked") {
+      queryClient.setQueryData(reportKey(scope, value.id), value);
+      const latest = queryClient.getQueryData<CiteCheckReport>(reportKey(scope));
+      if (created || latest?.status !== "unchecked" && latest?.id === value.id) queryClient.setQueryData(reportKey(scope), value);
+      setSelectedReportId(value.id);
+    }
+    if (created) await queryClient.invalidateQueries({ queryKey: citeCheckHistoryKey(scope) });
   };
   const onActionError = (error: Error, fallback: "submit_error" | "mark_error" | "export_error") => {
     if (error instanceof LegalworkServerError && error.status === 403) {
       setActionError("permission_denied");
     } else if (error instanceof LegalworkServerError && error.status === 409) {
-      setActionError("stale_report");
+      setActionError("input_changed");
       void queryClient.invalidateQueries({ queryKey });
     } else {
       setActionError(fallback);
@@ -301,20 +324,20 @@ function ScopedCiteCheckPanel({ initialText = "", ...scope }: CiteCheckPanelProp
   const submit = useMutation({
     mutationFn: (input: CiteCheckInput) => submitCiteCheck(scope, input),
     gcTime: 0,
-    onSuccess: cacheReport,
+    onSuccess: async value => { await cacheReport(value, true); onReportCreated?.(value); },
     onError: error => onActionError(error, "submit_error"),
   });
   const mark = useMutation({
     mutationFn: ({ reportId, row }: { reportId: string; row: CiteCheckRow }) => updateCiteCheckRow(scope, reportId, row.id, !row.misidentified),
-    onSuccess: cacheReport,
+    onSuccess: value => cacheReport(value),
     onError: error => onActionError(error, "mark_error"),
   });
   const download = useMutation({
     mutationFn: (reportId: string) => downloadCiteCheckReport(scope, reportId),
     onError: error => onActionError(error, "export_error"),
   });
-  const busy = submit.isPending || mark.isPending || download.isPending;
-  const ready = kind === "text" ? Boolean(text.trim()) && !textTooLong : Boolean(file);
+  const busy = submit.isPending || mark.isPending || download.isPending || hostReading;
+  const ready = kind === "text" ? Boolean(text.trim()) && !textTooLong : kind === "project_file" ? Boolean(initialDocument) : Boolean(file);
 
   return <div className="min-w-0 space-y-4">
     <div className="flex justify-end">
@@ -329,22 +352,43 @@ function ScopedCiteCheckPanel({ initialText = "", ...scope }: CiteCheckPanelProp
       if (busy || !ready) return;
       setActionError(null);
       const date = asOf || undefined;
-      if (kind === "text") submit.mutate({ kind, text, asOf: date });
-      else if (file) submit.mutate({ kind, file, asOf: date });
+      if (kind === "text") submit.mutate({ kind, text, asOf: date, source: hostSource });
+      else if (kind === "project_file" && initialDocument) submit.mutate({ kind, ...initialDocument, asOf: date });
+      else if (kind === "docx" && file) submit.mutate({ kind, file, asOf: date });
     }}>
       <Tabs value={kind} onValueChange={value => {
-        if (value === "text" || value === "docx") setKind(value);
+        if (value === "text" || value === "docx" || value === "project_file") setKind(value);
       }}>
         <TabsList aria-label={label("source")}>
           <TabsTrigger value="text" disabled={submit.isPending}>{label("text")}</TabsTrigger>
           <TabsTrigger value="docx" disabled={submit.isPending}>{label("docx")}</TabsTrigger>
+          {initialDocument && <TabsTrigger value="project_file" disabled={submit.isPending}>本案文书</TabsTrigger>}
         </TabsList>
         <TabsContent value="text" className="space-y-2">
           <Label htmlFor={textId}>{label("paste")}</Label>
           <Textarea id={textId} className="min-h-24 max-h-56 resize-y" rows={3} value={text}
-            disabled={submit.isPending} aria-invalid={textTooLong} aria-describedby={textTooLong ? textHint : undefined} onChange={event => setText(event.target.value)} />
+            disabled={busy} aria-invalid={textTooLong} aria-describedby={textTooLong ? textHint : undefined} onChange={event => { setText(event.target.value); setHostSource(undefined); }} />
+          {isWordDocumentHost() && <div className="space-y-1">
+            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={async () => {
+              setHostReading(true); setHostError(undefined);
+              try {
+                const snapshot = await readWordCiteCheckSnapshot();
+                setText(snapshot.text); setHostSource(snapshot.source);
+              } catch (error) { setHostError(error instanceof Error ? error.message : "无法读取 Word 正文，请重试。"); }
+              finally { setHostReading(false); }
+            }}>{hostReading ? "正在读取 Word 正文…" : "读取当前 Word 正文"}</Button>
+            <p className="text-xs text-muted-foreground">仅在点击后读取本次正文，未核实保存文件；页眉、页脚、脚注和尾注不包含在内。修改下方文字后将作为提交文字核对。</p>
+          </div>}
+          {hostSource && <p className="text-xs text-muted-foreground">已读取 {hostSource.host === "word" ? "Word" : "WPS"} 正文快照，提交时将记录此版本。宿主后续修改不会自动带入。</p>}
+          {hostError && <p role="alert" className="text-xs text-destructive">{hostError}</p>}
           {textTooLong && <p id={textHint} role="alert" className="text-xs text-destructive">{label("text_limit", { limit: CITE_CHECK_MAX_TEXT })}</p>}
         </TabsContent>
+        {initialDocument && <TabsContent value="project_file" className="space-y-2">
+          <p className={`text-sm ${detailText}`}>{initialDocument.path}</p>
+          <p className="text-xs text-muted-foreground">核对服务器上本案已保存的 DOCX、TXT 或 Markdown 文件。Word/WPS 尚未保存的编辑不会自动读入。
+            {initialDocument.expectedSha256 && " 保存版本变化时将停止核对，请重新选择当前版本。"}</p>
+          {onOpenSource && <Button type="button" variant="outline" size="sm" onClick={() => onOpenSource(initialDocument.path)}>打开本案文书</Button>}
+        </TabsContent>}
         <TabsContent value="docx" className="space-y-2">
           <input type="file" accept=".docx" hidden ref={fileInput} onChange={event => {
             const selected = event.currentTarget.files?.[0];
@@ -383,6 +427,7 @@ function ScopedCiteCheckPanel({ initialText = "", ...scope }: CiteCheckPanelProp
         </Button>
       </div>
     </form>
+    <CiteCheckReportHistory scope={scope} reportId={selectedReportId} onSelect={setSelectedReportId} disabled={busy} />
     <div className="space-y-3 border-t border-border pt-4" aria-busy={busy || reportQuery.isFetching}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div aria-live="polite" className="space-y-1">
@@ -411,6 +456,21 @@ function ScopedCiteCheckPanel({ initialText = "", ...scope }: CiteCheckPanelProp
         </div>
       </div>
       {completed && <JurisdictionCoverage coverage={completed.jurisdictionCoverage} />}
+      {completed && <CiteCheckReportSource report={completed} onOpenSource={onOpenSource} />}
+      {completed?.inputSnapshot?.source.kind === "host_body" && completed.inputSnapshot.source.host === "word" && isWordDocumentHost() && <div className="space-y-1">
+        <Button type="button" size="sm" variant="outline" disabled={busy} onClick={async () => {
+          setHostReading(true);
+          try {
+            const current = await readWordCiteCheckSnapshot();
+            const matched = await matchesCiteCheckHostSnapshot(completed, scope, current.source, current.text);
+            setHostVersionNotice({ reportId: completed.id, message: matched
+              ? "当前 Word 正文与这份报告的输入快照一致；这仍不证明服务器保存文件相同。"
+              : "当前 Word 文档或正文与报告不同，或尚无可验证的文档标识。报告保留原输入版本，请重新读取并核对需要使用的正文。" });
+          } catch { setHostVersionNotice({ reportId: completed.id, message: "暂时无法读取当前 Word 正文，不能确认它与这份报告一致。" }); }
+          finally { setHostReading(false); }
+        }}>检查当前 Word 正文版本</Button>
+        {hostVersionNotice?.reportId === completed.id && <p role="status" className="text-xs text-muted-foreground">{hostVersionNotice.message}</p>}
+      </div>}
       {reportQuery.isError && <p role="alert" className="text-sm text-destructive">{label("load_error")}</p>}
       {actionError && <p role="alert" className="text-sm text-destructive">{actionError === "permission_denied" ? t("tool_run.permission_denied") : label(actionError)}</p>}
       {report?.status === "checked" && <ResultTable key={report.id} rows={report.rows} busy={busy} onMark={row => {

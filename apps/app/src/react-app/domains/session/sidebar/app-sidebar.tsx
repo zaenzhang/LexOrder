@@ -1097,6 +1097,11 @@ function WorkspaceSidebarGroup({
                       <span>{t("projects.tasks")}</span>
                     </SidebarMenuSubButton>
                   </SidebarMenuSubItem>,
+                  projectTools: <SidebarMenuSubItem key="projectTools">
+                    <SidebarMenuSubButton draggable onDragStart={event => startProjectViewDrag(event.dataTransfer, workspace.id, "tools")} className={PROJECT_FEATURE_CLASS} isActive={isSelected && ctx.activeProjectFeature === "tools"} onClick={() => { void ctx.onOpenProjectPage(workspace.id, "tools"); }}>
+                      <SIDEBAR_ITEMS.projectTools.icon className="size-4" strokeWidth={1.5} /><span>办案工具</span>
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>,
                   projectFiles: <SidebarMenuSubItem key="projectFiles">
                     <ProjectFileDropTarget hint projectId={workspace.id}><SidebarMenuSubButton draggable onDragStart={event => startProjectViewDrag(event.dataTransfer, workspace.id, "files")} className={PROJECT_FEATURE_CLASS} isActive={isSelected && ctx.activeProjectFeature === "files"} onDoubleClick={() => ctx.onOpenProjectWindow?.(workspace.id, "files")} onClick={() => ctx.onOpenProjectFiles(workspace.id)}>
                       <Files className="size-4" strokeWidth={1.5} />

@@ -1,13 +1,5 @@
-import { CaseCardButton } from "@/lexorder/matter/case-card";
-import { MailImportDialog } from "@/lexorder/mail/mail-import-dialog";
-import { WechatImport } from "@/lexorder/wechat/wechat-import-ui3b";
 import { BillingPanel } from "@/lexorder/billing/billing-panel-fixui3a";
-import { ChronologyEntry } from "@/lexorder/chronology/chronology-panel";
-import { desktopBridge } from "@/app/lib/desktop";
-import { RedactionButton } from "@/lexorder/redaction/redaction-preview";
 import { DeadlineCandidatesPanel } from "@/lexorder/deadlines/deadline-candidates-panel";
-import { DraftingTemplatePicker } from "@/lexorder/drafting/template-picker";
-import { SmsInboxButton } from "@/lexorder/sms/sms-inbox";
 import { ServiceRecordsPanel } from "@/lexorder/sms/service-records-panel";
 import { NotifyAppsMatterPanel } from "@/lexorder/notify/apps-section-fixui3a";
 import { MatterFeedPanel } from "@/lexorder/watch/feed-panel";
@@ -16,10 +8,6 @@ import { projectFieldsSchema, type ProjectDetails, type ProjectField } from "@le
 import { ProjectRemoteFolders } from "./project-remote-folders";
 import { ProjectScheduledTasks } from "./project-scheduled-tasks";
 import { useProjectPersonalisation } from "./project-personalisation-modal";
-import { LegalContextBadge } from "@/lexorder/legal-context-badge";
-import { LegalForumPicker } from "@/lexorder/arbitration/forum-picker-ui3b";
-import { MatterFactsButton } from "@/lexorder/matter/matter-facts-form";
-import { EvidenceButton } from "@/lexorder/evidence/evidence-panel";
 import { useEffect, useState, type ReactNode } from "react";
 import type { AudioRecordingMeta } from "@legalwork/types/audio";
 import { useNavigate } from "react-router-dom";
@@ -183,40 +171,6 @@ export function ProjectHome(props: {
             <div className="flex min-w-0 flex-wrap items-center gap-1 @min-[680px]/project-page:flex-1 @min-[680px]/project-page:justify-end">
             <Tooltip><TooltipTrigger render={<Button variant="ghost" size="icon-sm" className="shrink-0" aria-label={favoriteLabel} aria-pressed={isFavorite} onClick={() => toggleFavorite(workspaceId)}><Pin className={cn("size-4", isFavorite && "fill-current text-foreground")} /></Button>} /><TooltipContent>{favoriteLabel}</TooltipContent></Tooltip>
             {props.isRemoteWorkspace ? null : <ProjectShareButton client={client} workspaceId={workspaceId} projectName={props.name} />}
-            <LegalContextBadge client={client} workspaceId={workspaceId} />
-            <LegalForumPicker key={workspaceId} client={client} workspaceId={workspaceId} />
-            <MatterFactsButton client={client} workspaceId={workspaceId} />
-            <CaseCardButton key={workspaceId} client={client} workspaceId={workspaceId} />
-            <DraftingTemplatePicker key={workspaceId} client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />
-            <SmsInboxButton client={client} workspaceId={workspaceId}
-              onAskAssistant={props.onAskSmsAssistant} />
-            <EvidenceButton
-              client={client}
-              workspaceId={workspaceId}
-              onOpenFile={props.onOpenFile}
-              convertOffice={!props.isRemoteWorkspace && window.__LEGALWORK_ELECTRON__?.invokeDesktop
-                ? desktopBridge.lexorderOfficeToPdf
-                : undefined}
-            />
-            <ChronologyEntry
-              key={client.baseUrl + "/" + client.credentialScope + "/" + workspaceId}
-              client={client}
-              workspaceId={workspaceId}
-              onOpenFile={props.onOpenFile}
-            />
-<MailImportDialog
-  key={"mail:" + workspaceId}
-  client={client}
-  workspaceId={workspaceId}
-  onOpenFile={props.onOpenFile}
-/>
-<WechatImport
-  key={"wechat:" + workspaceId}
-  client={client}
-  workspaceId={workspaceId}
-  onOpenFile={props.onOpenFile}
-/>
-            <RedactionButton key={`redaction:${workspaceId}`} client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />
             <Button variant="ghost" size="sm" className="shrink-0" aria-haspopup="dialog" onClick={() => openPersonalisation(props.projectId)}><WandSparkles />{t("personalisation.project_prompt_menu")}</Button>
             </div>
           </div>

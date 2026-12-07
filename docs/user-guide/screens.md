@@ -11,6 +11,8 @@ Use this map when you know what you want to do but not where to start. The assis
 | Save logins for the in-app browser | Save your own logins for legal research websites so you and your agent can use them | [Research databases](integrations.md#research-databases) |
 | Help above Settings | Open a blank chat, reopen the practice matter, review initial setup or reach the support person on duty when signed in | [Practice and setup](getting-started.md#reopen-the-practice-matter-or-setup), [Support](troubleshooting.md#get-support-in-chat) |
 | Home / New Chat | Start an assistant conversation, attach inputs and choose a model | [Chats](workspaces-chats.md) |
+| Project > 办案工具; Home and empty-chat cards | Open the six native matter tools, inspect results and return to the original tool or task | [Matter tools](case-tools.md) |
+| Help > 打开五步演练 | Explicitly reopen five exercises backed by saved files, citation versions and calendar receipts | [Five-step practice](../user-guide-zh/26-trial-practice.md) |
 | Chat and document tabs, View > Select Tab | Continue work, switch tabs with Cmd/Ctrl+1–9, respond to approvals, inspect files and use the terminal | [Chats](workspaces-chats.md), [Files](files-documents.md) |
 | Shield icon in the top-right of a chat | Choose the chat's sandbox and network settings, restore inheritance or retry a status check | [Sandboxing](settings-privacy.md#sandboxing) |
 | Cost amount in the top-right of a chat or below a response | Inspect estimated prompt and conversation costs, model usage and token details; enable in Settings > Customization > Show costs | [Costs](settings-privacy.md#show-prompt-and-conversation-costs) |
@@ -24,14 +26,14 @@ Use this map when you know what you want to do but not where to start. The assis
 | Back Office > Data model > object > Settings | Choose which fields appear immediately in short creation forms | [Short forms](back-office.md#choose-the-fields-in-short-forms) |
 | Back Office > record > History | Inspect changes, compare previous values, check attribution and download signed history | [Back Office history](back-office.md#history-and-verification) |
 | Project Home | Link matters, clients, people or organisations directly; see clients via linked matters, notes and upcoming deadlines | [Projects](projects-sharing.md) |
-| Project Home > 受理机关 / 案件信息 > 程序类型 | Record the institution and applicable rules; distinguish commercial arbitration from labor arbitration | [Arbitration guide (Chinese)](18-arbitration.md) |
-| Project Home > Evidence catalog | Save evidence order and export matching Word/Excel catalogs and a numbered PDF; download earlier catalogs from their saved map | [Evidence catalog](evidence-catalog.md) |
+| Project > 办案工具 > 受理机关 / 案件信息 > 程序类型 | Record the institution and applicable rules; distinguish commercial arbitration from labor arbitration | [Arbitration guide (Chinese)](18-arbitration.md) |
+| Project > 办案工具 > 整理证据目录 | Save evidence order and export matching Word/Excel catalogs and a numbered PDF; download earlier catalogs from their saved map | [Evidence catalog](evidence-catalog.md) |
 | Evidence catalog > Claims and evidence / Word/WPS to PDF | View one relationship table by claim or evidence; convert local Word files to a separate PDF on Windows | [Evidence catalog](evidence-catalog.md) |
-| Project Home > Chronology | Extract dated candidates with source locations, retain date precision, make per-event choices and export Word | [Evidence catalog](evidence-catalog.md) |
-| 案件首页 / 案件对话 > 材料脱敏 | 批量选择材料，左右核对，逐处勾选并统一代称，生成或还原副本 | [材料脱敏与还原](13-redaction.md) |
-| Project Home > deadlines, templates, SMS, delivery and matter feed | Calculate and confirm candidates, create drafts, import messages and inspect recorded changes | [Mainland matter tools](lexorder-mainland.md) |
-| Project chat > Cite check; Review library > Import pack | Verify session citations and import reusable review prompts | [Mainland matter tools](lexorder-mainland.md) |
-| Project chat > Cite check > Open citation workbench | Compare saved document text, record lawyer assessments and notes, and export Word or Excel checklists | [Citation workbench](16-engine-workbench.md) |
+| Project > 办案工具 > 生成事实时间线 | Extract dated candidates with source locations, retain date precision, make per-event choices and export Word | [Evidence catalog](evidence-catalog.md) |
+| 办案工具 / 会话工具菜单 > 材料脱敏 | 批量选择材料，左右核对，逐处勾选并统一代称，生成或还原副本 | [材料脱敏与还原](13-redaction.md) |
+| Project Home > deadlines, delivery and matter feed; 办案工具 > drafting and SMS | Calculate and confirm candidates, create saved drafts, review messages and inspect recorded changes | [Mainland matter tools](lexorder-mainland.md), [Matter tools](case-tools.md) |
+| 办案工具 / chat tool menu > 核对文书引文; Review library > Import pack | Verify session citations and import reusable review prompts | [Mainland matter tools](lexorder-mainland.md) |
+| 办案工具 / chat tool menu > 核对文书引文 > Open citation workbench | Compare saved document text, record lawyer assessments and notes, and export Word or Excel checklists | [Citation workbench](16-engine-workbench.md) |
 | Navigation rail > SMS inbox / matter ledger / Today | Review message imports, matter fields and current deadlines or changes | [Mainland matter tools](lexorder-mainland.md) |
 | Create project > Template | Choose which quick actions and project details are available | [Projects](projects-sharing.md) |
 | Project Home / Create project > Customize fields | Edit field names, types, quick actions and record selection rules | [Projects](projects-sharing.md) |

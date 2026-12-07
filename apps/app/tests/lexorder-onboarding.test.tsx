@@ -39,6 +39,7 @@ const initial: LocalPreferences = {
   hideAppMode: "recording", modelVariant: null, defaultModel: null, selectedAgent: null, releaseChannel: "stable",
   featureFlags: { microsandboxCreateSandbox: true }, hasCompletedOnboarding: true, onboardingStage: "done",
   onboardingReturnStage: null, preferredOfficeEditor: null, researchCountry: "DE", analyticsEnabled: false, fusionModels: [],
+  trialPracticePending: null,
 };
 const savedGermany: PersonalLegalPreferenceView = { forum: "DE", hasOwnForum: true, source: "personal", revision: 7, writable: true, reason: null };
 const office: OfficeAddinStatus = { supported: true, platform: "win32", toolAvailable: true, enabled: true, port: 4191,
@@ -319,4 +320,38 @@ test("a missing original practice folder remains an actionable error instead of 
   expect(api.calls).toEqual(["/lexorder/trial-case"]);
   expect(api.host.textContent).toContain("恢复原文件夹");
   expect(api.preferenceWrites()).toBe(0);
+});
+
+test("ordinary first setup creates no practice intent; practice requires an explicit welcome action", async () => {
+  const api = await welcomeRoute({ path: "/welcome", prefs: { ...initial, hasCompletedOnboarding: false } });
+  expect(api.prefs().trialPracticePending).toBeNull();
+  await click("设置并打开五步演练");
+  expect(api.prefs().trialPracticePending).toEqual({ workspaceId: "same-practice-copy" });
+  expect(api.prefs().onboardingStage).toBe("ai");
+  const afterOffice = finishOfficeSetup(api.prefs(), null);
+  expect(afterOffice.onboardingStage).toBe("permissions");
+  expect(afterOffice.trialPracticePending).toEqual({ workspaceId: "same-practice-copy" });
+});
+
+test("returning users request practice without resetting model, Office, region or setup preferences", async () => {
+  const prefs = { ...initial, preferredOfficeEditor: "wps", defaultModel: { providerID: "synthetic-provider", modelID: "synthetic-model" } } satisfies LocalPreferences;
+  const api = await welcomeRoute({ path: "/welcome?practice=1", prefs });
+  expect(api.calls).toEqual([]);
+  await click("打开五步演练");
+  expect(api.prefs()).toEqual({ ...prefs, trialPracticePending: { workspaceId: "same-practice-copy" } });
+  expect(api.host.textContent).toContain("/home?project=same-practice-copy");
+});
+
+test("cancelling the explicit practice welcome records no intent and makes no trial request", async () => {
+  const api = await welcomeRoute({ path: "/welcome?practice=1&returnProject=personal-matter" });
+  await click("取消设置");
+  expect(api.calls).toEqual([]);
+  expect(api.prefs()).toEqual(initial);
+});
+
+test("choosing the ordinary matter entrance withdraws a previous unfinished practice request", async () => {
+  const api = await welcomeRoute({ path: "/welcome?trial=1", prefs: { ...initial, trialPracticePending: { workspaceId: "same-practice-copy" } } });
+  await click("打开演练案件");
+  expect(api.prefs().trialPracticePending).toBeNull();
+  expect(api.prefs().onboardingStage).toBe("done");
 });

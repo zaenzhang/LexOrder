@@ -1,5 +1,7 @@
 # Projects and sharing
 
+Open a project’s **办案工具** entry for the six matter tools and its jurisdiction, institution, case information, case card, mail and WeChat actions. Home retains its normal tasks and upcoming items. See [matter tools and returning to work](case-tools.md).
+
 Open in Lexorder: [Projects](legalwork://app/projects).
 
 A project is the working context for a matter or other body of work: its files, details, notes, tasks, reviews, calendar and chats. Use the visible project navigation to choose the available surface.

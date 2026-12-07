@@ -22,6 +22,7 @@ export type CiteCheckExportOptions = {
   documentTitle?: string;
   inputKind?: "text" | "docx" | "pdf";
   source?: "ts" | "engine";
+  includeInputVersion?: boolean;
 };
 
 function markedStatus(mark: CiteCheckLawyerMark | undefined): string {
@@ -124,8 +125,23 @@ function reportSummary(report: CiteCheckReport, options: CiteCheckExportOptions)
     summary.push(["覆盖说明", "旧版报告未记录多法域覆盖范围，重新核对后可查看。"]);
   }
   if (report.status !== "unchecked") {
-    summary.push(["核对时间（UTC）", report.checkedAt], ["版本核对日（北京时间）", report.asOf],
+    summary.push(["报告 ID", report.id], ["核对时间（UTC）", report.checkedAt], ["版本核对日（北京时间）", report.asOf],
       ["输入类型", inputKind[options.inputKind ?? report.source]]);
+    const snapshot = report.inputSnapshot;
+    if (snapshot) {
+      const source = snapshot.source;
+      summary.push(["案件 ID", snapshot.workspaceId], ["对话 ID", snapshot.sessionId],
+        ["输入 SHA-256", snapshot.sha256], ["输入字节数", String(snapshot.byteLength)],
+        ["输入来源", source.kind === "project_file" ? "服务端读取的本案保存文件"
+          : source.kind === "host_body" ? `${source.host === "wps" ? "WPS" : "Word"} 提交的正文快照（未核实保存版本）`
+          : source.kind === "uploaded_docx" ? "上传的 DOCX" : "提交的文字"]);
+      if (source.kind === "project_file") summary.push(["本案文件", source.path]);
+      if (source.kind === "uploaded_docx" && source.fileName) summary.push(["上传文件名", source.fileName]);
+      if (source.kind === "host_body") {
+        summary.push(["宿主文档标识（客户端提供）", source.documentKey]);
+        if (source.documentPath) summary.push(["宿主文档地址（未验证保存版）", source.documentPath]);
+      }
+    } else if (options.includeInputVersion) summary.push(["输入版本", "旧报告未记录输入版本，不能据此认定当前文书已经核对。"]);
   }
   if (options.documentTitle) summary.push(["文书", options.documentTitle]);
   if (options.source) summary.push(["核对实现", options.source === "engine" ? "引擎" : "TypeScript 确定性核对"]);

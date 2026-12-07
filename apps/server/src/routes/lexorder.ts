@@ -3,6 +3,7 @@ import { registerLexorderResourceCatalogRoutes } from "../lexorder/resource-cata
 import { registerLexorderSkillCatalogRoutes } from "../lexorder/skill-catalog-routes.js";
 import { registerWatchAuthorizationRoutes } from "../lexorder/watch/authorization-routes.js";
 import { registerTrialCaseRoutes } from "../lexorder/trial-case-routes.js";
+import { registerTrialPracticeRoutes } from "../lexorder/trial-practice-routes.js";
 import { WatchCredentialsPatchSchema, readP6Settings, p6ExpressOptions, patchWatchCredentials } from "../lexorder/watch/settings.js";
 export { readP6Settings, p6ExpressOptions } from "../lexorder/watch/settings.js";
 import { registerPersonalLegalPreferenceRoutes } from "../lexorder/personal-preferences-routes.js";
@@ -59,7 +60,7 @@ import { readLexorderResearchSources, ResearchSourcesFilterSchema } from "../lex
 import { isInternalSession } from "../native-shared-values.js";
 import { createEngineClient, getWorkspaceEngineSession, workspaceEngineLocation } from "../engine-client.js";
 
-import { exportCiteCheck, markCiteCheckRow, readCiteCheck, runCiteCheck } from "../lexorder/cite-check/service.js";
+import { exportCiteCheck, listCiteCheckHistory, markCiteCheckRow, readCiteCheck, runCiteCheck } from "../lexorder/cite-check/service.js";
 import {
   CITE_WORKBENCH_MAX_REQUEST_BYTES, CiteCheckLawyerMarkInputSchema,
   CiteWorkbenchExportQuerySchema, CiteWorkbenchInputSchema,
@@ -289,6 +290,7 @@ export function registerLexorderRoutes(options: RouteOptions) {
   registerLexorderSkillCatalogRoutes(options);
   registerWatchAuthorizationRoutes(options);
   registerTrialCaseRoutes(options);
+  registerTrialPracticeRoutes(options);
   const { routes, config, jsonResponse, requireClientScope, resolveWorkspace, ensureWritable } = options;
   const destinationQuery = z.strictObject({
     workspaceId: z.string().trim().min(1).max(255).optional(),
@@ -618,15 +620,16 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
       return response;
     });
   };
-  citeCheckRoute("GET", "", (_ctx, workspace, sessionId) => readCiteCheck(workspace.path, sessionId));
+  citeCheckRoute("GET", "", (ctx, workspace, sessionId) => readCiteCheck(workspace, sessionId, ctx.url.searchParams.get("reportId") ?? undefined));
+  citeCheckRoute("GET", "/history", (_ctx, workspace, sessionId) => listCiteCheckHistory(workspace, sessionId));
   citeCheckRoute("POST", "", async (ctx, workspace, sessionId) => runCiteCheck(
-    workspace.path, sessionId, await input(ctx, CiteCheckInputSchema, CITE_CHECK_MAX_REQUEST_BYTES), ctx.request.signal,
+    workspace, sessionId, await input(ctx, CiteCheckInputSchema, CITE_CHECK_MAX_REQUEST_BYTES), ctx.request.signal,
   ));
   citeCheckRoute("PUT", "/rows/:rowId", async (ctx, workspace, sessionId) => markCiteCheckRow(
-    workspace.path, sessionId, ctx.params.rowId, await input(ctx, CiteCheckMarkInputSchema, 4096),
+    workspace, sessionId, ctx.params.rowId, await input(ctx, CiteCheckMarkInputSchema, 4096),
   ));
   citeCheckRoute("GET", "/export", (ctx, workspace, sessionId) => exportCiteCheck(
-    workspace.path, sessionId, ctx.url.searchParams.get("reportId") ?? undefined,
+    workspace, sessionId, ctx.url.searchParams.get("reportId") ?? undefined,
   ));
 
   citeCheckRoute("GET", "/workbench", (_ctx, workspace, sessionId) =>

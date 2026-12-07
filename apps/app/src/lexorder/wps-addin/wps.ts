@@ -30,10 +30,12 @@ declare global {
 
 export type WpsDocumentSnapshot = {
   documentKey: string;
+  documentPath?: string;
   rawText: string;
   text: string;
   bodyStart: number;
 };
+const unsavedDocuments = new WeakMap<WpsDocument, string>();
 
 function application(): WpsApplication {
   if (typeof window === "undefined") throw new Error("请在 WPS 文字的律迹侧边栏中使用此功能。");
@@ -56,7 +58,10 @@ function activeDocument(): WpsDocument {
 }
 
 function documentKey(doc: WpsDocument): string {
-  return doc.Path ? "file:" + doc.FullName : "unsaved:" + doc.Name;
+  if (doc.Path && doc.FullName) return "file:" + doc.FullName;
+  let key = unsavedDocuments.get(doc);
+  if (!key) { key = "unsaved:" + crypto.randomUUID(); unsavedDocuments.set(doc, key); }
+  return key;
 }
 
 export function isWpsDocumentHost(): boolean {
@@ -120,7 +125,8 @@ export async function readDocumentSnapshot(): Promise<WpsDocumentSnapshot> {
   const doc = activeDocument();
   const body = doc.Content;
   const rawText = body.Text;
-  return { documentKey: documentKey(doc), bodyStart: body.Start, rawText, text: citationText(rawText).text };
+  return { documentKey: documentKey(doc), ...(doc.Path && doc.FullName ? { documentPath: doc.FullName } : {}),
+    bodyStart: body.Start, rawText, text: citationText(rawText).text };
 }
 
 export async function isSnapshotCurrent(snapshot: WpsDocumentSnapshot): Promise<boolean> {

@@ -15,6 +15,8 @@ import { importedConnectorPlugin, pluginImportName, pluginImportSkillName } from
 import { pluginFileInstalledName } from "@/react-app/domains/settings/pages/plugin-package-contents";
 import { isWorkflowCard, workflowDisplayName } from "@/react-app/domains/settings/state/workflow-document";
 import type { ComposerToolSection } from "@/react-app/shell/workspace-routes";
+import { CaseToolMenu } from "@/lexorder/case-tool-cards";
+import { useCaseToolChatContext } from "@/lexorder/case-tools";
 
 export type ComposerConnector = McpServerEntry & {
   displayName?: string;
@@ -46,7 +48,9 @@ export function ComposerToolMenu(props: {
   onSelectPlugin: (plugin: ImportedPlugin) => void;
   onSelectIntegration: (selection: IntegrationSelection) => void;
   onConfigure: (section: ComposerToolSection) => void;
+  onCaseToolSelect?: () => void;
 }) {
+  const caseContext = useCaseToolChatContext();
   const accounts = useQuery({ queryKey: ["settings", "connector-accounts", props.client?.baseUrl], queryFn: () => props.client!.connectorSavedStatus(), enabled: Boolean(props.client) });
   const storage = useQuery({ queryKey: ["storage-connections", props.workspaceId], queryFn: () => props.client!.storageConnections(props.workspaceId!), enabled: Boolean(props.client && props.workspaceId) });
   const passwords = useQuery({ queryKey: ["browser-passwords", props.client?.baseUrl], queryFn: () => props.client!.listBrowserPasswords(), enabled: Boolean(props.client?.canApprove) });
@@ -92,6 +96,7 @@ export function ComposerToolMenu(props: {
   const empty = (loading: boolean, message: string) => <div role="status" className="px-3 py-2 text-xs text-gray-10">{t(loading ? "composer.loading_tools" : message)}</div>;
 
   return <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    {caseContext && <CaseToolMenu context={caseContext} onSelect={props.onCaseToolSelect} />}
     <div className="grid min-h-0 flex-1 grid-cols-[152px_minmax(0,1fr)] sm:grid-cols-[176px_minmax(0,1fr)]">
       <div className="min-h-0 overflow-y-auto border-r border-dls-border bg-gray-2/30 p-2">
         {categories.map(({ section, label }) => <button key={section} type="button" aria-pressed={props.section === section}

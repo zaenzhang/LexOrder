@@ -369,17 +369,19 @@ function EvidencePanel(props: CaseProps & { active: boolean }) {
   </>;
 }
 
-export function EvidenceButton(props: CaseProps) {
-  const [open, setOpen] = useState(false);
+export function EvidenceButton(props: CaseProps & { open?: boolean; onOpenChange?: (open: boolean) => void }) {
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = props.open ?? localOpen;
+  const setOpen = props.onOpenChange ?? setLocalOpen;
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0"><Files />{t("lexorder.evidence.title")}</Button>} />
-    <DialogContent keepMounted className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-3xl">
+    {props.open === undefined && <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0"><Files />{t("lexorder.evidence.title")}</Button>} />}
+    <DialogContent keepMounted finalFocus={props.open !== undefined ? false : undefined} className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-3xl">
       <DialogHeader>
         <DialogTitle>{t("lexorder.evidence.title")} <span className="ml-2 text-xs font-normal text-muted-foreground">{t("lexorder.evidence.draft")}</span></DialogTitle>
         <DialogDescription>{t("lexorder.evidence.description")}</DialogDescription>
       </DialogHeader>
       <EvidencePanel key={props.client.baseUrl + "/" + props.client.credentialScope + "/" + props.workspaceId} {...props} active={open}
-        onOpenFile={entry => { props.onOpenFile(entry); setOpen(false); }} />
+        onOpenFile={entry => { props.onOpenFile(entry); if (props.open === undefined) setOpen(false); }} />
     </DialogContent>
   </Dialog>;
 }

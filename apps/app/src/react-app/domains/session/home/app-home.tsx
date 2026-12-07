@@ -18,12 +18,14 @@ import { useProjectFiles } from "../../workspace/project-file-context";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import "./app-home.css";
+import type { CaseToolContext } from "@/lexorder/case-tools";
 import { appendDictatedText, useComposerDictation } from "../surface/composer/use-composer-dictation";
 import { ComposerDictationBar, ComposerDictationButton, ComposerDictationError } from "../surface/composer/composer-dictation";
 
 export type AppHomeProps = {
   workspaces: WorkspaceInfo[];
   projectId: string | null;
+  caseContext?: CaseToolContext;
   assistantProfile?: AssistantProfile;
   onProjectChange: (id: string | null) => void;
   onCreateProject: () => void;
@@ -190,7 +192,7 @@ export function AppHome(props: AppHomeProps) {
             <input ref={fileInput} className="sr-only" type="file" multiple tabIndex={-1} aria-label={t("home.add_files")} disabled={busy} onChange={(event) => { addAttachments(Array.from(event.target.files ?? [])); event.target.value = ""; }} />
             {error ? <p role="alert" className="lw-home-error">{error}</p> : null}
           </form>
-          <TaskSuggestionCards className="lw-home-suggestions" providerConnectedCount={props.providerConnectedCount} onConnect={props.onConnect} onSelect={(prompt) => { if (!busy) { setText(prompt); requestAnimationFrame(focusPrompt); } }} />
+          <TaskSuggestionCards className="lw-home-suggestions" caseContext={props.caseContext ?? { projectId: props.projectId ?? undefined }} providerConnectedCount={props.providerConnectedCount} onConnect={props.onConnect} onSelect={(prompt) => { if (!busy) { setText(prompt); requestAnimationFrame(focusPrompt); } }} />
         </WelcomeSurface>
       </div>
     </div>

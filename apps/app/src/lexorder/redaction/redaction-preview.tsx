@@ -449,16 +449,18 @@ export function RedactionPreview(props: Props) {
   return <RedactionEditor key={scope} {...props} />;
 }
 
-export function RedactionButton(props: Props) {
-  const [open, setOpen] = useState(false);
+export function RedactionButton(props: Props & { open?: boolean; onOpenChange?: (open: boolean) => void }) {
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = props.open ?? localOpen;
+  const setOpen = props.onOpenChange ?? setLocalOpen;
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0"><ShieldCheck />{t("lexorder.redaction.open")}</Button>} />
-    <DialogContent className="flex h-[90dvh] flex-col sm:max-w-7xl">
+    {props.open === undefined && <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0"><ShieldCheck />{t("lexorder.redaction.open")}</Button>} />}
+    <DialogContent keepMounted={props.open !== undefined} finalFocus={props.open !== undefined ? false : undefined} className="flex h-[90dvh] flex-col sm:max-w-7xl">
       <DialogHeader className="shrink-0 pe-9">
         <DialogTitle>{t("lexorder.redaction.open")}</DialogTitle>
         <DialogDescription>核对识别到的信息，统一代称并生成副本。同一批材料使用同一份映射表。</DialogDescription>
       </DialogHeader>
-      {open && <RedactionPreview {...props} onOpenFile={entry => { props.onOpenFile(entry); setOpen(false); }} />}
+      {(open || props.open !== undefined) && <RedactionPreview {...props} onOpenFile={entry => { props.onOpenFile(entry); if (props.open === undefined) setOpen(false); }} />}
     </DialogContent>
   </Dialog>;
 }

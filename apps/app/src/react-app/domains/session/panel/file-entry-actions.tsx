@@ -17,8 +17,8 @@ import { filePinKey, toggleFilePin, useFilePins, type FilePin } from "./file-pin
 type Action = { label: string; icon?: ReactNode; onClick: () => void; disabled?: boolean; destructive?: boolean } | "separator";
 
 /** One action list serves both right-click and the visible, keyboard-accessible menu. */
-export function FileEntryActions({ children, name, actions, pin, source, file, onOpen, className, toolbar = false, contextOnly = false }: {
-  children?: ReactNode; name: string; actions: Action[]; pin?: FilePin; source?: ProjectFileSource; file?: WorkspaceFile; onOpen?: () => void; className?: string; toolbar?: boolean; contextOnly?: boolean;
+export function FileEntryActions({ children, name, actions, pin, source, file, onOpen, className, toolbar = false, contextOnly = false, menuButtonId, caseFileFocusKey }: {
+  children?: ReactNode; name: string; actions: Action[]; pin?: FilePin; source?: ProjectFileSource; file?: WorkspaceFile; onOpen?: () => void; className?: string; toolbar?: boolean; contextOnly?: boolean; menuButtonId?: string; caseFileFocusKey?: string;
 }) {
   const key = pin ? filePinKey(pin) : source ? projectFileSourceKey(source) : undefined;
   const { selection, element, selected } = useFileSelectionItem(key && onOpen ? { key, name, pin, source, file, open: onOpen } : null);
@@ -38,7 +38,7 @@ export function FileEntryActions({ children, name, actions, pin, source, file, o
     const Separator = context ? ContextMenuSeparator : DropdownMenuSeparator;
     return entries.map((entry, index) => entry === "separator" ? <Separator key={index} /> : <Item key={index} disabled={entry.disabled} variant={entry.destructive ? "destructive" : "default"} onClick={entry.onClick}>{entry.icon}{entry.label}</Item>);
   };
-  const menu = <DropdownMenu><DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" className="shrink-0 text-muted-foreground" aria-label={t("project_browser.file_actions", { name })}><MoreHorizontal className="size-4" /></Button>} /><DropdownMenuContent align="end">{content(false)}</DropdownMenuContent></DropdownMenu>;
+  const menu = <DropdownMenu><DropdownMenuTrigger render={<Button id={menuButtonId} data-case-file-menu={caseFileFocusKey} variant="ghost" size="icon-sm" className="shrink-0 text-muted-foreground" aria-label={t("project_browser.file_actions", { name })}><MoreHorizontal className="size-4" /></Button>} /><DropdownMenuContent align="end">{content(false)}</DropdownMenuContent></DropdownMenu>;
   if (toolbar) return menu;
   if (contextOnly) return <ContextMenu>
     <ContextMenuTrigger render={<div className={className} />}>{children}</ContextMenuTrigger>

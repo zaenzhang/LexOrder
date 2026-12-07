@@ -15,7 +15,7 @@ import { useResourceCatalog } from "../resource-catalog-client";
 import { resourceCatalogCopy } from "../resource-catalog-copy";
 import { ResourceScopeSelect } from "../resource-scope-select";
 import {
-  createDocumentDraft, listDraftingTemplates, type DocumentDraftInput, type DraftingCatalog,
+  createDocumentDraft, listDraftingTemplates, type DocumentDraftInput, type DocumentDraftResult, type DraftingCatalog,
   type DraftingField, type DraftingValues,
 } from "./drafting-client";
 
@@ -209,12 +209,17 @@ function DraftingForm({ client, workspaceId, catalog, pending, error, onSubmit, 
   </form>;
 }
 
-export function DraftingTemplatePicker({ client, workspaceId, onOpenFile }: {
+export function DraftingTemplatePicker({ client, workspaceId, onOpenFile, open: controlledOpen, onOpenChange, onGenerated }: {
   client: LegalworkServerClient;
   workspaceId: string;
   onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry) => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  onGenerated?: (result: DocumentDraftResult) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = controlledOpen ?? localOpen;
+  const setOpen = onOpenChange ?? setLocalOpen;
   const cache = useQueryClient();
   const catalog = useQuery({
     queryKey: ["lexorder-drafting-catalog", client.baseUrl, client.credentialScope, workspaceId],
@@ -230,7 +235,8 @@ export function DraftingTemplatePicker({ client, workspaceId, onOpenFile }: {
       const name = path.slice(path.lastIndexOf("/") + 1);
       void cache.invalidateQueries({ queryKey: ["project-files", workspaceId] });
       void cache.invalidateQueries({ queryKey: ["workspace-files", workspaceId] });
-      setOpen(false);
+      onGenerated?.(result);
+      if (controlledOpen === undefined) setOpen(false);
       const notes = [...new Set([result.message, ...result.warnings])]
         .filter(note => note && note !== "标识未写入" && note !== "文书已生成");
       const options = { description: notes.join(" · ") || undefined };
@@ -265,10 +271,10 @@ export function DraftingTemplatePicker({ client, workspaceId, onOpenFile }: {
     if (next) generate.reset();
     setOpen(next);
   }}>
-    <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0">
+    {controlledOpen === undefined && <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0">
       <FilePlus2 />{t("lexorder.drafting.new")}
-    </Button>} />
-    <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl" showCloseButton={!generate.isPending}>
+    </Button>} />}
+    <DialogContent finalFocus={controlledOpen !== undefined ? false : undefined} className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl" showCloseButton={!generate.isPending}>
       <DialogHeader>
         <DialogTitle>{t("lexorder.drafting.new")}</DialogTitle>
         <DialogDescription>{t("lexorder.drafting.description")}</DialogDescription>

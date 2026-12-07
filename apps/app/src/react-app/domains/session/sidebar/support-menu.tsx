@@ -13,12 +13,13 @@ import { supportAccountQueryOptions, useEigenweltEntitlements } from "../../conn
 import { SupportContactActions } from "./support-contact-actions";
 import { setupText } from "@/lexorder/onboarding/copy";
 
-export function SupportMenu({ client, workspaceId, onAsk, onOpenTrial, onOpenSetup }: {
+export function SupportMenu({ client, workspaceId, onAsk, onOpenTrial, onOpenSetup, onOpenPractice }: {
   client: LegalworkServerClient | null;
   workspaceId: string;
   onAsk: () => void;
   onOpenTrial?: () => void;
   onOpenSetup?: () => void;
+  onOpenPractice?: () => void;
 }) {
   const menuId = useId();
   const [{ open, reserveContact, lookup }, setMenu] = useState({ open: false, reserveContact: false, lookup: 0 });
@@ -62,7 +63,7 @@ export function SupportMenu({ client, workspaceId, onAsk, onOpenTrial, onOpenSet
       <PopoverContent side="right" align="end" sideOffset={12}
         className={cn(
           "w-80 max-w-[calc(100vw-1.5rem)] gap-3.5 data-starting-style:scale-100 data-ending-style:scale-100",
-          !lexorderFlags.subscription && (onOpenTrial || onOpenSetup)
+          !lexorderFlags.subscription && (onOpenTrial || onOpenSetup || onOpenPractice)
             ? reserveContact ? "min-h-60 has-[[data-support-phone][data-open]]:min-h-72" : "min-h-40"
             : reserveContact ? "h-60 has-[[data-support-phone][data-open]]:h-72" : "h-40",
         )}>
@@ -81,6 +82,7 @@ export function SupportMenu({ client, workspaceId, onAsk, onOpenTrial, onOpenSet
           <ArrowRight aria-hidden className="size-3.5 opacity-80" />
         </Button>
         {!lexorderFlags.subscription && <>
+          {onOpenPractice && <Button variant="ghost" className="w-full justify-start" onClick={() => { changeOpen(false); onOpenPractice(); }}>{setupText("practice")}</Button>}
           {onOpenTrial && <Button variant="ghost" className="w-full justify-start" onClick={() => { changeOpen(false); onOpenTrial(); }}>{setupText("reopen")}</Button>}
           {onOpenSetup && <Button variant="ghost" className="w-full justify-start" onClick={() => { changeOpen(false); onOpenSetup(); }}>{setupText("setupMenu")}</Button>}
         </>}

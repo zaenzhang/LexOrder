@@ -35,6 +35,7 @@ import {
   encodeComposerMentionValue,
 } from "@/react-app/domains/session/surface/composer/mention-encoding";
 import { taskReference } from "./task-reference";
+import { saveTaskSessionAssociation } from "./task-session-association";
 
 /** Where a task's downloaded attachments live inside the chosen folder. */
 function taskAttachmentDir(taskId: string): string {
@@ -60,6 +61,7 @@ export type StartWorkflowInput = {
   /** Local LegalWork server handle, used to resolve the folder's endpoint. */
   baseUrl: string;
   token: string;
+  hostToken?: string;
   /** Workflow skill name (`kind: "workflow"`) from the user's own library;
    *  null opens a plain session that only carries the task's context. */
   workflowName: string | null;
@@ -71,6 +73,8 @@ export type StartWorkflowResult = {
   sessionId: string;
   /** Files actually written, relative to the folder root. */
   attachmentPaths: string[];
+  linked: boolean;
+  linkError?: string;
 };
 
 /**
@@ -103,6 +107,7 @@ export async function startTaskWorkflow(input: StartWorkflowInput): Promise<Star
   const endpoint = resolveWorkspaceEndpoint(input.workspace, {
     baseUrl: input.baseUrl,
     token: input.token,
+    hostToken: input.hostToken,
   });
   if (!endpoint) throw new Error(t("tasks.run_workspace_unreachable"));
 
@@ -153,19 +158,22 @@ export async function startTaskWorkflow(input: StartWorkflowInput): Promise<Star
   // Tie the session to the task on this machine, and leave the firm a
   // content-free marker that the task was picked up locally. A failure in
   // either must not lose the run the user already started.
-  await input.relay.client
-    .recordTaskSession(input.relay.workspaceId, input.task.id, {
-      sessionId: session.id,
-      workspaceId: input.workspace.id,
-      kind: input.workflowName ? "workflow" : "session",
-      workflowName: input.workflowName,
-    })
-    .catch(() => undefined);
+  let linked = true;
+  let linkError: string | undefined;
+  try {
+    await saveTaskSessionAssociation(input.relay.client, {
+      relay: { workspaceId: input.relay.workspaceId },
+      taskId: input.task.id, sessionId: session.id, projectId: input.workspace.id, workflowName: input.workflowName,
+    });
+  } catch (error) {
+    linked = false;
+    linkError = error instanceof Error ? error.message : "任务运行记录未保存";
+  }
   await input.relay.client
     .patchTask(input.relay.workspaceId, input.task.id, {
       lastLocalRunAt: new Date().toISOString(),
     })
     .catch(() => undefined);
 
-  return { workspaceId: input.workspace.id, sessionId: session.id, attachmentPaths };
+  return { workspaceId: input.workspace.id, sessionId: session.id, attachmentPaths, linked, linkError };
 }
