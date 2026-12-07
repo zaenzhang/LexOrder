@@ -9,6 +9,7 @@ import { readJson, writeJson } from "../json-store.js";
 import { ensureEngineBinding, inspectEngineBinding, verifyEngineBinding } from "./binding.js";
 import { enginePaths, type EngineConfiguration, type EngineWorkspace } from "./host-config.js";
 import type { EngineConnection } from "./stdio.js";
+import { writeLegalContext } from "../legal-context-store.js";
 
 const roots: string[] = [];
 afterEach(async () => {
@@ -41,6 +42,7 @@ async function fixture() {
   await Promise.all([workspace.path, ...Object.values(configuration.roots)].map(path => mkdir(path, { recursive: true })));
   await writeFile(configuration.executable, "synthetic executable; never spawned");
   await writeFile(join(workspace.path, "material.txt"), "Synthetic case materials remain intact.");
+  await writeLegalContext(workspace.path, "cn-mainland");
   const paths = enginePaths(configuration.roots.appDataDir, workspace.id);
   const bindingPath = join(workspace.path, ".legalwork", "lexorder", "engine-binding.json");
   const binding: LexorderEngineBinding = {
@@ -62,7 +64,7 @@ function connection(handler: EngineConnection["callTool"]) {
 
 async function makeVault(path: string, id = firstCaseId) {
   await mkdir(join(path, ".lexorder"), { recursive: true });
-  await writeJson(join(path, ".lexorder", "case.json"), { caseId: id });
+  await writeJson(join(path, ".lexorder", "case.json"), { caseId: id, primaryJurisdiction: "cn-mainland", relatedJurisdictions: [] });
 }
 
 function creationConnection(path: string, id = firstCaseId) {
@@ -77,7 +79,7 @@ function creationConnection(path: string, id = firstCaseId) {
 test("reading an unbound case is side-effect free even with existing case materials", async () => {
   const f = await fixture();
   expect(await inspectEngineBinding(f.workspace, f.configuration.roots.appDataDir)).toEqual({ state: "unbound", binding: null });
-  expect(await readdir(f.workspace.path)).toEqual(["material.txt"]);
+  expect(await readdir(f.workspace.path)).toEqual([".legalwork", "material.txt"]);
   expect(await readJson(f.paths.requestPath)).toBeUndefined();
   expect(await readdir(f.configuration.roots.appDataDir)).toEqual([]);
 });
@@ -302,4 +304,60 @@ test("every reopened connection verifies the binding and rejects a different or 
     .rejects.toMatchObject({ code: "lexorder_engine_case_mismatch", details: { expected: firstCaseId, actual: secondCaseId } });
   await expect(verifyEngineBinding(f.binding, connection(async () => ({ caseId: 7 }))))
     .rejects.toMatchObject({ code: "lexorder_engine_case_response" });
+});
+
+test("a missing or unsupported forum never falls back to mainland or dispatches creation", async () => {
+  const f = await fixture();
+  const openConnection = mock(async () => creationConnection(f.paths.caseDir));
+  await writeLegalContext(f.workspace.path, null);
+  await expect(ensureEngineBinding({ ...f, openConnection })).rejects.toMatchObject({ code: "lexorder_engine_forum_missing" });
+  await writeLegalContext(f.workspace.path, "GB");
+  await expect(ensureEngineBinding({ ...f, openConnection })).rejects.toMatchObject({ code: "lexorder_engine_jurisdiction_unsupported" });
+  expect(openConnection).toHaveBeenCalledTimes(0);
+  expect(await readJson(f.paths.requestPath)).toBeUndefined();
+  expect(await readJson(f.bindingPath)).toBeUndefined();
+});
+
+test("the German forum is mapped to the actual engine profile ID before creation", async () => {
+  const f = await fixture();
+  await writeLegalContext(f.workspace.path, { forum: "DE", governingLaw: ["DE"], comparative: [] });
+  const engine = connection(async (name, args) => {
+    if (name === "request.status") return { status: "unknown" };
+    if (name === "jurisdiction.get") { expect(args).toEqual({ id: "de" }); return { version: "synthetic-de-v1" }; }
+    if (name === "case.create") {
+      expect(args.primaryJurisdiction).toBe("de");
+      await makeVault(f.paths.caseDir);
+      await writeJson(join(f.paths.caseDir, ".lexorder", "case.json"), { caseId: firstCaseId, primaryJurisdiction: "de", relatedJurisdictions: [] });
+      return { caseId: firstCaseId };
+    }
+    throw new Error("Unexpected engine tool");
+  });
+  expect(await ensureEngineBinding({ ...f, openConnection: async () => engine })).toMatchObject({ profileVersion: "synthetic-de-v1" });
+  expect((await inspectEngineBinding(f.workspace, f.configuration.roots.appDataDir)).state).toBe("ready");
+});
+
+test("missing engine profiles produce a specific refusal and retain the creation journal", async () => {
+  const f = await fixture();
+  const engine = connection(async name => {
+    if (name === "request.status") return { status: "unknown" };
+    throw new Error("Synthetic missing profile");
+  });
+  await expect(ensureEngineBinding({ ...f, openConnection: async () => engine })).rejects.toMatchObject({ status: 422, code: "lexorder_engine_profile_unavailable" });
+  expect(engine.callTool.mock.calls.map(call => call[0])).toEqual(["request.status", "jurisdiction.get"]);
+  expect(await readJson(f.paths.requestPath)).toBeDefined();
+  expect(await readJson(f.bindingPath)).toBeUndefined();
+});
+
+test("a changed matter cannot silently reuse or rebuild the old jurisdiction's vault", async () => {
+  const f = await fixture();
+  await ensureEngineBinding({ ...f, openConnection: async () => creationConnection(f.paths.caseDir) });
+  const originalBinding = await readFile(f.bindingPath, "utf8");
+  const originalManifest = await readFile(join(f.paths.caseDir, ".lexorder", "case.json"), "utf8");
+  await writeLegalContext(f.workspace.path, { forum: "DE", governingLaw: ["DE"], comparative: [] });
+  expect(await inspectEngineBinding(f.workspace, f.configuration.roots.appDataDir)).toMatchObject({ state: "case-mismatch" });
+  const openConnection = mock(async () => creationConnection(f.paths.caseDir));
+  await expect(ensureEngineBinding({ ...f, rebuild: true, openConnection })).rejects.toMatchObject({ code: "lexorder_engine_binding_invalid" });
+  expect(openConnection).toHaveBeenCalledTimes(0);
+  expect(await readFile(f.bindingPath, "utf8")).toBe(originalBinding);
+  expect(await readFile(join(f.paths.caseDir, ".lexorder", "case.json"), "utf8")).toBe(originalManifest);
 });

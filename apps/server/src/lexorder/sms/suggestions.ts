@@ -8,15 +8,13 @@ import { ApiError } from "../../errors.js";
 import { withFileWriteLock } from "../../file-write-lock.js";
 import { scheduleProjectSync } from "../../project-sync.js";
 import type { ServerConfig, WorkspaceInfo } from "../../types.js";
-import { createDateCandidate, registerDateCandidate } from "../deadlines/candidates.js";
-import { createCnDeadlineService } from "../deadlines/service.js";
+import { createDateCandidate, registerDateCandidate, recalculateDateCandidate, reviewCandidateStates } from "../deadlines/candidates.js";
+import { calculateMatterCnDeadline } from "../deadlines/matter-service.js";
 import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
-import { readLedgerMatterFacts } from "../ledger/matters.js";
-import { readLegalContext } from "../legal-context-store.js";
 import { listServiceRecords, upsertServiceRecord } from "../service-records/store.js";
 import { lexorderSettingsPath } from "../settings-path.js";
 import { createCourtSmsMatterMatcher, type SmsMatterMatch } from "./match.js";
-import { normalizeCourtCaseNumber, parseCourtSms, parseSingleCourtSms, type ParsedCourtSms } from "./parser.js";
+import { parseCourtSms, parseSingleCourtSms, type ParsedCourtSms } from "./parser.js";
 
 const DAY = z.iso.date();
 const DATE_TIME = z.iso.datetime({ offset: true });
@@ -46,6 +44,8 @@ type Case = Pick<WorkspaceInfo, "id" | "path" | "name" | "displayName">;
 
 export type SmsCandidate = SavedCandidate & Pick<DateCandidate, "sourceId" | "dedupeKey"> & {
   state: "pending" | "registered";
+  reviewRequired: boolean;
+  reviewReason: string | null;
 };
 export type StoredCourtSms = { sms: ParsedCourtSms; receivedAt: string; notes: string[] };
 export type SmsMessageView = StoredCourtSms & {
@@ -65,7 +65,7 @@ const messageView = (message: SavedMessage): StoredCourtSms => ({
   sms: parseSingleCourtSms(message.rawText), receivedAt: message.receivedAt, notes: message.notes,
 });
 const candidateView = (candidate: SavedCandidate): SmsCandidate => ({
-  ...candidate, state: candidate.version === candidate.registeredVersion ? "registered" : "pending",
+  ...candidate, state: candidate.version === candidate.registeredVersion ? "registered" : "pending", reviewRequired: false, reviewReason: null,
 });
 
 async function readInbox(path: string): Promise<Inbox> {
@@ -182,18 +182,13 @@ type DeliveryOutcome = {
 
 async function calculateDeliveryCandidate(
   config: ServerConfig, workspace: Case, sms: ParsedCourtSms, documentName: string,
-  method: NonNullable<NonNullable<ParsedCourtSms["delivery"]>["method"]>, triggerDate: string | undefined,
+  method: NonNullable<NonNullable<ParsedCourtSms["delivery"]>["method"]>, triggerDate: string | undefined, serviceRecordId: string,
 ): Promise<DeliveryOutcome> {
   const draft = { title: `核对期限 · ${documentName}`, date: null, basis: [], sourceLinks: [] };
   if (!triggerDate) return { ...draft, notes: ["短信缺少足以计算期限的明确送达日期。"] };
-  const [context, facts] = await Promise.all([readLegalContext(workspace.path), readLedgerMatterFacts(workspace.path)]);
-  const instance = facts.instance.normalize("NFKC").trim();
-  const civilCaseNumber = /民初\d+号$/.test(normalizeCourtCaseNumber(facts.caseNumber) ?? "");
-  const firstInstance = instance ? /^(?:民事)?(?:一审|第一审)$/.test(instance) : civilCaseNumber;
-  const civilCase = civilCaseNumber || /民事/.test(instance);
-  const judgment = /^民事(?:一审)?判决书$/u.test(documentName) || civilCase && documentName === "判决书";
-  const complaint = /^(?:民事)?起诉状副本$/u.test(documentName) && (civilCase || documentName.startsWith("民事"));
-  if (context.forum !== "cn-mainland" || !firstInstance || (!judgment && !complaint)) {
+  const judgment = /^民事(?:一审)?判决书$/u.test(documentName) || documentName === "判决书";
+  const complaint = /^(?:民事)?起诉状副本$/u.test(documentName);
+  if (!judgment && !complaint) {
     return { ...draft, notes: ["请结合文书、法域、审级及适用情形确定期限规则。"] };
   }
   if (/境内无住所|(?:小额|一审)终审|不得上诉/u.test(sms.rawText)) {
@@ -205,17 +200,22 @@ async function calculateDeliveryCandidate(
     ...(complaint ? ["答辩期候选仅适用于被告收到起诉状副本的情形。"] : []),
   ];
   const basedDraft = { ...draft, title: judgment ? "民事一审判决上诉期" : "民事一审答辩期" };
-  const calculateCnDeadline = createCnDeadlineService(await calendarStore(config));
-  const result = await calculateCnDeadline({ workspaceId: workspace.id, ruleId, triggerDate, options: {
+  let result: Awaited<ReturnType<typeof calculateMatterCnDeadline>>;
+  try { result = await calculateMatterCnDeadline(workspace, { ruleId, triggerDate, options: {
     serviceMethod: method === "electronic" ? "electronic" : method === "postal" ? "mail" : method === "direct" ? "personal" : "public-notice",
     ...(method === "electronic" ? { electronicServiceConfirmed: true } : {}),
-  } });
+  } }, await calendarStore(config), { serviceRecordId, sms: true }); }
+  catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 422) throw error;
+    return { ...basedDraft, notes: [...notes, error.message] };
+  }
   if (result.status !== "calculated") return { ...basedDraft, notes: [...notes, result.message, ...result.missingFacts] };
   const provenance = { basis: result.receipt.trace, sourceLinks: result.receipt.sources, notes: [...notes, ...result.warnings] };
   if (!result.covered) return { ...basedDraft, ...provenance };
   const deadlineCandidate = await createDateCandidate(workspace.path, {
     workspaceId: workspace.id, ruleId: result.rule.id, triggerDate: result.triggerDate, title: result.rule.name,
     due: result.due, sourceKind: "sms", sourceId: sms.sourceId, calculatedAt: result.receipt.createdAt,
+    calculationId: result.receipt.id, matterSnapshot: result.receipt.matterSnapshot,
     details: { ...result.details, steps: [...result.details.steps, ...notes.map(note => ({ label: "短信事实待核对", note }))] },
   });
   return { title: deadlineCandidate.title, date: deadlineCandidate.due, deadlineCandidate, ...provenance };
@@ -282,7 +282,7 @@ async function applyDelivery(config: ServerConfig, inbox: Inbox, sms: ParsedCour
           notes: [...previous.notes, ...(conflicting ? ["两条短信的送达日期或签收日期不同，请核对回证。"] : [])],
           deadlineCandidate: previous.deadlineCandidate,
         }
-      : await calculateDeliveryCandidate(config, workspace, sms, documentName, method, conflicting || method === "announcement" ? undefined : triggerDate);
+      : await calculateDeliveryCandidate(config, workspace, sms, documentName, method, conflicting || method === "announcement" ? undefined : triggerDate, record.id);
     mergeCandidate(inbox, {
       ...outcome, workspaceId: workspace.id, kind: "deadline", discriminator: record.id, serviceRecordId: record.id,
     }, sms, now, previous);
@@ -316,7 +316,7 @@ function unassignedView(message: SavedMessage, match: (sms: ParsedCourtSms) => S
 }
 
 export async function ingestCourtSms(config: ServerConfig, workspaces: readonly Case[], input: {
-  text: string; workspaceId?: string; account: string;
+  text: string; workspaceId?: string; account: string; reviewAssignment?: boolean;
 }): Promise<{ messages: SmsMessageView[] }> {
   const incoming = parseCourtSms(input.text);
   const path = intakePath(config, input.account);
@@ -332,7 +332,7 @@ export async function ingestCourtSms(config: ServerConfig, workspaces: readonly 
       if (messages.has(sms.sourceId)) continue;
       const unassigned = intake.messages.find(message => message.rawText === sms.rawText);
       const match = matchSms(sms, input.workspaceId);
-      const workspace = bySource.get(sms.sourceId) ?? workspaces.find(item => item.id === match.workspaceId);
+      const workspace = bySource.get(sms.sourceId) ?? (input.reviewAssignment ? undefined : workspaces.find(item => item.id === match.workspaceId));
       const receivedAt = unassigned?.receivedAt ?? new Date().toISOString();
       const message = { rawText: sms.rawText, receivedAt, notes: [] };
       if (workspace) {
@@ -348,7 +348,7 @@ export async function ingestCourtSms(config: ServerConfig, workspaces: readonly 
   });
 }
 
-export async function readCourtSmsInbox(config: Pick<ServerConfig, "configPath">, workspaces: readonly Case[], account: string, workspaceId?: string) {
+export async function readCourtSmsInbox(config: ServerConfig, workspaces: readonly Case[], account: string, workspaceId?: string) {
   const selected = workspaceId ? workspaces.filter(workspace => workspace.id === workspaceId) : workspaces;
   const assigned = await Promise.all(selected.map(async workspace => {
     const inbox = await readInbox(await caseInboxPath(workspace));
@@ -358,7 +358,63 @@ export async function readCourtSmsInbox(config: Pick<ServerConfig, "configPath">
   const matchSms = await createCourtSmsMatterMatcher(workspaces);
   const unassigned = saved.map(message => unassignedView(message, sms => matchSms(sms, workspaceId)));
   const merged = new Map([...unassigned, ...assigned.flat()].map(message => [message.sms.sourceId, message]));
-  return { messages: [...merged.values()].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)) };
+  const store = await calendarStore(config);
+  const reviewedByCase = new Map(await Promise.all(workspaces.map(async workspace => {
+    const pending = [...merged.values()].filter(message => message.workspaceId === workspace.id)
+      .flatMap(message => message.candidates.filter(candidate => candidate.state !== "registered" && candidate.kind === "deadline")
+        .flatMap(candidate => candidate.deadlineCandidate ? [candidate.deadlineCandidate] : []));
+    const reviewed = pending.length ? await reviewCandidateStates(workspace.path, workspace.id, pending, store) : [];
+    return [workspace.id, new Map(reviewed.map(candidate => [candidate.id, candidate]))] satisfies [string, Map<string, DateCandidate>];
+  })));
+  const messages = await Promise.all([...merged.values()].map(async message => {
+    const workspace = workspaces.find(item => item.id === message.workspaceId);
+    if (!workspace) return message;
+    const candidates = await Promise.all(message.candidates.map(async candidate => {
+      if (candidate.kind !== "deadline" || candidate.state === "registered") return candidate;
+      if (!candidate.deadlineCandidate) return { ...candidate, reviewRequired: true, reviewReason: "送达事实或期限规则尚待核对，请先补充本案送达记录后重新计算。" };
+      const checked = reviewedByCase.get(workspace.id)?.get(candidate.deadlineCandidate.id);
+      return { ...candidate, reviewRequired: checked?.reviewRequired ?? false, reviewReason: checked?.reviewReason ?? null };
+    }));
+    return { ...message, candidates };
+  }));
+  return { messages: messages.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)) };
+}
+
+/** An explicit review uses the current saved delivery facts, retaining earlier receipts. */
+export async function reviewCourtSmsCandidate(config: ServerConfig, workspace: WorkspaceInfo, candidateId: string) {
+  if (!await calendarVisible(config, workspace)) throw new ApiError(403, "calendar_not_shared", "此案件的日历未共享。");
+  const path = await caseInboxPath(workspace);
+  return withFileWriteLock(path, async () => {
+    const inbox = await readInbox(path);
+    const candidate = inbox.candidates.find(item => item.id === candidateId && item.workspaceId === workspace.id);
+    if (!candidate || candidate.kind !== "deadline") throw new ApiError(404, "lexorder_sms_candidate_missing", "找不到可复核的短信期限候选。");
+    if (candidate.calendarItemId || candidate.registeredVersion !== undefined) throw new ApiError(409, "lexorder_deadline_already_registered", "这条期限已经登记，请在本案日历保留原条目并通过重新计算回执改期。");
+    const record = (await listServiceRecords(workspace.path)).find(item => item.id === candidate.serviceRecordId);
+    if (!record) throw new ApiError(422, "lexorder_sms_service_record_missing", "请先在本案送达记录中补全并核实送达材料，再重新计算。");
+    const message = inbox.messages.find(item => parseSingleCourtSms(item.rawText).sourceId === candidate.sourceId);
+    if (!message) throw new ApiError(422, "lexorder_sms_source_missing", "找不到原短信，请核对本案原始材料。");
+    const sms = parseSingleCourtSms(message.rawText);
+    const oldDate = candidate.date;
+    if (candidate.deadlineCandidate) {
+      const result = await recalculateDateCandidate(workspace.path, workspace.id, candidate.deadlineCandidate.id, await calendarStore(config), undefined,
+        { serviceRecordId: record.id, sms: true });
+      if (result.status !== "calculated") throw new ApiError(422, "lexorder_sms_deadline_incomplete", result.message, { missingFacts: result.missingFacts });
+      candidate.deadlineCandidate = result.candidate; candidate.date = result.due;
+      candidate.basis = result.receipt.trace; candidate.sourceLinks = unique([...sms.sourceLinks, ...result.receipt.sources]);
+    } else {
+      const trigger = record.serviceDate ?? (["postal", "direct"].includes(record.method) ? record.signedDate : undefined);
+      const outcome = await calculateDeliveryCandidate(config, workspace, sms, record.documentName, record.method, trigger, record.id);
+      if (!outcome.deadlineCandidate) throw new ApiError(422, "lexorder_sms_deadline_incomplete", outcome.notes.join(" "));
+      candidate.deadlineCandidate = outcome.deadlineCandidate; candidate.date = outcome.date; candidate.title = outcome.title;
+      candidate.basis = outcome.basis; candidate.sourceLinks = outcome.sourceLinks; candidate.notes = outcome.notes;
+    }
+    const now = new Date().toISOString();
+    candidate.history.push({ date: oldDate, sourceId: candidate.sourceId, changedAt: now });
+    candidate.version += 1; candidate.updatedAt = now;
+    await writeJson(path, inbox);
+    announceSyncChange(config, "projects"); scheduleProjectSync(config, 500);
+    return { candidate: candidateView(candidate) };
+  });
 }
 
 export async function assignCourtSms(

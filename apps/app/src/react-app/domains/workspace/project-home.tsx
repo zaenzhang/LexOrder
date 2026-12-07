@@ -189,7 +189,7 @@ export function ProjectHome(props: {
             <CaseCardButton key={workspaceId} client={client} workspaceId={workspaceId} />
             <DraftingTemplatePicker key={workspaceId} client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />
             <SmsInboxButton client={client} workspaceId={workspaceId}
-              onAskAssistant={props.onAskSmsAssistant && (input => props.onAskSmsAssistant?.({ ...input, workspaceId }))} />
+              onAskAssistant={props.onAskSmsAssistant} />
             <EvidenceButton
               client={client}
               workspaceId={workspaceId}

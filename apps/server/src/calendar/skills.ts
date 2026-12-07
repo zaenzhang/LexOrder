@@ -21,6 +21,9 @@ const PREVIOUS_CODE_HASHES = new Set([
 const resultSchema = z.object({ skill: z.string(), version: z.string(), rule: z.string(), input: DeadlineInputSchema,
   deadlineDay: z.iso.date(), cutoff: z.iso.datetime(), timeZone: z.string(), trace: z.array(z.string()), sources: z.array(z.string()) });
 let installing: Promise<void> | null = null;
+export function reviewedDeadlineCodeHash(hash: string): boolean {
+  return hash === DEADLINE_CODE_HASH || DEADLINE_RULE_VERSION === "2026.10.04.1" && PREVIOUS_CODE_HASHES.has(hash);
+}
 /** Install once in the existing skill library. Deleting/editing a skill is respected. */
 export function ensureDeadlineSkills() {
   if (!installing) installing = (async () => {
@@ -61,8 +64,7 @@ export async function calculateWithSkill(workspacePath: import("../skills.js").S
   let code: string;
   try { code = await readFile(path, "utf8"); } catch { throw new ApiError(422, "deadline_code_missing", "This installed skill needs its tested calculation code."); }
   const codeHash = createHash("sha256").update(code).digest("hex");
-  const reviewedPreviousCode = DEADLINE_RULE_VERSION === "2026.10.04.1" && PREVIOUS_CODE_HASHES.has(codeHash);
-  if (codeHash !== DEADLINE_CODE_HASH && !reviewedPreviousCode) throw new ApiError(422, "deadline_code_unreviewed", "The installed calculation code changed; reinstall a tested release before calculating.");
+  if (!reviewedDeadlineCodeHash(codeHash)) throw new ApiError(422, "deadline_code_unreviewed", "The installed calculation code changed; reinstall a tested release before calculating.");
   const module: unknown = await import(pathToFileURL(path).href);
   const calculator = z.object({ calculate: z.custom<(input: unknown) => unknown>(value => typeof value === "function") }).parse(module);
   try {

@@ -1,19 +1,24 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, RefreshCw } from "lucide-react";
-import type { ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import type { DateCandidate, DeadlineStep, RegisteredDeadline } from "@legalwork/types/lexorder-dates";
 import type { LegalContextView } from "@legalwork/types/lexorder-legal-context";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/sonner";
-import { t } from "@/i18n";
+import { currentLocale, t } from "@/i18n";
 import { useCalendarRefresh } from "@/react-app/domains/calendar/calendar-queries";
 import { SectionHeading, Surface } from "@/react-app/design-system/surface";
 import { getLegalContext } from "../legal-context-client";
-import { caseDeadlineQuery, deadlineLegalContextKey, registerDeadlineCandidate } from "./deadline-client";
+import { MatterFactsButton } from "../matter/matter-facts-form";
+import { SmsInboxButton } from "../sms/sms-inbox";
+import { caseDeadlineQuery, deadlineLegalContextKey, getDeadlineRules, recalculateDeadlineCandidate, registerDeadlineCandidate } from "./deadline-client";
 
 type CaseProps = { client: LegalworkServerClient; workspaceId: string };
 
@@ -21,8 +26,59 @@ function needsReview(calculatedAt: string | null | undefined, switchedAt: string
   return Boolean(calculatedAt && switchedAt && Date.parse(calculatedAt) <= Date.parse(switchedAt));
 }
 
-function candidateCalculatedAt(candidate: DateCandidate) {
-  return candidate.calculatedAt ?? (candidate.sourceKind === "calculation" ? candidate.createdAt : undefined);
+function candidateNeedsReview(candidate: DateCandidate) {
+  return candidate.reviewRequired ?? !candidate.matterSnapshot;
+}
+
+const reviewCopy = {
+  zh: { recalculate: "核对并重新计算", trigger: "已核实的起算日期", rule: "适用期限规则", submit: "按当前本案重新计算", busy: "正在重新计算…", legacy: "此候选缺少本案事实快照，请核对起算日期和规则后重新计算。", missing: "待补资料", failed: "重新计算未完成", sms: "此候选来自法院短信，请从本案短信记录核对送达事实并重新计算。", rulesFailed: "无法读取期限规则", facts: "缺少案件事实时，可在案件信息中补齐；法院地和受理机关仍从本案资料更正。" },
+  en: { recalculate: "Review and recalculate", trigger: "Confirmed trigger date", rule: "Applicable deadline rule", submit: "Recalculate for this matter", busy: "Recalculating…", legacy: "This candidate lacks a matter snapshot. Check the trigger date and rule before recalculating.", missing: "Information needed", failed: "Could not recalculate", sms: "This candidate comes from a court SMS. Review its service facts in this matter's SMS records and recalculate there.", rulesFailed: "Could not read the deadline rules", facts: "Complete missing matter facts in Matter details. Correct the forum and institution in this matter's own settings." },
+  de: { recalculate: "Prüfen und neu berechnen", trigger: "Bestätigtes auslösendes Datum", rule: "Anwendbare Fristenregel", submit: "Für diese Akte neu berechnen", busy: "Wird neu berechnet…", legacy: "Diesem Vorschlag fehlt der Stand der Aktenangaben. Auslösendes Datum und Regel vor der Neuberechnung prüfen.", missing: "Angaben fehlen", failed: "Neuberechnung fehlgeschlagen", sms: "Dieser Vorschlag stammt aus einer Gerichts-SMS. Zustellungsangaben in den SMS-Einträgen dieser Akte prüfen und dort neu berechnen.", rulesFailed: "Fristenregeln konnten nicht gelesen werden", facts: "Fehlende Angaben in den Akteninformationen ergänzen. Gerichtsstand und Institution in den Einstellungen dieser Akte korrigieren." },
+};
+
+function RecalculateCandidate({ client, workspaceId, candidate }: CaseProps & { candidate: DateCandidate }) {
+  const c = reviewCopy[currentLocale()];
+  const id = useId();
+  const cache = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [ruleId, setRuleId] = useState(candidate.ruleId);
+  const [triggerDate, setTriggerDate] = useState(candidate.triggerDate);
+  const rules = useQuery({ queryKey: ["lexorder-deadline-rules", client.baseUrl, client.credentialScope], queryFn: ({ signal }) => getDeadlineRules(client, signal), enabled: open && candidate.sourceKind !== "sms", retry: false });
+  const recalculate = useMutation({
+    mutationFn: () => recalculateDeadlineCandidate(client, workspaceId, candidate.id, { ruleId, triggerDate }),
+    onSuccess: result => {
+      if (result.status !== "calculated") return;
+      cache.setQueryData(caseDeadlineQuery(client, workspaceId).queryKey, current => current && ({ ...current, candidates: current.candidates.map(item => item.id === candidate.id ? result.candidate : item) }));
+    },
+  });
+  if (candidate.sourceKind === "sms") return <div className="space-y-2">
+    <p className="text-xs text-muted-foreground">{c.sms}</p>
+    <SmsInboxButton client={client} workspaceId={workspaceId} />
+  </div>;
+  const choices = rules.data?.rules.map(rule => ({ value: rule.id, label: rule.name })) ?? [];
+  const knownRule = choices.some(choice => choice.value === ruleId);
+  return <div className="space-y-3">
+    <Button size="sm" variant="outline" onClick={() => setOpen(value => !value)} aria-expanded={open} aria-controls={id}>{c.recalculate}</Button>
+    {open && <div className="space-y-2"><p className="text-xs text-muted-foreground">{c.facts}</p><MatterFactsButton client={client} workspaceId={workspaceId} /></div>}
+    {open && <form id={id} className="space-y-3 rounded-lg border border-border p-3" onSubmit={event => { event.preventDefault(); if (triggerDate && knownRule && !recalculate.isPending) recalculate.mutate(); }}>
+      <div className="grid gap-3 @min-[440px]/project-page:grid-cols-2">
+        <Label className="grid gap-2">{c.trigger}<Input type="date" required value={triggerDate} disabled={recalculate.isPending} onChange={event => { setTriggerDate(event.target.value); recalculate.reset(); }} /></Label>
+        <div className="space-y-2"><Label htmlFor={id + "-rule"}>{c.rule}</Label>
+          <Select items={choices} value={knownRule ? ruleId : null} onValueChange={value => { if (value) { setRuleId(value); recalculate.reset(); } }} disabled={recalculate.isPending || rules.isPending}>
+            <SelectTrigger id={id + "-rule"} className="w-full"><SelectValue placeholder={candidate.title} /></SelectTrigger>
+            <SelectContent>{choices.map(choice => <SelectItem key={choice.value} value={choice.value}>{choice.label}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+      </div>
+      {rules.isError && <p role="alert" className="text-xs text-destructive">{c.rulesFailed} <Button size="sm" variant="link" type="button" onClick={() => void rules.refetch()}>{t("common.refresh")}</Button></p>}
+      {recalculate.data && recalculate.data.status !== "calculated" && <div role="status" className="space-y-1 text-sm text-muted-foreground"><p>{c.missing} · {recalculate.data.message}</p><ul className="list-disc ps-4">{recalculate.data.missingFacts.map(fact => <li key={fact}>{fact}</li>)}</ul></div>}
+      {recalculate.isError && <p role="alert" className="text-sm text-destructive">{c.failed} · {recalculate.error.message}</p>}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" size="sm" disabled={recalculate.isPending || !triggerDate || !knownRule} aria-busy={recalculate.isPending}>{recalculate.isPending ? c.busy : c.submit}</Button>
+        <Button type="button" size="sm" variant="ghost" disabled={recalculate.isPending} onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
+      </div>
+    </form>}
+  </div>;
 }
 
 function ReviewBadge() {
@@ -87,13 +143,14 @@ function CalculationDetails({ candidate, calculation }: {
   </Collapsible>;
 }
 
-function DeadlineRow({ title, due, candidate, calculation, review, action }: {
+function DeadlineRow({ title, due, candidate, calculation, review, action, children }: {
   title: string;
   due: string;
   candidate: DateCandidate | null;
   calculation?: RegisteredDeadline["calculation"];
   review: boolean;
   action?: ReactNode;
+  children?: ReactNode;
 }) {
   const calculationCandidate = !calculation || candidate?.sourceId === calculation.sourceId ? candidate : null;
   const uncovered = calculationCandidate?.details?.covered === false;
@@ -112,6 +169,7 @@ function DeadlineRow({ title, due, candidate, calculation, review, action }: {
       </div>
       {action}
     </div>
+    {children}
     <CalculationDetails candidate={calculationCandidate} calculation={calculation} />
   </li>;
 }
@@ -159,12 +217,15 @@ export function DeadlineCandidatesPanel({ client, workspaceId, active }: CasePro
             ? <p className="py-3 text-sm text-muted-foreground">{t("lexorder.deadline.no_candidates")}</p>
             : <ul className="divide-y divide-border/60">{query.data.candidates.map(candidate => <DeadlineRow
                 key={candidate.id} title={candidate.title} due={candidate.due} candidate={candidate}
-                review={needsReview(candidateCalculatedAt(candidate), switchedAt)}
-                action={<Button type="button" size="sm" variant="outline" disabled={register.isPending}
+                review={candidateNeedsReview(candidate)}
+                action={<Button type="button" size="sm" variant="outline" disabled={register.isPending || candidateNeedsReview(candidate)}
                   onClick={() => register.mutate(candidate.id)}>
                   {t(register.isPending && register.variables === candidate.id ? "lexorder.deadline.registering" : "lexorder.deadline.register")}
                 </Button>}
-              />)}</ul>}
+              >
+                {candidateNeedsReview(candidate) && <div className="space-y-2 pt-2"><p role="status" className="text-xs text-muted-foreground">{candidate.reviewReason || reviewCopy[currentLocale()].legacy}</p><RecalculateCandidate client={client} workspaceId={workspaceId} candidate={candidate} /></div>}
+                {register.isError && register.variables === candidate.id && <p role="alert" className="text-xs text-destructive">{register.error.message}</p>}
+              </DeadlineRow>)}</ul>}
         </div>
         <div className="min-w-0">
           <SectionHeading size="sidebar" title={t("lexorder.deadline.registered")} />
@@ -182,7 +243,7 @@ export function DeadlineCandidatesPanel({ client, workspaceId, active }: CasePro
 
 export function DeadlineJurisdictionReview({ client, workspaceId, view }: CaseProps & { view: LegalContextView | undefined }) {
   const switchedAt = view?.context.history.at(-1)?.at;
-  const query = useQuery({ ...caseDeadlineQuery(client, workspaceId), enabled: Boolean(switchedAt) });
+  const query = useQuery({ ...caseDeadlineQuery(client, workspaceId), enabled: Boolean(view) });
   const entries = new Map<string, { title: string; date?: string }>();
 
   for (const item of view?.calculationsNeedingReview ?? []) {
@@ -194,9 +255,9 @@ export function DeadlineJurisdictionReview({ client, workspaceId, view }: CasePr
     }
   }
   for (const item of query.data?.candidates ?? []) {
-    if (needsReview(candidateCalculatedAt(item), switchedAt)) entries.set(item.id, { title: item.title, date: item.due });
+    if (candidateNeedsReview(item)) entries.set(item.id, { title: item.title, date: item.due });
   }
-  if (!switchedAt || (entries.size === 0 && !query.isPending && !query.isError)) return null;
+  if (!view || (entries.size === 0 && !query.isPending && !query.isError)) return null;
 
   return <>
     <DropdownMenuSeparator />

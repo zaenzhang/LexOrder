@@ -1,6 +1,6 @@
 // Bundle this leaf-only boundary after tsc; packaged Node servers do not ship workspace TypeScript.
-export { LegalContextInputSchema, LegalContextSchema } from "@legalwork/types/lexorder-legal-context";
-export type { LegalContext, LegalContextView, LegalJurisdiction } from "@legalwork/types/lexorder-legal-context";
+export { LegalContextInputSchema, LegalContextSchema, DeadlineMatterSnapshotSchema } from "@legalwork/types/lexorder-legal-context";
+export type { LegalContext, LegalContextView, LegalJurisdiction, DeadlineMatterSnapshot } from "@legalwork/types/lexorder-legal-context";
 
 export { MatterPartySchema, MatterFactsPatchSchema, MatterFactsSchema } from "@legalwork/types/lexorder-matter";
 export type { MatterFacts, MatterFactsPatch, MatterParty } from "@legalwork/types/lexorder-matter";
