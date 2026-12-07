@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -326,8 +327,8 @@ function Settings({ client }: { client: LegalworkServerClient }) {
   const openConflicts = conflicts.data?.conflicts.filter(item => item.state === "open") ?? [];
   const resolvedConflicts = conflicts.data?.conflicts.filter(item => item.state === "resolved") ?? [];
   return <section aria-labelledby={titleId} className="min-w-0 space-y-5 wrap-anywhere text-[var(--lw-text-primary)]">
-    <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 id={titleId} className="font-medium">律所 OA</h2>
-      <p className={mutedClass}>把案件信息与律所办公系统同步。字段冲突保留双方值，由你选择如何处理。</p></div>
+    <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 id={titleId} className="font-medium">{t("lexorder.oa.title")}</h2>
+      <p className={mutedClass}>{t("lexorder.oa.description")}</p></div>
       <Button type="button" size="sm" variant="outline" disabled={busy || settings.isFetching || mappings.isFetching || settingsDirty} onClick={() => {
         clearFeedback();
         void queries.invalidateQueries({ queryKey: key });

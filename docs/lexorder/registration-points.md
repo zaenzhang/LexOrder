@@ -842,3 +842,16 @@ B3-01/02 继续使用 f46da18a 的 host 角色/可选执行配置及旧仓 68560
 | `docs/user-guide/index.md`、`docs/user-guide/screens.md`、`legalwork-help/SKILL.md` | 手册入口、宿主位置及问题路由。 |
 
 沿用现有 `/word-addin/wps/` 静态资源、Word 本机连接与 P4/P5C 业务接口，无新增业务路由或工具；叶面板中文文案不新增公共 i18n。相关测试与宿主验收边界见 INT4-REPORT。
+
+## LW-P9B-OA · 律所 OA 接线（LW-INT5）
+
+| 位置 | 接入内容 |
+| --- | --- |
+| `packages/types/package.json`、`apps/server/package.json` | lexorder-oa 类型出口、运行时 schema 叶 bundle 与两份映射复制。 |
+| `apps/server/src/server.ts` | 一个 OA adapter，共用当前案件解析；独立路由、原分钟回调、停服取消信号和案件变更通知。 |
+| `server.ts` / `p7aReadDestinations` | 保留既有来源并追加 OA 推送/拉取的只读目的地投影。 |
+| `apps/app/src/app/lib/legalwork-server.ts` | B3-05：push/pull/bind/resolve 不受通用10秒限制，保留 AbortSignal 及其他长请求。 |
+| `shell-view.tsx`、`oa-settings.tsx`、三语 locales | 设置 → 自定义 → 律所 OA；标题/描述两组三语词条。 |
+| 帮助主题、屏幕清单、第21章及副本 | 当前入口、取消本次等待与远端已执行的边界。 |
+
+OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步工具；无需修改 lexorder-tools 或业务路由聚合器。相关行为测试见 INT4-REPORT。

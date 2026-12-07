@@ -6,6 +6,9 @@
  */
 
 export default {
+  "lexorder.oa.title": "律所 OA",
+  "lexorder.oa.description": "把案件信息与律所办公系统同步。字段冲突保留双方值，由你选择如何处理。",
+
   "lexorder.engine.title": "律迹引擎",
   "lexorder.engine.enabled": "启用律迹引擎",
   "lexorder.engine.rebuilding": "正在重建…",

@@ -10,6 +10,7 @@ import type { McpStatusMap } from "@/app/types";
 import { ResearchSourcesSection } from "@/lexorder/research-sources-section";
 import { PacksSection } from "@/lexorder/packs-section";
 import { MatterWatchSettings } from "@/lexorder/watch/watch-settings";
+import { OaSettings } from "@/lexorder/oa/oa-settings";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 
@@ -63,6 +64,7 @@ export function ShellCustomizationView({ client = null, workspaceId, connectorSt
 {client && <ResearchSourcesSection client={client} />}
 {client && workspaceId && <PacksSection client={client} workspaceId={workspaceId} connectorStatuses={connectorStatuses} />}
       {client && <MatterWatchSettings client={client} />}
+      {client && <OaSettings client={client} />}
       {client && <NotifySection client={client} />}
       {client && <MailSettings client={client} />}
       <ProjectDefaultsSection client={client} />

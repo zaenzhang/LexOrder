@@ -18,6 +18,7 @@ Select the intended project before using matter tools. The project's forum and g
 | Navigation rail → Today; Project Home → delivery and feed panels | Inspect deadlines and recorded delivery/case changes. Settings → Customization configures tracking/research service credentials; external requests use those services when enabled. | [Today and watch](09-ledger-watch.md) |
 
 | Project Home → jurisdiction badge / Case card; project sharing → Project details | Set separate forum, multiple governing laws and comparison jurisdictions; use firm defaults for new matters; synchronize case metadata and download a read-only case card. | [Jurisdictions and sync](19-jurisdictions-sync.md) |
+| Settings → Customization → Firm OA | Configure the OA address, authentication and mapping; push or pull matters, associate unmatched records and resolve field conflicts. | [OA setup and sync](21-oa.md) |
 
 Assistant tools are scoped to the current session/project using the existing access rules. These entries are available in the integrated trial; their GUI, external-service and legal-content acceptance remains separate from typechecking and packaging.
 
