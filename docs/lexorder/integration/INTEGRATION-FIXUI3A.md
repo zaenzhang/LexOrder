@@ -64,6 +64,51 @@ import { NotifyAppsMatterPanel } from "@/lexorder/notify/apps-section-fixui3a";
 
 源码基线：`notify/apps-section.tsx` blob `94b547d4262969be3f582045944b574a7ee4934c`；`project-home.tsx` 读取时 blob `8ebbba53ac94064ea3a1a459c34b47bdd744203f`。入口有并行改动时保留其他修改，仅替换上述 import 并传原回调。
 
-## 后续小节
+## BIL-01 / BIL-02 / BIL-03（已交付）
 
-BIL 的接线随该组提交补充。进度与实际代码提交 SHA 见 [FIXUI3A-REPORT.md](../review/FIXUI3A-REPORT.md)。
+在 `apps/app/src/react-app/domains/workspace/project-home.tsx` 仅替换收费入口导入：
+
+```ts
+import { BillingPanel } from "@/lexorder/billing/billing-panel-fixui3a";
+```
+
+原 `<BillingPanel key={workspaceId} client={client} workspaceId={workspaceId} />` 保持不变。新版入口已连接以下新增叶模块，无需改原业务文件：
+
+- `billing/fee-arrangement-editor-fixui3a.tsx`
+- `billing/fee-assessment-panel-fixui3a.tsx`
+- `billing/fapiao-panel-fixui3a.tsx`
+- `billing/payments-panel-fixui3a.tsx`
+- `billing/write-refresh-fixui3a.tsx`
+
+BIL-01：连接身份/案件 key 隔离，已访问的四子页保持挂载；约定、应收和对账编辑器按记录 ID 保留，不再因 revision/updatedAt 重建。后台变化保留当前输入及编辑基线，内联“重新载入（替换当前草稿）”是用户显式操作；预期修订号沿用所保留基线，自身写入成功后按回执更新，不静默覆盖背景修订。状态限当前挂载的收费面板，不承诺离开案件或重启后的草稿恢复。
+
+现有 quote 端点读取当前条款，未核 expectedRevision；新版在用户计算前后只读核对 billing revision，不同则丢弃失效计算、保留草稿并提示重载，不自动重算/登记。已经显示的旧基线计算在后台出现新版本时也有明确说明。收退款共同分配、账务金额算法、幂等请求规则和服务端接口保持原合同；没有客户端重算账务。
+
+收费入口显式传播 refetch 返回的读取错误，叶组件将“写入已完成、随后读取失败”独立呈现；不会把保存成功误报成保存失败，也不会因为刷新失败重发写入。新建成功仍完成原有表单清理。
+
+BIL-02：新动作只清 issue/red/void 操作回执，当前发票按 latestAction 展示一份带对象/动作的反馈；红冲失败后的相同请求 ID 仍保留，不清读取错误，不改账务事实。
+
+BIL-03：增删阶段/比例分段时，按钮 aria 名含名称或序号；新增回焦新行首字段，删除回焦邻行或添加按钮，status 播报数量。焦点意图仅由用户增删或主动重载产生，不用计时器、不随背景刷新抢焦点。
+
+合成复核步骤（未执行）：
+1. 填写收费约定后依次切换“应收与账单／开票登记／收款与对账”再返回；切换两条约定或两组分配，核对草稿仍分别保留。
+2. 外部更新同一约定或原收款/退款分配，核对草稿、原条款/目标与基线保留，提示新版本；只有点击重载才替换，账户/案件切换不串用输入。
+3. 在计算期间更新账务 revision；失效结果不显示为当前计算，输入保留；已有结果遇背景更新有旧基线说明。
+4. 纸质已开票先红冲失败再登记作废成功，确认只呈现最新动作回执；让保存成功后的 GET 失败，确认仍保留写入成功且单独报读取错误。
+5. 仅 Tab/Enter 连续增删阶段与比例分段，核对对象名称、焦点和数量播报；主动重载后仍能继续键盘编辑。
+
+## 中文操作说明同步
+
+现有用户手册、帮助引用、屏幕索引及 i18n 不在本包改动范围，若集成者同步已有帮助页，可采用以下操作说明：
+
+- 收费页切换子页保留当前输入；出现新版本提示时，“重新载入（替换当前草稿）”会以最新保存记录替换该表单。
+- OA 冲突处理后可直接继续下一条，程序类型按中文显示；保存通知注明案件与字段。
+- 企业应用返回原平台可继续查看本次操作和导入回执；设置更新后需重新读取预览；导入结果可直接打开文字记录和来源文件。
+- 通知的“刷新发送记录”只读取服务器记录，不发送新的测试消息；未知测试结果应结合时间及目标群核对。
+
+本包无必须新增的共享组件或 i18n 键；已有中文业务文案风格保持一致。接线时保留同文件中其他并行任务的修改。
+
+## 交付状态
+
+四组新增修正版实现均已交付；这里只列出交给集成者的入口修改，未直接改共享文件。实际代码 SHA 和每组进度见 [FIXUI3A-REPORT.md](../review/FIXUI3A-REPORT.md)。
+
