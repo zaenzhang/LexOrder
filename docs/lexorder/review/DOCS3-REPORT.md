@@ -59,3 +59,24 @@
 前一段提交：`871c8bdb57e8b5202999eaf6284974d941700553`（覆盖盘点）。
 
 进度｜2026-12-07｜第 24 章正文、同名帮助副本与本节核对记录已完成，随本次提交推送 main；下一步为第 25 章收费数据与导出补充。
+
+## 第 25 章：收费数据、下载账单与换机核对
+
+新增正文：`docs/user-guide-zh/25-billing-data-and-exports.md`；同名副本：`apps/server/resources/lexorder/skills/lexorder-help/references/25-billing-data-and-exports.md`。
+
+本章补足第 14 章没有集中说明的三类保存位置与交接核对：案件账务 `billing.json`、独立律所配置 `billing-settings.json`、客户端 Word/Excel 下载副本。按真实的 **应收与账单 → 导出中文 Word 账单 → 下载中文账单** 指路，解释“已请求下载”、不自动入卷、导出表单不形成账单历史，以及台账按当前分配回算的边界。没有虚构收费恢复按钮、税务开票或银行接口，也未新增法律或税务结论。
+
+| 事实 | 已核对源码片段 |
+| --- | --- |
+| 案件账务路径与修订冲突 | `apps/server/src/lexorder/billing/store.ts:6–26`；`apps/server/src/lexorder/json-store.ts:21–33`。 |
+| 独立服务端收费设置 | `apps/server/src/lexorder/billing/settings.ts:9–21,37–42`；`apps/server/src/lexorder/settings-path.ts:5–8`。 |
+| 设置和案件入口 | `apps/app/src/react-app/domains/settings/pages/shell-view.tsx:55–64`；`apps/app/src/react-app/domains/workspace/project-home.tsx:310–314`。 |
+| 收费页签、刷新与导出按钮 | `apps/app/src/lexorder/billing/billing-panel.tsx:14–40`；`fee-assessment-panel.tsx:130–164`。 |
+| 下载交给客户端、只读生成 | `apps/app/src/lexorder/billing/client.ts:36–55`；`apps/server/src/lexorder/billing/routes.ts:66–82`；`service.ts:28–52`。 |
+| 台账筛选、读取异常、三表口径 | `apps/app/src/lexorder/ledger/finance-ledger-page.tsx:38–80`；`apps/server/src/lexorder/ledger/finance.ts:120–169`；`finance-export-xlsx.ts:114–132`。 |
+
+静态校验：正文和副本 UTF-8 字节一致，SHA-256 均为 `4c49bc1319b26724b443fdac75a6cb458a6cd631dee95277ebe8d3c2b85cb2e6`；全部相对文件链接在两套目录中存在。独立复核发现的“设置不包含在账单中”歧义已纠正为“账单带入当时的展示内容，不能替代设置备份”。本次未执行金额业务测试、应用运行或真实账务操作。
+
+第 24 章及副本已推送：`9e7b6d4c4ae940a6bef36d1f516cbd599f0aebac`；提交核对为两个新增 Markdown 和本报告纯追加，无既有文件删除或修改。
+
+进度｜2026-12-07｜第 25 章正文、同名帮助副本与本节核对记录已完成，随本次提交推送 main；下一步为十主题最终覆盖证据、共享导航/旧状态交接和最终范围校验。
