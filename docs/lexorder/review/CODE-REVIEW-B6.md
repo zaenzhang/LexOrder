@@ -196,6 +196,40 @@ INT9 `4a57c21b9e536c83f35333e9a177e06953610e97` 到达后，已重新核对全�
 
 本提交本身只有帮助及接线记录，没有重新改业务源码。原 UIREVIEW2 后续交互建议已经通过 UI3A/UI3B 的对应编号另行复核；不重复计数。没有运行 docs:generate、docs:check、站点或图形验收。
 
+### 7.3 DOCS3 的本轮截止状态
+
+截至本次已核对的 `8cd65f8681e0da07dd5c3c02fa4cff93e8ea3a4c`，INT9 已到达 FIXSEC01、FIXUI3A、FIXUI3B、UIREVIEW-3 四项；`INT4-REPORT.md:81–87` 也只记录这四项。第五项 DOCS3 导航接线尚未进入 main，故不把第 24/25 章的后续导航、旧首部状态清理和帮助索引标为本轮已集成。已读 `INTEGRATION-DOCS3.md` 所需段，后续提交需要按实际新 SHA 增量审查；本报告没有预先验收未提交的变更。
+
+## 8. BRAND-A：内部标识、历史与版权边界
+
+### 8.1 已到达实现提交的覆盖
+
+下列为本轮实际到达并审阅的品牌实现提交；报告进度提交只记录成果，不当作产品修复。品牌任务仍在分组实施，表中“未确认回归”不表示全部品牌编号已经完成。
+
+| 固定提交 | 已核对范围 | 结论与边界 |
+| --- | --- | --- |
+| [`1de9c83d`](https://github.com/zaenzhang/Lexorder-lw/commit/1de9c83decb05cece8c93672632ec52e28b20a7a) | H01–H05：README、下载核验、TERMS、SECURITY、上游签名政策来源说明 | 当前发行与上游安装器、真实第三方服务/条款/签名主体区分；上游版权、历史作者和第三方许可保留，没有冒称本发行已签名。 |
+| [`992aa82e`](https://github.com/zaenzhang/Lexorder-lw/commit/992aa82e357324bd200e2b95d587df7c08393c5b) | D01/D09/D10：更新源、架构下载、发行包装、反馈模板 | 空源保持 unavailable，feed-only 不再隐式回上游；D01 共享发布页仍有待接点。发行包装新问题 B6-01/B6-02 已独立记录。 |
+| [`29c804c9`](https://github.com/zaenzhang/Lexorder-lw/commit/29c804c90774b92fe62ea7fc043312f988abb8dd) | S01/S02/U05/U07：Office manifest/协议/离线页、新作者 fallback | 活动按钮与离线 shell 同为 lexorder://open，匹配宿主；shell 6→7、redirector ETag v1→v2 与 bootstrap 保持。GUID、LegalWork.* 资源 ID、语言/版本保存键、显式 reviewer 和历史作者未被重命名。这里只核文本与协议，不宣称实际 Office 图形、安装效果通过。 |
+| [`ede58385`](https://github.com/zaenzhang/Lexorder-lw/commit/ede583853a06839838a80a371838365878719649) | S04/U10：支持请求与本地帮助 | 默认订阅关闭时客户端和服务端都在请求上游前停用第三方联系人/工单；本地 Ask、诊断、日志导出和启动恢复保留。真实启用的 Eigenwelt 联系人/工单保持实际身份、认证与目标；共享说明仍有未闭合项。 |
+| [`d58e8898`](https://github.com/zaenzhang/Lexorder-lw/commit/d58e88988f66e9670053f16ac28c1532ec602d84) | S11/S12/X01 及日历/草稿工具默认时区 | RequestSchema 保留省略值，显式时区优先；旧草稿/同 ID 项/计算回执优先于新默认。任务筛选与返回时区一致，德国/英国专用规则仍保持 Berlin/London；新增无关案件读取依赖见 B6-04。 |
+| [`45f875eb`](https://github.com/zaenzhang/Lexorder-lw/commit/45f875eb7923f81a27f9c8a8dd13e45541309812) | D07/D06 Office：新本机 CA 显示名与旧 CA 清理 | OpenSSL/WebCrypto 共用新显示常量，现存有效证书仍直接复用；新旧 CA 均保留清理路径，证书文件名、指纹语义和 manifest GUID 不改，没有重写存量证书或上游代码签名主体。 |
+| [`ab119a14`](https://github.com/zaenzhang/Lexorder-lw/commit/ab119a14b8dc0f0e22562d7569ed461694e620b4) | D03/D04/D05/D06/D08/D11：17 个桌面文件的自有文案、日志文件名、HUD、演示显示名 | IPC、权限判断、header、诊断格式/schemaVersion、旧数据目录、演示 profile/appIdentifier 和真实第三方名保留。HUD 使用既有 state 的 appName 和同键 zh/en/de。support-bundle:73 与 main:404 的通用 replace 正确生成 lexorder-diagnostics 文件名，未发现派生名回归。 |
+| [`c6d8d388`](https://github.com/zaenzhang/Lexorder-lw/commit/c6d8d388fbe3d2eb1e05d4f63889645627c5a6a0) | D09 跟进 | B6-01 已静态关闭；B6-02 排除异版 manifest 后仍缺资产集合校验，部分关闭。 |
+| [`1636e8b0`](https://github.com/zaenzhang/Lexorder-lw/commit/1636e8b084678133bd0734da92b28f0cb15b57ed) | S03/S06/S07：新日历生成者、新 DCR 显示名、Google Workspace 自有提示 | calendar/ical.ts:50–51 仅改新 PRODID；:81–103 保留 UID、legalwork-file:、x-legalwork-* 及旧 ICS。mcp-probe.ts:477–484 只改新注册 client_name；:509–524 与 plugin-import-checks.ts:64–75 保留原 client_id/secret 和已有注册。Google OAuth 真实配置/目标/凭据不改。 |
+| [`798442de`](https://github.com/zaenzhang/Lexorder-lw/commit/798442de68a137070f9bb095b8142136d7441ade) | X02：独立数据服务日历生成者 | data-service/core/src/calendar/ical.ts:60–61 的新 vcalendar PRODID 与本地生成器一致；事件 UID、附件 URI、扩展属性及日期处理保留。 |
+
+按基线至该阶段的变更清单，没有 LICENSE、NOTICE 或 THIRD_PARTY_NOTICES 文件的修改。对实际改到的协议、包名、OAuth 已存身份、日历 UID、资源 ID、数据路径、旧证书清理和历史作者另做了代码核对，未确认错误的全局替换。新建产物的显示生成者/默认作者与历史记录分开处理。
+
+### 8.2 尚未闭合的品牌共享接点
+
+这些是原品牌审计的共享接线边界，不重复作为新 B6 编号统计，也不能因为非共享文件完成就标为全产品关闭：
+
+- **D01 部分关闭：** `main.mjs:207` 在 `992aa82e357324bd200e2b95d587df7c08393c5b` 仍直接用 RELEASE_REPOSITORY 拼发布页；当新配置的 repository 为空，字符串为 `https://github.com//releases/latest`。发行 feed 的 unavailable 已处理，发布页的空值分支仍需共享接线。
+- **S04/U10 部分关闭：** `ede583853a06839838a80a371838365878719649` 的 `support-menu.tsx:26–27,65–66` 在默认关闭订阅时选择 `support.description_signed_out`，但 zh:5781 / en:5767 / de:5602 仍说明“登录桌面后发送错误报告”。同提交服务端已按开关禁用发送，仅登录不能实现该说明。键本身存在，问题是共享文案和实际行为未同步，应按默认本地帮助/诊断与真实启用的第三方支持区分。
+- **D03 的 main 其他旧品牌提示，以及未到达的其他品牌组：** 仍按原审计/共享交接处理。未提交的改动不能预先确认关闭；也没有将全部 `LegalWork`、`Eigenwelt`、`legalwork-*` 当作应该删除的文本。
+- 截至本阶段读取，`INTEGRATION-BRAND-SHARED.md` 尚未出现在 main；BRAND-A 报告仍在追加分组。该文档及后续实现需要按实际到达提交核对。本任务没有改动共享文件来补这些接点。
+
 ## 进度
 
 - 2026-12-07：完成 §1–2；B5-01、B5-02 静态已关闭。下一节：DOCS2/UIREVIEW2、SEC-01、UI3A/UI3B/SH-01 与期间新增 INT9/BRAND-A。
@@ -213,3 +247,5 @@ INT9 `4a57c21b9e536c83f35333e9a177e06953610e97` 到达后，已重新核对全�
 - 2026-12-07：完成 §7.1–7.2；DOCS2 导航/帮助及 UIREVIEW2 六组增补静态闭合。DOCS3 等 INT9 第五项到达后按新增差异核对；继续品牌汇总与最终截止。
 
 - 2026-12-07：追入 BRAND-A `c6d8d388`；B6-01 静态已关闭，B6-02 异版过滤已修但资产引用归属仍未校验，更新为部分关闭。保留初次发现的证据和后续复核，未执行包装器。
+
+- 2026-12-07：完成 §7.3、§8；覆盖到品牌 `1636e8b/798442d`，保留 D01/S04/U10 等共享边界；未把缺少的 DOCS3/BRAND-SHARED 提交预先认定已完成。正在核对最终 main 增量及报告交付。
