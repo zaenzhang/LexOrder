@@ -1171,7 +1171,7 @@ function McpConnectorStatus(props: Parameters<typeof McpConfiguredServerRow>[0])
 }
 
 function McpConnectorToggle(props: Parameters<typeof McpConfiguredServerRow>[0] & { onSetup?: () => void }) {
-  if (!props.onToggleEnabled || props.entry.source === "config.global" || props.entry.editable === false) return null;
+  if (props.entry.managedBy || !props.onToggleEnabled || props.entry.source === "config.global" || props.entry.editable === false) return null;
   return <Switch
     checked={props.entry.config.enabled !== false}
     disabled={props.busy || props.togglingMcp !== null}
@@ -1204,6 +1204,7 @@ function McpConfiguredServerDetails(props: Parameters<typeof McpConfiguredServer
         <DialogDescription>{editing ? t("connector_setup.required_hint") : props.directoryEntry?.description ?? t("integrations.connector_details")}</DialogDescription>
       </DialogHeader>
       {editing ? <McpConfigurationForm key={props.entry.name} entry={props.entry} onBack={() => setEditing(false)} onConnect={props.onConfigure} onCancel={props.onCancelSetup} /> : <>
+      {props.entry.managedBy === "lexorder-engine" && <p className="text-sm text-muted-foreground">{t("lexorder.engine.host_managed_hint")}</p>}
       <div className="divide-y divide-border">
         <div className="flex items-center justify-between gap-4 pb-5">
           <div className="space-y-2"><h3 className="text-sm font-medium">{t("integrations.connector_chat_access")}</h3><McpConnectorStatus {...props} /></div>
@@ -1220,7 +1221,7 @@ function McpConfiguredServerDetails(props: Parameters<typeof McpConfiguredServer
           <div className="mt-3 space-y-2 rounded-lg bg-muted/40 p-3 text-xs text-muted-foreground"><p>{t(props.entry.config.type === "remote" ? "integrations.connector_remote" : "integrations.connector_local")}</p><p className="break-all font-mono">{props.entry.config.type === "remote" ? props.entry.config.url : props.entry.config.command?.join(" ")}</p></div>
         </details>
       </div>
-      {props.errorInfo && !needsSetup ? <p role="alert" className="rounded-lg bg-destructive/5 p-3 text-xs leading-5 text-destructive">{props.errorInfo}</p> : null}
+      {props.errorInfo && !props.entry.managedBy && !needsSetup ? <p role="alert" className="rounded-lg bg-destructive/5 p-3 text-xs leading-5 text-destructive">{props.errorInfo}</p> : null}
       {props.entry.source !== "config.global" && props.entry.editable !== false && !props.pluginName ? <DialogFooter className="justify-start sm:justify-start">
         <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/5 hover:text-destructive" disabled={props.busy || removing} onClick={async () => {
           if (removing) return;

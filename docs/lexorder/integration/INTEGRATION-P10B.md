@@ -85,10 +85,10 @@ const servers = workspace ? Object.fromEntries(Object.entries(projectedConnector
 热添加/恢复也必须用同一投影，避免只改生成文件仍被 `recoverSessionMcp` 再次启动。导入同一个函数，在 `runtimeMcpMapForWorkspace` 将原来的返回语句替换为：
 
 ```ts
-return projectLexorderEngineConnectors(serverConfig, workspaceId, { ...rows.global, ...rows.workspace });
+return projectLexorderEngineConnectors(serverConfig, workspaceId, await storedMcpMapForWorkspace(serverConfig, workspaceId));
 ```
 
-该函数内部直接读取 `readRuntimeOpencodeConfig`，不回调 `runtimeMcpMapForWorkspace`，不会递归。安装器保存的原始连接配置仍在，设置和卸载保持上游行为。
+此投影仅用于原生执行、热添加和恢复。`storedMcpMapForWorkspace` 合并持久化 global/workspace 配置，不做过滤；`listMcp` 使用它，`listMcpDisplay` 的 owned 集合取该次保存列表。宿主连接器始终优先最新保存配置，并带 `managedBy: "lexorder-engine"`，不得从原生 watcher 的旧文档补回旧设置。配置详情显示「由律迹引擎管理」，保留编辑入口，实际状态及开关继续由 `EngineStatusSection` 展示。识别复用只读包候选读取，不进入业务队列、不启动或关闭连接。投影内部直接读取 `readRuntimeOpencodeConfig`，不回调 `runtimeMcpMapForWorkspace`，不会递归；安装和卸载继续保留原合同。
 
 ### 4.3 `apps/server/src/server.ts`
 
