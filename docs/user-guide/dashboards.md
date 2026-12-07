@@ -7,7 +7,7 @@ Dashboards and reports are saved files in your project or wiki. Project Files an
 1. Open a chat in the intended project or wiki. Ask for a dashboard and identify its sources, for example, "Create a dashboard of matters from this wiki, grouped by responsible lawyer and status."
 2. The agent chooses a layout from your question and the available data. You can ask for related figures side by side, a trend over time, or a ranking by client. You can also ask for changes after reviewing the preview and its source records. Generation alone does not save a file.
 3. To revise a preview, keep its tab beside the chat and describe the change. The edit streams into that tab. If you have several dashboards in the chat, you can name the one you want to change.
-   LegalWork checks the finished layout and sends any component errors back to the agent so it can correct the same preview.
+   Lexorder checks the finished layout and sends any component errors back to the agent so it can correct the same preview.
 4. Choose **Save** to save directly into the originating project or wiki. An update preview saves back to its original file, provided that version has not changed.
 5. Reopen the file from the project's **Files > Dashboards**, the file sidebar or the wiki explorer. Both file explorers refresh after saving.
 
@@ -25,7 +25,7 @@ A saved live dashboard reads the original directory with the current viewer’s 
 
 In the Personal Assistant, requested reports and scheduled briefings can be saved directly in its own workspace. They appear as document cards that you select to open beside the chat. This does not publish to a shared wiki or another project. Ordinary project and wiki generation continues to offer a preview with **Save**.
 
-A Markdown briefing can embed a saved chart while keeping the summary, email links and task checkboxes editable. Select the embedded chart's **Open in tab** button to expand it. Report and dashboard cards use their readable titles rather than internal filenames. Priority email links open the original message in its provider; task links open the task in LegalWork.
+A Markdown briefing can embed a saved chart while keeping the summary, email links and task checkboxes editable. Select the embedded chart's **Open in tab** button to expand it. Report and dashboard cards use their readable titles rather than internal filenames. Priority email links open the original message in its provider; task links open the task in Lexorder.
 
 Cards labelled **Dashboard** or **Report**, including cards from links in a reply, open the rendered document beside the chat. The underlying `.view.json` file is its saved format, not a code document. Ordinary JSON files still open in the text editor.
 
@@ -41,7 +41,7 @@ Verified existing copies appear under **Already saved in** and are excluded from
 
 Use the file's menu in Project Files, the sidebar or the wiki explorer and choose **Rename**. This changes the visible dashboard title while preserving its program, data and `.view.json` filename. A heading inside the dashboard content is separate from its file title.
 
-Use **Export snapshot** to download a portable `.view.json` file with frozen data. Import it using the project's add-files or drop action, or add it to a wiki. Explicit imports and copies through LegalWork receive independent identities, including repeated imports and folder copies. Keep the `.view.json` extension. Raw operating-system or synchronization copies retain their identities and may be reported as conflicts.
+Use **Export snapshot** to download a portable `.view.json` file with frozen data. Import it using the project's add-files or drop action, or add it to a wiki. Explicit imports and copies through Lexorder receive independent identities, including repeated imports and folder copies. Keep the `.view.json` extension. Raw operating-system or synchronization copies retain their identities and may be reported as conflicts.
 
 ## Refresh and resolve conflicts
 
@@ -49,7 +49,7 @@ Saved dashboard tabs reconnect automatically when you restart the desktop app. A
 
 **Live dashboard** and **Refresh data** mean the view queries its Back Office directory or source wiki. **Snapshot** with its data timestamp and **Reload saved file** mean the data is frozen. Cross-owner copies retain snapshots and source attribution; copies in the same project or wiki can retain live queries. Imported files never silently run another wiki's queries against the destination. If an import requests a snapshot, export one from its source first. Source links can be unavailable when the original server is not connected, while the saved data remains readable.
 
-If the original changes before an update preview is saved, LegalWork preserves the existing file. Choose **Open latest version** to inspect it or **Save a copy** to keep your preview separately. Some live dashboard boards allow property changes; those update source records and require access and matching revisions. Reports and generation previews are read-only.
+If the original changes before an update preview is saved, Lexorder preserves the existing file. Choose **Open latest version** to inspect it or **Save a copy** to keep your preview separately. Some live dashboard boards allow property changes; those update source records and require access and matching revisions. Reports and generation previews are read-only.
 
 An empty dashboard can mean missing fields or no matching records. A load error is not an empty dataset. Inspect the source records and query scope before changing the presentation.
 

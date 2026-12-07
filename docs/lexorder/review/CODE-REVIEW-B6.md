@@ -1,15 +1,36 @@
 # LW-REVIEW-B6 · 第六轮代码审查
 
+## 结论总览
+
+**审查已完成，最终产品快照为 `f8044b83d7e5eb83f6f8eb6687c2133eb548936a`，范围是 `4b978b9..f8044b8`。** 原正式编号 25 项均在实际接线后的源码路径上关闭；本轮新确认 4 项 P2，其中 1 项已修复关闭、1 项部分关闭、2 项未关闭。**当前新增未完全关闭：P0 0 项、P1 0 项、P2 3 项。**
+
+| 对照对象 | 正式编号数 | 最终静态结论 | 详见 |
+| --- | ---: | --- | --- |
+| CODE-REVIEW-B5 | 2 | B5-01、B5-02 已关闭 | §2 |
+| SECURITY-REVIEW-1 | 1 | SEC-01 已关闭；无正式编号的金额候选也已关闭，原未定级观察 A/B/C/D 保留 | §3 |
+| UI-REVIEW-3 / FIX-UI3A | 9 | BIL-01–03、OA-01–02、IM-01–03、AN-01 已关闭 | §5 |
+| UI-REVIEW-3 / FIX-UI3B | 12 | AM-01–05、CW-01、WPS-01–02、ARB-01–02、MJ-01–02 已关闭 | §6 |
+| UI-REVIEW-3 / SH-01 | 1 | 原 P3 的 SH-01 已关闭 | §6 |
+
+| 新编号 | 级别 | 最终状态 | 剩余问题或关闭依据 |
+| --- | --- | --- | --- |
+| B6-01 | P2 | **已关闭** | Windows pnpm.cmd 启动方式已由 `c6d8d388` 修正，最终快照没有恢复旧触发链。 |
+| B6-02 | P2 | **部分关闭** | 已排除异版 manifest；同版 manifest 的 path/files[].url 仍未核对选中的安装包，可能纳入缺失或不属于本发行的资产引用。 |
+| B6-03 | P2 | **未关闭** | 收费冲突帮助要求部分新建表单点击不存在的“重新载入”；第 14/25 章及随包副本都受影响。 |
+| B6-04 | P2 | **未关闭** | 全局日历预先读取全部可见案件法域；无相关任务的坏法域文件也会使其他正常案件日历读取整体失败。 |
+
+DOCS2/UIREVIEW2 与 INT9 五项实际集成已经覆盖。BRAND-A 非共享实现与最终交接已审；**共享交接已提交，不等于共享实现已完成**，D01、三语/settings、中文帮助、正式版 UI MCP 等边界在 §8.2 单列。以上均是静态审查结论；未运行测试、构建、产品或真实平台，也没有把原未定级观察、品牌共享待办与本轮 3 项新 P2 混算。
+
 ## 1. 边界与审查方法
 
 - 任务：`docs/lexorder/dispatch/batch9/full-REVIEWB6.md`；仓库 `zaenzhang/Lexorder-lw`，直接提交 `main`，不建分支、不开 PR。
 - 日期：2026-12-07（Europe/Budapest）。
 - 范围起点（不含）：`4b978b947380027871c3e06ffbed2828f4f58277`；初始固定快照：`cfaffc8c21cac605d8ebe2d413e42498c1812859`，共 23 个提交。
-- 范围包括 B5-01/B5-02、DOCS2、UIREVIEW2、FIX-SEC01、FIX-UI3A、FIX-UI3B，以及审查期间到达的 INT9 / BRAND-A 提交。报告自身提交不算新增功能。
+- 范围包括 B5-01/B5-02、DOCS2、UIREVIEW2、FIX-SEC01、FIX-UI3A、FIX-UI3B，以及审查期间到达的 INT9 / BRAND-A 提交。最终范围对比为 87 个提交、292 个变更路径；其中包含 10 个早期本报告分段提交，不作为实现修复。后续本报告收尾提交不改变产品快照。
 - 已读 `AGENTS.md`、`registration-points.md` 的必要总则及对应接入段。只通过 GitHub 插件读取必要文件片段和变更，不获取整个仓库快照。
 - **只新增本报告并分段追加；不修改代码、共享文件或既有报告。** 不运行测试、构建、类型检查、UI、真实引擎或外部平台；以下“关闭”均指源码触发链的静态关闭，不代表运行验收。
 - 每项均对照原问题、修复实现及实际入口；新增但尚未接入的实现不能判为产品问题已关闭。没有新增门禁、确认弹窗、白名单或上传真实案件材料。
-- 当前进度：B5 两项已复核；其余章节及最终增量截止继续追加，尚非最终总评。
+- 最终进度：全部指定原编号、44 个实现/用户文档提交、审查期间到达的 INT9 五项及 BRAND-A 最终共享交接均已覆盖；最终截止 `f8044b83d7e5eb83f6f8eb6687c2133eb548936a`。
 
 ## 2. CODE-REVIEW-B5 原编号复核
 
@@ -76,7 +97,7 @@
 
 本节问题来自审查期间新增的 BRAND-A / INT9 提交。均为源码与平台合同可确定的缺陷；复现步骤尚未运行，未打包、发布或上传任何产物。
 
-### B6-01 / P2：Windows 本地发行包装器无法启动 pnpm.cmd
+### B6-01 / P2：Windows 本地发行包装器无法启动 pnpm.cmd（已关闭）
 
 - **归属提交／固定证据：** `992aa82e357324bd200e2b95d587df7c08393c5b`；[scripts/release/lexorder-release.mjs:29–35](https://github.com/zaenzhang/Lexorder-lw/blob/992aa82e357324bd200e2b95d587df7c08393c5b/scripts/release/lexorder-release.mjs#L29-L35)。
 - **事实与触发：** 新入口在 `--package` 模式下，Windows 分支调用 `spawnSync("pnpm.cmd", ..., { shell: false })`。普通 Windows pnpm 安装提供的 `.cmd` 是命令解释器脚本，不能作为原生可执行文件这样直接启动。该错误发生在 `package:lexorder` 开始前，并由 `result.error` 直接抛出。
@@ -87,7 +108,7 @@
 
 **后续复核：已关闭。** BRAND-A `c6d8d388fbe3d2eb1e05d4f63889645627c5a6a0` 的 [lexorder-release.mjs:32–36](https://github.com/zaenzhang/Lexorder-lw/blob/c6d8d388fbe3d2eb1e05d4f63889645627c5a6a0/scripts/release/lexorder-release.mjs#L32-L36) 改为显式 ComSpec/cmd.exe，以固定 pnpm 命令启动；tag 和资产目录没有拼入命令串，cwd 独立传递。原 Windows 触发链静态闭合，未在 Windows 运行打包。
 
-### B6-02 / P2：发行清单会混入其他版本的更新 manifest
+### B6-02 / P2：发行 manifest 的版本与资产关联校验不完整（部分关闭）
 
 - **归属提交／固定证据：** `992aa82e357324bd200e2b95d587df7c08393c5b`；[scripts/release/lexorder-release.mjs:37–47](https://github.com/zaenzhang/Lexorder-lw/blob/992aa82e357324bd200e2b95d587df7c08393c5b/scripts/release/lexorder-release.mjs#L37-L47)、[scripts/release/lexorder-release.mjs:51–74](https://github.com/zaenzhang/Lexorder-lw/blob/992aa82e357324bd200e2b95d587df7c08393c5b/scripts/release/lexorder-release.mjs#L51-L74)。
 - **事实：** 安装器按当前 `--tag` 过滤，但 `latest*.yml` 只按文件名收录，没有解析 `version`、`path` 或 `files[].url`，也没有核对它引用的资产是否包含在当前发行列表。随后这些 manifest 进入 `SHA256SUMS`、发行说明和 `lexorder-release.json.files`。校验和只能证明读到的文件内容，不能证明它属于本次版本。
@@ -98,6 +119,8 @@
 
 **后续复核：部分关闭，P2 保留。** `c6d8d388fbe3d2eb1e05d4f63889645627c5a6a0` 的 [lexorder-release.mjs:47–52](https://github.com/zaenzhang/Lexorder-lw/blob/c6d8d388fbe3d2eb1e05d4f63889645627c5a6a0/scripts/release/lexorder-release.mjs#L47-L52) 已按 version 过滤，原“1.2.2 混入 1.2.3”的例子已被排除；但仍不读取 path/files[].url，也不核对实际资产集合。剩余合成例：目录只有 `lexorder-win-x64-1.2.3.exe`，却有同版 `latest-mac.yml` 指向缺失的 `lexorder-mac-arm64-1.2.3.zip`；该 manifest 仍被收录。相同 version 的旧产品前缀引用也能通过。故“manifest 属于本次实际发行产物”尚未闭环；不把已修复的异版触发继续当作当前状态。
 
+**最终定点复核：** `f8044b83d7e5eb83f6f8eb6687c2133eb548936a` 的 [scripts/release/lexorder-release.mjs:41–55](https://github.com/zaenzhang/Lexorder-lw/blob/f8044b83d7e5eb83f6f8eb6687c2133eb548936a/scripts/release/lexorder-release.mjs#L41-L55) 仍只按 manifest 顶层 version 收录；path/files[].url 与选中安装包的关联校验没有增加。P2 剩余问题保持。
+
 ### B6-03 / P2：收费冲突帮助把部分表单引向不存在的重载按钮
 
 - **归属提交／固定证据：** INT9 `c9cf39068eade4fa9197080bd10e401023a1993c`；[docs/user-guide-zh/14-billing.md:149–152](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/docs/user-guide-zh/14-billing.md#L149-L152) 及同名帮助副本。
@@ -105,6 +128,10 @@
 - **合成复现步骤（未执行）：** 一窗口填完开票申请，另一窗口先更新同案账务；原窗口使用旧修订提交。[apps/server/src/lexorder/billing/store.ts:14–25](https://github.com/zaenzhang/Lexorder-lw/blob/c9cf39068eade4fa9197080bd10e401023a1993c/apps/server/src/lexorder/billing/store.ts#L14-L25) 会返回 409。此时按 FAQ 查找所指按钮，当前表单找不到；正确操作仍可用顶部“刷新账务”完成。
 - **影响：** 并发冲突后恢复说明错误，帮助技能也会重复该错误指路；不等于计费数据损坏，不重新打开已修复的 BIL-01。
 - **建议：** FAQ 明确区分基线编辑器的专用重载与开票／票据操作／新收退款表单的“刷新账务”，核对最新记录和保留输入后继续。同步正本与帮助副本即可，不新增确认步骤或门禁。
+
+**后续复核（DOCS3，`a30138785598238d22c46542813a05825bce7e57`）：仍未关闭。** [第 25 章 FAQ:63](https://github.com/zaenzhang/Lexorder-lw/blob/a30138785598238d22c46542813a05825bce7e57/docs/user-guide-zh/25-billing-data-and-exports.md#L63) 及同名帮助副本也改成统一要求专用重载，并称“刷新账务”不能代替；这仍不适用于没有独立重载按钮的新开票/收退款表单。沿用 B6-03，不重复新增编号。
+
+**最终定点复核与准确恢复路径：** `5b98a9c6040ee81d4f23b6050e3c4d9dc82da01d` 下 `14-billing.md:153` 和 `25-billing-data-and-exports.md:63` 的各自正本/帮助副本仍有该说明；两对完整 blob SHA 分别相同。`fapiao-panel-fixui3a.tsx:49,74,173,181–182` 与 `payments-panel-fixui3a.tsx:48,74,202,217–218` 的新建表单使用当前 view.state.revision，只有保存成功才改变 formVersion。`billing-panel-fixui3a.tsx:27,36,49–53` 的顶部刷新会读取并传入新 state，保留 local draft。对于明确的 409 冲突，新建开票／收款／退款应保留输入 → 刷新账务并处理读取错误 → 核对最新流水及分配对象 → 用原登记按钮提交。既有流水分配在 `payments-panel-fixui3a.tsx:174–176` 仍有专用重载，不能说整页都没有；网络结果未知也不能按此说明盲目重试。到最终 `f8044b8` 之间只有报告/交接，无相关代码或 FAQ 修复。
 
 ### B6-04 / P2：无关案件的坏法域文件会阻断全局日历
 
@@ -114,6 +141,8 @@
 - **合成复现步骤（未执行）：** 使用两个合成可见案件。A 已有显式 `Europe/Berlin` 时区的日历条目；B 没有带日期任务，但 B 支持根中的 `.legalwork/legal-context.json` 是无效 JSON（也可用受控读取错误模拟，不改真实案件）。请求 `/calendar/occurrences?from=2026-12-01&to=2027-01-01`。当前路径因 B 的错误整体失败，A 的有效日历也无法返回。
 - **影响：** 一份与本次日历结果无关的损坏元数据会影响所有正常案件的全局日历读取；这是可用性回归，不是跨案数据泄漏。单案 occurrence／ICS 导出也增加了预先读取时区的依赖，应在同一修复中核对。
 - **建议：** 先筛选实际需要输出的任务，仅按相关案件解析省略的时区，跳过无任务或关闭任务来源的案件；必要时区读取失败应明确局部报错，保留无关案件已保存日历，不能静默改写为另一个时区。显式输入时区和德国专用期间规则继续保留。
+
+**后续复核（`f1dad8c48f207ef5a106394e719304be3707969b`）：仍未关闭。** 该提交恢复普通日历请求既有时区校验错误契约（`packages/types/src/calendar.ts:4–5`、`data-service/core/src/calendar/schema.ts:5–6`，存储层 `calendar/store.ts:258–262` 仍返回 `invalid_timezone`/400），并保留草稿的 IANA 校验；没有修改 `calendar/service.ts:43–46` 的无条件跨案件读取，因此没有切断 B6-04 的触发链。
 
 ## 5. UI-REVIEW-3：FIX-UI3A 九项
 
@@ -196,15 +225,24 @@ INT9 `4a57c21b9e536c83f35333e9a177e06953610e97` 到达后，已重新核对全�
 
 本提交本身只有帮助及接线记录，没有重新改业务源码。原 UIREVIEW2 后续交互建议已经通过 UI3A/UI3B 的对应编号另行复核；不重复计数。没有运行 docs:generate、docs:check、站点或图形验收。
 
-### 7.3 DOCS3 的本轮截止状态
+### 7.3 DOCS3：第五项 INT9 已到达并完成增量核对
 
-截至本次已核对的 `8cd65f8681e0da07dd5c3c02fa4cff93e8ea3a4c`，INT9 已到达 FIXSEC01、FIXUI3A、FIXUI3B、UIREVIEW-3 四项；`INT4-REPORT.md:81–87` 也只记录这四项。第五项 DOCS3 导航接线尚未进入 main，故不把第 24/25 章的后续导航、旧首部状态清理和帮助索引标为本轮已集成。已读 `INTEGRATION-DOCS3.md` 所需段，后续提交需要按实际新 SHA 增量审查；本报告没有预先验收未提交的变更。
+随后到达的 `a30138785598238d22c46542813a05825bce7e57` 已纳入本轮。至此 INT9 的 FIXSEC01、FIXUI3A、FIXUI3B、UIREVIEW-3、DOCS3 五项都已按实际实现核对，先前阶段的“DOCS3 尚未到达”不再是最终状态。
+
+- **导航与帮助路由：** `navigation.json:157–169` 增加第 24/25 章，既有 VitePress 仍消费这份导航；`00-index.md:28–41`、`README.md:12–15`、`23-faq.md:73–101` 补入口和 23→24→25 连续阅读。两份帮助技能分别在中文主题表增加 24/25，保留 22 配置、14 收费业务和 15 Webhook 路由；原中文包读取约定、登录动作优先及缺包回退没有改变。
+- **入口与覆盖清单：** `24-im-apps-connected.md:8,56–57,75–77` 清除第 22 章过期首部解释，补现有材料打开、预览失效和会话内恢复边界；`lw-screens.md:19,123,173` 把企业应用列为已接入、依配置可用，并明确只是该组源码增量核对。实际入口和保存链已在 §5 复核。
+- **生成器与库存一致：** `scripts/help-docs.mjs:131–132` 和 `docs/user-guide/screens.json:302–312` 对同一两个企业应用面板使用第 24 章，案件面板来源指向实际挂载的 `apps-section-fixui3a.tsx`。这是映射文本核对，未运行生成器、站点或构建。
+- **能力边界：** `15-integrations.md:123,143` 修正旧章节链接，把群 Webhook/ICS 与已接入的企业应用 API 分开。`18-arbitration.md:46–48` 的“机构期间已接入”能追到 `apps/server/src/lexorder/deadlines/service.ts:185–218,222–264`：规则/触发事实检查、`computeArbitrationAwareCnPeriod` 调用、送达地提示和 draft 状态均仍存在。这里只确认文档与源码相符，不对规则法律正确性作额外结论。
+- **副本：** 本提交实际修改的 11 对中文 Markdown 正本与 `lexorder-help/references` 对应副本，变更补丁逐项一致；不存在本次只更新正本、遗漏其随包副本的改动。
+- **保留发现：** `25-billing-data-and-exports.md:63` 又把所有保存冲突统一指向专用“重新载入”按钮。这是 B6-03 的同一误导扩展到新页面，不因本次导航/副本接线完成而关闭，也不重复计一个新问题。
+
+固定证据：[DOCS3 集成提交](https://github.com/zaenzhang/Lexorder-lw/commit/a30138785598238d22c46542813a05825bce7e57)。第 14 章下载按钮文案改为页面现有“导出中文 Word 账单”中的“下载中文账单”；下载副本与案件账务记录仍分开说明。
 
 ## 8. BRAND-A：内部标识、历史与版权边界
 
 ### 8.1 已到达实现提交的覆盖
 
-下列为本轮实际到达并审阅的品牌实现提交；报告进度提交只记录成果，不当作产品修复。品牌任务仍在分组实施，表中“未确认回归”不表示全部品牌编号已经完成。
+下列为本轮实际到达并审阅的品牌实现提交；报告进度提交只记录成果，不当作产品修复。该表按到达次序记录分组实现；最终共享交接见 §8.2，表中“未确认回归”不表示全部品牌编号已经完成。
 
 | 固定提交 | 已核对范围 | 结论与边界 |
 | --- | --- | --- |
@@ -221,14 +259,80 @@ INT9 `4a57c21b9e536c83f35333e9a177e06953610e97` 到达后，已重新核对全�
 
 按基线至该阶段的变更清单，没有 LICENSE、NOTICE 或 THIRD_PARTY_NOTICES 文件的修改。对实际改到的协议、包名、OAuth 已存身份、日历 UID、资源 ID、数据路径、旧证书清理和历史作者另做了代码核对，未确认错误的全局替换。新建产物的显示生成者/默认作者与历史记录分开处理。
 
-### 8.2 尚未闭合的品牌共享接点
+### 8.2 尚未闭合的品牌共享接点（最终交接已到）
 
-这些是原品牌审计的共享接线边界，不重复作为新 B6 编号统计，也不能因为非共享文件完成就标为全产品关闭：
+这些是原品牌审计的共享接线边界，不重复作为新 B6 编号统计。随后 `83b5574478ef92b98683cdb9f3e765c90797fc06` 新增了 [INTEGRATION-BRAND-SHARED.md](https://github.com/zaenzhang/Lexorder-lw/blob/f8044b83d7e5eb83f6f8eb6687c2133eb548936a/docs/lexorder/integration/INTEGRATION-BRAND-SHARED.md)，`f8044b83d7e5eb83f6f8eb6687c2133eb548936a` 完成 BRAND-A 报告。两者没有新增产品代码；交接第 5/91 行明确“共享接线尚未实施”。先前阶段的“交接文件未出现”现更新为“交接已到、实现仍待接入”。
 
-- **D01 部分关闭：** `main.mjs:207` 在 `992aa82e357324bd200e2b95d587df7c08393c5b` 仍直接用 RELEASE_REPOSITORY 拼发布页；当新配置的 repository 为空，字符串为 `https://github.com//releases/latest`。发行 feed 的 unavailable 已处理，发布页的空值分支仍需共享接线。
-- **S04/U10 部分关闭：** `ede583853a06839838a80a371838365878719649` 的 `support-menu.tsx:26–27,65–66` 在默认关闭订阅时选择 `support.description_signed_out`，但 zh:5781 / en:5767 / de:5602 仍说明“登录桌面后发送错误报告”。同提交服务端已按开关禁用发送，仅登录不能实现该说明。键本身存在，问题是共享文案和实际行为未同步，应按默认本地帮助/诊断与真实启用的第三方支持区分。
-- **D03 的 main 其他旧品牌提示，以及未到达的其他品牌组：** 仍按原审计/共享交接处理。未提交的改动不能预先确认关闭；也没有将全部 `LegalWork`、`Eigenwelt`、`legalwork-*` 当作应该删除的文本。
-- 截至本阶段读取，`INTEGRATION-BRAND-SHARED.md` 尚未出现在 main；BRAND-A 报告仍在追加分组。该文档及后续实现需要按实际到达提交核对。本任务没有改动共享文件来补这些接点。
+- **D01 部分关闭：** 最终快照 `apps/desktop/electron/main.mjs:207` 仍直接用 RELEASE_REPOSITORY 拼发布页；repository 为空时产生 `https://github.com//releases/latest`。发行 feed 的 unavailable 已处理，发布页的空值分支仍需接线。交接 `:11–15` 已明确消费 RELEASE_PAGE_URL，不能把清单当成实际修复。
+- **S04 服务端路径已落实；U10 共享说明部分关闭：** 默认订阅关闭时上游联系人/工单在发起前停用，但 `support-menu.tsx:26–27,65–66` 选择的 `support.description_signed_out` 仍声称登录桌面后可发报告；仅登录不能改变关闭的开关。最终 `apps/app/src/i18n/locales/en.ts:5766–5768` 还保留 `Ask LegalWork`，真实按钮 `apps/app/src/react-app/domains/session/sidebar/support-menu.tsx:74` 消费该键，而新英文 `docs/user-guide/troubleshooting.md:65` 已写 Ask Lexorder。这是同一共享接线未完成在手册中的影响，不新增重复问题。交接 `:44–45` 正确保留真实第三方工单对象，不可把 Eigenwelt 确认标题冒改成自有客服。
+- **其余共享显示：** D02 安装 overlay 的四项权限/元数据、D03 main 原生提示，以及 U04/U05/U06/U12/U13/U15/U16 的三语主表和 settings 接点仍待实施，见交接 `:21–22,41–50`。D04 的通用诊断文件名派生已经兼容，不需要另改。
+- **中文与生成产物：** H07/H08/H09/H10、中文时区说明需要同步正本与随包副本，见交接 `:58–78`。英文 canonical 源已更新并有既有生成链，不代表生成产物或用户安装副本已更新；本轮没有运行生成/打包。
+- **H13 正式版消费：** 交接 `:85–87` 明确 dev 使用本仓库源码，而正式版仍返回 `npx -y legalwork-ui-mcp`，本轮没有发布 npm 包。仓库源码、实际 discovery 路径和复制配置已核对；正式版资源/发行接线仍不能据此判已完成。
+- **缺陷关闭边界：** BRAND-A 报告中的 D09、S11/S12/X01“已实施”指改动已提交，不能代替 B6-02/B6-04 的具体失败路径修复；该次仅文档追加也没有改变 B6-03。注册和 INT4 记录要在实际共享接线后维护。
+
+以上最终证据固定为 `f8044b83d7e5eb83f6f8eb6687c2133eb548936a`；本任务没有修改这些共享文件。
+
+### 8.3 随后到达的品牌代码增量
+
+以下提交继续按固定 SHA 核对，未把显示名称替换推导为内部标识、历史内容或已部署产品的迁移：
+
+| 固定提交 | 证据与静态结论 |
+| --- | --- |
+| [`97040824`](https://github.com/zaenzhang/Lexorder-lw/commit/9704082413425514ed0f7bd0598e2e4f44ff9e9d) | 8 个文件的自有错误说明改为已配置的平台/发布者；`data-service/self-hosted/src/eigenwelt/connect.ts:59,87`、`state.ts:37` 和 `data-service/updater/src/updater.ts:87,103` 的认证、issuer/JWKS、指纹、公钥/签名和最低版本判断保留。真实服务 URL、错误代码和协议未被改为虚构的 Lexorder 服务。 |
+| [`50ea0edc`](https://github.com/zaenzhang/Lexorder-lw/commit/50ea0edcbd908a100a19220a9001420a8eb22092) | 13 个文件的固定能力/工具说明。`legalwork-capabilities-knowledge.ts:14–22,61–65,105–117` 用 Lexorder 产品身份、中文 lexorder-help，但保留 `legalwork_skill_read`、`legalwork.capabilities` 及既有挂载机制；`legalwork-runtime-config.ts:354–364` 保留 legalwork agent key、继承和定时权限。LegalMemory 明示 Eigenwelt Labs 第三方归属，服务/工具 ID 不改。 |
+| [`f0729e93`](https://github.com/zaenzhang/Lexorder-lw/commit/f0729e93fc64b661ff698e9a45e0d6b17f8fcfeb) | 15 个文件的服务端文字及新建默认值。`project-store.ts:214–244` 仍先取 LEGALWORK_PROJECTS_DIR/nativeDirectory，只把无配置的新项目目录设为 ~/Lexorder/Projects，保留同名递增。`project-file-sync.ts:200–208`、`project-sync.ts:734–742` 只改无名冲突副本 fallback；`push/apns.ts:26–32` 保留预览隐私、正文和线程判断。未增加旧项目/历史正文迁移。 |
+| [`f1dad8c4`](https://github.com/zaenzhang/Lexorder-lw/commit/f1dad8c48f207ef5a106394e719304be3707969b) | 普通日历请求恢复既有 invalid_timezone/400 契约，草稿 IANA 校验保留，未确认新增缺陷；**B6-04 仍未关闭**，见该项后续复核。 |
+| [`82b8e967`](https://github.com/zaenzhang/Lexorder-lw/commit/82b8e9677201751769e82d315cea0d4670e73188) | `shell-config.tsx:110–114,153–159,245–253` 只改默认品牌，已保存/组织自定义优先级保留。`apps/app/scripts/lexorder-html-branding.ts:12–31` 只处理已知 HTML 标题/icon，Vite 的 Electron 相对 base 与 Office /word-addin/ 保留。`word-addin.ts:269–270,288–290,319–360` 保留 LegalWork.Icon* ID 与静态缓存。4 个新 PNG 的签名/IHDR 尺寸为 16/32/80/180；SVG 无外部资源。仅静态结构审查，未渲染图标，也未改许可证挂载。 |
+| [`80e66612`](https://github.com/zaenzhang/Lexorder-lw/commit/80e6661266505a7f65f86c7c4801b9dc855d2f36) | 实际 userData 从 `main.mjs:497–509,2119–2123` 贯通 bridge、`mcp-view.tsx:293–314,705–706` 到 `extension-detail-modal.tsx:125–164,593–598,645–676`。dev 的 node/仓库入口及 prod 的 npx/-y/legalwork-ui-mcp 启动参数保留；宿主环境对象原本只有 discovery 路径，新增筛选未丢必需变量或复制 token。`packages/legalwork-ui-mcp/index.mjs:41–74,161–164` 保留显式覆盖、旧目录、server/tool 名及 JSON 字段；package 作者、MIT 和上游归属保留。未执行实际 MCP 启动。 |
+
+以上文件名未写目录前缀时，服务端位于 `apps/server/src/`，renderer 位于 `apps/app/src/react-app/` 对应 domain/shell 路径；具体文件见各固定提交差异。未确认这 6 项增量引入其他 P0/P1/P2；尚未关闭的共享边界仍以 §8.2 为准。
+
+### 8.4 最后一批品牌显示、作者与英文手册
+
+这 7 个实现提交均为 `5b98a9c` 的祖先；最终 `f8044b8` 只补共享交接和报告，没有再改以下产品实现。共覆盖本轮 23 个 BRAND-A 实现提交，未发现额外的内部标识或上游版权误改。
+
+| 固定提交 | 已核对证据与结论 |
+| --- | --- |
+| [`6152c3ec`](https://github.com/zaenzhang/Lexorder-lw/commit/6152c3ecdf0d1cd0dee23d02f56ef424c0e6ad26) | `apps/app/src/app/lexorder-brand-messages.ts:1–74` 为日历、权限、启动/连接与可选第三方说明提供 en/zh/de 同组文案；`apps/app/src/i18n/index.ts:17,32` 的实际 Language 仅这三种。`components/chat/calendar-event-draft-card.tsx:41,102,176` 使用 useLocale，动作值仍 legalwork；capture/voice 只换权限错误说明。`react-app/shell/session-route.tsx:2837–2840` 沿已有 subscription 开关隐藏内置推广回调，保留自配提供商入口。未确认缺失键、权限行为或日历状态回归。 |
+| [`8d5241bf`](https://github.com/zaenzhang/Lexorder-lw/commit/8d5241bf453e2ccd21e8a3ec7c1455f058d09dd1) | `apps/app/src/react-app/domains/connections/provider-auth/store.ts:302,688,720,739,777`、同目录 modal `:1068`，以及 `domains/wiki/use-research-wiki.ts:20`、`shell/desktop-runtime-boot.ts:120,138,199`、`shell/route-workspaces.ts:136` 只把既有错误文字接入三语模块；原错误条件、权限目标、请求/重试流程、返回值和原始超时信息保留。 |
+| [`dc2c513f`](https://github.com/zaenzhang/Lexorder-lw/commit/dc2c513fb25bc65699b5d57f52e3ad3aff5f13d3) | `apps/app/src/react-app/domains/session/surface/session-surface.tsx:261–285,1160–1166` 只更改新生成的复制/导出文本的 assistant 标题，原消息对象和正文不写回、不做全局替换；既有历史消息被再次复制时也会用新显示标题。`apps/app/src/app/constants.ts:158–185,618–629` 保留 LegalMemory 真名、服务/官网/图标和 legalwork-ui 内部标识，第三方说明三语明确、featured=false。内置浏览器/skill creator 指令仅换产品自称；既有 skill creator“必须工具创建”与末尾“手写 SKILL.md”的矛盾未由本提交引入或修复，不作本轮新编号。 |
+| [`703759f1`](https://github.com/zaenzhang/Lexorder-lw/commit/703759f1b27d273b004b1898b0ed3a0dda04a490) | `apps/orchestrator/src/lexorder-brand.ts:1–2` 保留 LEGALWORK_ELECTRON_APP_NAME 显式覆盖。`apps/orchestrator/src/cli.ts:2478–2485,2509–2513,2532,3418–3432` 保留 legalwork start/serve/status、--legalwork-*、legalwork-server 和 X-LegalWork-Host-Token；TUI `src/tui/app.tsx:473–491` 只换标题，连接字段/条件不变。`apps/server/src/cli.ts:173–176` 只换启动日志；没有二进制、JSON 或鉴权协议重命名。 |
+| [`575df098`](https://github.com/zaenzhang/Lexorder-lw/commit/575df098db6f564cd668cabf1d8e9745e3c2f84e) | `apps/server/resources/core-opencode/skills/docx-edit/assets/docx-agent.mjs:37,149–156,176–184` 统一新 reviewer 默认值 Lexorder Reviewer，保留 --author > plan.author > 默认值；`docx-edit/SKILL.md:198–202,210–214` 与实现一致。原 fromBuffer/applyReview、已有作者读取、@eigenpal 及 Apache-2.0 说明保留，没有新增历史作者遍历改写；未运行 DOCX 往返或展开未改的 vendor 引擎。legalwork-help 的 name/tool/内部链接保持，技能文件只作为被审数据读取。 |
+| [`5cf844fb`](https://github.com/zaenzhang/Lexorder-lw/commit/5cf844fb3db44c323734d2eb3a718b1b4659c104) | 14 篇英文手册以本地/自配提供商为默认，Eigenwelt 账户、托管同步和支持写明条件。最终 `docs/user-guide/email.md:11,14,18,22–36` 保留真实 Microsoft 注册名及已有 Eigenwelt 通道；`settings-privacy.md:126` 与 `troubleshooting.md:61,67–70` 保留真实更新源、本地诊断和可选第三方支持边界。原内部 legalwork://app 链接不做全局替换；部分精确按钮标签先于共享词典，具体影响归 §8.2。 |
+| [`2993fe7c`](https://github.com/zaenzhang/Lexorder-lw/commit/2993fe7c10981a991286150d941387e50b06c8a7) | 12 篇英文手册及 `docs/word-addin.md`。`docs/user-guide/calendar.md:33,35` 对齐已经先落地的 Add/Update/Added project calendar；最终 `docs/word-addin.md:133–147` 的 shell-v7、lexorder://open、lw-redirector-v2、可选 HTTPS support 与 `apps/server/src/word-addin-shell.ts:45`、`apps/server/src/lexorder-brand.ts:2–3,7–20` 一致。保留 LEGALWORK_WORD_ADDIN*、HTTP token header、manifest 稳定 ID 与第三方名称。 |
+
+英文手册生成链已定点核对：最终 `scripts/help-docs.mjs:231–238` 将 canonical `docs/user-guide/*.md` 映射到 legalwork-help/references，`scripts/gen-core-skills.mjs:63` 收入生成列表，`apps/server/package.json:15` 在 build 调用该生成器。因此不把“只改英文 canonical 源”误报为漏改独立维护的英文镜像；**未运行生成/构建，也未验收生成产物或安装副本。**
+
+范围内对比共 292 个路径，没有 LICENSE、NOTICE 或 COPYING 文件变更；对实际涉及的第三方 attribution、作者优先级、权限、旧目录、协议、资源/工具 ID 和既有数据另做了上述直接核对。没有把品牌审计的所有 LegalWork/Eigenwelt 出现位置都当作应删除的文字。
+
+## 9. 最终范围、交付与核验
+
+### 9.1 范围核对
+
+最终对比起点不含 `4b978b947380027871c3e06ffbed2828f4f58277`，终点包含 `f8044b83d7e5eb83f6f8eb6687c2133eb548936a`。GitHub compare 返回 87 个提交、292 个文件路径，未截断。分组如下：
+
+| 分组 | 实际修复/集成提交 | 审查落点 |
+| --- | --- | --- |
+| B5-01 / B5-02 | [`bbf6df11`](https://github.com/zaenzhang/Lexorder-lw/commit/bbf6df112ec3c0b3b0e2909ab2a23953db277344)、[`32ad7e83`](https://github.com/zaenzhang/Lexorder-lw/commit/32ad7e833d6c4e9750c99d9b18b739dbd8b8c4a6) | §2 |
+| DOCS2 / UIREVIEW2 | [`480b4288`](https://github.com/zaenzhang/Lexorder-lw/commit/480b4288b2f5e5684dde40b63cf1c4e3d557748c)、[`f274a8cc`](https://github.com/zaenzhang/Lexorder-lw/commit/f274a8cc7fb62a022b7f8aba32ecb97462656613) | §7.1–7.2 |
+| FIX-SEC01 | [`deda2fbb`](https://github.com/zaenzhang/Lexorder-lw/commit/deda2fbb95039f3fb6f64467fdb8846959e919a6)、[`22a4e5a7`](https://github.com/zaenzhang/Lexorder-lw/commit/22a4e5a702b2902278f01b6bc9238dc409d401b6) | §3 |
+| FIX-UI3A | [`1d7aa29a`](https://github.com/zaenzhang/Lexorder-lw/commit/1d7aa29a7ec481631cf75bd6c02cb1cbc6967a49)、[`6a721f5b`](https://github.com/zaenzhang/Lexorder-lw/commit/6a721f5bf88df16d85c155742cc6dad0196df796)、[`9ccfd581`](https://github.com/zaenzhang/Lexorder-lw/commit/9ccfd581c4c97e7981c988422fb2e46c85cef6bc)、[`9dd36b87`](https://github.com/zaenzhang/Lexorder-lw/commit/9dd36b870939fdde53261836d905935cd266003d) | §5；实际接线另见 INT9 |
+| FIX-UI3B | [`f65dec90`](https://github.com/zaenzhang/Lexorder-lw/commit/f65dec903b0ee7592b61340030ca9190e67b5aa2)、[`fb7fac12`](https://github.com/zaenzhang/Lexorder-lw/commit/fb7fac121a6d425673344fe2d9510022deb40fdb)、[`1eca7fe5`](https://github.com/zaenzhang/Lexorder-lw/commit/1eca7fe57e8799d3a2904d2d7b94eb387b18b363)、[`e28f3b13`](https://github.com/zaenzhang/Lexorder-lw/commit/e28f3b13ed315ebc6dc57924a104337a5cc57ea1)、[`3ae646f0`](https://github.com/zaenzhang/Lexorder-lw/commit/3ae646f01bc79e41014d96f3fd0f75f7ddcec78b)、[`25f09bb4`](https://github.com/zaenzhang/Lexorder-lw/commit/25f09bb440ef7d12e9d79b96e875b3ab936f55e5) | §6；实际接线另见 INT9 |
+| INT9 五项 | [`ea71b2eb`](https://github.com/zaenzhang/Lexorder-lw/commit/ea71b2eb5e386d04d53e4212c3fc0b71ad0fa983)、[`c9cf3906`](https://github.com/zaenzhang/Lexorder-lw/commit/c9cf39068eade4fa9197080bd10e401023a1993c)、[`4a57c21b`](https://github.com/zaenzhang/Lexorder-lw/commit/4a57c21b9e536c83f35333e9a177e06953610e97)、[`894489a5`](https://github.com/zaenzhang/Lexorder-lw/commit/894489a51e0854cc1e4ff73a7554f7a92ee4c1e3)、[`a3013878`](https://github.com/zaenzhang/Lexorder-lw/commit/a30138785598238d22c46542813a05825bce7e57) | §3、§5–7 |
+| BRAND-A 23 个实现/用户文档提交 | §8.1 的 10 个、§8.3 的 6 个、§8.4 的 7 个 | 已逐组列固定提交、必要调用证据与局限 |
+| BRAND-A 共享交接 | [`83b55744`](https://github.com/zaenzhang/Lexorder-lw/commit/83b5574478ef92b98683cdb9f3e765c90797fc06) | §8.2，只新增交接单，尚未修改共享实现 |
+
+上述实现/用户文档提交共 44 个，另有 1 个共享交接、32 个任务/进度记录提交，以及范围内本报告的 10 个早期分段，合计 87。已逐个以父提交对比核对 32 个记录提交的文件元数据，均仅涉及 `docs/lexorder/review/`、`integration/` 或 `dispatch/`，没有依靠提交标题漏放产品代码。之后到达的 `83b5574/d3e45ff/f8044b8` 也已查明仅为交接和品牌报告；没有新的产品修复改变 §4 的最终状态。
+
+### 9.2 本任务写入与验证边界
+
+- 本任务唯一新增文件为 `docs/lexorder/review/CODE-REVIEW-B6.md`；创建后只更新此文件。没有创建分支/PR、强推、改代码或改共享文件。
+- 已逐个读取前 11 个分段提交的文件清单，全部只有本报告；范围对比中本报告状态为 added。收尾仍用同一路径更新，最终提交 SHA 随交付回复给出。
+- 分段提交记录：[`9dca1158`](https://github.com/zaenzhang/Lexorder-lw/commit/9dca1158c046961f132bb9c93a81d918845a3270)、[`98afcd3c`](https://github.com/zaenzhang/Lexorder-lw/commit/98afcd3cce74790acd1712572b1eaec63a128c25)、[`bc7ad544`](https://github.com/zaenzhang/Lexorder-lw/commit/bc7ad544781e96b21d411c0030e75d7b1c3008f0)、[`de89859c`](https://github.com/zaenzhang/Lexorder-lw/commit/de89859c1fb27131c10b058225852623623e6b21)、[`1e917062`](https://github.com/zaenzhang/Lexorder-lw/commit/1e917062591a54d03839b35e586bd9adf8ee40a5)、[`3987d735`](https://github.com/zaenzhang/Lexorder-lw/commit/3987d735b98fc6802ca875cc9ec75005a13e8c62)、[`558d1b90`](https://github.com/zaenzhang/Lexorder-lw/commit/558d1b90d3507f850dba0a6a8644519a11048962)、[`0cc23fc9`](https://github.com/zaenzhang/Lexorder-lw/commit/0cc23fc980860c69b498865ec042a7f93d193d53)、[`ba1dce48`](https://github.com/zaenzhang/Lexorder-lw/commit/ba1dce48142dfce485b44a12cf6e04c502c84307)、[`bd5b8fba`](https://github.com/zaenzhang/Lexorder-lw/commit/bd5b8fbae20674a3eb78bb03230c2452dd561765)、[`2ea4ed68`](https://github.com/zaenzhang/Lexorder-lw/commit/2ea4ed681e0653abdc3a941ce85bda09c14f6915)。本段之后的收尾提交可从本文件历史及交付回复定位。
+- 核验以必要片段、变更、原编号、实际导入/路由、状态/修订/身份范围、三语查找、生成入口和固定 SHA 为依据。引用的文件行号属于对应固定版本，后续行号变化不影响该证据指向。
+- 没有执行项目测试、类型检查、构建、文档生成、GUI/Office/WPS、引擎、网络平台操作、发行/npm 发布、证书库操作或工单/邮件发送。合成复现步骤均未执行，不以静态推导冒充运行结果。
+- GitHub 写入结果和提交文件清单用于确认报告已进入 main；它们不构成产品测试结果。后续共享集成或缺陷修复应按新提交再复核，不能把本次关闭状态套用到尚未审查的未来改动。
+
 
 ## 进度
 
@@ -249,3 +353,9 @@ INT9 `4a57c21b9e536c83f35333e9a177e06953610e97` 到达后，已重新核对全�
 - 2026-12-07：追入 BRAND-A `c6d8d388`；B6-01 静态已关闭，B6-02 异版过滤已修但资产引用归属仍未校验，更新为部分关闭。保留初次发现的证据和后续复核，未执行包装器。
 
 - 2026-12-07：完成 §7.3、§8；覆盖到品牌 `1636e8b/798442d`，保留 D01/S04/U10 等共享边界；未把缺少的 DOCS3/BRAND-SHARED 提交预先认定已完成。正在核对最终 main 增量及报告交付。
+
+- 2026-12-07：完成 DOCS3 第五项接线和 9704082/50ea0ed/f0729e9/f1dad8c/82b8e96/80e6661 六组品牌增量；B6-03/B6-04 未关闭。最终产品快照固定为 `5b98a9c6040ee81d4f23b6050e3c4d9dc82da01d`，该快照内剩余品牌/手册增量及最终总评继续分段提交。
+
+- 2026-12-07：完成 §8.4 最后 7 组品牌实现和英文手册；共享交接 `83b5574` 与品牌收尾 `f8044b8` 已到，最终截止顺延至 `f8044b83d7e5eb83f6f8eb6687c2133eb548936a`。仅交接未落地的共享项已更新，B6-01 已关闭、B6-02 部分关闭、B6-03/04 未关闭不变。下一段提交最终总评及范围/写入核验记录。
+
+- 2026-12-07：**LW-REVIEW-B6 完成。** 最终产品截止 `f8044b83d7e5eb83f6f8eb6687c2133eb548936a`；25 个原正式编号静态已关闭，金额候选另已关闭；新问题 B6-01 已关闭、B6-02 部分关闭、B6-03/B6-04 未关闭（剩余 3 个 P2，未确认新增 P0/P1）。DOCS2/UIREVIEW2、INT9 五项、BRAND-A 23 组实现与最终共享交接均已覆盖；共享待实施/未生成/未发行边界已明确。本任务只新增并分段维护本报告，已提交 main；运行验收未执行。

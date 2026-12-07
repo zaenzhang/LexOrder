@@ -1,6 +1,6 @@
 # Calendar and deadlines
 
-Open in LegalWork: [Calendar](legalwork://app/calendar).
+Open in Lexorder: [Calendar](legalwork://app/calendar).
 
 Use Calendar to see when work is due and keep deadline records with their supporting context. Connected Google and Outlook calendars can appear alongside project work. [Scheduled tasks](scheduled-tasks.md) start assistant runs separately.
 
@@ -30,9 +30,9 @@ The manual date entry is available without a calculation skill. **Entered manual
 
 ## Save an event draft from chat
 
-In a project's chat, open the assistant's **Event draft** card and review the title, dates, times and time zone. Choose **Add to LegalWork calendar**. The action saves pending draft edits, adds the event to that project's Calendar and retains its time zone and chat link. **Added to LegalWork calendar** confirms the current draft version was saved.
+In a project's chat, open the assistant's **Event draft** card and review the title, dates, times and time zone. Choose **Add to project calendar**. The action saves pending draft edits, adds the event to that project's Calendar and retains its time zone and chat link. **Added to project calendar** confirms the current draft version was saved.
 
-After editing a previously added draft, choose **Update LegalWork calendar** to update the same event. If the draft or calendar entry changed in another window, reload and review the latest values before trying again. If the calendar entry was deleted, restore it in Calendar before updating it from the draft.
+After editing a previously added draft, choose **Update project calendar** to update the same event. If the draft or calendar entry changed in another window, reload and review the latest values before trying again. If the calendar entry was deleted, restore it in Calendar before updating it from the draft.
 
 ## Ask the assistant to calculate a deadline
 
@@ -52,8 +52,8 @@ Open the entry's history to inspect revisions. If two computers edit the same re
 
 Project **Share** controls who can access its calendar. Dated task entries also depend on sharing the project's tasks. Documents attached to calendar entries can be shared with the calendar even when general document sharing is off, so review those attachments before sharing.
 
-With a supported active subscription, **Subscribe** creates a read-only calendar URL. A project calendar has its own link; the combined calendar has a separate combined link. Copy it into the calendar application's URL-subscription feature. That app chooses when to refresh, so changes may not appear immediately. Treat the link as an access credential and use **Disable link** in the subscription dialog to revoke it.
+If your installation enables a supported third-party firm calendar-subscription service and your account has access, **Subscribe** creates a read-only calendar URL. A project calendar has its own link; the combined calendar has a separate combined link. Copy it into the calendar application's URL-subscription feature. That app chooses when to refresh, so changes may not appear immediately. Treat the link as an access credential and use **Disable link** in the subscription dialog to revoke it.
 
-Private local entries included in a subscription are copied to the service and refreshed while LegalWork runs. The latest synced copy remains available when the computer is closed. The subscription is one-way viewing, not two-way editing, meeting-invitation delivery or a CalDAV account. ICS import/export exists in the backend but is not a Calendar UI button in the inspected implementation.
+Private local entries included in a subscription are copied to the service and refreshed while Lexorder runs. The latest synced copy remains available when the computer is closed. The subscription is one-way viewing, not two-way editing, meeting-invitation delivery or a CalDAV account. ICS import/export exists in the backend but is not a Calendar UI button in the inspected implementation.
 
 Related: [Tasks](tasks-intake.md), [Projects and sharing](projects-sharing.md), [Screen map](screens.md).

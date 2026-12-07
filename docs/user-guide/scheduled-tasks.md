@@ -1,6 +1,6 @@
 # Scheduled tasks
 
-Open in LegalWork: [Scheduled](legalwork://app/scheduled).
+Open in Lexorder: [Scheduled](legalwork://app/scheduled).
 
 A scheduled task sends instructions to the assistant at a chosen time or on a recurring schedule. It differs from a task's due date and a calendar reminder. This page applies when **Scheduled** is available in navigation.
 
@@ -19,7 +19,7 @@ Changing a chat model elsewhere does not necessarily update the saved scheduled 
 
 ## When it runs
 
-These schedules run on this computer while LegalWork is open and the computer is awake. They are not hosted jobs that keep running after the computer shuts down. Files, providers and required connections must be available when the run starts.
+These schedules run on this computer while Lexorder is open and the computer is awake. They are not hosted jobs that keep running after the computer shuts down. Files, providers and required connections must be available when the run starts.
 
 After reopening, due work can run when the runtime becomes available. Missed repeated occurrences coalesce into one pending run rather than replaying every missed interval. A busy selected chat can delay delivery. Review the actual run time in history instead of treating the planned time as proof of execution.
 

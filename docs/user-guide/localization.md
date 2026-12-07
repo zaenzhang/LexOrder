@@ -1,6 +1,6 @@
 # Localization and exact UI labels
 
-Open in LegalWork: [Customization](legalwork://app/settings/shell).
+Open in Lexorder: [Customization](legalwork://app/settings/shell).
 
 ## Change the app language
 

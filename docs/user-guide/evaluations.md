@@ -1,6 +1,6 @@
 # Evaluations
 
-Open in LegalWork: [Evaluations](legalwork://app/evals).
+Open in Lexorder: [Evaluations](legalwork://app/evals).
 
 Open **Evaluations** from the main sidebar. It contains benchmark **Tasks**, **Eval runs** and **Your Leaderboard**. These benchmark tasks are separate from the firm's Tasks work list.
 
