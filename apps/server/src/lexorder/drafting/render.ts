@@ -1,6 +1,7 @@
 import { DOMParser, XMLSerializer, type Document, type Element, type Node } from "@xmldom/xmldom";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { z } from "zod";
+import { assertDraftAmountInput, createDraftAmountOutputBudget } from "./amount-output-budget.js";
 
 const wordNamespace = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const strictWordNamespace = "http://purl.oclc.org/ooxml/wordprocessingml/main";
@@ -286,14 +287,18 @@ export async function renderDocxTemplate(bytes: Uint8Array, values: DraftValues)
   if (!parts["word/document.xml"] || !parts["[Content_Types].xml"]) throw new Error("文书模板缺少 Word 文档部件");
 
   let amountFormatter: FormatAmount | undefined;
+  const amountOutputBudget = createDraftAmountOutputBudget();
   const formatAmount: FormatAmount = async (value) => {
+    assertDraftAmountInput(value);
     if (!amountFormatter) {
       const module = await import("../calc/cn-amount.js").catch(() => {
         throw new Error("金额大写组件暂不可用");
       });
       amountFormatter = async (amount) => module.toChineseUppercaseAmount(amount);
     }
-    return amountFormatter(value);
+    const uppercase = await amountFormatter(value);
+    amountOutputBudget.consume(uppercase);
+    return uppercase;
   };
   const serializer = new XMLSerializer();
   const budget = { copies: 20_000 };

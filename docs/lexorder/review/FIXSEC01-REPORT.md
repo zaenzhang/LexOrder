@@ -40,6 +40,22 @@ bun test src/lexorder/evidence/export-budget.test.ts
 
 静态核查确认候选成立：`calc/cn-amount.ts` 对金额字符串无长度限制，`spellWholeYuan` 每个非零四位组追加与其位置相关的“亿”字，长输入的大写输出可能按位数二次增长。文书 `{{cnAmount}}` 和直接计算入口均可调用该模块。后续分段将完成本任务允许的文书导出防护并明确范围外计算入口的交接，不能将仅修导出写成全部入口已关闭。
 
+### 分段 2：已接入文书导出防护
+
+- 新增 `drafting/amount-output-budget.ts`，金额原始字符串最多 128 个字符；在金额转换器的 `trim`、`BigInt` 解析和大写单位展开前拒绝超长值。空值判断仍沿用既有 `isFilled`。
+- 每次 `renderDocxTemplate` 独立分配 1 MiB 的大写金额 UTF-8 总预算；正文、页眉、页脚、重复占位符和循环共用，并在把大写内容填回 XML 前扣除预算。
+- 超限中文 `RangeError` 经既有 `drafting/service.ts` 映射为 422；渲染失败不会发布新文书或写 receipt。未修改共享路由。
+- 新增 `drafting/amount-output-budget.test.ts`，覆盖原始输入边界／空白、中文 UTF-8 精确边界、普通负数、转换前拒绝、跨部件和循环累计、独立导出重置；仅编写，未运行。
+- **剩余范围外问题：** `calc/cn-amount.ts` 以及 `/lexorder/calc/court-fee`、`/lexorder/calc/late-interest` 的直接调用路径仍需集成者接入输入与 bigint 输出限制。本任务只允许修改证据／导出模块内的非共享文件，不能将此候选标为所有入口已关闭。精确补丁和验收项见 `docs/lexorder/integration/INTEGRATION-FIXSEC01.md`。
+
+供后续获准执行时使用的命令（本轮未执行）：
+
+```sh
+cd apps/server
+bun test src/lexorder/drafting/amount-output-budget.test.ts
+```
+
 ## 进度（只追加）
 
 - 2026-12-07／分段 1：完成 SEC-01 复制前页数／引用字节预算、目录再生成与发布总量检查，新增合成回归用例；静态自审及独立源码复核完成，未运行任何测试或构建。下一步：文书金额导出预算与集成交接。
+- 2026-12-07／分段 2：证据修复已推送 `deda2fbb95039f3fb6f64467fdb8846959e919a6`；完成 DOCX 金额输入／累计输出预算、未运行回归及范围外计算入口的具体集成补丁。金额导出补丁经独立静态复核；下一步仅追加原安全审查的修复记录并核对最终推送。
