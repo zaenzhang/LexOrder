@@ -60,7 +60,7 @@ export const GOOGLE_WORKSPACE_EXTENSION_ACTIONS = [
     extensionId: GOOGLE_WORKSPACE_EXTENSION_ID,
     action: "status",
     title: "Google Workspace status",
-    description: "Check whether Google Workspace is connected and ready for LegalWork extension actions.",
+    description: "Check whether Google Workspace is connected and ready for Lexorder extension actions.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
@@ -83,7 +83,7 @@ export const GOOGLE_WORKSPACE_EXTENSION_ACTIONS = [
     extensionId: GOOGLE_WORKSPACE_EXTENSION_ID,
     action: "drive_search_files",
     title: "Search Drive files",
-    description: "Search files available to LegalWork through the connected Google Drive scope. With full Drive access enabled, this searches the entire Drive.",
+    description: "Search files available to Lexorder through the connected Google Drive scope. With full Drive access enabled, this searches the entire Drive.",
     inputSchema: {
       type: "object",
       properties: {
@@ -98,7 +98,7 @@ export const GOOGLE_WORKSPACE_EXTENSION_ACTIONS = [
     extensionId: GOOGLE_WORKSPACE_EXTENSION_ID,
     action: "drive_read_file",
     title: "Read Drive file",
-    description: "Read a Drive file available to LegalWork by file id.",
+    description: "Read a Drive file available to Lexorder by file id.",
     inputSchema: {
       type: "object",
       properties: {
@@ -112,7 +112,7 @@ export const GOOGLE_WORKSPACE_EXTENSION_ACTIONS = [
     extensionId: GOOGLE_WORKSPACE_EXTENSION_ID,
     action: "drive_update_file",
     title: "Update Drive file",
-    description: "Replace the plain text content of a Drive file available to LegalWork by file id.",
+    description: "Replace the plain text content of a Drive file available to Lexorder by file id.",
     inputSchema: {
       type: "object",
       properties: {
@@ -523,7 +523,7 @@ async function refreshGoogleWorkspaceVault(record: Record<string, unknown>) {
 async function googleWorkspaceAccessToken(config: ServerConfig): Promise<{ record: Record<string, unknown>; accessToken: string }> {
   const vault = await readGoogleWorkspaceVault(config);
   const record = googleWorkspacePrimaryRecord(vault);
-  if (!record) throw new ApiError(400, "google_workspace_not_connected", "Connect Google Workspace in LegalWork Settings to use this tool.");
+  if (!record) throw new ApiError(400, "google_workspace_not_connected", "Connect Google Workspace in Lexorder Settings to use this tool.");
   const refreshed = await refreshGoogleWorkspaceVault(record);
   const refreshedAccountId = googleWorkspaceAccountId(refreshed);
   if (refreshedAccountId) {
@@ -1105,7 +1105,7 @@ export function createGoogleWorkspaceConnectFlowManager(config: ServerConfig) {
         try {
           const flow = flows.get(flowId);
           if (!flow) {
-            await finish(googleWorkspaceCallbackPage(410, "Google Workspace connection expired", "Return to LegalWork and start connection again."));
+            await finish(googleWorkspaceCallbackPage(410, "Google Workspace connection expired", "Return to Lexorder and start connection again."));
             return;
           }
           const url = new URL(request.url ?? "/", "http://127.0.0.1");
@@ -1129,7 +1129,7 @@ export function createGoogleWorkspaceConnectFlowManager(config: ServerConfig) {
             await finish(googleWorkspaceCallbackPage(400, "Google Workspace connection failed", "Invalid OAuth callback."));
             return;
           }
-          await finish(googleWorkspaceCallbackPage(200, "Google Workspace authorization received", "You can return to LegalWork while it finishes connecting."));
+          await finish(googleWorkspaceCallbackPage(200, "Google Workspace authorization received", "You can return to Lexorder while it finishes connecting."));
           try {
             const token = await exchangeGoogleWorkspaceCode({ code, redirectUri: flow.redirectUri, verifier: flow.verifier });
             if (!isRecord(token) || typeof token.access_token !== "string") throw new Error("Google OAuth response did not include an access token.");
@@ -1151,7 +1151,7 @@ export function createGoogleWorkspaceConnectFlowManager(config: ServerConfig) {
             flow.account = account;
           } catch (exchangeError) {
             flow.status = "failed";
-            flow.error = `Google authorized LegalWork, but token exchange failed: ${exchangeError instanceof Error ? exchangeError.message : String(exchangeError)}`;
+            flow.error = `Google authorization succeeded, but token exchange failed: ${exchangeError instanceof Error ? exchangeError.message : String(exchangeError)}`;
           }
         } catch (callbackError) {
           const flow = flows.get(flowId);

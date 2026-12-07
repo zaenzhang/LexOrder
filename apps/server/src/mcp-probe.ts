@@ -1,3 +1,4 @@
+import { LEXORDER_APP_NAME } from "./lexorder-brand.js";
 /**
  * Ask a remote MCP server how it wants to be connected, before anything is
  * saved — the check the "Add custom connector" dialog shows step by step.
@@ -97,11 +98,11 @@ export async function legalworkMcpClientIdentity(probe: McpProbeResult, redirect
   const configured = options.clientMetadataUrl || process.env.LEGALWORK_MCP_CLIENT_METADATA_URL;
   if (!probe.oauth?.clientIdMetadataDocuments || !configured) return undefined;
   const url = new URL(configured);
-  if (url.protocol !== "https:" || !url.pathname || url.pathname === "/" || url.username || url.password || url.search || url.hash) throw new ApiError(400, "invalid_client_metadata", "LegalWork's OAuth client metadata must use a public HTTPS URL without credentials or query parameters.");
+  if (url.protocol !== "https:" || !url.pathname || url.pathname === "/" || url.username || url.password || url.search || url.hash) throw new ApiError(400, "invalid_client_metadata", "The configured OAuth client metadata must use a public HTTPS URL without credentials or query parameters.");
   const response = await (options.fetch || fetch)(url, { signal: AbortSignal.timeout(options.timeoutMs || 6000), redirect: "error" });
-  if (!response.ok) throw new ApiError(400, "client_metadata_unavailable", "LegalWork's OAuth client metadata could not be reached.");
+  if (!response.ok) throw new ApiError(400, "client_metadata_unavailable", "The configured OAuth client metadata could not be reached.");
   const reader = response.body?.getReader();
-  if (!reader) throw new ApiError(400, "invalid_client_metadata", "LegalWork's OAuth client metadata is empty.");
+  if (!reader) throw new ApiError(400, "invalid_client_metadata", "The configured OAuth client metadata is empty.");
   let text = "";
   let bytes = 0;
   const decoder = new TextDecoder();
@@ -110,14 +111,14 @@ export async function legalworkMcpClientIdentity(probe: McpProbeResult, redirect
       const chunk = await reader.read();
       if (chunk.done) break;
       bytes += chunk.value.length;
-      if (bytes > 64 * 1024) throw new ApiError(400, "invalid_client_metadata", "LegalWork's OAuth client metadata is too large.");
+      if (bytes > 64 * 1024) throw new ApiError(400, "invalid_client_metadata", "The configured OAuth client metadata is too large.");
       text += decoder.decode(chunk.value, { stream: true });
     }
     text += decoder.decode();
   } finally { await reader.cancel().catch(() => undefined); }
   let metadata: unknown;
-  try { metadata = JSON.parse(text); } catch { throw new ApiError(400, "invalid_client_metadata", "LegalWork's OAuth client metadata is invalid JSON."); }
-  if (!isRecord(metadata) || metadata.client_id !== configured || typeof metadata.client_name !== "string" || !Array.isArray(metadata.redirect_uris) || !metadata.redirect_uris.some(listed => listed === redirectUri || listed === portlessLoopback(redirectUri)) || metadata.token_endpoint_auth_method !== "none") throw new ApiError(400, "invalid_client_metadata", "LegalWork's OAuth client metadata must identify this URL, declare a public client and allow the exact callback used for this connection.");
+  try { metadata = JSON.parse(text); } catch { throw new ApiError(400, "invalid_client_metadata", "The configured OAuth client metadata is invalid JSON."); }
+  if (!isRecord(metadata) || metadata.client_id !== configured || typeof metadata.client_name !== "string" || !Array.isArray(metadata.redirect_uris) || !metadata.redirect_uris.some(listed => listed === redirectUri || listed === portlessLoopback(redirectUri)) || metadata.token_endpoint_auth_method !== "none") throw new ApiError(400, "invalid_client_metadata", "The configured OAuth client metadata must identify this URL, declare a public client and allow the exact callback used for this connection.");
   return configured;
 }
 
@@ -474,7 +475,7 @@ export async function registerMcpClient(input: string, options: McpProbeOptions 
   }
   const scope = options.scope ?? probe.oauth?.scopesSupported.join(" ");
   const metadata = {
-    client_name: "LegalWork",
+    client_name: LEXORDER_APP_NAME,
     redirect_uris: [options.redirectUri ?? mcpOAuthRedirectUri()],
     grant_types: ["authorization_code", "refresh_token"],
     response_types: ["code"],
@@ -510,8 +511,8 @@ export async function registerMcpClient(input: string, options: McpProbeOptions 
     return { registered: false, reason: "refused", status: response.status, message: "The sign-in provider answered without a client ID." };
   }
   const method = info.token_endpoint_auth_method ?? "none";
-  if (method !== "none" && method !== "client_secret_post") return { registered: false, reason: "unsupported", status: response.status, message: "The sign-in provider requires a client authentication method LegalWork cannot use." };
-  if (Array.isArray(info.redirect_uris) && !info.redirect_uris.includes(metadata.redirect_uris[0])) return { registered: false, reason: "refused", status: response.status, message: "The provider did not register LegalWork's callback address." };
+  if (method !== "none" && method !== "client_secret_post") return { registered: false, reason: "unsupported", status: response.status, message: "The sign-in provider requires a client authentication method this application cannot use." };
+  if (Array.isArray(info.redirect_uris) && !info.redirect_uris.includes(metadata.redirect_uris[0])) return { registered: false, reason: "refused", status: response.status, message: "The provider did not register this application's callback address." };
   // A secret the provider issued is used as the engine uses one it registered
   // itself, unless it has already expired (0 means never).
   const expiresAt = typeof info.client_secret_expires_at === "number" ? info.client_secret_expires_at : 0;
