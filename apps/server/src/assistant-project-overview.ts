@@ -34,8 +34,9 @@ export async function assistantProjectOverview(config: ServerConfig, workspace: 
     }),
     section(async () => {
       if (!await calendarVisible(config, workspace)) throw new Error("The project calendar is not shared with this account.");
-      const items = (await calendarOccurrences(config, workspace, from, to)).filter(item => item.status !== "completed" && item.status !== "done" && item.status !== "cancelled");
-      return { from, to, items: items.slice(0, 20), hasMore: items.length > 20,
+      const unavailable: string[] = [];
+      const items = (await calendarOccurrences(config, workspace, from, to, unavailable)).filter(item => item.status !== "completed" && item.status !== "done" && item.status !== "cancelled");
+      return { from, to, items: items.slice(0, 20), hasMore: items.length > 20, unavailable,
         ...(items.length > 20 ? { next: { tool: "legalwork_assistant_calendar", arguments: { projectId: workspace.id, from, to } } } : {}) };
     }),
     section(async () => {
