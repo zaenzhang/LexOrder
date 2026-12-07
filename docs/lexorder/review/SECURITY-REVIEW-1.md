@@ -7,7 +7,7 @@
 - 固定源码 SHA：`f6ade821f4c89a04dfc490676a029c0603512550`。下文源码行号和链接均指向该提交；审查期间并行进入 main 的变更不自动算作本报告已经验收。
 - 任务依据：[`full-SECREVIEW.md`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/docs/lexorder/dispatch/batch7/full-SECREVIEW.md)，已读根 `AGENTS.md`、`registration-points.md` 中相关接点；所经源码与报告父目录未发现额外 `AGENTS.md`。
 - 写入范围：仅本次新增的 `docs/lexorder/review/SECURITY-REVIEW-1.md`。后续分段提交只续写本报告，不修改共享文件、应用代码、既有报告或手册。
-- 当前状态：**分段 2 已完成：公共边界和通信适配器已核验；完整结论尚待案件导出候选及宿主分项归并。**
+- 当前状态：**分段 3 已完成：公共边界、通信适配器、桌面／WPS／sidecar 已核验；待归并已复核的证据合订问题及最终覆盖记录。**
 
 ## 1. 范围、方法与安全边界
 
@@ -65,14 +65,54 @@
 
 **未定级观察 A：外部响应仍可进一步限额。** [`express/track.ts:50–60`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/express/track.ts#L50-L60) 和 [`watch/yuandian.ts:90–113`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/watch/yuandian.ts#L90-L113) 使用 `Response.json()`，没有 OA／IM 那样的独立流式字节预算。风险前提是固定供应商失陷或异常巨量响应；本次没有建立普通用户可控制该响应的攻击链，因此不计入确认漏洞。建议复用流式预算、取消超限 body，并约束记录数量；无需白名单或人工确认。
 
-## 4. 待完成
+## 4. 已完成：桌面、WPS、引擎与模型资源
 
-- 案件材料合订输出放大候选的最终分级、重现记录与修法。
-- 桌面 IPC、WPS、sidecar 和模型资源链归并。
-- 剩余 Lexorder 模块归并、完整覆盖限制、最终提交复核。
+### 4.1 宿主操作与本地监听
+
+[`main.mjs:149–160`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/desktop/electron/main.mjs#L149-L160) 用 `guardIpcMain` 包装 IPC，[`:3157`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/desktop/electron/main.mjs#L3157) 的 desktop 通道实际经该包装器登记。[`main.mjs:1923–1956`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/desktop/electron/main.mjs#L1923-L1956) 的 Office 转换还核对 App 主框架、本机 serverBaseUrl，再从注册 workspace 解析本机目录，不直接相信 renderer 提交的根路径。
+
+[`lexorder-office-convert.mjs:195–226,233–305,329–340`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/desktop/electron/lexorder-office-convert.mjs#L195-L340) 用固定 PowerShell 与 stdin JSON 传递路径，realpath 检查案件根／源文件／输出父目录；检查普通文件、DOC/DOCX 与大小，输出 PDF 用 `wx/0600` 新建。[`:74–101`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/desktop/electron/lexorder-office-convert.mjs#L74-L101) 关闭原生宏与链接更新。[`lexorder-wps.mjs:125–140`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/desktop/electron/lexorder-wps.mjs#L125-L140) 在重新发现安装组件后匹配 appPath，再以 `shell:false` 和独立 argv 打开文件。
+
+[`runtime.mjs:1420,1476,1490–1492`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/desktop/electron/runtime.mjs#L1420-L1492) 固定嵌入服务为 `127.0.0.1`，同时配置 `corsOrigins:["*"]`。结合第 2.3 节的 bearer／host 认证，不能仅按通配 CORS 认定普通网页可无凭据读写案件。独立服务器可按用户配置改变监听地址，本次没有验证用户的实际部署参数。
+
+### 4.2 WPS 配对、静态文件和 XSS
+
+[`office-connection.ts:43–54,67–91`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/office-connection.ts#L43-L91) 校验 loopback Host、Origin／Sec-Fetch-Site 和安装凭据；Office session 保留 collaborator 身份，host 操作另有限定。[`wps-addin/server-connection.ts:12–70`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/lexorder/wps-addin/server-connection.ts#L12-L70) 在交换前移除启动 fragment，使用同源、禁止重定向的请求，不持久化安装码。
+
+[`wps-addin/document-path.ts:3–19,35–53`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/lexorder/wps-addin/document-path.ts#L3-L53) 检查案件内文件引用；[`wps-addin-root.tsx:45–61`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/lexorder/wps-addin/wps-addin-root.tsx#L45-L61) 在交给 WPS 打开前实际调用它。[`panels/cite-check-panel.tsx:48–89`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/lexorder/wps-addin/panels/cite-check-panel.tsx#L48-L89) 将引用／正文／备注放入 React 文本节点，来源链接限制 HTTP(S) 并使用 noreferrer/noopener。本轮未发现这些新增渲染路径的可执行 HTML sink。
+
+**未定级观察 B：受信任静态资源目录的链接。** [`word-addin.ts:315–358`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/word-addin.ts#L315-L358) 对解码后的路径做词法包含关系检查，再 stat／readFile，没有 realpath。若攻击者已能向安装资源根投放 symlink，可沿链接读到根外文件；但当前资源来自受信任安装包，可写者已可修改其 JS，本次没有找到更低权限的投放入口。因此不计入确认漏洞。可统一 realpath 根／目标，核对包含关系并从验证后的句柄读取；不需要名单或弹窗。未进行 Windows 重解析点竞争验证。
+
+### 4.3 sidecar 启动、案件绑定与诊断
+
+| 边界 | 固定 SHA 证据与判断 |
+| --- | --- |
+| 路由与案件 | [`engine/routes.ts:28–75`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/engine/routes.ts#L28-L75) 限可见案件、agent 当前案件、collaborator 写权限和 body；[`engine/binding.ts:44–93`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/engine/binding.ts#L44-L93) 校验 workspace、预期目录、manifest 和连接后的 case.info；[`runtime.ts:360–402`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/engine/runtime.ts#L360-L402) 校验／注入绑定 caseId，特殊建案／开案不作为普通业务调用。 |
+| 配置与可执行文件 | [`engine/host-config.ts:96–159,184–266`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/engine/host-config.ts#L96-L266) 检查单段 workspace ID、祖先 symlink、真实目录、可信可执行文件及数据目录分离，生成受限 host config 和固定 argv。 |
+| 命令参数 | [`engine/stdio.ts:35–44,94–104`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/engine/stdio.ts#L35-L104) 的 POSIX shell 文本是常量，参数只经 `"$@"`；[`engine/windows-job.ts:85–99,144–146,185–198`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/engine/windows-job.ts#L85-L198) 使用独立 executable、正确 argv 引用、固定 PowerShell 和 JSON／Base64 数据。不能因出现 `/bin/sh -c` 就认定注入。 |
+| 消息与生命周期 | [`engine/stdio.ts:219–269,294–324`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/engine/stdio.ts#L219-L324) 有消息大小、stderr 长度、请求超时及分页次数控制；Windows Job 对进程树作清理。该项为源码核验，未运行 Rust 或 Windows 真机。 |
+
+**未定级观察 C：原始引擎诊断。** [`engine/stdio.ts:82–89`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/engine/stdio.ts#L82-L89) 等路径会将原始 engineMessage／payload／diagnostic 放到错误 details。尚无被审调用链实际写入 secret 的证据，不计作已发生的令牌泄露。建议在统一错误边界脱敏敏感值、限制输出内容，并以合成密钥验证；不能依赖所有下游永远不回显凭据。
+
+### 4.4 密钥与模型链；重定向观察
+
+[`lexorder-vault-key.mjs:82–124,139–188`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/desktop/electron/lexorder-vault-key.mjs#L82-L188) 排除 Linux basic_text／unknown 后端，以 0700 目录、wx／0600 临时文件和原子发布保存系统密钥 envelope；已有 vault 丢 key 不静默重建。旧 .key 兼容和同账户工作进程环境不被本报告假定为抵御同账户任意代码执行的隔离边界。
+
+[`routes/lexorder.ts:471–475`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/routes/lexorder.ts#L471-L475) 的模型来源设置要求 host；[`model-mirrors.ts:10–24,43–54`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/model-mirrors.ts#L10-L54) 限 HTTP(S)、拒绝 URL userinfo/query/hash，重写固定模型路径，并设置 credentials:omit。[`model-offline-import.ts:8–18`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/model-offline-import.ts#L8-L18) 拒绝编码路径中的点段、斜线、反斜线及冒号。[`lexorder-model-fetch.mjs:85–121`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/desktop/electron/lexorder-model-fetch.mjs#L85-L121) 与 [`ocr/models.ts:29–56`](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/ocr/models.ts#L29-L56) 在发布前检查精确字节数和 SHA-256，非模型内容不会被当成已验证模型安装。
+
+**未定级观察 D：镜像重定向可先发出另一次 GET。** `model-mirrors.ts:43–54` 没有覆盖 fetch 默认重定向。攻击者若控制已经选用的镜像响应，可令客户端下载去其他网络目的地；模型摘要检查发生在请求之后。隔离验证使用两个临时 127.0.0.1 端口、合成 302 和原函数体，观察到 `targetGets=1`、`authorizationSeen=false`、15 字节合成返回体，摘要不匹配，外网请求为 0，进程正常退出。临时监听器在 finally 中关闭。
+
+该验证没有证明公网地址到私网的真实部署链、内部数据回传、metadata 读取、副作用或 RCE；也没有把主人主动配置私网镜像当作漏洞。因此该项不并入确认漏洞计数。建议显式处理有限次数重定向、每跳核对协议与解析后的地址类别，阻止公网源暗中转入本机／链路本地目标，并保留用户主动配置私网源的能力；不添加域名白名单或人工确认。
+
+## 5. 待完成
+
+- 将已独立复核的证据合订输出放大列为中危，并附有界验证和修法。
+- 汇总其余案件模块与配置／资源／同步面的覆盖；核对分级结论和本次实际提交差异。
 
 ## 进度（只追加）
 
 - 2026-12-07／分段 1：完成任务与基线固定、范围映射、公共 realpath／元数据链接检查、HTTP 与 agent 案件边界核验；仅新增本报告并推送 main。下一步完成案件文件、适配器与宿主分项。
 
 - 2026-12-07／分段 2：完成 OA、邮箱、企业群、微信、短信、快递、监测和日历导入的输入—鉴权—操作链核验；记录现有防护和未定级响应预算观察，续写本报告并推送 main。前段提交：`654cf40289fa5d865496b9b74eaeffdff0c74454`。
+
+- 2026-12-07／分段 3：完成 desktop IPC、Office 转换、WPS、sidecar、Vault 与模型来源链；归档未定级观察和隔离重定向验证，续写本报告并推送 main。前段提交：`f275db9d64dbc071f5f65f9f94d4eac48023d247`。
