@@ -969,3 +969,10 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | `apps/app/src/lexorder/correspondence/import-result.tsx` / importError | 复核已有中文上下文保留Zod、修订冲突和邮件发送不确定的原始详情，无需重复修改。 |
 | `docs/user-guide-zh/{04-evidence,13-redaction,14-billing,16-engine-workbench,17-mail-wechat,20-wps-addin}.md` 及同名帮助副本 | 按当前源码补齐搜索/键盘/重试、批次读取、金额和保存下载反馈、核引读取状态、邮箱焦点和WPS进度说明；保留B5、日历附件和既有手册内容。 |
 | `INTEGRATION-UIREVIEW2.md` | 更新实际接线状态，修正过期锁版本与引擎去重片段；§10仍为后续交互建议，本轮不展开。 |
+
+## LW-INT9 · FIXSEC01 金额与导出预算接续（2026-12-07）
+
+| 文件/位置 | 接入内容 |
+| --- | --- |
+| `apps/server/src/lexorder/calc/cn-amount.ts` / schema、yuanToFen、formatCnAmount | 原始金额128字符及计算结果绝对分值小于10^130；两条计算路由沿用原注册和中文400，无新增工具、权限或i18n键。 |
+| `docs/user-guide-zh/{03-deadlines,04-evidence,05-drafting}.md` 及同名帮助副本 | 补齐直接计算、单卷条目/页数/字节、旧目录再生成及文书金额累计预算说明；保留原材料和历史导出。 |
