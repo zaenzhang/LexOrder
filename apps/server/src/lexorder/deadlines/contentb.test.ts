@@ -39,7 +39,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  if (previousResourcesPath === undefined) delete process.resourcesPath;
+  if (previousResourcesPath === undefined) Reflect.deleteProperty(process, "resourcesPath");
   else process.resourcesPath = previousResourcesPath;
   await rm(temporaryRoot, { recursive: true, force: true });
 });

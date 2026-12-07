@@ -142,12 +142,13 @@ test("the execution group is optional but partial, malformed and out-of-range co
   expect(readEngineExecution({})).toBeUndefined();
   expect(readEngineExecution(executionEnvironment(1))?.goose).toMatchObject({ timeoutSeconds: 1, extractionConcurrency: 4 });
   expect(readEngineExecution(executionEnvironment(600))?.goose.timeoutSeconds).toBe(600);
-  for (const environment of [
+  const invalidEnvironments: Readonly<Record<string, string>>[] = [
     { LEXORDER_ENGINE_TARGET_JSON: executionEnvironment().LEXORDER_ENGINE_TARGET_JSON },
     { LEXORDER_ENGINE_GOOSE_JSON: executionEnvironment().LEXORDER_ENGINE_GOOSE_JSON },
     { ...executionEnvironment(), LEXORDER_ENGINE_TARGET_JSON: "{" },
     executionEnvironment(0), executionEnvironment(601),
-  ]) {
+  ];
+  for (const environment of invalidEnvironments) {
     await expect(Promise.resolve().then(() => readEngineExecution(environment)))
       .rejects.toMatchObject({ code: "lexorder_engine_execution_configuration" });
   }
