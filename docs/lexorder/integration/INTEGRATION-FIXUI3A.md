@@ -42,6 +42,28 @@ import { NotifySection } from "@/lexorder/notify/notify-section-fixui3a";
 
 源码基线：`notify-section.tsx` blob `bbc5f76b14fed2071d51843d8850f2d3b7fa028e`。
 
+
+## IM-01 / IM-02 / IM-03（已交付）
+
+在 `apps/app/src/react-app/domains/workspace/project-home.tsx` 将案件企业应用导入及调用调整为：
+
+```tsx
+import { NotifyAppsMatterPanel } from "@/lexorder/notify/apps-section-fixui3a";
+
+// 沿用案件页已有的文件打开能力：
+<NotifyAppsMatterPanel client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />
+```
+
+同目录新增 `apps-state-fixui3a.ts` 为内部依赖。`shell-view` 中现有 `NotifyAppsSection` 导入/调用无须变更；新版也直接 re-export 原设置组件，未复制未受影响的设置页。
+
+- 状态键为连接 baseUrl、credentialScope、workspaceId、平台；纯内存 QueryClient 状态，disabled 查询不自动发请求。平台稳定挂载，离开后操作仍写回发起范围，返回恢复进度/回执，不自动重发，不把离开理解成远端回滚。范围限当前 QueryClient 生命周期，不承诺应用重启恢复。
+- 预览携带发起时设置 revision。当前 revision 不同即明确失效（含迟到响应），保留查询条件和已有同步/导入回执；导入回执绑定 snapshotId 与群/页码，避免另一页被误标已导入。旧同步关联继续使用原 expectedRevision，由既有服务端冲突合同处理。
+- 两个打开按钮使用现有 `{ kind: "file", name, path }` 案件相对路径合同；保留路径文字，不拼绝对路径。
+- 已知消息类型中文显示，未知显示“其他类型（原值）”。只有飞书非 text、且精确匹配适配器生成的占位说明才翻译展示；原文、rawContent、来源 JSON、导入请求不改。
+- 合成复核：群 ID/时间/页码填读后切平台返回；同步 pending 时离开再返回；设置 revision 更新并让旧读取迟到，确认提示失效；导入后直接打开两份材料；核对 text/image/post/未知类型及原始内容。未执行。
+
+源码基线：`notify/apps-section.tsx` blob `94b547d4262969be3f582045944b574a7ee4934c`；`project-home.tsx` 读取时 blob `8ebbba53ac94064ea3a1a459c34b47bdd744203f`。入口有并行改动时保留其他修改，仅替换上述 import 并传原回调。
+
 ## 后续小节
 
-BIL、IM 的接线随各组提交补充。进度与实际代码提交 SHA 见 [FIXUI3A-REPORT.md](../review/FIXUI3A-REPORT.md)。
+BIL 的接线随该组提交补充。进度与实际代码提交 SHA 见 [FIXUI3A-REPORT.md](../review/FIXUI3A-REPORT.md)。
