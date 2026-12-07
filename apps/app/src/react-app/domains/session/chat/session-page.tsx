@@ -27,6 +27,10 @@ import { useSearchNavigation } from "@/react-app/shell/search-navigation";
 import { ProjectReviews } from "../../reviews/project-reviews";
 import { ProjectsPage } from "../../workspace/projects-page";
 import { ProjectHome } from "../../workspace/project-home";
+import { CaseToolsPage } from "@/lexorder/case-tools-page";
+import { CaseToolReturnBar } from "@/lexorder/case-tools-controller";
+import { TaskSessionReturnBar } from "../../tasks/task-session-return";
+import { sameCaseToolScope, useCaseTools } from "@/lexorder/case-tools";
 import { ProjectPersonalisationProvider } from "../../workspace/project-personalisation-modal";
 import { EngineProjectRecovery } from "../../workspace/engine-project-approval";
 /** @jsxImportSource react */
@@ -774,6 +778,13 @@ export function SessionPage(props: SessionPageProps) {
     preserveSidePanelOnPanelOpenRef.current = true;
     setCurrentSidePanel("panel");
   }, [downloadOpenTarget, openTab, panelStateSessionId, props.selectedWorkspaceDisplay.workspaceType, props.selectedWorkspaceRoot, setCurrentSidePanel]);
+  const caseToolFile = useCaseTools(state => state.file);
+  useEffect(() => {
+    if (!caseToolFile || !sameCaseToolScope(caseToolFile.scope, { projectId: props.selectedWorkspaceId, workspaceId: props.runtimeWorkspaceId, client: props.legalworkServerClient })) return;
+    if (useCaseTools.getState().file?.id !== caseToolFile.id) return;
+    useCaseTools.setState({ file: null });
+    openWorkspaceFileEntry(caseToolFile.entry, true);
+  }, [caseToolFile, props.selectedWorkspaceId, props.runtimeWorkspaceId, props.legalworkServerClient, openWorkspaceFileEntry]);
   const searchTarget = useSearchNavigation(state => state.target);
   useEffect(() => {
     if (searchTarget?.kind !== "files" || !searchTarget.path || searchTarget.workspaceId !== props.selectedWorkspaceId || !props.projectPage) return;
@@ -1236,7 +1247,9 @@ export function SessionPage(props: SessionPageProps) {
     onRename={props.onRenameSession ? openRenameModal : undefined}
     onDelete={props.onDeleteSession ? id => { setSessionActionId(id); setDeleteOpen(true); } : undefined}
     onArchive={props.onArchiveSession}
-  /> : view === "calendar" ? props.projectCalendarView : view === "tasks" ? renderProjectTasks(false, inWorkspace) : view === "home" ? (
+  /> : view === "tools" ? props.legalworkServerClient && props.runtimeWorkspaceId ? <CaseToolsPage
+    key={props.selectedWorkspaceId} client={props.legalworkServerClient} workspaceId={props.runtimeWorkspaceId} projectId={props.selectedWorkspaceId} onOpenFile={openWorkspaceFileEntry}
+  /> : <p className="p-6">{t("projects.connecting")}</p> : view === "calendar" ? props.projectCalendarView : view === "tasks" ? renderProjectTasks(false, inWorkspace) : view === "home" ? (
     props.legalworkServerClient && props.runtimeWorkspaceId ? <ProjectHome
       key={props.selectedWorkspaceId}
       client={props.legalworkServerClient}
@@ -1332,6 +1345,8 @@ export function SessionPage(props: SessionPageProps) {
     <ProjectFileProvider groups={props.fileWorkspaceGroups ?? listedSessionGroups} client={props.environmentClient ?? null} createChat={props.sidebar.onCreateChatInWorkspace}>
     <ProjectPersonalisationProvider groups={listedSessionGroups} client={props.environmentClient ?? null}>
     <div className="lw-window-frame flex h-full min-h-0 flex-col text-dls-text">
+      <CaseToolReturnBar />
+      <TaskSessionReturnBar client={props.legalworkServerClient ?? null} workspaceId={props.runtimeWorkspaceId ?? null} sessionId={props.selectedSessionId} relayClient={props.environmentClient} />
       <SidebarProvider
         open={chatSidebarOpen}
         onOpenChange={assistantActive ? undefined : setSidebarOpen}

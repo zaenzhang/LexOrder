@@ -33,7 +33,7 @@
     "subtitle": { "sizePt": 14, "linePt": 25, "align": "center", "keepNext": true },
     "table": { "sizePt": 12, "linePt": 19, "align": "left" },
     "letterhead": { "sizePt": 20, "linePt": 28, "align": "center", "afterPt": 6, "bold": true, "keepNext": true },
-    "signature": { "sizePt": 14, "linePt": 25, "align": "right" }
+    "signature": { "sizePt": 14, "linePt": 25, "align": "right", "keepLines": true }
   },
   "pageNumber": { "sizePt": 12, "position": "center", "prefix": "— ", "suffix": " —" }
 }

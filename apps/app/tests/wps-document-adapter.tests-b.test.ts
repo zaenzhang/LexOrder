@@ -70,7 +70,7 @@ test("CRLF, empty paragraphs, table markers and vertical tabs retain native cita
   const host = fixture("前言\r\n\r\n依据\u0007《合成法》第一条\v结束");
   const snapshot = await readDocumentSnapshot();
   expect(snapshot).toEqual({
-    documentKey: "file:/synthetic/case-a/synthetic.docx", bodyStart: 11,
+    documentKey: "file:/synthetic/case-a/synthetic.docx", documentPath: "/synthetic/case-a/synthetic.docx", bodyStart: 11,
     rawText: "前言\r\n\r\n依据\u0007《合成法》第一条\v结束", text: "前言\n\n依据\t《合成法》第一条\n结束",
   });
   await locateCitation(snapshot, citation("《合成法》第一条", { paragraph: 3, start: 3, end: 11 }));
@@ -104,6 +104,18 @@ test("another case with identical text cannot use the first case's snapshot", as
   await expect(locateCitation(snapshot, citation("《合成法》第一条", { paragraph: 1, start: 2, end: 10 })))
     .rejects.toThrow("当前文档或正文已变化");
   expect(host.ranges).toEqual([]);
+});
+
+test("two unsaved WPS documents with the same name and text never share a snapshot identity", async () => {
+  const host = fixture();
+  host.document.Path = "";
+  host.document.FullName = "synthetic.docx";
+  const first = await readDocumentSnapshot();
+  expect(first.documentPath).toBeUndefined();
+  host.app.ActiveDocument = { ...host.document };
+  const second = await readDocumentSnapshot();
+  expect(second.documentKey).not.toBe(first.documentKey);
+  expect(await isSnapshotCurrent(first)).toBe(false);
 });
 
 test("a shifted body start invalidates native coordinates even when text is unchanged", async () => {

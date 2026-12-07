@@ -1,6 +1,10 @@
 import { FinanceLedgerPage } from "@/lexorder/ledger/finance-ledger-page";
-import { SmsInbox } from "@/lexorder/sms/sms-inbox";
+import { CaseToolsController, OPEN_TRIAL_PRACTICE_EVENT } from "@/lexorder/case-tools-controller";
 import { TodayPage } from "@/lexorder/watch/today-page";
+import { requestCaseTool, type CaseToolContext } from "@/lexorder/case-tools";
+import { TrialPractice } from "@/lexorder/practice/trial-practice";
+import type { TrialPracticeReference, TrialPracticeStep } from "@legalwork/types/lexorder-trial-practice";
+import { SmsInbox } from "@/lexorder/sms/sms-inbox";
 import { p6Text } from "@/lexorder/p6-ui";
 import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { workspaceFileRoot } from "@legalwork/types/workspace";
@@ -2487,12 +2491,60 @@ export function SessionRoute() {
     if (id) useComposerStateStore.getState().setDraft(id,
       `请按 cn-court-sms 技能识别以下法院短信，给出供我核对的字段和依据。短信原文如下。\n\n${rawText}`);
   };
+  const initialCalendarItem = useMemo(() => {
+    const search = new URLSearchParams(location.search), id = search.get("item"), day = search.get("day");
+    return id && day ? { id, day } : undefined;
+  }, [location.search]);
   const homeEntryProjectId = routeWorkspaceId || homeProjectIdFromSearch(location.search);
+  const [practiceProjectId, setPracticeProjectId] = useState<string | null>(null);
+  const practiceWorkspace = workspaces.find(workspace => workspace.id === practiceProjectId);
+  const practiceEndpoint = practiceWorkspace ? resolveWorkspaceEndpoint(practiceWorkspace, { baseUrl, token, hostToken }) : null;
+  useEffect(() => {
+    const intent = local.prefs.trialPracticePending;
+    if (onboardingStage !== "done" || !intent || selectedWorkspaceId !== intent.workspaceId || !selectedWorkspaceEndpoint) return;
+    local.setPrefs(previous => ({ ...previous, trialPracticePending: null }));
+    setPracticeProjectId(intent.workspaceId);
+  }, [onboardingStage, local.prefs.trialPracticePending, selectedWorkspaceId, selectedWorkspaceEndpoint, local.setPrefs]);
+  useEffect(() => {
+    const open = (event: Event) => {
+      if (!(event instanceof CustomEvent) || !event.detail || typeof event.detail !== "object" || !("projectId" in event.detail) || typeof event.detail.projectId !== "string") return;
+      if (workspaces.some(workspace => workspace.id === event.detail.projectId)) setPracticeProjectId(event.detail.projectId);
+    };
+    window.addEventListener(OPEN_TRIAL_PRACTICE_EVENT, open);
+    return () => window.removeEventListener(OPEN_TRIAL_PRACTICE_EVENT, open);
+  }, [workspaces]);
+  const practiceContext = (): CaseToolContext => {
+    if (!practiceWorkspace || !practiceEndpoint) throw new Error("演练案件当前不可连接，请重新打开。");
+    return { projectId: practiceWorkspace.id, workspaceId: practiceEndpoint.workspaceId, serverUrl: practiceEndpoint.client.baseUrl, credentialScope: practiceEndpoint.client.credentialScope };
+  };
+  const startPracticeStep = (step: TrialPracticeStep) => {
+    const context = practiceContext();
+    const document = step.results.find(reference => reference.kind === "file");
+    const source = step.results.find(reference => reference.kind === "sms" || reference.kind === "calendar");
+    requestCaseTool(step.id === "deadline" ? "sms" : step.id, { ...context,
+      document: step.id === "cite" && document ? { path: document.path, expectedSha256: document.sha256 } : undefined,
+      smsId: source?.smsId, candidateId: source?.candidateId, smsText: step.smsText,
+    }, { href: location.pathname + location.search, practice: true });
+  };
+  const openPracticeResult = (reference: TrialPracticeReference) => {
+    const context = practiceContext();
+    const origin = { href: location.pathname + location.search, practice: true };
+    if (reference.kind === "file") requestCaseTool(reference.exportId ? "evidence" : "draft", { ...context, document: { path: reference.path, expectedSha256: reference.sha256 }, openDocument: true }, origin);
+    else if (reference.kind === "cite-report") requestCaseTool("cite", { ...context, sessionId: reference.sessionId, reportId: reference.reportId }, origin);
+    else requestCaseTool("sms", { ...context, smsId: reference.smsId, candidateId: reference.candidateId,
+      calendar: reference.kind === "calendar" ? { itemId: reference.itemId, day: reference.date } : undefined }, origin);
+  };
   const homeDefaultProjectId = sidebarWorkspaces.find(workspace => workspace.id === selectedWorkspaceId)?.id
     ?? sidebarWorkspaces.find(workspace => workspace.id === readLastProjectId())?.id
     ?? sidebarWorkspaces[0]?.id ?? null;
   const homeInitialProjectId = homeEntryProjectId ?? (new URLSearchParams(location.search).get("assistant") === "1" ? null : homeDefaultProjectId);
   const [homeProjectId, setHomeProjectId] = useState<string | null>(homeInitialProjectId);
+  const homeCaseContext = useMemo<CaseToolContext>(() => {
+    if (!homeProjectId) return {};
+    const workspace = workspaces.find(value => value.id === homeProjectId);
+    const endpoint = workspace ? resolveWorkspaceEndpoint(workspace, { baseUrl, token, hostToken }) : null;
+    return endpoint ? { projectId: homeProjectId, workspaceId: endpoint.workspaceId, serverUrl: endpoint.client.baseUrl, credentialScope: endpoint.client.credentialScope } : { projectId: homeProjectId };
+  }, [homeProjectId, workspaces, baseUrl, token, hostToken]);
   const visibleWorkdayProject = workdayProjectForRoute(location.pathname, {
     homeProjectId: homePage ? homeProjectId : undefined,
     routeWorkspaceId,
@@ -2635,8 +2687,13 @@ export function SessionRoute() {
       workspaces={workspaces}
       baseUrl={baseUrl}
       token={token}
+      hostToken={hostToken ?? undefined}
       onOpenSession={navigateToWorkspaceSession}
     >
+    <CaseToolsController workspaces={projectPickerWorkspaces.filter(workspace => workspace.preset !== "wiki" && workspace.preset !== "main-assistant")} baseUrl={baseUrl} token={token} hostToken={hostToken ?? undefined}
+      onCreateSession={handleCreateChatInWorkspace} onAskSmsAssistant={input => void askSmsAssistant(input)} />
+    {practiceEndpoint && <TrialPractice client={practiceEndpoint.client} workspaceId={practiceEndpoint.workspaceId} open
+      onOpenChange={open => { if (!open) setPracticeProjectId(null); }} onStartStep={startPracticeStep} onOpenResult={openPracticeResult} />}
     {opencodeClient && selectedWorkspaceEndpoint && opencodeBaseUrl && selectedWorkspaceServerToken ? (
       <ReactSessionRuntime
         assistantActive={assistantActive}
@@ -2870,13 +2927,13 @@ export function SessionRoute() {
           );
         } finally { recordingSessionStarting.current = false; }
       }}
-      projectCalendarView={<CalendarView projectId={selectedWorkspaceId} projectName={selectedWorkspace?.displayNameResolved || selectedWorkspaceId} client={selectedWorkspaceEndpoint?.client ?? client} personalClient={client} workspaceId={selectedWorkspaceEndpoint?.workspaceId ?? selectedWorkspaceId} />}
+      projectCalendarView={<CalendarView initialItem={initialCalendarItem} projectId={selectedWorkspaceId} projectName={selectedWorkspace?.displayNameResolved || selectedWorkspaceId} client={selectedWorkspaceEndpoint?.client ?? client} personalClient={client} workspaceId={selectedWorkspaceEndpoint?.workspaceId ?? selectedWorkspaceId} />}
       projectTasksView={(embedded, inWorkspace) =>
         <TasksPane embedded={embedded} onViewAll={() => navigate(workspaceTasksRoute(selectedWorkspaceId))} client={selectedWorkspaceEndpoint?.client ?? client} workspaceId={selectedWorkspaceEndpoint?.workspaceId ?? selectedWorkspaceId} projectId={selectedWorkspaceEndpoint?.workspaceId ?? selectedWorkspaceId} detailMode={inWorkspace ? "panel" : "inline"} onOpenInProject={(projectId, task) => {
           const route = openTaskProject({ projectId, task, workspaces, sourceBaseUrl: (selectedWorkspaceEndpoint?.client ?? client)?.baseUrl, localServer: { baseUrl, token }, panels: usePanelTabStore.getState() });
           if (route) navigate(route);
           else toast.error(t("tasks.linked_project_unavailable"));
-        }} baseUrl={baseUrl} token={token} workspaces={sidebarWorkspaces} defaultModel={local.prefs.defaultModel} onOpenSession={(workspaceId, sessionId) => navigateToWorkspaceSession(workspaceId, sessionId)} />
+        }} baseUrl={baseUrl} token={token} hostToken={hostToken ?? undefined} workspaces={sidebarWorkspaces} defaultModel={local.prefs.defaultModel} onOpenSession={(workspaceId, sessionId) => navigateToWorkspaceSession(workspaceId, sessionId)} />
       }
       onStartProjectRecording={() => {
         const recorder = useRecorderStore.getState();
@@ -2955,6 +3012,7 @@ export function SessionRoute() {
             workspaces={sidebarWorkspaces}
             assistantProfile={assistant.data?.profile}
             projectId={homeProjectId}
+            caseContext={homeCaseContext}
             onCreateProject={() => {
               setSelectCreatedProjectForHome(true);
               setCreateWorkspaceError(null);
@@ -2989,6 +3047,7 @@ export function SessionRoute() {
             workspaceId={selectedWorkspaceId}
             baseUrl={baseUrl}
             token={token}
+            hostToken={hostToken ?? undefined}
             workspaces={sidebarWorkspaces}
             defaultModel={local.prefs.defaultModel}
             openTask={openTask}

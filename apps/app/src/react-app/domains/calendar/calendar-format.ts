@@ -1,7 +1,15 @@
 import type { CalendarItem, CalendarOccurrence } from "@legalwork/types/calendar";
+import { CalendarDaySchema, CalendarValueSchema } from "@legalwork/types/calendar";
 import { currentLocale, t } from "@/i18n";
 
 export type CalendarViewMode = "day" | "week" | "month" | "agenda";
+
+export function calendarValueDay(value: string | null | undefined): string | null {
+  const parsed = CalendarValueSchema.safeParse(value);
+  if (!parsed.success) return null;
+  const day = CalendarDaySchema.safeParse(parsed.data.slice(0, 10));
+  return day.success ? day.data : null;
+}
 
 export function calendarDay(day: Date) {
   return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;

@@ -1,17 +1,20 @@
 import { useId, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { LegalworkServerError, type LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   CITE_CHECK_MAX_TEXT, CiteCheckInputSchema,
-  type CiteCheckReport, type CiteCheckRow, type CiteCheckVerification,
+  type CiteCheckReport, type CiteCheckRow, type CiteCheckVerification, type CiteCheckHostSource,
 } from "@legalwork/types/lexorder-cite-check";
 import {
   downloadCiteCheckReport, getCiteCheckReport, submitCiteCheck, updateCiteCheckRow,
 } from "@/lexorder/cite-check/cite-check-client";
 import type { WpsDocumentSnapshot } from "../wps";
 import { panelError, usePanelLifetime } from "./panel-shared";
+import { matchesCiteCheckHostSnapshot } from "@/lexorder/cite-check/input-snapshot";
+import { CiteCheckReportHistory, CiteCheckReportSource, citeCheckHistoryKey } from "@/lexorder/cite-check/report-source";
 
 export type CiteCheckPanelProps = {
   client: LegalworkServerClient;
@@ -89,6 +92,7 @@ export function CiteCheckPanel(props: CiteCheckPanelProps) {
 }
 
 function CiteCheckPanelScope({ client, workspaceId, sessionId, onReadSnapshot, onIsSnapshotCurrent, onLocateCitation }: CiteCheckPanelProps) {
+  const queryClient = useQueryClient();
   const alive = usePanelLifetime();
   const id = useId();
   const [asOf, setAsOf] = useState("");
@@ -101,12 +105,27 @@ function CiteCheckPanelScope({ client, workspaceId, sessionId, onReadSnapshot, o
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [page, setPage] = useState(0);
+  const [selectedReportId, setSelectedReportId] = useState<string>();
   const scope = { client, workspaceId, sessionId };
   const ready = Boolean(workspaceId && sessionId);
   const report = view.report;
   const pages = Math.max(1, Math.ceil(report.rows.length / rowsPerPage));
   const currentPage = Math.min(page, pages - 1);
   const shownRows = report.rows.slice(currentPage * rowsPerPage, (currentPage + 1) * rowsPerPage);
+
+  function hostSource(snapshot: WpsDocumentSnapshot): CiteCheckHostSource {
+    return { kind: "host_body", host: "wps", documentKey: snapshot.documentKey,
+      ...(snapshot.documentPath ? { documentPath: snapshot.documentPath } : {}) };
+  }
+
+  async function bindCurrentBody(result: CiteCheckReport) {
+    const snapshot = await onReadSnapshot();
+    const matched = await matchesCiteCheckHostSnapshot(result, scope, hostSource(snapshot), snapshot.text);
+    const current = matched && await onIsSnapshotCurrent(snapshot);
+    if (!alive.current) return;
+    setView({ report: result, snapshot: current ? snapshot : null });
+    setFreshness(current ? "current" : "unbound");
+  }
 
   async function perform(kind: Operation, action: () => Promise<void>) {
     if (busy.current || !ready) return;
@@ -133,47 +152,48 @@ function CiteCheckPanelScope({ client, workspaceId, sessionId, onReadSnapshot, o
       if (snapshot.text.length > CITE_CHECK_MAX_TEXT) {
         throw new Error(`当前正文有 ${snapshot.text.length.toLocaleString("zh-CN")} 个字符，超过每次 ${CITE_CHECK_MAX_TEXT.toLocaleString("zh-CN")} 个字符的限额。请拆分文档后核对；本次未截取或提交正文。`);
       }
-      const input = CiteCheckInputSchema.safeParse({ kind: "text", text: snapshot.text, ...(asOf ? { asOf } : {}) });
-      if (!input.success || input.data.kind !== "text") throw new Error("请填写有效的版本核对日期，或留空使用北京时间当天。");
+      const input = CiteCheckInputSchema.safeParse({ kind: "text", text: snapshot.text, source: hostSource(snapshot), ...(asOf ? { asOf } : {}) });
+      if (!input.success || input.data.kind !== "text") throw new Error("请填写有效的版本核对日期，或留空先用案件日期，再用北京时间当天。");
       const result = await submitCiteCheck(scope, input.data);
       if (!alive.current) return;
-      setView({ report: result, snapshot });
+      setView({ report: result, snapshot: null });
+      if (result.status !== "unchecked") setSelectedReportId(result.id);
+      await queryClient.invalidateQueries({ queryKey: citeCheckHistoryKey(scope) });
       setPage(0);
       setFreshness("unknown");
       try {
-        const current = await onIsSnapshotCurrent(snapshot);
-        if (alive.current) setFreshness(current ? "current" : "changed");
+        await bindCurrentBody(result);
       } catch {
         if (alive.current) setNotice("核对结果已保存。暂时无法检查当前文档是否仍与读取时相同，请恢复文档后检查状态。");
       }
     });
   }
 
-  async function loadPrevious() {
+  async function loadPrevious(reportId?: string) {
     await perform("loading", async () => {
-      const result = await getCiteCheckReport(scope);
+      const result = await getCiteCheckReport(scope, undefined, reportId);
       if (!alive.current) return;
       setView({ report: result, snapshot: null });
       setFreshness("unbound");
       setPage(0);
+      setSelectedReportId(result.status === "unchecked" ? undefined : result.id);
+      try { await bindCurrentBody(result); }
+      catch { if (alive.current) setNotice("报告已打开，但未读取到当前 WPS 正文。恢复文档后可点击「检查文档是否已变更」重新比对。"); }
     });
   }
 
   async function refreshFreshness() {
-    const snapshot = view.snapshot;
-    if (!snapshot) return;
     await perform("refreshing", async () => {
       setFreshness("unknown");
-      const current = await onIsSnapshotCurrent(snapshot);
-      if (alive.current) setFreshness(current ? "current" : "changed");
+      await bindCurrentBody(report);
     });
   }
 
   async function locate(row: CiteCheckRow) {
-    const snapshot = view.snapshot;
-    if (!snapshot) return;
     await perform("locating", async () => {
-      const current = await onIsSnapshotCurrent(snapshot);
+      const snapshot = await onReadSnapshot();
+      const current = await matchesCiteCheckHostSnapshot(report, scope, hostSource(snapshot), snapshot.text)
+        && await onIsSnapshotCurrent(snapshot);
       if (!alive.current) return;
       setFreshness(current ? "current" : "changed");
       if (!current) throw new Error("文档已切换或正文已修改，请重新核对后再定位。");
@@ -214,7 +234,7 @@ function CiteCheckPanelScope({ client, workspaceId, sessionId, onReadSnapshot, o
         <Label htmlFor={`${id}-date`}>版本核对日期（可选）</Label>
         <Input id={`${id}-date`} type="date" value={asOf} disabled={operation !== null}
           aria-describedby={`${id}-date-hint`} onChange={event => setAsOf(event.target.value)} />
-        <p id={`${id}-date-hint`} className="text-xs text-muted-foreground">留空使用北京时间当天。每次最多核对 {CITE_CHECK_MAX_TEXT.toLocaleString("zh-CN")} 个字符。</p>
+        <p id={`${id}-date-hint`} className="text-xs text-muted-foreground">留空先用案件的资料核对日期；案件未设置时，使用北京时间当天。每次最多核对 {CITE_CHECK_MAX_TEXT.toLocaleString("zh-CN")} 个字符。</p>
       </div>
       <Button type="submit" disabled={!ready || operation !== null}>{operation === "checking" ? "正在核对…" : "核对当前正文"}</Button>
     </form>
@@ -224,6 +244,7 @@ function CiteCheckPanelScope({ client, workspaceId, sessionId, onReadSnapshot, o
       {report.status !== "unchecked" && <Button type="button" variant="outline" size="sm" disabled={operation !== null}
         onClick={() => void exportReport()}>导出 Excel</Button>}
     </div>
+    <CiteCheckReportHistory scope={scope} reportId={selectedReportId} onSelect={id => void loadPrevious(id)} disabled={operation !== null} />
     {operation && <p role="status" className="text-sm text-muted-foreground">{operationLabels[operation]}</p>}
     {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
     {notice && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}
@@ -231,13 +252,14 @@ function CiteCheckPanelScope({ client, workspaceId, sessionId, onReadSnapshot, o
       <div className="grid gap-2 rounded-[var(--lw-radius-lg)] border p-3 text-sm">
         <p className="font-medium" role="status">{report.status === "no_references" ? "核对过但没找到引用。" : `核对过并有结果，共 ${report.rows.length} 条引用。`}</p>
         <p className="text-xs text-muted-foreground">版本核对日期：{report.asOf} · 核对时间：{new Date(report.checkedAt).toLocaleString("zh-CN")}</p>
+        <CiteCheckReportSource report={report} />
         <p className="text-xs text-muted-foreground">{freshness === "unbound"
-          ? "这是本对话保存的结果，尚未与当前 WPS 文档绑定。重新核对当前正文后可定位。"
+          ? "这份报告与当前 WPS 正文尚未匹配。可以重新核对当前正文，或恢复原文档后检查版本；不能据此认定保存文件已核对。"
           : freshness === "changed" ? "文档已切换或正文已修改，以下保留的是上次快照结果，请重新核对。"
           : freshness === "unknown" ? "尚未确认当前文档是否与读取时相同。定位前会再次检查。"
           : "结果绑定本次读取的正文快照；后续修改正文后请重新核对。"}</p>
-        {view.snapshot && <Button type="button" size="sm" variant="ghost" disabled={operation !== null}
-          onClick={() => void refreshFreshness()}>检查文档是否已变更</Button>}
+        <Button type="button" size="sm" variant="ghost" disabled={operation !== null}
+          onClick={() => void refreshFreshness()}>检查文档是否已变更</Button>
       </div>
       {shownRows.length > 0 && <ol start={currentPage * rowsPerPage + 1} className="grid gap-3">
         {shownRows.map(row => <li key={row.id} className="grid min-w-0 gap-3 rounded-[var(--lw-radius-lg)] border p-3">

@@ -1,0 +1,51 @@
+import { useId, useRef } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { TaskSuggestionCard } from "@/components/chat/task-suggestion-card";
+import { Button } from "@/components/ui/button";
+import { SectionHeading } from "@/react-app/design-system/surface";
+import { caseTools, caseToolOrigin, requestCaseTool, type CaseTool, type CaseToolContext } from "./case-tools";
+import "./case-tool-cards.css";
+
+export function CaseToolCards({ context, directory = false }: { context: CaseToolContext; directory?: boolean }) {
+  const id = `case-tools-${encodeURIComponent(JSON.stringify([directory ? "directory" : context.sessionId ? "session" : "home", context.projectId ?? context.workspaceId ?? "choose", context.sessionId ?? ""]))}`;
+  const list = useRef<HTMLDivElement>(null);
+  const render = (tool: typeof caseTools[number]) => <TaskSuggestionCard key={tool.id} id={`${id}-${tool.id}`}
+    title={tool.title} description={tool.description} kind={tool.kind}
+    onClick={() => requestCaseTool(tool.id, context, caseToolOrigin(`${id}-${tool.id}`))} />;
+  if (directory) return <div className="@container min-w-0 space-y-8">
+    {[
+      { title: "事实与证据", ids: ["evidence", "chronology", "redaction"] },
+      { title: "起草与核对", ids: ["draft", "cite"] },
+      { title: "送达与期限", ids: ["sms"] },
+    ].map(group => <section key={group.title} className="space-y-3">
+      <SectionHeading title={group.title} />
+      <div className="case-tool-grid">{caseTools.filter(tool => group.ids.includes(tool.id)).map(render)}</div>
+    </section>)}
+  </div>;
+  return <section className="@container min-w-0 space-y-3" aria-label="常用办案工具">
+    <div className="flex items-center justify-between gap-2">
+      <p className="lw-task-suggestions-label">从这里开始</p>
+      <div className="flex gap-1">
+        {[-1, 1].map(direction => <Button key={direction} type="button" variant="ghost" size="icon-sm"
+          aria-label={direction < 0 ? "上一组办案工具" : "下一组办案工具"} aria-controls={id}
+          onClick={() => list.current?.scrollBy({ left: direction * list.current.clientWidth, behavior: "smooth" })}>
+          {direction < 0 ? <ChevronLeft /> : <ChevronRight />}
+        </Button>)}
+      </div>
+    </div>
+    <div ref={list} id={id} className="case-tool-carousel">{caseTools.map(render)}</div>
+  </section>;
+}
+
+export function CaseToolMenu({ context, onSelect }: { context: CaseToolContext; onSelect?: () => void }) {
+  const id = useId();
+  const choose = (tool: CaseTool) => {
+    requestCaseTool(tool, context, caseToolOrigin(context.sessionId ? `case-tools-trigger-${context.sessionId}` : `${id}-${tool}`));
+    onSelect?.();
+  };
+  return <div className="space-y-1 border-b border-border p-2">
+    <p className="px-2 py-1 text-xs font-medium text-muted-foreground">办案工具</p>
+    <div className="grid grid-cols-1 sm:grid-cols-2">{caseTools.map(tool => <Button key={tool.id} id={`${id}-${tool.id}`}
+      type="button" variant="ghost" className="justify-start text-xs" onClick={() => choose(tool.id)}>{tool.title}</Button>)}</div>
+  </div>;
+}

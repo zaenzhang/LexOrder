@@ -73,6 +73,18 @@ const resultSchema = z.object({
 const receiptSchema = z.object({ requestSha256: z.string(), contentSnapshotSha256: z.string(), result: resultSchema });
 export type DocumentResult = z.infer<typeof resultSchema>;
 
+/** Read the native receipts rather than inferring a generated draft from its name. */
+export async function listDocumentDrafts(workspace: WorkspaceRoots) {
+  const folder = await projectLexorderPath(workspace.path, "lexorder", "drafts");
+  const files = await readdir(folder).catch((error: unknown) => { if (!isMissingFile(error)) throw error; return []; });
+  const drafts = await Promise.all(files.filter(name => /^[a-f0-9-]{36}\.json$/u.test(name)).map(async name => {
+    const path = await projectLexorderPath(workspace.path, "lexorder", "drafts", name);
+    const receipt = receiptSchema.parse(await readJson(path));
+    return { draftId: name.slice(0, -5), result: receipt.result, savedAt: (await stat(path)).mtimeMs };
+  }));
+  return drafts.sort((a, b) => b.savedAt - a.savedAt);
+}
+
 async function loadTemplate(id: string) {
   const name = resourceId.parse(id);
   const template = await readJson(join(lexorderResources(), "templates", name + ".json"));

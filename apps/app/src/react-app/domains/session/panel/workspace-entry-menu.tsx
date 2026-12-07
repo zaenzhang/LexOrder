@@ -1,8 +1,9 @@
+import { caseToolOrigin, requestCaseTool } from "@/lexorder/case-tools";
 import type { ViewSummary } from "@legalwork/types/views";
 import { ViewRenameDialog } from "../../views/view-rename-dialog";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { FolderOpen, FolderPlus, Loader2, Pencil, RefreshCw, Trash2, Upload } from "lucide-react";
+import { FileSearch, FolderOpen, FolderPlus, Loader2, Pencil, RefreshCw, Trash2, Upload } from "lucide-react";
 import type { LegalworkServerClient, LegalworkWorkspaceDirectoryEntry, LegalworkWorkspaceFileOperation } from "@/app/lib/legalwork-server";
 import { FileEntryActions } from "./file-entry-actions";
 import { operateWorkspaceFile } from "../../workspace/workspace-file-operation";
@@ -35,6 +36,7 @@ export function WorkspaceEntryMenu({ client, workspaceId, workspaceRoot, isRemot
   const queryClient = useQueryClient();
   const projectFiles = useProjectFiles();
   const source = entry?.kind === "file" && client && workspaceId ? projectFiles?.identify(client, workspaceId, entry) : undefined;
+  const caseFileFocusKey = client && workspaceId && entry ? JSON.stringify([client.baseUrl, client.credentialScope, workspaceId, entry.path]) : undefined;
   const formId = useId();
   const uploadRef = useRef<HTMLInputElement>(null);
   const [action, setAction] = useState<"rename" | "mkdir" | "delete" | null>(null);
@@ -57,11 +59,15 @@ export function WorkspaceEntryMenu({ client, workspaceId, workspaceRoot, isRemot
 
   return <>
     <FileEntryActions name={view?.title ?? entry?.name ?? t("workspace_files.files")} className={className} toolbar={toolbar} contextOnly={contextOnly}
+      menuButtonId={`${formId}-file-menu`} caseFileFocusKey={caseFileFocusKey}
       source={source ?? undefined} onOpen={entry?.kind === "file" ? onOpen : undefined}
       file={entry?.kind === "file" && client && workspaceId ? { client, workspaceId, path: entry.path, isRemoteWorkspace } : undefined}
       pin={entry?.kind === "file" && workspaceId ? { workspaceId, source: "local", path: entry.path, name: entry.name } : undefined}
       actions={[
         ...(onOpen ? [{ label: t("storage.open"), icon: <FolderOpen />, onClick: onOpen }] : []),
+        ...(entry?.kind === "file" && /\.(docx|txt|md|markdown)$/i.test(entry.path) && client && workspaceId ? [{ label: "核对此份文书", icon: <FileSearch />, onClick: () => requestCaseTool("cite", {
+          serverUrl: client.baseUrl, credentialScope: client.credentialScope, workspaceId, document: { path: entry.path },
+        }, { ...caseToolOrigin(`${formId}-file-menu`), fileFocusKey: caseFileFocusKey }) }] : []),
         ...(!isRemoteWorkspace && isDesktopRuntime() ? [{ label: t(isWindowsPlatform() ? "workspace_list.reveal_explorer" : "workspace_list.reveal_finder"), icon: <FolderOpen />, disabled: !workspaceRoot, onClick: () => {
           void revealDesktopItemInDir(resolveLocalFilePath(workspaceRoot, entry?.path ?? folderPath)).catch(() => toast.error(t("workspace_files.open_failed_title")));
         } }] : []),

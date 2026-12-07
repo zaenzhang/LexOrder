@@ -30,6 +30,7 @@ export const SIDEBAR_ITEMS = {
   projectHome: { label: "projects.home", icon: House },
   projectReviews: { label: "projects.tab_review", icon: TableProperties },
   projectTasks: { label: "projects.tasks", icon: ListTodo },
+  projectTools: { label: "办案工具", icon: BriefcaseBusiness },
   projectFiles: { label: "projects.files", icon: Files },
   projectSessions: { label: "sidebar.collapse_sessions", icon: MessageSquare },
   navNewChat: { label: "projects.new_chat", icon: SquarePen },

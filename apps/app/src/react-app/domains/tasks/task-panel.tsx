@@ -12,6 +12,7 @@ import { useWorkspace } from "@/react-app/shell/workspace-provider";
 import { startTaskWorkflow } from "./start-workflow";
 import { StartWorkflowDialog, type StartWorkflowSelection } from "./start-workflow-dialog";
 import { useTaskRunStore } from "./task-run-store";
+import { rememberTaskSessionReturn, useTaskSessionReturn } from "./task-session-return";
 import { PanelEmptyState } from "@/react-app/design-system/panel-chrome";
 import { importViewerFile } from "@/react-app/domains/session/panel/import-viewer-file";
 import { type ArtifactPanelTab, type TaskPanelTab, usePanelTabStore } from "@/react-app/domains/session/panel/panel-tab-store";
@@ -77,6 +78,7 @@ export function TaskContent(props: TaskContentProps) {
   const deleteAttachment = useDeleteTaskAttachment(context);
   const task = detailQuery.data?.task ?? null;
   const title = task?.title;
+  const returnSelection = useTaskSessionReturn(state => state.selection);
 
   useEffect(() => {
     if (title !== undefined) props.onTitleChange?.(title);
@@ -109,8 +111,20 @@ export function TaskContent(props: TaskContentProps) {
   }
 
   const client = props.client;
+  const paneScope = `${client.credentialScope}/task-content:${props.draftKey ?? task.id}`;
   const sessionProjects = sessionContext.workspaces.filter(workspace =>
     resolveWorkspaceEndpoint(workspace, sessionContext)?.baseUrl === client.baseUrl);
+  const rememberReturn = (run: { workspaceId: string; sessionId: string; workflowName: string | null; linked: boolean; linkError?: string }) => {
+    const workspace = sessionProjects.find(project => project.id === run.workspaceId);
+    const target = workspace ? resolveWorkspaceEndpoint(workspace, sessionContext) : null;
+    if (!target) return;
+    rememberTaskSessionReturn({ taskId: task.id, taskTitle: task.title, projectId: run.workspaceId, sessionId: run.sessionId,
+      workflowName: run.workflowName, linked: run.linked, linkError: run.linkError, paneScope, panelWorkspaceId: workspaceId,
+      href: window.location.pathname + window.location.search,
+      relay: { serverUrl: client.baseUrl, credentialScope: client.credentialScope, workspaceId },
+      target: { serverUrl: target.client.baseUrl, credentialScope: target.client.credentialScope, workspaceId: target.workspaceId },
+    }, client);
+  };
   const startSession = async (selection: StartWorkflowSelection) => {
     if (startingRef.current) return;
     startingRef.current = true;
@@ -120,9 +134,11 @@ export function TaskContent(props: TaskContentProps) {
       const current = await client.getTask(workspaceId, task.id);
       const result = await startTaskWorkflow({
         relay: { client, workspaceId }, task: current.task, workspace: selection.workspace,
-        baseUrl: sessionContext.baseUrl, token: sessionContext.token, workflowName: null, model: null,
+        baseUrl: sessionContext.baseUrl, token: sessionContext.token, hostToken: sessionContext.hostToken, workflowName: null, model: null,
       });
       useTaskRunStore.getState().recordRun(task.id, { ...result, startedAt: Date.now(), workflowName: null, taskTitle: current.task.title });
+      rememberReturn({ ...result, workflowName: null });
+      setChoosingProject(false);
       sessionContext.onOpenSession(result.workspaceId, result.sessionId);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("tasks.session_failed"));
@@ -166,6 +182,7 @@ export function TaskContent(props: TaskContentProps) {
       saving={updateTask.isPending || resolveConflict.isPending}
       projects={props.projects}
       task={task}
+      focusRequest={returnSelection?.credentialScope === client.credentialScope && returnSelection.panelWorkspaceId === workspaceId && returnSelection.taskId === task.id ? returnSelection.at : undefined}
       submission={detailQuery.data?.submission}
       notes={detailQuery.data?.notes ?? []}
       submissionPending={detailQuery.isLoading}
@@ -175,7 +192,7 @@ export function TaskContent(props: TaskContentProps) {
       accountUserId={access.accountUserId}
       onBack={props.onClose}
       onStartSession={requestSession}
-      onOpenSession={link => sessionContext.onOpenSession(link.workspaceId, link.sessionId)}
+      onOpenSession={link => { rememberReturn({ ...link, linked: true }); sessionContext.onOpenSession(link.workspaceId, link.sessionId); }}
       onPatch={(patch) => updateTask.mutateAsync({ taskId: task.id, patch })}
       conflicts={detailQuery.data?.conflicts}
       onResolveConflict={(choice) => resolveConflict.mutateAsync({ taskId: task.id, choice })}

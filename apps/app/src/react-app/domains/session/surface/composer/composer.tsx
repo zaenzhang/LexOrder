@@ -47,6 +47,7 @@ import { ComposerToolMenu, type ComposerConnector } from "./tool-menu";
 import type { ComposerToolSection } from "@/react-app/shell/workspace-routes";
 import { appendDictatedText, useComposerDictation } from "./use-composer-dictation";
 import { ComposerDictationBar, ComposerDictationButton, ComposerDictationError } from "./composer-dictation";
+import { useCaseToolChatContext } from "@/lexorder/case-tools";
 
 type MentionItem = {
   id: string;
@@ -207,6 +208,7 @@ function isImageAttachment(attachment: ComposerAttachment) {
 }
 
 export function ReactSessionComposer(props: ComposerProps) {
+  const caseContext = useCaseToolChatContext();
   const fileInput = useRef<HTMLInputElement>(null);
   const [commands, setCommands] = useState<SlashCommandOption[]>([]);
   const [commandsLoading, setCommandsLoading] = useState(false);
@@ -1089,6 +1091,7 @@ export function ReactSessionComposer(props: ComposerProps) {
                 </>}{!props.assistantName && <>
                 <Popover open={toolMenuOpen} onOpenChange={setToolMenuOpen}>
                   <PopoverTrigger
+                    id={caseContext?.sessionId ? `case-tools-trigger-${caseContext.sessionId}` : undefined}
                     type="button"
                     className={`lw-composer-control inline-flex h-9 max-h-9 w-9 items-center justify-center ${toolMenuOpen ? "bg-gray-3 text-gray-12" : "text-gray-10 hover:bg-gray-3"}`}
                     onMouseDown={(event) => event.preventDefault()}
@@ -1117,6 +1120,7 @@ export function ReactSessionComposer(props: ComposerProps) {
                   >
                     {toolMenuOpen ? <ComposerToolMenu
                       client={props.integrationClient}
+                      onCaseToolSelect={() => setToolMenuOpen(false)}
                       workspaceId={props.integrationWorkspaceId}
                       section={toolMenuSection}
                       onSectionChange={setToolMenuSection}

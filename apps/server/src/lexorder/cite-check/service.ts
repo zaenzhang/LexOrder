@@ -8,18 +8,18 @@ import {
   extractMultiJurisdictionCitations, loadCitationProfiles, verifyJurisdictionCitation,
   type MultiJurisdictionExtraction,
 } from "./multi-jurisdiction.js";
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import {
-  CITE_CHECK_MAX_DOCX_BYTES,
   CITE_CHECK_XLSX_MIME,
   type CiteCheckExport,
   type CiteCheckInput,
   type CiteCheckMarkInput,
   type CiteCheckRow,
+  type CiteCheckReportSummary,
 } from "../schema.js";
 import { ApiError } from "../../errors.js";
-import { withFileWriteLock } from "../../file-write-lock.js";
-import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
+import { prepareCiteCheckInput, type CiteCheckWorkspace } from "./input.js";
+import { archiveCiteCheckReport, listCiteCheckSessionReports, readStoredCiteCheck, saveStoredCiteCheck, saveCiteCheckRowReport, withCiteCheckSession } from "./store.js";
 import { exportCiteCheckWorkbook } from "./export.js";
 import { CiteCheckExtractError, extractCitations, readCitationParagraphs } from "./extract.js";
 import { loadCiteCheckLibrary } from "./verify.js";
@@ -27,35 +27,28 @@ import { loadCiteCheckLibrary } from "./verify.js";
 const MAX_CITATIONS = 1500;
 const chinaDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" });
 
-async function reportPath(root: string, sessionId: string): Promise<string> {
-  const key = createHash("sha256").update(sessionId).digest("hex");
-  return projectLexorderPath(root, "lexorder", "cite-check", key + ".json");
-}
+export { listCiteCheckReports, listCiteCheckSessionReports } from "./store.js";
+export { readStoredCiteCheck as readCiteCheck } from "./store.js";
 
-async function readReport(path: string): Promise<CiteCheckReport> {
-  const saved = await readJson(path);
-  return saved === undefined ? { status: "unchecked", rows: [] } : CiteCheckReportSchema.parse(saved);
-}
-
-export async function readCiteCheck(root: string, sessionId: string): Promise<CiteCheckReport> {
-  return readReport(await reportPath(root, sessionId));
+export async function listCiteCheckHistory(workspace: CiteCheckWorkspace, sessionId: string): Promise<CiteCheckReportSummary[]> {
+  return (await listCiteCheckSessionReports(workspace, sessionId)).flatMap(report => report.status === "unchecked" ? [] : [{
+    id: report.id, status: report.status, checkedAt: report.checkedAt, asOf: report.asOf,
+    source: report.source, inputSnapshot: report.inputSnapshot, rowCount: report.rows.length,
+  }]);
 }
 
 export async function runCiteCheck(
-  root: string,
+  workspace: CiteCheckWorkspace,
   sessionId: string,
   input: CiteCheckInput,
   signal?: AbortSignal,
 ): Promise<CiteCheckReport> {
-  const source = input.kind === "text" ? { text: input.text } : { docx: Buffer.from(input.base64, "base64") };
-  if ("docx" in source && source.docx && source.docx.byteLength > CITE_CHECK_MAX_DOCX_BYTES) {
-    throw new ApiError(413, "lexorder_cite_check_docx_size", "Word 文件须在 8 MiB 以内。");
-  }
-  const path = await reportPath(root, sessionId);
-  return withFileWriteLock(path, async () => {
+  const prepared = await prepareCiteCheckInput(workspace, sessionId, input, signal);
+  const source = prepared.extraction;
+  return withCiteCheckSession(workspace, sessionId, async () => {
     signal?.throwIfAborted();
     const [library, context, profiles] = await Promise.all([
-      loadCiteCheckLibrary(), readLegalContext(root), loadCitationProfiles(),
+      loadCiteCheckLibrary(), readLegalContext(workspace.path), loadCitationProfiles(),
     ]);
     let extraction: MultiJurisdictionExtraction;
     try {
@@ -74,7 +67,7 @@ export async function runCiteCheck(
     const today = chinaDate.format(now);
     const metadata = {
       id: randomUUID(), asOf: input.asOf ?? context.asOf ?? today,
-      checkedAt: now.toISOString(), source: input.kind,
+      checkedAt: now.toISOString(), source: prepared.kind, inputSnapshot: prepared.snapshot,
       jurisdictionCoverage: extraction.coverage,
     };
     const rows: CiteCheckRow[] = [];
@@ -87,27 +80,21 @@ export async function runCiteCheck(
       ? { ...metadata, status: "checked", rows }
       : { ...metadata, status: "no_references", rows: [] });
     signal?.throwIfAborted();
-    await writeJson(path, report);
+    const previous = await readStoredCiteCheck(workspace, sessionId);
+    await archiveCiteCheckReport(workspace, sessionId, previous);
+    await saveStoredCiteCheck(workspace, sessionId, report);
     return report;
   });
 }
 
-function assertReportId(report: CiteCheckReport, id: string | undefined) {
-  if (id !== undefined && (report.status === "unchecked" || report.id !== id)) {
-    throw new ApiError(409, "lexorder_cite_check_changed", "本对话的核对结果已更新，请打开最新结果后重试。");
-  }
-}
-
 export async function markCiteCheckRow(
-  root: string,
+  workspace: CiteCheckWorkspace,
   sessionId: string,
   rowId: string,
   input: CiteCheckMarkInput,
 ): Promise<CiteCheckReport> {
-  const path = await reportPath(root, sessionId);
-  return withFileWriteLock(path, async () => {
-    const report = await readReport(path);
-    assertReportId(report, input.reportId);
+  return withCiteCheckSession(workspace, sessionId, async () => {
+    const report = await readStoredCiteCheck(workspace, sessionId, input.reportId);
     if (report.status !== "checked") {
       throw new ApiError(404, "lexorder_cite_check_row", "这行引用已不存在。");
     }
@@ -115,20 +102,19 @@ export async function markCiteCheckRow(
     if (!row) throw new ApiError(404, "lexorder_cite_check_row", "这行引用已不存在。");
     if (row.misidentified === input.misidentified) return report;
     row.misidentified = input.misidentified;
-    await writeJson(path, report);
+    await saveCiteCheckRowReport(workspace, sessionId, report);
     return report;
   });
 }
 
-export async function exportCiteCheck(root: string, sessionId: string, reportId?: string): Promise<CiteCheckExport> {
-  const report = await readCiteCheck(root, sessionId);
-  assertReportId(report, reportId);
+export async function exportCiteCheck(workspace: CiteCheckWorkspace, sessionId: string, reportId?: string): Promise<CiteCheckExport> {
+  const report = await readStoredCiteCheck(workspace, sessionId, reportId);
   if (report.status === "unchecked") {
     throw new ApiError(409, "lexorder_cite_check_unchecked", "请先核对，再导出 Excel。");
   }
-  const workbook = exportCiteCheckWorkbook(report);
+  const workbook = exportCiteCheckWorkbook(report, { includeInputVersion: true });
   return {
-    fileName: `引文核对-${report.asOf}.xlsx`,
+    fileName: `引文核对-${report.asOf}-${report.id.slice(0, 8)}.xlsx`,
     mimeType: CITE_CHECK_XLSX_MIME,
     base64: Buffer.from(workbook).toString("base64"),
   };

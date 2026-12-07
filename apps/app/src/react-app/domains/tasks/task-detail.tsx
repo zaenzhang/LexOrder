@@ -181,6 +181,7 @@ function Fact(props: { label: string; children: ReactNode }) {
 }
 
 export type TaskDetailProps = {
+  focusRequest?: number;
   client?: LegalworkServerClient | null;
   draftKey?: string;
   draft?: TaskDraft;
@@ -272,6 +273,12 @@ function TaskConflictNotice(props: {
 }
 
 export function TaskDetail(props: TaskDetailProps) {
+  const returnFocus = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (props.focusRequest === undefined) return;
+    const frame = requestAnimationFrame(() => returnFocus.current?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [props.focusRequest]);
   const { task } = props;
   const resolveConflict = props.onResolveConflict;
   // The newest run started from the task on this machine, for the toolbar's
@@ -452,7 +459,7 @@ export function TaskDetail(props: TaskDetailProps) {
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col">
+    <div ref={returnFocus} data-task-detail-id={task.id} tabIndex={-1} className="flex h-full min-h-0 flex-1 flex-col">
       <header className={cn("shrink-0 border-b border-border/60 py-3", props.inDialog && "py-3.5 pe-12")}>
         <div className={cn("mx-auto flex w-full max-w-2xl flex-wrap items-center gap-2 px-4 sm:px-6", props.inPanel && !props.inDialog ? "justify-end" : "justify-between")}>
           {props.inDialog && <ItemDetailLabel icon={<SquareCheck />}>{t("calendar.task")}</ItemDetailLabel>}

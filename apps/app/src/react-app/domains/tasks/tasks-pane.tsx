@@ -84,6 +84,8 @@ import { TASK_STATUSES, taskMemberOptions, taskStatusLabel } from "./task-format
 import { OptionText } from "./task-glyphs";
 import { TaskList, type TaskListGroup } from "./task-list";
 import { useTaskRunStore, type TaskLocalRun } from "./task-run-store";
+import { rememberTaskSessionReturn, useTaskSessionReturn } from "./task-session-return";
+import { resolveWorkspaceEndpoint } from "@/app/lib/workspace-endpoint";
 import {
   TASK_FILTER_ASSIGNEE_ME as ASSIGNEE_ME,
   useTaskFilterStore,
@@ -127,6 +129,7 @@ export type TasksPaneProps = {
   /** Local server handle, used to reach the folder a run happens in. */
   baseUrl: string;
   token: string;
+  hostToken?: string;
   /** Folders offered as a local run target. */
   workspaces: RouteWorkspace[];
   /** Model a seeded run uses, mirroring what a normal chat send would pick. */
@@ -144,6 +147,8 @@ export type TasksPaneProps = {
 
 export function TasksPane(props: TasksPaneProps) {
   const draftScope = taskDraftScope(props.client?.baseUrl ?? props.baseUrl, props.workspaceId, props.projectId, Boolean(props.embedded));
+  const returnScope = `${props.client?.credentialScope ?? ""}/${draftScope}`;
+  const returnSelection = useTaskSessionReturn(state => state.selection);
   useEffect(() => retainTaskDraftScope(draftScope), [draftScope]);
   const requestOpenTask = useRequestOpenTask();
   const requestPanelTab = useRequestPanelTab();
@@ -183,6 +188,11 @@ export function TasksPane(props: TasksPaneProps) {
   const [page, setPage] = useState(0);
 
   const openTask = props.openTask;
+  useEffect(() => {
+    if (returnSelection?.paneScope !== returnScope) return;
+    setView("tasks");
+    setSelectedTaskId(returnSelection.taskId);
+  }, [returnSelection, returnScope, setView, setSelectedTaskId]);
   useEffect(() => {
     if (!openTask) return;
     setView("tasks");
@@ -355,6 +365,19 @@ export function TasksPane(props: TasksPaneProps) {
     else attachments.open({ taskId: task.id, tab });
   };
 
+  const rememberReturn = (task: LegalworkTask, run: { workspaceId: string; sessionId: string; workflowName: string | null; linked: boolean; linkError?: string }) => {
+    if (!props.client) return;
+    const workspace = props.workspaces.find(value => value.id === run.workspaceId);
+    const endpoint = workspace ? resolveWorkspaceEndpoint(workspace, { baseUrl: props.baseUrl, token: props.token, hostToken: props.hostToken }) : null;
+    if (!endpoint) return;
+    rememberTaskSessionReturn({ taskId: task.id, taskTitle: task.title, sessionId: run.sessionId, projectId: run.workspaceId,
+      workflowName: run.workflowName, linked: run.linked, linkError: run.linkError, paneScope: returnScope,
+      panelWorkspaceId: detailMode === "panel" ? props.workspaceId : undefined,
+      href: window.location.pathname + window.location.search,
+      relay: { serverUrl: props.client.baseUrl, credentialScope: props.client.credentialScope, workspaceId: props.workspaceId },
+      target: { serverUrl: endpoint.client.baseUrl, credentialScope: endpoint.client.credentialScope, workspaceId: endpoint.workspaceId },
+    }, props.client);
+  };
   const startRun = async (task: LegalworkTask, selection: StartWorkflowSelection) => {
     if (!props.client) return;
     setStarting(true);
@@ -365,6 +388,7 @@ export function TasksPane(props: TasksPaneProps) {
         workspace: selection.workspace,
         baseUrl: props.baseUrl,
         token: props.token,
+        hostToken: props.hostToken,
         workflowName: selection.workflowName,
         model: props.defaultModel,
       });
@@ -376,6 +400,7 @@ export function TasksPane(props: TasksPaneProps) {
         taskTitle: task.title,
       };
       recordRun(task.id, run);
+      rememberReturn(task, { ...run, linked: result.linked, linkError: result.linkError });
       setStartMode(null);
       void tasksQuery.refetch();
       void detailQuery.refetch();
@@ -431,6 +456,7 @@ export function TasksPane(props: TasksPaneProps) {
         draft={selectedDraft}
         draftKey={artifactDocumentKey(props.workspaceId, draftScope, `task:${selectedTask.id}`)}
         saving={updateTask.isPending || resolveConflict.isPending}
+        focusRequest={returnSelection?.paneScope === returnScope && returnSelection.taskId === selectedTask.id ? returnSelection.at : undefined}
         task={selectedTask}
         projects={props.workspaces.map((workspace) => ({ id: workspace.id, name: workspace.displayNameResolved }))}
         submission={detailQuery.data?.submission}
@@ -453,7 +479,10 @@ export function TasksPane(props: TasksPaneProps) {
         onRestore={() => restore(selectedTask)}
         onStartWorkflow={() => requestRun(selectedTask, "workflow")}
         onStartSession={() => requestRun(selectedTask, "session")}
-        onOpenSession={(link) => props.onOpenSession(link.workspaceId, link.sessionId)}
+        onOpenSession={(link) => {
+          rememberReturn(selectedTask, { ...link, linked: true });
+          props.onOpenSession(link.workspaceId, link.sessionId);
+        }}
         onDownloadAttachment={(attachment) => downloadAttachment(selectedTask, attachment)}
         onOpenAttachment={(attachment) => openAttachment(selectedTask, attachment)}
         onUploadAttachments={(files) => uploadAttachments.mutateAsync({ taskId: selectedTask.id, files })}

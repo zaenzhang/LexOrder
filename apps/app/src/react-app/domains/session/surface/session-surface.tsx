@@ -1,6 +1,5 @@
+import { CaseToolChatContext } from "@/lexorder/case-tools";
 import { LEXORDER_APP_NAME } from "@/app/lexorder-brand";
-import { RedactionButton } from "@/lexorder/redaction/redaction-preview";
-import { CiteCheckButton } from "@/lexorder/cite-check/cite-check-panel";
 
 import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { readMcpStatuses } from "@/react-app/domains/connections/native-mcp";
@@ -2007,37 +2006,11 @@ export function SessionSurface(props: SessionSurfaceProps) {
   const composerQuestion = inlinePasswordQuestion ? null : props.activeQuestion;
 
   return (
+    <CaseToolChatContext value={chatWorkspace === "project" && !props.assistantDate && !props.timekeeping && snapshot?.session.metadata?.legalworkSupport !== true ? { serverUrl: props.client.baseUrl, credentialScope: props.client.credentialScope, workspaceId: props.workspaceId, sessionId: props.sessionId } : null}>
     <DevProfiler id="SessionSurface">
     <SessionCostProvider client={props.client} workspaceId={props.workspaceId} sessionId={props.sessionId} busy={chatStreaming}>
     <div className="lw-session-typography relative flex h-full min-h-0 flex-col" data-assistant-chat={props.assistantDate ? "" : undefined}>
       <SessionSandbox key={`${props.workspaceId}:${props.sessionId}`} client={props.client} workspaceId={props.workspaceId} sessionId={props.sessionId} />
-      {chatWorkspace === "project" && !props.assistantDate && (
-        <div className="flex shrink-0 justify-end gap-2 px-4 pt-2 md:px-8">
-          <CiteCheckButton
-            key={`${props.workspaceId}:${props.sessionId}`}
-            client={props.client}
-            workspaceId={props.workspaceId}
-            sessionId={props.sessionId}
-            label={t("lexorder.cite_check.open")}
-          />
-          {props.onOpenTarget && (
-            <RedactionButton
-              key={`redaction:${props.workspaceId}:${props.sessionId}`}
-              client={props.client}
-              workspaceId={props.workspaceId}
-              sessionId={props.sessionId}
-              onOpenFile={entry => {
-                const target = resolvePathOpenTarget(entry.path, [], "lexorder-redaction");
-                if (!target) {
-                  toast.error("无法打开该副本，请从案件文件列表打开。");
-                  return;
-                }
-                props.onOpenTarget?.(target, undefined, props.sessionId);
-              }}
-            />
-          )}
-        </div>
-      )}
       {chatWorkspace === "wiki" && <WikiProjectFilesDialog open={projectPickerOpen} onOpenChange={setProjectPickerOpen} client={props.client} wikiId={chatWiki?.id} workspaceId={props.workspaceId} sessionId={props.sessionId} />}
       <SessionSubagents key={`subagents:${props.workspaceId}:${props.sessionId}`} workspaceId={props.workspaceId} workspaceRoot={props.workspaceRoot} sessionId={props.sessionId} client={opencodeClient} serverClient={props.client} waiting={props.pendingInteractionSessionIds} onOpen={props.onOpenInteractionSession} />
       <MarkdownStreamLinks workspaceId={props.workspaceId} sessionId={props.sessionId} onOpen={target => props.onOpenTarget?.(target, undefined, props.sessionId)} />
@@ -2365,5 +2338,6 @@ export function SessionSurface(props: SessionSurfaceProps) {
     </div>
     </SessionCostProvider>
     </DevProfiler>
+    </CaseToolChatContext>
   );
 }

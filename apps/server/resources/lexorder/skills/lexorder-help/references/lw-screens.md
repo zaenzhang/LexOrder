@@ -24,6 +24,8 @@
 | --- | --- | --- | --- |
 | 欢迎页 | 条件开放：首次运行或进入欢迎流程；国内版不显示使用统计同意项。 | [快速上手](00-quick-start.md)、[初次使用](lw-getting-started.md) | R、F |
 | 主页 / 新对话 | 已开放；主页为 `/home`，发送需要可用模型与服务连接。 | [会话](lw-workspaces-chats.md)、[模型](02-models.md) | R |
+| 项目 → 办案工具；首页与空会话卡片 | 条件开放：先确认案件，再进入六项原办案面板；目录三组纵排，首页一排。原任务、运行记录和文件打开后可返回原位置。 | [办案工具与返回](lw-case-tools.md) | R、T |
+| 帮助 / 首次上手 → 打开五步演练 | 条件开放：显式打开同一可写演练案，独立查看五项真实文件、报告与回执；不会代勾任务或自动登记。 | [五步演练](26-trial-practice.md) | R、T |
 | 助手 | 条件开放：由已注册的助手动作和个人导航设置决定，使用独立助手上下文。 | [助手](lw-assistant.md) | R |
 | 项目 / 新建项目 | 已开放；核对本案法院地，准据法独立选择，也可主动采用常用地区。 | [项目](lw-projects-sharing.md)、[法域与案件信息](01-jurisdiction.md) | R、B |
 | 项目首页 | 已开放；选中案件后查看案件信息、任务、期限、笔记和录音等。 | [项目](lw-projects-sharing.md)、[大陆案件工具](lw-lexorder-mainland.md) | P |
@@ -53,35 +55,35 @@
 
 | 实际界面或入口 | 状态与当前边界 | 手册 | 源码依据 |
 | --- | --- | --- | --- |
-| 新建项目 → 适用法域 | 已开放；本次明确选择、个人偏好、目标服务器的律所默认和产品默认按优先级预填，仅初始化新案件。 | [法域与案件信息](01-jurisdiction.md) | B、L |
-| 案件标题旁 → 法院地、准据法摘要 → 编辑案件法域 | 已开放；法院地、准据法、比较法、核对日期和受理机关统一保存，发生并发冲突时保留编辑并提示重读。 | [法域与案件信息](01-jurisdiction.md)、[多法域与同步](19-jurisdictions-sync.md) | P、L、A |
-| 项目首页 → 案件卡 | 已开放；只读查看、重新读取及下载当前案件 Markdown 快照，不回写案件目录。 | [多法域、同步与案件卡](19-jurisdictions-sync.md) | P、L、A |
-| 项目首页 → 案件信息 | 已开放；填写当事人、法院、案由及程序类型。仲裁机构在标题旁的“受理机关”中保存。 | [案件信息](01-jurisdiction.md) | P、L |
+| 新建项目 → 本案法院地 / 准据法 | 已开放；字段可分别确认，也可明确采用常用地区。未设置时不会自动把个人地区套入本案。 | [法域与案件信息](01-jurisdiction.md) | B、L |
+| 项目 → 办案工具 → 法域摘要 → 编辑案件法域 | 已开放；法院地、准据法、比较法、核对日期和受理机关统一保存，发生并发冲突时保留编辑并提示重读。 | [法域与案件信息](01-jurisdiction.md)、[多法域与同步](19-jurisdictions-sync.md) | T、L、A |
+| 项目 → 办案工具 → 案件卡 | 已开放；只读查看、重新读取及下载当前案件 Markdown 快照，不回写案件目录。 | [多法域、同步与案件卡](19-jurisdictions-sync.md) | T、L、A |
+| 项目 → 办案工具 → 案件信息 | 已开放；填写当事人、法院、案由及程序类型。仲裁机构在同页的“受理机关”中保存。 | [案件信息](01-jurisdiction.md) | T、L |
 | 项目首页 → 受理机关与仲裁规则 | 已开放；独立记录法院或仲裁机构、机构名称及规则版本，保存不改写准据法。 | [仲裁](18-arbitration.md) | P、L、A |
-| 项目首页 → 新建文书 | 已开放；选项由模板目录返回。已随包的委托代理合同、收费确认书、仲裁及行政、执行、程序申请模板可由现有模板列表出现，不以收费或仲裁设置页挂载为前提。 | [文书起草与标识](05-drafting.md)、[收费](14-billing.md)、[仲裁](18-arbitration.md)、[程序模板](contentb-procedure-templates.md) | P、L、A |
+| 项目 → 办案工具 → 起草法律文书 | 已开放；选项由模板目录返回。已随包的委托代理合同、收费确认书、仲裁及行政、执行、程序申请模板可由现有模板列表出现，不以收费或仲裁设置页挂载为前提。 | [文书起草与标识](05-drafting.md)、[收费](14-billing.md)、[仲裁](18-arbitration.md)、[程序模板](contentb-procedure-templates.md) | T、L、A |
 | 项目首页 → 收费与发票 → 收费约定 | 已开放；收费区块在首页内容中，向下滚动可见，不是标题栏按钮。可登记和编辑计时、按件、风险或混合收费约定。 | [收费约定](14-billing.md) | P、L、A |
 | 收费与发票 → 应收与账单 | 已开放；选择收费约定后预览计算、登记应收、冲销更正及生成中文账单。页签正文标题为“应收与中文账单”。 | [应收与中文账单](14-billing.md) | P、L、A |
 | 收费与发票 → 开票登记 | 已开放；记录开票申请、实际开票、红冲和作废。页面维护票据记录，不代替外部开票系统。 | [开票登记](14-billing.md) | P、L、A |
 | 收费与发票 → 收款与对账 | 已开放；登记收款、退款及应收和发票分配，核对已保存的分配关系。 | [收款与对账](14-billing.md) | P、L、A |
 | 案件对话 → 请助手读取或登记账务 | 已开放；已有收费、票据及收费台账工具。需明确提供实际业务事实，保存后可在上述页面核对。 | [收费、回款与发票](14-billing.md) | A |
-| 项目首页 → 证据目录 → 添加材料 | 已开放；文件选择器只列支持的材料，可进入子文件夹。 | [证据目录与出件](04-evidence.md)、[证据操作详解](lw-evidence-catalog.md) | P、L |
+| 项目 → 办案工具 → 整理证据目录 → 添加材料 | 已开放；文件选择器只列支持的材料，可进入子文件夹。 | [证据目录与出件](04-evidence.md)、[证据操作详解](lw-evidence-catalog.md) | T、L |
 | 证据目录 → 主张与证据 | 已开放；在同一窗口切换视图，保存主张、证据与证明关系。 | [主张与证据](04-evidence.md#主张与证据) | L |
 | 证据目录 → Word/WPS 转 PDF | 条件开放：按钮已挂载；实际转换需要本机桌面转换能力和相应 Office/WPS 组件，远程案件不提供本机转换函数。 | [证据与转换](04-evidence.md) | P、L |
-| 项目首页 → 大事记 | 已开放；弹窗标题为“案件大事记”，可选材料、提取草稿、逐条取舍并导出。 | [大事记](04-evidence.md) | P、L |
-| 项目首页 → 邮件 → 查找邮件 | 条件开放：标题栏“邮件”打开“邮件与案件材料”；查找、阅读及“原信与全部附件存入案件”需要已配置邮箱和可用连接。 | [邮箱与案件材料](17-mail-wechat.md) | P、L、A |
+| 项目 → 办案工具 → 生成事实时间线 | 已开放；弹窗标题为“案件大事记”，可选材料、提取草稿、逐条取舍并导出。 | [大事记](04-evidence.md) | T、L |
+| 项目 → 办案工具 → 邮件 → 查找邮件 | 条件开放：同页“邮件”打开“邮件与案件材料”；查找、阅读及“原信与全部附件存入案件”需要已配置邮箱和可用连接。 | [邮箱与案件材料](17-mail-wechat.md) | T、L、A |
 | 邮件 → 导入 .eml 文件 | 已开放；可直接把原始 `.eml` 存入当前案件，不要求先配置邮箱账号。同页“读取已保存的邮件”后可选“从原始 EML 重新提取”。 | [原始邮件导入](17-mail-wechat.md) | P、L、A |
 | 邮件 → 写邮件 | 条件开放：需选定已配置邮箱；提供“保存到邮箱草稿箱”和“发送邮件”，分别使用相应邮箱连接。 | [邮件草稿与发送](17-mail-wechat.md) | P、L、A |
-| 项目首页 → 微信记录 | 已开放；打开“导入微信聊天记录”，支持文字、TXT、JSON/XML 和 PNG/JPEG。截图自动识别沿用当前 OCR 配置；不能读取手机或加密备份。 | [微信聊天记录](17-mail-wechat.md) | P、L、A |
+| 项目 → 办案工具 → 微信记录 | 已开放；打开“导入微信聊天记录”，支持文字、TXT、JSON/XML 和 PNG/JPEG。截图自动识别沿用当前 OCR 配置；不能读取手机或加密备份。 | [微信聊天记录](17-mail-wechat.md) | T、L、A |
 | 邮件 / 微信导入结果 → 整理草稿、来源与加入证据清单 | 条件开放：导入成功后显示；可打开整理稿、原件、来源清单及生成的 PDF，有可用证据候选时可加入证据清单。大事记候选随来源清单保存，仍需核对。 | [通信材料整理](17-mail-wechat.md)、[证据目录](04-evidence.md) | L、A |
 | 案件对话 → 请助手导入或读取通信材料 | 已开放；原始 EML、微信、已保存整理结果和追加证据的工具已注册。邮箱收发工具仅为当前服务的本地案件生成，还要求账号及 MCP 运行资源可用；账号变更后重新进入会话刷新。 | [邮箱与微信](17-mail-wechat.md) | A |
-| 项目首页 → 材料脱敏 | 已开放；打开预览，核对命中、代称和输出副本。 | [材料脱敏](13-redaction.md) | P、L |
+| 项目 → 办案工具 → 材料脱敏 | 已开放；打开预览，核对命中、代称和输出副本。 | [材料脱敏](13-redaction.md) | T、L |
 | 普通案件会话 → 材料脱敏 | 条件开放：普通项目会话且宿主提供文件打开动作；助手专属会话和 Wiki 不显示同一入口。 | [材料脱敏](13-redaction.md) | C、L |
 | 案件对话 → 请助手计算期限；项目首页 → 案件期限 | 已开放；计算从对话请求发起，首页仅展示“候选期限”“已登记期限”、依据和登记操作，没有独立期限计算表单。 | [中国期限计算](03-deadlines.md) | P、L、A |
-| 项目首页 → 粘贴法院短信 | 已开放；使用当前案件范围，解析结果和短信历史在弹窗内查看。 | [短信与送达](08-sms-service.md) | P、L |
+| 项目 → 办案工具 → 整理法院短信 | 已开放；使用当前案件范围，解析结果和短信历史在弹窗内查看。 | [短信与送达](08-sms-service.md) | T、L |
 | 项目首页 → 送达记录 | 已开放；物流查询另需对应服务配置。 | [送达记录](08-sms-service.md) | P、L |
 | 项目首页 → 案件动态 | 已开放；按已有检查与案件记录展示，不等于接通所有外部案件查询。 | [案件动态](09-ledger-watch.md) | P、L |
-| 普通案件会话 → 引文核对 | 条件开放：普通项目会话显示；Wiki 和助手专属会话不显示此按钮。 | [引文核对](07-cite-check.md) | C、L |
-| 普通案件会话 → 引文核对 → 打开核引工作屏 | 条件开放：使用当前案件及对话，提供文本、DOCX 或有文字层的 PDF；原文、律师标记与修订按对话保存，可导出 Word / Excel 清单。当前使用确定性核对。 | [核引工作屏](16-engine-workbench.md) | C、L |
+| 办案工具 / 会话工具菜单 → 核对文书引文 | 条件开放：普通项目会话显示；Wiki 和助手专属会话不显示此按钮。 | [引文核对](07-cite-check.md) | C、L |
+| 办案工具 / 会话工具菜单 → 核对文书引文 → 打开核引工作屏 | 条件开放：使用当前案件及对话，提供文本、DOCX 或有文字层的 PDF；原文、律师标记与修订按对话保存，可导出 Word / Excel 清单。当前使用确定性核对。 | [核引工作屏](16-engine-workbench.md) | C、L |
 | 会话输入区 → 数据去向 | 条件开放：已有服务器客户端和案件标识时显示，展开后读取当前配置。 | [数据去向](10-destinations.md) | C、L |
 | 审阅提示词库 → 导入 Lexorder 中文问题集 | 已开放；这是审查包的实际导入按钮，审阅选择器另显示内置内容语言提示。 | [审查包与来源](06-reviews-research.md) | B、L |
 
@@ -170,9 +172,10 @@
 
 | 编号 | 复核文件与定位点 |
 | --- | --- |
+| T | `apps/app/src/lexorder/case-tool-cards.tsx`、`case-tools-page.tsx`、`case-tools-controller.tsx`、`practice/trial-practice.tsx`；`apps/app/src/react-app/domains/tasks/` 的原生任务组件、`task-session-return.tsx`；`apps/app/src/react-app/domains/session/chat/session-page.tsx` 的本案文件打开队列。 |
 | I | `apps/app/src/lexorder/integration-services.tsx` 的平台详情与 `NotifyAppsSection`；`apps/app/src/react-app/domains/workspace/project-home.tsx` 的 `NotifyAppsMatterPanel` 与原 `onOpenFile` 回调；`apps/app/src/lexorder/notify/apps-section-fixui3a.tsx` 和 `notify/single-sync-dialog.tsx` 的单事项选择、确认与材料打开；`apps/server/src/routes/lexorder.ts` 的 `registerLexorderImAppRoutes`。 |
 | R | `apps/app/src/react-app/shell/app-root.tsx` 的 `Routes`；`shell/session-route.tsx` 的 `lexorderPage` 分发、项目过滤和主页面分发；`shell/workspace-routes.ts`；`shell/shell-config.tsx`；`domains/session/sidebar/main-action-rail.tsx` 的 `lexorderNavItems`、`firmOff`；`domains/session/sidebar/app-sidebar.tsx` 的导航动作。 |
-| P | `apps/app/src/react-app/domains/workspace/project-home.tsx` 的标题栏按钮、`MailImportDialog`、`WechatImport`、`DeadlineCandidatesPanel`、`ServiceRecordsPanel`、`MatterFeedPanel`、`BillingPanel` 及 `convertOffice` 条件。 |
+| P | `apps/app/src/react-app/domains/workspace/project-home.tsx` 的原生任务、即将到期、固定与共享，以及 `DeadlineCandidatesPanel`、`ServiceRecordsPanel`、`MatterFeedPanel`、`BillingPanel`。 |
 | O | `apps/app/src/react-app/domains/back-office/back-office-page.tsx` 的 `!timesheet && !embeddedObject` 导航条件，以及链接到 `/home?lexorder=finance` 的“收费台账”按钮。 |
 | C | `apps/app/src/react-app/domains/session/surface/session-surface.tsx` 的普通项目会话工具区；`domains/session/surface/composer/composer.tsx` 的 `DestinationChip` 挂载。 |
 | S | `apps/app/src/react-app/shell/settings-route.tsx` 的 `parseSettingsPath` 和各页分支；`domains/settings/shell/settings-page.tsx` 的 `getGlobalSettingsTabs`；`domains/settings/pages/general-view.tsx`、`domains/settings/pages/preferences-view.tsx`、`domains/settings/pages/recorder-view.tsx`、`domains/settings/pages/ocr-settings-section.tsx`。 |

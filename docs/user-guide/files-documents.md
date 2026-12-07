@@ -1,5 +1,7 @@
 # Files and document editors
 
+For a saved matter `.docx`, `.txt`, `.md` or `.markdown` file, choose **核对此份文书** in its existing file menu. Select or create a conversation in the same matter; the checker reads that saved file. Generated drafts also offer **核对此份草稿** with the generation version. See [matter tools](case-tools.md).
+
 ## Find and open a file
 
 Use **Memory Drive** to browse workspace files and configured storage roots. Open a file into the side panel, or attach it to the composer so the assistant has a concrete target. File links in chat also open supported artifacts. Tabs allow documents to stay beside the conversation. Available context-menu actions depend on the file and runtime, including opening externally, revealing the file, downloading or saving a copy.

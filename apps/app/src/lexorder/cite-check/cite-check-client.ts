@@ -4,7 +4,7 @@ import {
 } from "@legalwork/types/lexorder-multi-cite-check";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import {
-  CiteCheckExportSchema,
+  CiteCheckExportSchema, CiteCheckHistorySchema, type CiteCheckHostSource, type CiteCheckReportSummary,
 } from "@legalwork/types/lexorder-cite-check";
 
 export type CiteCheckScope = {
@@ -13,7 +13,11 @@ export type CiteCheckScope = {
   sessionId: string;
 };
 
-export type CiteCheckInput = ({ kind: "text"; text: string } | { kind: "docx"; file: File }) & {
+export type CiteCheckInput = (
+  { kind: "text"; text: string; source?: CiteCheckHostSource }
+  | { kind: "docx"; file: File }
+  | { kind: "project_file"; path: string; expectedSha256?: string }
+) & {
   asOf?: string;
 };
 
@@ -21,8 +25,13 @@ function reportPath({ workspaceId, sessionId }: CiteCheckScope): string {
   return `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(sessionId)}/cite-check`;
 }
 
-export async function getCiteCheckReport(scope: CiteCheckScope, signal?: AbortSignal): Promise<CiteCheckReport> {
-  return CiteCheckReportSchema.parse(await scope.client.lexorder(reportPath(scope), { signal }));
+export async function getCiteCheckReport(scope: CiteCheckScope, signal?: AbortSignal, reportId?: string): Promise<CiteCheckReport> {
+  const suffix = reportId ? `?reportId=${encodeURIComponent(reportId)}` : "";
+  return CiteCheckReportSchema.parse(await scope.client.lexorder(reportPath(scope) + suffix, { signal }));
+}
+
+export async function getCiteCheckHistory(scope: CiteCheckScope, signal?: AbortSignal): Promise<CiteCheckReportSummary[]> {
+  return CiteCheckHistorySchema.parse(await scope.client.lexorder(reportPath(scope) + "/history", { signal }));
 }
 
 function readDocxBase64(file: File): Promise<string> {
@@ -42,9 +51,9 @@ function readDocxBase64(file: File): Promise<string> {
 }
 
 export async function submitCiteCheck(scope: CiteCheckScope, input: CiteCheckInput): Promise<CiteCheckReport> {
-  const body = input.kind === "text"
-    ? input
-    : { kind: input.kind, base64: await readDocxBase64(input.file), asOf: input.asOf };
+  const body = input.kind === "docx"
+    ? { kind: input.kind, base64: await readDocxBase64(input.file), asOf: input.asOf, fileName: input.file.name }
+    : input;
   return CiteCheckReportSchema.parse(await scope.client.lexorder(reportPath(scope), { method: "POST", body }));
 }
 

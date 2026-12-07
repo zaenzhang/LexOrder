@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { TaskDialog } from "../tasks/task-dialog";
 import { useTaskMembers } from "../tasks/tasks-queries";
 import { taskMemberOptions } from "../tasks/task-format";
-import { calendarDay, calendarError, calendarKindLabel, calendarRange, formatCalendarDay, isActive, isCompleted, moveCalendar, occurrenceDay, occursInRange, shiftDay, type CalendarViewMode } from "./calendar-format";
+import { calendarDay, calendarError, calendarKindLabel, calendarRange, calendarValueDay, formatCalendarDay, isActive, isCompleted, moveCalendar, occurrenceDay, occursInRange, shiftDay, type CalendarViewMode } from "./calendar-format";
 import { useCalendarOccurrences, useCalendarRecords, useCalendarRefresh, useVisibleConnectedCalendarEvents, type CalendarContext, type CalendarSource } from "./calendar-queries";
 import { CalendarEntry } from "./calendar-entries";
 import { CalendarGrid } from "./calendar-grid";
@@ -30,6 +30,7 @@ import { useCalendarVisibility } from "./calendar-visibility";
 type CalendarViewProps = CalendarContext & {
   projectId?: string; projectName?: string; projects?: CalendarSource[];
   personalClient?: LegalworkServerClient | null;
+  initialItem?: { id: string; day: string };
 };
 
 export function CalendarView(props: CalendarViewProps) {
@@ -43,6 +44,21 @@ export function CalendarView(props: CalendarViewProps) {
   const [task, setTask] = useState<{ id: string; client: LegalworkServerClient; workspaceId: string; projects: { id: string; name: string }[] } | null>(null);
   const [opening, setOpening] = useState(false);
   const [connectedEvent, setConnectedEvent] = useState<CalendarDisplayOccurrence | null>(null);
+  useEffect(() => {
+    if (!props.initialItem || !props.client || !props.workspaceId) return;
+    if (!calendarValueDay(props.initialItem.day)) { toast.error("日历链接日期无效，未打开事项。"); return; }
+    let cancelled = false;
+    const client = props.client, workspaceId = props.workspaceId, target = props.initialItem;
+    setEditing(null); setOpening(true);
+    void client.calendarItem(workspaceId, target.id).then(result => {
+      if (cancelled) return;
+      const day = calendarValueDay(result.item.start);
+      if (!day) throw new Error("原日历事项没有有效日期，请在本案日历核对。");
+      setAnchor(new Date(`${day}T12:00:00`));
+      setEditing({ item: result.item, day, client, workspaceId, projectId: props.projectId ?? workspaceId, projectName: props.projectName ?? "" });
+    }).catch(error => { if (!cancelled) toast.error(calendarError(error)); }).finally(() => { if (!cancelled) setOpening(false); });
+    return () => { cancelled = true; };
+  }, [props.initialItem?.id, props.initialItem?.day, props.client, props.workspaceId, props.projectId, props.projectName]);
   const range = calendarRange(anchor, view);
   const loadedStart = shiftDay(range.start, view === "week" ? -7 : 0), loadedEnd = shiftDay(range.end, view === "week" ? 7 : 0);
   const loadedRange = { from: calendarDay(loadedStart), to: calendarDay(loadedEnd) };
