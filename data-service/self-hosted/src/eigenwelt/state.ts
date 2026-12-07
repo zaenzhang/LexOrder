@@ -34,7 +34,7 @@ export function serviceState(): ServiceState | null {
 }
 
 export function requireServiceState(): ServiceState {
-  if (!current) throw new Error("This data service is not connected with Eigenwelt yet");
+  if (!current) throw new Error("This data service is not connected with the configured platform yet");
   return current;
 }
 

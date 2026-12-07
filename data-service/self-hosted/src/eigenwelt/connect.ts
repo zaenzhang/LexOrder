@@ -56,7 +56,7 @@ export async function ensureConnected(): Promise<ServiceState | null> {
     // naming another key means something on the way enrolled in its place.
     if (asked.fingerprint !== identity.fingerprint) {
       log("data_service_connect_refused", { reason: "fingerprint_mismatch", fingerprint: identity.fingerprint, answered: asked.fingerprint });
-      throw new Error("Eigenwelt's answer names another key than this data service's: something on the way changed the request. Nothing was connected.");
+      throw new Error("The configured platform's answer names another key than this data service's: something on the way changed the request. Nothing was connected.");
     }
     waiting = { id: asked.id, expiresAt: Date.parse(asked.expiresAt) };
     log("data_service_connect_code", {
@@ -84,7 +84,7 @@ export async function ensureConnected(): Promise<ServiceState | null> {
   // not from what an answer on the way says: a proxy cannot make it trust other keys.
   const platformOrigin = new URL(platformUrl).origin;
   if (connection.issuer !== platformOrigin || connection.jwksURL !== `${platformOrigin}/api/data-plane/jwks`) {
-    throw new Error(`Eigenwelt named ${connection.issuer} for the firm's data tokens, not ${platformOrigin}; check DATA_SERVICE_PLATFORM_URL`);
+    throw new Error(`The configured platform named ${connection.issuer} for the firm's data tokens, not ${platformOrigin}; check DATA_SERVICE_PLATFORM_URL`);
   }
   const state: ServiceState = {
     orgId: connection.orgId,
