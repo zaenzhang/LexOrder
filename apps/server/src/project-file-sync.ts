@@ -202,7 +202,7 @@ export function conflictCopyPath(path: string, label: string, at: Date, taken: (
   const stem = path.slice(0, path.length - extension.length);
   const pad = (value: number) => String(value).padStart(2, "0");
   const stamp = `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())} ${pad(at.getHours())}.${pad(at.getMinutes())}`;
-  const cleanLabel = label.replace(/[<>:"/\\|?*\x00-\x1f]/g, "").trim() || "LegalWork";
+  const cleanLabel = label.replace(/[<>:"/\\|?*\x00-\x1f]/g, "").trim() || "Lexorder";
   for (let index = 1; ; index++) {
     const candidate = `${stem} (${cleanLabel}, ${stamp}${index > 1 ? ` ${index}` : ""})${extension}`;
     if (!taken(candidate)) return candidate;

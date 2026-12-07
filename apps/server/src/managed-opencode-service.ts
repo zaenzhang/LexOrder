@@ -31,7 +31,7 @@ async function registeredEngineAnswers(info: z.infer<typeof registration>): Prom
   const signal = AbortSignal.timeout(5000);
   const headers = Service.headers({ url: info.url, auth: info.password === undefined ? undefined : { type: "basic", username: "opencode", password: info.password } });
   const body: unknown = await fetch(new URL("/api/info", info.url), { headers, signal }).then(response => response.json()).catch(() => undefined);
-  if (signal.aborted) throw new Error("LegalWork's previous engine does not respond. Wait a minute and restart LegalWork. If this message returns, sign out of the computer and back in, or restart the computer.");
+  if (signal.aborted) throw new Error("Lexorder's previous engine does not respond. Wait a minute and restart Lexorder. If this message returns, sign out of the computer and back in, or restart the computer.");
   return engineInfo.safeParse(body).data?.pid === info.pid;
 }
 

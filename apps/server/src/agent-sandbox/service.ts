@@ -113,7 +113,7 @@ export class AgentSandboxService {
     this.stopping = true;
     this.clearRemembered.splice(0).forEach(unsubscribe => unsubscribe());
     const pending = [...this.active.values()];
-    for (const controller of this.active.keys()) controller.abort(new Error("LegalWork is stopping."));
+    for (const controller of this.active.keys()) controller.abort(new Error("Lexorder is stopping."));
     await Promise.all(pending);
   }
 
@@ -316,7 +316,7 @@ export class AgentSandboxService {
       ask: (permission: string, pattern: string, summary: string, paths: string[], override?: PermissionAction, reviewable?: boolean, network?: ApprovalRequest["network"]) => Promise<void>;
       authorizeNetwork: (request: OutboundRequest, completeReview?: boolean) => Promise<boolean>;
     }) => Promise<T>): Promise<T> {
-    if (this.stopping) throw new ApiError(503, "server_stopping", "LegalWork is stopping.");
+    if (this.stopping) throw new ApiError(503, "server_stopping", "Lexorder is stopping.");
     const controller = new AbortController();
     let stopped: () => void = () => {};
     this.active.set(controller, new Promise<void>((resolve) => { stopped = resolve; }));
@@ -364,7 +364,7 @@ export class AgentSandboxService {
               // lists must not change the identity of the approved operation.
               key: JSON.stringify([...rememberContext, commandScope, settings.enabled, settings.networkMode]) } : undefined);
           if (!result.allowed) {
-            if (result.reason === "approval_storage_unavailable") throw new ApiError(503, "approval_storage_unavailable", "LegalWork's approval storage is unavailable. No access was granted.");
+            if (result.reason === "approval_storage_unavailable") throw new ApiError(503, "approval_storage_unavailable", "Lexorder's approval storage is unavailable. No access was granted.");
             throw new ApiError(403, "sandbox_permission_denied", "Sandbox permission was declined.");
           }
         }
