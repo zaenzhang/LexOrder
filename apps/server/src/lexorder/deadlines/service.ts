@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { DeadlineCalculation } from "@legalwork/types/calendar";
-import { CN_DEADLINE_TIME_ZONE, DeadlineBasisSchema, type DeadlineCandidateDetails, type DeadlineStep } from "../schema.js";
+import { CN_DEADLINE_TIME_ZONE, DeadlineBasisSchema, type DeadlineCandidateDetails, type DeadlineStep, type DeadlineMatterSnapshot } from "../schema.js";
+import { assertDeadlineMatterApplies, assertCnDeadlineProcedure } from "./matter-context.js";
 import { parse as parseToml, TomlError } from "smol-toml";
 import { z } from "zod";
 import type { CalendarStore } from "../../calendar/store.js";
@@ -180,7 +181,7 @@ export function createCnDeadlineService(store: CalculationStore) {
   return (input: CnDeadlineInput) => calculateCnDeadline(input, store);
 }
 
-export async function calculateCnDeadline(input: CnDeadlineInput, store: CalculationStore): Promise<CnDeadlineResult> {
+export async function calculateCnDeadline(input: CnDeadlineInput, store: CalculationStore, matterSnapshot?: DeadlineMatterSnapshot): Promise<CnDeadlineResult> {
   const resources = await loadDeadlineResources();
   const common: DeadlineMetadata = {
     jurisdiction: JURISDICTION, timeZone: CN_DEADLINE_TIME_ZONE, ruleStatus: "draft",
@@ -213,6 +214,10 @@ export async function calculateCnDeadline(input: CnDeadlineInput, store: Calcula
   const selectedRuleId = arbitration ? (validityDate < ARBITRATION_CHANGE ? LEGACY_ARBITRATION_RULE : ARBITRATION_RULE) : ruleId;
   const rule = resources.rules.find(item => item.id === selectedRuleId);
   if (!rule) return unavailable("rule_not_found", "规则表缺少对应裁决日期的撤销仲裁裁决规则。", ["适用版本的规则"]);
+  if (matterSnapshot) {
+    assertDeadlineMatterApplies(matterSnapshot, JURISDICTION);
+    assertCnDeadlineProcedure(matterSnapshot, rule.id, rule.parameters?.institutionalCalendar !== undefined);
+  }
   if (arbitration && triggerDate < validityDate) {
     return unavailable("needs_information", "收到裁决书的日期早于裁决作出日期，请核对。", ["裁决作出日和收到裁决书日期"]);
   }
@@ -287,7 +292,7 @@ export async function calculateCnDeadline(input: CnDeadlineInput, store: Calcula
     calendars: resources.calendars,
   })).digest("hex");
   const receipt = store.recordCalculation(workspaceId, {
-    skill: SKILL, version, rule: rule.name,
+    skill: SKILL, version, rule: rule.name, ...(matterSnapshot ? { matterSnapshot } : {}),
     input: {
       workspaceId, ruleId: rule.id, requestedRuleId: ruleId, triggerDate, options: { ...options, makeupWorkdayCounts },
       ...(period.institutionPeriod ? { institutionPeriod: period.institutionPeriod } : {}),

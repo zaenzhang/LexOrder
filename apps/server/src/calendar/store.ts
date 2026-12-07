@@ -14,6 +14,7 @@ import type { ServerConfig } from "../types.js";
 import { zonedInstant, zoneValid } from "./dates.js";
 import { emptyCalendar, itemCalendar, parseCalendar, serializeCalendar, updateCalendar, calendarAttachmentPaths } from "./ical.js";
 import type { DeadlineResult } from "./deadline-rules.js";
+import type { DeadlineMatterSnapshot } from "@legalwork/types/lexorder-legal-context";
 
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 type WriteLinks = (db: SqliteHandle, id: string) => void;
@@ -159,7 +160,7 @@ export class CalendarStore {
     this.get(projectId, id);
     return this.db.all("SELECT data FROM calendar_history WHERE item_id = ? ORDER BY revision DESC", [id]).map(row => CalendarItemSchema.parse(JSON.parse(String(row.data))));
   }
-  recordCalculation(projectId: string, result: Omit<DeadlineResult, "input"> & { input: Record<string, unknown> }, codeHash: string): DeadlineCalculation {
+  recordCalculation(projectId: string, result: Omit<DeadlineResult, "input"> & { input: Record<string, unknown>; matterSnapshot?: DeadlineMatterSnapshot }, codeHash: string): DeadlineCalculation {
     const receipt = DeadlineCalculationSchema.parse({ ...result, id: randomUUID(), inputHash: hash(JSON.stringify(result.input)), codeHash, createdAt: new Date().toISOString() });
     this.db.run("INSERT INTO deadline_calculations (id, project_id, data) VALUES (?, ?, ?)", [receipt.id, projectId, JSON.stringify(receipt)]); return receipt;
   }
@@ -239,13 +240,17 @@ export class CalendarStore {
       for (const c of [...root.getAllSubcomponents("vtimezone"), ...entries]) calendar.addSubcomponent(ICAL.Component.fromString(c.toString()));
       const start = master.name === "vtodo" ? master.getFirstPropertyValue("due") ?? master.getFirstPropertyValue("dtstart") : master.getFirstPropertyValue("dtstart");
       const end = master.name === "vtodo" ? null : master.getFirstPropertyValue("dtend");
+      const startProperty = master.name === "vtodo" && master.hasProperty("due") ? "due" : "dtstart";
+      const sourceTzid = master.getFirstProperty(startProperty)?.getParameter("tzid");
+      const sourceZone = typeof sourceTzid === "string" && zoneValid(sourceTzid) ? sourceTzid
+        : start instanceof ICAL.Time && !start.isDate && start.zone === ICAL.Timezone.utcTimezone ? "UTC" : undefined;
       const now = new Date().toISOString(), status = master.getFirstPropertyValue("status"), localStatus = master.getFirstPropertyValue("x-legalwork-status");
       const localKind = master.getFirstPropertyValue("x-legalwork-kind");
       const item: CalendarItem = { id: previous?.id ?? randomUUID(), uid, projectId,
         kind: localKind === "deadline" ? "deadline" : master.name === "vtodo" ? "deadline" : master.name === "vjournal" ? "journal" : master.name === "vfreebusy" ? "freebusy" : "event",
         title: String(master.getFirstPropertyValue("summary") ?? "Calendar entry"), description: String(master.getFirstPropertyValue("description") ?? ""),
         start: start instanceof ICAL.Time ? start.toString() : null, end: end instanceof ICAL.Time ? end.toString() : null,
-        timeZone: zone ?? previous?.timeZone ?? defaultTimeZone, status: localStatus === "cancelled" || status === "CANCELLED" ? "cancelled" : localStatus === "completed" || status === "COMPLETED" ? "completed" : "active", verified: false,
+        timeZone: zone ?? previous?.timeZone ?? sourceZone ?? defaultTimeZone, status: localStatus === "cancelled" || status === "CANCELLED" ? "cancelled" : localStatus === "completed" || status === "COMPLETED" ? "completed" : "active", verified: false,
         attachmentPaths: (previous?.attachmentPaths ?? []).filter(path => calendarAttachmentPaths(master).includes(path)), sessionIds: previous?.sessionIds ?? [],
         assigneeUserId: previous?.assigneeUserId ?? null, taskIds: previous?.taskIds ?? [], reminders: [], provenance: { kind: "imported", source },
         ical: serializeCalendar(calendar), revision: (previous?.revision ?? 0) + 1, createdAt: previous?.createdAt ?? now, updatedAt: now, deletedAt: null };

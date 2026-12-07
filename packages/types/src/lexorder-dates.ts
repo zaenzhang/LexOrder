@@ -1,5 +1,6 @@
 import { CalendarValueSchema } from "@legalwork/types/calendar";
 import { z } from "zod";
+import { DeadlineMatterSnapshotSchema } from "./lexorder-legal-context.js";
 
 export const CN_DEADLINE_TIME_ZONE = "Asia/Shanghai";
 
@@ -40,6 +41,8 @@ const CandidateFactsSchema = z.object({
   sourceId: z.string().min(1).max(4000),
   calculatedAt: z.iso.datetime().optional(),
   details: DeadlineCandidateDetailsSchema.optional(),
+  calculationId: z.uuid().optional(),
+  matterSnapshot: DeadlineMatterSnapshotSchema.optional(),
 });
 
 export const DateCandidateInputSchema = CandidateFactsSchema.refine(
@@ -56,6 +59,12 @@ export const DateCandidateSchema = DateCandidateInputSchema.safeExtend({
   calendarItemId: z.uuid().nullable(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
+  reviewRequired: z.boolean().optional(),
+  reviewReason: z.string().nullable().optional(),
+  reviewHistory: z.array(z.object({
+    reviewedAt: z.iso.datetime(), due: z.iso.date(),
+    calculationId: z.string().optional(), matterSnapshot: DeadlineMatterSnapshotSchema.optional(),
+  })).optional(),
   history: z.array(z.object({
     previousDue: z.iso.date(),
     due: z.iso.date(),

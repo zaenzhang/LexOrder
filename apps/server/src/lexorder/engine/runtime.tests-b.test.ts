@@ -1,4 +1,5 @@
 import { afterEach, expect, mock, test } from "bun:test";
+import { writeLegalContext } from "../legal-context-store.js";
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -130,8 +131,9 @@ async function fixture() {
     };
     const bindingPath = join(workspace.path, ".legalwork", "lexorder", "engine-binding.json");
     await mkdir(join(paths.caseDir, ".lexorder"), { recursive: true });
-    await writeJson(join(paths.caseDir, ".lexorder", "case.json"), { caseId: binding.engineCaseId });
+    await writeJson(join(paths.caseDir, ".lexorder", "case.json"), { caseId: binding.engineCaseId, primaryJurisdiction: "cn-mainland", relatedJurisdictions: [] });
     await writeJson(bindingPath, binding);
+    await writeLegalContext(workspace.path, "cn-mainland");
     await writeFile(join(workspace.path, "material.txt"), `Synthetic materials ${suffix}`);
     imports.set(key(config, workspace.id), [plugin]);
     configurations.set(key(config, workspace.id), { mcp: { servers: { lexorder_engine: definition } } });
@@ -198,7 +200,7 @@ test("read-only operations on an unbound case never create a vault or start a tr
   expect(f.connect).toHaveBeenCalledTimes(0);
   expect(await readJson(f.a.bindingPath)).toBeUndefined();
   expect(await readJson(f.a.paths.requestPath)).toBeUndefined();
-  expect(await readJson(join(f.a.paths.caseDir, ".lexorder", "case.json"))).toEqual({ caseId: f.a.binding.engineCaseId });
+  expect(await readJson(join(f.a.paths.caseDir, ".lexorder", "case.json"))).toEqual({ caseId: f.a.binding.engineCaseId, primaryJurisdiction: "cn-mainland", relatedJurisdictions: [] });
 });
 
 test("a disabled engine rejects its first call without starting a connection or changing its binding", async () => {
@@ -365,13 +367,15 @@ test("uninstalling a case plugin releases only that case and remembered connecto
   ]);
   imports.set(key(f.config, f.a.workspace.id), []);
   expect(await f.runtime.readStatus(f.a.workspace)).toMatchObject({ phase: "not-installed", installation: null, connected: false, querySucceeded: false });
-  expect(f.latest().connection.close).toHaveBeenCalledTimes(1);
+  expect(f.latest().connection.close).toHaveBeenCalledTimes(0);
   expect(await f.runtime.readStatus(f.b.workspace)).toMatchObject({ querySucceeded: true });
   const connectors = { lexorder_engine: { label: "Synthetic engine" }, unrelated: { label: "Synthetic unrelated connector" } };
   expect(await f.runtime.projectConnectors(f.a.workspace.id, connectors)).toEqual({ unrelated: connectors.unrelated });
   expect(connectors.lexorder_engine.label).toBe("Synthetic engine");
   expect(await readJson(f.a.bindingPath)).toEqual(f.a.binding);
   await expect(f.runtime.callTool(f.a.workspace, "citation.extract", {}, { stateful: true })).rejects.toMatchObject({ code: "lexorder_engine_not_installed" });
+  expect(f.latest().connection.close).toHaveBeenCalledTimes(1);
+  expect(f.latest(f.b.workspace.id).connection.close).toHaveBeenCalledTimes(0);
 });
 
 test("replacing the executable invalidates its digest, connection and old successful-query evidence", async () => {
@@ -383,8 +387,9 @@ test("replacing the executable invalidates its digest, connection and old succes
   const after = await f.runtime.readStatus(f.a.workspace);
   expect(after.installation?.sha256).not.toBe(before.installation?.sha256);
   expect(after).toMatchObject({ connected: false, querySucceeded: false, lastQueryAt: null });
-  expect(old.connection.close).toHaveBeenCalledTimes(1);
+  expect(old.connection.close).toHaveBeenCalledTimes(0);
   await f.runtime.callTool(f.a.workspace, "citation.extract", {}, { stateful: true });
+  expect(old.connection.close).toHaveBeenCalledTimes(1);
   expect(f.connect).toHaveBeenCalledTimes(2);
   expect(f.latest().connection.callTool.mock.calls[0]).toEqual(["case.info", { caseId: f.a.binding.engineCaseId }]);
 });
@@ -394,9 +399,10 @@ test("removing native connector configuration invalidates an imported package in
   await f.runtime.callTool(f.a.workspace, "citation.extract", {}, { stateful: true });
   configurations.set(key(f.config, f.a.workspace.id), { mcp: { servers: {} } });
   expect(await f.runtime.readStatus(f.a.workspace)).toMatchObject({ phase: "needs-configuration", connected: false, querySucceeded: false, configured: false });
-  expect(f.latest().connection.close).toHaveBeenCalledTimes(1);
+  expect(f.latest().connection.close).toHaveBeenCalledTimes(0);
   await expect(f.runtime.callTool(f.a.workspace, "citation.extract", {}, { stateful: true }))
     .rejects.toMatchObject({ code: "lexorder_engine_not_configured" });
+  expect(f.latest().connection.close).toHaveBeenCalledTimes(1);
   expect(f.connect).toHaveBeenCalledTimes(1);
 });
 

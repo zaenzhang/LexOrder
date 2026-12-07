@@ -32,6 +32,7 @@ test("calendar HTTP auth, receipt creation, aggregation, override history and re
       assert.equal((await call(path, "POST", { title: "Forbidden", start: "2026-09-30" }, viewer)).status, 401);
       assert.equal((await call("/calendar/occurrences?from=invalid&to=2026-10-01")).status, 400);
       assert.equal((await call(path, "POST", { title: "Invalid", start: "2026-02-30" })).status, 400);
+      assert.equal((await call("/lexorder/workspaces/project/legal-context", "PUT", { forum: "DE", governingLaw: ["DE"], comparative: [] })).status, 200);
       const result = await call(path + "/calculate", "POST", { skill: "de-civil-deadlines", input: { rule: "de-zpo-period", region: "NW", triggerDate: "2026-01-31", duration: 1, unit: "months", source: "Synthetic court service record" } });
       assert.equal(result.status, 200); const receipt = (await result.json()).calculation;
       const executedCode = await readFile(join(root, "opencode", "skills", "de-civil-deadlines", "calculate.mjs"));

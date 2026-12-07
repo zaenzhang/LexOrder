@@ -39,6 +39,8 @@ export type SmsCandidate = {
   dedupeKey: string;
   status: "draft";
   state: "pending" | "registered";
+  reviewRequired: boolean;
+  reviewReason: string | null;
   basis: string[];
   sourceLinks: string[];
   notes: string[];
@@ -66,8 +68,8 @@ export function getSmsInbox(client: LegalworkServerClient, workspaceId?: string,
   return client.lexorder<InboxResponse>("/sms/inbox" + filter, { signal });
 }
 
-export function parseSms(client: LegalworkServerClient, text: string, workspaceId?: string) {
-  return client.lexorder<InboxResponse>("/sms/parse", { method: "POST", body: { text, workspaceId } });
+export function parseSms(client: LegalworkServerClient, text: string, workspaceId?: string, reviewAssignment = false) {
+  return client.lexorder<InboxResponse>("/sms/parse", { method: "POST", body: { text, workspaceId, reviewAssignment } });
 }
 
 export function assignSms(client: LegalworkServerClient, sourceId: string, workspaceId: string) {
@@ -76,6 +78,12 @@ export function assignSms(client: LegalworkServerClient, sourceId: string, works
 
 export function registerSms(client: LegalworkServerClient, candidateId: string, workspaceId: string) {
   return client.lexorder<{ candidate: SmsCandidate; calendarItemId: string }>("/sms/register", {
+    method: "POST", body: { candidateId, workspaceId },
+  });
+}
+
+export function reviewSms(client: LegalworkServerClient, candidateId: string, workspaceId: string) {
+  return client.lexorder<{ candidate: SmsCandidate }>("/sms/review", {
     method: "POST", body: { candidateId, workspaceId },
   });
 }
