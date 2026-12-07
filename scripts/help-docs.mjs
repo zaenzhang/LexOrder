@@ -167,10 +167,14 @@ function literal(node, source) {
 
 // Parse the actual exported tables, including multiline strings and escaped text.
 // Fail on new syntax rather than silently omitting a label from the shipped help.
-function localeEntries(source) {
-  const exported = source.statements.find((statement) => ts.isExportAssignment(statement));
-  if (!exported) throw new Error(`${source.fileName}: missing default export`);
-  let value = unwrap(exported.expression);
+function localeEntries(source, tableExpression) {
+  let value = tableExpression;
+  if (value === undefined) {
+    const exported = source.statements.find((statement) => ts.isExportAssignment(statement));
+    if (!exported) throw new Error(`${source.fileName}: missing default export`);
+    value = exported.expression;
+  }
+  value = unwrap(value);
   if (ts.isIdentifier(value)) value = initializer(source, value.text);
   if (!ts.isObjectLiteralExpression(value)) throw new Error(`${source.fileName}: expected a locale object`);
   const entries = {};
@@ -202,17 +206,43 @@ export function generateHelpI18n() {
   const languages = initializer(runtime, "LANGUAGES");
   if (!ts.isArrayLiteralExpression(languages)) throw new Error("LANGUAGES must be a static array");
   const shippedLocales = languages.elements.map((element) => literal(element, runtime));
+  // Read the same explicit product tables as lookupEntry without executing UI code.
+  const overrideSource = "apps/app/src/i18n/lexorder-overrides.ts";
+  const overrideAst = parse(overrideSource);
+  const overrideTables = initializer(overrideAst, "LEXORDER_TRANSLATION_OVERRIDES");
+  if (!ts.isObjectLiteralExpression(overrideTables)) throw new Error("Product translation overrides must be a static object");
+  const overrides = {};
+  for (const property of overrideTables.properties) {
+    if (ts.isShorthandPropertyAssignment(property)) {
+      overrides[property.name.text] = localeEntries(overrideAst, property.name);
+    } else if (ts.isPropertyAssignment(property)) {
+      const code = ts.isIdentifier(property.name) ? property.name.text : literal(property.name, overrideAst);
+      overrides[code] = localeEntries(overrideAst, property.initializer);
+    } else {
+      throw new Error("Unsupported product translation override");
+    }
+  }
+  for (const code of shippedLocales) {
+    if (!overrides[code]) throw new Error(`No product translation overrides for shipped language ${code}`);
+  }
+  const overrideSha256 = createHash("sha256").update(readNormalizedText(join(repoRoot, overrideSource))).digest("hex");
   const locales = {};
   for (const file of readdirSync(join(repoRoot, localeDirectory)).filter((file) => file.endsWith(".ts") && file !== "index.ts").sort()) {
     const code = file.slice(0, -3);
     const source = `${localeDirectory}/${file}`;
     const entries = localeEntries(parse(source));
+    const shipped = shippedLocales.includes(code);
+    if (shipped) {
+      // Empty override strings fall through in lookupEntry; retain that behavior.
+      for (const [key, value] of Object.entries(overrides[code])) if (value) entries[key] = value;
+    }
     locales[code] = {
-      shipped: shippedLocales.includes(code),
+      shipped,
       source,
       sha256: createHash("sha256").update(readNormalizedText(join(repoRoot, source))).digest("hex"),
+      ...(shipped ? { overrideSource, overrideSha256 } : {}),
       entryCount: Object.keys(entries).length,
-      entries,
+      entries: Object.fromEntries(Object.entries(entries).sort(([a], [b]) => a.localeCompare(b, "en"))),
     };
   }
   for (const code of shippedLocales) {
@@ -223,7 +253,7 @@ export function generateHelpI18n() {
     generatedBy: "scripts/gen-core-skills.mjs",
     sourceLocale: "en",
     shippedLocales,
-    note: "Exact UI strings, including buttons, menus, errors, placeholders and plural forms. Unshipped locale tables are incomplete archival translations, not selectable app languages. Missing entries are not translated by this generator.",
+    note: "Exact UI strings, including buttons, menus, errors, placeholders and plural forms. Shipped locales include the app's explicit product overrides. Unshipped locale tables are incomplete archival translations, not selectable app languages. Missing entries are not translated by this generator.",
     locales,
   }, null, 2) + "\n";
 }

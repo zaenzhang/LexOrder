@@ -36,6 +36,7 @@ import { getWorkspaceTaskLoadErrorDisplay } from "@/app/utils";
 import { removeProjectFromSidebar } from "./project-removal";
 import { isProjectRemoving, retainRemovingProjects } from "@/app/lib/project-removal-state";
 import { contentLocale, t } from "@/i18n";
+import { lexorderBrandText } from "@/app/lexorder-brand-messages";
 import { useModelPicker } from "@/react-app/domains/session/modals/use-model-picker";
 import {
   type RouteWorkspace,
@@ -1023,7 +1024,7 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
   const installOpenAiImageExtension = useCallback(async (apiKey: string) => {
     const resolvedApiKey = apiKey.trim();
     if (!legalworkClient) {
-      setImageExtensionError("LegalWork server is not connected.");
+      setImageExtensionError(lexorderBrandText("serverNotConnected"));
       return;
     }
     if (!resolvedApiKey) {
@@ -1037,7 +1038,7 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
     try {
       await legalworkClient.upsertUserEnv([{ key: "OPENAI_API_KEY", value: resolvedApiKey }]);
       setUserEnvKeys((current) => Array.from(new Set([...current, "OPENAI_API_KEY"])));
-      setImageExtensionStatus("Saved OPENAI_API_KEY. Agents can use LegalWork extension actions for image generation.");
+      setImageExtensionStatus(lexorderBrandText("imageKeySaved"));
     } catch (error) {
       setImageExtensionError(describeRouteError(error));
     } finally {
@@ -1051,7 +1052,7 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
     const apiKey = input.apiKey.trim();
     const prompt = input.prompt.trim();
     if (!client || !workspaceId) {
-      setImageGenerationError("LegalWork server is not connected for this workspace.");
+      setImageGenerationError(lexorderBrandText("workspaceServerNotConnected"));
       return;
     }
     if (!apiKey) {
@@ -1094,7 +1095,7 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
     const workspaceId = runtimeWorkspaceId?.trim() ?? "";
     const modelId = input.modelId.trim();
     if (!client || !workspaceId) {
-      setLocalProviderError("LegalWork server is not connected for this workspace.");
+      setLocalProviderError(lexorderBrandText("workspaceServerNotConnected"));
       return;
     }
     if (!modelId) {

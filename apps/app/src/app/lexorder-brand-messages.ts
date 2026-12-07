@@ -4,6 +4,11 @@ import { LEXORDER_APP_NAME, LEXORDER_APP_NAME_DEV } from "./lexorder-brand";
 const permissionAppName = import.meta.env.DEV ? LEXORDER_APP_NAME_DEV : LEXORDER_APP_NAME;
 
 const en = {
+  builtInSkillBadge: LEXORDER_APP_NAME,
+  serverNotConnected: `${LEXORDER_APP_NAME} server is not connected.`,
+  workspaceServerNotConnected: `${LEXORDER_APP_NAME} server is not connected for this workspace.`,
+  imageKeySaved: `Saved OPENAI_API_KEY. Agents can use ${LEXORDER_APP_NAME} extension actions for image generation.`,
+  serverCannotWritePlugins: `${LEXORDER_APP_NAME} server cannot write plugins for this workspace.`,
   calendarAdd: "Add to project calendar",
   calendarUpdate: "Update project calendar",
   calendarAdded: "Added to project calendar",
@@ -28,6 +33,11 @@ export type LexorderBrandMessage = keyof typeof en;
 const messages: Record<Language, Record<LexorderBrandMessage, string>> = {
   en,
   zh: {
+    builtInSkillBadge: "律迹",
+    serverNotConnected: "律迹服务尚未连接。",
+    workspaceServerNotConnected: "此工作区尚未连接律迹服务。",
+    imageKeySaved: "已保存 OPENAI_API_KEY。智能体可使用律迹扩展操作生成图像。",
+    serverCannotWritePlugins: "律迹服务无法为此工作区写入插件。",
     calendarAdd: "添加到案件日历",
     calendarUpdate: "更新案件日历",
     calendarAdded: "已添加到案件日历",
@@ -48,6 +58,11 @@ const messages: Record<Language, Record<LexorderBrandMessage, string>> = {
     legalMemoryDescription: "Eigenwelt Labs 提供的可选第三方知识索引。可在你的权限范围内检索律所过往案件、先例、决策记录、实体和计费信息。",
   },
   de: {
+    builtInSkillBadge: LEXORDER_APP_NAME,
+    serverNotConnected: `Der ${LEXORDER_APP_NAME}-Server ist nicht verbunden.`,
+    workspaceServerNotConnected: `Für diesen Workspace ist kein ${LEXORDER_APP_NAME}-Server verbunden.`,
+    imageKeySaved: `OPENAI_API_KEY wurde gespeichert. Agenten können ${LEXORDER_APP_NAME}-Erweiterungsaktionen zur Bilderzeugung verwenden.`,
+    serverCannotWritePlugins: `Der ${LEXORDER_APP_NAME}-Server kann für diesen Workspace keine Plugins schreiben.`,
     calendarAdd: "Zum Projektkalender hinzufügen",
     calendarUpdate: "Projektkalender aktualisieren",
     calendarAdded: "Zum Projektkalender hinzugefügt",

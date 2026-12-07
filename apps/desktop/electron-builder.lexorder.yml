@@ -1,6 +1,8 @@
 extends: ./electron-builder.yml
 appId: com.lexorder.app
 productName: Lexorder
+extraMetadata:
+  description: Lexorder desktop workspace for legal practice
 # A single Protocol replaces the inherited array. Two arrays are concatenated.
 protocols:
   name: Lexorder
@@ -34,6 +36,11 @@ extraResources:
       - "*.mjs"
 mac:
   identity: null
+  extendInfo:
+    NSAppleEventsUsageDescription: Lexorder uses System Events to paste dictated text, and Apple Mail or Microsoft Outlook to open editable email drafts with the recipients and attachments you choose.
+    NSMicrophoneUsageDescription: Lexorder uses the microphone when you start Voice Mode or record a conversation in the Recorder tab.
+    NSAudioCaptureUsageDescription: Lexorder captures system audio when you record calls or meetings in the Recorder tab.
+    NSInputMonitoringUsageDescription: Lexorder uses keyboard monitoring to detect your dictation shortcut and support hold-to-talk outside the app.
 linux:
   executableName: lexorder
 win:

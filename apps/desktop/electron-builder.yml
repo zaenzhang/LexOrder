@@ -35,6 +35,11 @@ extraResources:
     filter:
       - index.mjs
       - auth.mjs
+  # Built from this checkout for all packaged desktop variants.
+  - from: ../../packages/legalwork-ui-mcp/dist
+    to: legalwork-ui-mcp
+    filter:
+      - "index.mjs"
   - from: resources/node
     to: node
     filter:

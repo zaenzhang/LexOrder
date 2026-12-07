@@ -2,6 +2,8 @@
 
 应用内快捷入口（在律迹内点击；浏览器阅读请按正文菜单操作）：[集成](legalwork://app/settings/extensions)。
 
+本地项目可以按需要连接自己的存储、邮箱、模型和网站账户。第三方 Eigenwelt 的托管账户、律所同步和相关服务只有在当前安装版本启用、且账户具备权限时可用；连接一个普通服务不会自动开通它们。
+
 ## 查找并连接服务
 
 打开 **设置 > 集成**。你可以浏览 **热门**、**通信**、**文件与存储**、**法律数据库**、**执业管理** 和 **研究与效率**，也可以用 **搜索集成**（Search integrations）查找。选择一个分类，可以看到它的完整列表。分类说明的是这个连接能帮你做什么。连接器列表行和详情页上的小标签说明它的工作方式：**技能**、**MCP**、**集成 API**、**文件存储集成** 或 **已保存的浏览器登录**。一个连接可以有多个标签。**1 个连接**（1 connection）或 **2 个连接**（2 connections）之类的角标，表示你为该提供商已保存了几个连接。还没有添加时，详情页显示 **暂无连接**。网站条目显示 **1 个已保存登录**（1 saved login）或 **2 个已保存登录**（2 saved logins）。这里统计的是已保存的账号，不代表已验证能登录。
@@ -26,7 +28,7 @@
 
 ## SharePoint 和 Dropbox 的连接方式
 
-SharePoint 和 Dropbox 在 **文件与存储** 里各有一个提供商条目。点 **+**，或打开该提供商后选择 **连接**。在 **连接方式** 中，保持 **通过 LegalWork 连接** 即可使用应用的标准登录。选择 **自定义 SharePoint**（Custom SharePoint）或 **自定义 Dropbox**（Custom Dropbox），可以用你自己的应用信息配置单独的连接。已有的自定义连接会以这些名称留在 **已安装** 里。
+SharePoint 和 Dropbox 在 **文件与存储** 里各有一个提供商条目。点 **+**，或打开该提供商后选择 **连接**。在 **连接方式** 中，保持 **通过律迹连接** 即可使用应用的标准登录。选择 **自定义 SharePoint**（Custom SharePoint）或 **自定义 Dropbox**（Custom Dropbox），可以用你自己的应用信息配置单独的连接。已有的自定义连接会以这些名称留在 **已安装** 里。
 
 对于 Dropbox，先给文件连接起个名称，选择它的文件夹和访问权限，再选择 **连接 Dropbox**（Connect Dropbox）。在浏览器中完成登录。在 Dropbox 确认登录之前，设置对话框会一直开着。确认后对话框关闭，新连接的页面随即打开。新登录被取消或失败时，未完成的连接会被删除，不会算作已完成的连接。已有账号如果需要登录，详情页上会标出 **登录后即可使用**。
 
@@ -35,7 +37,7 @@ SharePoint 和 Dropbox 在 **文件与存储** 里各有一个提供商条目。
 GitHub 连接器通过 GitHub 官方的 MCP 服务器，让助手访问仓库、议题和拉取请求。使用你的 GitHub 账号登录。GitHub 会请求 `repo` 权限范围，即在你账号的访问范围内，对公开和私有仓库的读写权限。[GitHub OAuth 权限范围](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)
 
 1. 打开 **设置 > 集成**，搜索 **GitHub**，选中后选择 **连接**。
-2. 选择 **复制代码并打开 GitHub**。在 GitHub 上粘贴一次性代码，并批准律迹这个应用。
+2. 选择 **复制代码并打开 GitHub**。在 GitHub 上粘贴一次性代码，核对并批准 GitHub 显示的注册应用。OAuth 客户端名称可能仍是 **LegalWork**；应核对真实注册身份，不要假定它已随律迹显示名改变。
 3. 回到律迹，待它确认连接后选择 **完成**。你可以在 **已安装** 下，或会话工具选择器的 **集成** 组里找到 **GitHub**。
 
 如果代码过期，请重新开始登录以获取新代码。如果你所在的组织限制了第三方应用，请让它的 GitHub 管理员批准该应用。[GitHub OAuth 设备流程](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#device-flow)
@@ -114,7 +116,7 @@ GitHub 连接器通过 GitHub 官方的 MCP 服务器，让助手访问仓库、
 
 ## LegalMemory 和律所知识
 
-LegalMemory 是 Eigenwelt 的一个独立的知识索引。如果有该连接器，用它连接律所的实例。检索它的实时记录，找到案件、文档和其他律所知识，并检查返回的来源证据。连接普通文件存储不会自动创建 LegalMemory 索引。
+LegalMemory 是 Eigenwelt Labs 提供的可选第三方知识索引，保留其独立的服务身份。只有已安装该连接器、且律所有可访问的实例与凭据时，才用它连接相应实例。检索它的实时记录，找到案件、文档和其他律所知识，并检查返回的来源证据。连接普通文件存储不会自动创建 LegalMemory 索引。
 
 已断开的连接器的历史输出、旧会话或运行时缓存，都不能代替实时来源。如果律所没有连接 LegalMemory，请使用用户指明的来源或可用的已连接存储。一次检索失败，不能证明这个案件在任何地方都不存在。
 
@@ -124,9 +126,9 @@ LegalMemory 是 Eigenwelt 的一个独立的知识索引。如果有该连接器
 
 Gmail 和 Outlook 的设置、连接方式、写入权限和故障排查，请阅读 [邮箱设置](lw-email.md)。原生目录还包括 Google 日历、Outlook 日历、Google Drive、OneDrive 和 SharePoint。每个连接器有各自支持的操作和写入权限设置。Outlook 邮件和日历共用一个账号，但需要分别启用。
 
-新建 Microsoft 连接时，打开 **设置 > 集成**，邮件和日历在 **通信** 里，云盘在 **文件与存储** 里，选择 **Outlook 邮件**（Outlook Email）、**Outlook 日历**（Outlook Calendar）、**OneDrive**、**OneDrive 个人版**（OneDrive Personal）或 **SharePoint**，再选择它的 **连接** 按钮并完成 Microsoft 登录。应用配置由律迹提供；不需要 Eigenwelt 账户、Nango 和客户端密钥。如果只想要只读连接，请保持 **允许写入权限** 关闭。对于 SharePoint，出现提示时选择文档库。工作或学校账号的管理员可能需要批准访问。已保存的自定义应用设置和较早的托管连接保留原有方式；[邮箱设置](lw-email.md) 说明如何切换。
+新建 Microsoft 连接时，打开 **设置 > 集成**，邮件和日历在 **通信** 里，云盘在 **文件与存储** 里，选择 **Outlook 邮件**（Outlook Email）、**Outlook 日历**（Outlook Calendar）、**OneDrive**、**OneDrive 个人版**（OneDrive Personal）或 **SharePoint**，再选择它的 **连接** 按钮并完成 Microsoft 登录。律迹沿用既有 Microsoft OAuth 应用配置，注册名可能仍显示 **LegalWork**；不需要 Eigenwelt 账户、Nango 和客户端密钥。如果只想要只读连接，请保持 **允许写入权限** 关闭。对于 SharePoint，出现提示时选择文档库。工作或学校账号的管理员可能需要批准访问。已保存的自定义应用设置和较早的托管连接保留原有方式；[邮箱设置](lw-email.md) 说明如何切换。
 
-> 国内版说明：此功能在律迹国内版默认关闭。
+> 直连 Microsoft 和使用自有 OAuth 应用按各自条件使用。默认国内发行关闭的是第三方 Eigenwelt 账户及托管连接路径，不能因此把所有邮箱、日历和存储连接都判为关闭。Google 授权页同样应核对其实际注册应用和权限，产品显示名不会改写既有 OAuth 客户端身份。
 
 连接日历服务后，助手可以使用该服务提供的工具。这不会自动把那些日程导入律迹的项目日历。连接云盘也不代表有邮件访问权限。请检查每个连接器自己的状态和已授予的权限。
 
@@ -148,4 +150,4 @@ Computer Use 控制桌面应用，需要在它的集成卡片里配置。本版�
 
 连接器详情页会显示文件存储、邮件、日历和网站登录的实用示例请求。点击水彩面板上的示例即可复制，然后粘贴到会话里。复制后会显示 **已复制** 确认。示例遵循应用语言，显示的文字和复制的请求都是如此。这些请求会点名所选的连接，但不假定存在某些文件或案件。你的账号、订阅和被允许的访问范围，决定哪些文档可用。
 
-**Eigenwelt 扩展** 把 LegalMemory、Open Computer Use 和 LegalWork UI Control 归在一起。Box 在 **文件与存储** 下。Google 服务请使用单独的 Gmail、Google 日历和 Google Drive 条目。
+目录中的 **Eigenwelt 扩展** 分类保留相关来源：LegalMemory 是 Eigenwelt Labs 的可选第三方服务；Open Computer Use 保留自身名称；本产品的界面操作连接使用 **律迹 UI 控制**（Lexorder UI Control）的产品名称。Box 在 **文件与存储** 下。Google 服务请使用单独的 Gmail、Google 日历和 Google Drive 条目。

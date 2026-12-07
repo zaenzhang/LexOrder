@@ -41,6 +41,10 @@ run(nodeCmd, [resolve(__dirname, "build-browser-controller.mjs")], desktopRoot);
 run(nodeCmd, [resolve(repoRoot, "scripts/sandbox/verify-runtime.mjs")], desktopRoot);
 run(nodeCmd, [resolve(__dirname, "prepare-node-runtime.mjs")], desktopRoot);
 run(nodeCmd, [resolve(__dirname, "prepare-actaport-mcp.mjs")], desktopRoot);
+run(pnpmCmd, ["--filter", "legalwork-ui-mcp", "build"], repoRoot);
+if (!existsSync(resolve(repoRoot, "packages/legalwork-ui-mcp/dist/index.mjs"))) {
+  throw new Error("Bundled desktop UI control entry missing after build.");
+}
 run(pnpmCmd, ["--filter", "@lexorder/mail-mcp", "build"], repoRoot);
 run(nodeCmd, [resolve(__dirname, "prepare-opencode-sdk.mjs")], desktopRoot);
 run(nodeCmd, [resolve(__dirname, "prepare-windows-arm64-speech.mjs")], desktopRoot);
