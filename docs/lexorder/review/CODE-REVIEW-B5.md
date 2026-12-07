@@ -103,9 +103,63 @@ P10W 结果继续明确为 `source: ts`。P10B 可选引擎连接不会把这些
 
 已排除：第二个 timer/adapter、bind/resolve 漏设长请求、scheduler 回调返回即取消、映射 JSON 只留在源码等疑点。通用 OA 没有服务端条件写入时的 GET→write 窗口是已说明的能力边界，本轮没有把它误报为新集成缺陷。已阅读相关测试源码，未运行 OA 或测试。
 
+## 5. P10B：已确认的两项问题
+
+本节归属提交均为 `165de923e203da9e899216180da6b278c78c93fa`（P10B 集成，包含所采用交接片段的调用方影响）。证据固定到 `f6ade821f4c89a04dfc490676a029c0603512550`。以下是静态调用链可确定的问题，未声称运行现场复现。
+
+### B5-01 / P1：引擎去重投影同时移除了设置界面的连接器
+
+**问题位置：** [apps/server/src/mcp.ts:65–70](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/mcp.ts#L65-L70)。
+
+| 证据位置 | 代码事实 |
+| --- | --- |
+| [apps/server/src/mcp.ts:65–70](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/mcp.ts#L65-L70) | runtimeMcpMapForWorkspace 改为返回引擎连接器过滤后的投影。 |
+| [apps/server/src/lexorder/engine/runtime.ts:501–511](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/engine/runtime.ts#L501-L511) | projectConnectors 从返回映射中删除已识别的 state.names；持久化记录仍在。 |
+| [apps/server/src/mcp.ts:173–210](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/mcp.ts#L173-L210) | listMcp 也用该已过滤映射生成托管连接器配置行，引擎行由此消失。 |
+| [apps/server/src/mcp.ts:218–249](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/mcp.ts#L218-L249) | listMcpDisplay 的 stored/owned 都来自过滤后的集合，原生旧投影及末尾补齐逻辑都不能恢复该配置行。 |
+| [apps/app/src/react-app/domains/connections/native-mcp.ts:27–33](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/react-app/domains/connections/native-mcp.ts#L27-L33) | 常规 LegalWork 配置列表消费 server.listMcp 返回值。 |
+| [apps/app/src/react-app/domains/settings/pages/plugin-details-dialog.tsx:74–76](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/react-app/domains/settings/pages/plugin-details-dialog.tsx#L74-L76)；[apps/app/src/react-app/shell/settings-route.tsx:2297–2300](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/react-app/shell/settings-route.tsx#L2297-L2300) | 已安装插件的连接器详情复用 McpView 的 detailsOnly 模式。 |
+| [apps/app/src/react-app/domains/settings/pages/mcp-view.tsx:433–438](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/react-app/domains/settings/pages/mcp-view.tsx#L433-L438) | 详情从 mcpServers 查找安装名称；找不到即显示 plugin_details.unavailable，没有配置表单。 |
+
+**触发步骤与影响：**
+
+1. 在一个合成案件中导入可被宿主识别的项目引擎包（绝对 lexorder/lexorder.exe 程序路径与绝对 PLUGIN_ROOT 已存在），资源目录或可选执行配置仍待维护。
+2. 刷新连接器配置列表，再从已安装插件详情打开该 MCP 组件。
+3. 本应能维护的连接器被过滤，详情显示不可用；用户无法沿既有界面补齐四个资源目录或维护 Goose/模型执行组。
+
+已完整配置的引擎仍可能运行；本问题不等于数据库记录被删除，也不等于所有引擎启动都失败。P1 的依据是首次配置和后续维护的正常产品入口被阻断。
+
+**建议修法：** 将“持久化配置列表”与“原生 OpenCode 执行投影”分开。listMcp/listMcpDisplay 保留宿主管理的引擎配置行，并展示其宿主状态；原生配置生成、热添加和恢复继续过滤同一个引擎，避免双启。INTEGRATION-P10B 的 4.2 节虽然给出了同一替换语句，也承诺设置保持上游行为，应一并修正这份交接片段的调用范围。
+
+**建议回归：** 使用已安装引擎包的合成记录验证配置列表与插件详情仍含该连接器，同时验证原生 OpenCode 配置/恢复映射不含该连接器；再验证通过配置表单更新资源目录后宿主读取到新配置。现有“过滤能防双启”断言不能替代这组双向覆盖。
+
+### B5-02 / P2：长引擎调用阻塞状态轮询，忙碌被显示为读取失败
+
+**问题位置：** [apps/app/src/app/lib/legalwork-server.ts:1773–1775](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/app/lib/legalwork-server.ts#L1773-L1775) 的超时接线与 [apps/app/src/lexorder/engine-status.tsx:33–40](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/lexorder/engine-status.tsx#L33-L40) 的状态处理。
+
+| 证据位置 | 代码事实 |
+| --- | --- |
+| [apps/server/src/lexorder/engine/runtime.ts:107–137](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/engine/runtime.ts#L107-L137) | 单案件队列的锁覆盖完整异步 operation。 |
+| [apps/server/src/lexorder/engine/runtime.ts:365–387](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/engine/runtime.ts#L365-L387) | readStatus 与 callTool 都进入该队列；业务请求等待引擎返回期间一直持有队列位置。 |
+| [apps/app/src/lexorder/engine-client.ts:13–14](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/lexorder/engine-client.ts#L13-L14) | 状态请求没有单独设置 timeoutMs。 |
+| [apps/app/src/app/lib/legalwork-server.ts:1414–1414](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/app/lib/legalwork-server.ts#L1414-L1414)；[apps/app/src/app/lib/legalwork-server.ts:1523–1536](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/app/lib/legalwork-server.ts#L1523-L1536) | 状态请求因此使用通用 10 秒预算。 |
+| [apps/app/src/app/lib/legalwork-server.ts:1773–1775](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/app/lib/legalwork-server.ts#L1773-L1775) | 本次只给 case/call/rebuild 180 秒预算，不包括 status。 |
+| [apps/app/src/lexorder/engine-status.tsx:33–63](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/lexorder/engine-status.tsx#L33-L63) | 每 5 秒轮询，查询进入错误状态后舍弃旧 status；无 status 时禁用开启/关闭开关并显示读取失败。 |
+
+**触发与影响：** 同案合法业务调用执行 60–120 秒时，状态读取排在业务调用后面，单次等待超过 10 秒就被客户端中止。持续任务使查询重试耗尽后，正常运行显示“读取引擎状态失败”，且用户此时不能从该开关关闭引擎。查询层存在重试，因此不是每次超时后立即出现错误 UI；问题发生于持续长任务和最终错误状态。
+
+**建议修法：** 状态应读取一致的只读快照，避免排在业务执行队列后，并让忙态仍可关闭引擎。若先做最小修复，应统一状态请求的等待策略，保留明确标识时间的已知开关状态/忙态，避免把排队等同于连接故障。仅拉长业务 call 预算不足以修复状态轮询。
+
+**建议回归：** 用受控 Promise 阻塞合成 callTool，再发状态读取并模拟轮询重试；确认状态可呈现忙碌、没有假故障，关闭仍可调用并回收连接。无需真实模型或案件材料。
+
+### 5.3 其余 P10B 接点与边界
+
+已核查六路由、三个工具、当前案件限制、正常 stdio 唯一持有、配置生成及热恢复投影、移除前 revokeCase、登记成功后 registerCase、退出 closeAll、案卷身份绑定、错误传播及六个引擎入口词条；除上述两项外未确认独立新增缺陷。真正引擎协议、Windows Job、模型执行仍需独立运行验收。本报告没有新增门禁、确认弹窗或业务白名单。
+
 ## 进度（末行供接替者续接）
 
 - 2026-12-07 / 阶段 1：已完成规则读取、固定快照和 14 项提交盘点；接着核查 P10W/P10S/P10B、P9BW/P9BO、P9BI、日历/B4-01、CONTENTB/STATUTES，并在结束前复核 main 增量。未发布最终问题计数。
 - 2026-12-07 / 阶段 2：已完成日历草稿与 B4-01 静态复核；B4-01 源码闭合，未确认该小节新增缺陷。下一节继续其余集成包及 main 增量；尚未发布整体结论。
 - 2026-12-07 / 阶段 3：P10W/P10S 静态核查完成，未确认新增缺陷；P10B 的设置列表投影问题正在独立复核。下一节落盘 WPS/OA 与 CONTENTB/STATUTES，再整理 P9BI 和新增提交。
 - 2026-12-07 / 阶段 4：WPS/OA 接线、锁、调度与取消链静态审查完成，未确认新增缺陷。下一节继续 CONTENTB/STATUTES、P9BI、P10B 问题复核及 main 增量。
+- 2026-12-07 / 阶段 5：P10B 已完成二次源码复核，确认 B5-01/P1（配置入口丢失）、B5-02/P2（长调用阻塞状态轮询）。已给出固定行号、触发链、修法和合成回归建议；下一节落盘其余包并做最终增量核对。
