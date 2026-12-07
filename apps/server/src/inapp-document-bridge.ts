@@ -57,7 +57,7 @@ export async function cancelUiBridgeRequests(sessionId: string) {
 export async function uiBridgeRequest(path: string, options: { method?: string; body?: unknown; timeoutMs?: number; signal?: AbortSignal } = {}): Promise<unknown> {
   options.signal?.throwIfAborted();
   const bridge = await discoverUiBridge();
-  if (!bridge) return { ok: false, error: "LegalWork UI bridge not available. The desktop app may not be running." };
+  if (!bridge) return { ok: false, error: "Lexorder UI bridge not available. The desktop app may not be running." };
   const timeout = options.timeoutMs ?? BRIDGE_TIMEOUT_MS;
   const signal = AbortSignal.any([AbortSignal.timeout(timeout), ...(options.signal ? [options.signal] : [])]);
   const requestId = path === "/execute" ? randomUUID() : undefined;

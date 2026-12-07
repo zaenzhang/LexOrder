@@ -55,7 +55,7 @@ export class AssistantPush {
   }
   register(id: string, owner: string, input: Registration) {
     const previous = this.owned(id, owner);
-    if (!this.provider || input.environment !== this.provider.environment) throw new ApiError(503, "push_unavailable", "Push notifications are not configured for this version of LegalWork yet.");
+    if (!this.provider || input.environment !== this.provider.environment) throw new ApiError(503, "push_unavailable", "Push notifications are not configured for this version of Lexorder yet.");
     const data = { ...input, owner, createdAt: previous?.createdAt ?? this.now(), seenAt: this.now() };
     // A reinstalled app can receive the same token. Only its newest registration may send.
     for (const row of this.db.all("SELECT id, data FROM push_devices")) {
@@ -74,7 +74,7 @@ export class AssistantPush {
     if (!this.owned(id, owner)) throw new ApiError(404, "push_missing", "Enable notifications first.");
     if (this.now() - (this.lastTest.get(id) ?? -Infinity) < 60_000) throw new ApiError(429, "push_test_limit", "Wait a minute before sending another test.");
     this.lastTest.set(id, this.now());
-    const event: PushEvent = { id: `test:${randomUUID()}`, at: this.now(), title: "LegalWork", body: "Apple Push is working. You can receive notifications with the app closed.", tab: 0, kind: "test" };
+    const event: PushEvent = { id: `test:${randomUUID()}`, at: this.now(), title: "Lexorder", body: "Apple Push is working. You can receive notifications with the app closed.", tab: 0, kind: "test" };
     this.enqueue(id, event, "pending", this.now() + delay * 1000);
     return { queued: true, delaySeconds: delay };
   }
@@ -84,7 +84,7 @@ export class AssistantPush {
   tick() {
     if (this.busy || this.stopped || !this.provider) return this.inFlight;
     this.busy = true;
-    this.inFlight = this.run().catch(() => { this.lastError = "Push delivery is temporarily unavailable. LegalWork will retry."; }).finally(() => { this.busy = false; });
+    this.inFlight = this.run().catch(() => { this.lastError = "Push delivery is temporarily unavailable. Lexorder will retry."; }).finally(() => { this.busy = false; });
     return this.inFlight;
   }
   private async run() {
@@ -93,7 +93,7 @@ export class AssistantPush {
     let events: PushEvent[] = [];
     let activityAvailable = true;
     try { events = await this.events(); }
-    catch { activityAvailable = false; this.lastError = "Assistant activity is temporarily unavailable. LegalWork will retry."; }
+    catch { activityAvailable = false; this.lastError = "Assistant activity is temporarily unavailable. Lexorder will retry."; }
     for (const row of rows) {
       const id = String(row.id);
       const initial = StoredDeviceSchema.parse(JSON.parse(String(row.data)));

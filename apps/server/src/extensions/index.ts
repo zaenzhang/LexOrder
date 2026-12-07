@@ -59,10 +59,10 @@ export async function callExperimentalExtensionAction(
   }
   const registered = LEGALWORK_EXPERIMENTAL_EXTENSION_ACTIONS.find((item) => item.extensionId === extensionId && item.action === action);
   if (!registered) {
-    throw new ApiError(404, "extension_action_not_found", "LegalWork extension action not found");
+    throw new ApiError(404, "extension_action_not_found", "Lexorder extension action not found");
   }
   if (isConnectorExtension(extensionId) && !access.personalConnections) {
-    throw new ApiError(403, "forbidden", "Only the LegalWork server owner or their managed agent can use personal account connections.");
+    throw new ApiError(403, "forbidden", "Only the Lexorder server owner or their managed agent can use personal account connections.");
   }
   const unexpected = Object.keys(input).filter(key => !["extensionId", "action", "args", "context"].includes(key));
   if (unexpected.length || ("args" in input && !isRecord(input.args))) {

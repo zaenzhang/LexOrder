@@ -212,7 +212,7 @@ async function writeProjectDetails(
 }
 
 export function defaultProjectRoot(nativeDirectory?: string) {
-  const root = process.env.LEGALWORK_PROJECTS_DIR?.trim() || nativeDirectory || join(homedir(), "LegalWork", "Projects");
+  const root = process.env.LEGALWORK_PROJECTS_DIR?.trim() || nativeDirectory || join(homedir(), "Lexorder", "Projects");
   if (!isAbsolute(root)) throw new ApiError(400, "invalid_project_location", "The default project location must be an absolute folder. Choose your own folder or update the server setting.");
   return root;
 }

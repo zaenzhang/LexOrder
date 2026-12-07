@@ -305,7 +305,7 @@ export async function ftpAdapter(input: StorageInput): Promise<StorageAdapter> {
   // Bun 1.3.9 can silently truncate FTPS data streams. Verified with 2,000
   // repeated listings on 1.4.2; fail explicitly on older bundled runtimes.
   if (config.security !== "none" && typeof Bun !== "undefined" && Bun.semver.order(Bun.version, "1.4.2") < 0) {
-    throw new ApiError(503, "storage_runtime_upgrade_required", "Update LegalWork to use encrypted FTP connections.");
+    throw new ApiError(503, "storage_runtime_upgrade_required", "Update Lexorder to use encrypted FTP connections.");
   }
   const client = new FtpClient(30_000);
   try {

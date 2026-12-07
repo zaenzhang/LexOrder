@@ -25,7 +25,7 @@ export function providerToken(config: Pick<APNsConfig, "teamId" | "keyId">, key:
 }
 export function pushPayload(event: PushEvent, preferences: PushPreferences) {
   return { aps: { alert: {
-    title: event.kind === "test" || preferences.previews ? event.title.slice(0, 80) : "LegalWork",
+    title: event.kind === "test" || preferences.previews ? event.title.slice(0, 80) : "Lexorder",
     body: event.kind === "test" || preferences.previews ? event.body.slice(0, 240)
       : event.kind === "reply" ? "You have a new reply." : "Your review is needed.",
   }, "thread-id": event.tab === 1 ? "approvals" : "assistant", ...(preferences.sounds ? { sound: "default" } : {}) },

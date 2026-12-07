@@ -913,7 +913,7 @@ export function registerWorkdayRoutes(options: {
         const projectRules = projects.map(p => ({ projectId: p.id, rules: draftRules(state, versions, matter, date, p.id), policySources: workdayRuleSources(state, matter, date, p.id) }));
         return { matter: matter.name, guidelines, rules, projectRules, policySources: workdayRuleSources(state, matter, date),
           settings: { effectiveRules: "Settings > Time tracking > Rules for a matter", feeAgreement: "Back Office > Fee agreements",
-            billingPolicy: "Settings > Billing", baseline: "LegalWork defaults are 10-minute increments and a 120-minute limit before applicable overrides." }, receipt: digest([owner.profileId, date, matterId, guidelines, rules, projectRules]) };
+            billingPolicy: "Settings > Billing", baseline: "Lexorder defaults are 10-minute increments and a 120-minute limit before applicable overrides." }, receipt: digest([owner.profileId, date, matterId, guidelines, rules, projectRules]) };
       };
       if (input.action === "guidelines") return guidance(input.matterId);
       if (input.action === "update_suggestion") {
@@ -1000,7 +1000,7 @@ export function registerWorkdayRoutes(options: {
   for (const method of ["GET", "POST"])
     addRoute(routes, method, "/private-timesheet/stopwatch", "host-token", async (ctx) => {
       if (!loopback(config) || ctx.agentAccess)
-        throw new ApiError(403, "private_workday", "Open the stopwatch on your local LegalWork server.");
+        throw new ApiError(403, "private_workday", "Open the stopwatch on your local Lexorder server.");
       const access = await backOfficeAccess(config);
       const { path, profileId } = await captureProfile(config, access);
       const expected = ctx.url.searchParams.get("profileId");
@@ -1071,7 +1071,7 @@ export function registerWorkdayRoutes(options: {
   for (const method of ["GET", "POST"])
     addRoute(routes, method, "/private-timesheet/workday", "host", async (ctx) => {
       if (!loopback(config) || ctx.agentAccess)
-        throw new ApiError(403, "private_workday", "Open the workday on your local LegalWork server.");
+        throw new ApiError(403, "private_workday", "Open the workday on your local Lexorder server.");
       const owner = await profile(config);
       const { path, user, principal, scope, profileId } = owner;
       if (

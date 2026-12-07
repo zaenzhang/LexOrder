@@ -42,7 +42,7 @@ export function corpusFolderAccess(options: {
 }): CorpusFolderApproval {
   return async path => {
     const agent = await options.agent();
-    if (!agent) throw new ApiError(403, "file_access_denied", "Search covers this project's folders. To search another folder, ask in a chat; LegalWork then asks you to approve it.");
+    if (!agent) throw new ApiError(403, "file_access_denied", "Search covers this project's folders. To search another folder, ask in a chat; Lexorder then asks you to approve it.");
     const target = resolve(path);
     const info = await stat(target).catch(() => { throw new ApiError(404, "corpus_path", "This folder or file was not found."); });
     const folder = info.isDirectory() ? target : dirname(target), canonical = await realpath(folder);
@@ -57,7 +57,7 @@ export function corpusFolderAccess(options: {
     const decision = await options.approvals.requestApproval({ action: "corpus.folder.search", workspaceId: options.workspace.id, actor: agent.actor,
       sessionID: agent.sessionId, summary: `Allow this chat to search the documents in ${basename(canonical) || canonical}?`, paths: [canonical],
     }, options.signal, true, key, { sessionID: lineage.at(-1)?.id ?? agent.sessionId, key });
-    if (decision.reason === "approval_storage_unavailable") throw new ApiError(503, "approval_storage_unavailable", "LegalWork's approval storage is unavailable. No access was granted.");
+    if (decision.reason === "approval_storage_unavailable") throw new ApiError(503, "approval_storage_unavailable", "Lexorder's approval storage is unavailable. No access was granted.");
     if (!decision.allowed) throw new ApiError(403, "file_access_denied", "Searching this folder was not approved. Do not retry without a new request from the user.");
     return { folder, canonical };
   };

@@ -737,7 +737,7 @@ async function syncDocuments(
   runner: { userId: string; name: string | null },
   uploadOnly = false,
 ): Promise<void> {
-  const label = runner.name ?? "LegalWork";
+  const label = runner.name ?? "Lexorder";
   // A project leaves sync only when it is removed from the list (noteProjectRemoved),
   // never because a server with another project list does not know it.
   const workspace = workspaceOf(config, link.workspaceId);
