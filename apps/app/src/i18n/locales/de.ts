@@ -15,6 +15,26 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 const de = {
+  "lexorder.im_apps.title": "Unternehmenseigene Apps",
+  "lexorder.im_apps.matter_title": "Unternehmenseigene Apps",
+  "lexorder.im_apps.matter_sync_title": "Aktensynchronisierung mit {platform}",
+  "lexorder.im_apps.save": "Einstellungen speichern",
+  "lexorder.im_apps.test": "Verbindung testen",
+  "lexorder.im_apps.save_test": "Speichern und Verbindung testen",
+  "lexorder.im_apps.sync": "Fristen und Verhandlungstermine dieser Akte synchronisieren",
+  "lexorder.im_apps.read": "Gruppennachrichten lesen",
+  "lexorder.im_apps.import": "Diese Seite als Aktenmaterial speichern",
+  "lexorder.im_apps.next_page": "Nächste Seite lesen",
+  "lexorder.im_apps.refresh": "App-Einstellungen aktualisieren",
+  "lexorder.im_apps.working": "Wird verarbeitet…",
+  "lexorder.im_apps.imported": "Diese Seite ist gespeichert",
+  "lexorder.im_apps.reload": "Neu laden",
+  "lexorder.im_apps.discard": "Änderungen auf dieser Seite verwerfen",
+  "lexorder.im_apps.read_title": "Nachrichten einer bestimmten Gruppe lesen",
+  "lexorder.im_apps.revision_conflict": "Die App-Einstellungen wurden geändert. Dieser Vorgang wurde noch nicht gestartet. Aktualisieren und prüfen Sie die Einstellungen.",
+  "lexorder.im_apps.request_failed": "Der Vorgang wurde nicht abgeschlossen. Prüfen Sie die Serververbindung und die App-Konfiguration und versuchen Sie es erneut.",
+  "lexorder.im_apps.write_uncertain": "Das Ergebnis konnte nicht abgerufen werden. Prüfen Sie zunächst die Einträge auf der Plattform. Synchronisieren Sie erneut, um gespeicherte Ergebnisse anzuzeigen. Bei unklarem Ergebnis können Sie einen vorhandenen Plattform-Eintrag verknüpfen und dann fortfahren.",
+
   "lexorder.oa.title": "Kanzlei-OA",
   "lexorder.oa.description": "Synchronisieren Sie Aktendaten mit dem Bürosystem Ihrer Kanzlei. Bei Feldkonflikten bleiben beide Werte erhalten, damit Sie die Übernahme auswählen können.",
 

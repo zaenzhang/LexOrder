@@ -1765,7 +1765,7 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
   };
 
   return {
-    lexorder: <T = unknown>(path: string, options: { method?: "GET" | "POST" | "PUT"; body?: unknown; signal?: AbortSignal } = {}) =>
+    lexorder: <T = unknown>(path: string, options: { method?: "GET" | "POST" | "PUT"; body?: unknown; signal?: AbortSignal; timeoutMs?: number } = {}) =>
       requestJson<T>(baseUrl, "/lexorder" + path, {
         token,
         hostToken,

@@ -1,3 +1,4 @@
+import { NotifyAppsSection } from "@/lexorder/notify/apps-section";
 import { NotifySection } from "@/lexorder/notify-section";
 import { MailSettings } from "@/lexorder/mail/mail-settings";
 import { BillingSettingsSection } from "@/lexorder/billing/settings-section";
@@ -66,6 +67,7 @@ export function ShellCustomizationView({ client = null, workspaceId, connectorSt
       {client && <MatterWatchSettings client={client} />}
       {client && <OaSettings client={client} />}
       {client && <NotifySection client={client} />}
+      {client && <NotifyAppsSection client={client} />}
       {client && <MailSettings client={client} />}
       <ProjectDefaultsSection client={client} />
 

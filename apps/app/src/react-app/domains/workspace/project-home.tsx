@@ -9,6 +9,7 @@ import { DeadlineCandidatesPanel } from "@/lexorder/deadlines/deadline-candidate
 import { DraftingTemplatePicker } from "@/lexorder/drafting/template-picker";
 import { SmsInboxButton } from "@/lexorder/sms/sms-inbox";
 import { ServiceRecordsPanel } from "@/lexorder/sms/service-records-panel";
+import { NotifyAppsMatterPanel } from "@/lexorder/notify/apps-section";
 import { MatterFeedPanel } from "@/lexorder/watch/feed-panel";
 
 import { projectFieldsSchema, type ProjectDetails, type ProjectField } from "@legalwork/types/workspace";
@@ -309,6 +310,7 @@ export function ProjectHome(props: {
         <DeadlineCandidatesPanel key={workspaceId} client={client} workspaceId={workspaceId} active={props.active} />
         <ServiceRecordsPanel client={client} workspaceId={workspaceId} />
         <MatterFeedPanel client={client} workspaceId={workspaceId} />
+        <NotifyAppsMatterPanel client={client} workspaceId={workspaceId} />
         <BillingPanel key={workspaceId} client={client} workspaceId={workspaceId} />
 
         <ContextMenu>
