@@ -22,12 +22,19 @@ import { SyncProviderSetup } from "@/react-app/domains/connections/provider-auth
 import ProviderAuthModal from "@/react-app/domains/connections/provider-auth/provider-auth-modal";
 import { usageLimitFixture } from "@/react-app/design-system/usage-limit-fixture";
 import type { EigenweltPlanId } from "@/app/lib/eigenwelt-plans";
+import { LexorderSetup, LexorderWelcome } from "@/lexorder/onboarding/setup-steps";
+import { PersonalLegalPreferenceUpdateSchema, PersonalLegalPreferenceViewSchema } from "@legalwork/types/lexorder-personal-preferences";
+import type { OnboardingStage } from "@/react-app/kernel/local-provider";
+import type { PreferredOfficeEditor } from "@/lexorder/onboarding/copy";
+import { Button } from "@/components/ui/button";
+import { OnboardingCover } from "@/react-app/domains/onboarding/onboarding-cover";
 import "./app/index.css";
 
 if (!import.meta.env.DEV) throw new Error("The onboarding preview is available only in development.");
 const params = new URLSearchParams(window.location.search);
-setLocale(params.get("lang") === "de" ? "de" : "en");
-document.documentElement.lang = params.get("lang") === "de" ? "de" : "en";
+const language = params.get("lang") === "de" ? "de" : params.get("lang") === "en" ? "en" : params.get("lang") === "zh" || params.has("lexorder") ? "zh" : "en";
+setLocale(language);
+document.documentElement.lang = language;
 document.documentElement.dataset.theme = params.get("theme") === "dark" ? "dark" : "light";
 const delay = () => new Promise<void>((resolve) => window.setTimeout(resolve, 700));
 const queryClient = new QueryClient();
@@ -74,6 +81,44 @@ const permissionsClient: LegalworkServerClient = {
     return {};
   },
 };
+
+/** Real Lexorder steps and provider dialog; only their server/device adapters are simulated. */
+function LexorderOnboardingPreview() {
+  const [stage, setStage] = useState<OnboardingStage>(params.get("step") === "region" ? "region" : params.get("step") === "office" ? "office" : "ai");
+  const [welcome, setWelcome] = useState(!params.has("step"));
+  const [editor, setEditor] = useState<PreferredOfficeEditor>(null);
+  const [provider, setProvider] = useState<string | null>(null);
+  const [connected, setConnected] = useState(false);
+  const [view, setView] = useState(() => PersonalLegalPreferenceViewSchema.parse({ forum: "DE", hasOwnForum: true, source: "personal", revision: 1, writable: true, reason: null }));
+  const state = useRef(view);
+  const client = useRef<LegalworkServerClient>({ ...permissionsClient, lexorder: async (path, options) => {
+    if (path !== "/personal-preferences") throw new Error("Unsupported preview endpoint");
+    if (options?.method === "PUT") {
+      const input = PersonalLegalPreferenceUpdateSchema.parse(options.body);
+      if (input.expectedRevision !== state.current.revision) throw new Error("Preview preference conflict. Refresh to retry.");
+      state.current = { ...state.current, forum: input.forum, hasOwnForum: input.hasOwnForum, revision: state.current.revision + 1 };
+      setView(state.current);
+    }
+    return structuredClone(state.current);
+  } }).current;
+  return <>
+    <p className="fixed right-3 top-3 z-[60] max-w-[calc(100vw-1.5rem)] rounded-lg border border-border bg-background/95 px-3 py-1 text-[10px] text-muted-foreground">合成预览 · 常用地区：{t("lexorder.jurisdiction." + view.forum)} · 演练案：中国内地</p>
+    {welcome ? <LexorderWelcome ready busy={false} mode="first" error={null} onRetry={() => {}} onOwnMatter={() => toast.info("合成预览，不创建真实案件")} onStart={() => setWelcome(false)} />
+      : stage === "permissions" ? <PermissionsStep showProgress={false} legalworkClient={permissionsClient} runtimeWorkspaceId="preview" onConfigUpdated={() => {}} onBack={() => setStage("office")} onDone={() => setStage("done")} />
+      : stage === "done" ? <OnboardingCover><h1 className="text-2xl">已进入合成演练案件</h1><p className="my-4 text-sm text-muted-foreground">这是组件验收；未创建案件、连接供应商或改变本机设置。</p><Button onClick={() => { setWelcome(true); setStage("ai"); }}>重开首次设置</Button></OnboardingCover>
+      : <LexorderSetup stage={stage} client={client} editor={editor} ready={!params.has("engine-unavailable")} connected={connected}
+        onConnect={id => setProvider(id ?? "other")} onStage={setStage} onCancel={params.has("review") ? () => setStage("done") : undefined}
+        onOfficeDone={choice => { setEditor(choice); setStage("permissions"); }} />}
+    {provider && <ProviderAuthModal open allowChatGptSubscription={false} loading={false} submitting={false} error={null}
+      preferredProviderId={provider === "other" ? undefined : provider} workerType="local" providers={[]} connectedProviderIds={[]} authMethods={{}}
+      onSelect={async () => { throw new Error("No external authorization in this preview"); }}
+      onSubmitApiKey={async () => { setConnected(true); setProvider(null); }}
+      onSubmitCustomProvider={async () => { setConnected(true); setProvider(null); }}
+      onFetchCustomModels={async () => ["synthetic-model"]}
+      onSubmitOAuth={async () => ({ connected: false })} onClose={() => setProvider(null)} />}
+    <Toaster />
+  </>;
+}
 
 function OnboardingPreview() {
   const signInAttempt = useRef(0);
@@ -222,4 +267,4 @@ function SyncFlowPreview() {
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Preview root element not found");
-createRoot(root).render(<StrictMode><QueryClientProvider client={queryClient}><TooltipProvider><OnboardingPreview /></TooltipProvider></QueryClientProvider></StrictMode>);
+createRoot(root).render(<StrictMode><QueryClientProvider client={queryClient}><TooltipProvider>{params.has("lexorder") ? <LexorderOnboardingPreview /> : <OnboardingPreview />}</TooltipProvider></QueryClientProvider></StrictMode>);

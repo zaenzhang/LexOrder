@@ -16,7 +16,9 @@ describe("app links in help answers", () => {
       for (const match of (await readFile(new URL(name, docs), "utf8")).matchAll(/\]\((legalwork:\/\/[^)]+)\)/g)) {
         const route = parseAppLink(match[1]);
         expect(route).not.toBeNull();
-        expect(routes.some(path => path === route || path.endsWith("/*") && route?.startsWith(path.slice(0, -1)))).toBe(true);
+        if (!route) throw new Error("Unsupported manual app link: " + match[1]);
+        const pathname = new URL(route, "http://synthetic-app.invalid").pathname;
+        expect(routes.some(path => path === pathname || path.endsWith("/*") && pathname.startsWith(path.slice(0, -1)))).toBe(true);
         count++;
       }
     }

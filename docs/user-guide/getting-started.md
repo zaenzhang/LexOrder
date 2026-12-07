@@ -1,21 +1,30 @@
 # Getting started
 
-Open in Lexorder: [Home](legalwork://app/home), [AI Providers](legalwork://app/settings/ai).
+Open in Lexorder: [Home](legalwork://app/home), [Initial setup](legalwork://app/welcome?setup=1), [Practice matter](legalwork://app/welcome?trial=1), [AI Providers](legalwork://app/settings/ai).
 
 ## Set up the app
 
 1. Install and open the desktop app for your operating system. On macOS, move Lexorder to Applications before launching it. Keep the installed app in a stable location so OS permission grants keep working.
-2. Follow the welcome screens. Folder access, audio setup and Office setup can require separate permissions. On **Save logins for the in-app browser**, select your country and the research websites you use, then save your own login for each website. Browser use allows your agent to use these websites too. See [research database setup](integrations.md#research-databases). Skip optional capabilities you do not need and configure them later in Settings.
-3. Open **Settings > AI Providers** and connect your own supported provider or local model. Enter credentials in the connection form, not in a chat. The default Lexorder distribution does not require an Eigenwelt subscription.
-4. Add or select a local folder from the sidebar. This is the workspace where the assistant reads files and saves outputs. Use **Settings > Permissions** to authorize additional folders when needed.
-5. Choose **New Chat**, select an available model, and state the task. Attach a file or mention a workspace file with `@`. For example: "Read this agreement and identify the termination provisions, citing the clauses."
-6. Review the assistant's output and any permission request. Open output file links in the document panel. A chat response is not proof that a file was saved: check the named output and any tool errors.
+2. Select **Start setup**. Lexorder prepares a writable copy of its synthetic mainland practice matter, then shows **Connect a model → Usual practice region → Choose WPS or Word**. Select **Use your own matter** instead to create a named project with its own folder and legal context before the same setup.
+3. On **Connect a model**, choose one of the eight mainland provider presets, another supported provider or a local model. **Open model setup** opens the normal provider connection dialog. Enter your own credentials there. **Set up later** proceeds without a model key; model-dependent work can resume after connecting in **Settings > AI Providers**.
+4. **Usual practice region** displays your saved personal or firm setting. It suggests resources outside a matter; it does not change an existing matter's forum or governing law. **Save and continue** explicitly saves your personal choice. **Keep current setting and continue**, Back and Cancel do not save a new choice. If another window changes the setting, refresh before saving again; refreshing discards the local draft. The practice matter has its own mainland context and never changes this preference.
+5. On **Choose WPS or Word**, select an editor or **Set up later**, then **Continue**. This saves only a device preference. Word add-in installation uses the normal native install button and may request certificate trust. The bundled add-in, local connection service and current document connection are separate states. This screen cannot detect or install the WPS add-in; follow the [WPS setup guide](20-wps-addin.md). Without Office you can still use the practice matter and export supported files.
+6. Review the normal **Tool permissions** and sandbox screen after these three steps. Firm-enforced policy still applies; an unknown policy or a missing connection does not count as authorization. Use **Settings > Permissions** to authorize additional folders when needed.
+7. Choose **New Chat**, select an available model, and state the task. Attach a file or mention a workspace file with `@`. For example: "Read this agreement and identify the termination provisions, citing the clauses." Review output and action-specific permission requests. A chat response is not proof that a file was saved: check the named output and any tool errors.
 
 Opening a project does not require a separate setup approval. Lexorder loads the project's settings and available tools automatically. Firm policies, allowed folders and permissions for individual actions still apply. Install skills, workflows and connectors through Lexorder, and manage access in Settings.
 
+## Reopen the practice matter or setup
+
+Open **Help** above Settings and choose **Open practice matter**, then confirm **Open practice matter** on the welcome screen. The first request creates one writable synthetic copy for the current local server configuration. Later requests reuse it, preserving your edits and deleted material. They do not reset your model connections, editor preference or usual practice region. Cancelling before opening makes no request. If the original practice folder has been removed, restore that folder and retry; Lexorder reports the missing folder instead of creating another copy.
+
+Choose **Help > Initial setup > Review setup** to revisit the same three steps. **Cancel setup** returns to the previous setup state; saved model connections or an explicitly saved region remain saved. An unfinished real permission step remains unfinished. No model key or Office installation is needed for deterministic evidence tools. Actual Word/WPS document connection must be checked inside the host with the intended matter and document version.
+
+Meeting recording and legal-research website logins can be configured later in their existing Settings screens. See [recording settings](recorder-settings.md) and [research database setup](integrations.md#research-databases).
+
 ## Set up meeting recording
 
-On the **Record meetings.** welcome screen, open setup and complete the permission prompts. Choose an available transcription source. Local transcription requires a model download and uses your computer’s CPU power. Optional cloud transcription appears only when a configured service is available; review its displayed region and data-handling terms before selecting it. Select your source and choose **Continue**; an installed local model is reused.
+Open **Recorder** and complete its setup prompts on **Record meetings.** Choose an available transcription source. Local transcription requires a model download and uses your computer’s CPU power. Optional cloud transcription appears only when a configured service is available; review its displayed region and data-handling terms before selecting it. Select your source and choose **Continue**; an installed local model is reused.
 
 On the final setup screen, **Meeting Summarisation** appears first and defaults on for cloud transcription, off and unavailable for local transcription. **Detect meetings** defaults on where supported and offers to record detected calls; recording still starts only when you choose **Record**. Review these choices and select **Done**. On a configured profile, **Set up again** reopens recording setup without deleting recordings or resetting granted permissions. Opening setup does not change saved choices; **Continue** applies the transcription choice and **Done** saves the final options.
 

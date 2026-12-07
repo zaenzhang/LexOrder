@@ -2,6 +2,7 @@ import { registerLexorderEngineRoutes } from "../lexorder/engine/routes.js";
 import { registerLexorderResourceCatalogRoutes } from "../lexorder/resource-catalog-routes.js";
 import { registerLexorderSkillCatalogRoutes } from "../lexorder/skill-catalog-routes.js";
 import { registerWatchAuthorizationRoutes } from "../lexorder/watch/authorization-routes.js";
+import { registerTrialCaseRoutes } from "../lexorder/trial-case-routes.js";
 import { WatchCredentialsPatchSchema, readP6Settings, p6ExpressOptions, patchWatchCredentials } from "../lexorder/watch/settings.js";
 export { readP6Settings, p6ExpressOptions } from "../lexorder/watch/settings.js";
 import { registerPersonalLegalPreferenceRoutes } from "../lexorder/personal-preferences-routes.js";
@@ -287,6 +288,7 @@ export function registerLexorderRoutes(options: RouteOptions) {
   registerLexorderResourceCatalogRoutes(options);
   registerLexorderSkillCatalogRoutes(options);
   registerWatchAuthorizationRoutes(options);
+  registerTrialCaseRoutes(options);
   const { routes, config, jsonResponse, requireClientScope, resolveWorkspace, ensureWritable } = options;
   const destinationQuery = z.strictObject({
     workspaceId: z.string().trim().min(1).max(255).optional(),

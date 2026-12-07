@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { t } from "../../i18n";
 import { pickDirectory, resolveWorkspaceListSelectedId, workspaceSetRuntimeActive, workspaceSetSelected } from "../../app/lib/desktop";
@@ -14,17 +14,26 @@ import { projectErrorMessage } from "../domains/workspace/project-errors";
 import { resolveLegalworkConnection } from "./legalwork-connection";
 import { analyticsSurface, captureAnalyticsEvent, discardPendingAnalytics, getStoredAnalyticsConsent } from "../../app/lib/analytics";
 import { captureAppError } from "../../app/lib/app-error";
-import { createLegalworkServerClient, type LegalworkServerClient } from "../../app/lib/legalwork-server";
+import { createLegalworkServerClient, LegalworkServerError, type LegalworkServerClient } from "../../app/lib/legalwork-server";
 import { writeActiveWorkspaceId } from "./session-memory";
 import { homeRoute } from "./workspace-routes";
 import { ensureDesktopLocalLegalworkConnection } from "./desktop-local-legalwork";
 import { useBootState } from "./boot-state";
+import { LexorderWelcome } from "@/lexorder/onboarding/setup-steps";
+import { openTrialCase } from "@/lexorder/onboarding/trial-case-client";
+import { beginSetup } from "@/lexorder/onboarding/setup-state";
 
 /** First launch creates a named project, then continues the in-app setup. */
 export function WelcomeRoute() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const search = new URLSearchParams(location.search);
+  const mode = search.get("trial") === "1" ? "trial" : search.get("setup") === "1" ? "setup" : "first";
+  const ownMatter = search.get("project") === "1";
   const local = useLocal();
   const { markRouteReady } = useBootState();
+  const active = useRef(true);
+  useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
   const creating = useRef(false);
   const [client, setClient] = useState<LegalworkServerClient | null>(null);
   const [connectionAttempt, setConnectionAttempt] = useState(0);
@@ -54,10 +63,10 @@ export function WelcomeRoute() {
   useEffect(() => {
     // React Router may commit navigation after the preferences update. Do not
     // replace the new project's destination with the returning-user redirect.
-    if (local.prefs.hasCompletedOnboarding && !createdProjectId.current) {
+    if (local.prefs.hasCompletedOnboarding && mode === "first" && !createdProjectId.current) {
       navigate("/home", { replace: true });
     }
-  }, [local.prefs.hasCompletedOnboarding, navigate]);
+  }, [local.prefs.hasCompletedOnboarding, mode, navigate]);
 
   useEffect(() => {
     if (local.prefs.hasCompletedOnboarding) return;
@@ -93,7 +102,8 @@ export function WelcomeRoute() {
         ...prev,
         ...(lexorderFlags.telemetry ? { analyticsEnabled } : {}),
         hasCompletedOnboarding: true,
-        onboardingStage: isDesktopRuntime() ? "office" : "ai",
+        onboardingStage: lexorderFlags.subscription && isDesktopRuntime() ? "office" : "ai",
+        onboardingReturnStage: null,
       }));
       navigate(homeRoute(createdId), { replace: true });
     } catch (error) {
@@ -104,6 +114,50 @@ export function WelcomeRoute() {
       setCreatePhase(null);
     }
   }, [analyticsEnabled, client, local, navigate]);
+
+  const handleOpenTrial = async () => {
+    if (creating.current || !client) return;
+    creating.current = true;
+    setError(null);
+    setCreatePhase("project");
+    try {
+      const trial = await openTrialCase(client);
+      if (!active.current) return;
+      const list = await client.listWorkspaces();
+      if (!active.current) return;
+      const workspaces = list.workspaces;
+      if (!workspaces) throw new Error("Practice matter list missing from server response");
+      const workspace = workspaces.find(item => item.id === trial.workspaceId);
+      if (!workspace) throw new Error("Practice matter missing from server response");
+      writeActiveWorkspaceId(workspace.id);
+      if (isDesktopRuntime()) {
+        setCreatePhase("engine");
+        await workspaceSetSelected(workspace.id).catch(() => undefined);
+        await workspaceSetRuntimeActive(workspace.id).catch(() => undefined);
+        await ensureDesktopLocalLegalworkConnection({ route: "session", workspace, allWorkspaces: workspaces }).catch(() => undefined);
+      }
+      if (!active.current) return;
+      createdProjectId.current = workspace.id;
+      // Reopening a practice matter is independent of every saved preference.
+      if (mode !== "trial") local.setPrefs(previous => beginSetup(previous, mode === "setup"));
+      navigate(homeRoute(workspace.id), { replace: true });
+    } catch (failure) {
+      if (!active.current) return;
+      captureAppError("workspace_create", failure);
+      setError(failure instanceof LegalworkServerError && failure.code?.startsWith("lexorder_trial_") ? failure.message : projectErrorMessage(failure, true));
+    } finally {
+      creating.current = false;
+      if (active.current) setCreatePhase(null);
+    }
+  };
+
+  if (!lexorderFlags.subscription && !ownMatter) return <LexorderWelcome
+    busy={createPhase !== null} ready={client !== null} error={error} mode={mode}
+    onStart={() => void handleOpenTrial()}
+    onOwnMatter={() => navigate("/welcome?project=1")}
+    onCancel={mode === "first" ? undefined : () => navigate(homeRoute(search.get("returnProject")), { replace: true })}
+    onRetry={() => setConnectionAttempt(attempt => attempt + 1)}
+  />;
 
   return (
     <WelcomePage
@@ -117,7 +171,8 @@ export function WelcomeRoute() {
       busy={createPhase !== null}
       busyPhase={createPhase}
       error={error}
-      totalSteps={isDesktopRuntime() ? 7 : 4}
+      totalSteps={lexorderFlags.subscription ? isDesktopRuntime() ? 7 : 4 : 3}
+      showProgress={lexorderFlags.subscription}
       analyticsEnabled={analyticsEnabled}
       onAnalyticsChange={setAnalyticsEnabled}
     />

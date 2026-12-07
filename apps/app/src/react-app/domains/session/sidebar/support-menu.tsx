@@ -11,11 +11,14 @@ import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { supportAccountQueryOptions, useEigenweltEntitlements } from "../../connections/eigenwelt-entitlements";
 import { SupportContactActions } from "./support-contact-actions";
+import { setupText } from "@/lexorder/onboarding/copy";
 
-export function SupportMenu({ client, workspaceId, onAsk }: {
+export function SupportMenu({ client, workspaceId, onAsk, onOpenTrial, onOpenSetup }: {
   client: LegalworkServerClient | null;
   workspaceId: string;
   onAsk: () => void;
+  onOpenTrial?: () => void;
+  onOpenSetup?: () => void;
 }) {
   const menuId = useId();
   const [{ open, reserveContact, lookup }, setMenu] = useState({ open: false, reserveContact: false, lookup: 0 });
@@ -59,7 +62,9 @@ export function SupportMenu({ client, workspaceId, onAsk }: {
       <PopoverContent side="right" align="end" sideOffset={12}
         className={cn(
           "w-80 max-w-[calc(100vw-1.5rem)] gap-3.5 data-starting-style:scale-100 data-ending-style:scale-100",
-          reserveContact ? "h-60 has-[[data-support-phone][data-open]]:h-72" : "h-40",
+          !lexorderFlags.subscription && (onOpenTrial || onOpenSetup)
+            ? reserveContact ? "min-h-60 has-[[data-support-phone][data-open]]:min-h-72" : "min-h-40"
+            : reserveContact ? "h-60 has-[[data-support-phone][data-open]]:h-72" : "h-40",
         )}>
         <PopoverHeader className="min-h-0 flex-1 overflow-y-auto">
           <PopoverTitle className="text-sm">{t("support.title")}</PopoverTitle>
@@ -75,6 +80,10 @@ export function SupportMenu({ client, workspaceId, onAsk }: {
           </span>
           <ArrowRight aria-hidden className="size-3.5 opacity-80" />
         </Button>
+        {!lexorderFlags.subscription && <>
+          {onOpenTrial && <Button variant="ghost" className="w-full justify-start" onClick={() => { changeOpen(false); onOpenTrial(); }}>{setupText("reopen")}</Button>}
+          {onOpenSetup && <Button variant="ghost" className="w-full justify-start" onClick={() => { changeOpen(false); onOpenSetup(); }}>{setupText("setupMenu")}</Button>}
+        </>}
         {reserveContact && <div className="min-h-[4.5625rem] shrink-0">
           {(authenticated || checkingAccount) && <SupportContactActions key={lookup} authenticated={authenticated} contact={contact.data ?? null}
             loading={checkingAccount || contact.isPending} unavailable={contact.isError} />}

@@ -31,6 +31,7 @@ type WelcomePageProps = {
   busyPhase?: ProjectCreatePhase | null;
   error?: string | null;
   totalSteps: number;
+  showProgress?: boolean;
   analyticsEnabled: boolean;
   onAnalyticsChange: (enabled: boolean) => void;
 };
@@ -72,9 +73,9 @@ export function WelcomePage(props: WelcomePageProps) {
       <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col px-6 pb-6 pt-12 sm:pb-8">
         <main className="mx-auto flex w-full max-w-[400px] flex-1 items-center py-12">
           <div className="w-full">
-            <div aria-label={t("welcome.project_step", { total: String(props.totalSteps) })}>
+            {props.showProgress !== false && <div aria-label={t("welcome.project_step", { total: String(props.totalSteps) })}>
               <StepDots step={1} total={props.totalSteps} />
-            </div>
+            </div>}
             <h1 className="text-[32px] font-medium leading-[1.15] tracking-[-0.04em]">{t("welcome.project_title")}</h1>
             <form className="mt-8 space-y-6" aria-busy={props.busy} onSubmit={(event) => {
               event.preventDefault();

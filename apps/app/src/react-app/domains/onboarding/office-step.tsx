@@ -2,8 +2,8 @@
 /**
  * Onboarding: the Office step. One row per detected app (Word, Excel,
  * PowerPoint), each with its own install button — mirroring the settings
- * screen. The certificate prompt is a consequence of the click; the step
- * skips itself entirely when no Office app is installed.
+ * screen. The certificate prompt is a consequence of the click. The standard
+ * flow skips absent Office; Lexorder keeps an optional Word/WPS choice visible.
  */
 import { useEffect, useState } from "react";
 import { Check, Loader2 } from "lucide-react";
@@ -14,8 +14,10 @@ import { desktopBridge } from "@/app/lib/desktop";
 import excelIcon from "@/assets/office/excel.png";
 import powerpointIcon from "@/assets/office/powerpoint.png";
 import wordIcon from "@/assets/office/word.png";
-import type { OfficeAddinAppId } from "@legalwork/types/desktop-ipc";
+import type { OfficeAddinAppId, OfficeAddinStatus } from "@legalwork/types/desktop-ipc";
 import { t } from "@/i18n";
+import { HubTabs } from "../settings/segmented-tabs";
+import { setupText, type PreferredOfficeEditor } from "@/lexorder/onboarding/copy";
 
 import {
   CoverBackButton,
@@ -41,7 +43,10 @@ function OfficeAppIcon(props: { appId: OfficeAddinAppId }) {
 }
 
 export function OfficeStep(props: {
-  onDone: (result: "installed" | "skipped" | "unavailable") => void;
+  onDone: (result: "installed" | "skipped" | "unavailable", editor?: PreferredOfficeEditor) => void;
+  variant?: "standard" | "lexorder";
+  preferredEditor?: PreferredOfficeEditor;
+  onCancel?: () => void;
   /** Absent on the first in-session step — the welcome screen is gone by then. */
   onBack?: () => void;
   /** False when the user navigated back here: show the rows (all installed)
@@ -49,7 +54,11 @@ export function OfficeStep(props: {
   autoAdvance?: boolean;
 }) {
   const demo = onboardingDemoActive();
+  const lexorder = props.variant === "lexorder";
+  const [editor, setEditor] = useState<PreferredOfficeEditor>(props.preferredEditor ?? null);
   const [apps, setApps] = useState<OfficeApp[] | null>(null);
+  const [status, setStatus] = useState<OfficeAddinStatus | null>(null);
+  const [statusError, setStatusError] = useState(false);
   const [certTrusted, setCertTrusted] = useState(true);
   const [busyApp, setBusyApp] = useState<OfficeAddinAppId | null>(null);
   /** An app was enabled by a click on THIS screen — drives the restart note. */
@@ -70,23 +79,25 @@ export function OfficeStep(props: {
     void (async () => {
       try {
         const status = await desktopBridge.officeAddinStatus();
-        if (!status.supported) {
+        setStatus(status);
+        if (!status.supported && !lexorder) {
           props.onDone("unavailable");
           return;
         }
-        const detected = status.apps.filter((app) => app.installed);
-        if (detected.length === 0) {
+        const detected = status.supported ? status.apps.filter((app) => app.installed) : [];
+        if (detected.length === 0 && !lexorder) {
           props.onDone("unavailable");
           return;
         }
-        if ((props.autoAdvance ?? true) && detected.every((app) => app.enabled)) {
+        if (!lexorder && (props.autoAdvance ?? true) && detected.every((app) => app.enabled)) {
           props.onDone("installed");
           return;
         }
         setApps(detected);
         setCertTrusted(status.certTrusted);
       } catch {
-        props.onDone("unavailable");
+        if (lexorder) { setStatusError(true); setApps([]); }
+        else props.onDone("unavailable");
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -105,9 +116,11 @@ export function OfficeStep(props: {
           return;
         }
         setCertTrusted(result.status.certTrusted);
+        setStatus(result.status);
+        setApps(result.status.apps.filter(entry => entry.installed));
       }
       captureAnalyticsEvent("office_addin_installed", { app: app.id, surface: "onboarding" });
-      setApps(
+      if (demo) setApps(
         (current) =>
           current?.map((entry) => (entry.id === app.id ? { ...entry, enabled: true } : entry)) ??
           current,
@@ -123,41 +136,57 @@ export function OfficeStep(props: {
   // Status still loading (or the step is about to self-skip): an empty
   // cover, so the app never shows between the welcome screen and the next
   // step.
-  if (!apps) return <OnboardingCover>{null}</OnboardingCover>;
+  if (!apps && !lexorder) return <OnboardingCover>{null}</OnboardingCover>;
 
-  const anyInstalled = apps.some((app) => app.enabled);
+  const visibleApps = (apps ?? []).filter(app => !lexorder || editor === "word" && app.id === "word");
+  const busy = busyApp !== null;
+  const complete = () => props.onDone(editor === "word" && visibleApps.some(app => app.enabled) ? "installed" : "skipped", editor);
+
+  const anyInstalled = (apps ?? []).some((app) => app.enabled);
 
   return (
     <OnboardingCover
       footerLeft={
-        props.onBack ? (
-          <CoverBackButton label={t("onboarding.back")} onClick={props.onBack} />
-        ) : null
+        <div className="flex items-center gap-2">{props.onBack ? (
+          <CoverBackButton label={t("onboarding.back")} disabled={busy} onClick={props.onBack} />
+        ) : null}{props.onCancel && <Button variant="ghost" size="sm" disabled={busy} onClick={props.onCancel}>{setupText("cancel")}</Button>}</div>
       }
       footerRight={
-        anyInstalled ? (
-          <Button size="sm" onClick={() => props.onDone("installed")}>
+        lexorder ? <Button size="sm" disabled={busy} onClick={complete}>{setupText("next")}</Button> : anyInstalled ? (
+          <Button size="sm" disabled={busy} onClick={() => props.onDone("installed")}>
             {t("onboarding.continue")}
           </Button>
         ) : (
-          <CoverSkipButton label={t("onboarding.skip")} onClick={() => props.onDone("skipped")} />
+          <CoverSkipButton label={t("onboarding.skip")} disabled={busy} onClick={() => props.onDone("skipped")} />
         )
       }
     >
       <div className="flex w-full max-w-md flex-col gap-8">
         <div>
-          <StepDots step={2} total={7} />
+          <StepDots step={lexorder ? 3 : 2} total={lexorder ? 3 : 7} />
           <h1 className="text-[32px] font-medium leading-[1.15] tracking-[-0.04em] text-foreground">
-            {t("onboarding_office.title")}
+            {lexorder ? setupText("office") : t("onboarding_office.title")}
           </h1>
           <p className="mt-3 max-w-sm text-[14px] leading-[1.6] text-dls-secondary">
-            {t("onboarding_office.subtitle")}
+            {lexorder ? setupText("officeHint") : t("onboarding_office.subtitle")}
           </p>
         </div>
+        {lexorder && <div className="space-y-3">
+          <HubTabs<"wps" | "word" | "later"> label={setupText("editor")} value={editor ?? "later"} disabled={busy}
+            items={[{ id: "wps", label: "WPS" }, { id: "word", label: "Word" }, { id: "later", label: setupText("later") }]}
+            onChange={value => setEditor(value === "later" ? null : value)} />
+          {editor === "wps" && <p className="text-sm leading-relaxed text-muted-foreground">{setupText("wpsHint")}</p>}
+          {editor === "word" && <>
+            {!apps && <p role="status" className="text-sm text-muted-foreground">{setupText("checking")}</p>}
+            {apps && !visibleApps.length && <p className="text-sm text-muted-foreground">{setupText(statusError ? "statusUnknown" : "wordMissing")}</p>}
+            {status && <ul className="space-y-1 text-xs text-muted-foreground"><li>{setupText(status.paneBundlePresent ? "bundleReady" : "bundleMissing")}</li><li>{setupText(status.listenerRunning ? "listenerReady" : "listenerStopped")}</li></ul>}
+          </>}
+          {editor && <p className="text-xs leading-relaxed text-muted-foreground">{setupText("connectionUnknown")}</p>}
+        </div>}
 
         {/* One row per detected Office app, like the settings screen. */}
         <div className="flex flex-col">
-          {apps.map((app, index) => (
+          {visibleApps.map((app, index) => (
             <div
               key={app.id}
               className={
@@ -201,14 +230,14 @@ export function OfficeStep(props: {
           {error ? <p className="text-[12.5px] text-red-11">{error}</p> : null}
           {/* Keep both messages in the same grid cell so changing the hint
               never changes the centered content's height, even when translated. */}
-          <div className="grid text-[13px] leading-5 text-dls-secondary" aria-live="polite">
+          {(!lexorder || editor === "word") && <div className="grid text-[13px] leading-5 text-dls-secondary" aria-live="polite">
             <p aria-hidden={installedHere || certTrusted} className={`col-start-1 row-start-1 ${installedHere || certTrusted ? "invisible" : ""}`}>
               {t("onboarding_office.cert_hint")}
             </p>
             <p aria-hidden={!installedHere} className={`col-start-1 row-start-1 ${installedHere ? "" : "invisible"}`}>
               {t("onboarding_office.restart_note")}
             </p>
-          </div>
+          </div>}
         </div>
       </div>
     </OnboardingCover>

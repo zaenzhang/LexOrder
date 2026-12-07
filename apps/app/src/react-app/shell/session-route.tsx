@@ -150,7 +150,9 @@ import {
   workspaceExportFilename,
   workspaceLabel,
 } from "@/react-app/shell/route-workspaces";
-import { useLocal } from "@/react-app/kernel/local-provider";
+import { useLocal, type OnboardingStage } from "@/react-app/kernel/local-provider";
+import { LexorderSetup } from "@/lexorder/onboarding/setup-steps";
+import { cancelSetup, finishOfficeSetup } from "@/lexorder/onboarding/setup-state";
 import { useChatModelPreferences } from "@/react-app/kernel/use-chat-model-preferences";
 import { useNotificationStore } from "@/react-app/kernel/notification-store";
 import { usePlatform } from "@/react-app/kernel/platform";
@@ -1027,13 +1029,12 @@ export function SessionRoute() {
 
   // Persisted onboarding stage — survives reloads; "done" for existing
   // installs. "setup" is a legacy interim value, shown as the office step.
-  // Order: office -> audio (meetings) -> dictation -> ai -> permissions -> research -> done. Signing in first
-  // lets us apply firm policies before offering permission choices.
-  // Office, meetings and dictation are desktop-only; the web flow starts at ai.
+  // Lexorder uses model -> region -> Office, followed by the real permission
+  // choices. Persisted audio/research steps from existing installs still resume.
   const onboardingStage =
     local.prefs.onboardingStage === "setup" ? "office" : local.prefs.onboardingStage;
   const setOnboardingStage = useCallback(
-    (stage: "ai" | "office" | "audio" | "dictation" | "permissions" | "research" | "done") => {
+    (stage: OnboardingStage) => {
       local.setPrefs((previous) => ({
         ...previous,
         onboardingStage: stage,
@@ -1068,6 +1069,9 @@ export function SessionRoute() {
     },
     [location.search, navigate, selectedWorkspaceId, setOnboardingStage],
   );
+  const returnFromSetup = local.prefs.onboardingReturnStage === null ? undefined : () => {
+    local.setPrefs(cancelSetup);
+  };
   const { store: sessionProviderAuthStore, snapshot: sessionProviderAuthSnapshot } =
     useSessionProviderAuth({
       opencodeClient,
@@ -1286,6 +1290,8 @@ export function SessionRoute() {
   }, [aiAccess, aiPlansScreenVisible, aiPlansVariant, onboardingStage]);
   useEffect(() => {
     if (onboardingStage !== "ai" && onboardingStage !== "permissions") return;
+    // The optional model screen advances only after the lawyer chooses Continue.
+    if (!lexorderFlags.subscription && onboardingStage === "ai") return;
     if (lexorderFlags.subscription && aiAccess === "unknown") return;
     if (lexorderFlags.subscription && aiAccess !== "ready") {
       // Resume installations that saved the old permissions-before-sign-in order.
@@ -1312,11 +1318,12 @@ export function SessionRoute() {
       if (lexorderFlags.subscription && onboardingStage === "ai") captureAnalyticsEvent("onboarding_ai_completed", { method: path ?? "existing" });
       if (enforced) {
         captureAnalyticsEvent("onboarding_permissions_skipped", { reason: "enforced" });
-        setOnboardingStage("research");
+        if (lexorderFlags.subscription) setOnboardingStage("research");
+        else finishOnboarding(onboardingAiMethod.current);
       } else if (onboardingStage === "ai") setOnboardingStage("permissions");
     })();
     return () => { cancelled = true; };
-  }, [aiAccess, client, onboardingStage, selectedWorkspaceEndpoint?.client, setOnboardingStage]);
+  }, [aiAccess, client, finishOnboarding, onboardingStage, selectedWorkspaceEndpoint?.client, setOnboardingStage]);
   // "Check for updates" on the plan screen: the Updates settings in a dialog
   // above it, so an app that cannot get past the screen can still update. It
   // starts a check the way the app menu's "Check for Updates…" does.
@@ -2647,7 +2654,13 @@ export function SessionRoute() {
         onSessionUpdated={handleRuntimeSessionUpdated}
       />
     ) : null}
-    {onboardingStage === "office" ? (
+    {!lexorderFlags.subscription ? <LexorderSetup stage={onboardingStage}
+      client={client} editor={local.prefs.preferredOfficeEditor}
+      ready={Boolean(opencodeClient && selectedWorkspaceEndpoint)} connected={providerConnectedIds.length > 0}
+      onConnect={openProvidersFromPlans} onStage={setOnboardingStage} onCancel={returnFromSetup}
+      onOfficeDone={editor => local.setPrefs(previous => finishOfficeSetup(previous, editor))}
+    /> : null}
+    {lexorderFlags.subscription && onboardingStage === "office" ? (
       // One action: install the Word/Office add-in. Self-skips when absent.
       // First in-session step, so there is nothing to go back to.
       <OfficeStep
@@ -2684,6 +2697,7 @@ export function SessionRoute() {
     {onboardingStage === "permissions" ? (
       // The Settings -> Tool Permissions panel, with Continue as the action.
       <PermissionsStep
+        showProgress={lexorderFlags.subscription}
         totalSteps={isDesktopRuntime() ? 7 : 4}
         legalworkClient={selectedWorkspaceEndpoint?.client ?? client}
         runtimeWorkspaceId={selectedWorkspaceEndpoint?.workspaceId || null}
@@ -2696,7 +2710,7 @@ export function SessionRoute() {
           });
         }}
         onBack={
-          isDesktopRuntime()
+          !lexorderFlags.subscription ? () => setOnboardingStage("office") : isDesktopRuntime()
             ? () => {
                 onboardingWentBack.current = true;
                 setOnboardingStage("dictation");
@@ -2705,7 +2719,8 @@ export function SessionRoute() {
         }
         onDone={() => {
           captureAnalyticsEvent("onboarding_permissions_done");
-          setOnboardingStage("research");
+          if (lexorderFlags.subscription) setOnboardingStage("research");
+          else finishOnboarding(onboardingAiMethod.current);
         }}
       />
     ) : null}

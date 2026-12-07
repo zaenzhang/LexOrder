@@ -15,6 +15,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 
 | Question | Read |
 | --- | --- |
+| First setup, model/region/WPS or Word steps, skipping setup, reopening the synthetic practice matter or cancelling setup review | [getting-started.md](references/getting-started.md) |
 | Personal Assistant, proactive updates, scratchpad, morning briefings, daily chats or custom instructions | [assistant.md](references/assistant.md) |
 | Austrian RIS, Austrian laws or decisions, enabling or testing the public RIS integration | [integrations.md](references/integrations.md#austrian-ris) |
 | Gmail or Outlook email, direct Microsoft sign-in, or an OAuth app override | [email.md](references/email.md) |
