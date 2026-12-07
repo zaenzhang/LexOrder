@@ -72,8 +72,32 @@
 
 本安全子范围未确认新的独立 P0/P1/P2 回归。
 
+## 4. 新确认问题（P0/P1/P2）
+
+本节问题来自审查期间新增的 BRAND-A 提交。均为源码与平台合同可确定的缺陷；复现步骤尚未运行，未打包、发布或上传任何产物。
+
+### B6-01 / P2：Windows 本地发行包装器无法启动 pnpm.cmd
+
+- **归属提交／固定证据：** `992aa82e357324bd200e2b95d587df7c08393c5b`；[scripts/release/lexorder-release.mjs:29–35](https://github.com/zaenzhang/Lexorder-lw/blob/992aa82e357324bd200e2b95d587df7c08393c5b/scripts/release/lexorder-release.mjs#L29-L35)。
+- **事实与触发：** 新入口在 `--package` 模式下，Windows 分支调用 `spawnSync("pnpm.cmd", ..., { shell: false })`。普通 Windows pnpm 安装提供的 `.cmd` 是命令解释器脚本，不能作为原生可执行文件这样直接启动。该错误发生在 `package:lexorder` 开始前，并由 `result.error` 直接抛出。
+- **平台依据：** [Node.js 24 官方 child_process 文档：Windows 的 .bat/.cmd](https://nodejs.org/download/release/v24.21.0/docs/api/child_process.html#spawning-bat-and-cmd-files-on-windows) 要求经命令解释器启动；`spawnSync` 是同步的对应机制。这里未声称在 Windows 实测了某个具体错误码。
+- **合成复现步骤（未执行）：** 在正常 Node/pnpm 的 Windows 开发环境，以 `apps/desktop/package.json` 的实际版本作为 tag，运行新脚本的 `--package --tag vX.Y.Z` 模式。版本检查通过后，检查子进程能否真正进入 `pnpm --filter @legalwork/desktop package:lexorder`。当前调用会停在启动 `.cmd` 阶段。
+- **影响：** 新增的一步式发行准备入口在主要 Windows 平台不可用；手动运行既有打包命令或只处理现成产物不受此路径影响。没有据此断言已部署应用无法启动。
+- **建议：** Windows 分支用显式 `cmd.exe`（或项目已有的安全包管理器启动工具）执行固定 pnpm 命令，正确引用路径；也可直接用 Node 启动已解析的 pnpm JS 入口。不要把用户输入拼入 shell 命令。POSIX 分支可保留原生 argv。
+
+### B6-02 / P2：发行清单会混入其他版本的更新 manifest
+
+- **归属提交／固定证据：** `992aa82e357324bd200e2b95d587df7c08393c5b`；[scripts/release/lexorder-release.mjs:37–47](https://github.com/zaenzhang/Lexorder-lw/blob/992aa82e357324bd200e2b95d587df7c08393c5b/scripts/release/lexorder-release.mjs#L37-L47)、[scripts/release/lexorder-release.mjs:51–74](https://github.com/zaenzhang/Lexorder-lw/blob/992aa82e357324bd200e2b95d587df7c08393c5b/scripts/release/lexorder-release.mjs#L51-L74)。
+- **事实：** 安装器按当前 `--tag` 过滤，但 `latest*.yml` 只按文件名收录，没有解析 `version`、`path` 或 `files[].url`，也没有核对它引用的资产是否包含在当前发行列表。随后这些 manifest 进入 `SHA256SUMS`、发行说明和 `lexorder-release.json.files`。校验和只能证明读到的文件内容，不能证明它属于本次版本。
+- **合成复现步骤（未执行）：** 在 `--assets-dir` 指定的临时目录放一个符合当前产物命名的 `lexorder-win-x64-1.2.3.exe`，另放 `latest.yml`，其中 `version: 1.2.2`，`path`／`files[].url` 指向未包含的 `lexorder-win-x64-1.2.2.exe`。运行不带 `--package` 的 `--tag v1.2.3` 目录处理模式。当前筛选会同时接受新安装器和旧 manifest，无需实际发布即可在生成 JSON／SHA256SUMS 中看到不一致。
+- **影响：** 若按该新脚本给出的文件列表发布，更新器可能看不到新版本，或读取旧版本 manifest 后下载未包含的旧资产。多平台分批构建或复用产物目录时尤其容易触发；本轮没有发生真实发布。
+- **建议：** 收录前解析 manifest，要求版本与目标 tag 一致，并核对全部更新资产引用属于本次实际产物及其摘要；有不匹配应明确拒绝或排除并报告，不能把“目录中有 latest 文件”等同于“本版本有有效更新清单”。
+- **已排除：** [apps/desktop/electron-builder.lexorder.yml:7–11](https://github.com/zaenzhang/Lexorder-lw/blob/992aa82e357324bd200e2b95d587df7c08393c5b/apps/desktop/electron-builder.lexorder.yml#L7-L11) 的 `lexorder-${os}-${arch}-${version}.${ext}` 与安装器过滤匹配；本问题是 manifest 归属遗漏，不是产物命名不匹配。
+
 ## 进度
 
 - 2026-12-07：完成 §1–2；B5-01、B5-02 静态已关闭。下一节：DOCS2/UIREVIEW2、SEC-01、UI3A/UI3B/SH-01 与期间新增 INT9/BRAND-A。
 
 - 2026-12-07：完成 §3；SEC-01 与金额候选静态关闭，已追入 INT9 `ea71b2e`，明确保留取消／超时／解析器资源限制及未定级观察。下一节：DOCS2/UIREVIEW2、已到达 UI3A 接线、UI3B/SH-01 与 BRAND-A 增量。
+
+- 2026-12-07：完成 §4；BRAND-A 新确认 B6-01/B6-02（均 P2），固定 `992aa82`，复现步骤未执行。仍继续 UI、文档与后续品牌增量。

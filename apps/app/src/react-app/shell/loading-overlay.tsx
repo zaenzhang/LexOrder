@@ -1,3 +1,4 @@
+import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 /** @jsxImportSource react */
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -20,13 +21,13 @@ import { MigrationProgressView } from "./migration-progress";
 function StartupSupportHelp() {
   const helpId = useId();
   const [{ open, lookup }, setHelp] = useState({ open: false, lookup: 0 });
-  const account = useQuery(supportAccountQueryOptions());
+  const account = useQuery({ ...supportAccountQueryOptions(), enabled: lexorderFlags.subscription });
   const contact = useQuery({
     queryKey: ["startup-support", "contact", helpId, open ? lookup : null], queryFn: () => desktopBridge.startupSupport(true),
-    enabled: open && account.data?.authenticated === true, refetchInterval: open ? 30_000 : false,
+    enabled: lexorderFlags.subscription && open && account.data?.authenticated === true, refetchInterval: open ? 30_000 : false,
     gcTime: 0, retry: false,
   });
-  if (!account.data?.authenticated || contact.data?.authenticated === false) return null;
+  if (!lexorderFlags.subscription || !account.data?.authenticated || contact.data?.authenticated === false) return null;
   return (
     <div className="grid w-full gap-3">
       <Button variant="outline" size="sm" aria-expanded={open}
@@ -71,7 +72,7 @@ function CollectLogsButton() {
   if (state.status === "done") {
     return (
       <div className="text-[11px] leading-4 text-dls-secondary">
-        Log file saved to {state.path}. Please send it to support.
+        Log file saved to {state.path}.
       </div>
     );
   }

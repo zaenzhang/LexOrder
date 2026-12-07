@@ -13,7 +13,7 @@ export function registerSupportRoutes({ routes, config, jsonResponse, readJsonBo
 }) {
   function chat(ctx: RequestContext) {
     const access = ctx.agentAccess;
-    if (!access || access.reviewWorker) throw new ApiError(403, "support_chat_required", "Open this request in a LegalWork chat.");
+    if (!access || access.reviewWorker) throw new ApiError(403, "support_chat_required", "Open this request in a Lexorder chat.");
     return access;
   }
   function canSend(ctx: RequestContext) {
@@ -22,7 +22,7 @@ export function registerSupportRoutes({ routes, config, jsonResponse, readJsonBo
   }
 
   addRoute(routes, "GET", "/support/contact", "host-token", async ctx => {
-    if (ctx.agentAccess) throw new ApiError(403, "support_contact_denied", "Open the LegalWork Help menu to view support contacts.");
+    if (ctx.agentAccess) throw new ApiError(403, "support_contact_denied", "Open the Lexorder Help menu to view support contacts.");
     const response = jsonResponse(await readSupportContact(config, ctx.request.signal));
     response.headers.set("Cache-Control", "no-store");
     return response;
@@ -42,7 +42,7 @@ export function registerSupportRoutes({ routes, config, jsonResponse, readJsonBo
 
   let submitting = false;
   addRoute(routes, "POST", "/agent/support/ticket", "client", async ctx => {
-    if (!canSend(ctx)) throw new ApiError(403, "support_ticket_denied", "Open a local interactive LegalWork chat to submit a ticket.");
+    if (!canSend(ctx)) throw new ApiError(403, "support_ticket_denied", "Open a local interactive Lexorder chat to submit a ticket.");
     const input = supportTicketInput.safeParse(await readJsonBodyLimited(ctx.request, 16 * 1024));
     if (!input.success) throw new ApiError(400, "support_description_invalid", "Enter a short technical problem description.");
     if (submitting) throw new ApiError(409, "support_ticket_pending", "A support ticket confirmation is already open.");

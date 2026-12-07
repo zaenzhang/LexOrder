@@ -8,8 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { t } from "@/i18n";
 
-const SUPPORT_EMAIL = "chris@eigenweltlabs.com";
-
 export function SupportContactActions({ authenticated, contact, loading, unavailable }: {
   authenticated: boolean;
   contact: SupportContact | null;
@@ -18,8 +16,8 @@ export function SupportContactActions({ authenticated, contact, loading, unavail
 }) {
   const [expandedPhone, setExpandedPhone] = useState<string | null>(null);
   const person = authenticated && !unavailable && contact && Date.parse(contact.endsAt) > Date.now() ? contact : null;
-  const urgentHeading = person ? t("support.on_call", { name: person.name }) : t("support.urgent");
-  const email = person?.email ?? SUPPORT_EMAIL;
+  const urgentHeading = person ? `Eigenwelt · ${t("support.on_call", { name: person.name })}` : t("support.urgent");
+  const email = person?.email;
   const openContact = (action: () => Promise<void>) => { void action().catch(() => toast.error(t("support.open_failed"))); };
 
   return (
@@ -29,7 +27,7 @@ export function SupportContactActions({ authenticated, contact, loading, unavail
       className="grid grid-rows-[1.25rem_2rem] gap-2 border-t border-border/70 pt-3" aria-label={urgentHeading}>
       <h3 className="min-w-0 truncate text-sm font-medium" title={urgentHeading}>{urgentHeading}</h3>
       <div className={person || loading ? "grid grid-cols-3 gap-1.5" : "grid"}>
-        {authenticated && <Button size="sm" variant="outline" className="px-2" title={email}
+        {authenticated && email && <Button size="sm" variant="outline" className="px-2" title={email}
           onClick={() => openContact(() => openDesktopUrl(`mailto:${email}`))}>
           <Mail className="size-3.5" />{t("support.email")}
         </Button>}
