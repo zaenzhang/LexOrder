@@ -1,0 +1,47 @@
+# LW-REVIEW-B6 · 第六轮代码审查
+
+## 1. 边界与审查方法
+
+- 任务：`docs/lexorder/dispatch/batch9/full-REVIEWB6.md`；仓库 `zaenzhang/Lexorder-lw`，直接提交 `main`，不建分支、不开 PR。
+- 日期：2026-12-07（Europe/Budapest）。
+- 范围起点（不含）：`4b978b947380027871c3e06ffbed2828f4f58277`；初始固定快照：`cfaffc8c21cac605d8ebe2d413e42498c1812859`，共 23 个提交。
+- 范围包括 B5-01/B5-02、DOCS2、UIREVIEW2、FIX-SEC01、FIX-UI3A、FIX-UI3B，以及审查期间到达的 INT9 / BRAND-A 提交。报告自身提交不算新增功能。
+- 已读 `AGENTS.md`、`registration-points.md` 的必要总则及对应接入段。只通过 GitHub 插件读取必要文件片段和变更，不获取整个仓库快照。
+- **只新增本报告并分段追加；不修改代码、共享文件或既有报告。** 不运行测试、构建、类型检查、UI、真实引擎或外部平台；以下“关闭”均指源码触发链的静态关闭，不代表运行验收。
+- 每项均对照原问题、修复实现及实际入口；新增但尚未接入的实现不能判为产品问题已关闭。没有新增门禁、确认弹窗、白名单或上传真实案件材料。
+- 当前进度：B5 两项已复核；其余章节及最终增量截止继续追加，尚非最终总评。
+
+## 2. CODE-REVIEW-B5 原编号复核
+
+| 原编号 | 原级别 | 修复提交 | 判定 | 依据 |
+| --- | --- | --- | --- | --- |
+| B5-01 | P1 | `bbf6df112ec3c0b3b0e2909ab2a23953db277344` | **已关闭** | 配置展示保留保存定义；原生执行投影继续单独过滤宿主引擎；连接器详情和配置编辑入口恢复。 |
+| B5-02 | P2 | `32ad7e833d6c4e9750c99d9b18b739dbd8b8c4a6` | **已关闭** | 状态读取退出单案业务队列；忙态、快照时间、刷新失败后的已知状态及独立关闭入口已接入。 |
+
+### 2.1 B5-01：展示配置与执行投影分离
+
+固定证据均为 `cfaffc8c21cac605d8ebe2d413e42498c1812859`：
+
+- [apps/server/src/mcp.ts:59–79](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/server/src/mcp.ts#L59-L79) 分离 `storedMcpMapForWorkspace` 与 `runtimeMcpMapForWorkspace`；后者继续调用 `projectLexorderEngineConnectors`，并未恢复第二个原生引擎进程。
+- [apps/server/src/mcp.ts:166–220](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/server/src/mcp.ts#L166-L220) 的 `listMcp` 改读保存定义，保留 runtime 覆盖同名项目/全局记录的既有优先级。
+- [apps/server/src/mcp.ts:226–266](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/server/src/mcp.ts#L226-L266) 的 `listMcpDisplay` 在脱机和原生列表可用两条路径均保留宿主管理记录；已保存的引擎定义优先于原生 watcher 的旧文档，同时保留删除托管配置后的防复活逻辑。
+- [apps/server/src/lexorder/engine/runtime.ts:70–96](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/server/src/lexorder/engine/runtime.ts#L70-L96) 只读识别项目引擎名称，配置展示不加入业务队列，也不启动连接；[apps/server/src/lexorder/engine/runtime.ts:519–533](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/server/src/lexorder/engine/runtime.ts#L519-L533) 的原生投影继续过滤记住的引擎名称。
+- [apps/app/src/react-app/domains/connections/native-mcp.ts:27–33](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/app/src/react-app/domains/connections/native-mcp.ts#L27-L33) 直接传递服务器列表，没有丢弃新增 `managedBy`。[apps/app/src/react-app/domains/settings/pages/connector-status.tsx:21–31](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/app/src/react-app/domains/settings/pages/connector-status.tsx#L21-L31) 先判待配置，再判宿主管理；[apps/app/src/react-app/domains/settings/pages/mcp-view.tsx:1173–1225](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/app/src/react-app/domains/settings/pages/mcp-view.tsx#L1173-L1225) 隐藏原生开关、提供宿主管理说明，并保留配置表单。
+- 新增 `lexorder.engine.host_managed` / `host_managed_hint` 同时存在于 zh/en/de；没有把宿主管理记录伪装成原生连接成功。
+
+合成复核场景：项目引擎包已安装、资源目录待配置时，配置列表仍包含该 MCP，进入插件详情可维护配置；原生 OpenCode 执行映射仍过滤该 MCP。以上为调用链核对，未启动实际引擎或操作设置界面。
+
+### 2.2 B5-02：状态轮询不再排在长调用之后
+
+- [apps/server/src/lexorder/engine/runtime.ts:155–166](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/server/src/lexorder/engine/runtime.ts#L155-L166) 用 `pendingOperations` 统计排队和执行中的业务；[apps/server/src/lexorder/engine/runtime.ts:349–390](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/server/src/lexorder/engine/runtime.ts#L349-L390) 的 `readStatus` 直接读取快照，已去除 `inCase`、`synchronize`、`release`。状态仍复核撤销代次、关闭修订、包/绑定身份与现役连接，不把失配连接或旧查询结果当成当前成功。
+- [apps/server/src/lexorder/engine/runtime.ts:459–471](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/server/src/lexorder/engine/runtime.ts#L459-L471) / [apps/server/src/lexorder/engine/runtime.ts:492–509](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/server/src/lexorder/engine/runtime.ts#L492-L509) 保留先中断在途连接、再等待队列回收的关闭顺序；长调用不会堵住自己的取消。
+- [apps/app/src/lexorder/engine-status.tsx:34–78](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/app/src/lexorder/engine-status.tsx#L34-L78) 保留有时间标识的已知快照；刷新失败显式提示旧观察时间。忙态和重建不禁用关闭开关；没有快照或旧快照为关闭时有独立关闭动作。[apps/app/src/lexorder/engine-status.tsx:95–102](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/app/src/lexorder/engine-status.tsx#L95-L102) 在错误/忙态期间不据旧绑定发起重建。
+- [apps/app/src/lexorder/engine-client.ts:13–20](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/app/src/lexorder/engine-client.ts#L13-L20) 给开关保存 180 秒预算；[apps/app/src/app/lib/legalwork-server.ts:1767–1784](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/app/src/app/lib/legalwork-server.ts#L1767-L1784) 的实际请求封装保留该值，状态仍使用短请求预算，但已不等候业务队列。
+- `packs-section.tsx:45–53` 保留同一查询键和已知引擎包标识，刷新失败不会把引擎重新混入普通插件行。新增 busy/observedAt 是兼容旧服务端的可选字段。
+- 两次 B5 修复共新增 7 个共享引擎词条，zh/en/de 键与 `{time}` 占位符相同；原叶组件中文说明属于既有边界，本轮没有把它们误记为新缺词。
+
+本节未确认新增独立 P0/P1/P2。待真实运行验证的行为是长调用、重建中关闭和 Windows 进程回收；本轮没有执行这些验证，也没有继承旧报告的测试通过结论。
+
+## 进度
+
+- 2026-12-07：完成 §1–2；B5-01、B5-02 静态已关闭。下一节：DOCS2/UIREVIEW2、SEC-01、UI3A/UI3B/SH-01 与期间新增 INT9/BRAND-A。
