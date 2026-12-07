@@ -39,6 +39,8 @@ const de = {
   "lexorder.oa.description": "Synchronisieren Sie Aktendaten mit dem Bürosystem Ihrer Kanzlei. Bei Feldkonflikten bleiben beide Werte erhalten, damit Sie die Übernahme auswählen können.",
 
   "lexorder.engine.title": "Lexorder-Prüfmodul",
+  "lexorder.engine.host_managed": "Vom Lexorder-Prüfmodul verwaltet",
+  "lexorder.engine.host_managed_hint": "Bearbeiten Sie hier die Verbindungseinstellungen. Den Verbindungsstatus und den Ein-/Ausschalter finden Sie unter Einstellungen → Anpassung → Lexorder-Pakete → Lexorder-Prüfmodul.",
   "lexorder.engine.enabled": "Lexorder-Prüfmodul aktivieren",
   "lexorder.engine.rebuilding": "Wird neu angelegt…",
   "lexorder.engine.rebuild": "Prüfmodulakte auf diesem Gerät neu anlegen",

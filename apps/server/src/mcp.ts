@@ -1,4 +1,4 @@
-import { projectLexorderEngineConnectors } from "./lexorder/engine/runtime.js";
+import { lexorderEngineConnectorNames, projectLexorderEngineConnectors } from "./lexorder/engine/runtime.js";
 import { existsSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
 import type { McpItem, ServerConfig, WorkspaceInfo } from "./types.js";
@@ -56,6 +56,15 @@ async function readMcpRows(serverConfig: ServerConfig, workspaceId: string) {
   return { global: runtimeMcpMap(globalRow), workspace: runtimeMcpMap(workspaceRow) };
 }
 
+/** Saved definitions remain editable even when a host owns their execution. */
+async function storedMcpMapForWorkspace(
+  serverConfig: ServerConfig,
+  workspaceId: string,
+): Promise<Record<string, Record<string, unknown>>> {
+  const rows = await readMcpRows(serverConfig, workspaceId);
+  return { ...rows.global, ...rows.workspace };
+}
+
 /**
  * The runtime MCPs a workspace's engine instance should carry: the shared
  * connectors, overridden by the workspace's own entries of the same name. This
@@ -66,8 +75,7 @@ export async function runtimeMcpMapForWorkspace(
   serverConfig: ServerConfig,
   workspaceId: string,
 ): Promise<Record<string, Record<string, unknown>>> {
-  const rows = await readMcpRows(serverConfig, workspaceId);
-  return projectLexorderEngineConnectors(serverConfig, workspaceId, { ...rows.global, ...rows.workspace });
+  return projectLexorderEngineConnectors(serverConfig, workspaceId, await storedMcpMapForWorkspace(serverConfig, workspaceId));
 }
 
 export async function existingMcpScope(config: ServerConfig, workspaceId: string, name: string): Promise<McpScope | null> {
@@ -172,7 +180,7 @@ export async function listMcp(serverConfig: ServerConfig, workspaceId: string, w
 
   const projectMcpMap = getMcpConfig(config);
   const globalMcpMap = getMcpConfig(globalConfig);
-  const runtimeMap = await runtimeMcpMapForWorkspace(serverConfig, workspaceId);
+  const runtimeMap = await storedMcpMapForWorkspace(serverConfig, workspaceId);
 
   const items: McpItem[] = [];
 
@@ -217,17 +225,23 @@ export async function listMcp(serverConfig: ServerConfig, workspaceId: string, w
  * reads literal definitions only and never starts project automation. */
 export async function listMcpDisplay(config: ServerConfig, workspace: WorkspaceInfo): Promise<ConnectorDisplayItem[]> {
   const stored = await listMcp(config, workspace.id, workspace.path);
+  const hostManaged = await lexorderEngineConnectorNames(config, workspace.id);
+  const display = (item: McpItem): ConnectorDisplayItem => {
+    const result = mcpDisplayItem(item);
+    if (item.source === "config.remote" && hostManaged.has(item.name)) result.managedBy = "lexorder-engine";
+    return result;
+  };
   const project = await engineProjectStatus(config, workspace);
   if (!resolveWorkspaceOpencodeConnection(config, workspace).baseUrl || project.state !== "ready") {
-    return stored.map(mcpDisplayItem);
+    return stored.map(display);
   }
   const entries = await createEngineClient(config, workspace).config.get({ location: workspaceEngineLocation(workspace) }).catch(error => {
     if (findApiError(error)?.code === "opencode_unavailable") return undefined;
     throw error;
   });
-  if (!entries) return stored.map(mcpDisplayItem);
+  if (!entries) return stored.map(display);
   const effective = new Map<string, McpItem>();
-  const owned = new Set(Object.keys(await runtimeMcpMapForWorkspace(config, workspace.id)));
+  const owned = new Set(stored.filter(item => item.source === "config.remote").map(item => item.name));
   let timeout: Record<string, unknown> = {};
   for (const entry of entries) if (entry.type === "document" && entry.info.mcp?.timeout) timeout = { ...timeout, ...entry.info.mcp.timeout };
   for (const entry of entries) {
@@ -245,8 +259,11 @@ export async function listMcpDisplay(config: ServerConfig, workspace: WorkspaceI
   }
   // A managed definition may still be propagating through the native watcher.
   // Keep its saved setup/status visible rather than erasing the connection.
-  for (const item of stored) if (owned.has(item.name) && !effective.has(item.name)) effective.set(item.name, item);
-  return [...effective.values()].map(mcpDisplayItem);
+  for (const item of stored) {
+    // The host's saved definition wins over any stale native watcher document.
+    if (owned.has(item.name) && (hostManaged.has(item.name) || !effective.has(item.name))) effective.set(item.name, item);
+  }
+  return [...effective.values()].map(display);
 }
 
 function withoutMcp(name: string) {

@@ -67,6 +67,33 @@ function definition(value: unknown): Definition | null {
   return { executable: command, environment };
 }
 
+async function readEnginePackageCandidates(config: ServerConfig, workspaceId: string): Promise<Candidate[]> {
+  const [installed, runtime] = await Promise.all([
+    readInstalledCloudPlugins(config, workspaceId),
+    readRuntimeOpencodeConfig(config, workspaceId, { failOnInvalid: true }),
+  ]);
+  const candidates: Candidate[] = [];
+  for (const plugin of Object.values(installed.plugins)) {
+    if (plugin.scope === "global" || (plugin.sourceKind !== undefined && plugin.sourceKind !== "plugin")) continue;
+    for (const file of plugin.files) {
+      if (file.objectType !== "mcp" || !file.path.startsWith(connectorPrefix)) continue;
+      const connectorName = file.path.slice(connectorPrefix.length);
+      const current = definition(runtime.mcp?.servers?.[connectorName]);
+      // Defaults identify this plugin's connector even if the current setup
+      // was removed/edited. They are never substituted as execution settings.
+      const original = definition(plugin.connectorDefaults?.[connectorName]);
+      if (connectorName && (current || original)) candidates.push({ plugin, connectorName, definition: current });
+    }
+  }
+  candidates.sort((a, b) => a.plugin.pluginId.localeCompare(b.plugin.pluginId) || a.connectorName.localeCompare(b.connectorName));
+  return candidates;
+}
+
+/** Configuration display does not queue behind calls or synchronize live connections. */
+export async function lexorderEngineConnectorNames(config: ServerConfig, workspaceId: string): Promise<Set<string>> {
+  return new Set((await readEnginePackageCandidates(config, workspaceId)).map(candidate => candidate.connectorName));
+}
+
 function isCaseMismatch(error: unknown): boolean {
   if (!(error instanceof ApiError)) return false;
   const engineCode = record(error.details) && typeof error.details.engineCode === "string" ? error.details.engineCode : "";
@@ -156,24 +183,7 @@ export class LexorderEngineRuntime {
   }
 
   private async resolvePackage(workspaceId: string): Promise<PackageResolution> {
-    const [installed, runtime] = await Promise.all([
-      readInstalledCloudPlugins(this.config, workspaceId),
-      readRuntimeOpencodeConfig(this.config, workspaceId, { failOnInvalid: true }),
-    ]);
-    const candidates: Candidate[] = [];
-    for (const plugin of Object.values(installed.plugins)) {
-      if (plugin.scope === "global" || (plugin.sourceKind !== undefined && plugin.sourceKind !== "plugin")) continue;
-      for (const file of plugin.files) {
-        if (file.objectType !== "mcp" || !file.path.startsWith(connectorPrefix)) continue;
-        const connectorName = file.path.slice(connectorPrefix.length);
-        const current = definition(runtime.mcp?.servers?.[connectorName]);
-        // Defaults identify this plugin's connector even if the current setup
-        // was removed/edited. They are never substituted as execution settings.
-        const original = definition(plugin.connectorDefaults?.[connectorName]);
-        if (connectorName && (current || original)) candidates.push({ plugin, connectorName, definition: current });
-      }
-    }
-    candidates.sort((a, b) => a.plugin.pluginId.localeCompare(b.plugin.pluginId) || a.connectorName.localeCompare(b.connectorName));
+    const candidates = await readEnginePackageCandidates(this.config, workspaceId);
     const names = [...new Set(candidates.map(candidate => candidate.connectorName))];
     const state = this.state(workspaceId);
     for (const name of names) state.names.add(name);

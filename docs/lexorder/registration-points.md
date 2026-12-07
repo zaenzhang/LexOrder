@@ -934,3 +934,12 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | `docs/user-guide-zh/23-faq.md` 及同名帮助副本 | 改为统一保存已接通，说明保存后刷新核对、并发冲突保留输入及“重新加载（替换当前编辑）”。 |
 
 对照现有 `LegalContextUpdateSchema` → `writeLegalContext` 与编辑器完整快照/409处理确认文案；三组正文与 `lw-screens.md` 的已开放状态一致。未新增路由、工具、i18n 或修改已有安装技能的更新策略；后者仍随 DOCS2 后续接入。
+
+## LW-INT8 · B5-01 引擎配置入口（2026-12-07）
+
+| 既有文件与定位 | 接入内容 |
+| --- | --- |
+| `apps/server/src/mcp.ts` / storedMcpMapForWorkspace、listMcp、listMcpDisplay | 保存配置与原生执行投影分开；宿主配置行优先最新保存值，保留编辑入口；原生去重继续用于生成、热添加和恢复。 |
+| `apps/server/src/lexorder/engine/runtime.ts` / readEnginePackageCandidates、lexorderEngineConnectorNames | 共用项目引擎识别；配置展示只读名称，不排业务队列或同步连接。 |
+| `packages/types/src/connector-config.ts`；`apps/app/src/app/types.ts`；connector-status、mcp-view；三语 locales | 传递 managedBy，中性管理标识不计作原生离线；实际宿主状态和开关在引擎区块，配置详情保留编辑。 |
+| `INTEGRATION-P10B.md` §4.2；第16章正本/帮助副本 | 更正投影适用范围与配置入口说明。 |
