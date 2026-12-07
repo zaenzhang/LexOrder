@@ -45,6 +45,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | 人民币计费、按件或风险代理、中文账单、开票登记、收退款与收费台账 | [14-billing.md](references/14-billing.md) |
 | 163、126、QQ、阿里企业邮、腾讯企业邮、授权码、邮件及附件入案、邮件草稿和发送、微信聊天记录与截图整理 | [16-mail-wechat.md](references/16-mail-wechat.md) |
 | 群机器人推送、外部日历订阅、Windows WPS 打开 | [15-integrations.md](references/15-integrations.md) |
+| 飞书、钉钉、企业微信自建应用，待办与日程同步，群消息入卷 | [21-im-apps.md](references/21-im-apps.md) |
 | 数据去向、远程模型与本机目录、沙箱默认值、系统密钥链和换机 | [10-destinations.md](references/10-destinations.md) |
 | 中文转写、SenseVoice、Paraformer、百炼和问答或庭审笔录 | [11-transcription.md](references/11-transcription.md) |
 | Files, document editors or saving outputs | [files-documents.md](references/files-documents.md) |

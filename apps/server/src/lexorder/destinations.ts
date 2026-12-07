@@ -1,3 +1,4 @@
+import { imAppDestinationTargets } from "./notify/apps/destinations.js";
 import { getNotifySettings } from "./notify/store.js";
 import { createMailAccounts } from "./mail/accounts.js";
 import { stat } from "node:fs/promises";
@@ -319,6 +320,13 @@ const builtins: DestinationSource[] = [
   } },
 ];
 for (const source of builtins) registerDestinationSource(source);
+registerDestinationSource({
+  id: "lexorder-im-apps",
+  channel: "connector",
+  read: context => imAppDestinationTargets({
+    configPath: join(context.storage.configDirectory, "config.json"),
+  }),
+});
 
 async function folderIfPresent(path: string | undefined): Promise<string | null> {
   if (!path) return null;
