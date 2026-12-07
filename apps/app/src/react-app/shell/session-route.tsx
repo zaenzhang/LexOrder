@@ -2834,9 +2834,9 @@ export function SessionRoute() {
         onFetchCustomModels: sessionProviderAuthStore.fetchCustomProviderModels,
         onRefreshCustomProvider: sessionProviderAuthStore.refreshCustomProvider,
         onReadCustomProvider: sessionProviderAuthStore.readCustomProviderForEdit,
-        // From the plan screen's "own model" card: providers only.
-        onEigenweltSignIn: providerModalFromPlans ? undefined : sessionProviderAuthStore.startEigenweltSignIn,
-        onEigenweltWait: providerModalFromPlans ? undefined : sessionProviderAuthStore.completeEigenweltSignIn,
+        // Keep built-in subscription promotion behind the distribution flag; own-model setup stays provider-only.
+        onEigenweltSignIn: providerModalFromPlans || !lexorderFlags.subscription ? undefined : sessionProviderAuthStore.startEigenweltSignIn,
+        onEigenweltWait: providerModalFromPlans || !lexorderFlags.subscription ? undefined : sessionProviderAuthStore.completeEigenweltSignIn,
         onSubmitOAuth: sessionProviderAuthStore.completeProviderAuthOAuth,
         onRefreshProviders: sessionProviderAuthStore.refreshProviders,
         onClose: () => sessionProviderAuthStore.closeProviderAuthModal(),
