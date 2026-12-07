@@ -58,7 +58,26 @@
 
 **关闭口径：B4-01 的原触发链已在源码层面处理，可从本轮待修清单移除；本报告不替代真实邮箱、实际 EML 样本或发行包运行验收。** 旧目录中的历史解析说明按保留历史字节的设计不被原地改写，界面投影与新 v3 说明负责明确区分。
 
+## 3. P10W 与 P10S
+
+### 3.1 P10W 核引工作屏：接线闭合，未确认新增缺陷
+
+归属：`6dfdef78091e2cb552b0ce0c8ae00931c99ee702`。已对照 `INTEGRATION-P10W.md`、提交 diff 及必要叶模块；以下证据固定到 `f6ade821f4c89a04dfc490676a029c0603512550`。
+
+- [apps/server/src/routes/lexorder.ts:598–665](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/routes/lexorder.ts#L598-L665) 复用同案件、同会话校验，接入读取/运行/逐行标记/导出；标记来源由认证上下文决定，运行和标记成功后发出同步通知。
+- [apps/server/src/lexorder/cite-check/workbench-service.ts:28–47](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/cite-check/workbench-service.ts#L28-L47)、[apps/server/src/lexorder/cite-check/workbench-service.ts:89–187](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/cite-check/workbench-service.ts#L89-L187) 与 [apps/server/src/lexorder/cite-check/marks.ts:151–184](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/cite-check/marks.ts#L151-L184) 对会话路径、当前 documentId/reportId、行修订及有序文件锁做一致核对；导出不绕过当前文书和标记身份。
+- [apps/server/src/opencode-plugins/lexorder-tools.ts:479–527](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/opencode-plugins/lexorder-tools.ts#L479-L527) 接入读取和标记两个工具：读取支持摘要/分页，标记传入 expectedRevision，均使用当前工具上下文定位案件和会话。
+- [apps/app/src/lexorder/cite-check/workbench.tsx:41–46](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/app/src/lexorder/cite-check/workbench.tsx#L41-L46) 的界面 scope 包含服务器、凭据、案件和会话；workbench-client 与共享请求器保留取消信号，运行/导出不被通用 10 秒预算提前终止。
+- 类型出口、workbench-schema 运行时 bundle、119 个键的 zh/en/de 注册和占位符对应；[apps/server/src/lexorder/sync.ts:15–26](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/sync.ts#L15-L26)、[apps/server/src/lexorder/sync.ts:67–102](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/apps/server/src/lexorder/sync.ts#L67-L102) 的 metadata 范围包括工作屏和标记文件。
+
+P10W 结果继续明确为 `source: ts`。P10B 可选引擎连接不会把这些结果自动升级成 Rust 结果；本轮未将二者混同。只阅读既有相关测试断言，没有运行核引、导出或 UI。
+
+### 3.2 P10S 独立样例交接：无产品接点漏接
+
+归属：`6870d02b52293a7ba66a51658a00779548f2ea0f`。该提交只给 INT4 报告增加两行验收记录，没有修改样本、预期或脚本。[docs/lexorder/integration/INTEGRATION-P10S.md:3–31](https://github.com/zaenzhang/Lexorder-lw/blob/f6ade821f4c89a04dfc490676a029c0603512550/docs/lexorder/integration/INTEGRATION-P10S.md#L3-L31) 明确该包没有产品路由、工具和构建接点，脚本由维护人员手工运行。因此不把“没有自动注册样本脚本”作为产品漏接，也不把已有报告中的样本核对数量解释为本轮已执行样本。本节未确认新增 P0/P1/P2。
+
 ## 进度（末行供接替者续接）
 
 - 2026-12-07 / 阶段 1：已完成规则读取、固定快照和 14 项提交盘点；接着核查 P10W/P10S/P10B、P9BW/P9BO、P9BI、日历/B4-01、CONTENTB/STATUTES，并在结束前复核 main 增量。未发布最终问题计数。
 - 2026-12-07 / 阶段 2：已完成日历草稿与 B4-01 静态复核；B4-01 源码闭合，未确认该小节新增缺陷。下一节继续其余集成包及 main 增量；尚未发布整体结论。
+- 2026-12-07 / 阶段 3：P10W/P10S 静态核查完成，未确认新增缺陷；P10B 的设置列表投影问题正在独立复核。下一节落盘 WPS/OA 与 CONTENTB/STATUTES，再整理 P9BI 和新增提交。
