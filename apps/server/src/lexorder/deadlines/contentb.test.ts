@@ -44,13 +44,13 @@ afterEach(async () => {
   await rm(temporaryRoot, { recursive: true, force: true });
 });
 
-test("CONTENTB joins eight rules to the original 48 without changing their identifiers", async () => {
+test("CONTENTB joins eight rules to the primary table without changing their identifiers", async () => {
   const table = await listCnDeadlineRules();
-  expect(table.rules).toHaveLength(56);
-  expect(new Set(table.rules.map(rule => rule.id)).size).toBe(56);
+  expect(table.rules).toHaveLength(59);
+  expect(new Set(table.rules.map(rule => rule.id)).size).toBe(59);
   expect(table.rules.filter(rule => rule.id === "civil-preservation-review-5d")).toHaveLength(1);
   expect(table.rules.some(rule => rule.id === "civil-presuit-preservation-30d")).toBe(true);
-  expect(table.version).toBe("2026.12.06-verify-dl.1 + 2026.12.06-contentb.1");
+  expect(table.version).toBe("2026.12.07-deadlines.1 + 2026.12.06-contentb.1");
   expect(table.status).toBe("draft");
   expect(table.issues).toEqual([]);
 });
@@ -64,7 +64,7 @@ test("a supplemental rule reaches the real calculator and records both resource 
   expect(result.nominalDue).toBe("2026-12-12");
   expect(result.due).toBe("2026-12-14");
   expect(result.extended).toBe(true);
-  expect(result.details.ruleVersion).toBe(result.ruleVersion);
+  expect(result.ruleVersion).toBe(result.details.ruleVersion);
   expect(result.ruleVersion).toContain("contentb.1");
   expect(result.receipt.cutoff).toBe("2026-12-14T23:59:59+08:00");
   expect(result.receipt.input.ruleId).toBe("civil-preservation-review-5d");
@@ -77,8 +77,8 @@ for (const state of ["missing", "invalid-json", "invalid-schema"]) {
     if (state === "missing") await rm(path);
     else await writeFile(path, state === "invalid-json" ? "{" : "{}");
     const table = await listCnDeadlineRules();
-    expect(table.rules).toHaveLength(48);
-    expect(table.version).toBe("2026.12.06-verify-dl.1");
+    expect(table.rules).toHaveLength(51);
+    expect(table.version).toBe("2026.12.07-deadlines.1");
     expect(table.issues).toContain("内容补充规则表缺失或格式无法读取；仍使用已有规则。");
     expect(table.notes).toContain(table.issues[0]);
     const result = await calculateCnDeadline({
@@ -96,7 +96,7 @@ test("a duplicate supplemental identifier cannot overwrite a primary rule", asyn
   const content = await readFile(path, "utf8");
   await writeFile(path, content.replace('"id": "admin-reconsideration-application-60d"', `"id": "${primary.id}"`));
   const after = await listCnDeadlineRules();
-  expect(after.rules).toHaveLength(55);
+  expect(after.rules).toHaveLength(58);
   expect(after.rules.find(rule => rule.id === primary.id)).toEqual(primary);
   expect(after.issues).toContain(`内容补充规则编号已存在，保留主表并跳过增量：${primary.id}`);
 });

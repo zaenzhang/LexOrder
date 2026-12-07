@@ -50,6 +50,10 @@ Word dims inactive headers and footers while you edit the body; Lexorder shows t
 
 For a document open in Microsoft Word with the add-in connected, use the live Word tools instead. For a file with neither live surface available, the bundled `docx-edit` skill can inspect and write a separate redlined copy. File-mode output names such as `.redlined.docx` identify a new deliverable, not a change to the open Word document. See [Office Add-ins](office-addins.md).
 
+## Chinese legal drafts and Markdown memoranda
+
+In a Lexorder case chat, ask the assistant to draft a Chinese legal document or a Markdown memorandum using the case information. Generated files are saved in the case's **文书** folder. AI-drafted DOCX files use a custom property for their generated-content label; Markdown memoranda use YAML metadata at the beginning of the file. The assistant reports the saved path and any label warning. A retry of the same draft retains its content identifier, while a changed draft gets a new identifier. Existing files that you edited are retained.
+
 ## PDF actions
 
 Reopening a chat shows previously read PDFs as file cards. Choose a card to open the original document; large PDFs on a network drive are loaded when you open them, rather than being copied into the chat history response. The original file must still be available at its saved location.

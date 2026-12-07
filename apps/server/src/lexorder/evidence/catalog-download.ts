@@ -15,12 +15,13 @@ export async function downloadEvidenceCatalog(
     throw new ApiError(409, "lexorder_evidence_export_changed", "另一处已生成新的合订本。请刷新后下载对应目录；原有目录仍在历史导出文件夹中。");
   }
   const excel = format === "xlsx";
-  const bytes = excel ? renderEvidenceCatalogXlsx(map) : renderEvidenceCatalog(map);
+  const { bytes, warnings } = excel ? { bytes: renderEvidenceCatalogXlsx(map), warnings: [] } : renderEvidenceCatalog(map);
   return {
     fileName: excel ? evidenceExportNames.excel : evidenceExportNames.word,
     mimeType: excel ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       : "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     base64: Buffer.from(bytes).toString("base64"),
     exportId: map.exportId, listRevision: map.listRevision, createdAt: map.createdAt,
+    ...(warnings.length ? { warnings } : {}),
   };
 }

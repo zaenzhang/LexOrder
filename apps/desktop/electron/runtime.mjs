@@ -849,6 +849,10 @@ export function createRuntimeManager({ app, desktopRoot, listLocalWorkspacePaths
     for (const dir of Object.values(paths)) {
       await mkdir(dir, { recursive: true });
     }
+    if (process.platform === "win32") {
+      // The native folder picker can open Desktop under the isolated USERPROFILE.
+      await mkdir(path.join(paths.homeDir, "Desktop"), { recursive: true });
+    }
     await mkdir(path.join(paths.xdgDataHome, "opencode"), { recursive: true });
     return paths;
   }

@@ -106,13 +106,14 @@ function reminderDate(value: string) {
   return value.length === 10 ? `${value}（全天）` : wallTime(value, watchTimeZone).slice(0, 16).replace("T", " ");
 }
 
-function updateKind(event: MatterFeedEvent) {
+function updateKind(event: MatterFeedEvent): string {
   switch (event.kind) {
     case "sms": return "法院短信";
     case "service": return "送达动态";
     case "calendar": return "日历变动";
     case "external": return "外部案件信息";
     case "deadline": return "期限提示";
+    case "legal-context": return "法域变更";
   }
 }
 

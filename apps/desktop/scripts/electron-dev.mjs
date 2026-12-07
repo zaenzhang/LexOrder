@@ -2,12 +2,13 @@ import { spawn, spawnSync } from "node:child_process";
 import net from "node:net";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { prepareForBuild } from "../../../packages/opencode-release/prepare.mjs";
+import { engineBuildMode, prepareForBuild } from "../../../packages/opencode-release/prepare.mjs";
 import { prepareElectronDev } from "./prepare-electron-dev.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const desktopRoot = resolve(__dirname, "..");
 const repoRoot = resolve(desktopRoot, "../..");
+const engineMode = engineBuildMode(process.argv.slice(2));
 process.env.LEGALWORK_DEV_MODE ??= "1";
 await import("../electron/lexorder-distribution.mjs");
 const electronSidecarDir = resolve(desktopRoot, "resources", "sidecars");
@@ -208,10 +209,10 @@ runSync(nodeCmd, [resolve(__dirname, "prepare-opencode-sdk.mjs")], { cwd: deskto
 if (process.env.LEGALWORK_ELECTRON_SKIP_SHARED_PREPARE !== "1") {
   runSync(nodeCmd, [resolve(__dirname, "prepare-actaport-mcp.mjs")], { cwd: desktopRoot });
   runSync(pnpmCmd, ["--filter", "@lexorder/mail-mcp", "build"], { cwd: repoRoot });
-  runSync(nodeCmd, [resolve(__dirname, "prepare-sidecar.mjs"), "--engine-mode", "development", "--force", "--outdir", electronSidecarDir], { cwd: desktopRoot });
+  runSync(nodeCmd, [resolve(__dirname, "prepare-sidecar.mjs"), "--engine-mode", engineMode, "--force", "--outdir", electronSidecarDir], { cwd: desktopRoot });
   runSync(nodeCmd, [resolve(__dirname, "build-key-monitor.mjs")], { cwd: desktopRoot });
 } else {
-  await prepareForBuild({ mode: "development", checkOnly: true });
+  await prepareForBuild({ mode: engineMode, checkOnly: true });
 }
 
 // pnpm installs native modules for the host Node.js version. Rebuild them for

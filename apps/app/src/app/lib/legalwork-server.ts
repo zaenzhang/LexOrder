@@ -1773,7 +1773,7 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
         ...(/^\/workspaces\/[^/]+\/engine\/(?:case|call|rebuild)$/.test(path)
           ? { timeoutMs: 180_000 }
           : {}),
-        ...(path === "/ledger/import" || /^\/workspaces\/[^/]+\/(?:chronology(?:\/.*)?|evidence\/export|redaction\/(?:preview|apply|restore))$/.test(path)
+        ...(path === "/ledger/import" || /^\/workspaces\/[^/]+\/(?:chronology(?:\/.*)?|redaction\/(?:preview|apply|restore))$/.test(path)
           || /^\/workspaces\/[^/]+\/sessions\/[^/]+\/cite-check\/workbench(?:\/(?:rows\/[^/]+|export))?(?:\?.*)?$/.test(path)
           || /^\/oa\/(?:push|pull|bind|conflicts\/[^/]+\/resolve)$/.test(path)
           ? { timeoutMs: 0 }

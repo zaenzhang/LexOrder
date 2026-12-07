@@ -64,6 +64,21 @@ test("P9AN: anonymous mode aggregates dates and never includes arbitrary case na
   expect(result.text).not.toContain("example.invalid");
 });
 
+test("jurisdiction changes have a label in both detailed and anonymous summaries", () => {
+  const value = digest({ updates: [{
+    matterName: "Synthetic private matter",
+    event: { ...event("private-jurisdiction"), kind: "legal-context" },
+  }] });
+  const detailed = format(value, { includeMatterName: true });
+  expect(detailed.text).toContain("法域变更 2026-03-08 09:59 · Synthetic private matter");
+  expect(detailed.text).toContain("Synthetic private detail private-jurisdiction");
+  const anonymous = format(value);
+  expect(anonymous.count).toBe(1);
+  expect(anonymous.text).toContain("法域变更 2026-03-08：1 项");
+  expect(anonymous.text).not.toContain("Synthetic");
+  expect(anonymous.text).not.toContain("private-jurisdiction");
+});
+
 test("P9AN: each channel's selected topics filter both counts and detailed content", () => {
   const value = digest({
     reminders: [

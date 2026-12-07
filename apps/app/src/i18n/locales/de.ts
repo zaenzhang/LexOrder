@@ -15,6 +15,16 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 const de = {
+  "lexorder.p6.watch.legal-context": "Änderung der Rechtsordnung",
+  "lexorder.evidence.exporting": "Die Liste wird gespeichert und der Export wird gestartet…",
+  "lexorder.evidence.separators": "Trennblatt vor jedem Beleg einfügen",
+  "lexorder.evidence.export_queued": "Belegexport in Warteschlange",
+  "lexorder.evidence.export_reading": "Quelldateien werden gelesen",
+  "lexorder.evidence.export_checking": "Seitenzahlen werden geprüft",
+  "lexorder.evidence.export_merging": "Belege werden zusammengeführt",
+  "lexorder.evidence.export_numbering": "Seiten werden nummeriert",
+  "lexorder.evidence.export_writing": "Word-, Excel- und PDF-Dateien werden erstellt…",
+  "lexorder.evidence.export_progress_failed": "Exportfortschritt konnte nicht geladen werden",
   "lexorder.im_apps.title": "Unternehmenseigene Apps",
   "lexorder.im_apps.matter_title": "Unternehmenseigene Apps",
   "lexorder.im_apps.matter_sync_title": "Aktensynchronisierung mit {platform}",

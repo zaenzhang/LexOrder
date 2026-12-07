@@ -13,6 +13,7 @@ export const EvidenceItemSchema = z.strictObject({
   purpose: text.max(12000),
   isOriginal: z.boolean(),
   group: text.max(500),
+  generatedByAi: z.boolean().optional(),
 });
 export type EvidenceItem = z.infer<typeof EvidenceItemSchema>;
 
@@ -23,6 +24,7 @@ const items = z.array(EvidenceItemSchema).refine(
 export const EvidenceListInputSchema = z.strictObject({
   items,
   pageNumberPosition: EvidencePageNumberPositionSchema,
+  includeSeparators: z.boolean().optional(),
 });
 export type EvidenceListInput = z.infer<typeof EvidenceListInputSchema>;
 
@@ -40,6 +42,7 @@ export const EvidenceBundleEntrySchema = EvidenceItemSchema.extend({
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
   byteLength: z.int().nonnegative(),
   pageCount: z.int().positive(),
+  separatorPage: z.int().positive().optional(),
   startPage: z.int().positive(),
   endPage: z.int().positive(),
   pages: z.array(z.strictObject({ sourcePage: z.int().positive(), bundlePage: z.int().positive() })),
@@ -60,11 +63,15 @@ export const EvidenceBundleMapSchema = z.strictObject({
   mapPath: z.string().min(1),
   matter: MatterFactsSchema,
   entries: z.array(EvidenceBundleEntrySchema).min(1),
+  warnings: z.array(z.string()).optional(),
 }).superRefine((map, context) => {
   let nextPage = 1;
+  const hasSeparators = map.entries[0]?.separatorPage !== undefined;
   const ids = new Set<string>();
   for (const [index, entry] of map.entries.entries()) {
+    const expectedSeparator = hasSeparators ? nextPage++ : undefined;
     if (ids.has(entry.id) || entry.startPage !== nextPage || entry.endPage !== nextPage + entry.pageCount - 1
+      || entry.separatorPage !== expectedSeparator
       || entry.pages.length !== entry.pageCount
       || entry.pages.some((page, offset) => page.sourcePage !== offset + 1 || page.bundlePage !== nextPage + offset)) {
       context.addIssue({ code: "custom", path: ["entries", index], message: "证据页码映射不连续或不完整。" });
@@ -77,6 +84,23 @@ export const EvidenceBundleMapSchema = z.strictObject({
   }
 });
 export type EvidenceBundleMap = z.infer<typeof EvidenceBundleMapSchema>;
+
+export const EvidenceExportProgressSchema = z.strictObject({
+  stage: z.enum(["reading", "checking", "merging", "numbering", "writing"]),
+  completed: z.int().nonnegative(),
+  total: z.int().positive(),
+}).refine(progress => progress.completed <= progress.total);
+export type EvidenceExportProgress = z.infer<typeof EvidenceExportProgressSchema>;
+
+export const EvidenceExportErrorSchema = z.strictObject({ code: z.string(), message: z.string() });
+const exportJob = z.strictObject({ id: z.string().min(1), listRevision: revision });
+export const EvidenceExportJobSchema = z.discriminatedUnion("status", [
+  exportJob.extend({ status: z.literal("queued") }),
+  exportJob.extend({ status: z.literal("running"), progress: EvidenceExportProgressSchema }),
+  exportJob.extend({ status: z.literal("complete"), bundle: EvidenceBundleMapSchema }),
+  exportJob.extend({ status: z.literal("failed"), error: EvidenceExportErrorSchema }),
+]);
+export type EvidenceExportJob = z.infer<typeof EvidenceExportJobSchema>;
 
 export const EvidenceViewSchema = z.strictObject({
   list: EvidenceListSchema,
@@ -99,5 +123,6 @@ export const EvidenceCatalogDownloadSchema = z.strictObject({
   exportId: z.string().min(1),
   listRevision: revision,
   createdAt: z.iso.datetime(),
+  warnings: z.array(z.string()).optional(),
 });
 export type EvidenceCatalogDownload = z.infer<typeof EvidenceCatalogDownloadSchema>;

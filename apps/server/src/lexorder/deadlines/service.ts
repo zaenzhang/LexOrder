@@ -8,7 +8,7 @@ import { z } from "zod";
 import type { CalendarStore } from "../../calendar/store.js";
 import { isMissingFile } from "../json-store.js";
 import { lexorderResources } from "../resources.js";
-import { computeCnPeriod, isCnDate, isCnWorkday, type CnCalendar } from "./cn-periods.js";
+import { computeCnPeriod, computeCnWorkdayPeriod, isCnDate, isCnWorkday, type CnCalendar } from "./cn-periods.js";
 import {
   ARBITRATION_PERIOD_ADAPTER_VERSION,
   computeArbitrationAwareCnPeriod,
@@ -17,7 +17,7 @@ import {
 
 const JURISDICTION = "cn-mainland";
 const SKILL = "cn-civil-deadlines";
-const ENGINE_VERSION = "cn-periods-v1";
+const ENGINE_VERSION = "cn-periods-v2";
 const CALENDAR_YEARS = [2025, 2026, 2027];
 const ARBITRATION_RULE = "arbitration-award-annulment";
 const LEGACY_ARBITRATION_RULE = "arbitration-award-annulment-legacy";
@@ -32,7 +32,7 @@ const PROCEDURAL_COUNTING_BASIS = {
 
 const RuleSchema = z.object({
   id: z.string().min(1), name: z.string().min(1), amount: z.number().int().positive(),
-  unit: z.enum(["day", "month", "year"]), trigger: z.string().min(1), basis: z.array(DeadlineBasisSchema).min(1),
+  unit: z.enum(["day", "month", "year", "workday"]), trigger: z.string().min(1), basis: z.array(DeadlineBasisSchema).min(1),
   remindDays: z.array(z.number().int().min(0).max(365)).max(20), foreign: z.boolean(),
   validFrom: z.iso.date().nullable(), validTo: z.iso.date().nullable(), notes: z.array(z.string()),
   status: z.literal("draft"), validityDate: z.literal("awardDate").optional(),
@@ -40,6 +40,7 @@ const RuleSchema = z.object({
     makeupWorkdayCounts: z.boolean().optional(),
     electronicServiceDate: z.literal("confirmed-receipt").optional(),
     institutionalCalendar: z.enum(["next-day", "next-working-day"]).optional(),
+    countingBasis: z.literal("civil-code").optional(),
   }).optional(),
 });
 const RuleTableSchema = z.object({
@@ -67,7 +68,7 @@ export const CnDeadlineRequestSchema = z.strictObject({
     awardDate: z.string().trim().max(30).optional().describe("申请撤销仲裁裁决时提供裁决作出日，同时用 triggerDate 提供收件日。"),
     serviceMethod: z.enum(["electronic", "personal", "mail", "public-notice", "other"]).optional(),
     electronicServiceConfirmed: z.boolean().optional().describe("电子送达的 triggerDate 已按适用规定或送达凭证确认为法定送达日。"),
-    makeupWorkdayCounts: z.boolean().optional().describe("补班周末是否计作工作日，缺省为是。"),
+    makeupWorkdayCounts: z.boolean().optional().describe("公历期间核对末日时，补班周末是否计作工作日，缺省为是。按工作日累计的规则计入公布的补班日。"),
     arbitrationServicePlace: z.enum(["cn-mainland", "other", "unknown"]).optional()
       .describe("机构期限的送达地日历：cn-mainland 表示已知适用中国内地日历；other/unknown 或未提供时仅返回未作当地休假调整的名义候选，不阻断计算。不是提交地、机构地址或案件法域。"),
   }).optional(),
@@ -219,18 +220,29 @@ export async function calculateCnDeadline(input: CnDeadlineInput, store: Calcula
     return unavailable("rule_not_found", `规则表中「${rule.name}」的版本不覆盖 ${validityDate}。请核对当时生效的规则。`, ["适用版本的规则"]);
   }
 
-  const makeupWorkdayCounts = options?.makeupWorkdayCounts ?? rule.parameters?.makeupWorkdayCounts ?? true;
+  const makeupWorkdayCounts = rule.unit === "workday" || (options?.makeupWorkdayCounts ?? rule.parameters?.makeupWorkdayCounts ?? true);
   let period: ReturnType<typeof computeArbitrationAwareCnPeriod>;
   try {
-    period = computeArbitrationAwareCnPeriod({
-      triggerDate,
-      amount: rule.amount,
-      unit: rule.unit,
-      calendars: resources.calendars,
-      makeupWorkdayCounts,
-      institutionalCalendar: rule.parameters?.institutionalCalendar,
-      servicePlace: options?.arbitrationServicePlace,
-    });
+    if (rule.unit === "workday") {
+      const workdayPeriod = computeCnWorkdayPeriod({ triggerDate, amount: rule.amount, calendars: resources.calendars });
+      if ("uncoveredDate" in workdayPeriod) {
+        return unavailable(
+          "needs_information", `${workdayPeriod.uncoveredDate} 日历未覆盖，无法确定第 ${rule.amount} 个工作日，请核对调休安排并人工计算。`,
+          [`${workdayPeriod.uncoveredDate.slice(0, 4)} 年工作日历`],
+        );
+      }
+      period = { ...workdayPeriod, warnings: [] };
+    } else {
+      period = computeArbitrationAwareCnPeriod({
+        triggerDate,
+        amount: rule.amount,
+        unit: rule.unit,
+        calendars: resources.calendars,
+        makeupWorkdayCounts,
+        institutionalCalendar: rule.parameters?.institutionalCalendar,
+        servicePlace: options?.arbitrationServicePlace,
+      });
+    }
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
     return unavailable("needs_information", "按该规则无法生成有效日期，请核对触发日期。", ["有效触发日期"]);
@@ -246,7 +258,7 @@ export async function calculateCnDeadline(input: CnDeadlineInput, store: Calcula
     warnings.push("旧法期间跨越新仲裁法施行日，请人工核对衔接适用。");
   }
 
-  const basis = rule.parameters?.institutionalCalendar || rule.basis.some(
+  const basis = rule.unit === "workday" || rule.parameters?.institutionalCalendar || rule.parameters?.countingBasis === "civil-code" || rule.basis.some(
     item => item.law === PROCEDURAL_COUNTING_BASIS.law && item.article === PROCEDURAL_COUNTING_BASIS.article,
   ) ? rule.basis : [...rule.basis, PROCEDURAL_COUNTING_BASIS];
   const steps: DeadlineStep[] = [
@@ -267,6 +279,7 @@ export async function calculateCnDeadline(input: CnDeadlineInput, store: Calcula
   const codeHash = createHash("sha256").update(JSON.stringify({
     engine: ENGINE_VERSION,
     compute: computeCnPeriod.toString(),
+    workdayCompute: computeCnWorkdayPeriod.toString(),
     workday: isCnWorkday.toString(),
     arbitrationAdapter: ARBITRATION_PERIOD_ADAPTER_VERSION,
     arbitrationCompute: computeArbitrationAwareCnPeriod.toString(),

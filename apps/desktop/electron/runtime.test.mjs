@@ -3,12 +3,13 @@ import assert from "node:assert/strict";
 
 import path from "node:path";
 import os from "node:os";
-import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { realpathSync } from "node:fs";
 
 import {
   alignWindowsOpencodeConfigEnv,
   desktopProjectsDirectory,
+  createRuntimeManager,
   embeddedOpencodeConnection,
   embeddedWorkspaceIdForPath,
   commandMatchesPackagedSidecar,
@@ -313,4 +314,33 @@ describe("desktop project storage", () => {
   it("keeps development-created projects separate from released app projects", () => {
     assert.equal(desktopProjectsDirectory("/Users/chris/Library/Application Support", true, "darwin"), "/Users/chris/Library/Application Support/com.eigenweltlabs.legalwork.dev/Projects");
   });
+});
+
+it("creates the Windows folder picker's Desktop in the isolated development home", { skip: process.platform !== "win32" }, async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "legalwork-dev-profile-"));
+  const savedEnv = {
+    LEGALWORK_DEV_MODE: process.env.LEGALWORK_DEV_MODE,
+    LEGALWORK_ENV_STORE: process.env.LEGALWORK_ENV_STORE,
+  };
+  try {
+    process.env.LEGALWORK_DEV_MODE = "1";
+    process.env.LEGALWORK_ENV_STORE = path.join(root, "env.json");
+    const runtime = createRuntimeManager({
+      app: { isPackaged: false, getPath: name => path.join(root, name) },
+      desktopRoot: root, listLocalWorkspacePaths: async () => [], recorder: null,
+      onSidecarExit: () => {}, getApprovalWindow: () => null, modelDownloadFetch: undefined,
+    });
+    const devRoot = path.join(root, "userData", "legalwork-dev-data");
+    const prepared = await runtime.prepareOpencodeConfig();
+    assert.deepEqual(prepared, { target: path.join(devRoot, "xdg", "config", "opencode"), result: null });
+    assert.ok((await stat(path.join(devRoot, "home", "Desktop"))).isDirectory());
+    assert.ok((await stat(path.join(devRoot, "xdg", "data", "opencode"))).isDirectory());
+    assert.deepEqual(await runtime.prepareOpencodeConfig(), prepared);
+  } finally {
+    for (const [key, value] of Object.entries(savedEnv)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    await rm(root, { recursive: true, force: true });
+  }
 });

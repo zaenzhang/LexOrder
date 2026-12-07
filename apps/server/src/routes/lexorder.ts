@@ -42,6 +42,7 @@ import {
   documentDraftSchema, documentRestyleSchema, generateDocumentDraft,
   listDocumentTemplates, readDraftingLookups, restyleDocument,
 } from "../lexorder/drafting/service.js";
+import { generateMarkdownDraft, markdownDraftSchema } from "../lexorder/drafting/markdown.js";
 
 
 import { importReviewPacks, listReviewPacks } from "../lexorder/review-packs.js";
@@ -88,7 +89,8 @@ import {
 } from "../lexorder/arbitration/reference-data.js";
 import { ModelSourceSchema, readModelSource, writeModelSource } from "../lexorder/model-mirrors.js";
 import { readMatterFacts, writeMatterFacts } from "../lexorder/matter/store.js";
-import { exportEvidence, readEvidenceView, writeEvidenceList } from "../lexorder/evidence/store.js";
+import { readEvidenceView, writeEvidenceList } from "../lexorder/evidence/store.js";
+import { startEvidenceExport, readLatestEvidenceExport, readEvidenceExport } from "../lexorder/evidence/export-jobs.js";
 import {
   lookupStatute, readStatuteSettings, StatuteLookupSchema, StatuteSettingsSchema,
   StatuteVerifySchema, verifyStatuteQuote, writeStatuteSettings,
@@ -454,8 +456,10 @@ export function registerLexorderRoutes(options: RouteOptions) {
   workspaceRoute("PUT", "evidence", async (ctx, workspace) => writeEvidenceList(workspace, await input(ctx, EvidenceListWriteSchema)));
   workspaceRoute("POST", "evidence/export", async (ctx, workspace) => {
     const { revision } = await input(ctx, z.strictObject({ revision: z.number().int().nonnegative() }));
-    return exportEvidence(workspace, revision);
+    return startEvidenceExport(workspace, revision);
   });
+  workspaceRoute("GET", "evidence/export", async (_ctx, workspace) => readLatestEvidenceExport(workspace));
+  workspaceRoute("GET", "evidence/export/:jobId", async (ctx, workspace) => readEvidenceExport(workspace, ctx.params.jobId));
   workspaceRoute("GET", "evidence/catalog", async (ctx, workspace) => {
     const parsed = z.strictObject({
       format: z.enum(["docx", "xlsx"]).default("docx"),
@@ -489,6 +493,8 @@ export function registerLexorderRoutes(options: RouteOptions) {
   }));
   workspaceRoute("POST", "document-draft", async (ctx, workspace) =>
     generateDocumentDraft(workspace, await input(ctx, documentDraftSchema)));
+  workspaceRoute("POST", "document-markdown", async (ctx, workspace) =>
+    generateMarkdownDraft(workspace, await input(ctx, markdownDraftSchema)));
   workspaceRoute("POST", "document-restyle", async (ctx, workspace) =>
     restyleDocument(workspace, await input(ctx, documentRestyleSchema)));
   workspaceRoute("GET", "drafting-lookups", async () => readDraftingLookups());

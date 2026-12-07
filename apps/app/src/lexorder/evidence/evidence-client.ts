@@ -1,6 +1,6 @@
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import {
-  EvidenceBundleMapSchema, EvidenceCatalogDownloadSchema, EvidenceListSchema, EvidenceViewSchema, type EvidenceListWrite,
+  EvidenceCatalogDownloadSchema, EvidenceExportJobSchema, EvidenceListSchema, EvidenceViewSchema, type EvidenceListWrite,
 } from "@legalwork/types/lexorder-evidence";
 
 function evidencePath(workspaceId: string): string {
@@ -20,14 +20,18 @@ export async function putEvidence(client: LegalworkServerClient, workspaceId: st
 }
 
 export async function exportEvidence(client: LegalworkServerClient, workspaceId: string, revision: number) {
-  return EvidenceBundleMapSchema.parse(await client.lexorder(evidencePath(workspaceId) + "/export", {
+  return EvidenceExportJobSchema.parse(await client.lexorder(evidencePath(workspaceId) + "/export", {
     method: "POST", body: { revision },
   }));
 }
 
+export async function getLatestEvidenceExport(client: LegalworkServerClient, workspaceId: string, signal?: AbortSignal) {
+  return EvidenceExportJobSchema.nullable().parse(await client.lexorder(evidencePath(workspaceId) + "/export", { signal }));
+}
+
 export async function downloadEvidenceCatalog(
   client: LegalworkServerClient, workspaceId: string, format: "docx" | "xlsx", exportId: string,
-): Promise<void> {
+) {
   const query = new URLSearchParams({ format, exportId });
   const file = EvidenceCatalogDownloadSchema.parse(await client.lexorder(evidencePath(workspaceId) + "/catalog?" + query));
   const bytes = Uint8Array.from(atob(file.base64), character => character.charCodeAt(0));
@@ -39,4 +43,5 @@ export async function downloadEvidenceCatalog(
   anchor.click();
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1_000);
+  return file.warnings;
 }

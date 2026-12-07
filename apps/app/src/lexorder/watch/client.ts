@@ -3,7 +3,7 @@ import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 export type MatterFeedEvent = {
   id: string;
   workspaceId: string | null;
-  kind: "deadline" | "sms" | "service" | "calendar" | "external";
+  kind: "deadline" | "sms" | "service" | "calendar" | "external" | "legal-context";
   title: string;
   occurredAt: string;
   detail?: string;

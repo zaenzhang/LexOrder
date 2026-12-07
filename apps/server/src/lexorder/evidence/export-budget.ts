@@ -13,7 +13,7 @@ export function assertEvidenceExportItems(count: number): void {
 
 export function assertEvidenceExportPages(count: number): void {
   if (!Number.isSafeInteger(count) || count < 0 || count > MAX_EVIDENCE_EXPORT_PAGES) {
-    throw new ApiError(413, "lexorder_evidence_page_limit", "本次证据合订最多支持 2000 页（重复引用按实际复制页数累计，图片每次引用计 1 页），请分卷导出。原材料和历史导出保留。");
+    throw new ApiError(413, "lexorder_evidence_page_limit", "本次证据合订最多支持 2000 页（重复引用按实际复制页数累计，图片每次引用及每张隔页各计 1 页），请分卷导出。原材料和历史导出保留。");
   }
 }
 

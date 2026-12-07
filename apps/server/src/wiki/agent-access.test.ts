@@ -276,6 +276,26 @@ test("ordinary Office, command, HTTP and review worker calls retain their record
     await expect(authenticateWikiAgentRequest(config, request(`/workspace/project/${route}`, { method }))).rejects.toMatchObject({ code: "wiki_agent_endpoint_denied" });
 });
 
+test("evidence job polling and Markdown drafts retain the originating case", async () => {
+  const { config, root, request } = await fixture();
+  const other = join(root, "other");
+  await mkdir(other);
+  config.workspaces.push({ id: "other", name: "Other", path: other, preset: "starter", workspaceType: "local" });
+  await grantWikiAgentSession(config, { sessionId: "session-1", directory: root, scope: "collaborator" });
+  for (const [route, method] of [["evidence/export", "POST"], ["evidence/export", "GET"],
+    ["evidence/export/job-1", "GET"], ["document-markdown", "POST"]]) {
+    const make = (workspaceId: string) => request(`/lexorder/workspaces/${workspaceId}/${route}`, { method });
+    expect(await authenticateWikiAgentRequest(config, make("project"))).toMatchObject({
+      sessionId: "session-1", actor: { scope: "collaborator" },
+    });
+    await expect(authenticateWikiAgentRequest(config, make("other"))).rejects.toMatchObject({ code: "wiki_agent_workspace_denied" });
+  }
+  for (const [route, method] of [["evidence/export/job-1", "POST"], ["document-markdown", "GET"]]) {
+    await expect(authenticateWikiAgentRequest(config, request(`/lexorder/workspaces/project/${route}`, { method })))
+      .rejects.toMatchObject({ code: "wiki_agent_endpoint_denied" });
+  }
+});
+
 test("new first-party routes do not turn Wiki roots or descendants into owner credentials", async () => {
   const { config, root, request } = await fixture();
   const wiki = join(root, "wiki"); await mkdir(wiki);

@@ -1,4 +1,4 @@
-import type { EvidenceBundleEntry, EvidenceListInput } from "@legalwork/types/lexorder-evidence";
+import type { EvidenceBundleEntry, EvidenceExportProgress, EvidenceListInput } from "@legalwork/types/lexorder-evidence";
 import { imageSize } from "image-size";
 import {
   PDFDocument, PDFHexString, PDFName, PageSizes, StandardFonts,
@@ -66,12 +66,30 @@ function addBookmarks(document: PDFDocument, entries: EvidenceBundleEntry[]) {
   document.catalog.set(PDFName.of("PageMode"), PDFName.of("UseOutlines"));
 }
 
-export async function buildEvidencePdf(sources: EvidenceSourceSnapshot[], position: EvidenceListInput["pageNumberPosition"], createdAt: string) {
+function addSeparator(document: PDFDocument, number: number, font: PDFFont) {
+  const page = document.addPage(PageSizes.A4);
+  const label = String(number).padStart(2, "0");
+  const size = 64;
+  const x = (page.getWidth() - font.widthOfTextAtSize(label, size)) / 2;
+  const y = (page.getHeight() - size) / 2;
+  page.drawText(label, { x, y, size, font, color: rgb(0, 0, 0) });
+  const center = page.getWidth() / 2;
+  page.drawLine({ start: { x: center - 60, y: y - 18 }, end: { x: center + 60, y: y - 18 }, thickness: 1 });
+}
+
+export async function buildEvidencePdf(
+  sources: EvidenceSourceSnapshot[], position: EvidenceListInput["pageNumberPosition"], createdAt: string,
+  { includeSeparators, progress }: {
+    includeSeparators?: boolean;
+    progress?: (progress: EvidenceExportProgress) => void;
+  } = {},
+) {
   assertEvidenceExportItems(sources.length);
   assertEvidenceReferencedBytes(sources.map(source => source.bytes.byteLength));
   const pdfs = new Map<Uint8Array, PDFDocument>();
   const plan: { source: EvidenceSourceSnapshot; pdf: PDFDocument | null }[] = [];
   let plannedPages = 0;
+  progress?.({ stage: "checking", completed: 0, total: sources.length });
   // Validate the entire plan before allocating copied pages, page maps or images.
   for (const source of sources) {
     let pdf: PDFDocument | null = null;
@@ -84,9 +102,10 @@ export async function buildEvidencePdf(sources: EvidenceSourceSnapshot[], positi
     } catch {
       throw new ApiError(422, "lexorder_evidence_unreadable", `无法合订“${source.item.name}”。请确认它是可打开、未加密的 PDF，或有效的 JPG/PNG 图片。原材料没有改动。`);
     }
-    plannedPages += pdf ? pdf.getPageCount() : 1;
+    plannedPages += (pdf ? pdf.getPageCount() : 1) + (includeSeparators ? 1 : 0);
     assertEvidenceExportPages(plannedPages);
     plan.push({ source, pdf });
+    progress?.({ stage: "checking", completed: plan.length, total: sources.length });
   }
   const document = await PDFDocument.create();
   const font = await document.embedFont(StandardFonts.Helvetica);
@@ -98,7 +117,13 @@ export async function buildEvidencePdf(sources: EvidenceSourceSnapshot[], positi
   document.setSubject("草稿：证据目录与本合订本使用同一份材料版本和页码映射。");
   document.setCreationDate(new Date(createdAt));
   document.setModificationDate(new Date(createdAt));
+  progress?.({ stage: "merging", completed: 0, total: plan.length });
   for (const { source, pdf } of plan) {
+    let separatorPage: number | undefined;
+    if (includeSeparators) {
+      addSeparator(document, entries.length + 1, font);
+      separatorPage = document.getPageCount();
+    }
     const startPage = document.getPageCount() + 1;
     try {
       if (pdf) {
@@ -127,11 +152,21 @@ export async function buildEvidencePdf(sources: EvidenceSourceSnapshot[], positi
     }
     const endPage = document.getPageCount(), pageCount = endPage - startPage + 1;
     entries.push({ ...source.item, sha256: source.sha256, byteLength: source.bytes.byteLength, pageCount, startPage, endPage,
+      ...(separatorPage === undefined ? {} : { separatorPage }),
       pages: Array.from({ length: pageCount }, (_, index) => ({ sourcePage: index + 1, bundlePage: startPage + index })),
     });
+    progress?.({ stage: "merging", completed: entries.length, total: plan.length });
   }
-  document.getPages().forEach((page, index) => drawPageNumber(page, index + 1, position, font));
+  progress?.({ stage: "numbering", completed: 0, total: plannedPages });
+  document.getPages().forEach((page, index) => {
+    const completed = index + 1;
+    drawPageNumber(page, completed, position, font);
+    if (completed % 20 === 0 || completed === plannedPages) {
+      progress?.({ stage: "numbering", completed, total: plannedPages });
+    }
+  });
   addBookmarks(document, entries);
+  progress?.({ stage: "writing", completed: 0, total: 1 });
   const bytes = await document.save();
   assertEvidenceOutputBytes(bytes.byteLength);
   return { bytes, entries, pageCount: document.getPageCount() };

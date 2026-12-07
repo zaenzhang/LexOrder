@@ -46,7 +46,7 @@ export function createEvidenceBundleMap(
   });
 }
 
-/** Called under the evidence-list write lock, after the complete export is published. */
+/** The case's serial export job updates this pointer after publishing its complete folder. */
 export async function writeEvidenceBundleMap(workspace: WorkspaceRoots, map: EvidenceBundleMap): Promise<void> {
   await writeJson(await evidenceMetadataPath(workspace, "evidence-bundle-map.json"), EvidenceBundleMapSchema.parse(map));
 }

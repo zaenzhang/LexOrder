@@ -1,5 +1,17 @@
 # Lexorder 上游文件接入点
 
+## LW-ACCEPT-LOCAL · 非 Rust 修复与开发版启动（2026-12-07）
+
+| 接入点 | 本轮变更 |
+| --- | --- |
+| routes/lexorder.ts、lexorder/schema.ts、lexorder-tools.ts、wiki/agent-access.ts | 证据后台任务的启动/只读轮询、共享进度与错误类型；助手沿同一 job 等待；沿原案件身份与权限限制访问。新增 document-markdown 与 lexorder_markdown_draft，复用文书起草技能。 |
+| app/lib/legalwork-server.ts；lexorder/evidence；types/lexorder-evidence | 导出请求快速返回任务，进度轮询；默认关闭隔页，页码映射/目录/书签指向正文；AI 起草条目标志及失败警告传递。 |
+| watch/feed.ts、notify/digest.ts；watch/client.ts、p6-copy.ts、三语 locales | 以原法域历史投影动态，局部失败提示；补法域变更通知名称与界面文案。 |
+| electron-dev.mjs、electron/runtime.mjs | 显式选择已校验基础 OpenCode 准备模式；Windows 创建隔离 home/Desktop，保持原数据隔离。 |
+| 第03/04/05/09章、随包副本、通用文件/证据手册及起草技能 | 对齐工作日期限、后台隔页、AI 标识、Markdown 备忘和法域动态；生成/校验帮助通过。 |
+
+详细修复、检查命令、合成场景和用户待验项见 [本机验收记录](acceptance/ACCEPTANCE-20261207.md)。未跑全量测试、未打包、未改锁文件或 Rust。
+
 ## 首位大陆律师内测 · 证据目录（2026-12-06）
 
 | 文件与行号 | 行数 | 用途 |

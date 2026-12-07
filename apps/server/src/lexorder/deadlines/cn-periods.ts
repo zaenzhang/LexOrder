@@ -111,6 +111,50 @@ export function isCnWorkday(
   return describeWorkday(date, parsed, calendars, makeupWorkdayCounts)?.working;
 }
 
+function parsePeriodTrigger(triggerDate: string, amount: number): Date {
+  const trigger = parseDate(triggerDate);
+  if (!trigger) throw new RangeError("触发日期须为有效的 YYYY-MM-DD。");
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    throw new RangeError("期间数量须为正整数。");
+  }
+  return trigger;
+}
+
+function calendarYears(calendars: readonly CnCalendar[]): number[] {
+  return [...new Set(calendars.map(calendar => calendar.year))].sort((a, b) => a - b);
+}
+
+/** Count workdays following the trigger. A calendar gap prevents determining the last workday. */
+export function computeCnWorkdayPeriod({
+  triggerDate,
+  amount,
+  calendars,
+}: Pick<CnPeriodInput, "triggerDate" | "amount" | "calendars">): CnPeriodResult | { uncoveredDate: string } {
+  const trigger = parsePeriodTrigger(triggerDate, amount);
+  const firstDay = addDays(trigger, 1);
+  const steps: CnPeriodStep[] = [
+    { label: "触发日", date: triggerDate },
+    { label: "开始逐日核算", date: formatDate(firstDay), note: "开始当日不计入" },
+    { label: "计算口径", note: `累计 ${amount} 个工作日，休息日不计入，公布的补班日计入` },
+  ];
+  let counted = 0;
+  for (let cursor = firstDay; ; cursor = addDays(cursor, 1)) {
+    const date = formatDate(cursor);
+    const day = describeWorkday(date, cursor, calendars, true);
+    if (!day) return { uncoveredDate: date };
+    if (!day.working) {
+      steps.push({ label: "休息日不计入", date, note: day.note });
+      continue;
+    }
+    counted += 1;
+    steps.push({ label: `第 ${counted} 个工作日`, date, note: day.note });
+    if (counted === amount) {
+      steps.push({ label: "到期日", date, note: `累计满 ${amount} 个工作日` });
+      return { nominalDue: date, due: date, extended: false, covered: true, coveredYears: calendarYears(calendars), steps };
+    }
+  }
+}
+
 /**
  * 按公历累计期间并依据《中华人民共和国民事诉讼法》第八十五条顺延。
  * 月、年期间对应日与月底口径参照《中华人民共和国民法典》第二百零二条。
@@ -123,11 +167,7 @@ export function computeCnPeriod({
   excludeStartDay = true,
   makeupWorkdayCounts = true,
 }: CnPeriodInput): CnPeriodResult {
-  const trigger = parseDate(triggerDate);
-  if (!trigger) throw new RangeError("触发日期须为有效的 YYYY-MM-DD。");
-  if (!Number.isSafeInteger(amount) || amount <= 0) {
-    throw new RangeError("期间数量须为正整数。");
-  }
+  const trigger = parsePeriodTrigger(triggerDate, amount);
 
   const steps: CnPeriodStep[] = [
     { label: "触发日", date: triggerDate },
@@ -152,7 +192,7 @@ export function computeCnPeriod({
   }
 
   const nominalDue = formatDate(end);
-  const coveredYears = [...new Set(calendars.map((calendar) => calendar.year))].sort((a, b) => a - b);
+  const coveredYears = calendarYears(calendars);
   steps.push(
     { label: "名义到期日", date: nominalDue, note },
     { label: "补班处理", note: makeupWorkdayCounts ? "补班周末算工作日" : "补班周末算休息日" },
