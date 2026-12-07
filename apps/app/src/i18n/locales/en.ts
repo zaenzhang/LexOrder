@@ -29,6 +29,8 @@ export default {
   "lexorder.oa.description": "Sync matter details with your firm’s office system. Field conflicts retain both values so you can choose how to resolve them.",
 
   "lexorder.engine.title": "Lexorder engine",
+  "lexorder.engine.host_managed": "Managed by the Lexorder engine",
+  "lexorder.engine.host_managed_hint": "Edit the connection settings here. View connection status and the enable switch in Settings → Customization → Lexorder packs → Lexorder engine.",
   "lexorder.engine.enabled": "Enable Lexorder engine",
   "lexorder.engine.rebuilding": "Rebuilding…",
   "lexorder.engine.rebuild": "Rebuild the engine case on this device",

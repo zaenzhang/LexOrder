@@ -25,6 +25,8 @@ export type ConnectorDisplayItem = {
   name: string;
   source: "config.project" | "config.global" | "config.remote";
   editable: boolean;
+  /** Configuration remains editable; connection state belongs to this host. */
+  managedBy?: "lexorder-engine";
   disabledByTools?: boolean;
   config: Pick<ConnectorConfig, "type" | "enabled" | "timeout" | "oauth">;
   configured: {

@@ -352,6 +352,7 @@ export type McpServerEntry = {
   config: McpServerConfig;
   source?: McpServerSource;
   configured?: ConnectorDisplayItem["configured"];
+  managedBy?: ConnectorDisplayItem["managedBy"];
   editable?: boolean;
 };
 

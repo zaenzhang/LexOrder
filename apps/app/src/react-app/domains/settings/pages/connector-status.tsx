@@ -2,7 +2,7 @@ import type { McpServerEntry, McpStatus } from "@/app/types";
 import { t } from "@/i18n";
 import { connectorNeedsSetup } from "@/app/mcp-configuration";
 
-export type ConnectorState = McpStatus["status"] | "disconnected" | "needs_key" | "needs_setup";
+export type ConnectorState = McpStatus["status"] | "disconnected" | "needs_key" | "needs_setup" | "host-managed";
 
 /** Ownership changes available controls, not the meaning of a connection state. */
 export function resolveConnectorState(input: {
@@ -20,10 +20,12 @@ export function resolveConnectorState(input: {
 
 export function configuredConnectorState(entry: McpServerEntry, status?: McpStatus): ConnectorState {
   if (connectorNeedsSetup(entry.config, entry.configured)) return "needs_setup";
+  if (entry.managedBy === "lexorder-engine") return "host-managed";
   return resolveConnectorState({ enabled: entry.config.enabled !== false, status: status?.status });
 }
 
 const messages = {
+  "host-managed": "lexorder.engine.host_managed",
   pending: "status.connecting",
   connected: null,
   disabled: "integrations.connector_needs_enable",
@@ -36,6 +38,7 @@ const messages = {
 } satisfies Record<ConnectorState, string | null>;
 
 const dots = {
+  "host-managed": null,
   pending: "bg-amber-9",
   connected: null,
   disabled: null,
@@ -64,7 +67,7 @@ export function ConnectorStatus({ state }: { state: ConnectorState }) {
 
 /** A plugin can have usable skills alongside connectors that still need setup. */
 export function PluginConnectorStatus({ states }: { states: readonly (ConnectorState | undefined)[] }) {
-  const pending = states.filter((state): state is ConnectorState => state !== undefined && state !== "connected");
+  const pending = states.filter((state): state is ConnectorState => state !== undefined && state !== "connected" && state !== "host-managed");
   if (!pending.length) return null;
   const needsAttention = pending.some(state => state === "failed" || state === "disconnected");
   const dot = pending.includes("failed") ? "bg-red-9" : pending.some(state => state !== "disconnected") ? "bg-amber-9" : "bg-gray-7";

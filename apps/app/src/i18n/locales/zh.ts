@@ -30,6 +30,8 @@ export default {
   "lexorder.oa.description": "把案件信息与律所办公系统同步。字段冲突保留双方值，由你选择如何处理。",
 
   "lexorder.engine.title": "律迹引擎",
+  "lexorder.engine.host_managed": "由律迹引擎管理",
+  "lexorder.engine.host_managed_hint": "在此编辑连接配置。连接状态和启用开关请到「设置 → 自定义 → Lexorder 包 → 律迹引擎」查看。",
   "lexorder.engine.enabled": "启用律迹引擎",
   "lexorder.engine.rebuilding": "正在重建…",
   "lexorder.engine.rebuild": "在本机重建引擎案卷",
