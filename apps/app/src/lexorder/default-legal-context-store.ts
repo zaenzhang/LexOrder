@@ -1,38 +1,21 @@
 import { z } from "zod";
-import { DEFAULT_LEGAL_JURISDICTION, LegalContextInputSchema, type LegalJurisdiction } from "@legalwork/types/lexorder-legal-context";
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { LegalJurisdictionSchema } from "@legalwork/types/lexorder-legal-context";
 
-type SavedDefaultLegalContext = {
-  forum: LegalJurisdiction | null;
-  hasOwnForum: boolean;
-};
-type DefaultLegalContext = SavedDefaultLegalContext & {
-  setForum: (forum: LegalJurisdiction | null) => void;
-  useOrganizationDefault: () => void;
-};
+const legacyKey = "lexorder.default-legal-context";
+const legacyPreference = z.object({ state: z.object({
+  forum: LegalJurisdictionSchema.nullable(), hasOwnForum: z.literal(true),
+}) });
 
-const savedPreference = LegalContextInputSchema.extend({ hasOwnForum: z.boolean().optional() });
-function restoreDefaultLegalContext(value: unknown): SavedDefaultLegalContext | undefined {
-  const parsed = savedPreference.safeParse(value);
-  return parsed.success ? { forum: parsed.data.forum, hasOwnForum: parsed.data.hasOwnForum ?? true } : undefined;
+// The old browser key had no server or owner identity. Offer it for explicit adoption only.
+export function readLegacyLegalPreference() {
+  try {
+    const saved = localStorage.getItem(legacyKey);
+    if (!saved) return undefined;
+    const parsed = legacyPreference.safeParse(JSON.parse(saved));
+    return parsed.success ? parsed.data.state : undefined;
+  } catch { return undefined; }
 }
 
-export const useDefaultLegalContext = create<DefaultLegalContext>()(
-  persist(
-    set => ({
-      forum: DEFAULT_LEGAL_JURISDICTION,
-      hasOwnForum: false,
-      setForum: forum => set({ forum, hasOwnForum: true }),
-      useOrganizationDefault: () => set({ forum: DEFAULT_LEGAL_JURISDICTION, hasOwnForum: false }),
-    }),
-    {
-      name: "lexorder.default-legal-context",
-      version: 1,
-      partialize: ({ forum, hasOwnForum }) => ({ forum, hasOwnForum }),
-      migrate: persisted => restoreDefaultLegalContext(persisted)
-        ?? { forum: DEFAULT_LEGAL_JURISDICTION, hasOwnForum: false },
-      merge: (persisted, current) => ({ ...current, ...restoreDefaultLegalContext(persisted) }),
-    },
-  ),
-);
+export function discardLegacyLegalPreference() {
+  localStorage.removeItem(legacyKey);
+}

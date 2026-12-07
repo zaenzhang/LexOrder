@@ -30,6 +30,7 @@ import { pluginImportSkillName } from "./plugin-import-presentation";
 
 import { workflowsPanelKey } from "../../session/panel/panel-scope";
 import { WorkflowsWorkspace } from "./workflows-workspace";
+import { LexorderContentCatalog } from "@/lexorder/content-catalog";
 
 export type WorkflowsViewProps = SkillsViewProps & {
   active?: boolean;
@@ -195,6 +196,7 @@ export function WorkflowsView(props: WorkflowsViewProps) {
         {!entries.length && (source === "personal" || !props.firmDownloadView) ? <IntegrationEmptyState icon={refreshing ? Loader2 : Workflow} title={refreshing ? t("skills.loading") : query ? t("workflows.no_matches") : source === "team" ? t("firm_hub.empty_workflows") : t("skills.no_workflows")}
           action={!query && !refreshing && source !== "team" ? <Button variant="outline" size="sm" disabled={!canEdit} onClick={() => start("assistant")}><Plus />{t("skills.new_workflow")}</Button> : undefined} /> : null}
         <IntegrationLibrarySearchContext.Provider value={{ query, hasOtherResults: entries.length > 0 || refreshing }}>{props.firmDownloadView}</IntegrationLibrarySearchContext.Provider>
+        {source === "all" && props.reviewClient && props.reviewWorkspaceId ? <LexorderContentCatalog client={props.reviewClient} workspaceId={props.reviewWorkspaceId} kind="workflow" scope={props.canUseDesktopTools ? "global" : "project"} query={query} busy={props.busy} canInstall={canEdit} nativeRevision={revision + allSkills.map(skill => skill.name).join("|")} onInstalled={() => extensions.refreshSkills({ force: true })} /> : null}
       </div>
       <WorkflowPagination page={currentPage} total={entries.length} onPageChange={setPage} />
     {newType ? <NewWorkflowDialog key={`${workspaceId}-${newType}`} workspaceId={workspaceId} type={newType} busy={props.busy || !canEdit} onClose={() => setNewType(null)} onCreated={(draft) => {
@@ -245,7 +247,7 @@ export function WorkflowsView(props: WorkflowsViewProps) {
         <IntegrationSourceFilter value={source} onChange={value => { setSource(value); setPage(0); }} />
       </div>
     </div>
-    {section === "workflows" ? library : section === "skills" ? <div className="min-h-0 flex-1 overflow-y-auto"><HubScopeContext.Provider value="local"><SkillsView {...props} kind="skills" showHeader={false} firmDownloadView={props.firmSkillsView} /></HubScopeContext.Provider></div> : props.reviewClient && props.reviewWorkspaceId ? <ReviewPromptLibrary key={props.reviewWorkspaceId} client={props.reviewClient} workspaceId={props.reviewWorkspaceId} teamLibrary={props.firmReviewSetsView} onStartCreate={() => setSource("all")} onShareSet={props.canShareWithFirm && props.onShareReviewSet ? entry => props.onShareReviewSet?.(entry.id) : undefined} /> : <p className="text-sm text-muted-foreground">{t("projects.connecting")}</p>}
+    {section === "workflows" ? library : section === "skills" ? <div className="min-h-0 flex-1 overflow-y-auto"><HubScopeContext.Provider value="local"><SkillsView {...props} kind="skills" showHeader={false} firmDownloadView={props.firmSkillsView} bundledCatalog={search => props.reviewClient && props.reviewWorkspaceId ? <LexorderContentCatalog client={props.reviewClient} workspaceId={props.reviewWorkspaceId} kind="skill" scope={props.canUseDesktopTools ? "global" : "project"} query={search} busy={props.busy} canInstall={canEdit} nativeRevision={revision + allSkills.map(skill => skill.name).join("|")} onInstalled={() => extensions.refreshSkills({ force: true })} /> : null} /></HubScopeContext.Provider></div> : props.reviewClient && props.reviewWorkspaceId ? <ReviewPromptLibrary key={props.reviewWorkspaceId} client={props.reviewClient} workspaceId={props.reviewWorkspaceId} teamLibrary={props.firmReviewSetsView} onStartCreate={() => setSource("all")} onShareSet={props.canShareWithFirm && props.onShareReviewSet ? entry => props.onShareReviewSet?.(entry.id) : undefined} /> : <p className="text-sm text-muted-foreground">{t("projects.connecting")}</p>}
     </div>
   </IntegrationLibraryPage></WorkflowsWorkspace></IntegrationLibraryLayoutContext.Provider>;
 }

@@ -53,7 +53,7 @@ export function ShellCustomizationView({ client = null, workspaceId, connectorSt
       <ThemeSection />
       {/* ---- Language ---- carries its own section header and card. */}
       <LanguageSection />
-      <DefaultLegalContextSection />
+      <DefaultLegalContextSection client={client} />
       {client && <StatuteLibrarySection client={client} />}
       {client && <ModelSourceSection client={client} />}
       {client && <BillingSettingsSection client={client} />}

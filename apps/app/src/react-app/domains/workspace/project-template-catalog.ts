@@ -45,7 +45,10 @@ export function useProjectTemplateCatalog(client: LegalworkServerClient | null, 
       if (!client || !current) throw new Error("Project templates unavailable.");
       return client.saveProjectTemplates(edit(current));
     },
-    onSuccess: (catalog) => { queryClient.setQueryData(key, catalog); },
+    onSuccess: (catalog) => {
+      queryClient.setQueryData(key, catalog);
+      if (client) useProjectDefaultsStore.setState({ ...catalog, serverKey: client.baseUrl });
+    },
     onError: () => { void queryClient.invalidateQueries({ queryKey: key }); },
   });
   return { ...query, ready: query.isSuccess && !query.isError && serverKey === client?.baseUrl, save: mutation.mutateAsync, saving: mutation.isPending };

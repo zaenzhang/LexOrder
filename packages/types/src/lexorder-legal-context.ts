@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-export const LegalJurisdictionSchema = z.enum(["cn-mainland", "cn-hk"]);
+// Recording a forum does not imply that a calculator or source collection covers it.
+export const LegalJurisdictionSchema = z.enum([
+  "cn-mainland", "cn-hk", "DE", "GB-EW", "GB-SCT", "GB-NIR", "GB", "EU",
+  "FR", "JP", "SG", "US", "US-FED", "US-CA", "US-NY", "US-DE",
+]);
 export type LegalJurisdiction = z.infer<typeof LegalJurisdictionSchema>;
 export const DEFAULT_LEGAL_JURISDICTION: LegalJurisdiction = "cn-mainland";
 

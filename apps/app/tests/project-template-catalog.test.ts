@@ -19,7 +19,7 @@ test("legacy defaults, including explicitly empty fields, are imported once and 
   useProjectDefaultsStore.setState({ ...migrateProjectDefaults({ fields: [] }), migrated: false });
   const imported = await loadProjectTemplateCatalog(client);
   expect(imported.templates[0].fields).toEqual([]);
-  expect(imported.templates).toHaveLength(4);
+  expect(imported.templates).toHaveLength(5);
   expect(imported.revision).toBe(1);
   expect(await loadProjectTemplateCatalog(client)).toEqual(imported);
   expect(writes).toBe(1);

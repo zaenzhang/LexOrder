@@ -108,6 +108,8 @@ export function generateHelpScreens(root = repoRoot) {
     generatedBy: "scripts/gen-core-skills.mjs",
     note: "Source-defined routes and visible settings for the build that bundles this file. Runtime, platform, account and permissions can restrict them.",
     dialogs: [
+{ id: "lexorder-content-original", guide: "skills-workflows.md", source: "apps/app/src/lexorder/content-catalog.tsx" },
+{ id: "lexorder-review-original", guide: "lexorder-mainland.md", source: "apps/app/src/lexorder/review-pack-import.tsx" },
 { id: "lexorder-multi-jurisdiction", guide: "lexorder-mainland.md", source: "apps/app/src/lexorder/multi-jurisdiction-editor.tsx" },
 { id: "lexorder-case-card", guide: "lexorder-mainland.md", source: "apps/app/src/lexorder/matter/case-card.tsx" },
 {"id": "lexorder-arbitration-forum", "guide": "18-arbitration.md", "source": "apps/app/src/lexorder/arbitration/forum-picker.tsx"},
@@ -120,7 +122,8 @@ export function generateHelpScreens(root = repoRoot) {
 { id: "lexorder-cn-transcription", guide: "11-transcription.md", source: "apps/app/src/lexorder/transcription-service-select.tsx" },
 { id: "lexorder-chronology", guide: "evidence-catalog.md", source: "apps/app/src/lexorder/chronology/chronology-panel.tsx" },
 { id: "lexorder-office-convert", guide: "evidence-catalog.md", source: "apps/app/src/lexorder/evidence/office-convert.tsx" }, { id: "help-menu", guide: "troubleshooting.md", source: "apps/app/src/react-app/domains/session/sidebar/support-menu.tsx" }, { id: "usage-top-up", guide: "settings-privacy.md", source: "apps/app/src/react-app/domains/connections/usage-control/payment-components.tsx" }, { id: "project-creation", guide: "projects-sharing.md", source: "apps/app/src/react-app/domains/workspace/create-project-modal.tsx" }, { id: "ris-integration", guide: "integrations.md", source: "apps/app/src/react-app/domains/settings/ris-config.tsx" }, { id: "assistant-upgrade", guide: "assistant.md", source: "apps/app/src/react-app/shell/assistant-upgrade.tsx" }, { id: "unsaved-shutdown", guide: "settings-privacy.md", source: "apps/app/src/react-app/domains/session/artifacts/document-discard-dialog.tsx" }, { id: "browser-autofill", guide: "settings-privacy.md", source: "apps/app/src/overlay/index.tsx" }, { id: "manage-saved-login", guide: "integrations.md", source: "apps/app/src/react-app/domains/settings/pages/research-connection-dialog.tsx" }],
-    panels: [{"id": "lexorder-notify-settings", "guide": "15-integrations.md", "source": "apps/app/src/lexorder/notify-section.tsx"},
+    panels: [{ id: "lexorder-common-region", guide: "lexorder-mainland.md", source: "apps/app/src/lexorder/default-legal-context-section.tsx" },
+{"id": "lexorder-notify-settings", "guide": "15-integrations.md", "source": "apps/app/src/lexorder/notify-section.tsx"},
 {"id": "lexorder-mail-settings", "guide": "16-mail-wechat.md", "source": "apps/app/src/lexorder/mail/mail-settings.tsx"},
 {"id": "lexorder-billing", "guide": "lexorder-mainland.md", "source": "apps/app/src/lexorder/billing/billing-panel.tsx"},
 {"id": "lexorder-finance", "guide": "lexorder-mainland.md", "source": "apps/app/src/lexorder/ledger/finance-ledger-page.tsx"},

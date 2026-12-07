@@ -1,5 +1,19 @@
 # Lexorder 上游文件接入点
 
+## ABC · A1 常用地区与资料（2026-12-07）
+
+本轮主代理拥有个人地区前端、共用建案字段及重试、法域选项、中文项目模板和接线；子代理分别拥有服务端偏好、只读资料目录、中文内容选配。开工已有侧栏/今日撤除、后台台账、翻译删除项及手册修改，原补丁单独保留，提交按块选取。
+
+| 接入点 | 本轮所属变更 |
+| --- | --- |
+| types 的 personal-preferences / resource-catalog / content-catalog；server 对应 schema 叶 bundle 与 routes/lexorder.ts | 本机可信主体偏好及修订、按原目录投影资料、沿原技能/插件安装规则选装；共享远程令牌不冒充个人身份。 |
+| default-legal-context、personal-preferences-client、kernel/sync-events | 服务端保存及 SSE/重连刷新，旧浏览器值只供主动采用。 |
+| create-project-jurisdiction、new-matter-legal-context、create-project、两个创建入口 | 法院地可选确认、准据法单独选择；已创建项目的法域保存失败后沿原 ID 重试。 |
+| research-sources、drafting/template-picker、cite-check/jurisdiction-coverage | 读取实际资料目录、本案优先、单次改选/全部、如实展示覆盖。 |
+| skills-install、plugin-imports、技能/工作流页、review-packs | 选装中文说明与工作流；保留个人编辑、删除和原生卸载/固定项。 |
+
+验证与待实机项目在 [本轮执行记录](research/jurisdiction-switch-20261207.md#sol-61-max-执行单) 的实施条目更新。
+
 ## LW-ACCEPT-LOCAL · 非 Rust 修复与开发版启动（2026-12-07）
 
 | 接入点 | 本轮变更 |

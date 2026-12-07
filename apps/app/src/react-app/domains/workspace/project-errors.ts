@@ -1,8 +1,10 @@
 import { LegalworkServerError } from "@/app/lib/legalwork-server";
 import { t } from "@/i18n";
 import { z } from "@legalwork/types/back-office";
+import { ProjectLegalContextPendingError } from "@/lexorder/create-project";
 
 export function projectErrorMessage(error: unknown, creating = false): string {
+  if (error instanceof ProjectLegalContextPendingError) return t("lexorder.common_region.create_pending");
   if (error instanceof z.ZodError) {
     const issue = error.issues[0];
     if (issue?.path.includes("filters")) return t("projects.reference.filters_incomplete");

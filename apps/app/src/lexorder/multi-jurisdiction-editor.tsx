@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { LegalContext, LegalContextView } from "@legalwork/types/lexorder-legal-context";
 import { normalizeJurisdictionCode } from "@legalwork/types/lexorder-multi-jurisdiction";
 import { LawsField } from "./matter/laws-field-ui3b";
-import { changeJurisdiction } from "./jurisdiction-select";
+import { changeJurisdiction, jurisdictionOptions } from "./jurisdiction-select";
 import { getLegalContext } from "./legal-context-client";
 import { putMultiJurisdictionContext } from "./multi-jurisdiction-client";
 
@@ -66,11 +66,7 @@ export function MultiJurisdictionEditor({ initial, client, workspaceId, onSaved,
   });
   const disabled = save.isPending || reload.isPending;
   const conflict = save.error instanceof LegalworkServerError && save.error.status === 409;
-  const forumOptions = [
-    { value: "cn-mainland", label: "中国内地" },
-    { value: "cn-hk", label: "中国香港（占位）" },
-    { value: "unset", label: "未设置" },
-  ];
+  const forumOptions = jurisdictionOptions();
   const hongKong = values.forum === "cn-hk" || [...values.governingLaw, ...values.comparative].includes("cn-hk");
 
   return <form className="space-y-5" aria-busy={disabled} onSubmit={event => {

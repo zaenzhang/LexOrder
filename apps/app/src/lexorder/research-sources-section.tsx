@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import type { RegionalResearchSource } from "@legalwork/types/lexorder-resource-catalog";
+import { jurisdictionLabel } from "@legalwork/types/lexorder-multi-jurisdiction";
 import { ExternalLink } from "lucide-react";
 import { openDesktopUrl } from "@/app/lib/desktop";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -8,6 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/sonner";
 import { t } from "@/i18n";
+import { resourceCatalogCopy } from "./resource-catalog-copy";
+import { useResourceCatalog } from "./resource-catalog-client";
+import { ResourceScopeSelect } from "./resource-scope-select";
 import {
   LayoutSection,
   LayoutSectionDescription,
@@ -20,19 +24,7 @@ import {
   LayoutSectionTitle,
 } from "@/react-app/domains/settings/settings-layout";
 
-type Capability = "verified" | "documented" | "unverified" | "unavailable" | "login-required";
-type ResearchSource = {
-  id: string;
-  name: string;
-  category: "official-free" | "official-login" | "commercial";
-  region?: string;
-  url: string;
-  requiresLogin: boolean;
-  verifiedOn: string;
-  capabilities: Record<"open" | "search" | "fullText", Capability>;
-  notes: string;
-};
-type ResearchSources = { version: string; verifiedOn: string; sources: ResearchSource[] };
+type ResearchSource = RegionalResearchSource;
 
 const capabilityLabels = {
   open: "lexorder.research_sources_cap_open",
@@ -50,12 +42,11 @@ function SourceCapabilities({ capabilities }: { capabilities: ResearchSource["ca
   </dl>;
 }
 
-export function ResearchSourcesSection({ client }: { client: LegalworkServerClient }) {
+export function ResearchSourcesSection({ client, workspaceId }: { client: LegalworkServerClient; workspaceId?: string | null }) {
   const [search, setSearch] = useState("");
-  const query = useQuery({
-    queryKey: ["lexorder-research-sources", client.baseUrl],
-    queryFn: ({ signal }) => client.lexorder<ResearchSources>("/research-sources", { signal }),
-  });
+  const [selection, setSelection] = useState("recommended");
+  const copy = resourceCatalogCopy();
+  const { query, recommended, scopeError, scopePending, refresh } = useResourceCatalog(client, workspaceId, selection);
   const needle = search.trim().toLowerCase();
   const sources = query.data?.sources.filter(source =>
     `${source.name} ${source.region ?? ""}`.toLowerCase().includes(needle),
@@ -63,17 +54,24 @@ export function ResearchSourcesSection({ client }: { client: LegalworkServerClie
 
   return <LayoutSection>
     <LayoutSectionHeader>
-      <LayoutSectionTitle>{t("lexorder.research_sources_title")}</LayoutSectionTitle>
+      <LayoutSectionTitle>{copy.title}</LayoutSectionTitle>
       <LayoutSectionDescription>{t("lexorder.research_sources_commercial_hint")}</LayoutSectionDescription>
       {query.data && <LayoutSectionDescription>
-        {t("lexorder.research_sources_registry", { version: query.data.version, date: query.data.verifiedOn })}
+        {copy.versions}：{query.data.versions.mainlandSources}；{copy.checked}：{query.data.versions.researchProvidersCheckedAt}
       </LayoutSectionDescription>}
     </LayoutSectionHeader>
-    {query.isPending && <p role="status" className="text-sm text-muted-foreground">{t("common.loading")}</p>}
-    {query.isError && <div role="alert" className="flex items-center gap-2 text-sm text-destructive">
-      {t("lexorder.research_sources_load_error")}
-      <Button type="button" size="sm" variant="outline" onClick={() => void query.refetch()}>{t("common.refresh")}</Button>
+    <ResourceScopeSelect value={selection} recommended={recommended} workspaceId={workspaceId} onChange={setSelection} />
+    {(scopePending || query.isPending && !scopeError) && <p role="status" className="text-sm text-muted-foreground">{t("common.loading")}</p>}
+    {(query.isError || scopeError) && <div role="alert" className="flex items-center gap-2 text-sm text-destructive">
+      {copy.loadError}
+      <Button type="button" size="sm" variant="outline" onClick={() => void refresh()}>{t("common.refresh")}</Button>
     </div>}
+    {query.data && <section aria-label={copy.gaps} className="space-y-2 text-xs text-muted-foreground">
+      <p>{copy.statutes}：{query.data.statutes.length}；{copy.templates}：{query.data.templates.length}；{copy.styles}：{query.data.styles.length}。</p>
+      {query.data.citations.map(profile => <p key={profile.jurisdiction}>{jurisdictionLabel(profile.jurisdiction)}：{profile.level === "original-text" ? copy.original : profile.level === "format-only" ? copy.format : copy.unavailable}{profile.version ? `（${profile.version}）` : ""}</p>)}
+      {query.data.gaps.map(note => <p key={note}>{note}</p>)}
+      <p>{copy.connectedHint}</p>
+    </section>}
     {query.data && <Input
       type="search"
       aria-label={t("lexorder.research_sources_filter")}

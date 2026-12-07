@@ -127,6 +127,7 @@ export type ProjectMetadataTemplate = {
 
 function suggestedTemplateNames(locale: Locale): Record<string, string> {
   return {
+    lexorder_civil_commercial: "民商事案件",
     legal_matter: t("projects.templates.legal_matter", locale),
     internal: t("projects.templates.internal", locale),
     contracts: t("projects.templates.contracts", locale),
@@ -157,7 +158,18 @@ export function defaultProjectTemplates(locale: Locale = "en"): ProjectMetadataT
     research: [field("research_question"), quickReference("project_owner", "people"), field("practice_area"), field("jurisdiction"), field("deliverable"), field("status", "select"), field("target_date", "date")],
   };
   const names = suggestedTemplateNames(locale);
-  return Object.entries(schemas).map(([id, fields]) => ({ id, name: names[id], nameSource: "suggested", fields }));
+  return [...Object.entries(schemas).map(([id, fields]): ProjectMetadataTemplate => ({ id, name: names[id], nameSource: "suggested", fields })),
+    mainlandCivilProjectTemplate()];
+}
+
+/** A new optional preset; saved catalogs and their explicitly chosen default are left intact. */
+export function mainlandCivilProjectTemplate(): ProjectMetadataTemplate {
+  const text = (id: string, label: string): ProjectField => ({ id, label, labelSource: "custom", type: "text", value: null });
+  return { id: "lexorder_civil_commercial", name: "民商事案件", nameSource: "suggested", fields: [
+    text("cn_case_number", "案号"), text("cn_cause_of_action", "案由"),
+    text("cn_client", "委托人"), text("cn_opposing_party", "对方当事人"),
+    text("cn_court", "受理法院"), text("cn_instance", "审级"), text("cn_responsible", "承办律师"),
+  ] };
 }
 
 

@@ -9,7 +9,7 @@ import { isDesktopRuntime } from "../../app/utils";
 import { useLocal } from "../kernel/local-provider";
 import { WelcomePage, type ProjectCreatePhase } from "../domains/onboarding/welcome-page";
 import type { CreateProjectInput } from "../domains/workspace/create-project-modal";
-import { saveCreatedProjectJurisdiction } from "@/lexorder/legal-context-client";
+import { createProjectWithLegalContext, type PendingCreatedProject } from "@/lexorder/create-project";
 import { projectErrorMessage } from "../domains/workspace/project-errors";
 import { resolveLegalworkConnection } from "./legalwork-connection";
 import { analyticsSurface, captureAnalyticsEvent, discardPendingAnalytics, getStoredAnalyticsConsent } from "../../app/lib/analytics";
@@ -45,6 +45,7 @@ export function WelcomeRoute() {
     return () => { cancelled = true; window.removeEventListener("legalwork-server-settings-changed", connect); };
   }, [connectionAttempt, markRouteReady]);
   const createdProjectId = useRef<string | null>(null);
+  const pendingCreatedProject = useRef<PendingCreatedProject>(null);
   const [createPhase, setCreatePhase] = useState<ProjectCreatePhase | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Commit consent only after creation succeeds; preserve a previous opt-out.
@@ -73,12 +74,10 @@ export function WelcomeRoute() {
     captureAnalyticsEvent("onboarding_started", { surface: analyticsSurface() });
     try {
       if (!client) throw new Error(t("welcome.project_server_unavailable"));
-      const { legalJurisdiction, legalContextDefaults, ...createInput } = input;
-      const list = await client.createLocalWorkspace({ ...createInput, preset: "starter" });
+      const list = await createProjectWithLegalContext(client, input, pendingCreatedProject);
       const createdId = resolveWorkspaceListSelectedId(list);
       const workspace = list.workspaces.find((item) => item.id === createdId);
       if (!createdId || !workspace) throw new Error("Created project missing from server response");
-      await saveCreatedProjectJurisdiction(client, createdId, legalJurisdiction, legalContextDefaults);
       writeActiveWorkspaceId(createdId);
       if (isDesktopRuntime()) {
         setCreatePhase("engine");

@@ -1,6 +1,6 @@
-import type { LexorderOrgDefaults } from "@legalwork/types/lexorder-org-defaults";
-import { jurisdictionLabel } from "@legalwork/types/lexorder-multi-jurisdiction";
-import { memberLegalContextDefaults, newMatterForumPreview, useLexorderOrgDefaults } from "@/lexorder/org-defaults-client";
+import type { NewMatterLegalContextChoice } from "@legalwork/types/lexorder-org-defaults";
+import { useNewMatterLegalContext } from "@/lexorder/new-matter-legal-context";
+import { MainlandProjectTemplateOption } from "@/lexorder/mainland-project-template-option";
 import { useLocale } from "@/i18n/use-locale";
 import { resolveContentLocale } from "@/lexorder/content-locale";
 
@@ -8,8 +8,6 @@ import { RemoteFolderPicker, useRemoteFolderSources, type SelectedRemoteFolder }
 import { applyProjectTemplate, localizedTemplateFields, useProjectDefaultsStore } from "./project-defaults-store";
 import { useProjectTemplateCatalog } from "./project-template-catalog";
 import { ProjectTemplateSelect } from "./project-template-select";
-import type { LegalJurisdiction } from "@legalwork/types/lexorder-legal-context";
-import { useDefaultLegalContext } from "@/lexorder/default-legal-context-store";
 import { CreateProjectJurisdiction } from "@/lexorder/create-project-jurisdiction";
 import { projectFieldsSchema, type ProjectField, type ProjectRecordReference, type RemoteFolderSelection } from "@legalwork/types/workspace";
 import { ProjectCreationRecordPicker } from "./project-creation-record-picker";
@@ -40,8 +38,7 @@ import { t } from "@/i18n";
 
 export type CreateProjectInput = {
   name: string;
-  legalJurisdiction?: LegalJurisdiction | null;
-  legalContextDefaults?: LexorderOrgDefaults;
+  legalContext?: NewMatterLegalContextChoice;
   templateId?: string | null;
   projectFields?: ProjectField[];
   templateLanguage: "en" | "de";
@@ -73,13 +70,8 @@ export function CreateProjectModal(props: {
   const [initializeFromFolders, setInitializeFromFolders] = useState(false);
   const [remotePicker, setRemotePicker] = useState(false);
   const [name, setName] = useState("");
-  const personalLegalContext = useDefaultLegalContext();
-  const orgDefaults = useLexorderOrgDefaults(props.client, props.open);
-  const [jurisdiction, setJurisdiction] = useState<LegalJurisdiction | null | undefined>();
-  const forum = newMatterForumPreview(jurisdiction, personalLegalContext, orgDefaults.data?.context);
-  const memberDefaults = memberLegalContextDefaults(personalLegalContext);
-  const governingLawPreview = orgDefaults.data?.context?.governingLaw ?? (forum === null ? [] : [forum]);
-  const comparativePreview = orgDefaults.data?.context?.comparative ?? [];
+  const legalContext = useNewMatterLegalContext();
+  const forum = legalContext.forum;
 const interfaceLanguage = useLocale();
 const { contentLanguage: templateLanguage } = resolveContentLocale("project-template", { interfaceLanguage, jurisdiction: forum });
 
@@ -109,7 +101,7 @@ const { contentLanguage: templateLanguage } = resolveContentLocale("project-temp
   useEffect(() => {
     if (props.open) {
       setName("");
-      setJurisdiction(undefined);
+      legalContext.reset();
       setEditedFields(null);
       setCustomizing(false);
       setCreatingRecord(null);
@@ -167,8 +159,7 @@ const { contentLanguage: templateLanguage } = resolveContentLocale("project-temp
               name: (name.trim() || (folder.trim() ? folderNameFromPath(folder.trim()) : remoteFolders[0]?.name) || "Project").slice(0, 120),
               ...(editedFields !== null ? { projectFields: editedFields } : { templateId }),
               templateLanguage,
-              legalJurisdiction: jurisdiction,
-              legalContextDefaults: memberDefaults,
+              legalContext: legalContext.choice,
               initializeFromFolders: setup,
               remoteFolders: remoteFolders.map(({ sourceWorkspaceId, connectionId, path }) => ({ sourceWorkspaceId, connectionId, path })),
               folderMode: folder.trim() ? "selected" : "default",
@@ -180,21 +171,11 @@ const { contentLanguage: templateLanguage } = resolveContentLocale("project-temp
             <InputGroupAddon className="h-full border-r border-border px-4 text-foreground"><Folder className="size-5" /></InputGroupAddon>
             <InputGroupInput autoFocus required={!setup} maxLength={120} aria-label={t("projects.name")} placeholder={t(setup ? "projects.setup.name_placeholder" : "projects.name")} value={name} disabled={props.submitting} className="h-full px-4 text-base" onChange={(event) => setName(event.target.value)} />
           </InputGroup>
-          <CreateProjectJurisdiction value={forum} onChange={setJurisdiction} disabled={props.submitting} />
-          <div className="space-y-1 text-xs text-[var(--lw-text-secondary)]" aria-live="polite">
-            {orgDefaults.isFetching ? <p>{t("lexorder.firm_jurisdiction_loading")}</p>
-              : orgDefaults.isError ? <p>{t("lexorder.firm_jurisdiction_unavailable")}</p>
-              : orgDefaults.data?.context && <p>{t("lexorder.firm_jurisdiction_origin", {
-                organization: orgDefaults.data.orgName || t("lexorder.current_server_firm"),
-              })}</p>}
-            <p>{t("lexorder.new_matter_laws_preview", {
-              governingLaw: governingLawPreview.length ? governingLawPreview.map(jurisdictionLabel).join("、") : t("lexorder.jurisdiction_unset"),
-              comparative: comparativePreview.length ? comparativePreview.map(jurisdictionLabel).join("、") : t("lexorder.jurisdiction_unset"),
-            })}</p>
-          </div>
+          <CreateProjectJurisdiction client={props.client} model={legalContext} disabled={props.submitting} />
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-x-3">
               <ProjectTemplateSelect compact value={templateId} onChange={changeTemplate} disabled={props.submitting || !catalog.ready} />
+              <MainlandProjectTemplateOption client={props.client} onSelect={setTemplateId} disabled={props.submitting} />
               <Button type="button" variant="ghost" size="sm" className="text-xs text-muted-foreground" disabled={props.submitting || !catalog.ready} onClick={() => setCustomizing(true)}><Settings2 className="size-3.5" />{t("projects.customize_connections")}</Button>
             </div>
             {props.open && quickFields.length > 0 && <div className="flex flex-wrap items-start gap-2">

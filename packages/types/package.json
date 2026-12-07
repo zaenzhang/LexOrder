@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./lexorder-personal-preferences": "./src/lexorder-personal-preferences.ts",
+    "./lexorder-content-catalog": "./src/lexorder-content-catalog.ts",
+    "./lexorder-resource-catalog": "./src/lexorder-resource-catalog.ts",
     "./lexorder-org-defaults": "./src/lexorder-org-defaults.ts",
     ".": {
       "types": "./src/index.ts",

@@ -109,18 +109,24 @@ function matterPrefill(template: Template, matter: MatterFacts, arbitrationInsti
   }));
 }
 
-export async function listDocumentTemplates(workspace: WorkspaceRoots, options?: { templateId?: string; summary?: boolean }) {
+/** The resource catalogue and matter picker consume the same validated originals. */
+export async function listDocumentTemplateResources(templateId?: string) {
   const directory = join(lexorderResources(), "templates");
   const [files, court, gbt] = await Promise.all([
     readdir(directory, { withFileTypes: true }), loadStyle("court-common"), loadStyle("gbt9704"),
   ]);
   const ids = files.filter(item => item.isFile() && item.name.endsWith(".json"))
     .map(item => item.name.slice(0, -5)).sort();
-  if (options?.templateId && !ids.includes(options.templateId)) {
+  if (templateId && !ids.includes(templateId)) {
     throw new ApiError(404, "lexorder_template_missing", "没有找到所选文书模板。");
   }
-  const templates = await Promise.all((options?.templateId ? [options.templateId] : ids).map(loadTemplate));
+  const templates = await Promise.all((templateId ? [templateId] : ids).map(loadTemplate));
   const styles = [court, gbt].map(({ id, name }) => ({ id, name }));
+  return { templates, styles };
+}
+
+export async function listDocumentTemplates(workspace: WorkspaceRoots, options?: { templateId?: string; summary?: boolean }) {
+  const { templates, styles } = await listDocumentTemplateResources(options?.templateId);
   if (options?.summary) {
     return { templates: templates.map(({ id, title, kind, variant }) => ({ id, title, kind, variant })), styles };
   }

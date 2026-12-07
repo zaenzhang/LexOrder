@@ -1,4 +1,7 @@
 import { registerLexorderEngineRoutes } from "../lexorder/engine/routes.js";
+import { registerLexorderResourceCatalogRoutes } from "../lexorder/resource-catalog-routes.js";
+import { registerLexorderSkillCatalogRoutes } from "../lexorder/skill-catalog-routes.js";
+import { registerPersonalLegalPreferenceRoutes } from "../lexorder/personal-preferences-routes.js";
 import { readLexorderOrgDefaults, initializeMatterLegalContext } from "../lexorder/org-defaults.js";
 import { NewMatterLegalContextInitializationSchema } from "../lexorder/org-defaults-schema.js";
 import { readCaseCard } from "../lexorder/matter/case-card.js";
@@ -45,7 +48,7 @@ import {
 import { generateMarkdownDraft, markdownDraftSchema } from "../lexorder/drafting/markdown.js";
 
 
-import { importReviewPacks, listReviewPacks } from "../lexorder/review-packs.js";
+import { importReviewPacks, listReviewPacks, readReviewPack } from "../lexorder/review-packs.js";
 import { readLexorderResearchSources, ResearchSourcesFilterSchema } from "../lexorder/research-sources.js";
 
 import { isInternalSession } from "../native-shared-values.js";
@@ -306,6 +309,8 @@ function registerP6Routes(options: RouteOptions) {
 }
 
 export function registerLexorderRoutes(options: RouteOptions) {
+  registerLexorderResourceCatalogRoutes(options);
+  registerLexorderSkillCatalogRoutes(options);
   const { routes, config, jsonResponse, requireClientScope, resolveWorkspace, ensureWritable } = options;
   const destinationQuery = z.strictObject({
     workspaceId: z.string().trim().min(1).max(255).optional(),
@@ -432,6 +437,7 @@ export function registerLexorderRoutes(options: RouteOptions) {
     response.headers.set("Cache-Control", "no-store");
     return response;
   });
+  registerPersonalLegalPreferenceRoutes({ ...options, readOrganizationDefaults: () => readLexorderOrgDefaults(config) });
   workspaceRoute("POST", "legal-context/initialize", async (ctx, workspace) => {
     const defaults = await input(ctx, NewMatterLegalContextInitializationSchema);
     const context = await initializeMatterLegalContext(config, workspace.path, defaults);
@@ -500,6 +506,7 @@ export function registerLexorderRoutes(options: RouteOptions) {
   workspaceRoute("GET", "drafting-lookups", async () => readDraftingLookups());
 
 workspaceRoute("GET", "review-packs", async () => listReviewPacks(config));
+workspaceRoute("GET", "review-packs/:packId", async ctx => readReviewPack(ctx.params.packId ?? ""));
 workspaceRoute("POST", "review-packs/import", async ctx =>
   importReviewPacks(config, await input(ctx, LexorderReviewPackImportSchema)));
 

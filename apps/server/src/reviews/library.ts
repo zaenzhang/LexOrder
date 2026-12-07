@@ -52,13 +52,15 @@ export class ReviewLibrary {
     });
   }
   /** A set from the firm's Team library (its payload), as the user's own copy; installed again, that copy is updated. */
-  async installShared(hubItemId: string, payload: unknown) {
+  async installShared(hubItemId: string, payload: unknown, options: { preserveExisting?: boolean } = {}) {
     const shared = z.object({ set: SharedReviewSetSchema }).safeParse(payload);
     if (!shared.success) throw new ApiError(400, "invalid_review_set", "The shared prompt set is not valid.");
     const input = shared.data.set;
     return serialized(await this.path(), async () => {
       const entries = await this.personal();
-      return this.write(entries, entries.find(item => item.hubItemId === hubItemId), { ...input, kind: "set", hubItemId });
+      const existing = entries.find(item => item.hubItemId === hubItemId);
+      if (existing && options.preserveExisting) return existing;
+      return this.write(entries, existing, { ...input, kind: "set", hubItemId });
     });
   }
   private async write(entries: ReviewLibraryEntry[], existing: ReviewLibraryEntry | undefined, input: Omit<ReviewLibraryEntry, "id" | "version" | "source" | "updatedAt">) {

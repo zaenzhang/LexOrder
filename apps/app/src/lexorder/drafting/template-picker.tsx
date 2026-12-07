@@ -11,6 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
 import { t } from "@/i18n";
+import { useResourceCatalog } from "../resource-catalog-client";
+import { resourceCatalogCopy } from "../resource-catalog-copy";
+import { ResourceScopeSelect } from "../resource-scope-select";
 import {
   createDocumentDraft, listDraftingTemplates, type DocumentDraftInput, type DraftingCatalog,
   type DraftingField, type DraftingValues,
@@ -143,18 +146,24 @@ function DraftFieldEditor({ field, value, onChange }: {
   </Field>;
 }
 
-function DraftingForm({ catalog, pending, error, onSubmit, onCancel }: {
+function DraftingForm({ client, workspaceId, catalog, pending, error, onSubmit, onCancel }: {
+  client: LegalworkServerClient; workspaceId: string;
   catalog: DraftingCatalog; pending: boolean; error?: string;
   onSubmit: (input: DocumentDraftInput) => void; onCancel: () => void;
 }) {
   const [templateId, setTemplateId] = useState<string | null>(null);
+  const [selection, setSelection] = useState("recommended");
+  const copy = resourceCatalogCopy();
+  const { query: resources, recommended, scopeError, refresh } = useResourceCatalog(client, workspaceId, selection);
+  const templates = catalog.templates.filter(template => resources.data?.templates.some(item => item.id === template.id));
+  const styles = catalog.styles.filter(style => resources.data?.styles.some(item => item.id === style.id));
   const [styleId, setStyleId] = useState(catalog.styles.find(style => style.id === "court-common")?.id ?? catalog.styles[0]?.id ?? null);
   const [forms, setForms] = useState(() => Object.fromEntries(
     catalog.templates.map(template => [template.id, initialValues(template.fields, template.prefill)]),
   ));
   const attempt = useRef<{ fingerprint: string; draftId: string } | null>(null);
-  const template = catalog.templates.find(item => item.id === templateId);
-  const style = catalog.styles.find(item => item.id === styleId);
+  const template = templates.find(item => item.id === templateId);
+  const style = styles.find(item => item.id === styleId);
   const values = template ? forms[template.id] : {};
   const missing = template ? missingFields(template.fields, values) : [];
 
@@ -166,13 +175,22 @@ function DraftingForm({ catalog, pending, error, onSubmit, onCancel }: {
     if (attempt.current?.fingerprint !== fingerprint) attempt.current = { fingerprint, draftId: newDraftingId() };
     onSubmit({ ...draft, draftId: attempt.current.draftId });
   }}>
+    <ResourceScopeSelect value={selection} recommended={recommended} workspaceId={workspaceId}
+      disabled={pending} onChange={next => { setSelection(next); setTemplateId(null); }} />
+    {(resources.isError || scopeError) && <div className="flex flex-wrap items-center gap-2">
+      <p role="alert" className="text-sm text-destructive">{copy.loadError}</p>
+      <Button type="button" size="sm" variant="outline" onClick={() => void refresh()}>{t("lexorder.drafting.retry")}</Button>
+    </div>}
+    {resources.isPending && !scopeError && <p role="status" className="text-sm text-muted-foreground">{t("lexorder.drafting.loading")}</p>}
+    {resources.data && !templates.length && <p role="status" className="text-sm text-muted-foreground">{copy.noTemplates}</p>}
+    {templates.length > 0 && <p className="text-xs text-muted-foreground">{copy.mainlandDocuments}</p>}
     <fieldset className="grid min-w-0 gap-4" disabled={pending}>
       <div className="grid gap-4 sm:grid-cols-2">
         <ChoiceField label={t("lexorder.drafting.template")} value={templateId}
-          options={catalog.templates.map(item => ({ value: item.id, label: item.title }))}
+          options={templates.map(item => ({ value: item.id, label: item.title }))}
           placeholder={t("lexorder.drafting.choose_template")} onChange={setTemplateId} />
-        <ChoiceField label={t("lexorder.drafting.style")} value={styleId}
-          options={catalog.styles.map(item => ({ value: item.id, label: item.name }))}
+        <ChoiceField label={t("lexorder.drafting.style")} value={styles.some(style => style.id === styleId) ? styleId : null}
+          options={styles.map(item => ({ value: item.id, label: item.name }))}
           onChange={setStyleId} />
       </div>
       {template?.description && <FieldDescription>{template.description}</FieldDescription>}
@@ -237,7 +255,7 @@ export function DraftingTemplatePicker({ client, workspaceId, onOpenFile }: {
     </div>;
   } else if (data && !catalog.isFetching) {
     content = data.templates.length && data.styles.length
-      ? <DraftingForm key={client.credentialScope + "/" + workspaceId} catalog={data}
+      ? <DraftingForm key={client.credentialScope + "/" + workspaceId} client={client} workspaceId={workspaceId} catalog={data}
           pending={generate.isPending} error={error} onSubmit={generate.mutate} onCancel={() => setOpen(false)} />
       : <p role="status" className="text-muted-foreground">{t("lexorder.drafting.empty")}</p>;
   }
@@ -255,7 +273,6 @@ export function DraftingTemplatePicker({ client, workspaceId, onOpenFile }: {
         <DialogTitle>{t("lexorder.drafting.new")}</DialogTitle>
         <DialogDescription>{t("lexorder.drafting.description")}</DialogDescription>
       </DialogHeader>
-      <p className="text-xs text-muted-foreground">{t("lexorder.drafting.chinese_templates")}</p>
       {open && content}
     </DialogContent>
   </Dialog>;

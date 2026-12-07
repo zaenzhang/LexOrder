@@ -185,7 +185,7 @@ import { useModelPicker } from "@/react-app/domains/session/modals/use-model-pic
 import { appMentionInstruction } from "@/react-app/domains/session/surface/composer/app-mentions";
 import { useProjectTemplateCatalog } from "@/react-app/domains/workspace/project-template-catalog";
 import { CreateProjectModal, type CreateProjectInput } from "@/react-app/domains/workspace/create-project-modal";
-import { saveCreatedProjectJurisdiction } from "@/lexorder/legal-context-client";
+import { createProjectWithLegalContext, type PendingCreatedProject } from "@/lexorder/create-project";
 import { NewChatDialog } from "@/react-app/domains/session/sidebar/new-chat-dialog";
 import { useSessionProviderAuth } from "@/react-app/domains/connections/provider-auth/use-session-provider-auth";
 import { AiPlansOverlay } from "@/react-app/domains/onboarding/ai-plans-overlay";
@@ -765,6 +765,7 @@ export function SessionRoute() {
   const [viewDeleteRequest, setViewDeleteRequest] = useState<SessionViewDeleteRequest | null>(null);
   const [selectCreatedProjectForHome, setSelectCreatedProjectForHome] = useState(false);
   const [createWorkspaceBusy, setCreateWorkspaceBusy] = useState(false);
+  const pendingCreatedProject = useRef<PendingCreatedProject>(null);
   const [createWorkspaceError, setCreateWorkspaceError] = useState<string | null>(null);
   const [renameWorkspaceId, setRenameWorkspaceId] = useState<string | null>(null);
   const [renameWorkspaceTitle, setRenameWorkspaceTitle] = useState("");
@@ -2409,12 +2410,10 @@ export function SessionRoute() {
     setCreateWorkspaceBusy(true);
     setCreateWorkspaceError(null);
     try {
-      const { legalJurisdiction, legalContextDefaults, ...createInput } = input;
-      const list = await client.createLocalWorkspace({ ...createInput, preset: "starter" });
+      const list = await createProjectWithLegalContext(client, input, pendingCreatedProject);
       const id = resolveWorkspaceListSelectedId(list);
       const created = list.workspaces.find(workspace => workspace.id === id);
       if (!created || !id) throw new Error(t("session_route.create_server_unavailable"));
-      await saveCreatedProjectJurisdiction(client, id, legalJurisdiction, legalContextDefaults);
       setLegacySelectedWorkspaceId(id);
       writeActiveWorkspaceId(id);
       if (isDesktopRuntime()) {

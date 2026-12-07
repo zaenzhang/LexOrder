@@ -31,6 +31,6 @@ const hasPresetContent = selected?.nameSource === "suggested" || selected?.field
       {templates.map((template) => <SelectItem key={template.id} value={template.id} textClassName={itemTextClassName} title={projectTemplateName(template, contentLanguage)}>{projectTemplateName(template, contentLanguage)}</SelectItem>)}
     </SelectContent>
   </Select>
-{hasPresetContent && <ContentLanguageNote contentLanguage={contentLanguage} className="block" />}
+{hasPresetContent && <ContentLanguageNote contentLanguage={selected?.id === "lexorder_civil_commercial" ? "zh-Hans" : contentLanguage} className="block" />}
   </>;
 }

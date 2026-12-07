@@ -82,6 +82,7 @@ import { onSyncPoke } from "@/react-app/kernel/sync-events";
 import type { LegalworkClaudePluginPreview } from "@/app/lib/legalwork-server";
 import type { FirmHubSkillFile } from "@legalwork/types/firm-hub";
 import { BuiltInSkills, matchingBuiltInSkills, packageParts, type SkillPackagesStore } from "./skill-packages";
+import { chineseBundledWorkflowTitle } from "@/lexorder/content-catalog-labels";
 import { importedSkillPlugin, pluginImportName, pluginImportSkillName } from "./plugin-import-presentation";
 import { SkillDetailsDialog } from "./skill-details-dialog";
 import { FirmSkillDialog } from "./firm-skill-dialog";
@@ -199,6 +200,8 @@ export type SkillsViewProps = {
   onShareWithFirm?: (skillName: string, kind: "skill" | "workflow", displayName?: string) => void | Promise<void>;
   /** Firm Hub: "download workflows shared with your firm" section (self-gating). */
   firmDownloadView?: ReactNode;
+  /** Optional shipped originals use the same library's explicit installation flow. */
+  bundledCatalog?: (query: string) => ReactNode;
   /** Opens the multi-select "Share with your firm" dialog (Team scope only). */
   onOpenTeamShare?: () => void;
 };
@@ -212,6 +215,8 @@ export function isWorkflowCard(card: Pick<SkillCard, "name" | "kind">): boolean 
   return card.kind === "workflow" || card.name.startsWith(WORKFLOW_PREFIX);
 }
 export function workflowDisplayName(name: string): string {
+  const chinese = chineseBundledWorkflowTitle(name);
+  if (chinese) return chinese;
   const slug = name.replace(/^workflow-(?:tabular|assistant)-/, "").replace(/^workflow-/, "");
   return slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
@@ -911,6 +916,7 @@ export function SkillsView(props: SkillsViewProps) {
           {libraryLayout && props.firmDownloadView ? <IntegrationLibrarySearchContext.Provider value={{ query: searchQuery, hasOtherResults: filteredSkills.length > 0 || (source === "all" && matchingBuiltInSkills(searchQuery).length > 0) }}>{props.firmDownloadView}</IntegrationLibrarySearchContext.Provider> : null}
           {source === "team" && !props.firmDownloadView && filteredSkills.length === 0 ? <IntegrationEmptyState icon={Blocks} title={t("firm_hub.empty_skills")} /> : null}
           {source === "all" ? <BuiltInSkills searchQuery={searchQuery} /> : null}
+          {source === "all" ? props.bundledCatalog?.(searchQuery) : null}
         </>
       ) : null}
 

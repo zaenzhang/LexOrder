@@ -15,6 +15,9 @@ import { useProjectTemplateCatalog } from "../workspace/project-template-catalog
 import { ProjectTemplateSelect } from "../workspace/project-template-select";
 import { useProjectDefaultsStore } from "../workspace/project-defaults-store";
 import { StepDots } from "./onboarding-cover";
+import { useNewMatterLegalContext } from "@/lexorder/new-matter-legal-context";
+import { CreateProjectJurisdiction } from "@/lexorder/create-project-jurisdiction";
+import { MainlandProjectTemplateOption } from "@/lexorder/mainland-project-template-option";
 
 export type ProjectCreatePhase = "project" | "engine";
 
@@ -34,6 +37,7 @@ type WelcomePageProps = {
 
 export function WelcomePage(props: WelcomePageProps) {
   const id = useId();
+  const legalContext = useNewMatterLegalContext();
   const catalog = useProjectTemplateCatalog(props.client ?? null);
   const defaultTemplateId = useProjectDefaultsStore((state) => state.defaultTemplateId);
   const [selection, setTemplateId] = useState<string | null | undefined>();
@@ -79,6 +83,7 @@ export function WelcomePage(props: WelcomePageProps) {
               void props.onCreateProject({
                 name: name.trim(),
                 templateId,
+                legalContext: legalContext.choice,
                 templateLanguage: contentLocale(),
                 folderMode: folder.trim() ? "selected" : "default",
                 ...(folder.trim() ? { folderPath: folder.trim() } : {}),
@@ -91,7 +96,9 @@ export function WelcomePage(props: WelcomePageProps) {
               <div className="space-y-2">
                 <div className="text-[13px] font-medium">{t("projects.templates.template")}</div>
                 <ProjectTemplateSelect value={templateId} onChange={setTemplateId} disabled={disabled || !catalog.ready} />
+                <MainlandProjectTemplateOption client={props.client ?? null} onSelect={setTemplateId} disabled={disabled} />
               </div>
+              <CreateProjectJurisdiction client={props.client ?? null} model={legalContext} disabled={disabled} />
               <fieldset disabled={disabled}>
                 <legend className="mb-2 text-[13px] font-medium">{t("welcome.project_folders")} <span className="ml-1 font-normal text-muted-foreground">{t("welcome.project_optional")}</span></legend>
                 {showFolder ? (

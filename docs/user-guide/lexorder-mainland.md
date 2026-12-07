@@ -2,6 +2,10 @@
 
 Select the intended project before using matter tools. The project's forum and governing-law settings are independent of the interface language. Mainland templates and legal sources remain Chinese even when the interface is English; a content-language note identifies this.
 
+In **Settings → Customization → Common practice region**, select and save the region used for research outside a matter. A new-matter form starts with the forum unset; **Use common region** is optional, and governing law is selected independently. Existing matters keep their own context. Shared remote tokens cannot identify an individual, so they show the server's organization or edition suggestion and explain why personal saving is unavailable.
+
+The legal resource and document pickers use the actual bundled catalogs, support a temporary region or **View all**, and explain missing text or formats. Chinese assistant skills and workflows are optional originals in the existing Skills and Workflows libraries. Preview and explicitly install them; edited or removed personal copies are preserved. **Generate factual chronology** and **Check document citations** reuse the matter services and the existing task start dialog. Completing a run does not automatically complete its task.
+
 | Entry | Operation | Detailed Chinese guide |
 | --- | --- | --- |
 | Project Home → jurisdiction badge / case details | Set the forum, governing law, parties, court, cause, region and received date. Review existing deadline candidates after a forum change. | [Case context](01-jurisdiction.md) |

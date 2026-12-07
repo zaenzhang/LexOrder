@@ -53,6 +53,7 @@ const LexorderReviewPackSummarySchema = LexorderReviewPackSchema.pick({
   status: true,
 }).extend({
   installedVersion: LexorderReviewPackVersionSchema.nullable(),
+  state: z.enum(["available", "installed", "edited", "removed", "update-available"]),
 });
 
 export const LexorderReviewPackListSchema = z.strictObject({
