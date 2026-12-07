@@ -66,7 +66,7 @@ export async function handle(request: Request): Promise<Response> {
   // Until connected, while the firm's data is still being copied, and once disconnected, nothing is served.
   if (url.pathname.startsWith("/api/") && state?.status !== "active") {
     const [code, message] = !state ? ["data_service_not_connected", "This data service is not serving yet."]
-      : state.status === "disabled" ? ["data_service_disconnected", "This data service was disconnected from Eigenwelt. A firm admin can connect it again."]
+      : state.status === "disabled" ? ["data_service_disconnected", "This data service was disconnected from the configured platform. A firm admin can connect it again."]
       : ["data_service_moving", "This data service is not serving yet."];
     return Response.json({ code, message }, { status: 503, headers: { ...cors, "Retry-After": "60", "Cache-Control": "no-store" } });
   }
@@ -75,7 +75,7 @@ export async function handle(request: Request): Promise<Response> {
   if (outdated) {
     return Response.json({
       code: "data_service_outdated",
-      message: `This data service runs version ${outdated.running}; Eigenwelt supports ${outdated.minimum} or newer. A firm admin updates it on the Data service page.`,
+      message: `This data service runs version ${outdated.running}; the configured platform supports ${outdated.minimum} or newer. A firm admin updates it on the Data service page.`,
     }, { status: 503, headers: { ...cors, "Retry-After": "300", "Cache-Control": "no-store" } });
   }
   const matched = matchRoute(url.pathname);

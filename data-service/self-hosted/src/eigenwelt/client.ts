@@ -29,7 +29,7 @@ const ErrorBodySchema = z.object({ code: z.string() });
 
 export class PlatformError extends Error {
   constructor(public readonly status: number, public readonly code: string) {
-    super(`Eigenwelt answered ${status} ${code}`);
+    super(`The configured platform answered ${status} ${code}`);
   }
 }
 
