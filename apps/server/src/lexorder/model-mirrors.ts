@@ -27,7 +27,9 @@ const defaultSource: ModelSourceSettings = { mode: "official", mirror: DEFAULT_M
 
 export async function readModelSource(config: Pick<ServerConfig, "configPath">): Promise<ModelSourceSettings> {
   const saved = await readJson(configFile(config));
-  return saved === undefined ? defaultSource : ModelSourceSchema.parse(saved);
+  if (saved === undefined) return defaultSource;
+  const source = ModelSourceSchema.parse(saved);
+  return { mode: source.mode, mirror: source.mirror, directory: source.directory };
 }
 
 export async function writeModelSource(config: Pick<ServerConfig, "configPath">, source: ModelSourceSettings) {
