@@ -4,8 +4,10 @@ import type { NotifyPlatform } from "@legalwork/types/lexorder-notify";
 import type {
   AppEventInput, AppMatterSyncInput, AppMatterSyncResult, AppResult, AppSyncItemResult,
   AppSyncResolutionInput, AppTodoInput,
+  AppItemSyncInput, AppMatterSyncPreview, AppSyncTarget,
 } from "@legalwork/types/lexorder-im-apps";
 import { addDays, dayInZone, zonedInstant } from "../../../calendar/dates.js";
+import { calendarStore } from "../../../calendar/store.js";
 import { occurrences } from "../../../calendar/ical.js";
 import { ApiError } from "../../../errors.js";
 import { withFileWriteLock } from "../../../file-write-lock.js";
@@ -21,7 +23,10 @@ import { AppApiError } from "./transport.js";
 
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const statePath = (workspace: WorkspaceInfo) => projectLexorderPath(workspace.path, "lexorder", "notify", "apps-sync.json");
-type SyncSource = { sourceId: string; title: string; description: string; dueAt: string; event: Omit<AppEventInput, "requestId"> };
+type SyncSource = {
+  sourceId: string; sourceVersion: string; itemId: string; itemRevision: number; occurrenceId: string | null;
+  title: string; description: string; dueAt: string; event: Omit<AppEventInput, "requestId">;
+};
 
 /** Identity excludes secrets: rotating a secret cannot duplicate all remote records. */
 function targetKey(credentials: AppCredentials, channel: StoredAppChannel, operation: "todo" | "event") {
@@ -64,8 +69,42 @@ function source(workspace: WorkspaceInfo, item: CalendarItem, occurrence: Calend
   const dueAt = calculation && !occurrence.recurring && calculation.deadlineDay === occurrence.start.slice(0, 10)
     ? zonedInstant(calculation.cutoff, calculation.timeZone)
     : occurrence.allDay ? new Date(Date.parse(zonedInstant(addDays(occurrence.start.slice(0, 10), 1), zone)) - 1000).toISOString() : startAt;
-  return { sourceId: hash({ workspace: workspace.id, itemId: item.id, occurrence: occurrence.recurring ? occurrence.id : null }),
+  const occurrenceId = occurrence.recurring ? occurrence.id : null;
+  const value = { sourceId: hash({ workspace: workspace.id, itemId: item.id, occurrence: occurrenceId }),
+    itemId: item.id, itemRevision: item.revision, occurrenceId,
     title, description, dueAt, event: { title, description, startAt, endAt, timeZone: zone } };
+  return { ...value, sourceVersion: hash(value) };
+}
+
+function syncTargets(credentials: AppCredentials, channel: StoredAppChannel): AppSyncTarget[] {
+  const connector = createAppConnector(credentials);
+  const operations: ("todo" | "event")[] = [];
+  if (channel.content.todos && connector.capabilities.sendTodo.supported) operations.push("todo");
+  if (channel.content.events && connector.capabilities.syncEvent.supported) operations.push("event");
+  return operations.map(operation => ({ operation, targetKey: targetKey(credentials, channel, operation),
+    calendarId: channel.calendarId, operatorId: channel.operatorId, assigneeIds: [...channel.assigneeIds] }));
+}
+
+export async function previewAppMatterSync(
+  config: ServerConfig, workspace: WorkspaceInfo, input: AppMatterSyncInput,
+): Promise<AppMatterSyncPreview> {
+  const { channel, credentials } = await requireAppChannel(config, input.platform, input.expectedRevision);
+  if (!channel.enabled) throw new ApiError(400, "lexorder_im_disabled", "请先在自建应用设置中启用此连接。");
+  const from = dayInZone(new Date().toISOString(), watchTimeZone), through = addDays(from, 30);
+  const sources = await collectSources(config, workspace, channel, from, through);
+  return { platform: input.platform, workspaceId: workspace.id, expectedRevision: input.expectedRevision, from, through,
+    targets: syncTargets(credentials, channel),
+    items: sources.map(item => ({ sourceId: item.sourceId, sourceVersion: item.sourceVersion,
+      itemId: item.itemId, itemRevision: item.itemRevision, occurrenceId: item.occurrenceId,
+      title: item.title, startAt: item.event.startAt, endAt: item.event.endAt, dueAt: item.dueAt, timeZone: item.event.timeZone })),
+    notes: ["只展示本案未来三十天已登记的期限和开庭。确认单条事项、平台目标和写入类型后才会外写。"],
+  };
+}
+
+export async function syncAppItem(
+  config: ServerConfig, workspace: WorkspaceInfo, input: AppItemSyncInput, signal?: AbortSignal,
+) {
+  return runAppSync(config, workspace, input, signal, input);
 }
 
 async function collectSources(config: ServerConfig, workspace: WorkspaceInfo, channel: StoredAppChannel, from: string, through: string) {
@@ -90,13 +129,30 @@ async function collectSources(config: ServerConfig, workspace: WorkspaceInfo, ch
 
 /** Manual, one-way sync. The native calendar is read-only and candidate registration is never implied. */
 export async function syncAppMatter(config: ServerConfig, workspace: WorkspaceInfo, input: AppMatterSyncInput, signal?: AbortSignal): Promise<AppMatterSyncResult> {
+  return runAppSync(config, workspace, input, signal);
+}
+
+async function runAppSync(config: ServerConfig, workspace: WorkspaceInfo, input: AppMatterSyncInput,
+  signal?: AbortSignal, selection?: AppItemSyncInput): Promise<AppMatterSyncResult> {
   const from = dayInZone(new Date().toISOString(), watchTimeZone), through = addDays(from, 30);
   const budget = AbortSignal.timeout(240000);
   const overall = signal ? AbortSignal.any([signal, budget]) : budget;
   const { channel, credentials } = await requireAppChannel(config, input.platform, input.expectedRevision);
   if (!channel.enabled) throw new ApiError(400, "lexorder_im_disabled", "请先在自建应用设置中启用此连接。");
   const connector = createAppConnector(credentials);
-  const sources = await collectSources(config, workspace, channel, from, through);
+  const targets = { todo: targetKey(credentials, channel, "todo"), event: targetKey(credentials, channel, "event") };
+  let sources = await collectSources(config, workspace, channel, from, through);
+  if (selection) {
+    const selected = sources.find(item => item.sourceId === selection.sourceId);
+    if (!selected || selected.sourceVersion !== selection.sourceVersion) throw new ApiError(409,
+      "lexorder_im_item_changed", "所选事项已更改或不在可同步范围，请重新预览并确认。本次未向平台写入。");
+    const supported = selection.operation === "todo" ? channel.content.todos && connector.capabilities.sendTodo.supported
+      : channel.content.events && connector.capabilities.syncEvent.supported;
+    if (!supported || targets[selection.operation] !== selection.targetKey) throw new ApiError(409,
+      "lexorder_im_target_changed", "同步目标或写入类型已更改，请重新预览并确认。本次未向平台写入。");
+    sources = [selected];
+  }
+  const selectedCalendar = selection ? await calendarStore(config) : null;
   const result: AppMatterSyncResult = { platform: input.platform, workspaceId: workspace.id, from, through, items: [], notes: [
     "仅同步已登记且仍有效的期限、开庭事项；不自动删除远端已取消或已移出日期范围的记录。请在平台处理这些记录。",
     "待办是发送时的快照；后续变更不会重建待办。日程可按关联编号更新。",
@@ -107,14 +163,17 @@ export async function syncAppMatter(config: ServerConfig, workspace: WorkspaceIn
     const state = await readState(path);
     for (const item of sources) {
       const operations: ("todo" | "event")[] = [];
-      if (channel.content.todos) operations.push("todo");
-      if (channel.content.events) operations.push("event");
+      if (selection) operations.push(selection.operation);
+      else {
+        if (channel.content.todos) operations.push("todo");
+        if (channel.content.events) operations.push("event");
+      }
       for (const operation of operations) {
         if (overall.aborted) { result.notes.push("本次连接中断或达到四分钟处理时限；已记录成功项。再次同步会继续未完成项。"); return result; }
         const common = { sourceId: item.sourceId, title: item.title, operation };
         const capability = operation === "todo" ? connector.capabilities.sendTodo : connector.capabilities.syncEvent;
         if (!capability.supported) { result.items.push({ ...common, status: "unsupported", message: capability.detail }); continue; }
-        const target = targetKey(credentials, channel, operation);
+        const target = targets[operation];
         let record = state.records.find(value => value.sourceId === item.sourceId && value.operation === operation && value.targetKey === target);
         const todo: Omit<AppTodoInput, "requestId"> = {
           title: item.title, description: item.description, dueAt: item.dueAt, assigneeIds: channel.assigneeIds,
@@ -163,6 +222,11 @@ export async function syncAppMatter(config: ServerConfig, workspace: WorkspaceIn
           receipt = await withFileWriteLock(appSettingsLock(config), async () => {
             // Credential/settings edits cannot redirect an in-flight batch to a different destination.
             await requireAppChannel(config, input.platform, input.expectedRevision);
+            if (selectedCalendar) {
+              const latest = selectedCalendar.get(workspace.id, item.itemId);
+              if (latest.deletedAt || latest.status !== "active" || latest.revision !== item.itemRevision) throw new ApiError(409,
+                "lexorder_im_item_changed", "所选事项已更改，请重新预览并确认。本次未向平台写入。");
+            }
             if (overall.aborted) throw new AppApiError("cancelled", "本次操作已取消，尚未向平台提交。", false);
             await writeJson(path, state);
             return operation === "todo"
@@ -173,7 +237,8 @@ export async function syncAppMatter(config: ServerConfig, workspace: WorkspaceIn
           const uncertain = error instanceof AppApiError ? error.uncertain : !(error instanceof ApiError);
           claimed.status = uncertain ? "uncertain" : "failed";
           claimed.message = error instanceof AppApiError ? error.message
-            : error instanceof ApiError ? "应用设置或同步记录已变化，未继续发送，请重新加载。" : "本次写入结果无法确认，请到平台核对。";
+            : error instanceof ApiError ? error.code === "lexorder_im_item_changed" ? error.message
+              : "应用设置或同步记录已变化，未继续发送，请重新加载。" : "本次写入结果无法确认，请到平台核对。";
           if (operation === "event" && wasUpdate && error instanceof AppApiError && error.code === "remote_missing") {
             claimed.remoteMissing = true;
             claimed.message += "旧关联已标记为待恢复，不再重复更新此编号。请关联现有记录，或标记平台无此记录后再次同步。";

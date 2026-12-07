@@ -11,6 +11,7 @@ import {
   trackingWatchEvent, upcomingDays, watchDateKey, watchStatePath, watchTimeZone, type MatterFeedEvent,
 } from "./feed.js";
 import { yuandianWatchClient } from "./yuandian.js";
+import { readWatchAuthorization } from "./authorization.js";
 
 type TrackRequest = Parameters<typeof trackExpress>[0];
 type TrackOnce = (request: TrackRequest) => ReturnType<typeof trackExpress>;
@@ -48,6 +49,8 @@ async function checkMatter(
 ) {
   signal.throwIfAborted();
   const startedAt = new Date().toISOString();
+  const { grants } = await readWatchAuthorization(config);
+  const deliveryAllowed = grants.kdniao.includes(workspace.id), litigationAllowed = grants.yuandian.includes(workspace.id);
   const path = await watchStatePath(workspace.path);
   const initial = await withFileWriteLock(path, async () => {
     const state = await readWatchState(path);
@@ -61,10 +64,11 @@ async function checkMatter(
 
   const [calendar, logistics, external] = await Promise.allSettled([
     readWatchDeadlines(config, workspace, today, addDays(today, upcomingDays)),
-    checkDeliveries(workspace, track, signal),
-    yuandian.enabled
+    deliveryAllowed ? checkDeliveries(workspace, track, signal)
+      : Promise.resolve({ events: [], notes: ["本案尚未授权自动物流查询，可在集成中的快递查询选择案件范围。"] }),
+    yuandian.enabled && litigationAllowed
       ? readMatterFacts(workspace.path).then(facts => yuandian.query(facts, addDays(today, -30)))
-      : Promise.resolve({ findings: [], notes: [] }),
+      : Promise.resolve({ findings: [], notes: yuandian.enabled ? ["本案尚未授权元典涉诉监测，保存凭据不会自动授权案件。"] : [] }),
   ]);
   signal.throwIfAborted();
   const events: MatterFeedEvent[] = [];

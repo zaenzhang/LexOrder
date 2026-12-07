@@ -73,11 +73,13 @@ Opening a project or changing a filter can reveal items hidden in an aggregate l
 | Notifications | Which task events produce notifications or badges? | [Tasks](tasks-intake.md) |
 | Tool Permissions | What can the assistant do automatically? | [Settings](settings-privacy.md) |
 | Customization | How do I change language, appearance, project defaults and Show costs? | [Settings](settings-privacy.md), [Localization](localization.md) |
-| Customization > Lexorder research, packs and watch settings | Inspect source coverage and installed packs; configure tracking and research services | [Mainland matter tools](lexorder-mainland.md) |
-| Customization > Firm OA | Configure the OA address, authentication and mapping; sync and associate matters; review conflicts and the latest 20 records. | [Mainland matter tools](lexorder-mainland.md) |
-| Settings > Customization > Enterprise custom apps | Save application credentials, test the token connection and choose sync content | [IM custom apps](../user-guide-zh/21-im-apps.md) |
-| Project Home > Enterprise app sync | Sync registered case dates, review delivery results and import the selected page of group messages | [IM custom apps](../user-guide-zh/21-im-apps.md) |
-| 设置 → 自定义 → Lexorder 包 → 律迹引擎 | 安装、配置、连接、查询状态；开关及本机重建 | [使用律迹引擎](engine.md) |
+| Wiki → 法律资料; Integrations → Legal databases; Integrations → Installed | Browse the actual resource catalog, use the same commercial login record and inspect installed packages | [Mainland matter tools](lexorder-mainland.md) |
+| AI Providers → 下载与离线导入; Privacy → 数据去向; Billing settings → Firm billing and payment account | Select model file sources, inspect destinations and manage firm billing details | [Settings](settings-privacy.md) |
+| Integrations → 案件同步 → 律所 OA; Back Office → More → 律所 OA 案件同步 | Configure the connection in Integrations; associate matters, sync, resolve conflicts and inspect records in Back Office; 返回原位置 restores the original page | [OA](../user-guide-zh/21-oa.md) |
+| Integrations → Communication → 飞书 / 钉钉 / 企业微信 → 企业应用 | Save the platform's supported settings and test its token connection | [IM custom apps](../user-guide-zh/22-im-apps.md) |
+| Project Home → 企业自建应用 → 选择事项同步 | Select one registered item, write type and target, then 确认同步这一项; inspect results or import a selected page of group messages | [First sync and recovery](../user-guide-zh/24-im-apps-connected.md) |
+| Secrets → Lexorder engine; Advanced → Enable Lexorder engine | Inspect installation, configuration, connection and query status; control manual enable/disable in Advanced | [Engine](../user-guide-zh/16-engine-workbench.md) |
+| Integrations → 快递查询 → 快递鸟 / 快递 100; 涉诉查询 → 元典开放平台 | Manage each vendor independently; separately save matter grants for automatic 快递鸟 or 元典 queries; 快递 100 is manual only | [Tracking](../user-guide-zh/08-sms-service.md), [Monitoring](../user-guide-zh/09-ledger-watch.md) |
 | Secrets | How do I save browser passwords, use automatic filling and apply environment changes? | [Settings](settings-privacy.md) |
 | Privacy | How do usage analytics and online catalog updates work? | [Settings](settings-privacy.md) |
 | Unsaved changes before closing or restarting | Save or discard pending workflow and file edits, or open an affected file | [Unsaved changes](settings-privacy.md#unsaved-changes-when-closing-or-restarting) |
@@ -89,7 +91,7 @@ Opening a project or changing a filter can reveal items hidden in an aggregate l
 
 A **project** holds a matter's context. A **chat** is a conversation in that context. A **task** tracks work to do. A **workflow** describes how to perform a repeatable task. A **calendar deadline** records a date requiring attention. A **scheduled task** starts an assistant run. A **review** stores answers across documents. A **wiki** holds reusable knowledge. Saving one does not automatically create the others.
 
-| Customization > 邮箱账号 | 添加国内 IMAP/SMTP 账号、授权码和服务器配置，检查连接 | [国内邮箱与微信材料](../user-guide-zh/16-mail-wechat.md) |
+| Integrations → Communication → 邮箱账号 | 添加国内 IMAP/SMTP 账号、授权码和服务器配置，检查连接；离线 EML 导入不需账号 | [国内邮箱与微信材料](../user-guide-zh/17-mail-wechat.md) |
 | 案件 > 邮件 / 微信记录 | 查找、导入和发送邮件；导入聊天文本与截图，查看原件、整理稿和证据候选 | [国内邮箱与微信材料](../user-guide-zh/16-mail-wechat.md) |
 
-| Customization > Group bots; Files > Open with > WPS | Configure daily group reminders and test messages; open local documents in an installed Windows WPS component | [Integrations](15-integrations.md) |
+| Integrations → Communication → 飞书 / 钉钉 / 企业微信 → 群提醒; Files → Open with → WPS | Configure daily group reminders and send a test message; open local documents in an installed Windows WPS component | [Integrations](../user-guide-zh/15-integrations.md) |

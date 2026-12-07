@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { fileURLToPath } from "node:url";
 
-test("Back Office and Project Home share simple creation and preserve named roles and inherited clients", () => {
+test("Back Office retains its ledger route and filters, while project creation preserves named roles and inherited clients", () => {
   const result = Bun.spawnSync([process.execPath, fileURLToPath(new URL("./fixtures/back-office-simple-flow.tsx", import.meta.url))], {
     cwd: fileURLToPath(new URL("..", import.meta.url)), stdout: "pipe", stderr: "pipe",
   });

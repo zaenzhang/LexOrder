@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useState, type ReactNode } from "react";
 
 import { Separator } from "@/components/ui/separator";
 
@@ -16,6 +16,7 @@ import {
 } from "./advanced-view-sections";
 
 export type AdvancedViewProps = {
+  engineView?: ReactNode;
   busy: boolean;
   clientConnected: boolean;
   opencodeConnectStatus: OpencodeConnectStatus | null;
@@ -160,6 +161,7 @@ export function AdvancedView(props: AdvancedViewProps) {
 
   return (
     <LayoutStack>
+      {props.engineView}
       <AdvancedRuntimeSection
         clientStatusLabel={clientStatusLabel}
         clientTone={clientTone}

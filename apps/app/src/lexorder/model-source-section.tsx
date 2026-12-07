@@ -17,7 +17,7 @@ import {
 
 const route = "/model-source";
 
-export function ModelSourceSection({ client }: { client: LegalworkServerClient }) {
+export function ModelSourceSection({ client, heading }: { client: LegalworkServerClient; heading?: string }) {
   const queryClient = useQueryClient();
   const id = useId();
   const queryKey = ["lexorder-model-source", client.baseUrl];
@@ -46,7 +46,7 @@ export function ModelSourceSection({ client }: { client: LegalworkServerClient }
   };
 
   return <LayoutSection>
-    <LayoutSectionHeader><LayoutSectionTitle>{title}</LayoutSectionTitle></LayoutSectionHeader>
+    <LayoutSectionHeader><LayoutSectionTitle>{heading ?? title}</LayoutSectionTitle></LayoutSectionHeader>
     <LayoutSectionItem>
       <LayoutSectionItemHeader>
         <LayoutSectionItemTitle>{t("lexorder.model_source_label")}</LayoutSectionItemTitle>

@@ -13,6 +13,7 @@ import { t } from "@/i18n";
 import { CreateWikiDialog, WikiSettingsDialog, formatWikiSize, wikiError, type WikiWorkspaceOption } from "./wiki-dialogs";
 import { wikiHasUnsavedChanges } from "./wiki-drafts";
 import { usePanelTabStore, workspacePanelKey } from "../session/panel/panel-tab-store";
+import { LegalResourcesDialog } from "@/lexorder/legal-resources-dialog";
 
 export function WikiManager(props: { client: LegalworkServerClient | null; serverUrl: string; workspaces: WikiWorkspaceOption[]; onChanged: () => void; onOpen: (wiki: WikiVault) => void; onNewChat: (wiki: WikiVault) => Promise<void> }) {
   const { client, serverUrl } = props;
@@ -74,6 +75,7 @@ export function WikiManager(props: { client: LegalworkServerClient | null; serve
       <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div><h1 className="text-3xl font-semibold tracking-tight">{t("wiki.manage_all")}</h1><p className="mt-2 text-sm text-muted-foreground">{t("wiki.manager_hint")}</p></div>
         <div className="flex items-center gap-2">
+          {client && <LegalResourcesDialog client={client} entry="library" />}
           {chatWikis.length > 1 ? <DropdownMenu>
             <DropdownMenuTrigger render={<Button disabled={!client || startingChat} />}><MessageSquarePlus size={16} />{t("session.new_task")}</DropdownMenuTrigger>
             <DropdownMenuContent align="end">{chatWikis.map(wiki => <DropdownMenuItem key={wiki.id} onClick={() => void startChat(wiki)}><BookOpen size={15} />{wiki.name}</DropdownMenuItem>)}</DropdownMenuContent>

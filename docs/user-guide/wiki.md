@@ -4,6 +4,10 @@ Open in LegalWork: [Wiki](legalwork://app/wikis).
 
 A wiki is a folder of linked Markdown pages, properties and supporting files. Use it for reusable firm knowledge, clients, matters and processes. It is separate from a project chat, connected storage and the LegalMemory search service. This page applies when **Wiki** is available in navigation.
 
+## Browse legal resources
+
+Choose **法律资料** from the Wiki page's actions or **All wikis**. Browse the actual source, statute, document and citation-coverage catalog for the matter's scope or your common region outside a matter; change the scope for this action or choose **查看全部**. A commercial source's **设置登录** opens the same saved connection under **Integrations → Legal databases**. After saving, **返回原事项** returns to the resource filters. 元典智库 website access and 元典开放平台 API monitoring have separate settings. The external directory in **法规库高级设置** applies to individual statute lookups and short quotation checks. See [legal resources and source setup](../user-guide-zh/06-reviews-research.md).
+
 ## Create or open a wiki
 
 Open **Wiki > Add wiki > Create**, enter a name and choose **Personal** or **Team wiki**. Under **Starter structure**, select **Law firm knowledge** for clients, matters, knowledge, processes, templates and sources; **Legal Research** for legal findings organized by jurisdiction and area of law; or **Minimal wiki** for an adaptable starting point. Then choose **Create**. You can also join a shared wiki or use **Local folder options** to choose its folder. An existing wiki keeps its own conventions.

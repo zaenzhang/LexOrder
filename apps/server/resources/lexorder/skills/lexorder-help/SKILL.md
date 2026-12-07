@@ -32,26 +32,27 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 | 证据目录怎么导出、Word/Excel 目录、PDF 合订本、页码、主张与证据、大事记、Word/WPS 转 PDF | [04 证据与大事记](references/04-evidence.md) |
 | 起诉状、答辩状、文书模板、文书版式、生成内容标识 | [05 中文法律文书](references/05-drafting.md) |
 | 行政、执行、保全、再审、延期举证、程序申请文书 | [程序模板补充](references/contentb-procedure-templates.md) |
-| 中文审阅、审阅包、问题集、国内检索、资料源包 | [06 审阅与检索](references/06-reviews-research.md) |
+| 中文审阅、审阅包、问题集、Wiki 法律资料、本次资料范围、国内检索、商业数据库登录与返回原事项、外部法规目录、资料源包、选装中文技能与工作流 | [06 审阅与检索](references/06-reviews-research.md) |
 | 法条引文核对、历史法规、识别标记、会话核引 | [07 核对引文](references/07-cite-check.md) |
-| 法院短信、送达登记、快递 | [08 短信与送达](references/08-sms-service.md) |
-| 案件台账、今日、期限汇总、案件动态 | [09 台账与动态](references/09-ledger-watch.md) |
+| 法院短信、送达登记、快递鸟、快递 100、物流凭据清除、快递自动查询案件授权 | [08 短信与送达](references/08-sms-service.md) |
+| 今日事项、案件台账与返回原位置、案件日历、期限候选、案件动态、元典开放平台监测与案件授权 | [09 台账与动态](references/09-ledger-watch.md) |
 | 数据发到哪里、本机或远程、数据去向、凭据、换机 | [10 数据去向](references/10-destinations.md) |
 | 中文转写、SenseVoice、Paraformer、百炼、庭审或问答笔录 | [11 中文转写](references/11-transcription.md) |
 | OCR、扫描件、PaddleOCR、MinerU、中文识别质量 | [12 中文 OCR](references/12-ocr.md) |
 | 材料脱敏、个人信息、统一代称、脱敏副本还原 | [13 脱敏](references/13-redaction.md) |
-| 费用安排、律师费、收付款、发票、财务台账 | [14 收费与账务](references/14-billing.md) |
-| 企业微信、钉钉、飞书机器人、Webhook 通知、外部日历订阅、在 WPS 中打开文件 | [15 群机器人与外部 Office](references/15-integrations.md) |
-| 律迹引擎状态、核引工作屏、原文对照、律师标记、引擎接入状态 | [16 引擎与核引工作屏](references/16-engine-workbench.md) |
+| 计费设置、律所收费与收款账户、费用安排、律师费、收付款、发票、财务台账 | [14 收费与账务](references/14-billing.md) |
+| 企业微信、钉钉、飞书群提醒、机器人、Webhook 通知、外部日历订阅、在 WPS 中打开文件 | [15 群机器人与外部 Office](references/15-integrations.md) |
+| 环境变量中的律迹引擎状态、高级设置手动启停、核引工作屏、原文对照、律师标记、引擎接入状态 | [16 引擎与核引工作屏](references/16-engine-workbench.md) |
 | 引擎模型执行配置、Goose、案件移除与重新登记 | [引擎连接与配置](references/engine-connection.md) |
 | 国内邮箱、IMAP/SMTP、邮件导入、已保存 EML 重新提取、微信聊天证据导入 | [17 邮件与微信](references/17-mail-wechat.md) |
 | 仲裁机构、仲裁程序、仲裁期限 | [18 仲裁](references/18-arbitration.md) |
 | 无案资料范围、法院地、准据法、比较法、资料核对日期、律所默认、案件同步、只读案件卡 | [19 多法域与同步](references/19-jurisdictions-sync.md) |
 | WPS 加载项、任务窗格、WPS 文书起草或核引 | [20 WPS 加载项](references/20-wps-addin.md) |
-| OA、案件同步、字段映射、导入冲突 | [21 OA](references/21-oa.md) |
+| OA 连接配置、后台律所 OA 案件同步、返回原位置、字段映射、待关联案件、同步记录与冲突 | [21 OA](references/21-oa.md) |
 | 企业微信、钉钉、飞书自建应用凭据、权限和平台配置 | [22 企业应用配置](references/22-im-apps.md) |
 | 多个入门疑问、常见问题汇总 | [23 常见问题](references/23-faq.md) |
-| 企业应用入口、首次同步、同步本案期限与开庭、结果待核对、结果恢复、飞书消息保存 | [24 企业应用入口与同步](references/24-im-apps-connected.md) |
+| 企业应用入口、首次同步、选择事项同步、本案事项与写入类型及目标、确认同步这一项、刷新预览、结果待核对、结果恢复、飞书消息保存 | [24 企业应用入口与同步](references/24-im-apps-connected.md) |
+| 设置归位、AI 提供商、计费设置、隐私、集成分类、已安装、环境变量与高级 | [设置与隐私](references/lw-settings-privacy.md) |
 | 收费数据在哪里、下载中文账单、已请求下载、账单留档、换机账务 | [25 收费数据与导出](references/25-billing-data-and-exports.md) |
 
 ## 通用功能问题路由

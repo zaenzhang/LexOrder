@@ -1,3 +1,4 @@
+import "./fixtures/browser-dom";
 import { connectorCategory, popularConnector } from "../src/react-app/domains/settings/pages/connector-categories";
 import { expect, test } from "bun:test";
 import { MCP_QUICK_CONNECT } from "../src/app/constants";
@@ -29,7 +30,7 @@ function render(connection?: string, overrides: Partial<ExtensionsViewProps> = {
   const storage = { ...storageInputSchema.parse({ name: "Matter documents", config: { kind: "webdav", endpoint: "https://example.invalid/files" } }), id: "first", updatedAt: 1, configuredSecrets: [], ...(firm ? { team: { orgId: "firm", version: 1, installed: true } } : {}) };
   cache.setQueryData(["storage-connections", "test"], { connections: [storage, { ...storage, id: "second", name: "Archive documents" }] });
   cache.setQueryData(["storage-oauth-providers", "test"], { providers: [{ id: "dropbox", name: "Dropbox", rootHint: "Folder path" }] });
-  cache.setQueryData(["browser-passwords", client.baseUrl], { items: [{ id: "beck-personal", label: "Beck personal", origin: "https://beck-online.beck.de", username: "test", websites: [{ providerId: "beck-online", url: "https://beck-online.beck.de/Home", name: "beck-online" }] }] });
+  cache.setQueryData(["browser-passwords", client.baseUrl, client.credentialScope], { items: [{ id: "beck-personal", label: "Beck personal", origin: "https://beck-online.beck.de", username: "test", websites: [{ providerId: "beck-online", url: "https://beck-online.beck.de/Home", name: "beck-online" }] }] });
   cache.setQueryData(["integration-packages", client.baseUrl, "test"], packages);
   cache.setQueryData(["firm-hub"], { items: [] });
   const html = renderToStaticMarkup(<MemoryRouter initialEntries={[`/settings/extensions${connection ? `?connection=${encodeURIComponent(connection)}` : ""}`]}><QueryClientProvider client={cache}><PlatformProvider value={createDefaultPlatform()}><ExtensionsView {...props} {...overrides} /></PlatformProvider></QueryClientProvider></MemoryRouter>);
@@ -192,6 +193,6 @@ test("catalog categories place storage and Eigenwelt tools correctly and omit th
   for (const name of ["beck-online", "juris", "legalmemory"]) expect(popularConnector(name)).toBe(false);
   expect(MCP_QUICK_CONNECT.some(item => item.id === "google-workspace")).toBe(false);
   const ui = MCP_QUICK_CONNECT.find(item => item.serverName === "legalwork-ui");
-  expect(ui?.iconSrc).toContain("legalwork-mark-dark.svg");
+  expect(ui?.iconSrc).toContain("lexorder-mark.svg");
   expect(render()).toContain("Eigenwelt Extensions");
 });

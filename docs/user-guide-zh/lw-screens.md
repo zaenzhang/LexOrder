@@ -25,7 +25,7 @@
 | 欢迎页 | 条件开放：首次运行或进入欢迎流程；国内版不显示使用统计同意项。 | [快速上手](00-quick-start.md)、[初次使用](lw-getting-started.md) | R、F |
 | 主页 / 新对话 | 已开放；主页为 `/home`，发送需要可用模型与服务连接。 | [会话](lw-workspaces-chats.md)、[模型](02-models.md) | R |
 | 助手 | 条件开放：由已注册的助手动作和个人导航设置决定，使用独立助手上下文。 | [助手](lw-assistant.md) | R |
-| 项目 / 新建项目 | 已开放；创建时可选默认适用法域。 | [项目](lw-projects-sharing.md)、[法域与案件信息](01-jurisdiction.md) | R、B |
+| 项目 / 新建项目 | 已开放；核对本案法院地，准据法独立选择，也可主动采用常用地区。 | [项目](lw-projects-sharing.md)、[法域与案件信息](01-jurisdiction.md) | R、B |
 | 项目首页 | 已开放；选中案件后查看案件信息、任务、期限、笔记和录音等。 | [项目](lw-projects-sharing.md)、[大陆案件工具](lw-lexorder-mainland.md) | P |
 | 项目文件 | 已开放；本地材料、关联存储与随文件类型变化的预览。 | [文件与文档](lw-files-documents.md)、[关联存储](lw-connected-storage.md) | R、P |
 | 本地文件链接菜单 → 打开方式 → WPS | 条件开放：Windows 桌面已接入 WPS 发现与实际启动；仅在发现适合当前文件类型的已安装组件时显示。远程文件需先取得本地可访问副本。这是外部打开入口，独立 WPS 侧边栏见下表的宿主部署说明。 | [用 WPS 打开文件](15-integrations.md)、[文件与文档](lw-files-documents.md) | X |
@@ -97,30 +97,30 @@
 | 助手 | 已开放；选择助手使用的项目、资源、行为与浏览器模型。 | [助手](lw-assistant.md) | S |
 | 通知 | 已开放；配置应用内任务通知，不是飞书、钉钉、企业微信群机器人设置。 | [任务](lw-tasks-intake.md)、[设置](lw-settings-privacy.md) | S |
 | 表格审阅 | 已开放；设置默认模型、推理方式与概率阈值。 | [表格审阅](lw-reviews.md) | S |
-| 工时跟踪 / 计费设置 | 上游设置已开放；国内收费账户资料另在“自定义 → 律所收费与收款账户”，案件账务在首页“收费与发票”。 | [时间记录](lw-time-tracking.md)、[收费](14-billing.md) | S、U、P |
+| 工时跟踪 / 计费设置 | 已开放；计费设置包含律所收费与收款账户，案件账务在首页“收费与发票”。 | [时间记录](lw-time-tracking.md)、[收费](14-billing.md) | S、L、P |
 | 集成 → 连接器、插件、文件与存储 | 已开放；具体卡片和连接表单随目录、已安装插件与环境变化。 | [集成](lw-integrations.md)、[关联存储](lw-connected-storage.md)、[邮件](lw-email.md) | S |
 | 工作流中的技能、提示词库 | 已开放；旧技能路径会转到工作流的技能区。 | [技能与工作流](lw-skills-workflows.md)、[审查包](06-reviews-research.md) | S、B |
 | 个性化 | 已开放；配置写作指令、语气等个人偏好。 | [设置与隐私](lw-settings-privacy.md) | S |
 | 工具权限 | 已开放；沿用应用现有工具与沙箱配置。 | [设置与隐私](lw-settings-privacy.md)、[数据去向](10-destinations.md) | S |
-| 自定义 → 主题、语言、项目默认值 | 已开放；语言与案件法域分别设置，导航布局另见侧栏说明。 | [侧栏](00-sidebar.md)、[本地化](lw-localization.md)、[设置](lw-settings-privacy.md) | S、U |
-| 自定义 → 默认适用法域 | 已开放；影响新建案件时的初始选择，不批量改写已有案件。 | [法域与案件信息](01-jurisdiction.md) | U、L |
-| 自定义 → 法规库 | 条件开放：连接服务器后挂载，设置目录与查看资料覆盖。 | [引文核对与法规库](07-cite-check.md) | U、L |
-| 自定义 → 模型下载源 | 条件开放：连接服务器后挂载；浏览本地目录按钮仅桌面显示。 | [模型](02-models.md)、[转写](11-transcription.md)、[OCR](12-ocr.md) | U、L |
-| 自定义 → 律所收费与收款账户 | 条件开放：连接服务器后挂载；填写默认币种、律所所在地、开票资料及收款账户，供收费约定和中文账单使用。 | [律所收费设置](14-billing.md) | U、L、A |
-| 自定义 → 数据去向 | 条件开放：连接服务器后挂载；“打开所在文件夹”还要求确认连接的是本机服务。 | [数据去向](10-destinations.md) | U、L |
-| 自定义 → 国内检索来源 | 条件开放：连接服务器后挂载；分别显示打开、搜索、全文获取能力。 | [审查包与检索来源](06-reviews-research.md) | U、L |
-| 自定义 → Lexorder 包 | 条件开放：已有服务器和当前案件才显示；列出已安装包、待配置或连接状态。 | [审查包与规则包](06-reviews-research.md) | U、L |
-| 自定义 → Lexorder 包 → 律迹引擎 | 条件开放：已有服务器和当前案件；显示引擎安装、配置、连接和实际查询状态，提供开关及缺少本机案卷时的重建入口。实际连接需项目级引擎包和资源目录。 | [律迹引擎](16-engine-workbench.md)、[连接与模型配置](engine-connection.md) | U、L |
-| 自定义 → 案件动态与物流服务 | 条件开放：连接服务器后挂载，分别配置快递鸟、快递 100、元典等已有适配器。 | [短信与送达](08-sms-service.md)、[案件动态](09-ledger-watch.md) | U、L |
-| 自定义 → 邮箱账号 → 添加邮箱账号 / 更新设置 / 检查连接 | 条件开放：连接服务器后挂载，账号管理需要当前服务的管理权限。可配置邮箱、移除连接；已导入的案件材料保留。 | [邮箱账号](17-mail-wechat.md) | U、L、A |
-| 自定义 → 群机器人推送 | 条件开放：连接服务器后挂载，设置管理需要当前服务的管理权限；分别提供飞书、钉钉、企业微信群机器人卡片、内容选择、保存及测试消息。每日推送已接入服务器的每日检查，需要服务器在线且已启用相应通道。 | [群机器人推送](15-integrations.md) | U、L、A |
+| 自定义 → 主题、语言、项目元数据模板、在新窗口中打开工作区、显示任务建议；模型 → 显示费用、显示模型推理 | 已开放；七项原有设置保留相对顺序和操作，语言与案件法域分别设置。 | [侧栏](00-sidebar.md)、[本地化](lw-localization.md)、[设置](lw-settings-privacy.md) | S、U |
+| 自定义 → 常用办案地区 | 已开放；按个人保存的地区推荐无案资料，新案仍需确认法院地和准据法。共享远程令牌不能保存个人覆盖。 | [法域与案件信息](01-jurisdiction.md) | U、L |
+| Wiki → 法律资料 → 法规库高级设置 | 条件开放：连接服务器后可设置外部法规目录；只覆盖单条法规查询和短引文核对。案件普通核引和工作屏仍读随包库。 | [法规库](01-jurisdiction.md)、[法律资料](06-reviews-research.md) | S、L |
+| AI 提供商 → 下载与离线导入 | 条件开放：连接服务器后设置模型下载源；浏览本地目录按钮仅桌面显示，保存后仍需到模型处下载或导入。 | [模型](02-models.md)、[转写](11-transcription.md)、[OCR](12-ocr.md) | S、L |
+| 计费设置 → 律所收费与收款账户 | 条件开放：连接服务器后填写默认币种、律所所在地、开票资料及收款账户，保存需要当前服务的管理权限。 | [律所收费设置](14-billing.md) | S、L、A |
+| 隐私 → 数据去向 | 条件开放：连接服务器后显示；“打开所在文件夹”还要求确认连接的是本机服务。 | [数据去向](10-destinations.md) | S、L |
+| Wiki → 法律资料；集成 → 法律数据库 | 条件开放：资料目录支持本次范围、查看全部和来源搜索；商业网站两处入口共用同一已保存登录，返回原事项保留资料筛选。 | [资料与商业登录](06-reviews-research.md) | S、L |
+| 集成 → 已安装 → 包名称 | 已开放；显示已安装包、连接器及已保存登录的实际记录。安装和保存登录均不证明全文权限或实际查询成功。 | [资料源包](06-reviews-research.md)、[集成](lw-integrations.md) | S、L |
+| 环境变量 → 律迹引擎；高级 → 启用律迹引擎 | 条件开放：显示本案安装、配置、连接、查询及缺卷重建状态；手动启停在高级。服务器无偏好时默认启用，已有停用继续保留。实际连接需项目级引擎包和资源目录。 | [律迹引擎](16-engine-workbench.md)、[连接与模型配置](engine-connection.md) | S、L |
+| 集成 → 快递查询 → 快递鸟 / 快递 100；涉诉查询 → 元典开放平台 | 条件开放：逐厂商保存和清除凭据；快递鸟与元典自动外查须另选案件并保存本服务授权，快递 100 仅手动查询。元典网站登录另在法律数据库。 | [短信与送达](08-sms-service.md)、[案件动态](09-ledger-watch.md) | S、L |
+| 集成 → 通信 → 邮箱账号 → 添加邮箱账号 / 更新设置 / 检查连接 | 条件开放：账号管理需要当前服务的管理权限；与 Gmail、Outlook Email 并列。移除连接后已导入的案件材料保留，离线 EML 导入不需账号。 | [邮箱账号](17-mail-wechat.md) | S、L、A |
+| 集成 → 通信 → 飞书 / 钉钉 / 企业微信 → 群提醒 | 条件开放：需要当前服务的管理权限；各平台分别保存消息范围并可向目标群发送测试消息。每日推送需要服务器在线且已启用相应通道。 | [群机器人推送](15-integrations.md) | S、L、A |
 | 环境变量 / 浏览器密码 | 已开放；保存与应用配置依赖当前运行环境。 | [设置与隐私](lw-settings-privacy.md)、[集成](lw-integrations.md) | S |
 | 隐私 → 在线模型目录更新 | 已开放；使用统计开关在国内版关闭，不与在线目录更新混为一项。 | [设置与隐私](lw-settings-privacy.md) | S、F |
 | 更新 | 已开放；版本、渠道、检查和安装能力依运行平台及发布配置而定。 | [故障排除](lw-troubleshooting.md) | S、D |
 | 更新 → 详细支持日志 → 导出诊断轨迹 | 条件开放：桌面版提供；可选 1–365 天。导出文件可能含路径和文档摘录，分享前先查看文件。 | [日志与故障排除](lw-troubleshooting.md) | D |
 | 录音 → 模型 / 随处听写 / 会议 | 条件开放：设置导航仅桌面显示，并受组织录音设置影响；模型页已接入国内转写来源选择。 | [录音设置](lw-recorder-settings.md)、[国内转写](11-transcription.md) | S、L |
-| 自定义 → 律所 OA | 已接入（LW-INT5）：配置、手动同步、字段冲突、待关联及最近记录；分钟调度与手动入口共用同一适配器。真实 OA 按本所接口配置联调。 | [律所 OA 同步](21-oa.md) | U、L |
-| 自定义 → 企业自建应用；案件首页 → 企业自建应用 | 已接入、依配置可用：设置、测试连接、手动同步、结果恢复、飞书按页读取及保存材料；与群 Webhook 分开配置。需有效凭据、平台权限及相应案件访问权，真实租户按本所配置联调。 | [首次操作与结果恢复](24-im-apps-connected.md)、[三平台配置](22-im-apps.md) | I |
+| 集成 → 案件同步 → 律所 OA；后台 → 更多 → 律所 OA 案件同步 | 已接入：集成保存地址、凭据、映射与调度；后台选择案件、手动同步、处理关联和字段冲突、查看最近记录，并可返回原位置。真实 OA 按本所接口配置联调。 | [律所 OA 同步](21-oa.md) | S、L |
+| 集成 → 通信 → 飞书 / 钉钉 / 企业微信 → 企业应用；案件首页 → 企业自建应用 | 已接入、依配置可用：各平台表单按实际能力显示；本案选择事项同步后核对一条事项、写入类型和目标，再确认同步这一项。提供结果恢复、飞书按页读取及保存材料，真实租户按本所配置联调。 | [首次操作与结果恢复](24-im-apps-connected.md)、[三平台配置](22-im-apps.md) | I |
 | Office 加载项 | 条件开放：设置导航仅桌面显示；这是现有 Office 加载项设置，WPS 新侧边栏另见下表。 | [Office 加载项](lw-office-addins.md) | S |
 
 ## 四、已有组件但尚待接入的界面
@@ -170,13 +170,13 @@
 
 | 编号 | 复核文件与定位点 |
 | --- | --- |
-| I | `apps/app/src/react-app/domains/settings/pages/shell-view.tsx` 的 `NotifyAppsSection`；`apps/app/src/react-app/domains/workspace/project-home.tsx` 的 `NotifyAppsMatterPanel` 与原 `onOpenFile` 回调；`apps/app/src/lexorder/notify/apps-section-fixui3a.tsx` 的材料打开；`apps/server/src/routes/lexorder.ts` 的 `registerLexorderImAppRoutes`。本行仅记录该组接线的源码增量核对，未运行真实平台联调。 |
+| I | `apps/app/src/lexorder/integration-services.tsx` 的平台详情与 `NotifyAppsSection`；`apps/app/src/react-app/domains/workspace/project-home.tsx` 的 `NotifyAppsMatterPanel` 与原 `onOpenFile` 回调；`apps/app/src/lexorder/notify/apps-section-fixui3a.tsx` 和 `notify/single-sync-dialog.tsx` 的单事项选择、确认与材料打开；`apps/server/src/routes/lexorder.ts` 的 `registerLexorderImAppRoutes`。 |
 | R | `apps/app/src/react-app/shell/app-root.tsx` 的 `Routes`；`shell/session-route.tsx` 的 `lexorderPage` 分发、项目过滤和主页面分发；`shell/workspace-routes.ts`；`shell/shell-config.tsx`；`domains/session/sidebar/main-action-rail.tsx` 的 `lexorderNavItems`、`firmOff`；`domains/session/sidebar/app-sidebar.tsx` 的导航动作。 |
 | P | `apps/app/src/react-app/domains/workspace/project-home.tsx` 的标题栏按钮、`MailImportDialog`、`WechatImport`、`DeadlineCandidatesPanel`、`ServiceRecordsPanel`、`MatterFeedPanel`、`BillingPanel` 及 `convertOffice` 条件。 |
 | O | `apps/app/src/react-app/domains/back-office/back-office-page.tsx` 的 `!timesheet && !embeddedObject` 导航条件，以及链接到 `/home?lexorder=finance` 的“收费台账”按钮。 |
 | C | `apps/app/src/react-app/domains/session/surface/session-surface.tsx` 的普通项目会话工具区；`domains/session/surface/composer/composer.tsx` 的 `DestinationChip` 挂载。 |
 | S | `apps/app/src/react-app/shell/settings-route.tsx` 的 `parseSettingsPath` 和各页分支；`domains/settings/shell/settings-page.tsx` 的 `getGlobalSettingsTabs`；`domains/settings/pages/general-view.tsx`、`domains/settings/pages/preferences-view.tsx`、`domains/settings/pages/recorder-view.tsx`、`domains/settings/pages/ocr-settings-section.tsx`。 |
-| U | `apps/app/src/react-app/domains/settings/pages/shell-view.tsx` 的 `ShellCustomizationView`，逐项核对自定义页实际挂载，包括 `MailSettings` 与 `NotifySection`。 |
+| U | `apps/app/src/react-app/domains/settings/pages/shell-view.tsx` 的 `ShellCustomizationView`，包含七项上游设置与 `DefaultLegalContextSection`；其余律迹设置由 `shell/settings-route.tsx`、Wiki 的 `legal-resources-dialog.tsx` 和集成的 `integration-services.tsx` 归位。 |
 | B | `apps/app/src/react-app/domains/workspace/create-project-modal.tsx` 的 `CreateProjectJurisdiction`；`domains/connections/provider-auth/provider-auth-modal.tsx` 的 `ProviderDestinationLabel`；`domains/reviews/review-prompt-library.tsx` 的 `ReviewPackImport`；`domains/reviews/review-library-picker.tsx` 的语言提示。 |
 | L | `apps/app/src/lexorder/` 中表内具名组件及其内部调用；重点包括 `legal-context-badge.tsx`、`matter/matter-facts-form.tsx`、`evidence/evidence-panel.tsx`、`cite-check/cite-check-panel.tsx`、`cite-check/workbench.tsx`、`deadlines/deadline-candidates-panel.tsx`、`billing/billing-panel.tsx` 的四页签及子页面、`billing/settings-section.tsx`、`ledger/finance-ledger-page.tsx`、`mail/mail-settings.tsx`、`mail/mail-import-dialog.tsx`、`wechat/wechat-import.tsx`、`correspondence/import-result.tsx`、`notify-section.tsx`。 |
 | A | `apps/server/src/routes/lexorder.ts` 的案件 `legal-context` 保存、期限路由及 `registerP8BillingRoutes`、`registerCorrespondenceRoutes`、`registerLexorderNotifyRoutes`；`apps/server/src/opencode-plugins/lexorder-tools.ts` 的期限、账务及通信工具；`apps/server/src/lexorder/billing/routes.ts`、`apps/server/src/lexorder/mail/routes.ts`、`apps/server/src/lexorder/notify/routes.ts` 的实际路由；`apps/server/src/lexorder/mail/runtime-config.ts` 的邮箱 MCP 条件；`apps/server/src/server.ts` 的通信 OCR 注入及 `checkLexorderAndNotify` 调度；`apps/server/src/lexorder/drafting/service.ts` 的模板目录扫描。用于区分界面已挂载与服务端完整接入。 |

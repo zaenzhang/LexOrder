@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-/** EU-27, UK and US. Country suggests sources; it does not limit research jurisdiction. */
+/** Country suggests sources; it does not limit research jurisdiction or grant subscriptions. */
 export const legalResearchCountries: readonly string[] = [
   "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE",
-  "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "GB", "US",
+  "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "GB", "US", "CN",
 ];
 export const researchWebsite = z.string().trim().max(2000).url().refine(value => {
   try {
@@ -34,6 +34,21 @@ export type ResearchProvider = {
 /** A researched shortlist, not a market-share ranking or a claim of subscription coverage. */
 export const researchCatalogCheckedAt = "2026-10-28";
 export const legalResearchProviders: readonly ResearchProvider[] = [
+  {
+    id: "pkulaw", name: "北大法宝", countries: ["CN"], aliases: ["北大法宝", "pkulaw"],
+    researchUrl: "https://www.pkulaw.com/", loginUrl: null,
+    sources: ["https://www.pkulaw.com/", "https://hdipp.pku.edu.cn/info/1023/1381.htm"],
+  },
+  {
+    id: "wolters-kluwer", name: "威科先行·法律信息库", countries: ["CN"], aliases: ["威科先行", "wkinfo"],
+    researchUrl: "https://www.wkinfo.com.cn/login/index", loginUrl: null,
+    sources: ["https://www.wkinfo.com.cn/login/index", "https://law.wkinfo.com.cn/"],
+  },
+  {
+    id: "yuandian", name: "元典智库", countries: ["CN"], aliases: ["元典智库", "chineselaw"],
+    researchUrl: "https://www.chineselaw.com/", loginUrl: null,
+    sources: ["https://www.chineselaw.com/", "https://libproxy.ruc.edu.cn/ermsClient/eresourceInfo.do?rid=1115"],
+  },
   {
     id: "beck-online",
     name: "beck-online",

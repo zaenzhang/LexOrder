@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { t } from "@/i18n";
 import { BrowserPasswordWebsites } from "./browser-password-websites";
+import { lexorderSettingsCopy } from "@/lexorder/settings-copy";
 
 /** Only this private form holds password text. Lists and URLs contain saved IDs only. */
 export function ResearchConnectionDialog({ client, workspaceId, provider, connection, template, onClose, onSaved }: {
@@ -25,7 +26,7 @@ export function ResearchConnectionDialog({ client, workspaceId, provider, connec
   const savedId = useRef(connection?.id);
   const submit = async () => {
     if (busy || websitesBusy || !client.canApprove) return;
-    const website = researchWebsite.safeParse(connection?.origin ?? researchUrl), login = researchWebsite.safeParse(loginUrl.trim() || researchUrl);
+    const website = researchWebsite.safeParse(connection?.origin ?? researchUrl), login = researchWebsite.safeParse(loginUrl.trim());
     if (!name.trim() || !website.success || !login.success) { setError(t("research.invalid_url")); return; }
     setBusy(true); setError("");
     try {
@@ -47,7 +48,7 @@ export function ResearchConnectionDialog({ client, workspaceId, provider, connec
         {connection ? <BrowserPasswordWebsites client={client} connection={connection} disabled={busy} onBusyChange={setWebsitesBusy}
           onSaved={() => { void cache.invalidateQueries({ queryKey: ["browser-passwords"] }); onSaved(); }} /> : null}
         {!provider && !connection ? <label className="block space-y-2 text-sm"><span className="block">{t("catalog.website_url")}</span><Input value={researchUrl} type="url" required disabled={busy} onChange={event => setResearchUrl(event.target.value)} /></label> : null}
-        {!connection && !provider?.loginUrl ? <label className="block space-y-2 text-sm"><span className="block">{t("research.login_url")}</span><Input value={loginUrl} type="url" disabled={busy} onChange={event => setLoginUrl(event.target.value)} /></label> : null}
+        {!connection && !provider?.loginUrl ? <label className="block space-y-2 text-sm"><span className="block">{lexorderSettingsCopy().confirmLogin}</span><Input value={loginUrl} type="url" required disabled={busy} onChange={event => setLoginUrl(event.target.value)} /></label> : null}
         <label className="block space-y-2 text-sm"><span className="block">{t("settings.browser_passwords.username")}</span><Input value={username} autoComplete="username" maxLength={500} disabled={busy} onChange={event => setUsername(event.target.value)} /></label>
         <label className="block space-y-2 text-sm"><span className="block">{t("settings.browser_passwords.password")}</span><Input type="password" value={password} autoComplete="new-password" required={!savedId.current} maxLength={10000} disabled={busy} placeholder={connection ? t("catalog.keep_password") : undefined} onChange={event => setPassword(event.target.value)} /></label>
         {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}

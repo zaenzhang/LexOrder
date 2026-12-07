@@ -3,7 +3,7 @@ import { createLegalworkServerClient, type LegalworkServerClient } from "../src/
 
 import {
   getNotifyAppsSettings, importNotifyAppMessages, notifyAppsRequestError, notifyAppsSettingsKey,
-  previewNotifyAppMessages, syncNotifyAppMatter, testNotifyApp,
+  previewNotifyAppMessages, syncNotifyAppMatter, testNotifyApp, previewNotifyAppMatterSync, syncNotifyAppItem,
 } from "../src/lexorder/notify/apps-client";
 
 const cleanups: (() => void)[] = [];
@@ -94,6 +94,10 @@ async function flush() {
 
 const input = { platform: "feishu", expectedRevision: 3 } satisfies Parameters<typeof testNotifyApp>[1];
 const operations: { name: string; timeout: number; suffix: string; invoke: (client: LegalworkServerClient, signal: AbortSignal) => Promise<unknown> }[] = [
+  { name: "item preview", timeout: 30_000, suffix: "/workspaces/matter%2Fone/notify/apps/preview",
+    invoke: (client, signal) => previewNotifyAppMatterSync(client, "matter/one", input, signal) },
+  { name: "single item", timeout: 300_000, suffix: "/workspaces/matter%2Fone/notify/apps/sync-item",
+    invoke: (client, signal) => syncNotifyAppItem(client, "matter/one", { ...input, sourceId: "a".repeat(64), sourceVersion: "b".repeat(64), operation: "event", targetKey: "c".repeat(64) }, signal) },
   { name: "sync", timeout: 300_000, suffix: "/workspaces/matter%2Fone/notify/apps/sync",
     invoke: (client, signal) => syncNotifyAppMatter(client, "matter/one", input, signal) },
   { name: "test", timeout: 45_000, suffix: "/notify/apps/test",

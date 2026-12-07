@@ -4,6 +4,16 @@
   "note": "Source-defined routes and visible settings for the build that bundles this file. Runtime, platform, account and permissions can restrict them.",
   "dialogs": [
     {
+      "id": "lexorder-legal-resources",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/legal-resources-dialog.tsx"
+    },
+    {
+      "id": "lexorder-single-matter-sync",
+      "guide": "24-im-apps-connected.md",
+      "source": "apps/app/src/lexorder/notify/single-sync-dialog.tsx"
+    },
+    {
       "id": "lexorder-content-original",
       "guide": "skills-workflows.md",
       "source": "apps/app/src/lexorder/content-catalog.tsx"
@@ -136,6 +146,16 @@
       "source": "apps/app/src/lexorder/default-legal-context-section.tsx"
     },
     {
+      "id": "lexorder-integration-services",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/integration-services.tsx"
+    },
+    {
+      "id": "lexorder-oa-operations",
+      "guide": "21-oa.md",
+      "source": "apps/app/src/lexorder/oa/oa-operations-page.tsx"
+    },
+    {
       "id": "lexorder-notify-settings",
       "guide": "15-integrations.md",
       "source": "apps/app/src/lexorder/notify-section.tsx"
@@ -154,6 +174,11 @@
       "id": "lexorder-finance",
       "guide": "lexorder-mainland.md",
       "source": "apps/app/src/lexorder/ledger/finance-ledger-page.tsx"
+    },
+    {
+      "id": "lexorder-today",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/lexorder/watch/today-page.tsx"
     },
     {
       "id": "lexorder-billing-settings",
@@ -189,11 +214,6 @@
       "id": "lexorder-ledger",
       "guide": "lexorder-mainland.md",
       "source": "apps/app/src/lexorder/ledger/ledger-page.tsx"
-    },
-    {
-      "id": "lexorder-today",
-      "guide": "lexorder-mainland.md",
-      "source": "apps/app/src/lexorder/watch/today-page.tsx"
     },
     {
       "id": "lexorder-services",

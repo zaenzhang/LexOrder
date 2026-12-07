@@ -261,7 +261,10 @@ type ConflictFocusIntent = {
   ready: boolean;
 };
 
-function Settings({ client }: { client: LegalworkServerClient }) {
+export type OaPresentation = "connection" | "operations";
+
+function Settings({ client, presentation }: { client: LegalworkServerClient; presentation: OaPresentation }) {
+  const operations = presentation === "operations";
   const titleId = useId();
   const queries = useQueryClient();
   const key = oaQueryKey(client);
@@ -312,11 +315,11 @@ function Settings({ client }: { client: LegalworkServerClient }) {
     }
   }
   const settings = useQuery({ queryKey: [...key, "settings"], queryFn: ({ signal }) => getOaSettings(client, signal), refetchOnWindowFocus: false });
-  const mappings = useQuery({ queryKey: [...key, "mappings"], queryFn: ({ signal }) => listOaMappings(client, signal), refetchOnWindowFocus: false });
-  const history = useQuery({ queryKey: [...key, "history"], queryFn: ({ signal }) => getOaHistory(client, signal), refetchOnWindowFocus: false });
-  const conflicts = useQuery({ queryKey: [...key, "conflicts"], queryFn: ({ signal }) => getOaConflicts(client, signal), refetchOnWindowFocus: false });
-  const unmatched = useQuery({ queryKey: [...key, "unmatched"], queryFn: ({ signal }) => getOaUnmatched(client, signal), refetchOnWindowFocus: false });
-  const ledger = useQuery({ queryKey: [...key, "matters"], queryFn: ({ signal }) => getLedger(client, { stage: "", assignee: "", query: "" }, signal), refetchOnWindowFocus: false });
+  const mappings = useQuery({ queryKey: [...key, "mappings"], queryFn: ({ signal }) => listOaMappings(client, signal), refetchOnWindowFocus: false, enabled: !operations });
+  const history = useQuery({ queryKey: [...key, "history"], queryFn: ({ signal }) => getOaHistory(client, signal), refetchOnWindowFocus: false, enabled: operations });
+  const conflicts = useQuery({ queryKey: [...key, "conflicts"], queryFn: ({ signal }) => getOaConflicts(client, signal), refetchOnWindowFocus: false, enabled: operations });
+  const unmatched = useQuery({ queryKey: [...key, "unmatched"], queryFn: ({ signal }) => getOaUnmatched(client, signal), refetchOnWindowFocus: false, enabled: operations });
+  const ledger = useQuery({ queryKey: [...key, "matters"], queryFn: ({ signal }) => getLedger(client, { stage: "", assignee: "", query: "" }, signal), refetchOnWindowFocus: false, enabled: operations });
   async function refreshSync() {
     await Promise.all(["history", "conflicts", "unmatched", "matters"].map(part => queries.invalidateQueries({ queryKey: [...key, part] })));
   }
@@ -384,15 +387,16 @@ function Settings({ client }: { client: LegalworkServerClient }) {
       }}>{cancelRequested ? "正在取消…" : "取消本次等待"}</Button>
     </div>}
     {notice && <p role="status" className={mutedClass}>{notice}</p>}
-    {(settings.isPending || mappings.isPending) && <p role="status">正在读取 OA 设置…</p>}
-    <ErrorNote error={settings.error || mappings.error} />
-    {currentSettings && mappings.data && <SettingsEditor key={currentSettings.revision} client={client} initial={currentSettings}
+    {(settings.isPending || !operations && mappings.isPending) && <p role="status">正在读取 OA 设置…</p>}
+    <ErrorNote error={settings.error || (!operations && mappings.error)} />
+    {!operations && currentSettings && mappings.data && <SettingsEditor key={currentSettings.revision} client={client} initial={currentSettings}
       mappings={mappings.data.mappings} busy={busy} onDirtyChange={setSettingsDirty} onSaved={value => {
         queries.setQueryData([...key, "settings"], value);
         clearFeedback();
         setNotice("OA 设置已保存。");
         void refreshSync();
       }} />}
+    {operations && <>
     {currentSettings && <div className={panelClass}>
       <h3 className="font-medium">手动同步</h3>
       <p className={mutedClass}>数据去向：{currentSettings.baseUrl || "尚未填写 OA 服务地址"}。推送只发送所选映射中的案件字段，并先拉取清单核对冲突；拉取从此 OA 地址读取案件清单。</p>
@@ -441,9 +445,10 @@ function Settings({ client }: { client: LegalworkServerClient }) {
       {history.isPending && <p role="status">正在读取同步记录…</p>}<ErrorNote error={history.error} />
       {history.data && <History records={history.data.records} rows={rows} />}
     </div>
+    </>}
   </section>;
 }
 
-export function OaSettings({ client }: { client: LegalworkServerClient }) {
-  return <Settings key={client.baseUrl + "/" + client.credentialScope} client={client} />;
+export function OaSettings({ client, presentation = "connection" }: { client: LegalworkServerClient; presentation?: OaPresentation }) {
+  return <Settings key={client.baseUrl + "/" + client.credentialScope + "/" + presentation} client={client} presentation={presentation} />;
 }

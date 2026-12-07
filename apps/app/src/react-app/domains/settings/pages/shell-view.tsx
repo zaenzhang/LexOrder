@@ -1,17 +1,5 @@
-import { NotifyAppsSection } from "@/lexorder/notify/apps-section";
-import { NotifySection } from "@/lexorder/notify/notify-section-fixui3a";
-import { MailSettings } from "@/lexorder/mail/mail-settings";
-import { BillingSettingsSection } from "@/lexorder/billing/settings-section";
-import { DestinationsSection } from "@/lexorder/destinations-section";
-import { legalworkServerInfo, openDesktopPath } from "@/app/lib/desktop";
-import { isDesktopRuntime } from "@/app/lib/runtime-env";
 /** @jsxImportSource react */
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
-import type { McpStatusMap } from "@/app/types";
-import { ResearchSourcesSection } from "@/lexorder/research-sources-section";
-import { PacksSection } from "@/lexorder/packs-section";
-import { MatterWatchSettings } from "@/lexorder/watch/watch-settings";
-import { OaSettings } from "@/lexorder/oa/oa-settings-fixui3a";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 
@@ -29,8 +17,6 @@ import {
 import { ProjectDefaultsSection } from "./project-defaults-section";
 import { LanguageSection } from "../appearance/language-section";
 import { DefaultLegalContextSection } from "@/lexorder/default-legal-context-section";
-import { StatuteLibrarySection } from "@/lexorder/statute-library-section";
-import { ModelSourceSection } from "@/lexorder/model-source-section";
 import { ThemeSection } from "../appearance/theme-section";
 import { useShellConfig } from "../../../shell/shell-config";
 import { useLocal } from "@/react-app/kernel/local-provider";
@@ -40,10 +26,8 @@ import { t } from "@/i18n";
 /*  Main view                                                          */
 /* ------------------------------------------------------------------ */
 
-export function ShellCustomizationView({ client = null, workspaceId, connectorStatuses }: {
+export function ShellCustomizationView({ client = null }: {
   client?: LegalworkServerClient | null;
-  workspaceId?: string | null;
-  connectorStatuses?: Readonly<McpStatusMap>;
 }) {
   const { config, update } = useShellConfig();
   const local = useLocal();
@@ -54,21 +38,6 @@ export function ShellCustomizationView({ client = null, workspaceId, connectorSt
       {/* ---- Language ---- carries its own section header and card. */}
       <LanguageSection />
       <DefaultLegalContextSection client={client} />
-      {client && <StatuteLibrarySection client={client} />}
-      {client && <ModelSourceSection client={client} />}
-      {client && <BillingSettingsSection client={client} />}
-      {client && <DestinationsSection
-        client={client}
-        workspaceId={workspaceId ?? undefined}
-        folderHost={isDesktopRuntime() ? { info: legalworkServerInfo, open: openDesktopPath } : undefined}
-      />}
-{client && <ResearchSourcesSection client={client} />}
-{client && workspaceId && <PacksSection client={client} workspaceId={workspaceId} connectorStatuses={connectorStatuses} />}
-      {client && <MatterWatchSettings client={client} />}
-      {client && <OaSettings client={client} />}
-      {client && <NotifySection client={client} />}
-      {client && <NotifyAppsSection client={client} />}
-      {client && <MailSettings client={client} />}
       <ProjectDefaultsSection client={client} />
 
       <NewWindowPreference />
