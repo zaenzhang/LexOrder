@@ -1,5 +1,6 @@
 /** @jsxImportSource react */
 import { openDesktopUrl } from "@/app/lib/desktop";
+import { LEXORDER_APP_NAME } from "@/app/lexorder-brand";
 import { Check, ExternalLink, Loader2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -108,50 +109,60 @@ const kindLabel: Record<ExtensionKind, string> = {
   plugin: "Plugin",
   skill: "Skill",
   "ui-control": "UI Control",
-  extension: "LegalWork Extension",
+  extension: `${LEXORDER_APP_NAME} Extension`,
 };
 
 const kindDesc: Record<ExtensionKind, string> = {
   mcp: "Gives your agent access to external tools and data.",
-  plugin: "Extends LegalWork with additional capabilities managed by your organization.",
+  plugin: `Extends ${LEXORDER_APP_NAME} with additional capabilities managed by your organization.`,
   skill: "A reusable workflow that your agent can execute on demand.",
-  "ui-control": "Allows an external agent to inspect and control LegalWork.",
-  extension: "A LegalWork extension that adds tools, providers, or integrations to your workspace.",
+  "ui-control": `Allows an external agent to inspect and control ${LEXORDER_APP_NAME}.`,
+  extension: `A ${LEXORDER_APP_NAME} extension that adds tools, providers, or integrations to your workspace.`,
 };
 
-const uiControlClientConfig = `{
-  "mcpServers": {
-    "legalwork-ui": {
-      "command": "npx",
-      "args": ["-y", "legalwork-ui-mcp"]
-    }
-  }
-}`;
+const fallbackUiControlCommand = ["npx", "-y", "legalwork-ui-mcp"];
+
+// Examples carry the discovery path, never the bridge token or unrelated credentials.
+function uiControlEnvironment(environment?: Record<string, string>) {
+  const discovery = environment?.LEGALWORK_UI_CONTROL_DISCOVERY;
+  return discovery ? { LEGALWORK_UI_CONTROL_DISCOVERY: discovery } : undefined;
+}
+
+function uiControlClientConfig(command: string[], environment?: Record<string, string>) {
+  const env = uiControlEnvironment(environment);
+  return JSON.stringify({
+    mcpServers: {
+      "legalwork-ui": {
+        command: command[0],
+        args: command.slice(1),
+        ...(env ? { env } : {}),
+      },
+    },
+  }, null, 2);
+}
 
 function uiControlOpencodeConfig(command: string[], environment?: Record<string, string>) {
+  const env = uiControlEnvironment(environment);
   return JSON.stringify({
     mcp: {
       "legalwork-ui": {
         type: "local",
         command,
-        ...(environment ? { environment } : {}),
+        ...(env ? { environment: env } : {}),
         enabled: true,
       },
     },
   }, null, 2);
 }
 
-const fallbackUiControlCommand = ["npx", "-y", "legalwork-ui-mcp"];
-
-const fallbackUiControlOpencodeConfig = `{
-  "mcp": {
-    "legalwork-ui": {
-      "type": "local",
-      "command": ["npx", "-y", "legalwork-ui-mcp"],
-      "enabled": true
-    }
-  }
-}`;
+function uiControlDiscoveryExamples(development: boolean) {
+  const identifier = development ? "com.lexorder.app.dev" : "com.lexorder.app";
+  return [
+    `macOS: ~/Library/Application Support/${identifier}/legalwork-ui-control.json`,
+    `Windows: %APPDATA%\\${identifier}\\legalwork-ui-control.json`,
+    `Linux: $XDG_CONFIG_HOME/${identifier}/legalwork-ui-control.json (~/.config when unset)`,
+  ].join("\n");
+}
 
 /**
  * Strip YAML-like frontmatter from the beginning of a skill content string.
@@ -582,7 +593,9 @@ interface UiControlConnectionDetailsProps {
 function UiControlConnectionDetails(props: UiControlConnectionDetailsProps) {
   "use memo";
 
-  const opencodeConfig = props.launchCommand ? uiControlOpencodeConfig(props.launchCommand, props.environment) : fallbackUiControlOpencodeConfig;
+  const command = props.launchCommand?.length ? props.launchCommand : fallbackUiControlCommand;
+  const clientConfig = uiControlClientConfig(command, props.environment);
+  const opencodeConfig = uiControlOpencodeConfig(command, props.environment);
 
   return (
     <div className="space-y-4">
@@ -605,7 +618,7 @@ function UiControlConnectionDetails(props: UiControlConnectionDetailsProps) {
         </CardHeader>
         <CardContent>
           <pre className="max-h-[180px] overflow-x-auto rounded-xl border border-border p-3 text-xs leading-relaxed text-card-foreground">
-            <code>{uiControlClientConfig}</code>
+            <code>{clientConfig}</code>
           </pre>
         </CardContent>
       </Card>
@@ -629,30 +642,6 @@ function UiControlConnectionDetails(props: UiControlConnectionDetailsProps) {
           <div className="relative overflow-hidden rounded-xl bg-clip-padding before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-xl)-1px)] before:border before:border-border">
             <Table className="text-xs">
               <TableBody>
-                <TableRow className="*:border-border hover:bg-transparent [&>:not(:last-child)]:border-r">
-                  <TableCell className="bg-muted/50 w-40 py-2 text-xs font-medium">
-                    {t("extension_detail.production_discovery")}
-                  </TableCell>
-                  <TableCell className="py-2 whitespace-normal">
-                    <span className="font-mono text-xs break-all">~/Library/Application Support/com.eigenweltlabs.legalwork/legalwork-ui-control.json</span>
-                  </TableCell>
-                </TableRow>
-                <TableRow className="*:border-border hover:bg-transparent [&>:not(:last-child)]:border-r">
-                  <TableCell className="bg-muted/50 py-2 text-xs font-medium">
-                    {t("extension_detail.dev_discovery")}
-                  </TableCell>
-                  <TableCell className="py-2 whitespace-normal">
-                    <span className="font-mono text-xs break-all">~/Library/Application Support/com.eigenweltlabs.legalwork.dev/legalwork-ui-control.json</span>
-                  </TableCell>
-                </TableRow>
-                <TableRow className="*:border-border hover:bg-transparent [&>:not(:last-child)]:border-r">
-                  <TableCell className="bg-muted/50 py-2 text-xs font-medium">
-                    Override
-                  </TableCell>
-                  <TableCell className="py-2 whitespace-normal">
-                    <span className="font-mono text-xs break-all">LEGALWORK_UI_CONTROL_DISCOVERY=/path/to/legalwork-ui-control.json</span>
-                  </TableCell>
-                </TableRow>
                 {props.environment?.LEGALWORK_UI_CONTROL_DISCOVERY ? (
                   <TableRow className="*:border-border hover:bg-transparent [&>:not(:last-child)]:border-r">
                     <TableCell className="bg-muted/50 py-2 text-xs font-medium">
@@ -663,6 +652,30 @@ function UiControlConnectionDetails(props: UiControlConnectionDetailsProps) {
                     </TableCell>
                   </TableRow>
                 ) : null}
+                <TableRow className="*:border-border hover:bg-transparent [&>:not(:last-child)]:border-r">
+                  <TableCell className="bg-muted/50 w-40 py-2 text-xs font-medium">
+                    {t("extension_detail.production_discovery")}
+                  </TableCell>
+                  <TableCell className="py-2 whitespace-normal">
+                    <span className="font-mono text-xs break-all whitespace-pre-line">{uiControlDiscoveryExamples(false)}</span>
+                  </TableCell>
+                </TableRow>
+                <TableRow className="*:border-border hover:bg-transparent [&>:not(:last-child)]:border-r">
+                  <TableCell className="bg-muted/50 py-2 text-xs font-medium">
+                    {t("extension_detail.dev_discovery")}
+                  </TableCell>
+                  <TableCell className="py-2 whitespace-normal">
+                    <span className="font-mono text-xs break-all whitespace-pre-line">{uiControlDiscoveryExamples(true)}</span>
+                  </TableCell>
+                </TableRow>
+                <TableRow className="*:border-border hover:bg-transparent [&>:not(:last-child)]:border-r">
+                  <TableCell className="bg-muted/50 py-2 text-xs font-medium">
+                    Override
+                  </TableCell>
+                  <TableCell className="py-2 whitespace-normal">
+                    <span className="font-mono text-xs break-all">LEGALWORK_UI_CONTROL_DISCOVERY=/path/to/legalwork-ui-control.json</span>
+                  </TableCell>
+                </TableRow>
               </TableBody>
             </Table>
           </div>

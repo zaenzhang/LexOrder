@@ -1,7 +1,7 @@
 {
   "name": "legalwork-ui-mcp",
   "version": "0.1.0",
-  "description": "MCP server for LegalWork UI control — exposes snapshot, actions, and execute as MCP tools",
+  "description": "MCP server for desktop UI control — exposes snapshot, actions, and execute as MCP tools",
   "author": "LegalWork <chris@eigenweltlabs.com>",
   "license": "MIT",
   "type": "module",

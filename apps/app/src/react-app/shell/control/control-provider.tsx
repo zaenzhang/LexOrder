@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import { LEXORDER_APP_NAME } from "@/app/lexorder-brand";
 import { useDocumentControlSessions } from "./document-control-sessions";
 import { createControlOperations, type ControlOperation } from "./control-operations";
 import {
@@ -636,14 +637,14 @@ export function LegalworkRouteControlActions() {
     {
       id: "help.capabilities",
       label: t("control.capabilities"),
-      description: "List the main capabilities of LegalWork.",
+      description: `List the main capabilities of ${LEXORDER_APP_NAME}.`,
       sideEffect: "none",
       execute: () => ({
         capabilities: [
           { id: "browse", label: "Browse the web", description: "Control a browser to navigate, scrape, and automate web tasks." },
           { id: "providers", label: "AI model providers", description: "Connect Anthropic, OpenAI, Google, OpenRouter, Ollama, or other LLM providers." },
           { id: "extensions", label: "MCP extensions", description: "Add MCP servers for Google Workspace, GitHub, databases, and more." },
-          { id: "voice", label: "Voice mode", description: "Talk to LegalWork with real-time voice using OpenAI Realtime." },
+          { id: "voice", label: "Voice mode", description: `Talk to ${LEXORDER_APP_NAME} with real-time voice using OpenAI Realtime.` },
           { id: "files", label: "File management", description: "Read, write, and organize files in your workspace." },
           { id: "code", label: "Write and run code", description: "Generate, edit, and execute code with full tool access." },
           { id: "open-computer-use", label: "Open Computer Use", description: "Control your computer with screenshots and mouse/keyboard actions." },
