@@ -4,7 +4,7 @@ import { readMailDate } from "./mail-date.js";
 
 export type { Address };
 export const MAIL_PARSER_VERSION = "postal-mime@4.0.5";
-export const MAIL_DERIVATION_VERSION = "lexorder-mail-v2-postal-mime-4.0.5";
+export const MAIL_DERIVATION_VERSION = "lexorder-mail-v3-postal-mime-4.0.5";
 export const MAX_MIME_PARTS = 1000;
 
 /** Both the server import and IMAP runtime use the same pinned parser and real node budget. */
@@ -34,12 +34,20 @@ export async function parseMailSource(raw: Uint8Array, maxHeadersSize = 512 * 10
 
 export type AttachmentBytes = { bytes: Buffer; byteStatus: "original" | "converted"; note?: string };
 
-/** No text decoding, charset conversion, newline normalization or re-encoding on binary attachments. */
+export function isCalendarAttachmentMime(mimeType: string): boolean {
+  const type = mimeType.split(";", 1)[0].trim().toLowerCase();
+  return type === "text/calendar" || type === "application/ics";
+}
+
+/** PostalMime normalizes calendar text before returning binary content. */
 export function attachmentBytes(attachment: Attachment): AttachmentBytes {
   if (typeof attachment.content === "string") {
     return { bytes: Buffer.from(attachment.content, attachment.encoding === "base64" ? "base64" : "utf8"),
       byteStatus: "converted", note: "已转换：解析器未返回二进制附件；本文件摘要仅对应转换后的副本，原字节请核对完整 EML。" };
   }
-  if (attachment.content instanceof ArrayBuffer) return { bytes: Buffer.from(attachment.content), byteStatus: "original" };
-  return { bytes: Buffer.from(attachment.content), byteStatus: "original" };
+  const provenance: Pick<AttachmentBytes, "byteStatus" | "note"> = isCalendarAttachmentMime(attachment.mimeType)
+    ? { byteStatus: "converted", note: "已转换：解析器规范化了日历附件的字符集、换行或末尾字节；摘要只对应当前副本，原字节请核对完整 EML。" }
+    : { byteStatus: "original" };
+  if (attachment.content instanceof ArrayBuffer) return { bytes: Buffer.from(attachment.content), ...provenance };
+  return { bytes: Buffer.from(attachment.content), ...provenance };
 }
