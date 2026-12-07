@@ -149,3 +149,4 @@ server现有typecheck脚本先检查帮助生成资源，再执行 `tsc -p tscon
 | 包/事项 | 已接入与结果 | 未接入/原因 | 类型检查 | 测试 |
 | --- | --- | --- | --- | --- |
 | 邮件账号类型（LW-INT11，第1项） | 在 mail/accounts.ts 复用运行时模块已有 MailAccountSummary，为 list() 明确 Promise<MailAccountSummary[]> 返回合同，由数据源约束 destinations.ts 的 account 与 IMAP/SMTP 投影；保持既有 schema 校验与列表逻辑，无新增断言或 any。任务单的 mail/destinations.ts 实际为 lexorder/destinations.ts。 | 不处理 ai、zod、@lexorder/mail-mcp 等缺包 TS2307，也未改包安装/锁文件。 | 静态核对 package exports、schema 类型、accountSummary 返回及消费字段；未运行完整类型检查，PC 依赖恢复后复核。 | 按用户要求不运行测试。 |
+| 模型来源返回类型（LW-INT11，第2项） | readModelSource 在原 schema.parse 后显式返回 mode/mirror/directory 三个必填字段，默认来源分支提前返回；保留原校验、镜像 URL 规范化与默认设置，无断言/any/新增回退值。任务单的 desktop/src 路径实际为 server/src/lexorder/model-mirrors.ts。 | 不放宽 ModelSourceSettings、Zod schema 或 Electron 编译选项，不处理缺包 TS2307。 | 静态核对必填公共类型、schema 转换及 Electron 配置；未运行完整类型检查，PC 依赖恢复后复核。 | 按用户要求不运行测试。 |
