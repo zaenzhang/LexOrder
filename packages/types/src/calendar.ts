@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DeadlineMatterSnapshotSchema } from "./lexorder-legal-context.js";
 
 /** Default only for new inputs without an explicit time zone. */
 export const DEFAULT_CALENDAR_TIME_ZONE = "Asia/Shanghai";
@@ -12,6 +13,7 @@ export const DeadlineCalculationSchema = z.object({
   deadlineDay: CalendarDaySchema, cutoff: z.string(), timeZone: z.string(),
   trace: z.array(z.string()), sources: z.array(z.string()), codeHash: z.string(),
   createdAt: z.iso.datetime(),
+  matterSnapshot: DeadlineMatterSnapshotSchema.optional(),
 });
 export type DeadlineCalculation = z.infer<typeof DeadlineCalculationSchema>;
 

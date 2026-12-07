@@ -42,6 +42,20 @@ export const LegalContextSchema = z.object({
 });
 export type LegalContext = z.infer<typeof LegalContextSchema>;
 
+/** Only facts used by deadline execution belong here; personal defaults and comparison law do not. */
+export const DeadlineMatterSnapshotSchema = z.object({
+  version: z.literal(1),
+  workspaceId: z.string().min(1),
+  forum: LegalJurisdictionSchema,
+  forumDetails: LegalForumDetailsSchema.nullable(),
+  smsFacts: z.object({ caseNumber: z.string(), instance: z.string() }).optional(),
+  serviceRecord: z.object({
+    id: z.string(), documentName: z.string(), method: z.string(),
+    serviceDate: z.iso.date().nullable(), signedDate: z.iso.date().nullable(),
+  }).optional(),
+});
+export type DeadlineMatterSnapshot = z.infer<typeof DeadlineMatterSnapshotSchema>;
+
 export const LegalContextViewSchema = z.object({
   context: LegalContextSchema,
   calculationsNeedingReview: z.array(z.object({ id: z.string(), title: z.string() })),

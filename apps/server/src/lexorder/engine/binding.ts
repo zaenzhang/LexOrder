@@ -8,6 +8,7 @@ import { canonicalFilePath, withFileWriteLocks } from "../../file-write-lock.js"
 import { isMissingFile, projectLexorderPath, readJson, writeJson } from "../json-store.js";
 import { readLegalContext } from "../legal-context-store.js";
 import { readMatterFacts } from "../matter/store.js";
+import { normalizeJurisdictionCode } from "../multi-jurisdiction-schema.js";
 import { enginePaths, prepareEngineHostConfig, validateEngineStoragePaths, type EngineConfiguration, type EngineWorkspace } from "./host-config.js";
 import type { EngineConnection, EngineConnectionFactory } from "./stdio.js";
 
@@ -35,6 +36,26 @@ export type EngineBindingInspection = {
 };
 
 const bindingPath = (workspace: EngineWorkspace) => projectLexorderPath(workspace.path, "lexorder", "engine-binding.json");
+
+const engineJurisdictions = new Map([
+  ["cn-mainland", "cn-mainland"], ["cn-hk", "cn-hk"], ["DE", "de"], ["GB-EW", "uk-ew"],
+  ["EU", "eu"], ["FR", "fr"], ["JP", "jp"], ["SG", "sg"], ["US", "us"], ["US-FED", "us"],
+  ["US-CA", "us-ca"], ["US-NY", "us-ny"], ["US-DE", "us-de"],
+]);
+
+function engineJurisdiction(value: string): string {
+  const mapped = engineJurisdictions.get(normalizeJurisdictionCode(value));
+  if (!mapped) throw new ApiError(422, "lexorder_engine_jurisdiction_unsupported", `本版引擎没有与 ${value} 对应的法域档案，案件原件与历史仍可阅读。`);
+  return mapped;
+}
+
+async function currentEngineJurisdictions(workspace: EngineWorkspace) {
+  const context = await readLegalContext(workspace.path);
+  if (!context.forum) throw new ApiError(422, "lexorder_engine_forum_missing", "本案尚未确认法院地或程序所属地区，不能默认按中国内地建立引擎案卷。请先核对案件资料。");
+  const primaryJurisdiction = engineJurisdiction(context.forum);
+  return { primaryJurisdiction, relatedJurisdictions: [...new Set([...context.governingLaw, ...context.comparative].map(engineJurisdiction))]
+    .filter(id => id !== primaryJurisdiction).sort() };
+}
 
 /** A status read never writes a binding, creates a vault, or starts an engine. */
 export async function inspectEngineBinding(workspace: EngineWorkspace, appDataDir: string): Promise<EngineBindingInspection> {
@@ -65,6 +86,17 @@ export async function inspectEngineBinding(workspace: EngineWorkspace, appDataDi
       || metadata.isSymbolicLink() || !manifest.isFile() || manifest.isSymbolicLink()) {
       return { state: "invalid-binding", binding, message: "本机引擎案卷目录无法读取。" };
     }
+    try {
+      const current = await currentEngineJurisdictions(workspace);
+      const recorded = z.object({ primaryJurisdiction: z.string().min(1), relatedJurisdictions: z.array(z.string()).default([]) })
+        .safeParse(await readJson(join(expected, ".lexorder", "case.json")));
+      if (!recorded.success || recorded.data.primaryJurisdiction !== current.primaryJurisdiction
+        || JSON.stringify([...new Set(recorded.data.relatedJurisdictions)].sort()) !== JSON.stringify(current.relatedJurisdictions)) {
+        return { state: "case-mismatch", binding, message: "当前案件法域与原引擎案卷不一致，须先复核；原案卷与绑定均已保留，不会自动重建。" };
+      }
+    } catch (error) {
+      return { state: "case-mismatch", binding, message: error instanceof ApiError ? error.message : "案件法域暂不可读取，请核对后继续使用原引擎案卷。" };
+    }
     return { state: "ready", binding };
   } catch (error) {
     if (isMissingFile(error)) return { state: "missing-local-case", binding, message: "引擎案卷不在本机" };
@@ -92,8 +124,7 @@ async function exists(path: string): Promise<boolean> {
 }
 
 async function newPending(workspace: EngineWorkspace, caseDir: string, replacesCaseId: string | null): Promise<PendingCreation> {
-  const [facts, context] = await Promise.all([readMatterFacts(workspace.path), readLegalContext(workspace.path)]);
-  const primaryJurisdiction = context.forum ?? "cn-mainland";
+  const [facts, jurisdictions] = await Promise.all([readMatterFacts(workspace.path), currentEngineJurisdictions(workspace)]);
   const createdAt = new Date().toISOString();
   return {
     version: 1, workspaceId: workspace.id, workspaceRoot: await canonicalFilePath(workspace.path),
@@ -101,7 +132,7 @@ async function newPending(workspace: EngineWorkspace, caseDir: string, replacesC
     request: {
       selectionId: randomUUID(), requestId: randomUUID(), notAfter: new Date(Date.now() + 90_000).toISOString(),
       title: workspace.name.trim() || "律迹案件", internalCode: facts.internalNumber?.trim() || facts.caseNumber, causeOfAction: facts.cause.trim() || "待补充",
-      primaryJurisdiction, relatedJurisdictions: [...new Set([...context.governingLaw, ...context.comparative])].filter(id => id !== primaryJurisdiction),
+      ...jurisdictions,
     },
   };
 }
@@ -143,6 +174,11 @@ export async function ensureEngineBinding(input: {
       const parsed = pendingSchema.safeParse(saved);
       if (!parsed.success) throw new ApiError(409, "lexorder_engine_request_invalid", "建案恢复记录无法读取，请保留该文件后检查。");
       pending = parsed.data;
+      const current = await currentEngineJurisdictions(workspace);
+      if (current.primaryJurisdiction !== pending.request.primaryJurisdiction
+        || JSON.stringify(current.relatedJurisdictions) !== JSON.stringify([...pending.request.relatedJurisdictions].sort())) {
+        throw new ApiError(409, "lexorder_engine_context_changed", "本案法域在原建案请求后已改变，请先复核；恢复请求和已有案卷已保留，不会按旧资料新建。");
+      }
       if (pending.workspaceId !== workspace.id || pending.engineCaseDir !== paths.caseDir
         || pending.workspaceRoot !== await canonicalFilePath(workspace.path)) {
         // A case folder move on the same host is safe only while the original request is unchanged.
@@ -194,9 +230,11 @@ export async function ensureEngineBinding(input: {
           pending.profileVersion = null;
         }
         if (pending.profileVersion === null || status.status === "unknown") {
-          const profile = z.object({ version: z.string().min(1) }).parse(await connection.callTool("jurisdiction.get", {
+          let profile: { version: string };
+          try { profile = z.object({ version: z.string().min(1) }).parse(await connection.callTool("jurisdiction.get", {
             id: pending.request.primaryJurisdiction,
-          }));
+          })); }
+          catch { throw new ApiError(422, "lexorder_engine_profile_unavailable", "引擎未提供本案所选法域的可读档案，请核对安装包与法域配置；原请求已保留。"); }
           pending.profileVersion = profile.version;
         }
         await writeJson(paths.requestPath, pending);
@@ -213,6 +251,11 @@ export async function ensureEngineBinding(input: {
         }
       }
       if (!pending.profileVersion) throw new ApiError(409, "lexorder_engine_profile_unknown", "建案记录缺少当时的法域版本，请保留记录并核对。");
+      const current = await currentEngineJurisdictions(workspace);
+      if (current.primaryJurisdiction !== pending.request.primaryJurisdiction
+        || JSON.stringify(current.relatedJurisdictions) !== JSON.stringify([...pending.request.relatedJurisdictions].sort())) {
+        throw new ApiError(409, "lexorder_engine_context_changed", "本案法域在建卷期间已改变，原请求及已生成案卷保留，请先复核后再连接。");
+      }
       const binding: LexorderEngineBinding = {
         version: 1, workspaceId: workspace.id, engineCaseId: caseId(created), engineCaseDir: paths.caseDir,
         createdAt: pending.createdAt, profileVersion: pending.profileVersion,

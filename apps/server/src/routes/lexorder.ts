@@ -34,11 +34,12 @@ import { calendarVisible } from "../calendar/service.js";
 import { calculateCourtFee, CourtFeeInputSchema } from "../lexorder/calc/court-fee.js";
 import { calculateLateInterest, LateInterestInputSchema } from "../lexorder/calc/late-interest.js";
 import {
-  createDateCandidate, listCaseDates, registerDateCandidate, rescheduleDateCandidate,
+  createDateCandidate, listCaseDates, registerDateCandidate, rescheduleDateCandidate, recalculateDateCandidate,
 } from "../lexorder/deadlines/candidates.js";
 import {
-  calculateCnDeadline, CnDeadlineRequestSchema, listCnDeadlineRules,
+  CnDeadlineRequestSchema, listCnDeadlineRules,
 } from "../lexorder/deadlines/service.js";
+import { calculateMatterCnDeadline } from "../lexorder/deadlines/matter-service.js";
 import { scheduleProjectSync } from "../project-sync.js";
 
 import {
@@ -75,7 +76,7 @@ import { listServiceRecords, updateServiceRecord, updateServiceTracking, upsertS
 import { lexorderSettingsPath } from "../lexorder/settings-path.js";
 import { createCourtSmsMatterMatcher } from "../lexorder/sms/match.js";
 import { parseCourtSms } from "../lexorder/sms/parser.js";
-import { assignCourtSms, ingestCourtSms, listUnassignedCourtSms, readCourtSmsInbox, registerCourtSmsCandidate } from "../lexorder/sms/suggestions.js";
+import { assignCourtSms, ingestCourtSms, listUnassignedCourtSms, readCourtSmsInbox, registerCourtSmsCandidate, reviewCourtSmsCandidate } from "../lexorder/sms/suggestions.js";
 import { readLexorderToday, readMatterFeed } from "../lexorder/watch/feed.js";
 
 
@@ -211,7 +212,7 @@ function registerP6Routes(options: RouteOptions) {
     return readCourtSmsInbox(config, workspaces, p6Account(ctx), id);
   });
   register("POST", "/sms/parse", "collaborator", async ctx => {
-    const input = await body(ctx, z.strictObject({ text: smsText, workspaceId: workspaceId.optional() }));
+    const input = await body(ctx, z.strictObject({ text: smsText, workspaceId: workspaceId.optional(), reviewAssignment: z.boolean().optional() }));
     const workspaces = await caseList(ctx);
     if (input.workspaceId) caseById(workspaces, input.workspaceId);
     const result = await ingestCourtSms(config, workspaces, { ...input, account: p6Account(ctx) });
@@ -228,6 +229,10 @@ function registerP6Routes(options: RouteOptions) {
   register("POST", "/sms/register", "collaborator", async ctx => {
     const input = await body(ctx, z.strictObject({ workspaceId, candidateId: z.uuid() }));
     return registerCourtSmsCandidate(config, caseById(await caseList(ctx), input.workspaceId), input.candidateId);
+  });
+  register("POST", "/sms/review", "collaborator", async ctx => {
+    const input = await body(ctx, z.strictObject({ workspaceId, candidateId: z.uuid() }));
+    return reviewCourtSmsCandidate(config, caseById(await caseList(ctx), input.workspaceId), input.candidateId);
   });
   register("POST", "/workspaces/:id/sms/parse", "viewer", async ctx => {
     const workspace = await caseRoute(ctx);
@@ -572,16 +577,21 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
   });
   deadlineRoute("POST", "calculate", async (ctx, workspace, store) => {
     const facts = await input(ctx, CnDeadlineRequestSchema);
-    const result = await calculateCnDeadline({ workspaceId: workspace.id, ...facts }, store);
+    const result = await calculateMatterCnDeadline(workspace, facts, store);
     if (result.status !== "calculated") return result;
     const candidate = await createDateCandidate(workspace.path, {
       workspaceId: workspace.id, ruleId: result.rule.id, triggerDate: result.triggerDate,
       title: result.rule.name, due: result.due, sourceKind: "calculation",
-      sourceId: result.receipt.id, calculatedAt: result.receipt.createdAt, details: result.details,
+      sourceId: result.receipt.id, calculationId: result.receipt.id, matterSnapshot: result.receipt.matterSnapshot,
+      calculatedAt: result.receipt.createdAt, details: result.details,
     });
     return { ...result, candidate };
   });
   deadlineRoute("GET", "candidates", async (_ctx, workspace, store) => listCaseDates(workspace.path, workspace.id, store));
+  deadlineRoute("POST", "candidates/:candidateId/recalculate", async (ctx, workspace, store) => {
+    const facts = await input(ctx, CnDeadlineRequestSchema);
+    return recalculateDateCandidate(workspace.path, workspace.id, candidateId(ctx), store, facts);
+  });
   deadlineRoute("POST", "candidates/:candidateId/register", async (ctx, workspace, store) => {
     const result = await registerDateCandidate(workspace.path, workspace.id, candidateId(ctx), store);
     notifyCalendarChange();

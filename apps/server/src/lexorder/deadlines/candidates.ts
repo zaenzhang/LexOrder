@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { CalendarItem } from "@legalwork/types/calendar";
+import type { CalendarItem, DeadlineCalculation } from "@legalwork/types/calendar";
 import {
   CN_DEADLINE_TIME_ZONE,
   DateCandidateInputSchema,
@@ -18,6 +18,9 @@ import type { CalendarStore } from "../../calendar/store.js";
 import { ApiError } from "../../errors.js";
 import { withFileWriteLock } from "../../file-write-lock.js";
 import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
+import { assertMatterDeadlineReceiptCurrent, calculateMatterCnDeadline, matterDeadlineReceiptReviewer, receiptCalendarItem } from "./matter-service.js";
+import { assertDeadlineSnapshotCurrent, deadlineMatterSnapshotReader, withDeadlineMatter, type DeadlineMatterSource } from "./matter-context.js";
+import { CnDeadlineRequestSchema, type CnDeadlineInput } from "./service.js";
 
 const CandidateFileSchema = z.object({
   version: z.literal(1),
@@ -65,12 +68,13 @@ function nativeItem(store: CalendarStore, workspaceId: string, id: string): Cale
 
 function matchesSource(candidate: DateCandidate, item: CalendarItem): boolean {
   const source = item.provenance;
-  if (source.kind === "calculated") return candidate.sourceKind === "calculation" && source.calculation.id === candidate.sourceId;
+  if (source.kind === "calculated") return source.calculation.id === (candidate.calculationId ?? (candidate.sourceKind === "calculation" ? candidate.sourceId : undefined));
   return source.kind === "manual" && source.source === candidate.sourceId;
 }
 
 function linkedTo(candidate: DateCandidate, item: CalendarItem): boolean {
-  return candidate.calendarItemId === item.id || (nativeId(candidate.dedupeKey) === item.id && matchesSource(candidate, item));
+  return candidate.calendarItemId === item.id || (matchesSource(candidate, item)
+    && (nativeId(candidate.dedupeKey) === item.id || item.provenance.kind === "calculated"));
 }
 
 function assertNativeDeadline(item: CalendarItem): asserts item is CalendarItem & { start: string } {
@@ -123,7 +127,8 @@ export async function listCaseDates(root: string, workspaceId: string, store: Ca
     const byItem = new Map<string, DateCandidate[]>();
     const pending: DateCandidate[] = [];
     for (const candidate of candidates) {
-      const item = items.get(candidate.calendarItemId ?? nativeId(candidate.dedupeKey));
+      const receiptId = candidate.calculationId ?? (candidate.sourceKind === "calculation" ? candidate.sourceId : undefined);
+      const item = items.get(candidate.calendarItemId ?? nativeId(candidate.dedupeKey)) ?? (receiptId ? receiptCalendarItem(store, workspaceId, receiptId) : undefined);
       if (item && linkedTo(candidate, item)) {
         const linked = { ...candidate, calendarItemId: item.id };
         byItem.set(item.id, [...(byItem.get(item.id) ?? []), linked]);
@@ -149,10 +154,30 @@ export async function listCaseDates(root: string, workspaceId: string, store: Ca
         candidate,
       });
     }
+    const reviewed = await reviewCandidateStates(root, workspaceId, pending, store);
     return {
-      candidates: pending.sort((a, b) => a.due.localeCompare(b.due) || b.createdAt.localeCompare(a.createdAt)),
+      candidates: reviewed.sort((a, b) => a.due.localeCompare(b.due) || b.createdAt.localeCompare(a.createdAt)),
       registered: registered.sort((a, b) => a.date.localeCompare(b.date) || a.calendarItemId.localeCompare(b.calendarItemId)),
     };
+  });
+}
+
+export async function reviewCandidateStates(root: string, workspaceId: string, candidates: DateCandidate[], store: CalendarStore): Promise<DateCandidate[]> {
+  if (!candidates.length) return [];
+  const workspace = { path: root, id: workspaceId };
+  return withDeadlineMatter(workspace, async () => {
+    const readSnapshot = deadlineMatterSnapshotReader(workspace), checkReceipt = matterDeadlineReceiptReviewer(workspace, readSnapshot);
+    return Promise.all(candidates.map(async candidate => {
+      try {
+        const calculationId = candidate.calculationId ?? (candidate.sourceKind === "calculation" ? candidate.sourceId : undefined);
+        if (calculationId) await checkReceipt(store.calculation(workspaceId, calculationId));
+        else await assertDeadlineSnapshotCurrent(workspace, candidate.matterSnapshot, readSnapshot);
+        return { ...candidate, reviewRequired: false, reviewReason: null };
+      } catch (error) {
+        if (!(error instanceof ApiError)) throw error;
+        return { ...candidate, reviewRequired: true, reviewReason: error.message };
+      }
+    }));
   });
 }
 
@@ -160,12 +185,18 @@ export async function registerDateCandidate(
   root: string, workspaceId: string, candidateId: string, store: CalendarStore,
 ): Promise<RegisterDeadlineResult> {
   const path = await candidatePath(root);
-  return withFileWriteLock(path, async () => {
+  return withFileWriteLock(path, () => withDeadlineMatter({ path: root, id: workspaceId }, async () => {
     const candidates = await readCandidates(path);
     const candidate = findCandidate(candidates, workspaceId, candidateId);
+    const receiptId = candidate.calculationId ?? (candidate.sourceKind === "calculation" ? candidate.sourceId : undefined);
     const id = candidate.calendarItemId ?? nativeId(candidate.dedupeKey);
-    const existing = nativeItem(store, workspaceId, id);
-    const calculationId = candidate.sourceKind === "calculation" && !candidate.history.length ? candidate.sourceId : undefined;
+    const existing = nativeItem(store, workspaceId, id) ?? (receiptId ? receiptCalendarItem(store, workspaceId, receiptId) : undefined);
+    if (existing && !linkedTo(candidate, existing)) throw new ApiError(409, "lexorder_calendar_link_conflict", "同一日期已有另一来源的期限，请先核对原条目，不能将当前候选冒充其来源。");
+    if (!existing) {
+      if (receiptId) await assertMatterDeadlineReceiptCurrent({ path: root, id: workspaceId }, store.calculation(workspaceId, receiptId));
+      else await assertDeadlineSnapshotCurrent({ path: root, id: workspaceId }, candidate.matterSnapshot);
+    }
+    const calculationId = !candidate.history.length ? receiptId : undefined;
     const item = existing ?? store.create(workspaceId, {
       kind: "deadline", title: candidate.title, start: candidate.due, timeZone: candidate.timeZone,
       description: describeCandidate(candidate), source: candidate.sourceId, reason: candidate.history.at(-1)?.reason,
@@ -179,6 +210,48 @@ export async function registerDateCandidate(
       await writeCandidates(path, candidates);
     }
     return { candidate, calendarItemId: item.id, registeredDate: item.start, timeZone: item.timeZone, reused: existing !== undefined };
+  }));
+}
+
+/** Review is explicit and retains the old receipt; reading an old candidate never upgrades it. */
+export async function recalculateDateCandidate(
+  root: string, workspaceId: string, candidateId: string, store: CalendarStore, override?: Omit<CnDeadlineInput, "workspaceId">,
+  sourceOverride?: DeadlineMatterSource,
+) {
+  const path = await candidatePath(root);
+  return withFileWriteLock(path, async () => {
+    const candidates = await readCandidates(path);
+    const candidate = findCandidate(candidates, workspaceId, candidateId);
+    const registered = nativeItem(store, workspaceId, candidate.calendarItemId ?? nativeId(candidate.dedupeKey));
+    if (registered && linkedTo(candidate, registered)) throw new ApiError(409, "lexorder_deadline_already_registered", "这条期限已经登记，请在本案日历保留原条目并通过重新计算回执改期。");
+    const receiptId = candidate.calculationId ?? (candidate.sourceKind === "calculation" ? candidate.sourceId : undefined);
+    let previous: DeadlineCalculation | undefined;
+    try { previous = receiptId ? store.calculation(workspaceId, receiptId) : undefined; }
+    catch (error) { if (!(error instanceof ApiError) || error.code !== "calculation_not_found") throw error; }
+    const originalFacts = CnDeadlineRequestSchema.parse({
+      ruleId: typeof previous?.input.requestedRuleId === "string" ? previous.input.requestedRuleId : candidate.ruleId,
+      triggerDate: candidate.triggerDate, options: previous?.input.options,
+    });
+    const facts = CnDeadlineRequestSchema.parse({ ...originalFacts, ...override });
+    if (candidate.sourceKind === "sms" && !candidate.matterSnapshot?.serviceRecord && !sourceOverride?.serviceRecordId) {
+      throw new ApiError(409, "lexorder_deadline_sms_review_required", "旧短信候选尚未绑定送达事实，请从原短信的“核对并重新计算”继续。");
+    }
+    const result = await calculateMatterCnDeadline({ path: root, id: workspaceId }, facts, store, {
+      serviceRecordId: sourceOverride?.serviceRecordId ?? candidate.matterSnapshot?.serviceRecord?.id, sms: candidate.sourceKind === "sms",
+    });
+    if (result.status !== "calculated") return result;
+    candidate.reviewHistory = [...candidate.reviewHistory ?? [], { reviewedAt: new Date().toISOString(), due: candidate.due,
+      calculationId: receiptId, matterSnapshot: candidate.matterSnapshot }];
+    candidate.ruleId = result.rule.id; candidate.triggerDate = result.triggerDate; candidate.due = result.due;
+    candidate.title = result.rule.name; candidate.calculationId = result.receipt.id;
+    if (candidate.sourceKind === "calculation") candidate.sourceId = result.receipt.id;
+    candidate.matterSnapshot = result.receipt.matterSnapshot; candidate.details = result.details;
+    candidate.calculatedAt = result.receipt.createdAt; candidate.updatedAt = new Date().toISOString();
+    candidate.reviewRequired = false; candidate.reviewReason = null;
+    // Recalculation replaces a pending manual override with a new tested receipt.
+    candidate.history = [];
+    await writeCandidates(path, candidates);
+    return { ...result, candidate };
   });
 }
 

@@ -1,6 +1,4 @@
-import { calendarDefaultTimeZone } from "../calendar/time-zone.js";
-import { importCnCalendar } from "../lexorder/calendar-import.js";
-import { readLegalContext } from "../lexorder/legal-context-store.js";
+import { calendarDefaultTimeZone, calendarImportDefaultTimeZone } from "../calendar/time-zone.js";
 import { prepareFormLinks } from "../back-office/native-links.js";
 import { calculationScript, runPythonCalculation } from "../calculations/python-runner.js";
 import type { DocumentPreparation } from "../document-preparation/service.js";
@@ -25,10 +23,12 @@ import { addRoute, type RequestContext, type Route } from "./registry.js";
 import { calendarStore } from "../calendar/store.js";
 import { globalCalendarOccurrences, calendarExport, calendarOccurrences, calendarVisible, collectCalendarReminders, datedTasks } from "../calendar/service.js";
 import { DEADLINE_SKILLS } from "../calendar/deadline-rules.js";
-import { calculateWithSkill, DEADLINE_CODE_HASH, ensureDeadlineSkills } from "../calendar/skills.js";
+import { DEADLINE_CODE_HASH, ensureDeadlineSkills } from "../calendar/skills.js";
 import { announceSyncChange } from "../app-sync-events.js";
 import { scheduleProjectSync } from "../project-sync.js";
 import { calendarSubscription, changeCalendarSubscription } from "../calendar/subscriptions.js";
+import { calculateMatterSkillDeadline, assertMatterDeadlineReceiptCurrent, isMatterDeadlineReceipt, matterDeadlineReceiptReviewer, receiptCalendarItem } from "../lexorder/deadlines/matter-service.js";
+import { withDeadlineMatter } from "../lexorder/deadlines/matter-context.js";
 
 export function registerCalendarRoutes(options: {
   preparation: DocumentPreparation;
@@ -81,8 +81,7 @@ export function registerCalendarRoutes(options: {
     sessions: (await options.listSessions(workspace, ctx.url.searchParams.get("search")?.slice(0, 255))).filter(session => resolve(session.directory) === resolve(workspace.path)).map(({ id, title }) => ({ id, title })) }));
   route("POST", "/calculate", async (ctx, workspace) => {
     const input = z.strictObject({ skill: z.string(), input: z.unknown() }).parse(await body(ctx));
-    const result = await calculateWithSkill(workspace, input.skill, input.input);
-    return { calculation: (await calendarStore(config)).recordCalculation(workspace.id, result, result.codeHash) };
+    return { calculation: await calculateMatterSkillDeadline(workspace, input.skill, input.input, await calendarStore(config)) };
   });
   route("POST", "/run", async (ctx, workspace) => {
     const input = z.object({ skill: z.string().min(1), input: z.record(z.string(), z.unknown()) }).parse(await body(ctx));
@@ -101,20 +100,46 @@ export function registerCalendarRoutes(options: {
   route("POST", "/presentations/:presentation/decision", async (ctx, workspace) => {
     const { action } = z.object({ action: z.enum(["save", "reject", "acknowledge"]) }).parse(await body(ctx));
     const store = await calendarStore(config), card = store.presentation(workspace.id, ctx.params.presentation);
+    const decide = async () => {
     if (action === "save" && card.state !== "saved") {
+      const reviewReceipt = matterDeadlineReceiptReviewer(workspace);
+      for (const id of new Set(card.runs.flatMap(run => run.results.map(result => result.calculationId)))) {
+        const receipt = store.calculation(workspace.id, id);
+        if (isMatterDeadlineReceipt(receipt)) await reviewReceipt(receipt);
+      }
       await validatePresentationSources(workspace, card.sources);
       await validateCalendarLinks(workspace, { attachmentPaths: card.sources.map(source => source.path), sessionIds: card.sessionId ? [card.sessionId] : [] }, undefined, options.getSession);
     }
     return { presentation: store.decidePresentation(workspace.id, card.id, action) };
+    };
+    return action === "save" && card.state !== "saved" ? withDeadlineMatter(workspace, decide) : decide();
   });
   route("POST", "", async (ctx, workspace) => {
     const { calculationId, backOfficeLinks, id, ...input } = await body(ctx);
+    const create = async () => {
     await validateCalendarLinks(workspace, CalendarCreateRequestSchema.parse(input), undefined, options.getSession);
     if (Array.isArray(input.taskIds)) { const tasks = await datedTasks(config, workspace.id); if (input.taskIds.some(id => !tasks.some(task => task.id === id))) throw new ApiError(400, "calendar_task_link", "Link only tasks in this project."); }
     const links = await prepareFormLinks(config, backOfficeLinks, "deadline", workspace.id);
-    const item = (await calendarStore(config)).create(workspace.id, input, z.uuid().optional().parse(calculationId), undefined, z.uuid().optional().parse(id), links?.write, input.timeZone === undefined && calculationId === undefined ? await calendarDefaultTimeZone(workspace) : undefined);
+    const store = await calendarStore(config);
+    let itemId = z.uuid().optional().parse(id);
+    if (typeof calculationId === "string") {
+      const receipt = store.calculation(workspace.id, calculationId);
+      if (isMatterDeadlineReceipt(receipt)) {
+        const existing = receiptCalendarItem(store, workspace.id, calculationId);
+        if (existing && itemId !== undefined && itemId !== existing.id) throw new ApiError(409, "lexorder_deadline_already_registered", "该回执已登记到本案日历，请打开原条目，不能换编号再次登记。");
+        if (!existing) await assertMatterDeadlineReceiptCurrent(workspace, receipt);
+        itemId ??= existing?.id ?? receipt.id;
+      }
+    }
+    const defaultZone = input.timeZone === undefined && calculationId === undefined
+      ? (itemId ? store.list(workspace.id, true).find(item => item.id === itemId)?.timeZone : undefined)
+        ?? await calendarDefaultTimeZone(workspace, input.kind === "event" ? "ordinary" : "deadline")
+      : undefined;
+    const item = store.create(workspace.id, input, z.uuid().optional().parse(calculationId), undefined, itemId, links?.write, defaultZone);
     links?.committed();
     return { item };
+    };
+    return calculationId === undefined ? create() : withDeadlineMatter(workspace, create);
   });
   route("POST", "/import", async (ctx, workspace) => {
     const input = z.strictObject({
@@ -122,10 +147,9 @@ export function registerCalendarRoutes(options: {
       timeZone: z.string().optional(), revisions: z.record(z.string(), z.number().int()).default({}),
     }).parse(await body(ctx));
     const store = await calendarStore(config);
-    if (input.timeZone === undefined && (await readLegalContext(workspace.path)).forum === "cn-mainland") {
-      return { items: importCnCalendar(store, workspace.id, input) };
-    }
-    return { items: store.import(workspace.id, input.ical, input.source, input.revisions, input.timeZone, input.timeZone === undefined ? await calendarDefaultTimeZone(workspace) : undefined) };
+    const defaultZone = input.timeZone === undefined ? await calendarImportDefaultTimeZone(workspace, input.ical,
+      new Set(store.list(workspace.id, true).map(item => item.uid))) : undefined;
+    return { items: store.import(workspace.id, input.ical, input.source, input.revisions, input.timeZone, defaultZone) };
   });
 
   for (const method of ["GET", "POST"]) route(method, "/drafts/:draft", async (ctx, workspace) => {
@@ -149,12 +173,19 @@ export function registerCalendarRoutes(options: {
   route("GET", "/:item/history", async (ctx, workspace) => ({ history: (await calendarStore(config)).history(workspace.id, ctx.params.item) }));
   route("PATCH", "/:item", async (ctx, workspace) => {
     const { backOfficeLinks, ...input } = await body(ctx);
+    const patch = async () => {
     await validateCalendarLinks(workspace, CalendarPatchSchema.parse(input), (await calendarStore(config)).get(workspace.id, ctx.params.item), options.getSession);
     if (Array.isArray(input.taskIds)) { const tasks = await datedTasks(config, workspace.id); if (input.taskIds.some(id => !tasks.some(task => task.id === id))) throw new ApiError(400, "calendar_task_link", "Link only tasks in this project."); }
     const links = await prepareFormLinks(config, backOfficeLinks, "deadline", workspace.id);
+    if (typeof input.calculationId === "string") {
+      const receipt = (await calendarStore(config)).calculation(workspace.id, input.calculationId);
+      if (isMatterDeadlineReceipt(receipt)) await assertMatterDeadlineReceiptCurrent(workspace, receipt);
+    }
     const item = (await calendarStore(config)).patch(workspace.id, ctx.params.item, input, links?.write);
     links?.committed();
     return { item };
+    };
+    return input.calculationId === undefined ? patch() : withDeadlineMatter(workspace, patch);
   });
   for (const restore of [false, true]) route("POST", `/:item/${restore ? "restore" : "delete"}`, async (ctx, workspace) => {
     const { revision } = z.strictObject({ revision: z.number().int().nonnegative() }).parse(await body(ctx)); return { item: (await calendarStore(config)).remove(workspace.id, ctx.params.item, revision, restore) };

@@ -26,8 +26,8 @@ async function exercise(scenario: string) {
     calendarVisible: async () => visible, globalCalendarOccurrences: unexpected, calendarExport: unexpected,
     calendarOccurrences: unexpected, collectCalendarReminders: unexpected, datedTasks: unexpected,
   }));
-  mock.module("./deadline-rules.js", () => ({ DEADLINE_SKILLS: [] }));
-  mock.module("./skills.js", () => ({ calculateWithSkill: unexpected, DEADLINE_CODE_HASH: "synthetic", ensureDeadlineSkills: async () => {} }));
+  mock.module("./deadline-rules.js", () => ({ DEADLINE_SKILLS: [], DEADLINE_RULE_VERSION: "synthetic", DeadlineInputSchema: z.unknown() }));
+  mock.module("./skills.js", () => ({ calculateWithSkill: unexpected, reviewedDeadlineCodeHash: unexpected, DEADLINE_CODE_HASH: "synthetic", ensureDeadlineSkills: async () => {} }));
   mock.module("../app-sync-events.js", () => ({ announceSyncChange: () => { changes.push("announce"); } }));
   mock.module("../project-sync.js", () => ({ scheduleProjectSync: () => { changes.push("schedule"); } }));
   mock.module("./subscriptions.js", () => ({ calendarSubscription: unexpected, changeCalendarSubscription: unexpected }));
