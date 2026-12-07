@@ -85,6 +85,8 @@
 - **影响：** 新增的一步式发行准备入口在主要 Windows 平台不可用；手动运行既有打包命令或只处理现成产物不受此路径影响。没有据此断言已部署应用无法启动。
 - **建议：** Windows 分支用显式 `cmd.exe`（或项目已有的安全包管理器启动工具）执行固定 pnpm 命令，正确引用路径；也可直接用 Node 启动已解析的 pnpm JS 入口。不要把用户输入拼入 shell 命令。POSIX 分支可保留原生 argv。
 
+**后续复核：已关闭。** BRAND-A `c6d8d388fbe3d2eb1e05d4f63889645627c5a6a0` 的 [lexorder-release.mjs:32–36](https://github.com/zaenzhang/Lexorder-lw/blob/c6d8d388fbe3d2eb1e05d4f63889645627c5a6a0/scripts/release/lexorder-release.mjs#L32-L36) 改为显式 ComSpec/cmd.exe，以固定 pnpm 命令启动；tag 和资产目录没有拼入命令串，cwd 独立传递。原 Windows 触发链静态闭合，未在 Windows 运行打包。
+
 ### B6-02 / P2：发行清单会混入其他版本的更新 manifest
 
 - **归属提交／固定证据：** `992aa82e357324bd200e2b95d587df7c08393c5b`；[scripts/release/lexorder-release.mjs:37–47](https://github.com/zaenzhang/Lexorder-lw/blob/992aa82e357324bd200e2b95d587df7c08393c5b/scripts/release/lexorder-release.mjs#L37-L47)、[scripts/release/lexorder-release.mjs:51–74](https://github.com/zaenzhang/Lexorder-lw/blob/992aa82e357324bd200e2b95d587df7c08393c5b/scripts/release/lexorder-release.mjs#L51-L74)。
@@ -93,6 +95,8 @@
 - **影响：** 若按该新脚本给出的文件列表发布，更新器可能看不到新版本，或读取旧版本 manifest 后下载未包含的旧资产。多平台分批构建或复用产物目录时尤其容易触发；本轮没有发生真实发布。
 - **建议：** 收录前解析 manifest，要求版本与目标 tag 一致，并核对全部更新资产引用属于本次实际产物及其摘要；有不匹配应明确拒绝或排除并报告，不能把“目录中有 latest 文件”等同于“本版本有有效更新清单”。
 - **已排除：** [apps/desktop/electron-builder.lexorder.yml:7–11](https://github.com/zaenzhang/Lexorder-lw/blob/992aa82e357324bd200e2b95d587df7c08393c5b/apps/desktop/electron-builder.lexorder.yml#L7-L11) 的 `lexorder-${os}-${arch}-${version}.${ext}` 与安装器过滤匹配；本问题是 manifest 归属遗漏，不是产物命名不匹配。
+
+**后续复核：部分关闭，P2 保留。** `c6d8d388fbe3d2eb1e05d4f63889645627c5a6a0` 的 [lexorder-release.mjs:47–52](https://github.com/zaenzhang/Lexorder-lw/blob/c6d8d388fbe3d2eb1e05d4f63889645627c5a6a0/scripts/release/lexorder-release.mjs#L47-L52) 已按 version 过滤，原“1.2.2 混入 1.2.3”的例子已被排除；但仍不读取 path/files[].url，也不核对实际资产集合。剩余合成例：目录只有 `lexorder-win-x64-1.2.3.exe`，却有同版 `latest-mac.yml` 指向缺失的 `lexorder-mac-arm64-1.2.3.zip`；该 manifest 仍被收录。相同 version 的旧产品前缀引用也能通过。故“manifest 属于本次实际发行产物”尚未闭环；不把已修复的异版触发继续当作当前状态。
 
 ### B6-03 / P2：收费冲突帮助把部分表单引向不存在的重载按钮
 
@@ -207,3 +211,5 @@ INT9 `4a57c21b9e536c83f35333e9a177e06953610e97` 到达后，已重新核对全�
 - 2026-12-07：完成 §6；已追入 `4a57c21` 与 `894489a`，UI3B 十二项和 SH-01 静态关闭；连同 §5 已逐条覆盖 UI-REVIEW-3 全部22项。下一节：DOCS2/3、品牌汇总与最终截止。
 
 - 2026-12-07：完成 §7.1–7.2；DOCS2 导航/帮助及 UIREVIEW2 六组增补静态闭合。DOCS3 等 INT9 第五项到达后按新增差异核对；继续品牌汇总与最终截止。
+
+- 2026-12-07：追入 BRAND-A `c6d8d388`；B6-01 静态已关闭，B6-02 异版过滤已修但资产引用归属仍未校验，更新为部分关闭。保留初次发现的证据和后续复核，未执行包装器。
