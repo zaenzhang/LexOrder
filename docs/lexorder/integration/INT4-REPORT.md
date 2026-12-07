@@ -17,6 +17,8 @@
 
 | P10B | 引擎类型出口、两处连接投影、六路由/三工具、状态面板及插件去重、180 秒等待、三语/帮助登记已接入；同时接通 FIXB3E 所需共用登记/撤销/关闭生命周期。 | 无共享接线遗漏；真实引擎/Goose 与跨平台进程树验收未执行。 | 待三端统一检查；13 个 TS/TSX 语法诊断为 0。 | docs:generate / docs:check 通过（126 files）；运行时/MCP 相关测试在收尾执行。 |
 
+| P9BW（LW-INT5） | 已接入 Word→WPS 构建顺序、独立开发/类型检查命令、WPS 根静态服务与帮助/屏幕登记；同步现第 20 章及帮助副本。 | 无共享接线遗漏；真实 WPS 安装、字体和下载仍待宿主验收。 | 三端类型检查按 INT5 单留给下轮。 | `bun test apps/server/src/office-connection.test.ts apps/server/src/word-addin-shell.test.ts apps/server/src/word-addin-wps.test.ts apps/app/tests/wps-addin-host.test.ts`：17 pass / 0 fail；`pnpm docs:generate`、`pnpm docs:check` 通过（126 files）。 |
+
 ## 验证与边界
 
 - 使用合成测试材料；不上传真实案件材料，不调用真实邮箱、OA、企业群或模型执行。

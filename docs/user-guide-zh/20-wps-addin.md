@@ -1,6 +1,6 @@
 # 20 · 在 WPS 文字中使用律迹
 
-**本轮核对状态：**本章是独立 WPS 加载项的使用说明。仓库已有侧边栏组件，主应用尚未提供 WPS 一键安装入口；构建、服务端分发及 WPS 清单部署仍需由维护者接入。安装包中是否可用，应以实际部署为准。不要把本章与[Word/WPS 转 PDF](04-evidence.md#wordwps-转-pdf)或[外部打开文档](15-integrations.md)混为同一功能。
+**本轮核对状态：**本章是独立 WPS 加载项的使用说明。WPS 侧边栏已接入构建和本机静态服务，主应用尚未提供 WPS 一键安装入口；维护者仍需完成目标电脑的 WPS 清单部署。安装包中是否可用，应以实际部署为准。不要把本章与[Word/WPS 转 PDF](04-evidence.md#wordwps-转-pdf)或[外部打开文档](15-integrations.md)混为同一功能。
 
 律迹 WPS 加载项把「选模板」「套版式」「核对引文」放在 WPS 文字的侧边栏中。文书使用律迹当前案件的模板、版式和已保存信息；引文核对使用律迹已有的法规库和核对接口。
 
@@ -8,7 +8,7 @@
 
 ## 一、安装与启用
 
-本版由维护者部署加载项资源和安装入口。维护者应先按 [WPS 加载项集成说明](https://github.com/zaenzhang/Lexorder-lw/blob/main/docs/lexorder/integration/INTEGRATION-P9BW.md) 完成构建接入，将加载项发布在本机律迹服务的 `/word-addin/wps/` 下，并提供与当前 WPS 版本匹配的安装页面。
+本版由维护者部署加载项资源和安装入口。维护者应先按 [WPS 加载项集成说明](https://github.com/zaenzhang/Lexorder-lw/blob/main/docs/lexorder/integration/INTEGRATION-P9BW.md) 构建加载项，将加载项发布在本机律迹服务的 `/word-addin/wps/` 下，并提供与当前 WPS 版本匹配的安装页面。
 
 普通用户按以下步骤启用：
 

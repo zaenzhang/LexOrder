@@ -294,6 +294,11 @@
       "id": "project-field-settings",
       "guide": "projects-sharing.md",
       "source": "apps/app/src/react-app/domains/workspace/project-metadata.tsx"
+    },
+    {
+      "id": "lexorder-wps-addin",
+      "guide": "20-wps-addin.md",
+      "source": "apps/app/src/lexorder/wps-addin/wps-addin-root.tsx"
     }
   ],
   "routes": [
