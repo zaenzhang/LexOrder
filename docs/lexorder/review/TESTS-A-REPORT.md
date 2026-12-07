@@ -41,6 +41,17 @@
 
 采用仓库现有 DOCX 模板并填入合成资料，不运行模板生成器；`fflate` 是既有依赖。临时案件及设置独立创建并清理。断言使用独立金额预期值，未调用同一函数生成预期；只静态核对，未运行。
 
+### P9AM · 邮箱与微信（46 项）
+
+| 新文件（相对 `apps/server/src/lexorder/`） | 展开后项数 | 关键路径 |
+| --- | ---: | --- |
+| `mail/bridge.test.ts` | 12 | 回环桥认证转发、禁止缓存、缺失/错误凭据与浏览器 Origin、路由/请求体错误、发送不确定性及错误脱敏、4 个并发与第 5 个限流、容量恢复、跨案件 capability 隔离与独立关闭。 |
+| `mail/import.test.ts` | 7 | EML 并发幂等与人工编辑保留、同原信跨案来源隔离、非规范 base64、HTML-only 原文保留、无时区日期待核、同长度原信篡改与丢失错误。 |
+| `wechat/parse.test.ts` | 15 | CRLF/行号/多行正文、时间与时区、正文日期不误拆、JSON 别名及秒/毫秒时间戳、未知身份/媒体、无效格式/日期、转发深度 8/9、记录数 10000/10001、XML 外部实体拒绝及来源绑定。 |
+| `wechat/import.test.ts` | 12 | 粘贴/UTF-16 原件顺序与字节保留、材料根/支持根分离、并发幂等与人工编辑、跨案件、索引恢复、损坏元数据/manifest 冲突、格式/图片/空输入/文件数边界、文件导入预取消、PDF 渲染失败降级及 HTML 转义。 |
+
+回环桥仅监听临时 `127.0.0.1` 端口并使用合成 handler，不连接 IMAP/SMTP 或真实邮箱；其余写盘数据在临时案件中创建并清理。按源码对照时区契约（无 zone 与 RFC5322 `-0000` 不混同）、异步失败清理及并发校验。两名执行者交叉静态复核，无已确认的阻塞性测试错误；未运行。
+
 ### P11ARB / P11MJ · 机构资料与统一法律环境保存（32 项）
 
 - 新增 `apps/server/src/lexorder/arbitration/reference-data.test.ts`（8 项）：全部使用独立临时资源包，覆盖机构别名/区域/类型筛选、严格查询边界、全局重复规则 ID、待核版本说明、坏/缺目录、术语复核追溯、重复/悬空复核及并发读取隔离。
@@ -62,19 +73,34 @@
 
 ## 3. 以后统一运行的命令
 
-最终文件清单确定后追加精确命令。本任务没有执行这些命令。
+以下命令使用仓库现有 server runner 的独立文件 worker，避免既有邮件测试的模块替身污染其他文件。本任务没有执行这些命令，也未准备或安装运行依赖。
+
+邮件运行时经 `@lexorder/mail-mcp` 的 `dist/runtime.mjs` 导出。统一运行时先按现有工作区流程准备依赖和生成资源，并执行以下前置构建（本任务未执行）：
+
+```bash
+pnpm --filter @lexorder/mail-mcp build
+```
 
 从仓库根目录，在 Zhang 批准后执行：
 
 ```bash
 pnpm --filter legalwork-server test src/lexorder/billing/fee-arrangements.test.ts src/lexorder/billing/fapiao.test.ts src/lexorder/billing/reconciliation.test.ts src/lexorder/billing/contingency.test.ts src/lexorder/billing/service.test.ts
+pnpm --filter legalwork-server test src/lexorder/mail/bridge.test.ts src/lexorder/mail/import.test.ts src/lexorder/wechat/parse.test.ts src/lexorder/wechat/import.test.ts
 pnpm --filter legalwork-server test src/lexorder/arbitration/reference-data.test.ts src/lexorder/legal-context-store.test.ts src/lexorder/cite-check/multi-jurisdiction.test.ts src/lexorder/cite-check/multi-jurisdiction-profiles.test.ts
 pnpm --filter legalwork-server test src/lexorder/notify/digest.test.ts
 ```
 
 ## 4. 静态核对发现与边界
 
-模块完成后追加疑似源码问题、定位及影响；只记录，不修改源码。不把未运行的测试描述为已通过。
+### TESTS-A-01 · 微信纯粘贴导入忽略预先取消的信号（静态疑点）
+
+- 位置：`apps/server/src/lexorder/wechat/import.ts:43–75`，基线 blob `9e70d914767cf15daada29418ce9c67b67a38f1c`。
+- 条件：`files: []`、存在非空 `text`，传入已 `abort()` 的 `options.signal`。
+- 静态依据：入口在进入 `persistCorrespondenceImport` 前没有检查 signal；粘贴分支也没有检查；当前 `throwIfAborted()` 位于 files 循环，空数组会绕过该检查。相邻文件导入路径会检查预取消。
+- 影响：纯粘贴导入可能在取消后仍发布原件、整理稿及案件索引。两次独立源码阅读确认该控制流；**没有运行复现，不能宣称动态复现通过**。
+- 交集成者：评估在进入持久化构建及发布前检查取消信号。本任务未改源码，未把错误行为写成应当成功的测试，也未加入跳过/待办测试掩盖问题。
+
+P8 与 P11MJ 的定向静态检查未发现另有充分证据的问题；这不是全仓审查结论。未执行的测试均不视为已通过。
 
 ## 5. 分段进度
 
@@ -84,3 +110,4 @@ pnpm --filter legalwork-server test src/lexorder/notify/digest.test.ts
 - 阶段 4：新增 P9AN 摘要 10 项测试，覆盖匿名、字节/时间边界及采集案件范围，随报告提交。未运行；下一步通知设置/传输以及其余模块。
 - 阶段 5：补齐 P8 票据、收退款、分段计费和账单导出 4 文件/25 项，P8 合计 5 文件/35 项，随报告提交。未运行；P8 测试编写完成。
 - 阶段 6：补齐 P11MJ 核引和档案加载 2 文件/31 项，P11MJ 合计 3 文件/55 项，随报告提交。未运行；P11ARB/P11MJ 测试编写完成。
+- 阶段 7：新增 P9AM 4 文件/46 项并记录 TESTS-A-01，完成交叉静态核对，随报告提交。未运行；邮箱/微信测试编写完成。后续只剩通知余项及最终提交复核。
