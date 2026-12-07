@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+/** Default only for new inputs without an explicit time zone. */
+export const DEFAULT_CALENDAR_TIME_ZONE = "Asia/Shanghai";
+export const CalendarTimeZoneSchema = z.string().min(1).max(100).refine(value => {
+  try { new Intl.DateTimeFormat("en", { timeZone: value }); return true; } catch { return false; }
+}, "Choose a valid time zone.");
+
 export const CalendarDaySchema = z.iso.date();
 export const CalendarValueSchema = z.union([CalendarDaySchema, z.iso.datetime({ offset: true }), z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/)]);
 export const DeadlineCalculationSchema = z.object({
@@ -50,11 +56,15 @@ export const CalendarCreateSchema = z.strictObject({
   title: z.string().trim().min(1).max(1000), description: z.string().max(20000).default(""),
   kind: z.enum(["event", "deadline"]).default("deadline"),
   start: CalendarValueSchema, end: CalendarValueSchema.nullable().optional(),
-  timeZone: z.string().min(1).max(100).default("Europe/Berlin"),
+  timeZone: CalendarTimeZoneSchema.default(DEFAULT_CALENDAR_TIME_ZONE),
   source: z.string().max(4000).default(""), reason: z.string().max(4000).default(""),
   assigneeUserId: z.string().nullable().default(null), taskIds: z.array(z.string()).max(100).default([]),
   attachmentPaths: attachmentPaths.default([]), sessionIds: sessionIds.default([]),
   reminders: z.array(z.number().int().min(0).max(525600)).max(20).default([1440]),
+});
+/** Keep omission intact until the server can apply a receipt or workspace context. */
+export const CalendarCreateRequestSchema = CalendarCreateSchema.extend({
+  timeZone: CalendarTimeZoneSchema.optional(),
 });
 export const CalendarPatchSchema = z.strictObject({
   calculationId: z.uuid().optional().describe("Receipt for a recalculated deadline. The final date and time zone must match it exactly."),
