@@ -205,3 +205,16 @@
 ### 进度追加
 
 - 2026-12-07 · WPS 连接小节完成：新增 1 文件、12 个用例并推送 main；引擎 runtime 提交 `effbcb279e3e8c1cd5683e908d5384d4079ba338`。WPS 已确认问题仅报告，未修改源码。
+
+
+## 14. P9BI · 真实同步状态机与日历持久化（已编写，待执行）
+
+- 新增 `apps/server/src/lexorder/notify/apps/sync-state.tests-b.test.ts`，9 个用例；P9BI 本轮合计 3 文件、31 个用例。
+- 调用真实 sync、settings/OAuthVault、CalendarStore 与 SQLite。只替换平台 connector；openSqlite 包装保留真实数据库行为并登记句柄，逆序关闭后才恢复环境与删除临时目录。
+- 覆盖 create→unchanged→update、待办已发送快照不自动重发、上海当地全天事件与截止日、原生日历只读、两案件回执与恢复隔离、uncertain 阻止重发并关联恢复、remote_missing 不自动重建、旧配置修订与密钥轮换、活动事项筛选。
+- 前置取消不派发；在途取消/四分钟预算保留第一条写入的不确定回执并停止下个来源。使用手动 AbortController 和 deferred，不等待真实四分钟；finally 释放并 await 完成。
+- 两位执行者交叉静态复核 `sync.ts` blob `837aa062a658ae12cfb3695056e7d15b61f79988` 与日历、类型、SQLite/OAuthVault 接口，没有新确认的源码缺陷。fetch 替身会拒绝任何意外联网；未运行测试。
+
+### 进度追加
+
+- 2026-12-07 · 企业应用同步小节完成：新增 1 文件、9 个用例并推送 main；WPS 连接提交 `8553109148c0d9a383d96c745696eca41964bf0d`。累计 18 个测试文件、240 个展开用例，均未运行。
