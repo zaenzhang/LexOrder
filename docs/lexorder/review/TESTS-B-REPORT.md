@@ -112,3 +112,28 @@
 ### 进度追加
 
 - 2026-12-07 · 核引服务小节完成：新增 1 文件、13 个用例，静态复核后推送 main；OA 提交 `0933868eb152eef37cbc9b684e7d4291999ea69e`。继续核引客户端/阅读器、引擎运行时和企业应用。
+
+## 8. P10W · 客户端与阅读器（已编写，待执行）
+
+| 新文件 | 展开用例数 | 新覆盖 |
+| --- | ---: | --- |
+| `apps/app/tests/lexorder-tests-b-workbench-client.test.ts` | 13 | 真实服务器客户端的文本/文件合同、长等待与取消、相邻端点的普通超时、案件/会话编码和乱序响应隔离、备注修订、伪 actor 输入、错配报告、FileReader 失败/中止、大小、下载内容与 URL 回收 |
+| `apps/app/tests/lexorder-tests-b-workbench-reader.test.tsx` | 9 | SSR+DOM 检查 PDF 物理页与 UTF-16 精确高亮；错页/错 part/负偏移/越界/空区间/旧引文拒绝猜测；空段、页界、标题转义及备注；条之/原款号/项号标题 |
+
+- 客户端使用真实 `createLegalworkServerClient` 与 workbench-client，仅替换 fetch/FileReader/时钟；计时器由测试手动推进并清理，不做真实长时间等待。
+- 阅读器调用生产组件输出，验证可观察的 mark/状态区/文本；不把 SSR 断言等同于真实桌面滚动、焦点或 WPS 操作验收。
+- P10W 本轮合计 4 个新增文件、46 个展开用例；无测试、构建或类型检查执行。
+
+## 已发现源码问题（仅报告，不改源码）
+
+### TESTSB-WPS-01 · 连接超时没有覆盖响应正文读取
+
+- 文件：`apps/app/src/lexorder/wps-addin/server-connection.ts`，blob `91c5a044506b8dcf797c184871d04b4dcd090639`。
+- 证据：`localRequest` 第 12–20 行在 fetch 返回 Response 后的 finally 清除 12 秒计时器；`connectionJson` 第 7–9 行随后才执行 response.json，bootstrap 第 39 行和建立会话第 64 行附近都在请求返回后读取正文。
+- 触发：本机服务返回成功响应头，正文迟迟不完成。后果：连接任务可能无限等待，无有效 12 秒正文超时。
+- 建议集成修复：让同一个超时/AbortSignal 覆盖完整响应体解码，并在所有完成/失败路径统一清理；本任务不改该文件。
+- 正在补充明确期望正确超时的有界回归用例；基于静态分析预期当前实现会触发失败，实际结果尚未运行确认。
+
+### 进度追加
+
+- 2026-12-07 · 核引客户端/阅读器完成：新增 2 文件、22 个展开用例并推送 main；核引服务提交 `e0eec7edf63a1ab34ca5e8ec8fb82d7c46925cf5`。静态确认 WPS 正文超时缺口，只记录问题并编写回归。
