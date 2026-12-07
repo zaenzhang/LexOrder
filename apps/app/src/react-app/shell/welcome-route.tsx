@@ -28,7 +28,7 @@ export function WelcomeRoute() {
   const navigate = useNavigate();
   const location = useLocation();
   const search = new URLSearchParams(location.search);
-  const mode = search.get("trial") === "1" ? "trial" : search.get("setup") === "1" ? "setup" : "first";
+  const mode = search.get("practice") === "1" ? "practice" : search.get("trial") === "1" ? "trial" : search.get("setup") === "1" ? "setup" : "first";
   const ownMatter = search.get("project") === "1";
   const local = useLocal();
   const { markRouteReady } = useBootState();
@@ -104,6 +104,7 @@ export function WelcomeRoute() {
         hasCompletedOnboarding: true,
         onboardingStage: lexorderFlags.subscription && isDesktopRuntime() ? "office" : "ai",
         onboardingReturnStage: null,
+        trialPracticePending: null,
       }));
       navigate(homeRoute(createdId), { replace: true });
     } catch (error) {
@@ -115,7 +116,7 @@ export function WelcomeRoute() {
     }
   }, [analyticsEnabled, client, local, navigate]);
 
-  const handleOpenTrial = async () => {
+  const handleOpenTrial = async (practice = false) => {
     if (creating.current || !client) return;
     creating.current = true;
     setError(null);
@@ -139,7 +140,11 @@ export function WelcomeRoute() {
       if (!active.current) return;
       createdProjectId.current = workspace.id;
       // Reopening a practice matter is independent of every saved preference.
-      if (mode !== "trial") local.setPrefs(previous => beginSetup(previous, mode === "setup"));
+      if (mode === "first" || mode === "setup" || practice) local.setPrefs(previous => {
+        const next = mode === "first" || mode === "setup" || !previous.hasCompletedOnboarding ? beginSetup(previous, mode === "setup") : previous;
+        return { ...next, trialPracticePending: practice ? { workspaceId: workspace.id } : null };
+      });
+      else if (local.prefs.trialPracticePending !== null) local.setPrefs(previous => ({ ...previous, trialPracticePending: null }));
       navigate(homeRoute(workspace.id), { replace: true });
     } catch (failure) {
       if (!active.current) return;
@@ -153,7 +158,8 @@ export function WelcomeRoute() {
 
   if (!lexorderFlags.subscription && !ownMatter) return <LexorderWelcome
     busy={createPhase !== null} ready={client !== null} error={error} mode={mode}
-    onStart={() => void handleOpenTrial()}
+    onStart={() => void handleOpenTrial(mode === "practice")}
+    onStartPractice={() => void handleOpenTrial(true)}
     onOwnMatter={() => navigate("/welcome?project=1")}
     onCancel={mode === "first" ? undefined : () => navigate(homeRoute(search.get("returnProject")), { replace: true })}
     onRetry={() => setConnectionAttempt(attempt => attempt + 1)}

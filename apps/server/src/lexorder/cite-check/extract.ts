@@ -35,7 +35,7 @@ const citationRule = z.object({
 function jsPattern(pattern: string): string {
   const source = pattern.startsWith("(?x)") ? pattern.slice(4).replace(/\s/gu, "") : pattern;
   return source.replaceAll("(?P<", "(?<")
-    .replaceAll(String.raw`[\p{Han}&&[^号]]`, String.raw`(?:(?!号)\p{Script=Han})`);
+    .replaceAll("[\\p{Han}&&[^号]]", "(?:(?!号)\\p{Script=Han})");
 }
 
 function readGrammar() {

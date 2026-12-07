@@ -1,0 +1,92 @@
+import { createContext, useContext } from "react";
+import { create } from "zustand";
+import type { LegalworkServerClient, LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
+
+export type CaseTool = "evidence" | "chronology" | "redaction" | "draft" | "cite" | "sms";
+export const caseTools: { id: CaseTool; title: string; description: string; kind: "grid" | "redline" | "summary" }[] = [
+  { id: "evidence", title: "整理证据目录", description: "编排材料，导出目录和 PDF 合订本", kind: "grid" },
+  { id: "chronology", title: "生成事实时间线", description: "对照出处整理事件，导出大事记", kind: "summary" },
+  { id: "redaction", title: "材料脱敏", description: "核对个人信息，生成统一代称副本", kind: "redline" },
+  { id: "draft", title: "起草法律文书", description: "选择模板和版式，保存本案草稿", kind: "redline" },
+  { id: "cite", title: "核对文书引文", description: "选择本案会话，留存同版核引报告", kind: "summary" },
+  { id: "sms", title: "整理法院短信", description: "核实来源和日期，登记本案日历", kind: "grid" },
+];
+export type CaseToolContext = {
+  projectId?: string;
+  serverUrl?: string;
+  credentialScope?: string;
+  workspaceId?: string;
+  sessionId?: string;
+  document?: { path: string; expectedSha256?: string };
+  reportId?: string;
+  smsId?: string;
+  candidateId?: string;
+  smsText?: string;
+  openDocument?: boolean;
+  calendar?: { itemId: string; day: string };
+};
+export type CaseToolOrigin = { href: string; triggerId?: string; fileFocusKey?: string; practice?: boolean; returnAction?: ActiveCaseTool };
+export type CaseToolRequest = { id: number; tool: CaseTool; context: CaseToolContext; origin: CaseToolOrigin };
+export type CaseToolScope = CaseToolContext & { projectId: string; workspaceId: string; client: LegalworkServerClient };
+export type ActiveCaseTool = CaseToolRequest & { scope: CaseToolScope; open: boolean; blocked?: boolean };
+type ScopedFile = { id: number; scope: CaseToolScope; entry: LegalworkWorkspaceDirectoryEntry };
+type State = {
+  request: CaseToolRequest | null;
+  active: ActiveCaseTool | null;
+  file: ScopedFile | null;
+};
+let sequence = 0;
+export const useCaseTools = create<State>(() => ({ request: null, active: null, file: null }));
+export const CaseToolChatContext = createContext<CaseToolContext | null>(null);
+export const useCaseToolChatContext = () => useContext(CaseToolChatContext);
+export function isBoundCaseToolContext(context: CaseToolContext) {
+  return Boolean(context.projectId || context.workspaceId || context.serverUrl || context.credentialScope || context.sessionId
+    || context.document || context.reportId || context.smsId || context.candidateId || context.calendar);
+}
+
+export function caseToolOrigin(triggerId?: string): CaseToolOrigin {
+  return { href: window.location.pathname + window.location.search, triggerId };
+}
+export function requestCaseTool(tool: CaseTool, context: CaseToolContext, origin = caseToolOrigin()) {
+  useCaseTools.setState({ request: { id: ++sequence, tool, context, origin } });
+}
+export function openCaseTool(request: CaseToolRequest, scope: CaseToolScope) {
+  if (useCaseTools.getState().request?.id !== request.id) return false;
+  if ((request.context.projectId && request.context.projectId !== scope.projectId)
+    || (request.context.workspaceId && request.context.workspaceId !== scope.workspaceId)
+    || (request.context.serverUrl && request.context.serverUrl !== scope.client.baseUrl)
+    || (request.context.credentialScope && request.context.credentialScope !== scope.client.credentialScope)) return false;
+  useCaseTools.setState({ request: null, active: { ...request, scope, open: true } });
+  return true;
+}
+export function requestCaseToolFile(scope: CaseToolScope, entry: LegalworkWorkspaceDirectoryEntry, actionId?: number) {
+  const active = useCaseTools.getState().active;
+  if (actionId !== undefined && (!active || active.blocked || active.id !== actionId || !sameCaseToolScope(scope, { projectId: active.scope.projectId, workspaceId: active.scope.workspaceId, client: active.scope.client }))) return false;
+  useCaseTools.setState(state => ({ file: { id: ++sequence, scope, entry }, active: state.active ? { ...state.active, open: false } : null }));
+  return true;
+}
+export function sameCaseToolScope(scope: CaseToolScope, current: { projectId: string; workspaceId?: string | null; client?: LegalworkServerClient | null }) {
+  return scope.projectId === current.projectId && scope.workspaceId === current.workspaceId
+    && scope.client.baseUrl === current.client?.baseUrl && scope.client.credentialScope === current.client?.credentialScope;
+}
+export function restoreCaseToolFocus(origin: CaseToolOrigin) {
+  let frame = 0;
+  const stop = () => { observer.disconnect(); clearTimeout(deadline); cancelAnimationFrame(frame); };
+  const focus = () => {
+    frame = 0;
+    if (window.location.pathname + window.location.search !== origin.href) { stop(); return; }
+    const trigger = origin.triggerId ? document.getElementById(origin.triggerId) : null;
+    const target = trigger?.isConnected && trigger.getClientRects().length ? trigger : origin.fileFocusKey
+      ? Array.from(document.querySelectorAll<HTMLButtonElement>("[data-case-file-menu]"))
+        .find(element => element.dataset.caseFileMenu === origin.fileFocusKey && element.getClientRects().length) : null;
+    if (!target || target.closest("[inert]")) return;
+    target.focus();
+    if (document.activeElement === target) stop();
+  };
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(focus); };
+  // The origin can be a route that has to mount again, after the dialog releases focus.
+  const observer = new MutationObserver(schedule);
+  const deadline = setTimeout(stop, 1500);
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["inert", "hidden"] });
+  schedule();
+}

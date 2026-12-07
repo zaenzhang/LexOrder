@@ -4,6 +4,16 @@
   "note": "Source-defined routes and visible settings for the build that bundles this file. Runtime, platform, account and permissions can restrict them.",
   "dialogs": [
     {
+      "id": "lexorder-trial-practice",
+      "guide": "26-trial-practice.md",
+      "source": "apps/app/src/lexorder/practice/trial-practice.tsx"
+    },
+    {
+      "id": "lexorder-case-tool-controller",
+      "guide": "case-tools.md",
+      "source": "apps/app/src/lexorder/case-tools-controller.tsx"
+    },
+    {
       "id": "lexorder-legal-resources",
       "guide": "lexorder-mainland.md",
       "source": "apps/app/src/lexorder/legal-resources-dialog.tsx"
@@ -140,6 +150,11 @@
     }
   ],
   "panels": [
+    {
+      "id": "lexorder-case-tools",
+      "guide": "case-tools.md",
+      "source": "apps/app/src/lexorder/case-tools-page.tsx"
+    },
     {
       "id": "lexorder-onboarding",
       "guide": "getting-started.md",
@@ -510,6 +525,11 @@
     {
       "path": "/workspace/:workspaceId/tasks",
       "guide": "tasks-intake.md",
+      "source": "apps/app/src/react-app/shell/app-root.tsx"
+    },
+    {
+      "path": "/workspace/:workspaceId/tools",
+      "guide": "case-tools.md",
       "source": "apps/app/src/react-app/shell/app-root.tsx"
     }
   ],

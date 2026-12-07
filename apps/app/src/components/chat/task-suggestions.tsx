@@ -1,11 +1,14 @@
 "use client"
 
-import { ArrowRight, ArrowUpRight, Cpu, Plug, Ticket, Wrench } from "lucide-react"
+import { ArrowRight, Cpu, Plug, Ticket, Wrench } from "lucide-react"
 import { useContext } from "react"
 import { ChatWorkspaceContext } from "./chat-workspace-context"
 import { motion, type Variants } from "motion/react"
 import { useMessageList } from "@/components/chat/message-list-provider"
-import { TaskIllustration, type TaskIllustrationKind } from "@/components/chat/task-illustration"
+import { type TaskIllustrationKind } from "@/components/chat/task-illustration"
+import { TaskSuggestionCard } from "./task-suggestion-card";
+import { CaseToolCards } from "@/lexorder/case-tool-cards";
+import { useCaseToolChatContext, type CaseToolContext } from "@/lexorder/case-tools";
 import { Button } from "@/components/ui/button"
 import { IconTile } from "@/react-app/design-system/surface"
 import { cn } from "@/lib/utils"
@@ -52,9 +55,10 @@ const entrance = {
 
 const supportIcons = { grid: Wrench, redline: Cpu, summary: Ticket };
 
-export function TaskSuggestionCards({ className, providerConnectedCount, onConnect, onSelect, variant }: {
+export function TaskSuggestionCards({ className, providerConnectedCount, onConnect, onSelect, variant, caseContext }: {
   className?: string
   variant?: "support"
+  caseContext?: CaseToolContext;
   providerConnectedCount: number
   onConnect: () => void
   onSelect: (prompt: string) => void
@@ -62,6 +66,7 @@ export function TaskSuggestionCards({ className, providerConnectedCount, onConne
   const workspace = useContext(ChatWorkspaceContext)
   return (
     <div className={cn("lw-task-suggestions @container", className)}>
+      {caseContext && <CaseToolCards context={caseContext} />}
       {providerConnectedCount === 0 ? (
         <motion.div variants={entrance}>
           <Button
@@ -78,26 +83,17 @@ export function TaskSuggestionCards({ className, providerConnectedCount, onConne
           </Button>
         </motion.div>
       ) : null}
-      <motion.p variants={entrance} className="lw-task-suggestions-label">{t(variant === "support" ? "support.starter_label" : "task_suggestions.label")}</motion.p>
+      <motion.p variants={entrance} className="lw-task-suggestions-label">{caseContext ? "通用任务" : t(variant === "support" ? "support.starter_label" : "task_suggestions.label")}</motion.p>
       <div className="grid min-w-0 grid-cols-1 gap-3 @xl:grid-cols-3">
         {suggestions(variant ?? workspace).map((suggestion) => {
           const SupportIcon = variant === "support" ? supportIcons[suggestion.kind] : null;
           return (
             <motion.div key={suggestion.kind} variants={entrance} className="min-w-0">
-              <Button variant="ghost" className="lw-task-card" data-task-kind={suggestion.kind} onClick={() => onSelect(suggestion.prompt)}>
-                <span className="lw-task-card-art">
-                  {SupportIcon ? (
+              <TaskSuggestionCard {...suggestion} onClick={() => onSelect(suggestion.prompt)} art={SupportIcon ? (
                     <span className="flex size-full items-center justify-center bg-muted/70">
                       <SupportIcon className="size-7 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                     </span>
-                  ) : <TaskIllustration kind={suggestion.kind} />}
-                  <span className="lw-task-card-action" aria-hidden="true"><ArrowUpRight className="lw-task-card-arrow" size={14} /></span>
-                </span>
-                <span className="lw-task-card-copy">
-                  <span className="lw-task-card-title">{suggestion.title}</span>
-                  <span className="lw-task-card-description">{suggestion.description}</span>
-                </span>
-              </Button>
+                  ) : undefined} />
             </motion.div>
           );
         })}
@@ -108,12 +104,15 @@ export function TaskSuggestionCards({ className, providerConnectedCount, onConne
 
 export function TaskSuggestions({ className, variant }: { className?: string; variant?: "support" }) {
   const { displaySuggestions, providerConnectedCount, dispatchAction, setPrompt } = useMessageList()
+  const context = useCaseToolChatContext();
+  const workspace = useContext(ChatWorkspaceContext);
   if (!displaySuggestions) return null
 
   return (
     <TaskSuggestionCards
       className={className}
       variant={variant}
+      caseContext={!variant && workspace === "project" ? context ?? undefined : undefined}
       providerConnectedCount={providerConnectedCount}
       onConnect={() => dispatchAction({ target: "settings", action: "open", section: "providers" })}
       onSelect={setPrompt}

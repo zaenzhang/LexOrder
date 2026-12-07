@@ -33,12 +33,13 @@ function CancelSetup({ onCancel, disabled }: { onCancel?: () => void; disabled?:
   return onCancel ? <Button variant="ghost" size="sm" disabled={disabled} onClick={onCancel}>{setupText("cancel")}</Button> : null;
 }
 
-export function LexorderWelcome(props: { busy: boolean; ready: boolean; error: string | null; mode: "first" | "trial" | "setup"; onStart: () => void; onOwnMatter: () => void; onCancel?: () => void; onRetry: () => void }) {
+export function LexorderWelcome(props: { busy: boolean; ready: boolean; error: string | null; mode: "first" | "trial" | "setup" | "practice"; onStart: () => void; onOwnMatter: () => void; onStartPractice?: () => void; onCancel?: () => void; onRetry: () => void }) {
   return <OnboardingCover footerLeft={<CancelSetup onCancel={props.onCancel} disabled={props.busy} />}>
-    <h1 className="text-[32px] font-medium leading-tight tracking-tight">{setupText(props.mode === "trial" ? "reopen" : props.mode === "setup" ? "setupAgain" : "welcome")}</h1>
-    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{setupText(props.mode === "trial" ? "reopenHint" : "welcomeHint")}</p>
+    <h1 className="text-[32px] font-medium leading-tight tracking-tight">{setupText(props.mode === "practice" ? "practice" : props.mode === "trial" ? "reopen" : props.mode === "setup" ? "setupAgain" : "welcome")}</h1>
+    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{setupText(props.mode === "practice" ? "practiceHint" : props.mode === "trial" ? "reopenHint" : "welcomeHint")}</p>
     <div className="mt-8 flex flex-col gap-3">
-      <Button disabled={props.busy || !props.ready} aria-busy={props.busy} onClick={props.onStart}>{setupText(props.busy ? "preparing" : props.mode === "trial" ? "reopen" : props.mode === "setup" ? "setupAgain" : "start")}</Button>
+      <Button disabled={props.busy || !props.ready} aria-busy={props.busy} onClick={props.onStart}>{setupText(props.busy ? "preparing" : props.mode === "practice" ? "practice" : props.mode === "trial" ? "reopen" : props.mode === "setup" ? "setupAgain" : "start")}</Button>
+      {props.mode === "first" && props.onStartPractice && <Button variant="outline" disabled={props.busy || !props.ready} onClick={props.onStartPractice}>{setupText("setupPractice")}</Button>}
       {props.mode === "first" && <Button variant="outline" disabled={props.busy} onClick={props.onOwnMatter}>{setupText("ownMatter")}</Button>}
       {props.error && <p role="alert" className="text-sm text-destructive">{props.error}</p>}
       {!props.ready && <Button variant="outline" disabled={props.busy} onClick={props.onRetry}>{t("common.retry")}</Button>}

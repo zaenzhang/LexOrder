@@ -20,6 +20,7 @@ const paragraphSchema = z.object({
   afterPt: z.number().nonnegative().optional(),
   bold: z.boolean().optional(),
   keepNext: z.boolean().optional(),
+  keepLines: z.boolean().optional(),
 });
 const paragraphs = {
   title: paragraphSchema,
@@ -226,6 +227,7 @@ function setParagraphProperties(properties: Element, style: ParagraphLayout, pre
   }
   setAttributes(ensureChild(properties, "snapToGrid", paragraphOrder), { val: 0 });
   if (style.keepNext !== undefined) setAttributes(ensureChild(properties, "keepNext", paragraphOrder), { val: style.keepNext ? 1 : 0 });
+  if (style.keepLines !== undefined) setAttributes(ensureChild(properties, "keepLines", paragraphOrder), { val: style.keepLines ? 1 : 0 });
 }
 
 function setRunProperties(properties: Element, font: string, size: number, bold?: boolean) {
@@ -372,6 +374,7 @@ function insideCell(paragraph: Element): boolean {
 }
 
 function applyBodyStyles(body: Element, styles: Map<string, Element>, layout: DocxStyle, fonts: AppliedDocxFonts) {
+  const signatures = new Map<Node, Element>();
   for (const paragraph of descendants(body, "p")) {
     const properties = ensureFirst(paragraph, "pPr");
     const styleElement = child(properties, "pStyle");
@@ -399,6 +402,7 @@ function applyBodyStyles(body: Element, styles: Map<string, Element>, layout: Do
     const maintainIndent = Boolean(child(properties, "numPr") || (definitionProps && child(definitionProps, "numPr")) ||
       (indent && (attr(indent, "hanging") || attr(indent, "hangingChars"))));
     setParagraphProperties(properties, format, maintainIndent);
+    if (role === "signature") signatures.set(paragraph, properties);
     if (descendants(paragraph, "drawing").length || descendants(paragraph, "pict").length || descendants(paragraph, "object").length) {
       // An inline logo, signature or object may need a taller line than a text paragraph.
       setAttributes(ensureChild(properties, "spacing", paragraphOrder), { lineRule: "atLeast" });
@@ -413,6 +417,13 @@ function applyBodyStyles(body: Element, styles: Map<string, Element>, layout: Do
       const props = ensureFirst(run, "rPr");
       setRunProperties(props, fonts[fontRole(role)], format.sizePt, child(props, "b") ? undefined : format.bold);
     }
+  }
+  // Keep each signer paragraph intact and adjacent closing paragraphs together.
+  // The final signature/date must not pull a later attachment or body onto its page.
+  for (const [paragraph, properties] of signatures) {
+    let next = paragraph.nextSibling;
+    while (next && next.nodeType !== 1) next = next.nextSibling;
+    setAttributes(ensureChild(properties, "keepNext", paragraphOrder), { val: next && signatures.has(next) ? 1 : 0 });
   }
 }
 

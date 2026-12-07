@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarPlus, ClipboardList } from "lucide-react";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -12,9 +12,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { currentLocale, t } from "@/i18n";
 import { formatP6Date, P6Error, P6Loading, P6Notes, p6QueryKey, P6SourceLink, P6Sources, p6Text } from "../p6-ui";
 import { assignSms, getSmsInbox, parseSms, registerSms, reviewSms, type ParsedCourtSms, type SmsCandidate, type SmsMessage } from "./client";
+import { ServiceRecordsPanel } from "./service-records-panel";
 
 type RequestAssistant = (input: { sourceId: string; rawText: string; workspaceId: string }) => void;
-type SmsInboxProps = { client: LegalworkServerClient; workspaceId?: string; onAskAssistant?: RequestAssistant };
+type SmsInboxProps = { client: LegalworkServerClient; workspaceId?: string; onAskAssistant?: RequestAssistant; initialSmsId?: string; initialCandidateId?: string; initialText?: string };
 
 const platformLabels: Record<ParsedCourtSms["platform"], string> = {
   "12368": "12368",
@@ -135,7 +136,7 @@ function CandidateCard({ client, candidate, onRegistered }: {
     mutationFn: () => reviewSms(client, candidate.id, candidate.workspaceId),
     onSuccess: ({ candidate: updated }) => { onRegistered(updated); void cache.invalidateQueries({ queryKey: p6QueryKey(client) }); },
   });
-  return <li className="space-y-2 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] bg-[var(--lw-surface)] p-3">
+  return <li data-sms-candidate={candidate.id} tabIndex={-1} className="space-y-2 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] bg-[var(--lw-surface)] p-3">
     <div className="flex flex-wrap items-center gap-2">
       <p className="min-w-0 max-w-full break-words font-medium">{candidate.title}</p>
       <Badge variant={candidate.state === "registered" ? "secondary" : "outline"}>
@@ -262,9 +263,10 @@ function uniqueCandidates(messages: SmsMessage[]) {
   }));
 }
 
-export function SmsInbox({ client, workspaceId, onAskAssistant }: SmsInboxProps) {
+export function SmsInbox({ client, workspaceId, onAskAssistant, initialSmsId, initialCandidateId, initialText }: SmsInboxProps) {
+  const root = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText ?? "");
   const [active, setActive] = useState<SmsMessage[]>([]);
   const inbox = useQuery({
     queryKey: p6QueryKey(client, "sms", workspaceId ?? "all"),
@@ -299,9 +301,18 @@ export function SmsInbox({ client, workspaceId, onAskAssistant }: SmsInboxProps)
     queryClient.setQueryData<{ messages: SmsMessage[] }>(p6QueryKey(client, "sms", workspaceId ?? "all"), current =>
       current && { messages: current.messages.map(update) });
   };
-  const renderMessage = (message: SmsMessage) => <SmsMessageCard key={message.sms.sourceId} client={client} message={message} currentWorkspaceId={workspaceId}
-    onAssigned={onAssigned} onRegistered={onRegistered} onAskAssistant={onAskAssistant} />;
-  return <div className="space-y-4">
+  useEffect(() => {
+    if (!inbox.data || (!initialSmsId && !initialCandidateId)) return;
+    const target = Array.from(root.current?.querySelectorAll<HTMLElement>("[data-sms-record], [data-sms-candidate]") ?? [])
+      .find(element => initialCandidateId ? element.dataset.smsCandidate === initialCandidateId : element.dataset.smsRecord === initialSmsId);
+    target?.scrollIntoView({ block: "nearest" });
+    target?.focus({ preventScroll: true });
+  }, [inbox.data, initialSmsId, initialCandidateId]);
+  const renderMessage = (message: SmsMessage) => <div key={message.sms.sourceId} data-sms-record={message.sms.sourceId} tabIndex={-1}>
+    <SmsMessageCard client={client} message={message} currentWorkspaceId={workspaceId}
+      onAssigned={onAssigned} onRegistered={onRegistered} onAskAssistant={onAskAssistant} />
+  </div>;
+  return <div ref={root} className="space-y-4">
     <form className="space-y-3" onSubmit={event => {
       event.preventDefault();
       if (text.trim() && !parse.isPending) parse.mutate(text);
@@ -330,20 +341,28 @@ export function SmsInbox({ client, workspaceId, onAskAssistant }: SmsInboxProps)
   </div>;
 }
 
-export function SmsInboxButton({ client, workspaceId, onAskAssistant }: SmsInboxProps) {
-  const [open, setOpen] = useState(false);
+export function SmsInboxButton({ client, workspaceId, onAskAssistant, initialSmsId, initialCandidateId, initialText, showServiceRecords, open: controlledOpen, onOpenChange }: SmsInboxProps & { open?: boolean; onOpenChange?: (open: boolean) => void; showServiceRecords?: boolean }) {
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = controlledOpen ?? localOpen;
+  const setOpen = onOpenChange ?? setLocalOpen;
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0">
+    {controlledOpen === undefined && <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0">
       <ClipboardList />{p6Text("lexorder.p6.sms.title")}
-    </Button>} />
-    <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl">
+    </Button>} />}
+    <DialogContent keepMounted={controlledOpen !== undefined} finalFocus={controlledOpen !== undefined ? false : undefined} className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl">
       <DialogHeader className="pe-8">
         <DialogTitle>{p6Text("lexorder.p6.sms.title")}</DialogTitle>
         <DialogDescription>{p6Text("lexorder.p6.sms.description")}</DialogDescription>
       </DialogHeader>
-      {open && <SmsInbox key={client.baseUrl + "/" + client.credentialScope + "/" + (workspaceId ?? "")}
+      {(open || controlledOpen !== undefined) && <SmsInbox key={client.baseUrl + "/" + client.credentialScope + "/" + (workspaceId ?? "")}
         client={client} workspaceId={workspaceId}
-        onAskAssistant={onAskAssistant && (input => { setOpen(false); onAskAssistant(input); })} />}
+        initialSmsId={initialSmsId} initialCandidateId={initialCandidateId} initialText={initialText}
+        onAskAssistant={onAskAssistant && (input => { if (controlledOpen === undefined) setOpen(false); onAskAssistant(input); })} />}
+      {showServiceRecords && workspaceId && <details className="space-y-3 rounded-lg border border-border p-3">
+        <summary className="cursor-pointer text-sm font-medium">核实送达记录</summary>
+        <p className="text-sm text-muted-foreground">对照本案送达材料保存已核实日期，再回到原短信候选点击“按本案资料重新核算”。</p>
+        <ServiceRecordsPanel client={client} workspaceId={workspaceId} />
+      </details>}
     </DialogContent>
   </Dialog>;
 }

@@ -261,15 +261,17 @@ export function ChronologyPanel(props: Props & { active?: boolean }) {
     {...props} active={props.active ?? true} />;
 }
 
-export function ChronologyEntry(props: Props) {
-  const [open, setOpen] = useState(false);
+export function ChronologyEntry(props: Props & { open?: boolean; onOpenChange?: (open: boolean) => void }) {
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = props.open ?? localOpen;
+  const setOpen = props.onOpenChange ?? setLocalOpen;
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger render={<Button type="button" variant="outline" size="sm" />}><CalendarRange />{t("lexorder.chronology.open")}</DialogTrigger>
-    <DialogContent keepMounted className="flex max-h-[90dvh] flex-col gap-4 overflow-hidden sm:max-w-5xl">
+    {props.open === undefined && <DialogTrigger render={<Button type="button" variant="outline" size="sm" />}><CalendarRange />{t("lexorder.chronology.open")}</DialogTrigger>}
+    <DialogContent keepMounted finalFocus={props.open !== undefined ? false : undefined} className="flex max-h-[90dvh] flex-col gap-4 overflow-hidden sm:max-w-5xl">
       <DialogHeader className="pe-9"><DialogTitle>{t("lexorder.chronology.title")}</DialogTitle>
         <DialogDescription>从材料里的日期与事件生成草稿，对照出处逐条采用或排除，再导出 Word。</DialogDescription></DialogHeader>
       <div className="min-h-0 min-w-0 flex-1 overflow-y-auto pe-1">
-        <ChronologyPanel {...props} active={open} onOpenFile={entry => { props.onOpenFile(entry); setOpen(false); }} />
+        <ChronologyPanel {...props} active={open} onOpenFile={entry => { props.onOpenFile(entry); if (props.open === undefined) setOpen(false); }} />
       </div>
     </DialogContent>
   </Dialog>;

@@ -128,6 +128,7 @@ export function MainActionRail({ client, workspaceId, actions, onOpenSettings, s
       <div className="mt-auto flex shrink-0 flex-col items-center gap-1.5 pt-4">
         <SupportMenu client={client} workspaceId={workspaceId} onAsk={() => navigate("/home", { state: { askLegalWork: true } })}
           onOpenTrial={() => navigate(`/welcome?trial=1&returnProject=${encodeURIComponent(workspaceId)}`)}
+          onOpenPractice={() => navigate(`/welcome?practice=1&returnProject=${encodeURIComponent(workspaceId)}`)}
           onOpenSetup={() => navigate(`/welcome?setup=1&returnProject=${encodeURIComponent(workspaceId)}`)} />
         <Tooltip>
           <TooltipTrigger render={<Button ref={settingsButtonRef} variant="ghost" size="icon" className={cn("size-9 rounded-lg text-muted-foreground hover:bg-foreground/10 hover:text-foreground active:bg-foreground/15", settingsActive && "bg-sidebar-accent text-foreground")} aria-label={t("status.settings")} aria-pressed={settingsActive} onClick={openSettings} />}>

@@ -93,6 +93,7 @@ test("ten citations retain exact offsets and individual marks after reopening an
   const excel = await exportCiteWorkbench(root, sessionId, { ...query, format: "xlsx" });
   expect(word.fileName).toBe("合成文书-核引清单-2026-12-07.docx");
   expect(excel.fileName).toBe("合成文书-核引清单-2026-12-07.xlsx");
+  expect(zipPart(excel.base64, "xl/worksheets/sheet1.xml")).not.toContain("旧报告未记录输入版本");
   const doc = new DOMParser().parseFromString(zipPart(word.base64, "word/document.xml"), "application/xml");
   const wordRows = Array.from(doc.getElementsByTagNameNS(wordNs, "tr"));
   const sheet = new DOMParser().parseFromString(zipPart(excel.base64, "xl/worksheets/sheet2.xml"), "application/xml");

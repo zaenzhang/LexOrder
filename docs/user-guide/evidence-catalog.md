@@ -1,6 +1,6 @@
 # Mainland evidence catalog, claims and chronology
 
-On **Project Home**, open **证据目录** (Evidence catalog). Select PDF, JPEG or PNG files from this case, edit names, sources, purposes and original status, reorder the list and choose **保存清单**. **查找文件…** filters only the current folder. If loading fails, check the connection and use the folder refresh button.
+In the project’s **办案工具** directory, choose **整理证据目录** (Evidence catalog). Select PDF, JPEG or PNG files from this case, edit names, sources, purposes and original status, reorder the list and choose **保存清单**. **查找文件…** filters only the current folder. If loading fails, check the connection and use the folder refresh button.
 
 Choose **导出 Word、Excel 和 PDF** to save the edited list and create matching Word and Excel catalogs plus a numbered, bookmarked PDF. The case header, source hashes and page ranges are frozen in one actual page map. Every export keeps its own folder under **证据导出**, including both catalogs, the PDF and `页码映射.json`. Each image occupies one proportional A4 page. No model or local Office installation is needed for these exports.
 
@@ -12,7 +12,7 @@ The export runs in the background. Check the stage and progress in the catalog w
 
 Inside the evidence window, open **主张与证据**. Add a statement with **添加主张**, select a claim and saved evidence item, then use **添加关系**. Fill in the proof purpose and known original pages or paragraphs; these are original locations, not bundle page numbers. **按主张看** and **按证据看** show the same relationships from two directions. Use **保存主张与证据关系** to persist the whole draft. Unlinked claims or evidence produce reminders without blocking saving or export. Refreshing preserves local edits; **载入服务器版本，舍弃本地修改** replaces them explicitly.
 
-On Project Home, open **大事记**, then **选择材料** and **提取大事记**. The extractor reads PDF, DOCX, supported text and image files. Scans use the current OCR engine; remote OCR sends material requiring recognition to that configured service, as described in the panel. Inspect **材料读取情况** for partial or failed reads. A year-month remains a year-month, and unpaged text is located by paragraph rather than an invented page number.
+In the project’s **办案工具** directory, choose **生成事实时间线**, then **选择材料** and **提取大事记**. The extractor reads PDF, DOCX, supported text and image files. Scans use the current OCR engine; remote OCR sends material requiring recognition to that configured service, as described in the panel. Inspect **材料读取情况** for partial or failed reads. A year-month remains a year-month, and unpaged text is located by paragraph rather than an invented page number.
 
 Select an event and check its date, source and saved quotation. Edit **事件说明** or **律师备注**, then choose **采用并保存**, **排除并保存** or **恢复待取舍**. Unsaved text is retained while switching events but is not part of an export. **导出已采用 Word** includes adopted items; **导出草稿（含待取舍）** also includes pending items. Both omit excluded items. The Word file includes the frozen quotations and is saved under **文书**. Source changes and pending items do not block export. Use **停止提取** to interrupt extraction and refresh to inspect saved state.
 
