@@ -48,6 +48,12 @@
 - B2-06 专门回归：`writeLegalForum` 与 `writeLegalContext` 交替更新保留对方字段；不带快照的独立补丁共用锁；同一 `expectedContext` 的并发保存只能一个成功，过期快照返回 409，重读后可恢复保存。
 - 静态核对：writer 基线 blob `69771b6685a4364e1d51cfde1dbb269abba183a2`、仲裁兼容入口 `c71693643b67b360f7e47180f1dbcc790fea5fa4`、目录实现 `e4339eba51c604c5a2bed3f2e3334730ea48b290`。测试恢复资源路径并清理临时数据；未运行。
 
+### P11MJ · 多法域核引及档案加载（另增 31 项；P11MJ 合计 55 项）
+
+- 新增 `apps/server/src/lexorder/cite-check/multi-jurisdiction.test.ts`（18 项）：法域并集和别名、未知与香港占位、美国州沿用联邦引注语法且不改准据法、具名组/精确偏移、跨案件上下文隔离、多档案/同档案歧义、重叠区间延展、10000/10001 候选边界、外法保持待核、大陆现有 verifier 转交以及日期/错误传播。
+- 新增 `apps/server/src/lexorder/cite-check/multi-jurisdiction-profiles.test.ts`（13 项，含参数化法域别名）：全合成临时资源、规则溯源、重复法域/规则、不能替代大陆提取器/香港占位、空匹配/坏正则、非法状态/溯源、缺失/坏 JSON；测试后恢复 `process.resourcesPath` 原描述符。
+- 核对多法域实现 blob `2a66b401febcd4a307dac12817af7d05732aff8a` 及既有 `verify.ts` 类型与分支；未运行，不把“命中引注格式”表述为已核实法律适用或效力。
+
 ### P9AN · 群摘要（10 项）
 
 - 新增 `apps/server/src/lexorder/notify/digest.test.ts`：覆盖空摘要、匿名汇总不含案件文本、按通道主题过滤、北京时间/全天日期、24 小时默认窗口、30 天上限、截止点开区间/当前时刻闭区间、未来动态排除、换行与 mention 文本处理、中文/emoji 1800 字节预算及未读案件提示。
@@ -62,7 +68,7 @@
 
 ```bash
 pnpm --filter legalwork-server test src/lexorder/billing/fee-arrangements.test.ts src/lexorder/billing/fapiao.test.ts src/lexorder/billing/reconciliation.test.ts src/lexorder/billing/contingency.test.ts src/lexorder/billing/service.test.ts
-pnpm --filter legalwork-server test src/lexorder/arbitration/reference-data.test.ts src/lexorder/legal-context-store.test.ts
+pnpm --filter legalwork-server test src/lexorder/arbitration/reference-data.test.ts src/lexorder/legal-context-store.test.ts src/lexorder/cite-check/multi-jurisdiction.test.ts src/lexorder/cite-check/multi-jurisdiction-profiles.test.ts
 pnpm --filter legalwork-server test src/lexorder/notify/digest.test.ts
 ```
 
@@ -77,3 +83,4 @@ pnpm --filter legalwork-server test src/lexorder/notify/digest.test.ts
 - 阶段 3：新增 P11ARB 资料目录 8 项及统一 writer 24 项测试，覆盖 B2-06 双入口并发与案件隔离，随报告提交。未运行；下一步继续多法域核引、通知、邮件/微信及收费余项。
 - 阶段 4：新增 P9AN 摘要 10 项测试，覆盖匿名、字节/时间边界及采集案件范围，随报告提交。未运行；下一步通知设置/传输以及其余模块。
 - 阶段 5：补齐 P8 票据、收退款、分段计费和账单导出 4 文件/25 项，P8 合计 5 文件/35 项，随报告提交。未运行；P8 测试编写完成。
+- 阶段 6：补齐 P11MJ 核引和档案加载 2 文件/31 项，P11MJ 合计 3 文件/55 项，随报告提交。未运行；P11ARB/P11MJ 测试编写完成。
