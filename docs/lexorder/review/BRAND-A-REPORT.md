@@ -32,3 +32,83 @@
 | H06、H08、H09、H10 | `docs/user-guide/index.md`；`docs/user-guide/getting-started.md`；`docs/user-guide/models-fusion.md`；`docs/user-guide/workspaces-chats.md`；`docs/user-guide/troubleshooting.md`；`docs/user-guide/email.md`；`docs/user-guide/integrations.md`；`docs/user-guide/settings-privacy.md`；`docs/user-guide/assistant.md`；`docs/user-guide/feature-availability.md`；`docs/user-guide/tasks-intake.md`；`docs/user-guide/projects-sharing.md`；`docs/user-guide/connected-storage.md`；`docs/user-guide/recorder-settings.md` | [`5cf844fb3db44c323734d2eb3a718b1b4659c104`](https://github.com/zaenzhang/Lexorder-lw/commit/5cf844fb3db44c323734d2eb3a718b1b4659c104) | 英文帮助以本地项目/自配提供商为默认，Eigenwelt账号、订阅、托管同步/支持明确条件；保留真实OAuth注册名称/价格/服务来源，移除上游支持邮箱回退与错误发行根路径，账户与付费章节后置。 未运行测试、docs:generate或docs:check；逐段静态阅读与修改。链接仍使用legalwork://app，工具slug/路径不改；未声明测试/签名/公开发行或目录服务更换。中文共享手册与生成翻译副本由集成者处理。 |
 | H06、U05、U07、H12 | `docs/user-guide/audio.md`；`docs/user-guide/back-office.md`；`docs/user-guide/dashboards.md`；`docs/user-guide/files-documents.md`；`docs/user-guide/localization.md`；`docs/user-guide/scheduled-tasks.md`；`docs/user-guide/time-tracking.md`；`docs/user-guide/evaluations.md`；`docs/user-guide/reviews.md`；`docs/user-guide/calendar.md`；`docs/user-guide/skills-workflows.md`；`docs/user-guide/office-addins.md`；`docs/word-addin.md` | [`2993fe7c10981a991286150d941387e50b06c8a7`](https://github.com/zaenzhang/Lexorder-lw/commit/2993fe7c10981a991286150d941387e50b06c8a7) | 其余英文随包手册与Office说明改为Lexorder，日历按钮对齐Add/Update/Added to project calendar；Office文档同步shell-v7、lexorder OS启动协议、新作者和真实发布者/支持配置。保留legalwork://app、工具slug、HTTP头、manifest稳定ID和第三方名称。 未测试、未运行文档生成或检查；仅静态核对。Office guide的X-LegalWork-Host-Token命令原样保留；技能slug未更名，截图/真实材料未生成或上传。 |
 | D01、D02、D03、D04、U04、U05、U06、U10、U12、U13、U15、U16、H06、H07、H08、H09、H10、H13、S11、S12、X01 | `docs/lexorder/integration/INTEGRATION-BRAND-SHARED.md` | [`83b5574478ef92b98683cdb9f3e765c90797fc06`](https://github.com/zaenzhang/Lexorder-lw/commit/83b5574478ef92b98683cdb9f3e765c90797fc06) | 按文件/键与实际消费路径交接全部共享余项；区分已实现代码、待接线显示与未生成/未发行产物。 59组静态覆盖核对，无新增非共享遗漏；未运行测试或构建。 |
+
+## 收尾结论
+
+LW-BRAND-A 的非共享执行范围与共享交接已完成。对照原审计 **59 组**：38 组非共享已实施，15 组已实施非共享部分并交接共享余项，4 组全部属于共享范围，2 组按真实来源或未触发的独立发行条件保留。各项结论见下表；“已实施”指源码/文案已经提交，不代表运行时或安装产物验收通过。
+
+共享清单已推送：[`83b5574`](https://github.com/zaenzhang/Lexorder-lw/commit/83b5574478ef92b98683cdb9f3e765c90797fc06)，见 [INTEGRATION-BRAND-SHARED.md](../integration/INTEGRATION-BRAND-SHARED.md)。它明确列出 main 发布页、安装 overlay、三语主表/settings、中文手册、副本和正式版 UI MCP 消费路径。没有将共享条目直接改进本轮提交。
+
+### 验证方式与边界
+
+- 逐组人工审阅差异、保留字节和资源/调用引用；按编号进行一次独立覆盖复核。S05 所列插件、D11 演示脚本、S03 共享生成器和 S12 下游调用均已对应。
+- 推送使用 main 当前父提交及目标 blob 比对，主线并行推进时先重新检查再衔接；没有强推。legalwork-help 的并行账务/即时通讯帮助路由已通过三方合并保留。
+- 静态复核修正了控制桥嵌套模板、运行时图标的 Electron/Office 路径和时区错误码兼容，相关最终实现已推送。
+- **未运行测试、类型检查、构建、应用、MCP、文档生成或文档检查命令。** 仅生成并查看了本次代码资源的 16/32/80/180px 字母图标；这不是运行时验收。
+- 未发布 release/npm、未调用证书生成或证书库操作、未发送支持工单/邮件。
+- 英文帮助源已更新，既有生成/打包链尚未运行；生产版 UI MCP 仍需共享宿主/资源接线，不能宣称远端 npm 包已更新。
+- 已保存的个人/组织品牌继续优先，新默认不重写用户配置；需要时沿既有编辑/重置入口恢复。真实第三方名称、许可证/版权、历史作者/审计身份、旧协议/UID、签名密钥保持。
+
+### 59 组覆盖矩阵
+
+| 编号 | 本轮状态 | 结论 | 相关实现或交接提交 |
+| --- | --- | --- | --- |
+| D01 | 非共享已实施；共享余项已交接 | 发行源/架构下载已改；main发布页导出仍待共享接线。 | [`992aa82`](https://github.com/zaenzhang/Lexorder-lw/commit/992aa82e357324bd200e2b95d587df7c08393c5b) |
+| D02 | 共享交接 | 仅共享overlay，四项权限和元数据交接。 | [`83b5574`](https://github.com/zaenzhang/Lexorder-lw/commit/83b5574478ef92b98683cdb9f3e765c90797fc06) |
+| D03 | 非共享已实施；共享余项已交接 | runtime已改；main退出/恢复提示待共享接线。 | [`ab119a1`](https://github.com/zaenzhang/Lexorder-lw/commit/ab119a14b8dc0f0e22562d7569ed461694e620b4) |
+| D04 | 非共享已实施 | 新导出名/标题已改；main通用派生可直接兼容。 | [`ab119a1`](https://github.com/zaenzhang/Lexorder-lw/commit/ab119a14b8dc0f0e22562d7569ed461694e620b4) |
+| D05 | 非共享已实施 | HUD、录音断连和模型错误已改，中文HUD纳入现有状态。 | [`ab119a1`](https://github.com/zaenzhang/Lexorder-lw/commit/ab119a14b8dc0f0e22562d7569ed461694e620b4) |
+| D06 | 非共享已实施 | 既有宿主动作/邮件/Office/Actaport/电脑操作提示已改，权限流程保持。 | [`45f875e`](https://github.com/zaenzhang/Lexorder-lw/commit/45f875eb7923f81a27f9c8a8dd13e45541309812)、[`ab119a1`](https://github.com/zaenzhang/Lexorder-lw/commit/ab119a14b8dc0f0e22562d7569ed461694e620b4) |
+| D07 | 非共享已实施 | 新CA两条生成路径同源；旧CA识别和卸载保持。 | [`45f875e`](https://github.com/zaenzhang/Lexorder-lw/commit/45f875eb7923f81a27f9c8a8dd13e45541309812) |
+| D08 | 非共享已实施 | 浏览器与控制桥自有外显错误已改；原鉴权/标识保持。 | [`ab119a1`](https://github.com/zaenzhang/Lexorder-lw/commit/ab119a14b8dc0f0e22562d7569ed461694e620b4) |
+| D09 | 非共享已实施 | 新增本地发行准备包装和版本清单匹配；未发布或使用上游签名账户。 | [`992aa82`](https://github.com/zaenzhang/Lexorder-lw/commit/992aa82e357324bd200e2b95d587df7c08393c5b)、[`c6d8d38`](https://github.com/zaenzhang/Lexorder-lw/commit/c6d8d388fbe3d2eb1e05d4f63889645627c5a6a0) |
+| D10 | 非共享已实施 | 私有仓库反馈表产品名/版本位置已改，未当作公开客服。 | [`992aa82`](https://github.com/zaenzhang/Lexorder-lw/commit/992aa82e357324bd200e2b95d587df7c08393c5b) |
+| D11 | 非共享已实施 | 两份显式演示脚本窗口名已改，隔离ID和清理范围保持。 | [`ab119a1`](https://github.com/zaenzhang/Lexorder-lw/commit/ab119a14b8dc0f0e22562d7569ed461694e620b4) |
+| U01 | 非共享已实施 | 新默认名/图标已改；个人/组织已保存branding保持。 | [`82b8e96`](https://github.com/zaenzhang/Lexorder-lw/commit/82b8e9677201751769e82d315cea0d4670e73188) |
+| U02 | 非共享已实施 | 普通/Office两套Vite HTML入口已接标题与favicon，动态案件标题保持。 | [`82b8e96`](https://github.com/zaenzhang/Lexorder-lw/commit/82b8e9677201751769e82d315cea0d4670e73188) |
+| U03 | 非共享已实施 | 侧栏/预览/自有扩展/Office图标与wordmark已改，真实provider图标保持。 | [`82b8e96`](https://github.com/zaenzhang/Lexorder-lw/commit/82b8e9677201751769e82d315cea0d4670e73188)、[`dc2c513`](https://github.com/zaenzhang/Lexorder-lw/commit/dc2c513fb25bc65699b5d57f52e3ad3aff5f13d3) |
+| U04 | 共享交接 | 三语主表及查找接点属于共享，全部交接。 | [`83b5574`](https://github.com/zaenzhang/Lexorder-lw/commit/83b5574478ef92b98683cdb9f3e765c90797fc06) |
+| U05 | 非共享已实施；共享余项已交接 | Office OS协议/shell/manifest/英文帮助已改；三语主表和中文帮助待同步。 | [`29c804c`](https://github.com/zaenzhang/Lexorder-lw/commit/29c804c90774b92fe62ea7fc043312f988abb8dd)、[`2993fe7`](https://github.com/zaenzhang/Lexorder-lw/commit/2993fe7c10981a991286150d941387e50b06c8a7) |
+| U06 | 非共享已实施；共享余项已交接 | 非共享录音/语音权限错误已三语化；共享权限指引待同步。 | [`6152c3e`](https://github.com/zaenzhang/Lexorder-lw/commit/6152c3ecdf0d1cd0dee23d02f56ef424c0e6ad26) |
+| U07 | 非共享已实施 | 仅新修订/评论/AI回复默认作者已改，用户作者和历史信息保持。 | [`29c804c`](https://github.com/zaenzhang/Lexorder-lw/commit/29c804c90774b92fe62ea7fc043312f988abb8dd)、[`2993fe7`](https://github.com/zaenzhang/Lexorder-lw/commit/2993fe7c10981a991286150d941387e50b06c8a7) |
+| U08 | 非共享已实施 | 日历草稿卡三态/错误已三语化，动作协议值保持。 | [`6152c3e`](https://github.com/zaenzhang/Lexorder-lw/commit/6152c3ecdf0d1cd0dee23d02f56ef424c0e6ad26) |
+| U09 | 非共享已实施 | 内置订阅推广handler沿既有subscription flag，真实用户provider保持。 | [`6152c3e`](https://github.com/zaenzhang/Lexorder-lw/commit/6152c3ecdf0d1cd0dee23d02f56ef424c0e6ad26) |
+| U10 | 非共享已实施；共享余项已交接 | 默认上游支持请求/邮箱回退已处理；共享帮助/工单说明待同步。 | [`ede5838`](https://github.com/zaenzhang/Lexorder-lw/commit/ede583853a06839838a80a371838365878719649) |
+| U11 | 非共享已实施 | 实际discovery路径与复制示例已接，旧路径兼容保持；生产包见H13。 | [`80e6661`](https://github.com/zaenzhang/Lexorder-lw/commit/80e6661266505a7f65f86c7c4801b9dc855d2f36) |
+| U12 | 非共享已实施；共享余项已交接 | 非settings扩展/控制说明已改，settings内置技能徽标交接。 | [`80e6661`](https://github.com/zaenzhang/Lexorder-lw/commit/80e6661266505a7f65f86c7c4801b9dc855d2f36) |
+| U13 | 非共享已实施；共享余项已交接 | 非共享启动/连接/wiki错误已三语化，settings两处文件交接。 | [`8d5241b`](https://github.com/zaenzhang/Lexorder-lw/commit/8d5241bf453e2ccd21e8a3ec7c1455f058d09dd1) |
+| U14 | 非共享已实施 | 复制/导出助手头和内置提示自称已改；工具与原流程保持。 | [`dc2c513`](https://github.com/zaenzhang/Lexorder-lw/commit/dc2c513fb25bc65699b5d57f52e3ad3aff5f13d3) |
+| U15 | 非共享已实施；共享余项已交接 | 目录明确可选第三方且取消featured，自有控制图标已接；共享描述key待同步。 | [`dc2c513`](https://github.com/zaenzhang/Lexorder-lw/commit/dc2c513fb25bc65699b5d57f52e3ad3aff5f13d3) |
+| U16 | 共享交接 | settings/三语目录来源说明均共享；真实Eigenwelt目录保留，不伪造来源。 | [`83b5574`](https://github.com/zaenzhang/Lexorder-lw/commit/83b5574478ef92b98683cdb9f3e765c90797fc06) |
+| H01 | 非共享已实施 | README产品介绍、指南和下载入口已改，上游致谢保留。 | [`1de9c83`](https://github.com/zaenzhang/Lexorder-lw/commit/1de9c83decb05cece8c93672632ec52e28b20a7a) |
+| H02 | 非共享已实施 | 同版校验来源/实际app路径已改，不冒称上游签名身份。 | [`1de9c83`](https://github.com/zaenzhang/Lexorder-lw/commit/1de9c83decb05cece8c93672632ec52e28b20a7a) |
+| H03 | 非共享已实施 | 源码许可、自有产品说明和第三方服务条款已分清。 | [`1de9c83`](https://github.com/zaenzhang/Lexorder-lw/commit/1de9c83decb05cece8c93672632ec52e28b20a7a) |
+| H04 | 非共享已实施 | main维护方式/私下维护渠道已写明，不再默认上游个人邮箱。 | [`1de9c83`](https://github.com/zaenzhang/Lexorder-lw/commit/1de9c83decb05cece8c93672632ec52e28b20a7a) |
+| H05 | 非共享已实施 | 上游签名政策明确来源，另述本发行未签名与实物核验边界。 | [`1de9c83`](https://github.com/zaenzhang/Lexorder-lw/commit/1de9c83decb05cece8c93672632ec52e28b20a7a) |
+| H06 | 非共享已实施 | 审计所列英文手册源已改；未运行文档生成/检查或构建。 | [`5cf844f`](https://github.com/zaenzhang/Lexorder-lw/commit/5cf844fb3db44c323734d2eb3a718b1b4659c104)、[`2993fe7`](https://github.com/zaenzhang/Lexorder-lw/commit/2993fe7c10981a991286150d941387e50b06c8a7) |
+| H07 | 共享交接 | 中文源和lexorder-help副本全部共享，逐文件交接。 | [`83b5574`](https://github.com/zaenzhang/Lexorder-lw/commit/83b5574478ef92b98683cdb9f3e765c90797fc06) |
+| H08 | 非共享已实施；共享余项已交接 | 英文路径指引已改，中文源/副本待同步；不迁移旧数据。 | [`5cf844f`](https://github.com/zaenzhang/Lexorder-lw/commit/5cf844fb3db44c323734d2eb3a718b1b4659c104) |
+| H09 | 非共享已实施；共享余项已交接 | 英文自配模型前置/第三方付费主体已明确，中文待同步。 | [`5cf844f`](https://github.com/zaenzhang/Lexorder-lw/commit/5cf844fb3db44c323734d2eb3a718b1b4659c104) |
+| H10 | 非共享已实施；共享余项已交接 | 英文默认能力及可选账户/托管/支持条件已改，中文待同步。 | [`5cf844f`](https://github.com/zaenzhang/Lexorder-lw/commit/5cf844fb3db44c323734d2eb3a718b1b4659c104) |
+| H11 | 非共享已实施 | DOCX脚本默认作者与示例已改；--author/plan优先，历史作者不重写。 | [`575df09`](https://github.com/zaenzhang/Lexorder-lw/commit/575df098db6f564cd668cabf1d8e9745e3c2f84e) |
+| H12 | 非共享已实施 | 随包技能description/标题/指引已改，slug/tool/中文路由保持。 | [`575df09`](https://github.com/zaenzhang/Lexorder-lw/commit/575df098db6f564cd668cabf1d8e9745e3c2f84e)、[`2993fe7`](https://github.com/zaenzhang/Lexorder-lw/commit/2993fe7c10981a991286150d941387e50b06c8a7) |
+| H13 | 非共享已实施；共享余项已交接 | 源码与外部MCP示例已改；正式版远端npx包须共享发行接线，未发布npm。 | [`80e6661`](https://github.com/zaenzhang/Lexorder-lw/commit/80e6661266505a7f65f86c7c4801b9dc855d2f36) |
+| S01 | 非共享已实施 | manifest显示/项目归属/可选真实支持URL/本发行图标已改；稳定GUID/XML ID保持。 | [`29c804c`](https://github.com/zaenzhang/Lexorder-lw/commit/29c804c90774b92fe62ea7fc043312f988abb8dd)、[`82b8e96`](https://github.com/zaenzhang/Lexorder-lw/commit/82b8e9677201751769e82d315cea0d4670e73188) |
+| S02 | 非共享已实施 | 离线shell v7、redirector ETag v2、三语和lexorder启动协议已接。 | [`29c804c`](https://github.com/zaenzhang/Lexorder-lw/commit/29c804c90774b92fe62ea7fc043312f988abb8dd) |
+| S03 | 非共享已实施 | 新ICS生成者已改；draft/store共用emptyCalendar，UID/附件/扩展不动。 | [`1636e8b`](https://github.com/zaenzhang/Lexorder-lw/commit/1636e8b084678133bd0734da92b28f0cb15b57ed) |
+| S04 | 非共享已实施 | 默认上游支持在请求前停用，显式第三方路径身份和权限保持。 | [`ede5838`](https://github.com/zaenzhang/Lexorder-lw/commit/ede583853a06839838a80a371838365878719649) |
+| S05 | 非共享已实施 | 能力说明及审计5.1全部插件已覆盖，静态初始化提示不作会话动态注入。 | [`d58e889`](https://github.com/zaenzhang/Lexorder-lw/commit/d58e88988f66e9670053f16ac28c1532ec602d84)、[`50ea0ed`](https://github.com/zaenzhang/Lexorder-lw/commit/50ea0edcbd908a100a19220a9001420a8eb22092) |
+| S06 | 按真实来源/条件保留 | 核实保留真实Eigenwelt在线目录及独立更新设置，不替换全局平台URL。 | [`1636e8b`](https://github.com/zaenzhang/Lexorder-lw/commit/1636e8b084678133bd0734da92b28f0cb15b57ed) |
+| S07 | 非共享已实施 | 新动态client_name/自有回调提示已改，保存的OAuth身份保持。 | [`1636e8b`](https://github.com/zaenzhang/Lexorder-lw/commit/1636e8b084678133bd0734da92b28f0cb15b57ed) |
+| S08 | 非共享已实施 | server/engine/sandbox/storage/bridge/import外显错误已改；协议/历史投影头保留。 | [`50ea0ed`](https://github.com/zaenzhang/Lexorder-lw/commit/50ea0edcbd908a100a19220a9001420a8eb22092)、[`f0729e9`](https://github.com/zaenzhang/Lexorder-lw/commit/f0729e93fc64b661ff698e9a45e0d6b17f8fcfeb) |
+| S09 | 非共享已实施 | 通用通知/新副本回退/计时说明已改；历史审计actor和实际设备名保持。 | [`f0729e9`](https://github.com/zaenzhang/Lexorder-lw/commit/f0729e93fc64b661ff698e9a45e0d6b17f8fcfeb) |
+| S10 | 非共享已实施 | 仅独立服务未指定路径时新根为~/Lexorder/Projects；显式目录/旧数据不迁移。 | [`f0729e9`](https://github.com/zaenzhang/Lexorder-lw/commit/f0729e93fc64b661ff698e9a45e0d6b17f8fcfeb) |
+| S11 | 非共享已实施；共享余项已交接 | 工具/HTTP先保留省略状态，显式/已有草稿/回执优先；中文共享说明待同步。 | [`d58e889`](https://github.com/zaenzhang/Lexorder-lw/commit/d58e88988f66e9670053f16ac28c1532ec602d84)、[`f1dad8c`](https://github.com/zaenzhang/Lexorder-lw/commit/f1dad8c48f207ef5a106394e719304be3707969b) |
+| S12 | 非共享已实施；共享余项已交接 | 任务先按有效时区筛选，返回/导出/订阅一致；中文共享说明待同步。 | [`d58e889`](https://github.com/zaenzhang/Lexorder-lw/commit/d58e88988f66e9670053f16ac28c1532ec602d84)、[`f1dad8c`](https://github.com/zaenzhang/Lexorder-lw/commit/f1dad8c48f207ef5a106394e719304be3707969b) |
+| X01 | 非共享已实施；共享余项已交接 | 数据服务新输入/任务导出默认已同步，明确值/历史数据保持；中文说明随S11/S12交接。 | [`d58e889`](https://github.com/zaenzhang/Lexorder-lw/commit/d58e88988f66e9670053f16ac28c1532ec602d84)、[`f1dad8c`](https://github.com/zaenzhang/Lexorder-lw/commit/f1dad8c48f207ef5a106394e719304be3707969b) |
+| X02 | 非共享已实施 | 数据服务新PRODID与本地统一，UID和附件协议保持。 | [`798442d`](https://github.com/zaenzhang/Lexorder-lw/commit/798442de68a137070f9bb095b8142136d7441ade) |
+| X03 | 非共享已实施 | 能力错误改称更新客户端，状态码/校验保持。 | [`9704082`](https://github.com/zaenzhang/Lexorder-lw/commit/9704082413425514ed0f7bd0598e2e4f44ff9e9d) |
+| X04 | 非共享已实施 | 自托管提示按真实配置的平台表述，不冒称律迹平台。 | [`9704082`](https://github.com/zaenzhang/Lexorder-lw/commit/9704082413425514ed0f7bd0598e2e4f44ff9e9d) |
+| X05 | 非共享已实施 | 更新器准确描述发行方/内置信任密钥；公钥/manifest/digest不变。 | [`9704082`](https://github.com/zaenzhang/Lexorder-lw/commit/9704082413425514ed0f7bd0598e2e4f44ff9e9d) |
+| X06 | 非共享已实施 | CLI/TUI人类可读名称已改，二进制/参数/JSON/令牌字段保持。 | [`703759f`](https://github.com/zaenzhang/Lexorder-lw/commit/703759f1b27d273b004b1898b0ed3a0dda04a490) |
+| X07 | 按真实来源/条件保留 | 当前private上游源包，无独立公开发行包装条件；原作者/repository/bugs如实保留。 | [`703759f`](https://github.com/zaenzhang/Lexorder-lw/commit/703759f1b27d273b004b1898b0ed3a0dda04a490) |
