@@ -22,6 +22,7 @@ import { downloadCiteWorkbench, getCiteWorkbench, runCiteWorkbench, saveCiteWork
 import { CitationSummary, markLabel, WorkbenchCitation } from "./workbench-citation";
 import { workbenchText as text } from "./workbench-copy";
 import { referenceTitle, workbenchLocation, WorkbenchReader } from "./workbench-reader";
+import { getWorkbenchSelectionContext, useWorkbenchSelectionRecovery, WorkbenchSelectionNotice } from "./workbench-selection-context";
 
 type MarkDraft = { value: CiteCheckMarkValue; expectedRevision: number; version: number };
 type SaveFailure = { message: string; stale: boolean };
@@ -80,6 +81,7 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
   const [asOf, setAsOf] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
   const formId = useId();
+  const { registerReference, requestFocus } = useWorkbenchSelectionRecovery();
 
   function applyView(next: CiteWorkbenchView) {
     currentView.current = next;
@@ -339,6 +341,7 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
   const actualPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / rowsPerPage) - 1));
   const visible = filtered.slice(actualPage * rowsPerPage, (actualPage + 1) * rowsPerPage);
   const selected = rows.find(row => row.id === selectedId);
+  const selectionContext = getWorkbenchSelectionContext({ selectedId, rows, filtered, visible, rowsPerPage });
   const busy = operation !== null || loading;
   const ready = kind === "text" ? Boolean(sourceText.trim()) && sourceText.length <= CITE_CHECK_MAX_TEXT && Boolean(title.trim()) : Boolean(file);
   const selectedSaved = selected ? marks.get(selected.id) : undefined;
@@ -441,6 +444,7 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
           <div className="max-h-64 space-y-1 overflow-y-auto rounded-[var(--lw-radius-xl)] border border-border p-2">
             {!visible.length && <p role="status" className="p-2 text-sm text-muted-foreground">{text("none_filtered")}</p>}
             {visible.map(row => <button key={row.id} type="button" aria-pressed={selectedId === row.id}
+              ref={node => { registerReference(row.id, node); }}
               className={`block w-full space-y-1 rounded-[var(--lw-radius-lg)] border p-3 text-start outline-none transition-colors duration-[var(--lw-duration-fast)] ease-[var(--lw-ease-standard)] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-ring/40 ${selectedId === row.id ? "border-border bg-muted/60" : "border-transparent hover:bg-muted/40"}`}
               onClick={() => select(row.id)}>
               <div className="flex items-start justify-between gap-2">
@@ -460,6 +464,12 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
               <Button type="button" variant="outline" size="xs" disabled={(actualPage + 1) * rowsPerPage >= filtered.length} onClick={() => setPage(actualPage + 1)}>{text("next")}</Button>
             </div>
           </div>}
+          {selected && selectionContext && <WorkbenchSelectionNotice context={selectionContext} reference={referenceTitle(selected)} onReveal={() => {
+            requestFocus(selected.id);
+            if (selectionContext.kind === "outside-filter") setFilter("all");
+            setPage(selectionContext.page);
+            select(selected.id);
+          }} />}
           {selected ? <WorkbenchCitation key={selected.id} row={selected} original={result.originals[selected.id]} saved={selectedSaved}
             value={selectedDraft?.value ?? selectedSaved ?? emptyMark} dirty={!!selectedDraft} saving={savingRow === selected.id} busy={busy}
             revisions={view?.marks?.revisions.filter(revision => revision.rowId === selected.id) ?? []} failure={failures[selected.id]}

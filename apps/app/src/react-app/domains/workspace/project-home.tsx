@@ -1,6 +1,6 @@
 import { CaseCardButton } from "@/lexorder/matter/case-card";
 import { MailImportDialog } from "@/lexorder/mail/mail-import-dialog";
-import { WechatImport } from "@/lexorder/wechat/wechat-import";
+import { WechatImport } from "@/lexorder/wechat/wechat-import-ui3b";
 import { BillingPanel } from "@/lexorder/billing/billing-panel-fixui3a";
 import { ChronologyEntry } from "@/lexorder/chronology/chronology-panel";
 import { desktopBridge } from "@/app/lib/desktop";
@@ -17,7 +17,7 @@ import { ProjectRemoteFolders } from "./project-remote-folders";
 import { ProjectScheduledTasks } from "./project-scheduled-tasks";
 import { useProjectPersonalisation } from "./project-personalisation-modal";
 import { LegalContextBadge } from "@/lexorder/legal-context-badge";
-import { LegalForumPicker } from "@/lexorder/arbitration/forum-picker";
+import { LegalForumPicker } from "@/lexorder/arbitration/forum-picker-ui3b";
 import { MatterFactsButton } from "@/lexorder/matter/matter-facts-form";
 import { EvidenceButton } from "@/lexorder/evidence/evidence-panel";
 import { useEffect, useState, type ReactNode } from "react";
