@@ -26,7 +26,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | Time tracking, hourly or daily suggestions, enabled mail and calendar sources, unchecked intervals, live suggestions, date and range history, table options, timekeeping project and private chat, matter stopwatch, saved client or matter billing guidelines, billing settings, approvals and the Invoices tab for invoice records or Word/PDF | [time-tracking.md](references/time-tracking.md) |
 | Back Office, clients, matters, people, companies, short creation forms, data models, ordered text lists, named web links, record history, signed exports or history verification | [back-office.md](references/back-office.md) |
 | Chats, history, workspace tabs, keyboard shortcuts, folders or remote workers | [workspaces-chats.md](references/workspaces-chats.md) |
-| Model providers, Fusion, OCR or JEV | [models-fusion.md](references/models-fusion.md) |
+| Model providers, Fusion, OCR, JEV, model download source or offline model import | [models-fusion.md](references/models-fusion.md) |
 | Web search, AWS versus Exa, search costs, query length or search processing location | [models-fusion.md](references/models-fusion.md) |
 | Tabular Review or review prompt sets | [reviews.md](references/reviews.md) |
 | Schedules that run the assistant | [scheduled-tasks.md](references/scheduled-tasks.md) |
@@ -36,20 +36,20 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | 商事仲裁、劳动仲裁、受理机关、仲裁规则、仲裁文书及法律双语术语 | [18-arbitration.md](references/18-arbitration.md) |
 | 中文法律文书、模板、版式及生成内容标识 | [05-drafting.md](references/05-drafting.md) |
 | 行政诉讼与复议、执行救济、保全及常用程序申请文书 | [contentb-procedure-templates.md](references/contentb-procedure-templates.md) |
-| 中国内地审阅问题集、检索来源和资料源包 | [06-reviews-research.md](references/06-reviews-research.md) |
+| 中国内地审阅问题集、Wiki 法律资料、本次资料范围、商业数据库登录与返回原事项、外部法规目录、资料源包与选装中文工作流 | [06-reviews-research.md](references/06-reviews-research.md) |
 | 法条引文核对、历史法规版本与识别标记 | [07-cite-check.md](references/07-cite-check.md) |
-| 核引工作屏、文书原文定位、PDF 页码、律师标记与修订、Word/Excel 核引清单、引擎接入中 | [16-engine-workbench.md](references/16-engine-workbench.md) |
+| 核引工作屏、文书原文定位、PDF 页码、律师标记与修订、Word/Excel 核引清单、环境变量中的引擎状态或高级设置手动启停 | [16-engine-workbench.md](references/16-engine-workbench.md) |
 | 律迹引擎、插件状态、案卷搬机、本机重建 | [engine.md](references/engine.md) |
 | 引擎模型执行配置、Goose、案件移除与重新登记 | [engine-connection.md](references/engine-connection.md) |
-| 法院短信、送达和快递 | [08-sms-service.md](references/08-sms-service.md) |
-| 案件台账、今日事项与案件动态 | [09-ledger-watch.md](references/09-ledger-watch.md) |
+| 法院短信、送达、快递鸟与快递 100、物流凭据清除或自动查询案件授权 | [08-sms-service.md](references/08-sms-service.md) |
+| 今日事项、案件台账与返回原位置、已登记期限、案件动态、元典开放平台监测与案件授权 | [09-ledger-watch.md](references/09-ledger-watch.md) |
 | 中文 OCR、高精度本地识别、PaddleOCR/MinerU 本机服务、虚构样张与字符准确率对比 | [12-ocr.md](references/12-ocr.md) |
 | 材料脱敏、个人信息隐藏、统一代称与脱敏副本还原 | [13-redaction.md](references/13-redaction.md) |
 | 人民币计费、按件或风险代理、中文账单、开票登记、收退款与收费台账 | [14-billing.md](references/14-billing.md) |
 | 收费数据位置、下载中文账单、已请求下载、账单留档和换机账务核对 | [25-billing-data-and-exports.md](references/25-billing-data-and-exports.md) |
 | 163、126、QQ、阿里企业邮、腾讯企业邮、授权码、邮件及附件入案、邮件草稿和发送、微信聊天记录与截图整理 | [16-mail-wechat.md](references/16-mail-wechat.md) |
 | 群机器人推送、外部日历订阅、Windows WPS 打开 | [15-integrations.md](references/15-integrations.md) |
-| 飞书、钉钉、企业微信自建应用入口、首次同步、本案期限与开庭同步、结果待核对或恢复、群消息入卷 | [24-im-apps-connected.md](references/24-im-apps-connected.md) |
+| 飞书、钉钉、企业微信自建应用入口、首次同步、选择事项同步、确认同步这一项、写入类型与目标、刷新预览、结果待核对或恢复、群消息入卷 | [24-im-apps-connected.md](references/24-im-apps-connected.md) |
 | 飞书、钉钉、企业微信自建应用凭据、权限和平台配置 | [22-im-apps.md](references/22-im-apps.md) |
 | 数据去向、远程模型与本机目录、沙箱默认值、系统密钥链和换机 | [10-destinations.md](references/10-destinations.md) |
 | 中文转写、SenseVoice、Paraformer、百炼和问答或庭审笔录 | [11-transcription.md](references/11-transcription.md) |
@@ -64,7 +64,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | Evaluations | [evaluations.md](references/evaluations.md) |
 | Word, Excel or PowerPoint add-ins | [office-addins.md](references/office-addins.md) |
 | WPS 文字加载项、安装启用、本机连接码、选模板、套版式与 WPS 正文核引 | [20-wps-addin.md](references/20-wps-addin.md) |
-| 律所 OA、办公系统连接、案件同步、字段映射、待关联案件或同步冲突 | [21-oa.md](references/21-oa.md) |
+| 律所 OA 连接配置、后台律所 OA 案件同步、返回原位置、字段映射、待关联案件、同步记录或冲突 | [21-oa.md](references/21-oa.md) |
 | Browser passwords, inline sign-in card, automatic password filling, account, billing, invoices, PDF downloads, usage credits, top-ups, tax, language, appearance, permissions, secrets or privacy | [settings-privacy.md](references/settings-privacy.md) |
 | Chat shield icon, sandbox on/off, network settings or application-default inheritance | [settings-privacy.md](references/settings-privacy.md#sandboxing) |
 | Firm infrastructure region, EU/US hosting or account routing | [settings-privacy.md](references/settings-privacy.md#firm-infrastructure-region) |

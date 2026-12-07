@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { useEffect, useId, useState, type SetStateAction } from "react";
+import { useEffect, useId, useState, type ReactNode, type SetStateAction } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, RefreshCw } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
@@ -58,6 +58,7 @@ type EnvItem = EnvironmentVariableItem;
 type EnvironmentEditorState = EnvironmentEditorDraft | null;
 
 export type EnvironmentViewProps = {
+  engineView?: ReactNode;
   client: LegalworkServerClient | null;
   isRemoteWorkspace: boolean;
   onApplyChanges?: () => Promise<ApplyEnvironmentChangesResult>;
@@ -96,6 +97,7 @@ function EnvironmentViewContent(props: EnvironmentViewProps) {
 
   return (
     <LayoutStack>
+      {props.engineView}
       {client && !isRemoteWorkspace ? <BrowserPasswords key={`${client.baseUrl}:${props.runtimeKey}`} client={client} /> : null}
       <EnvironmentSettingsPanel
         client={client}

@@ -24,6 +24,12 @@ Reusable instructions live under **Workflows > Skills**. The Workflows page also
 
 Removing a connection can take a moment. **Removing…** and a spinner remain visible until it finishes; the removal and cancel buttons are disabled to prevent repeated requests. If removal fails, the connection remains available and an error is shown.
 
+## Mainland matter services
+
+The existing catalogue includes **Communication → 邮箱账号** for IMAP/SMTP accounts and **飞书 / 钉钉 / 企业微信 → 群提醒 / 企业应用** for group Webhooks and enterprise-app credentials. **Legal databases → 北大法宝 / 威科先行 / 元典智库** uses the same saved login record as **Wiki → 法律资料**. Returning from the source action preserves its scope and filters; saved credentials do not verify full-text access.
+
+**快递查询 → 快递鸟 / 快递 100** and **涉诉查询 → 元典开放平台** save and clear each vendor's credentials independently. Saving a key does not grant automatic queries: choose matters under **允许自动查询的案件** and use **保存本服务的案件授权** for 快递鸟 or 元典. 快递 100 supports manual queries only. **案件同步 → 律所 OA** holds connection settings; associations, conflicts and sync records are handled in Back Office. See [delivery tracking](../user-guide-zh/08-sms-service.md), [matter monitoring](../user-guide-zh/09-ledger-watch.md) and [OA](../user-guide-zh/21-oa.md).
+
 ## SharePoint and Dropbox connection methods
 
 SharePoint and Dropbox each have one provider entry in **Files & storage**. Use **+** or open the provider and choose **Connect**. In **Connection method**, keep **Connect with Lexorder** to use the app's standard sign-in. Choose **Custom SharePoint** or **Custom Dropbox** to configure the separate connection with your own app details. Existing custom connections remain in **Installed** with those names.

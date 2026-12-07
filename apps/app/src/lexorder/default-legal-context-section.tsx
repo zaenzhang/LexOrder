@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { LegalJurisdiction } from "@legalwork/types/lexorder-legal-context";
-import { jurisdictionLabel } from "@legalwork/types/lexorder-multi-jurisdiction";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
@@ -45,7 +44,7 @@ function PreferenceSection({ client }: { client: LegalworkServerClient | null })
               </div>
               {view.reason && <p className="text-xs text-muted-foreground">{view.reason}</p>}
               {legacy && !view.hasOwnForum && view.revision === 0 && <div className="space-y-1 text-xs text-muted-foreground">
-                <p>{t("lexorder.common_region.legacy", { region: legacy.forum ? jurisdictionLabel(legacy.forum) : t("lexorder.jurisdiction_unset") })}</p>
+                <p>{t("lexorder.common_region.legacy", { region: legacy.forum ? t("lexorder.jurisdiction." + legacy.forum) : t("lexorder.jurisdiction_unset") })}</p>
                 <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => commit(legacy.forum, true)}>{t("lexorder.common_region.adopt_legacy")}</Button>
               </div>}
             </>}

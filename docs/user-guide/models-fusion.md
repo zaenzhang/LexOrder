@@ -4,6 +4,8 @@ Open in Lexorder: [AI Providers](legalwork://app/settings/ai), [Tabular Review s
 
 The default Lexorder setup uses your own model provider, API key or local model. Subscription-backed Eigenwelt features below are optional third-party services and may be absent from your installation.
 
+For local OCR and speech files, open **Settings → AI Providers → 下载与离线导入**. Choose the official source, a mirror or a local folder and save it, then download or import from the relevant OCR or recorder model. Saving the source does not install a model. See [model downloads and offline import](../user-guide-zh/02-models.md).
+
 ## Connect and select a model
 
 Open **Settings > AI Providers**, choose the connection action, then follow the provider's supported sign-in or API-key flow. The provider catalog includes hosted services and OpenAI-compatible custom endpoints. For a local service such as Ollama, install and start that service, make the intended model available, and configure its endpoint/model through the local provider flow.

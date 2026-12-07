@@ -2,6 +2,7 @@ import type {
   AppConnectionResult, AppMatterSyncInput, AppMatterSyncResult, AppMessagesImportInput,
   AppMessagesImportResult, AppMessagesPreview, AppMessagesReadInput, AppOperationInput,
   AppSettingsPatch, AppSettingsView, AppSyncResolutionInput,
+  AppMatterSyncPreview, AppItemSyncInput,
 } from "@legalwork/types/lexorder-im-apps";
 import { LegalworkServerError, type LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { t } from "@/i18n";
@@ -68,6 +69,18 @@ export function syncNotifyAppMatter(
   });
 }
 
+export function previewNotifyAppMatterSync(client: LegalworkServerClient, workspaceId: string, body: AppOperationInput, signal?: AbortSignal) {
+  return appRequest<AppMatterSyncPreview>(client, `/workspaces/${encodeURIComponent(workspaceId)}/notify/apps/preview`, {
+    method: "POST", body, signal, timeoutMs: 30_000,
+  });
+}
+
+export function syncNotifyAppItem(client: LegalworkServerClient, workspaceId: string, body: AppItemSyncInput, signal?: AbortSignal) {
+  return appRequest<AppMatterSyncResult>(client, `/workspaces/${encodeURIComponent(workspaceId)}/notify/apps/sync-item`, {
+    method: "POST", body, signal, timeoutMs: 300_000,
+  });
+}
+
 export function previewNotifyAppMessages(
   client: LegalworkServerClient, workspaceId: string, body: AppMessagesReadInput, signal?: AbortSignal,
 ) {
@@ -100,6 +113,7 @@ export function isNotifyAppsSettingsConflict(error: unknown): boolean {
 export function notifyAppsRequestError(error: unknown, writing = false): string {
   if (error instanceof LegalworkServerError) {
     if (isNotifyAppsSettingsConflict(error)) return notifyAppsText("lexorder.im_apps.revision_conflict");
+    if (error.code === "lexorder_im_item_changed" || error.code === "lexorder_im_target_changed") return "所选事项或同步目标已更改。请重新预览并确认，本次未向平台写入。";
     if (error.code === "lexorder_im_vault") return "无法读取或保存应用保管库，请检查原保管库及配套密钥；已有凭证未被覆盖。";
     if (error.code === "lexorder_im_token") return "平台应用令牌无效，请在设置中重新测试连接。";
     if (error.code === "lexorder_im_platform") return "平台拒绝了操作，请检查应用权限、发布状态和资源可见范围。";

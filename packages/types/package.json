@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./lexorder-watch": "./src/lexorder-watch.ts",
     "./lexorder-personal-preferences": "./src/lexorder-personal-preferences.ts",
     "./lexorder-content-catalog": "./src/lexorder-content-catalog.ts",
     "./lexorder-resource-catalog": "./src/lexorder-resource-catalog.ts",

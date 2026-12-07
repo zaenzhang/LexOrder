@@ -1,5 +1,17 @@
 # Lexorder 上游文件接入点
 
+## ABC · A3 设置与服务范围（2026-12-07）
+
+| 接入点 | 本轮所属变更 |
+| --- | --- |
+| settings-route、shell/preferences/environment/advanced、WikiManager/WikiPane | 上游七项设置保持原顺序；律迹新增项分别进入 AI 提供商、计费、隐私、Wiki 法律资料和集成。运行环境展示引擎真实状态，高级设置保留显式停用。 |
+| connector-browser/categories、integration-services、research-sources、research-connection-dialog | 同一来源使用原已保存登录记录和安装管理；商业库无统一登录地址时要求确认实际网址，保留原事项范围和返回。邮箱、OA、快递及涉诉查询按用途配置。 |
+| watch/settings、authorization 及 routes/lexorder、daily-check | 五个既有凭据按厂商局部更新，独立 CAS 案件授权；保存 key 不授权自动外查，快递 100 保持手动。主注册接线及 schema 叶 bundle 与权限一致。 |
+| notify/apps/sync、routes/schema、apps-client、single-sync-dialog、案件企业应用面板 | 预览列实际日历项、写入类型及目标；单条提交验证事项和设置版本，仅给所选项留回执，沿原幂等与不确定结果恢复。失败保留确认页和原选择。 |
+| OA 配置/operations、BackOfficePage 与 LedgerPage | 配置和逐案关联操作分开；操作留后台并保留原来路。台账复用原列表，按后台地址恢复筛选、案件行和返回位置。 |
+
+执行者：设置/集成子代理、后台台账子代理与主代理。原台账菜单及其错误路由测试按本轮缺陷接管；开工已有的其它侧栏、今日及规划变更不提交。Server 26、App 37 项定向检查、两端类型检查和 128 份帮助生成/校验通过。使用合成状态检查代表性真实组件；商业登录只验证本机记录，企业平台仅使用模拟适配器，不据此宣称真实登录或外发成功。手册与屏幕清单随同更新；最终检查和提交记录见本轮实施状态。
+
 ## ABC · A2 案件执行与复核（2026-12-07）
 
 | 接入点 | 本轮所属变更 |

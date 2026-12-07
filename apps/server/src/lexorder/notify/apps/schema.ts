@@ -25,6 +25,10 @@ export const appSettingsPatchSchema = z.strictObject({
   channel: appChannelSchema.partial().extend({ platform: appPlatformSchema }),
 });
 export const appOperationSchema = z.strictObject({ platform: appPlatformSchema, expectedRevision: z.number().int().nonnegative() });
+export const appItemSyncSchema = appOperationSchema.extend({
+  sourceId: z.string().regex(/^[a-f0-9]{64}$/), sourceVersion: z.string().regex(/^[a-f0-9]{64}$/),
+  operation: z.enum(["todo", "event"]), targetKey: z.string().regex(/^[a-f0-9]{64}$/),
+});
 export const appMessagesReadSchema = appOperationSchema.extend({
   groupId: id.min(1), startAt: z.iso.datetime({ offset: true }).optional(),
   endAt: z.iso.datetime({ offset: true }).optional(), pageSize: z.number().int().min(1).max(50).optional(),

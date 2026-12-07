@@ -7,6 +7,8 @@ import { NativeTable } from "./native-table";
 import { nativeKind, nativeModel } from "./native-model";
 import { NativeBacklinks } from "./native-backlinks";
 import { toast } from "@/components/ui/sonner";
+import { OaOperationsPage } from "@/lexorder/oa/oa-operations-page";
+import { LedgerPage } from "@/lexorder/ledger/ledger-page";
 import { RecordCreationProvider } from "./record-creation-context";
 import { RecordFilesProvider } from "./record-files";
 import { Fragment, useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -23,6 +25,7 @@ import {
   MoreHorizontal,
   Plus,
   RefreshCw,
+  Table2,
   X,
 } from "lucide-react";
 import { Dropdown } from "twenty-ui/components/navigation";
@@ -85,13 +88,14 @@ function canEditDirectoryRecord(record: BackOfficeRecord, team: boolean, userId:
     (record.ownerId === userId && !["Submitted", "Approved", "Invoiced", "Written off"].includes(String(record.values.status)));
 }
 
-export function BackOfficePage({ client, embeddedObject, billingSettings, invoiceRegister, active = true, onTitleChange }: {
+export function BackOfficePage({ client, embeddedObject, billingSettings, invoiceRegister, active = true, onTitleChange, onOpenMatter }: {
   client: LegalworkServerClient;
   embeddedObject?: "timeEntries" | "invoices";
   billingSettings?: boolean;
   invoiceRegister?: InvoiceRegister;
   active?: boolean;
   onTitleChange?: (title: string) => void;
+  onOpenMatter?: (workspaceId: string) => void;
 }) {
   const locale = useLocale();
   const parentDialogContainer = useContext(DirectoryDialogContainer);
@@ -105,6 +109,13 @@ export function BackOfficePage({ client, embeddedObject, billingSettings, invoic
   const native = nativeKind(selected);
   const moreSelected = !timesheet && !primaryObjectIcons.has(selected) && selected !== "data-model";
   const [params, setParams] = useBackOfficeSearchParams();
+  const ledgerOpen = !embeddedObject && !timesheet && params.get("lexorder") === "ledger";
+  const moreTrigger = useRef<HTMLButtonElement>(null);
+  const wasLedgerOpen = useRef(false);
+  useEffect(() => {
+    if (wasLedgerOpen.current && !ledgerOpen) moreTrigger.current?.focus();
+    wasLedgerOpen.current = ledgerOpen;
+  }, [ledgerOpen]);
   const recordParam = params.get("record");
   const archivedParam = params.get("archived") === "true";
   const [detailId, setDetailId] = useState<string | null>(recordParam),
@@ -201,7 +212,7 @@ export function BackOfficePage({ client, embeddedObject, billingSettings, invoic
       !isInternalBackOfficeObject(object.id),
   );
   const object = useMemo(() => rawObject && displayBackOfficeObject(rawObject), [rawObject, locale]);
-  const tabTitle = selected === "data-model" ? t("back_office.data_model") : native ? nativeModel(native).plural : object?.plural;
+  const tabTitle = ledgerOpen ? t("lexorder.p6.ledger.title") : selected === "data-model" ? t("back_office.data_model") : native ? nativeModel(native).plural : object?.plural;
   useEffect(() => {
     if (tabTitle) onTitleChange?.(tabTitle);
   }, [tabTitle, onTitleChange]);
@@ -410,6 +421,31 @@ export function BackOfficePage({ client, embeddedObject, billingSettings, invoic
   const directoryStyle: CSSProperties & { "--bo-detail-width": string } = {
     "--bo-detail-width": `${detailWidth}px`,
   };
+  if (ledgerOpen) return <LedgerPage client={client}
+    filterValues={{ stage: params.get("ledgerStage") ?? "", assignee: params.get("ledgerAssignee") ?? "", query: params.get("ledgerQuery") ?? "" }}
+    focusMatterId={params.get("ledgerFocus")}
+    onFiltersChange={filters => setParams(previous => {
+      const next = new URLSearchParams(previous);
+      for (const [key, value] of [["ledgerStage", filters.stage], ["ledgerAssignee", filters.assignee], ["ledgerQuery", filters.query]]) {
+        if (value) next.set(key, value); else next.delete(key);
+      }
+      next.delete("ledgerFocus");
+      return next;
+    }, { replace: true })}
+    onOpenMatter={onOpenMatter ? workspaceId => {
+      setParams(previous => { const next = new URLSearchParams(previous); next.set("ledgerFocus", workspaceId); return next; }, { replace: true });
+      onOpenMatter(workspaceId);
+    } : undefined}
+    onBack={() => setParams(previous => {
+      const next = new URLSearchParams(previous);
+      for (const key of ["lexorder", "ledgerStage", "ledgerAssignee", "ledgerQuery", "ledgerFocus"]) next.delete(key);
+      return next;
+    }, { replace: true })} />;
+  if (!embeddedObject && !timesheet && params.get("lexorder") === "oa") return <OaOperationsPage client={client} onBack={() => {
+    const target = params.get("returnTo");
+    if (target?.startsWith("/") && !target.startsWith("//")) { navigate(target); return; }
+    setParams(previous => { const next = new URLSearchParams(previous); next.delete("lexorder"); next.delete("returnTo"); return next; });
+  }} />;
   if (billingSettings && timeTracking.isLoading) return <p role="status">{t("timesheets.loading")}</p>;
   if (billingSettings && timeTracking.data?.enabled === false) return <div className="space-y-3 p-4 text-sm">
     <p>{t("timeWorkspace.trackingOff")}</p>
@@ -456,6 +492,7 @@ export function BackOfficePage({ client, embeddedObject, billingSettings, invoic
               onOpenChange={setMenu}
               trigger={
                 <Button
+                  ref={moreTrigger}
                   size="sm"
                   variant="ghost"
                   aria-pressed={moreSelected}
@@ -484,6 +521,15 @@ export function BackOfficePage({ client, embeddedObject, billingSettings, invoic
                   </Dropdown.ActionItem>
                 ))}
               {(["task","deadline"] as const).map(kind => { const model = nativeModel(kind); return <Dropdown.ActionItem key={model.id} onClick={()=>show(model.id)} startIcon={<ObjectIcon id={model.id}/>}>{model.plural}</Dropdown.ActionItem>; })}
+              <Dropdown.ActionItem onClick={() => setParams(previous => {
+                const next = new URLSearchParams(previous); next.set("lexorder", "oa"); return next;
+              })} startIcon={<Cloud size={14} />}>律所 OA 案件同步</Dropdown.ActionItem>
+              <Dropdown.ActionItem onClick={() => {
+                setMenu(false);
+                setParams(previous => { const next = new URLSearchParams(previous); next.set("lexorder", "ledger"); return next; });
+              }} startIcon={<Table2 size={14} />}>
+                {t("lexorder.p6.ledger.title")}
+              </Dropdown.ActionItem>
             </DirectoryMenu>
             <Button
               size="sm"

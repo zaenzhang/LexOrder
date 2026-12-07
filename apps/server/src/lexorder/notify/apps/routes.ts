@@ -6,10 +6,10 @@ import { createAppConnector } from "./index.js";
 import { cacheAppMessages, importAppMessages } from "./materials.js";
 import {
   appMessagesImportSchema, appMessagesReadSchema, appOperationSchema,
-  appSettingsPatchSchema, appSyncResolutionSchema,
+  appSettingsPatchSchema, appSyncResolutionSchema, appItemSyncSchema,
 } from "./schema.js";
 import { getAppSettings, patchAppSettings, requireAppChannel } from "./store.js";
-import { resolveAppSync, syncAppMatter } from "./sync.js";
+import { resolveAppSync, syncAppMatter, syncAppItem, previewAppMatterSync } from "./sync.js";
 import { AppApiError } from "./transport.js";
 
 type AppRouteOptions = {
@@ -59,6 +59,10 @@ export function registerLexorderImAppRoutes(options: AppRouteOptions) {
     return createAppConnector(credentials).testConnection(ctx.request.signal);
   });
   const prefix = "/workspaces/:id/notify/apps/";
+  register("POST", prefix + "preview", false, async ctx => previewAppMatterSync(options.config,
+    await workspace(ctx), await body(ctx, appOperationSchema)));
+  register("POST", prefix + "sync-item", true, async ctx => syncAppItem(options.config,
+    await workspace(ctx), await body(ctx, appItemSyncSchema), ctx.request.signal));
   register("POST", prefix + "sync", true, async ctx => syncAppMatter(options.config,
     await workspace(ctx), await body(ctx, appOperationSchema), ctx.request.signal));
   register("POST", prefix + "resolve", true, async ctx => resolveAppSync(options.config,

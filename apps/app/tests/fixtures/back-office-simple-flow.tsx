@@ -3,9 +3,12 @@ import { Window } from "happy-dom";
 import { BackOfficeStore } from "../../../server/src/back-office/store";
 import { openSqlite } from "../../../server/src/runtime-db";
 import type { ProjectField } from "@legalwork/types/workspace";
+import type { MatterLedgerRow } from "@legalwork/types/lexorder-matter-ledger";
 
 const window = new Window({ url: "http://localhost" });
+window.document.open();
 window.document.write("<!doctype html><html><head></head><body></body></html>");
+window.document.close();
 for (const [key, value] of Object.entries({
   window, document: window.document, navigator: window.navigator, localStorage: window.localStorage,
   HTMLElement: window.HTMLElement, HTMLInputElement: window.HTMLInputElement,
@@ -17,7 +20,7 @@ for (const [key, value] of Object.entries({
 })) Object.defineProperty(globalThis, key, { value, configurable: true });
 const { act, useState } = await import("react");
 const { createRoot } = await import("react-dom/client");
-const { MemoryRouter } = await import("react-router-dom");
+const { MemoryRouter, useLocation, useNavigate } = await import("react-router-dom");
 const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
 const { createLegalworkServerClient, LegalworkServerError } = await import("../../src/app/lib/legalwork-server");
 const { BackOfficePage } = await import("../../src/react-app/domains/back-office/back-office-page");
@@ -27,6 +30,18 @@ const { ProjectProperties } = await import("../../src/react-app/domains/workspac
 const { projectFieldsSchema } = await import("@legalwork/types/workspace");
 const { t, setLocale } = await import("../../src/i18n");
 setLocale("en");
+const ledgerRows: MatterLedgerRow[] = [
+  { workspaceId: "synthetic-server-case-a", name: "Synthetic ledger case A", caseNumber: "Synthetic A", court: "Synthetic court", cause: "Synthetic claim", parties: [], partyText: "Synthetic party", stage: "Trial", assignee: "Synthetic lawyer A", receivedDate: null, internalNumber: "A", archiveNumber: "", nextDeadline: null, status: "draft", basis: "Synthetic fixture", sourceUrls: [], notes: [] },
+  { workspaceId: "synthetic-server-case-b", name: "Synthetic ledger case B", caseNumber: "Synthetic B", court: "Synthetic court", cause: "Synthetic claim", parties: [], partyText: "Synthetic party", stage: "Closed", assignee: "Synthetic lawyer B", receivedDate: null, internalNumber: "B", archiveNumber: "", nextDeadline: null, status: "draft", basis: "Synthetic fixture", sourceUrls: [], notes: [] },
+];
+const priorFetch = globalThis.fetch;
+globalThis.fetch = async (input, _init) => {
+  const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+  if (url.pathname !== "/lexorder/ledger") throw new Error("Unexpected synthetic fetch " + url.pathname);
+  const stage = url.searchParams.get("stage"), assignee = url.searchParams.get("assignee"), query = url.searchParams.get("query")?.toLowerCase();
+  return Response.json({ rows: ledgerRows.filter(row => (!stage || row.stage === stage) && (!assignee || row.assignee === assignee)
+    && (!query || row.name.toLowerCase().includes(query))), issues: [] });
+};
 const store = new BackOfficeStore(await openSqlite(":memory:"));
 const actor = { userId: "owner", model: true, edit: true, finance: true };
 const abc = store.saveRecord("local", actor, { objectId: "clients", revision: 0, values: { name: "ABC GmbH" } });
@@ -63,8 +78,19 @@ function Links() {
   return <><ProjectProperties client={client} fields={fields} onSave={async (id, value) => save(projectFieldsSchema.parse(fields.map(field => field.id === id ? { ...field, value } : field)))} />
     <ProjectMatterClients client={client} fields={fields} /></>;
 }
-async function render(links = false) {
-  await act(async () => { root.render(<QueryClientProvider client={cache}><MemoryRouter initialEntries={["/back-office/matters"]}>{links ? <Links /> : <BackOfficePage client={client} />}</MemoryRouter></QueryClientProvider>); });
+function CurrentRoute() {
+  const { pathname, search } = useLocation();
+  return <output data-current-route={pathname + search} />;
+}
+let openedLedgerMatter: string | null = null;
+function BackOfficeFlow() {
+  const location = useLocation(), navigate = useNavigate();
+  return location.pathname.startsWith("/back-office") ? <BackOfficePage client={client} onOpenMatter={workspaceId => {
+    openedLedgerMatter = workspaceId; navigate("/workspace/synthetic-ui-case-a/project");
+  }} /> : <main><h1>Synthetic opened case</h1><button type="button" onClick={() => navigate(-1)}>Return to ledger</button></main>;
+}
+async function render(links = false, path = "/back-office/matters") {
+  await act(async () => { root.render(<QueryClientProvider client={cache}><MemoryRouter initialEntries={[path]}><CurrentRoute />{links ? <Links /> : <BackOfficeFlow />}</MemoryRouter></QueryClientProvider>); });
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
 }
 function input(label: string) { const element = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(`input[aria-label="${label}"], textarea[aria-label="${label}"]`); assert.ok(element, `Missing ${label}: ${document.body.textContent?.slice(-1300)}`); return element; }
@@ -74,6 +100,69 @@ async function type(label: string, value: string) { await act(async () => { cons
 async function key(label: string, key: string, metaKey = false) { await act(async () => input(label).dispatchEvent(new window.KeyboardEvent("keydown", { key, metaKey, bubbles: true, cancelable: true }))); }
 
 try {
+  await render();
+  const caseLedgerItem = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(item => item.textContent?.trim() === t("lexorder.p6.ledger.title"));
+  assert.equal(caseLedgerItem(), undefined);
+  await click(t("back_office.more"));
+  const ledgerLink = caseLedgerItem();
+  assert.ok(ledgerLink);
+  assert.equal(ledgerLink.getAttribute("role"), "menuitem");
+  assert.equal(ledgerLink.textContent?.trim(), t("lexorder.p6.ledger.title"));
+  const firstItem = document.querySelector<HTMLElement>('[role="menuitem"]');
+  assert.ok(firstItem);
+  await act(async () => {
+    firstItem.focus();
+    firstItem.dispatchEvent(new window.KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true }));
+  });
+  assert.equal(document.activeElement, ledgerLink, "Keyboard navigation reaches the ledger link");
+  await act(async () => ledgerLink.click());
+  const currentPath = () => document.querySelector("output[data-current-route]")?.getAttribute("data-current-route");
+  assert.equal(currentPath(), "/back-office/matters?lexorder=ledger");
+  assert.equal(document.querySelector('[role="menu"]'), null, "The native More menu closes on ledger selection");
+  const ledgerSearch = document.querySelector<HTMLInputElement>('input[type="search"]'); assert.ok(ledgerSearch);
+  await act(async () => {
+    ledgerSearch.focus();
+    const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(ledgerSearch), "value")?.set; assert.ok(setter);
+    setter.call(ledgerSearch, "Synthetic ledger"); ledgerSearch.dispatchEvent(new window.Event("input", { bubbles: true }));
+  });
+  async function ledgerFilter(label: string, value: string) {
+    const element = [...document.querySelectorAll<HTMLLabelElement>("label[for]")].find(item => item.textContent?.trim() === label);
+    assert.ok(element);
+    const trigger = document.getElementById(element.htmlFor); assert.ok(trigger);
+    await act(async () => trigger.click());
+    const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(item => item.textContent?.trim() === value); assert.ok(option);
+    await act(async () => option.focus());
+    await act(async () => option.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+    await act(async () => option.dispatchEvent(new window.KeyboardEvent("keyup", { key: "Enter", bubbles: true, cancelable: true })));
+  }
+  await ledgerFilter(t("lexorder.p6.ledger.stage"), "Trial");
+  await ledgerFilter(t("lexorder.p6.ledger.assignee"), "Synthetic lawyer A");
+  const beforeCase = new URL(currentPath() ?? "", "http://localhost");
+  assert.equal(beforeCase.pathname, "/back-office/matters");
+  assert.equal(beforeCase.searchParams.get("ledgerQuery"), "Synthetic ledger");
+  assert.equal(beforeCase.searchParams.get("ledgerStage"), "Trial");
+  assert.equal(beforeCase.searchParams.get("ledgerAssignee"), "Synthetic lawyer A");
+  await act(async () => { button("Synthetic ledger case A").focus(); button("Synthetic ledger case A").click(); });
+  assert.equal(openedLedgerMatter, "synthetic-server-case-a", "The owning server case ID reaches the shell callback");
+  assert.equal(currentPath(), "/workspace/synthetic-ui-case-a/project");
+  await click("Return to ledger");
+  assert.ok(currentPath()?.startsWith("/back-office/matters?"), "Browser back restores a Back Office route");
+  for (const key of ["ledgerQuery", "ledgerStage", "ledgerAssignee"]) {
+    assert.equal(new URL(currentPath() ?? "", "http://localhost").searchParams.get(key), beforeCase.searchParams.get(key));
+  }
+  assert.equal(document.querySelector<HTMLInputElement>('input[type="search"]')?.value, "Synthetic ledger");
+  assert.equal(document.activeElement, button("Synthetic ledger case A"), "Returning restores focus to the selected case row");
+  await click(t("common.back"));
+  assert.equal(currentPath(), "/back-office/matters");
+  assert.equal(document.activeElement, button(t("back_office.more")), "Closing the ledger restores its native menu trigger");
+  await act(async () => root.render(null));
+  await render(false, "/back-office/matters?lexorder=ledger&ledgerQuery=case+A&ledgerStage=Trial&ledgerAssignee=Synthetic+lawyer+A");
+  assert.equal(document.querySelector<HTMLInputElement>('input[type="search"]')?.value, "case A", "A directly reopened ledger restores its saved query");
+  assert.ok(button("Synthetic ledger case A"));
+  assert.equal([...document.querySelectorAll("button")].some(item => item.textContent?.trim() === "Synthetic ledger case B"), false);
+  await click(t("common.back"));
+  assert.equal(currentPath(), "/back-office/matters");
+  await act(async () => root.render(null));
   await render();
   await click("Create");
   assert.equal(document.querySelector('[role="dialog"], [aria-modal="true"]'), null, "Create must leave the table interactive");
@@ -136,6 +225,14 @@ try {
   assert.equal(input("Matter name").value, "Acquisition", "Clicking the same saved citation reopens a closed record");
   const tabTitle = document.querySelector('output[aria-label="Back Office tab title"]');
   assert.equal(tabTitle?.textContent, "Matters");
+  await click(t("back_office.more"));
+  const embeddedLedger = caseLedgerItem(); assert.ok(embeddedLedger);
+  await act(async () => embeddedLedger.click());
+  assert.equal(tabTitle?.textContent, t("lexorder.p6.ledger.title"), "The existing Back Office tab owns the ledger title");
+  await click(t("common.back"));
+  assert.equal(input("Matter name").value, "Acquisition", "Closing the ledger restores the original record in its owning tab");
+  assert.equal(tabTitle?.textContent, "Matters");
+  assert.equal(document.activeElement, button(t("back_office.more")));
   await click("People");
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
   assert.equal(tabTitle?.textContent, "People", "Selecting a table updates the workspace tab title");
@@ -218,4 +315,4 @@ try {
   assert.ok(button("Share with Review firm"));
   assert.ok(document.body.textContent?.includes("Sync will retry automatically."));
   console.log("Simple Back Office flow passed");
-} finally { await act(async () => root.unmount()); cache.clear(); store.close(); await window.happyDOM.close(); }
+} finally { await act(async () => root.unmount()); cache.clear(); store.close(); globalThis.fetch = priorFetch; await window.happyDOM.close(); }

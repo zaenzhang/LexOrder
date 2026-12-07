@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import type { AppMessagePage, AppMatterSyncInput, AppMatterSyncResult } from "@legalwork/types/lexorder-im-apps";
+import type { AppMessagePage, AppMatterSyncInput, AppMatterSyncResult, AppItemSyncInput } from "@legalwork/types/lexorder-im-apps";
 import { ApiError } from "../../../errors.js";
 import { oauthVaultPath } from "../../../file-storage/oauth/vault.js";
 import { matchRoute, type RequestContext, type Route } from "../../../routes/registry.js";
@@ -16,6 +16,14 @@ import { readAppSettings } from "./store.js";
 // materials. Sync's calendar/platform batch is outside this suite's scope.
 const syncCalls: { workspace: WorkspaceInfo; input: AppMatterSyncInput; signal?: AbortSignal }[] = [];
 mock.module("./sync.js", () => ({
+  async previewAppMatterSync(_config: ServerConfig, workspace: WorkspaceInfo, input: AppMatterSyncInput) {
+    return { platform: input.platform, workspaceId: workspace.id, expectedRevision: input.expectedRevision,
+      from: "2026-12-07", through: "2027-01-06", items: [], targets: [], notes: [] };
+  },
+  async syncAppItem(_config: ServerConfig, workspace: WorkspaceInfo, input: AppMatterSyncInput, signal?: AbortSignal): Promise<AppMatterSyncResult> {
+    syncCalls.push({ workspace, input, signal });
+    return { platform: input.platform, workspaceId: workspace.id, from: "2026-12-07", through: "2027-01-06", items: [], notes: [] };
+  },
   async syncAppMatter(_config: ServerConfig, workspace: WorkspaceInfo, input: AppMatterSyncInput, signal?: AbortSignal): Promise<AppMatterSyncResult> {
     syncCalls.push({ workspace, input, signal });
     return { platform: input.platform, workspaceId: workspace.id, from: "2026-12-07", through: "2027-01-06", items: [], notes: [] };
@@ -90,14 +98,14 @@ const operations = [
   { method: "GET", path: "/lexorder/notify/apps/settings" },
   { method: "PUT", path: "/lexorder/notify/apps/settings" },
   { method: "POST", path: "/lexorder/notify/apps/test" },
-  ...["sync", "resolve", "messages/preview", "messages/import"].map(suffix => ({
+  ...["sync", "preview", "sync-item", "resolve", "messages/preview", "messages/import"].map(suffix => ({
     method: "POST", path: `/lexorder/workspaces/synthetic-matter/notify/apps/${suffix}`,
   })),
 ];
 
-test("IM routes expose all seven host-token endpoints and reject non-owner, remote and agent callers", async () => {
+test("IM routes expose all nine host-token endpoints and reject non-owner, remote and agent callers", async () => {
   const local = await fixture();
-  expect(local.routes).toHaveLength(7);
+  expect(local.routes).toHaveLength(9);
   expect(local.routes.every(route => route.auth === "host-token")).toBe(true);
   const agent: NonNullable<RequestContext["agentAccess"]> = {
     actor: { type: "remote", scope: "owner" }, workspace: local.workspace, directory: local.workspace.path,
@@ -147,7 +155,7 @@ test("IM settings preserve omitted secrets, reject stale revisions and explicitl
 test("IM mutations enforce read-only mode while settings reads remain available", async () => {
   const local = await fixture();
   local.config.readOnly = true;
-  for (const operation of operations.filter(value => value.method === "PUT" || /\/(sync|resolve|import)$/.test(value.path))) {
+  for (const operation of operations.filter(value => value.method === "PUT" || /\/(sync|sync-item|resolve|import)$/.test(value.path))) {
     await expect(local.request(operation.method, operation.path, {})).rejects.toMatchObject({ status: 403, code: "read_only" });
   }
   expect((await local.request("GET", "/lexorder/notify/apps/settings")).status).toBe(200);
@@ -172,6 +180,19 @@ test("IM requests are bounded and resolve only accessible workspaces before invo
   expect(syncCalls[0]?.workspace).toBe(local.workspace);
   expect(syncCalls[0]?.signal).toBeInstanceOf(AbortSignal);
   expect(local.limits.every(limit => limit === 32 * 1024)).toBe(true);
+});
+
+test("single-item routes retain the selected source and refuse hidden cases or malformed selection", async () => {
+  const local = await fixture();
+  const input = { platform: "feishu", expectedRevision: 0, sourceId: "a".repeat(64), sourceVersion: "b".repeat(64), operation: "event", targetKey: "c".repeat(64) } satisfies AppItemSyncInput;
+  await expect(local.request("POST", "/lexorder/workspaces/hidden/notify/apps/sync-item", input)).rejects.toMatchObject({ status: 404 });
+  await expect(local.request("POST", "/lexorder/workspaces/synthetic-matter/notify/apps/sync-item", { platform: "feishu", expectedRevision: 0 })).rejects.toMatchObject({ status: 400 });
+  expect(syncCalls).toHaveLength(0);
+  const preview = await local.request("POST", "/lexorder/workspaces/synthetic-matter/notify/apps/preview", { platform: "feishu", expectedRevision: 0 });
+  expect(await preview.json()).toMatchObject({ workspaceId: local.workspace.id, expectedRevision: 0, items: [] });
+  expect(syncCalls).toHaveLength(0);
+  expect((await local.request("POST", "/lexorder/workspaces/synthetic-matter/notify/apps/sync-item", input)).status).toBe(200);
+  expect(syncCalls[0]?.input).toEqual(input);
 });
 
 test("IM destinations read only redacted settings and connection tests only obtain a token", async () => {

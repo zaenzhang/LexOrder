@@ -1,5 +1,5 @@
-export type ConnectorCategory = "popular" | "communication" | "files" | "legal" | "practice" | "productivity" | "eigenwelt";
-export const connectorCategories: ConnectorCategory[] = ["popular", "communication", "files", "legal", "practice", "productivity", "eigenwelt"];
+export type ConnectorCategory = "popular" | "communication" | "files" | "legal" | "practice" | "productivity" | "eigenwelt" | "case-sync" | "shipping" | "litigation";
+export const connectorCategories: ConnectorCategory[] = ["popular", "communication", "files", "legal", "practice", "productivity", "eigenwelt", "case-sync", "shipping", "litigation"];
 
 /** Categories describe the user's work, independent of the connection mechanism. */
 export function connectorCategory(id: string, name: string): Exclude<ConnectorCategory, "popular"> {

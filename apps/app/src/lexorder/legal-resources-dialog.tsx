@@ -1,0 +1,41 @@
+import { useSearchParams } from "react-router-dom";
+import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ResearchSourcesSection } from "./research-sources-section";
+import { StatuteLibrarySection } from "./statute-library-section";
+import { lexorderSettingsCopy } from "./settings-copy";
+
+/** The URL retains the open resource list while a saved login is managed in Integrations. */
+export function LegalResourcesDialog({ client, entry, workspaceId }: {
+  client: LegalworkServerClient; entry: string; workspaceId?: string | null;
+}) {
+  const [params, setParams] = useSearchParams();
+  const open = params.get("legalResources") === entry;
+  const title = lexorderSettingsCopy().resources;
+  return <Dialog open={open} onOpenChange={next => setParams(previous => {
+    const updated = new URLSearchParams(previous);
+    if (next) updated.set("legalResources", entry);
+    else {
+      updated.delete("legalResources");
+      updated.delete("legalResourceScope");
+      updated.delete("legalResourceSearch");
+    }
+    return updated;
+  }, { replace: !next })}>
+    <DialogTrigger render={<Button type="button" variant="outline" size="sm">{title}</Button>} />
+    <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-3xl">
+      <DialogHeader><DialogTitle>{title}</DialogTitle>
+        <DialogDescription>按当前资料地区浏览已有来源、法规、文书格式及核引覆盖。网站登录从集成管理。</DialogDescription>
+      </DialogHeader>
+      {open && <div className="space-y-6">
+        <ResearchSourcesSection client={client} workspaceId={workspaceId} />
+        <details className="space-y-4 rounded-lg border p-4">
+          <summary className="cursor-pointer text-sm font-medium">法规库高级设置</summary>
+          <p className="mt-3 text-sm text-muted-foreground">外部目录仅用于单条法规查询和短引文核对。案件普通核引和核引工作屏继续使用随包版本库。</p>
+          <StatuteLibrarySection client={client} />
+        </details>
+      </div>}
+    </DialogContent>
+  </Dialog>;
+}

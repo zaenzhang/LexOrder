@@ -38,7 +38,7 @@ mock.module("../../../runtime-db.js", () => ({
   },
 }));
 const { calendarStore } = await import("../../../calendar/store.js");
-const { resolveAppSync, syncAppMatter } = await import("./sync.js");
+const { resolveAppSync, syncAppMatter, previewAppMatterSync, syncAppItem } = await import("./sync.js");
 
 afterEach(async () => {
   activeConnector = undefined;
@@ -117,6 +117,42 @@ async function fixture(todos = false) {
   }
   return { config, a, b, calendar, day, item, events, tasks, behavior, input, persisted };
 }
+
+test("one selected calendar item produces only its selected operation and retry reuses that receipt", async () => {
+  const local = await fixture(true);
+  const second = local.calendar.create(local.a.id, { kind: "deadline", title: "合成第二期限", start: addDays(local.day, 1), timeZone: "Asia/Shanghai", source: "Synthetic second source" });
+  const before = local.calendar.list(local.a.id, true);
+  const preview = await previewAppMatterSync(local.config, local.a, local.input);
+  expect(preview.items).toHaveLength(2);
+  expect(preview.targets.map(target => target.operation)).toEqual(["todo", "event"]);
+  expect(local.events).toEqual([]);
+  const selected = preview.items.find(item => item.itemId === local.item.id);
+  const target = preview.targets.find(item => item.operation === "event");
+  if (!selected || !target) throw new Error("Synthetic preview is incomplete");
+  const input = { ...local.input, sourceId: selected.sourceId, sourceVersion: selected.sourceVersion, operation: target.operation, targetKey: target.targetKey };
+  expect((await syncAppItem(local.config, local.a, input)).items.map(item => item.status)).toEqual(["created"]);
+  expect(local.events).toHaveLength(1);
+  expect(local.tasks).toHaveLength(0);
+  expect((await local.persisted()).records.map(record => record.sourceId)).toEqual([selected.sourceId]);
+  expect(preview.items.find(item => item.itemId === second.id)?.sourceId).not.toBe(selected.sourceId);
+  expect((await syncAppItem(local.config, local.a, input)).items.map(item => item.status)).toEqual(["unchanged"]);
+  expect(local.events).toHaveLength(1);
+  expect(local.calendar.list(local.a.id, true)).toEqual(before);
+});
+
+test("a stale item, another case or a changed target cannot broaden a selected sync", async () => {
+  const local = await fixture();
+  const preview = await previewAppMatterSync(local.config, local.a, local.input);
+  const selected = preview.items[0], target = preview.targets[0];
+  if (!selected || !target) throw new Error("Synthetic preview is incomplete");
+  const input = { ...local.input, sourceId: selected.sourceId, sourceVersion: selected.sourceVersion, operation: target.operation, targetKey: target.targetKey };
+  await expect(syncAppItem(local.config, local.b, input)).rejects.toMatchObject({ status: 409, code: "lexorder_im_item_changed" });
+  await expect(syncAppItem(local.config, local.a, { ...input, targetKey: "0".repeat(64) })).rejects.toMatchObject({ status: 409, code: "lexorder_im_target_changed" });
+  local.calendar.patch(local.a.id, local.item.id, { revision: local.item.revision, title: "合成已修改事项" });
+  await expect(syncAppItem(local.config, local.a, input)).rejects.toMatchObject({ status: 409, code: "lexorder_im_item_changed" });
+  expect(local.events).toHaveLength(0);
+  expect(local.tasks).toHaveLength(0);
+});
 
 test("IM sync creates once, preserves native dates, keeps sent todos as snapshots and updates linked events", async () => {
   const local = await fixture(true);

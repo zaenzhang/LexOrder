@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { legalResearchProviders } from "@legalwork/types/legal-research";
 import type { RegionalResearchSource } from "@legalwork/types/lexorder-resource-catalog";
 import { jurisdictionLabel } from "@legalwork/types/lexorder-multi-jurisdiction";
 import { ExternalLink } from "lucide-react";
@@ -43,8 +45,24 @@ function SourceCapabilities({ capabilities }: { capabilities: ResearchSource["ca
 }
 
 export function ResearchSourcesSection({ client, workspaceId }: { client: LegalworkServerClient; workspaceId?: string | null }) {
-  const [search, setSearch] = useState("");
-  const [selection, setSelection] = useState("recommended");
+  const location = useLocation();
+  const passwords = useQuery({
+    queryKey: ["browser-passwords", client.baseUrl, client.credentialScope],
+    queryFn: () => client.listBrowserPasswords(), enabled: client.canApprove,
+  });
+  const [params, setParams] = useSearchParams();
+  const search = params.get("legalResourceSearch") ?? "";
+  const selection = params.get("legalResourceScope") ?? "recommended";
+  const setSearch = (value: string) => setParams(previous => {
+    const next = new URLSearchParams(previous);
+    if (value) next.set("legalResourceSearch", value); else next.delete("legalResourceSearch");
+    return next;
+  }, { replace: true });
+  const setSelection = (value: string) => setParams(previous => {
+    const next = new URLSearchParams(previous);
+    if (value === "recommended") next.delete("legalResourceScope"); else next.set("legalResourceScope", value);
+    return next;
+  }, { replace: true });
   const copy = resourceCatalogCopy();
   const { query, recommended, scopeError, scopePending, refresh } = useResourceCatalog(client, workspaceId, selection);
   const needle = search.trim().toLowerCase();
@@ -55,7 +73,7 @@ export function ResearchSourcesSection({ client, workspaceId }: { client: Legalw
   return <LayoutSection>
     <LayoutSectionHeader>
       <LayoutSectionTitle>{copy.title}</LayoutSectionTitle>
-      <LayoutSectionDescription>{t("lexorder.research_sources_commercial_hint")}</LayoutSectionDescription>
+      <LayoutSectionDescription>{copy.loginHint}</LayoutSectionDescription>
       {query.data && <LayoutSectionDescription>
         {copy.versions}：{query.data.versions.mainlandSources}；{copy.checked}：{query.data.versions.researchProvidersCheckedAt}
       </LayoutSectionDescription>}
@@ -82,7 +100,14 @@ export function ResearchSourcesSection({ client, workspaceId }: { client: Legalw
     {query.data && !sources.length && <p role="status" className="text-sm text-muted-foreground">{t("lexorder.research_sources_empty")}</p>}
     {sources.length > 0 && <div role="region" aria-label={t("lexorder.research_sources_title")} tabIndex={0} className="max-h-[min(60vh,38rem)] overflow-y-auto rounded-[var(--lw-radius-lg)] focus-visible:outline-ring">
       <LayoutSection>
-        {sources.map(source => <LayoutSectionItem key={source.id}>
+        {sources.map(source => {
+          const provider = legalResearchProviders.find(item => item.id === (source.providerId ?? source.id));
+          const connections = passwords.data?.items.filter(connection => connection.websites.some(site =>
+            Boolean(provider && site.providerId === provider.id) || site.url === source.url || site.url === provider?.researchUrl,
+          )) ?? [];
+          const connectPath = provider ? "/settings/extensions?connection=" + encodeURIComponent("research:" + provider.id)
+            + "&returnTo=" + encodeURIComponent(location.pathname + location.search) : undefined;
+          return <LayoutSectionItem key={source.id}>
           <LayoutSectionItemHeader>
             <LayoutSectionItemTitle className="flex-wrap">
               {source.name}
@@ -94,6 +119,11 @@ export function ResearchSourcesSection({ client, workspaceId }: { client: Legalw
               <span>{t("lexorder.research_sources_checked_on", { date: source.verifiedOn })}</span>
             </LayoutSectionItemDescription>
             <LayoutSectionItemHeaderActions>
+              {connectPath && <Button type="button" variant="outline" size="sm" nativeButton={false}
+                aria-label={source.name + "：" + (connections.length ? copy.loginManage : copy.loginSetup)}
+                disabled={!client.canApprove} render={<Link to={connectPath} />}>
+                {passwords.isError ? copy.loginReadError : passwords.isPending && client.canApprove ? t("common.loading") : connections.length ? `${copy.loginSaved}（${connections.length}）` : copy.loginSetup}
+              </Button>}
               <Button
                 type="button"
                 variant="outline"
@@ -108,7 +138,8 @@ export function ResearchSourcesSection({ client, workspaceId }: { client: Legalw
           </LayoutSectionItemHeader>
           <SourceCapabilities capabilities={source.capabilities} />
           <LayoutSectionItemDescription>{source.notes}</LayoutSectionItemDescription>
-        </LayoutSectionItem>)}
+        </LayoutSectionItem>;
+        })}
       </LayoutSection>
     </div>}
   </LayoutSection>;

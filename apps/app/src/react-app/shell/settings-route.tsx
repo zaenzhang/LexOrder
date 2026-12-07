@@ -7,6 +7,12 @@ import { cloneElement, useCallback, useEffect, useMemo, useRef, useState, type R
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "@/components/ui/sonner";
+import { Button } from "@/components/ui/button";
+import { ModelSourceSection } from "@/lexorder/model-source-section";
+import { BillingSettingsSection } from "@/lexorder/billing/settings-section";
+import { DestinationsSection } from "@/lexorder/destinations-section";
+import { EngineStatusSection } from "@/lexorder/engine-status";
+import { lexorderSettingsCopy } from "@/lexorder/settings-copy";
 import { savedAssistantQuery } from "./assistant-navigation";
 
 import { SUGGESTED_PLUGINS } from "@/app/constants";
@@ -126,6 +132,7 @@ import { useLocal } from "@/react-app/kernel/local-provider";
 import { useNotificationStore } from "@/react-app/kernel/notification-store";
 import {
   legalworkServerInfo,
+  openDesktopPath,
   legalworkServerRestart,
   engineStart,
   pickDirectory,
@@ -1906,6 +1913,9 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
     return <Navigate to={{ pathname: workspaceSettingsRoute(selectedWorkspaceId, settingsPathForRoute(route)), search: location.search, hash: location.hash }} replace state={location.state} />;
   }
 
+  const settingsClient = legalworkClient ?? legalworkServerSnapshot.legalworkServerClient;
+  const engineWorkspaceId = runtimeWorkspaceId || selectedWorkspaceId || hubWorkspaceId;
+  const settingsCopy = lexorderSettingsCopy();
   const settingsView = (() => {
     switch (route.tab) {
       case "general":
@@ -1994,7 +2004,10 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
             eigenweltConnected={eigenweltConnected}
             onManageEigenweltAccount={() => navigateSettingsPath("account")}
             systemOneView={<SystemOneSettingsSection client={legalworkClient} onManageSubscription={() => navigateSettingsPath("account")} />}
-            ocrView={<OcrSettingsSection client={legalworkClient ?? legalworkServerSnapshot.legalworkServerClient} />}
+            ocrView={<>
+              {settingsClient && <ModelSourceSection client={settingsClient} heading={settingsCopy.downloads} />}
+              <OcrSettingsSection client={settingsClient} />
+            </>}
             fusionView={
               <FusionSettingsSection
                 fusionModels={local.prefs.fusionModels ?? []}
@@ -2101,6 +2114,9 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
       case "preferences":
         return (
           <PreferencesView
+            destinationsView={settingsClient && <DestinationsSection client={settingsClient}
+              workspaceId={engineWorkspaceId ?? undefined}
+              folderHost={isDesktopRuntime() ? { info: legalworkServerInfo, open: openDesktopPath } : undefined} />}
             busy={busy}
             showThinking={local.prefs.showThinking}
             onToggleShowThinking={() => {
@@ -2127,8 +2143,6 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
       case "shell":
         return <ShellCustomizationView
           client={legalworkClient ?? legalworkServerSnapshot.legalworkServerClient}
-          workspaceId={hubWorkspaceId}
-          connectorStatuses={connectionsSnapshot.mcpStatuses}
         />;
       case "skills":
       case "workflows": {
@@ -2304,6 +2318,9 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
       case "advanced":
         return (
           <AdvancedView
+            engineView={settingsClient && engineWorkspaceId
+              ? <EngineStatusSection client={settingsClient} workspaceId={engineWorkspaceId} controls />
+              : <p className="text-sm text-muted-foreground">{settingsCopy.chooseCase}</p>}
             busy={busy}
             clientConnected={Boolean(opencodeClient)}
             opencodeConnectStatus={null}
@@ -2378,6 +2395,10 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
       case "environment":
         return (
           <EnvironmentView
+            engineView={settingsClient && engineWorkspaceId ? <>
+              <EngineStatusSection client={settingsClient} workspaceId={engineWorkspaceId} />
+              <Button variant="outline" size="sm" className="w-fit" onClick={() => navigateSettingsPath("advanced")}>{settingsCopy.advanced}</Button>
+            </> : <p className="text-sm text-muted-foreground">{settingsCopy.chooseCase}</p>}
             client={legalworkServerSnapshot.legalworkServerClient}
             isRemoteWorkspace={false}
             onApplyChanges={isDesktopRuntime() ? handleApplyEnvironmentChanges : undefined}
@@ -2394,7 +2415,8 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
         return <OfficeAddinsView />;
       case "billing": {
         const client = legalworkClient ?? legalworkServerSnapshot.legalworkServerClient;
-        return client ? <BackOfficePage client={client} billingSettings /> : <p role="status">{t("timesheets.loading")}</p>;
+        return client ? <SettingsStack><BillingSettingsSection client={client} /><BackOfficePage client={client} billingSettings /></SettingsStack>
+          : <p role="status">{t("timesheets.loading")}</p>;
       }
       case "time-tracking":
         return <TimeTrackingSettingsView client={legalworkClient ?? legalworkServerSnapshot.legalworkServerClient} />;

@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import type { ReactNode } from "react";
 import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { Switch } from "@/components/ui/switch";
 
@@ -20,6 +21,7 @@ import {
 } from "../settings-layout";
 
 export type PreferencesViewProps = {
+  destinationsView?: ReactNode;
   busy: boolean;
   showThinking: boolean;
   onToggleShowThinking: () => void;
@@ -79,6 +81,7 @@ export function PreferencesView(props: PreferencesViewProps) {
           </LayoutSectionItem>
         )}
       </LayoutSection>
+      {props.destinationsView}
     </LayoutStack>
   );
 }

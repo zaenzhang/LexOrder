@@ -1,22 +1,39 @@
-import { expect, test } from "bun:test";
+import { expect, mock, test } from "bun:test";
 import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { legalResearchCountries, legalResearchProviders, researchWebsite } from "@legalwork/types/legal-research";
 import { browserPasswords } from "./browser-passwords.js";
 import { parseResearchDatabaseSetup } from "./legal-research.js";
-import { readInstalledCloudPlugins } from "./cloud-plugins.js";
-import { GLOBAL_MCP_ID } from "./runtime-opencode-config-store.js";
+import { readInstalledCloudPlugins, closeCloudPluginConfig } from "./cloud-plugins.js";
+import { GLOBAL_MCP_ID, closeRuntimeOpencodeConfig } from "./runtime-opencode-config-store.js";
+import { closeEigenweltConnectionForTests } from "./eigenwelt-connection-store.js";
+import { resetOrgPolicyRuntimeForTests } from "./org-policy.js";
 import { ensureWikiAgentToken, grantWikiAgentSession } from "./wiki/agent-access.js";
 import { CORE_OPENCODE_FILES } from "./core-skills.js";
 import { startServer } from "./server.js";
 import type { ServerConfig } from "./types.js";
 import { nativePluginTools } from "./opencode-plugins/native-plugin-test-support.js";
 import LegalWorkSkillTools from "./opencode-plugins/legalwork-skill-tools.js";
+import type { SqliteHandle } from "./runtime-db.js";
+
+const database = await import("./runtime-db.js");
+const openDatabase = database.openSqlite;
+const handles = new Set<SqliteHandle>();
+mock.module("./runtime-db.js", () => ({ ...database, async openSqlite(path: string) {
+  const handle = await openDatabase(path);
+  let closed = false;
+  const tracked: SqliteHandle = { ...handle, close() {
+    if (closed) return;
+    closed = true; handles.delete(tracked); handle.close();
+  } };
+  handles.add(tracked);
+  return tracked;
+} }));
 
 const passwordId = "218d2173-2e4b-4ef2-98e6-52e0367d1d7b";
-test("catalog covers EU27, UK and US with stable secure URLs and a free test account", () => {
-  expect(legalResearchCountries).toHaveLength(29);
+test("catalog covers mainland China, EU27, UK and US with stable secure URLs and a free test account", () => {
+  expect(legalResearchCountries).toHaveLength(30);
   for (const country of legalResearchCountries) expect(legalResearchProviders.some(provider => provider.countries.includes(country))).toBe(true);
   expect(new Set(legalResearchProviders.map(provider => provider.id)).size).toBe(legalResearchProviders.length);
   for (const provider of legalResearchProviders) {
@@ -28,6 +45,11 @@ test("catalog covers EU27, UK and US with stable secure URLs and a free test acc
     expect(provider.sources.length).toBeGreaterThan(0);
   }
   expect(legalResearchProviders.find(provider => provider.id === "courtlistener")?.freeAccount).toBe(true);
+  for (const id of ["pkulaw", "wolters-kluwer", "yuandian"]) {
+    expect(legalResearchProviders.find(provider => provider.id === id)).toMatchObject({ countries: ["CN"], loginUrl: null });
+    expect(() => parseResearchDatabaseSetup({ providerId: id, country: "CN", passwordId })).toThrow("current sign-in website");
+    expect(parseResearchDatabaseSetup({ providerId: id, country: "CN", passwordId, loginUrl: "https://synthetic-login.example/" }).id).toBe(id);
+  }
 });
 
 test("setup uses server-owned presets and rejects secrets, URL overrides and unsafe custom input", () => {
@@ -155,11 +177,14 @@ test("all login entry points share discovery; research setup installs no skill a
     expect((await experience({ action: "read" })).status).toBe(404);
   } finally {
     await plugin?.close(); await server.stop(); engine.stop(true);
+    await Promise.all([closeCloudPluginConfig(config), closeRuntimeOpencodeConfig(config), closeEigenweltConnectionForTests(config), resetOrgPolicyRuntimeForTests(config)]);
+    for (const handle of handles) handle.close();
+    Bun.gc(true);
     if (previous.db === undefined) delete process.env.LEGALWORK_RUNTIME_DB; else process.env.LEGALWORK_RUNTIME_DB = previous.db;
     if (previous.xdg === undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME = previous.xdg;
     if (previous.url === undefined) delete process.env.LEGALWORK_SERVER_URL; else process.env.LEGALWORK_SERVER_URL = previous.url;
     if (previous.token === undefined) delete process.env.LEGALWORK_SERVER_TOKEN; else process.env.LEGALWORK_SERVER_TOKEN = previous.token;
     if (previous.agent === undefined) delete process.env.LEGALWORK_WIKI_AGENT_TOKEN; else process.env.LEGALWORK_WIKI_AGENT_TOKEN = previous.agent;
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 30 });
   }
 });

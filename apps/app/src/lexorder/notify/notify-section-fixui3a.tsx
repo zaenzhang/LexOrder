@@ -278,7 +278,7 @@ function NotifyChannelForm({ client, channel, revision, settingsReady, onSaved, 
   </LayoutSection>;
 }
 
-function NotifySettings({ client }: { client: LegalworkServerClient }) {
+function NotifySettings({ client, platform }: { client: LegalworkServerClient; platform?: NotifyPlatform }) {
   const cache = useQueryClient();
   const queryKey = notifySettingsKey(client);
   const query = useQuery({ queryKey, queryFn: ({ signal }) => getNotifySettings(client, signal) });
@@ -312,12 +312,12 @@ function NotifySettings({ client }: { client: LegalworkServerClient }) {
     {query.isError && <LayoutSectionItem className="min-w-0 wrap-anywhere">
       <p role="alert" className="wrap-anywhere text-sm text-destructive">读取群机器人设置和发送记录失败。{notifyRequestError(query.error)}可使用“刷新发送记录”重新读取。</p>
     </LayoutSectionItem>}
-    {query.data && query.data.channels.map(channel => <NotifyChannelForm key={channel.platform}
+    {query.data && query.data.channels.filter(channel => !platform || channel.platform === platform).map(channel => <NotifyChannelForm key={channel.platform}
       client={client} channel={channel} revision={query.data.revision}
       settingsReady={!query.isError && !query.isFetching} onSaved={saved} onRefresh={refresh} />)}
   </LayoutSection>;
 }
 
-export function NotifySection({ client }: { client: LegalworkServerClient }) {
-  return <NotifySettings key={`${client.baseUrl}:${client.credentialScope}`} client={client} />;
+export function NotifySection({ client, platform }: { client: LegalworkServerClient; platform?: NotifyPlatform }) {
+  return <NotifySettings key={`${client.baseUrl}:${client.credentialScope}:${platform}`} client={client} platform={platform} />;
 }

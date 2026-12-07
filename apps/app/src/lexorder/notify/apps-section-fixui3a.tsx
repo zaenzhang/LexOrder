@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { NotifyPlatform } from "@legalwork/types/lexorder-notify";
-import type { AppChannelView, AppSyncItemResult } from "@legalwork/types/lexorder-im-apps";
+import type { AppChannelView, AppSyncItemResult, AppItemSyncInput } from "@legalwork/types/lexorder-im-apps";
 import type { LegalworkServerClient, LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,9 +12,10 @@ import {
 } from "@/react-app/domains/settings/settings-layout";
 import {
   getNotifyAppsSettings, importNotifyAppMessages, isNotifyAppsSettingsConflict, notifyAppsRequestError,
-  notifyAppsSettingsKey, notifyAppsText, previewNotifyAppMessages, resolveNotifyAppSync, syncNotifyAppMatter,
+  notifyAppsSettingsKey, notifyAppsText, previewNotifyAppMessages, resolveNotifyAppSync, syncNotifyAppItem,
 } from "./apps-client";
 import { appMessageDisplayText, appMessageTypeName, useMatterAppState, type MatterAppState } from "./apps-state-fixui3a";
+import { SingleMatterSyncDialog } from "./single-sync-dialog";
 
 // The existing settings form has no affected lifecycle; reuse it unchanged.
 export { NotifyAppsSection } from "./apps-section";
@@ -93,6 +94,7 @@ function MatterAppChannel({ client, workspaceId, channel, revision, onRefresh, o
 }) {
   const id = useId();
   const { state, read, update } = useMatterAppState(client, workspaceId, channel.platform, channel.groupId);
+  const [syncOpen, setSyncOpen] = useState(false);
   const { groupId, startTime, endTime, error, message } = state;
   const request = { busy: state.operation !== null, operation: state.operation?.name ?? null };
   const syncResult = state.syncResult?.value ?? null;
@@ -123,10 +125,15 @@ function MatterAppChannel({ client, workspaceId, channel, revision, onRefresh, o
       update(current => current.operation?.id === operationId ? { ...current, operation: null } : current);
     }
   };
-  const sync = () => perform("sync", true, async () => {
-    const result = await syncNotifyAppMatter(client, workspaceId, operationInput);
-    update(current => ({ ...current, syncResult: { revision, value: result } }));
-  });
+  const sync = async (input: AppItemSyncInput) => {
+    let confirmed = false;
+    await perform("sync", true, async () => {
+      const result = await syncNotifyAppItem(client, workspaceId, input);
+      update(current => ({ ...current, syncResult: { revision, value: result } }));
+      confirmed = true;
+    });
+    return confirmed;
+  };
   const resolve = (item: AppSyncItemResult, remoteId: string | null) => perform("resolve", false, async () => {
     const receiptRevision = state.syncResult?.revision ?? revision;
     const result = await resolveNotifyAppSync(client, workspaceId, { ...operationInput,
@@ -184,9 +191,11 @@ function MatterAppChannel({ client, workspaceId, channel, revision, onRefresh, o
       {!channel.configured && <p className="text-sm text-[var(--lw-text-secondary)]">请先到设置的“企业自建应用”保存应用凭证。</p>}
       {channel.configured && !channel.enabled && <p className="text-sm text-[var(--lw-text-secondary)]">此平台尚未启用手动同步，请先在设置中启用。</p>}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" disabled={request.busy || !channel.configured || !channel.enabled} onClick={() => void sync()}>
-          {notifyAppsText(request.operation === "sync" ? "lexorder.im_apps.working" : "lexorder.im_apps.sync")}
+        <Button type="button" disabled={request.busy || !channel.configured || !channel.enabled} onClick={() => setSyncOpen(true)}>
+          {request.operation === "sync" ? notifyAppsText("lexorder.im_apps.working") : "选择事项同步"}
         </Button>
+        <SingleMatterSyncDialog client={client} workspaceId={workspaceId} input={operationInput} open={syncOpen}
+          busy={request.busy} error={error} onOpenChange={setSyncOpen} onConfirm={sync} />
         <Button type="button" variant="outline" disabled={request.busy} onClick={() => void onRefresh()}>{notifyAppsText("lexorder.im_apps.refresh")}</Button>
       </div>
       {request.busy && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">
@@ -203,7 +212,7 @@ function MatterAppChannel({ client, workspaceId, channel, revision, onRefresh, o
         {syncResult.notes.map((note, index) => <p key={index} className="text-sm text-[var(--lw-text-secondary)]">{note}</p>)}
       </div>}
     </LayoutSectionItem>
-    <LayoutSectionItem className="min-w-0 wrap-anywhere">
+    {channel.capabilities.readGroupMessages.supported && <LayoutSectionItem className="min-w-0 wrap-anywhere">
       <LayoutSectionItemHeader>
         <LayoutSectionItemTitle>{notifyAppsText("lexorder.im_apps.read_title")}</LayoutSectionItemTitle>
         <LayoutSectionItemDescription>{channel.capabilities.readGroupMessages.detail}</LayoutSectionItemDescription>
@@ -261,7 +270,7 @@ function MatterAppChannel({ client, workspaceId, channel, revision, onRefresh, o
           <Button type="button" size="sm" variant="outline" onClick={() => openFile(imported.sourcePath)}>打开来源文件</Button>
         </div>
       </div>}
-    </LayoutSectionItem>
+    </LayoutSectionItem>}
     {error && <p role="alert" className="wrap-anywhere text-sm text-destructive">{platformNames[channel.platform]} · {operationName(state.feedback?.name)}：{error}
       {state.feedback && state.feedback.revision !== revision && "这是设置更新前发起的操作反馈。"}
     </p>}

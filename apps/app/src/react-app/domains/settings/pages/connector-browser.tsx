@@ -1,6 +1,6 @@
 import { useJurisdictionOrder } from "@/lexorder/use-jurisdiction-order";
 import { cloneElement, useEffect, useRef, useState, type ReactNode } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Download, FolderOpen, Globe, Grid2X2, MoreHorizontal, Plus, Plug, RefreshCw, Settings2, Trash2 } from "lucide-react";
 import { connectorDefinitions, connectorIsConnected } from "@legalwork/types/connectors";
@@ -45,6 +45,8 @@ import { connectorCategories, connectorCategory, popularConnector, type Connecto
 import { ConnectorOverview, ConnectorOwnership } from "./connector-overview";
 import { ConnectionMethodPicker } from "./connection-method-picker";
 import type { ExtensionsViewProps } from "./extensions-view";
+import { LexorderIntegrationSettings, useLexorderIntegrationItems, type LexorderIntegrationService } from "@/lexorder/integration-services";
+import { lexorderSettingsCopy } from "@/lexorder/settings-copy";
 
 type Target =
   | { kind: "service"; entry: McpDirectoryInfo }
@@ -53,7 +55,8 @@ type Target =
   | { kind: "research"; provider?: ResearchProvider; connection?: LegalworkBrowserPassword }
   | { kind: "package"; plugin: ImportedPlugin }
   | { kind: "server"; name: string }
-  | { kind: "team"; item: FirmHubItem };
+  | { kind: "team"; item: FirmHubItem }
+  | { kind: "lexorder"; service: LexorderIntegrationService };
 type Item = { id: string; name: string; description: string; category: ConnectorCategory; popular?: boolean; icon: ReactNode; target: Target; installed: boolean; status?: ConnectorState; team?: boolean };
 type StorageEditor = { kind: StorageKind; provider?: StorageOAuthProvider; connection?: StorageConnection; account?: StorageConnection };
 const cloudProvider = (provider: { id: string; name: string; rootHint?: string }): StorageOAuthProvider => ({ ...provider, rootHint: provider.rootHint ?? t(provider.id === "google-drive" ? "storage.google_root_hint" : "storage.microsoft_root_hint") });
@@ -65,10 +68,14 @@ const categoryLabel = (category: ConnectorCategory) => ({
   practice: t("catalog.category_practice"),
   productivity: t("catalog.category_productivity"),
   eigenwelt: t("catalog.category_eigenwelt"),
+  "case-sync": lexorderSettingsCopy().caseSync,
+  shipping: lexorderSettingsCopy().shipping,
+  litigation: lexorderSettingsCopy().litigation,
 })[category];
 
 type ConnectionMethod = "skill" | "mcp" | "api" | "file_storage" | "website_automation";
 function connectionMethods(target: Target): ConnectionMethod[] {
+  if (target.kind === "lexorder") return [];
   if (target.kind === "research") return ["website_automation"];
   if (target.kind === "storage" || target.kind === "native" && connectorDefinitions.some(value => value.id === target.id && value.kind === "files")) return ["file_storage"];
   if (target.kind === "native") return ["api"];
@@ -104,10 +111,13 @@ function Brand({ name, slug, src }: { name: string; slug?: string; src?: string 
 
 export function ConnectorBrowser(props: ExtensionsViewProps) {
   const { client, storageWorkspaceId: workspaceId } = props;
+  const lexorderItems = useLexorderIntegrationItems(client);
   const jurisdictions = useJurisdictionOrder(client, workspaceId);
   const mcp = props.mcpView.props;
   const cache = useQueryClient(), platform = usePlatform();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  const returnTo = params.get("returnTo");
   const selectedId = params.get("connection");
   const [category, setCategory] = useState<ConnectorCategory | null>(props.initialSection === "storage" ? "files" : null);
   const [search, setSearch] = useState("");
@@ -132,11 +142,11 @@ export function ConnectorBrowser(props: ExtensionsViewProps) {
   const providers = useQuery({ queryKey: ["storage-oauth-providers", workspaceId], queryFn: () => { if (!client || !workspaceId) throw new Error(t("storage.connect_workspace")); return client.storageOAuthProviders(workspaceId); }, enabled: Boolean(client && workspaceId) });
   const oauthStorage = (storage.data?.connections ?? []).filter(connection => connection.config.kind === "oauth" && !connection.config.accountId);
   const oauthStatuses = useQueries({ queries: oauthStorage.map(connection => ({ queryKey: ["storage-oauth-status", workspaceId, connection.id, connection.updatedAt], queryFn: () => { if (!client || !workspaceId) throw new Error(t("storage.connect_workspace")); return client.storageOAuthStatus(workspaceId, connection.id); }, enabled: Boolean(client && workspaceId), refetchInterval: 5000 })) });
-  const passwords = useQuery({ queryKey: ["browser-passwords", client?.baseUrl], queryFn: () => { if (!client) throw new Error(t("research.unavailable")); return client.listBrowserPasswords(); }, enabled: Boolean(client?.canApprove) });
+  const passwords = useQuery({ queryKey: ["browser-passwords", client?.baseUrl, client?.credentialScope], queryFn: () => { if (!client) throw new Error(t("research.unavailable")); return client.listBrowserPasswords(); }, enabled: Boolean(client?.canApprove) });
   const packages = useQuery({ queryKey: ["integration-packages", client?.baseUrl, props.workspaceKey], queryFn: () => props.skillTools!.importedPackages(), enabled: Boolean(props.skillTools && props.libraryConnection) });
   const refresh = () => {
     props.onRefresh();
-    return Promise.all(["storage-connections", "storage-oauth-providers", "storage-oauth-status", "settings", "browser-passwords", "integration-packages", "firm-hub"].map(key => cache.invalidateQueries({ queryKey: [key] })));
+    return Promise.all(["storage-connections", "storage-oauth-providers", "storage-oauth-status", "settings", "browser-passwords", "integration-packages", "firm-hub", "lexorder-p6-settings", "lexorder-notify-settings", "lexorder-notify-apps-settings", "lexorder-oa", "lexorder-correspondence"].map(key => cache.invalidateQueries({ queryKey: [key] })));
   };
   useEffect(() => {
     const changed = () => { setVersion(value => value + 1); void cache.invalidateQueries({ queryKey: ["storage-connections"] }); void cache.invalidateQueries({ queryKey: ["settings", "connector-accounts"] }); };
@@ -179,6 +189,10 @@ export function ConnectorBrowser(props: ExtensionsViewProps) {
     catalog.push({ id: `cloud:${provider.id}`, name: provider.name, description: t("connectors.files_description"), category: "files", icon: <Brand name={provider.name} slug={provider.id} />, target: { kind: "storage", storageKind: "oauth", provider }, installed: false });
   }
   for (const provider of jurisdictions.order(legalResearchProviders, item => item.countries)) catalog.push({ id: `research:${provider.id}`, name: provider.name, description: t("catalog.browser_login_website", { website: new URL(provider.researchUrl).hostname }), category: "legal", popular: popularConnector(provider.id), icon: <Brand name={provider.name} />, target: { kind: "research", provider }, installed: false });
+  for (const item of lexorderItems) catalog.push({
+    id: `lexorder:${item.id}`, name: item.name, description: item.description, category: item.category,
+    icon: <Brand name={item.name} />, target: { kind: "lexorder", service: item.id }, installed: item.installed, status: item.state,
+  });
   const installed: Item[] = [...catalog, ...customItems].filter(item => item.installed);
   for (const connection of storage.data?.connections ?? []) {
     // Native account roots already have one entry above. Named folder views remain separate.
@@ -231,7 +245,7 @@ export function ConnectorBrowser(props: ExtensionsViewProps) {
     const entry = mcp.quickConnect.find(value => value.id === id);
     return Boolean(entry && mcp.builtInExtensionDisabled?.(entry)) || storageForbidden && connectorDefinitions.some(value => value.id === id && value.kind === "files");
   };
-  const disabled = (item: Item) => props.busy || item.target.kind === "native" && nativeIsBlocked(item.target.id) || item.target.kind === "storage" && (storageForbidden || !workspaceId || !client) || item.target.kind === "research" && (!client?.canApprove || !workspaceId) || item.target.kind === "service" && (mcp.builtInExtensionDisabled?.(item.target.entry) || connectorsForbidden && !isBuiltInLegalWorkExtension(item.target.entry));
+  const disabled = (item: Item) => props.busy || item.target.kind === "lexorder" && !client?.canApprove || item.target.kind === "native" && nativeIsBlocked(item.target.id) || item.target.kind === "storage" && (storageForbidden || !workspaceId || !client) || item.target.kind === "research" && (!client?.canApprove || !workspaceId) || item.target.kind === "service" && (mcp.builtInExtensionDisabled?.(item.target.entry) || connectorsForbidden && !isBuiltInLegalWorkExtension(item.target.entry));
   const openStorage = async (editor: StorageEditor) => { if (!storageForbidden && await orgPolicyAllows("storage.allowPersonal")) setStorageEditor(editor); };
   const openCustomService = (item: Item) => {
     if (disabled(item)) return;
@@ -244,6 +258,7 @@ export function ConnectorBrowser(props: ExtensionsViewProps) {
   const manage = (item: Item) => {
     if (disabled(item)) return;
     const target = item.target;
+    if (target.kind === "lexorder") { select(item.id); return; }
     if (target.kind === "storage") {
       if (target.connection?.team) {
         if (client && workspaceId && target.connection.teamInstallation === "optional") void client.setTeamStorageInstalled(workspaceId, target.connection.id, true).then(refresh).catch(error => toast.error(error.message));
@@ -311,6 +326,7 @@ export function ConnectorBrowser(props: ExtensionsViewProps) {
     <main ref={body} className="min-h-0 min-w-0 flex-1 overflow-y-auto px-6 py-8 @min-[1100px]/integrations:px-12">
       <div className="mx-auto w-full max-w-5xl space-y-8 pb-12">
         <header className="flex flex-wrap items-start justify-between gap-4">
+          {returnTo?.startsWith("/") && !returnTo.startsWith("//") ? <Button variant="outline" size="sm" onClick={() => navigate(returnTo)}>返回原事项</Button> : null}
           <div>{selectedId ? <Button variant="ghost" size="sm" className="-ml-2 mb-3 text-muted-foreground" onClick={() => select(null)}><ArrowLeft className="size-4" />{t("catalog.browse")}</Button> : <><h1 className="text-2xl font-semibold tracking-tight">{t("extensions.eyebrow_integrations")}</h1><p className="mt-2 text-sm text-muted-foreground">{t("catalog.description")}</p></>}</div>
           {!selectedId ? <div className="flex items-center gap-2"><div className="w-56"><IntegrationSearch value={search} onChange={setSearch} label={t("catalog.search")} /></div><Button variant="ghost" size="icon-sm" aria-label={t("common.refresh")} onClick={refresh}><RefreshCw className="size-4" /></Button><DropdownMenu><DropdownMenuTrigger render={<Button size="sm" />}><Plus className="size-4" />{t("common.add")}</DropdownMenuTrigger><DropdownMenuContent align="end" className="w-max min-w-64 max-w-(--available-width)"><DropdownMenuItem disabled={connectorsForbidden || props.busy} onClick={async () => { if (await orgPolicyAllows("connectors.allowCustom")) setCustomOpen(true); }}><Plug />{t("catalog.custom_connection")}</DropdownMenuItem><DropdownMenuItem disabled={!client?.canApprove || !workspaceId} onClick={() => setResearchEditor({})}><Globe />{t("catalog.method_website_automation")}</DropdownMenuItem><DropdownMenuItem disabled={!props.pluginImports || !props.canEditPlugins || !props.canUseGlobalScope || pluginsForbidden} onClick={() => setImportOpen(true)}><Download />{t("catalog.import")}</DropdownMenuItem>{props.developerMode ? <DropdownMenuItem onClick={() => setEngineOpen(true)}><Settings2 />{t("extensions.engine_plugins")}</DropdownMenuItem> : null}</DropdownMenuContent></DropdownMenu></div> : null}
         </header>
@@ -321,16 +337,20 @@ export function ConnectorBrowser(props: ExtensionsViewProps) {
               <div className="[&>span]:size-16 [&_img]:size-10 [&_svg]:size-8 [&>span]:text-2xl">{selected.icon}</div>
               <div className="flex flex-wrap items-center gap-2">
                 {canRemove(selected) ? <Button variant="ghost" size="icon-sm" aria-label={t("catalog.remove_named", { name: selected.name })} disabled={props.busy} onClick={() => setRemove(selected)}><Trash2 className="size-4" /></Button> : null}
-                {target?.kind !== "team" && !selected.team ? <Button disabled={disabled(selected)} onClick={() => manage(selected)}>{selected.installed ? <Settings2 className="size-4" /> : <Plus className="size-4" />}{t(selected.installed ? "catalog.manage" : target?.kind === "research" ? "research.set_up" : "catalog.connect")}</Button> : null}
+                {target?.kind !== "team" && target?.kind !== "lexorder" && !selected.team ? <Button disabled={disabled(selected)} onClick={() => manage(selected)}>{selected.installed ? <Settings2 className="size-4" /> : <Plus className="size-4" />}{t(selected.installed ? "catalog.manage" : target?.kind === "research" ? "research.set_up" : "catalog.connect")}</Button> : null}
               </div>
             </div>
             <div><div className="flex flex-wrap items-center gap-3"><h1 className="break-words text-2xl font-semibold tracking-tight">{selected.name}</h1>{selected.installed ? <ConnectorOwnership team={Boolean(selected.team)} /> : null}</div><p className="mt-2 text-sm text-muted-foreground">{selected.description}</p><ConnectionTags target={selected.target} count={connectionCount(selected)} showEmpty={!loading} /></div>
           </div>
           <ConnectorOverview name={target?.kind === "research" ? target.provider?.name ?? selected.name : selected.name} description={selected.description} providerId={target?.kind === "research" ? target.provider?.id : undefined} kind={target?.kind === "research" ? target.provider ? "research" : "website" : selected.category === "files" ? "files" : target?.kind === "native" ? connectorDefinitions.find(value => value.id === target.id)?.kind : undefined} facts={[
-            { label: t("catalog.status"), value: selected.status && selected.status !== "connected" ? <ConnectorStatus state={selected.status} /> : t(selected.installed ? target?.kind === "research" ? "research.configured" : "catalog.ready" : connectionCount(selected) > 0 ? "catalog.ready" : "catalog.none_added") },
+            { label: t("catalog.status"), value: selected.status && selected.status !== "connected" ? <ConnectorStatus state={selected.status} />
+              : target?.kind === "lexorder" ? selected.installed ? "已保存配置" : "尚未配置"
+              : target?.kind === "research" ? t(connectionCount(selected) > 0 ? "research.configured" : "catalog.no_saved_logins")
+              : t(selected.installed || connectionCount(selected) > 0 ? "catalog.ready" : "catalog.none_added") },
             { label: t("catalog.ownership"), value: t(selected.team ? "catalog.firm_managed" : "catalog.my_own") },
             { label: t(target?.kind === "storage" && target.connection ? "catalog.access" : "catalog.category"), value: target?.kind === "storage" && target.connection ? t(target.connection.readOnly ? "storage.read_only" : "storage.read_write") : categoryLabel(selected.category) },
           ]} />
+          {target?.kind === "lexorder" && client ? <LexorderIntegrationSettings key={target.service} client={client} service={target.service} /> : null}
 
           {target?.kind === "service" && mcp.builtInExtensionDisabled?.(target.entry) ? <p className="text-sm text-muted-foreground">{t("mcp.builtins_blocked")}</p> : null}
 

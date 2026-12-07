@@ -1,12 +1,11 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { t } from "@/i18n";
 import { LegalJurisdictionSchema, type LegalJurisdiction } from "@legalwork/types/lexorder-legal-context";
-import { jurisdictionLabel } from "@legalwork/types/lexorder-multi-jurisdiction";
 
 const unset = "unset";
 
 export function jurisdictionOptions() {
-  return [...LegalJurisdictionSchema.options.map(value => ({ value, label: jurisdictionLabel(value) })),
+  return [...LegalJurisdictionSchema.options.map(value => ({ value, label: t("lexorder.jurisdiction." + value) })),
     { value: unset, label: t("lexorder.jurisdiction.unset") }];
 }
 

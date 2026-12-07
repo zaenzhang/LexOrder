@@ -1,6 +1,9 @@
 import { registerLexorderEngineRoutes } from "../lexorder/engine/routes.js";
 import { registerLexorderResourceCatalogRoutes } from "../lexorder/resource-catalog-routes.js";
 import { registerLexorderSkillCatalogRoutes } from "../lexorder/skill-catalog-routes.js";
+import { registerWatchAuthorizationRoutes } from "../lexorder/watch/authorization-routes.js";
+import { WatchCredentialsPatchSchema, readP6Settings, p6ExpressOptions, patchWatchCredentials } from "../lexorder/watch/settings.js";
+export { readP6Settings, p6ExpressOptions } from "../lexorder/watch/settings.js";
 import { registerPersonalLegalPreferenceRoutes } from "../lexorder/personal-preferences-routes.js";
 import { readLexorderOrgDefaults, initializeMatterLegalContext } from "../lexorder/org-defaults.js";
 import { NewMatterLegalContextInitializationSchema } from "../lexorder/org-defaults-schema.js";
@@ -66,14 +69,11 @@ import {
 
 
 
-import { withFileWriteLock } from "../file-write-lock.js";
-import { trackExpress, type TrackExpressOptions } from "../lexorder/express/track.js";
-import { readJson, writeJson } from "../lexorder/json-store.js";
+import { trackExpress } from "../lexorder/express/track.js";
 import { exportMatterLedgerXlsx } from "../lexorder/ledger/export-xlsx.js";
 import { importMatterLedger, MatterLedgerImportInputSchema, matterLedgerImportMaxBytes } from "../lexorder/ledger/import.js";
 import { listMatterLedger } from "../lexorder/ledger/matters.js";
 import { listServiceRecords, updateServiceRecord, updateServiceTracking, upsertServiceRecord } from "../lexorder/service-records/store.js";
-import { lexorderSettingsPath } from "../lexorder/settings-path.js";
 import { createCourtSmsMatterMatcher } from "../lexorder/sms/match.js";
 import { parseCourtSms } from "../lexorder/sms/parser.js";
 import { assignCourtSms, ingestCourtSms, listUnassignedCourtSms, readCourtSmsInbox, registerCourtSmsCandidate, reviewCourtSmsCandidate } from "../lexorder/sms/suggestions.js";
@@ -132,34 +132,6 @@ async function legalContextView(
       .map(({ id, title }) => ({ id, title }))
     : [];
   return { context, calculationsNeedingReview };
-}
-
-const p6SettingValues = z.strictObject({
-  kdniaoBusinessId: z.string().trim().max(512).optional(),
-  kdniaoApiKey: z.string().trim().max(512).optional(),
-  kuaidi100Customer: z.string().trim().max(512).optional(),
-  kuaidi100Key: z.string().trim().max(512).optional(),
-  yuandianApiKey: z.string().trim().max(512).optional(),
-});
-const p6SettingsPath = (config: ServerConfig) => lexorderSettingsPath(config, "matter-watch-settings.json");
-
-export async function readP6Settings(config: ServerConfig) {
-  return p6SettingValues.parse(await readJson(p6SettingsPath(config)) ?? {});
-}
-
-export async function p6ExpressOptions(config: ServerConfig): Promise<Pick<TrackExpressOptions, "kdniao" | "kuaidi100">> {
-  const saved = await readP6Settings(config);
-  const requestType = process.env.KDNIAO_TRACK_REQUEST_TYPE?.trim();
-  return {
-    kdniao: saved.kdniaoBusinessId && saved.kdniaoApiKey
-      ? { businessId: saved.kdniaoBusinessId, apiKey: saved.kdniaoApiKey,
-          requestType: requestType === "1002" || requestType === "8001" ? requestType : "8002",
-          jdCustomerCode: process.env.KDNIAO_JD_CUSTOMER_CODE?.trim() }
-      : undefined,
-    kuaidi100: saved.kuaidi100Customer && saved.kuaidi100Key
-      ? { customer: saved.kuaidi100Customer, key: saved.kuaidi100Key }
-      : undefined,
-  };
 }
 
 function p6Account(ctx: RequestContext) {
@@ -305,10 +277,8 @@ function registerP6Routes(options: RouteOptions) {
   };
   register("GET", "/watch/settings", "owner", settingsView, { host: true });
   register("PUT", "/watch/settings", "owner", async ctx => {
-    const patch = await body(ctx, p6SettingValues);
-    await withFileWriteLock(p6SettingsPath(config), async () => {
-      await writeJson(p6SettingsPath(config), { ...await readP6Settings(config), ...patch });
-    });
+    const patch = await body(ctx, WatchCredentialsPatchSchema);
+    await patchWatchCredentials(config, patch);
     return settingsView();
   }, { host: true });
 }
@@ -316,6 +286,7 @@ function registerP6Routes(options: RouteOptions) {
 export function registerLexorderRoutes(options: RouteOptions) {
   registerLexorderResourceCatalogRoutes(options);
   registerLexorderSkillCatalogRoutes(options);
+  registerWatchAuthorizationRoutes(options);
   const { routes, config, jsonResponse, requireClientScope, resolveWorkspace, ensureWritable } = options;
   const destinationQuery = z.strictObject({
     workspaceId: z.string().trim().min(1).max(255).optional(),

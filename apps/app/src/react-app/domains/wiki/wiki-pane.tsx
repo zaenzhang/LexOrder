@@ -42,6 +42,7 @@ import { WikiFileDialog, type WikiFileDialogAction } from "./wiki-file-dialogs";
 import { WikiAssetPane } from "./wiki-asset-pane";
 import { importWikiFiles, type WikiImportFile } from "./wiki-file-import";
 import { WikiPageHeader } from "./wiki-page-header";
+import { LegalResourcesDialog } from "@/lexorder/legal-resources-dialog";
 import "./wiki.css";
 
 const MarkdownEditor = lazy(() => import("./wiki-markdown-editor").then((module) => ({ default: module.WikiMarkdownEditor })));
@@ -381,6 +382,7 @@ const researchWikiLanguage = wiki?.purpose === "legal-research" && draft
           <div className="wiki-sidebar-header">
             {props.onManageWikis ? <button className="wiki-nav-row" onClick={props.onManageWikis}><BookOpen size={15} /><span>{t("wiki.manage_all")}</span></button> : null}
             <div className="wiki-sidebar-actions">
+              {props.client && <LegalResourcesDialog client={props.client} entry={"wiki:" + props.workspaceId} />}
               <button className="wiki-nav-row" title={t("wiki.history")} onClick={() => { setHistoryPath(""); setHistory(true); }}><History size={15} /><span>{t("wiki.history")}</span></button>
               {wiki && props.client ? <WikiContributions client={props.client} wikiId={wiki.id} workspaceId={props.workspaceId} /> : null}
             </div>
