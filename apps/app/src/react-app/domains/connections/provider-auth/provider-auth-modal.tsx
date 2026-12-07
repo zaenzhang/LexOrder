@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import { lexorderBrandText } from "@/app/lexorder-brand-messages";
 import {
   ArrowLeft,
   ChevronDown,
@@ -1064,7 +1065,7 @@ export default function ProviderAuthModal(props: ProviderAuthModalProps) {
         return;
       }
       if (!props.onFetchCustomModels) {
-        throw new Error("Connect to the LegalWork worker to fetch models.");
+        throw new Error(lexorderBrandText("fetchModels"));
       }
       const ids = await props.onFetchCustomModels({ baseURL: base, apiKey: customApiKey.trim(), providerId: customEditMode ? customFixedProviderId ?? undefined : undefined });
       if (request !== customRequestRef.current) return;

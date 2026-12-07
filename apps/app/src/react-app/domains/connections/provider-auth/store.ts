@@ -1,3 +1,4 @@
+import { lexorderBrandText } from "@/app/lexorder-brand-messages";
 import { orgChatEngineId } from "@legalwork/types/org-policy";
 import { startRequestPolling } from "@/app/lib/request-poller";
 import type { SystemOneConfiguration } from "@legalwork/types/systemone";
@@ -298,7 +299,7 @@ export function createProviderAuthStore(options: CreateProviderAuthStoreOptions)
     const resolved = providerId.trim();
     if (!resolved) throw new Error(t("providers.provider_id_required"));
     const { legalworkClient, legalworkWorkspaceId, canUseLegalworkServer } = await resolveLegalworkConfigTarget("write");
-    if (!canUseLegalworkServer || !legalworkClient || !legalworkWorkspaceId) throw new Error("Connect to a LegalWork server to change provider availability.");
+    if (!canUseLegalworkServer || !legalworkClient || !legalworkWorkspaceId) throw new Error(lexorderBrandText("providerAvailability"));
     await legalworkClient.setProviderEnabled(legalworkWorkspaceId, resolved, !disabled);
     const current = options.disabledProviders().filter(id => id !== resolved);
     options.setDisabledProviders(disabled ? [...current, resolved] : current);
@@ -684,7 +685,7 @@ export function createProviderAuthStore(options: CreateProviderAuthStoreOptions)
       throw new Error(t("providers.config_api_unavailable"));
     }
 
-    throw new Error("Connect to a LegalWork server to save custom provider settings.");
+    throw new Error(lexorderBrandText("customProviderSave"));
   };
 
   /**
@@ -716,7 +717,7 @@ export function createProviderAuthStore(options: CreateProviderAuthStoreOptions)
       return;
     }
 
-    throw new Error("Connect to a LegalWork server to change custom provider settings.");
+    throw new Error(lexorderBrandText("customProviderChange"));
   };
 
   /** True when the provider is defined in config (custom / has a base URL), so
@@ -735,7 +736,7 @@ export function createProviderAuthStore(options: CreateProviderAuthStoreOptions)
     if (!resolvedId) return null;
 
     const metadata = await providerDefinitionMetadata();
-    if (!metadata) throw new Error("Connect to a LegalWork server to edit custom provider settings.");
+    if (!metadata) throw new Error(lexorderBrandText("customProviderEdit"));
     if (metadata.firmIDs.has(resolvedId) || metadata.saved.providerDisplay?.[resolvedId]?.editable !== true) return null;
     const providers = metadata.providers;
     let modelRefresh: CustomProviderModelRefreshStatus | undefined;
@@ -773,7 +774,7 @@ export function createProviderAuthStore(options: CreateProviderAuthStoreOptions)
   async function fetchCustomProviderModels(input: { baseURL: string; apiKey: string; providerId?: string }): Promise<string[]> {
     const { legalworkClient, legalworkWorkspaceId, hasLegalworkTarget } = await resolveLegalworkConfigTarget("read");
     if (!hasLegalworkTarget || !legalworkClient || !legalworkWorkspaceId) {
-      throw new Error("Connect to the LegalWork worker to fetch models, or enter model IDs manually.");
+      throw new Error(lexorderBrandText("fetchModelsManual"));
     }
     const result = await legalworkClient.discoverProviderModels(legalworkWorkspaceId, input);
     return result.models;

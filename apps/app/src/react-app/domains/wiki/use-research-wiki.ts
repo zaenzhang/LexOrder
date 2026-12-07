@@ -1,3 +1,4 @@
+import { lexorderBrandText } from "@/app/lexorder-brand-messages";
 import { resolveContentLocale } from "@/lexorder/content-locale";
 
 import { useEffect } from "react";
@@ -16,7 +17,7 @@ const { contentLanguage: language } = resolveContentLocale("research-wiki", { in
     queryKey: ["legal-research-wiki", client?.baseUrl, owner, language, country],
     enabled: Boolean(client && owner), staleTime: Infinity,
     queryFn: async () => {
-      if (!client) throw new Error("LegalWork is not connected.");
+      if (!client) throw new Error(lexorderBrandText("notConnected"));
       const result = await client.ensureLegalResearchWiki(language, country);
       if (result.wiki) {
         await cache.invalidateQueries({ queryKey: ["wikis", client.baseUrl] });

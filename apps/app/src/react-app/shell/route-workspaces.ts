@@ -1,3 +1,4 @@
+import { lexorderBrandText } from "@/app/lexorder-brand-messages";
 import { isRetiredRemoteWorkspace } from "@legalwork/types/workspace";
 import { isInternalSession } from "@legalwork/types/session-visibility";
 // Shared project routing, naming and session-status helpers.
@@ -132,7 +133,7 @@ export function describeWorkspaceCreateError(error: unknown) {
     lower.includes("os error 60") ||
     lower.includes("etimedout")
   ) {
-    return `${message}\n\nLegalWork could not read the workspace config before the filesystem timed out. This often happens when the folder is still syncing from iCloud Drive or another remote folder. Wait for the folder to finish downloading, move the workspace to a local folder, or try again.`;
+    return `${message}\n\n${lexorderBrandText("workspaceConfigTimeout")}`;
   }
   return message;
 }
