@@ -6,7 +6,7 @@ description: >-
   governing law"), check a value against a threshold, redline or comment on a clause,
   or accept/adopt or reject tracked changes. Reads the FULL document — including clauses
   laid out in tables — and writes tracked-change redlines + comments as reviewable
-  suggestions anywhere in the document. Three backends: the LegalWork in-app editor,
+  suggestions anywhere in the document. Three backends: the Lexorder in-app editor,
   the Microsoft Word add-in, and a self-contained file pipeline when no live document
   is open.
 ---
@@ -55,10 +55,10 @@ For a named reference document that is not already open, inspect its saved file 
 
 
 1. For reading source records, research, extraction or wiki imports, read connected documents directly with `storage_read_file` (default format). It returns Word text, source version and coverage without an in-app viewer, Word or shell. Follow `next_offset` for remaining text. Do not probe live surfaces for this task.
-2. For the document the user is actively editing, use the matching live backend: `inapp_docx_read_document` in LegalWork, or `word_read_document` in Word. Preserve unsaved edits and use tracked changes.
+2. For the document the user is actively editing, use the matching live backend: `inapp_docx_read_document` in Lexorder, or `word_read_document` in Word. Preserve unsaved edits and use tracked changes.
 3. For other workspace documents, use the FILE backend. An in-app viewer is not a prerequisite for file-based reading.
 
-## IN-APP LIVE mode — edit the document open in LegalWork
+## IN-APP LIVE mode — edit the document open in Lexorder
 
 - Read with `inapp_docx_read_document` or find exact text with `inapp_docx_find_text`.
   Start every new user edit request with a fresh live read. Do not reuse document
@@ -159,7 +159,7 @@ For a named reference document that is not already open, inspect its saved file 
 - **Never write files in LIVE mode.** No `docx-agent.mjs`, no `.redlined.docx`, no copy
   of the open document. The redlines are already in front of the user: they accept or
   reject them in Word (Review ribbon). Do not tell them to open another file or the
-  LegalWork viewer.
+  Lexorder viewer.
 - Hand back: one or two short sentences on what you redlined and a reminder to review
   the tracked changes in Word.
 
@@ -196,8 +196,10 @@ node .opencode/skills/docx-edit/assets/docx-agent.mjs reject-all "<file.docx>"
 ```
 
 Writes `<base>.redlined.docx` (or `.adopted.docx`) next to the source by default — the original
-is never touched. `--in-place` overwrites it; `--out` sets a path; `--author "Name"` stamps
-the reviewer.
+is never touched. `--in-place` overwrites it; `--out` sets a path.
+For `apply`, preserve the user's chosen reviewer: `--author "Name"` takes precedence
+over `plan.author`, with `Lexorder Reviewer` used only when both are omitted.
+This default applies to new comments and revisions; do not rewrite historical authors.
 
 ## The edit plan
 
@@ -207,7 +209,7 @@ the `index` from `inspect`** (the same index works for body paragraphs and table
 
 ```json
 {
-  "author": "Eigenwelt Reviewer",
+  "author": "Lexorder Reviewer",
   "comments":  [ { "paragraphIndex": 181, "text": "Cap is low for this deal — propose €75k.", "search": "EUR 55,000.00" } ],
   "proposals": [ { "paragraphIndex": 181, "search": "EUR 55,000.00", "replaceWith": "EUR 75,000.00" } ]
 }

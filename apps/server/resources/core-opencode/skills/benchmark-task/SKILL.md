@@ -1,7 +1,7 @@
 ---
 name: benchmark-task
 description: >-
-  Create a task for the LegalWork model benchmark from a description. Use when the user
+  Create a task for the Lexorder model benchmark from a description. Use when the user
   wants to "create/add a benchmark task", "make a new eval or test case", "turn this into a
   benchmark task", or "add this to the benchmark" — i.e. define a legal task with
   instructions and pass/fail criteria to compare how connected models perform.
@@ -9,7 +9,7 @@ description: >-
 
 # Create a benchmark task
 
-The LegalWork **benchmark** compares how connected AI models perform on realistic legal
+The Lexorder **benchmark** compares how connected AI models perform on realistic legal
 tasks. Each task has instructions, expected deliverables, and a rubric of independently
 judged **pass/fail criteria**. This skill turns a user's description (or an open matter)
 into a well-formed task and saves it to the benchmark's **Tasks** table with the

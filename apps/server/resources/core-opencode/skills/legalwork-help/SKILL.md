@@ -1,9 +1,9 @@
 ---
 name: legalwork-help
-description: Answer how-to questions about LegalWork using its bundled manual. Use for app features, settings, navigation, localized controls and troubleshooting.
+description: Answer how-to questions about Lexorder using its bundled manual. Use for app features, settings, navigation, localized controls and troubleshooting.
 ---
 
-# LegalWork help
+# Lexorder help
 
 For an action request to set up any website login, use legalwork_browser_request_password directly with the user-supplied website_url or a known catalogue provider. Ask for the sign-in URL if missing. The existing secure card checks saved logins. No manual lookup is needed before the card.
 
@@ -58,7 +58,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | Cloud drives, network storage, or moving and copying connected files | [connected-storage.md](references/connected-storage.md) |
 | Website logins, the general legal-research skill, research databases, country suggestions, beck-online, Lexis, Westlaw, CourtListener setup or learned website experience | [integrations.md](references/integrations.md) |
 | Integration categories, installed connections, connector detail pages, multiple named connections, browser or Computer Use | [integrations.md](references/integrations.md) |
-| GitHub connector, OAuth app setup, GitHub repositories, issues or pull requests in LegalWork | [integrations.md](references/integrations.md#github) |
+| GitHub connector, OAuth app setup, GitHub repositories, issues or pull requests in Lexorder | [integrations.md](references/integrations.md#github) |
 | Wiki, Legal Research / Rechtliche Recherche, research starter selection, jurisdiction/area browsing, proposed folders, consent to file findings or staged research contributions | [wiki.md](references/wiki.md) |
 | Save, copy, rename, export or reopen dashboards and reports | [dashboards.md](references/dashboards.md) |
 | Evaluations | [evaluations.md](references/evaluations.md) |
@@ -73,7 +73,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | Support in chat, sending a ticket or attaching support logs | [troubleshooting.md](references/troubleshooting.md#get-support-in-chat) |
 | Errors, updates or recovery | [troubleshooting.md](references/troubleshooting.md) |
 
-Answer the question directly and briefly. For setup, give the ordinary path and necessary prerequisites; explain alternative methods only if relevant or requested. Reuse the page's `legalwork://app/...` links as natural labels, for example [Connectors](legalwork://app/settings/extensions/mcp). Clicking one navigates inside LegalWork. Do not invent destinations or turn an explanation into a settings change.
+Answer the question directly and briefly. For setup, give the ordinary path and necessary prerequisites; explain alternative methods only if relevant or requested. Reuse the page's `legalwork://app/...` links as natural labels, for example [Connectors](legalwork://app/settings/extensions/mcp). Clicking one navigates inside Lexorder. Do not invent destinations or turn an explanation into a settings change.
 
 A how-to question does not require checking the user's account, installed integrations or screen. Do not take UI snapshots, list files, call connectors or inspect account status just to explain documented steps. Read another page only if the first leaves a specific part of the question unanswered. Use live tools when the user asks you to perform an action, diagnose a reported failure, or check their actual current configuration. The current app language may already be in conversation context. If unknown, use the manual's English labels without making a snapshot just to discover it.
 

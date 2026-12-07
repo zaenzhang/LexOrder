@@ -34,6 +34,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve, basename, extname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+const DEFAULT_REVIEW_AUTHOR = "Lexorder Reviewer";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const { DocxReviewer } = await import(pathToFileURL(join(HERE, "vendor", "docx-engine.mjs")).href);
 
@@ -145,7 +146,7 @@ async function cmdApply(positional, flags) {
   try { plan = JSON.parse(planRaw); }
   catch (error) { fail(`could not parse --plan JSON: ${error instanceof Error ? error.message : String(error)}`); }
 
-  const author = typeof flags.author === "string" ? flags.author : plan.author ?? "Eigenwelt Reviewer";
+  const author = typeof flags.author === "string" ? flags.author : plan.author ?? DEFAULT_REVIEW_AUTHOR;
   const { path: source, reviewer } = await load(file, author);
 
   const result = reviewer.applyReview({
@@ -175,7 +176,7 @@ async function cmdApply(positional, flags) {
 async function cmdResolveAll(mode, positional, flags) {
   const file = positional[0];
   if (!file) fail(`usage: ${mode}-all <file.docx> [--out <file>] [--in-place]`);
-  const { path: source, reviewer } = await load(file, "Eigenwelt Reviewer");
+  const { path: source, reviewer } = await load(file, DEFAULT_REVIEW_AUTHOR);
   const before = reviewer.getChanges().length;
   if (mode === "accept") reviewer.acceptAll();
   else reviewer.rejectAll();

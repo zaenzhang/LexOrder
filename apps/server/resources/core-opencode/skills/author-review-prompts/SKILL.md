@@ -1,6 +1,6 @@
 ---
 name: author-review-prompts
-description: Create or update reusable tabular-review column prompts and prompt sets in the structured LegalWork prompt library. Use when the user asks to save review questions, build a column library, or create a reusable tabular-review template.
+description: Create or update reusable tabular-review column prompts and prompt sets in the structured Lexorder prompt library. Use when the user asks to save review questions, build a column library, or create a reusable tabular-review template.
 ---
 
 # Author tabular-review prompts

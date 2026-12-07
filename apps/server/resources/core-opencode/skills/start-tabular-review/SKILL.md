@@ -1,6 +1,6 @@
 ---
 name: start-tabular-review
-description: Start, resume or discuss a saved LegalWork tabular review of project documents. Use for tab reviews, document comparison tables and review grids; use the native review tools and live progress card.
+description: Start, resume or discuss a saved Lexorder tabular review of project documents. Use for tab reviews, document comparison tables and review grids; use the native review tools and live progress card.
 ---
 
 # Start a tabular review
