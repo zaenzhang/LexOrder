@@ -266,8 +266,8 @@ export function buildWordAddinManifest(input: {
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="${displayName}"/>
   <Description DefaultValue="The ${displayName} agent in the Office sidebar. Draft, review, and rework documents with your workspaces."/>
-  <IconUrl DefaultValue="${base}/word-addin/favicon-32x32.png"/>
-  <HighResolutionIconUrl DefaultValue="${base}/word-addin/apple-touch-icon.png"/>
+  <IconUrl DefaultValue="${base}/word-addin/lexorder-icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="${base}/word-addin/lexorder-icon-180.png"/>
 ${supportUrl ? `  <SupportUrl DefaultValue="${xmlEscape(supportUrl)}"/>` : ""}
   <AppDomains>
     <AppDomain>${base}</AppDomain>
@@ -285,9 +285,9 @@ ${versionOverrideHosts}
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="LegalWork.Icon16" DefaultValue="${base}/word-addin/favicon-16x16.png"/>
-        <bt:Image id="LegalWork.Icon32" DefaultValue="${base}/word-addin/favicon-32x32.png"/>
-        <bt:Image id="LegalWork.Icon80" DefaultValue="${base}/word-addin/favicon-80x80.png"/>
+        <bt:Image id="LegalWork.Icon16" DefaultValue="${base}/word-addin/lexorder-icon-16.png"/>
+        <bt:Image id="LegalWork.Icon32" DefaultValue="${base}/word-addin/lexorder-icon-32.png"/>
+        <bt:Image id="LegalWork.Icon80" DefaultValue="${base}/word-addin/lexorder-icon-80.png"/>
       </bt:Images>
       <bt:Urls>
         <bt:Url id="LegalWork.Taskpane.Url" DefaultValue="${taskpane}"/>

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { lexorderHtmlBranding } from "./scripts/lexorder-html-branding";
 import { openuiLicenseNotices } from "./scripts/openui-license-notices";
 
 /**
@@ -38,6 +39,7 @@ export default defineConfig({
     "import.meta.env.VITE_LEGALWORK_DEPLOYMENT": JSON.stringify("web"),
   },
   plugins: [
+    lexorderHtmlBranding(),
     openuiLicenseNotices(),
     tailwindcss(),
     react({

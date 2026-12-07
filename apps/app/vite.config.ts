@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { lexorderHtmlBranding } from "./scripts/lexorder-html-branding";
 import { openuiLicenseNotices } from "./scripts/openui-license-notices";
 
 const portValue = Number.parseInt(process.env.PORT ?? "", 10);
@@ -54,6 +55,7 @@ export default defineConfig({
     "import.meta.env.VITE_LEGALWORK_APP_VERSION": JSON.stringify(buildAppVersion),
   },
   plugins: [
+    lexorderHtmlBranding(),
     openuiLicenseNotices(),
     {
       name: "legalwork-dev-server-id",
