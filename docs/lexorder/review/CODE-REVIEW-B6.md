@@ -106,6 +106,8 @@
 - **影响：** 并发冲突后恢复说明错误，帮助技能也会重复该错误指路；不等于计费数据损坏，不重新打开已修复的 BIL-01。
 - **建议：** FAQ 明确区分基线编辑器的专用重载与开票／票据操作／新收退款表单的“刷新账务”，核对最新记录和保留输入后继续。同步正本与帮助副本即可，不新增确认步骤或门禁。
 
+**后续复核（DOCS3，`a30138785598238d22c46542813a05825bce7e57`）：仍未关闭。** [第 25 章 FAQ:63](https://github.com/zaenzhang/Lexorder-lw/blob/a30138785598238d22c46542813a05825bce7e57/docs/user-guide-zh/25-billing-data-and-exports.md#L63) 及同名帮助副本也改成统一要求专用重载，并称“刷新账务”不能代替；这仍不适用于没有独立重载按钮的新开票/收退款表单。沿用 B6-03，不重复新增编号。
+
 ### B6-04 / P2：无关案件的坏法域文件会阻断全局日历
 
 - **归属提交／固定证据：** BRAND-A `d58e88988f66e9670053f16ac28c1532ec602d84`；[apps/server/src/calendar/service.ts:37–50](https://github.com/zaenzhang/Lexorder-lw/blob/d58e88988f66e9670053f16ac28c1532ec602d84/apps/server/src/calendar/service.ts#L37-L50)。
@@ -114,6 +116,8 @@
 - **合成复现步骤（未执行）：** 使用两个合成可见案件。A 已有显式 `Europe/Berlin` 时区的日历条目；B 没有带日期任务，但 B 支持根中的 `.legalwork/legal-context.json` 是无效 JSON（也可用受控读取错误模拟，不改真实案件）。请求 `/calendar/occurrences?from=2026-12-01&to=2027-01-01`。当前路径因 B 的错误整体失败，A 的有效日历也无法返回。
 - **影响：** 一份与本次日历结果无关的损坏元数据会影响所有正常案件的全局日历读取；这是可用性回归，不是跨案数据泄漏。单案 occurrence／ICS 导出也增加了预先读取时区的依赖，应在同一修复中核对。
 - **建议：** 先筛选实际需要输出的任务，仅按相关案件解析省略的时区，跳过无任务或关闭任务来源的案件；必要时区读取失败应明确局部报错，保留无关案件已保存日历，不能静默改写为另一个时区。显式输入时区和德国专用期间规则继续保留。
+
+**后续复核（`f1dad8c48f207ef5a106394e719304be3707969b`）：仍未关闭。** 该提交恢复普通日历请求既有时区校验错误契约（`packages/types/src/calendar.ts:4–5`、`data-service/core/src/calendar/schema.ts:5–6`，存储层 `calendar/store.ts:258–262` 仍返回 `invalid_timezone`/400），并保留草稿的 IANA 校验；没有修改 `calendar/service.ts:43–46` 的无条件跨案件读取，因此没有切断 B6-04 的触发链。
 
 ## 5. UI-REVIEW-3：FIX-UI3A 九项
 
@@ -196,9 +200,18 @@ INT9 `4a57c21b9e536c83f35333e9a177e06953610e97` 到达后，已重新核对全�
 
 本提交本身只有帮助及接线记录，没有重新改业务源码。原 UIREVIEW2 后续交互建议已经通过 UI3A/UI3B 的对应编号另行复核；不重复计数。没有运行 docs:generate、docs:check、站点或图形验收。
 
-### 7.3 DOCS3 的本轮截止状态
+### 7.3 DOCS3：第五项 INT9 已到达并完成增量核对
 
-截至本次已核对的 `8cd65f8681e0da07dd5c3c02fa4cff93e8ea3a4c`，INT9 已到达 FIXSEC01、FIXUI3A、FIXUI3B、UIREVIEW-3 四项；`INT4-REPORT.md:81–87` 也只记录这四项。第五项 DOCS3 导航接线尚未进入 main，故不把第 24/25 章的后续导航、旧首部状态清理和帮助索引标为本轮已集成。已读 `INTEGRATION-DOCS3.md` 所需段，后续提交需要按实际新 SHA 增量审查；本报告没有预先验收未提交的变更。
+随后到达的 `a30138785598238d22c46542813a05825bce7e57` 已纳入本轮。至此 INT9 的 FIXSEC01、FIXUI3A、FIXUI3B、UIREVIEW-3、DOCS3 五项都已按实际实现核对，先前阶段的“DOCS3 尚未到达”不再是最终状态。
+
+- **导航与帮助路由：** `navigation.json:157–169` 增加第 24/25 章，既有 VitePress 仍消费这份导航；`00-index.md:28–41`、`README.md:12–15`、`23-faq.md:73–101` 补入口和 23→24→25 连续阅读。两份帮助技能分别在中文主题表增加 24/25，保留 22 配置、14 收费业务和 15 Webhook 路由；原中文包读取约定、登录动作优先及缺包回退没有改变。
+- **入口与覆盖清单：** `24-im-apps-connected.md:8,56–57,75–77` 清除第 22 章过期首部解释，补现有材料打开、预览失效和会话内恢复边界；`lw-screens.md:19,123,173` 把企业应用列为已接入、依配置可用，并明确只是该组源码增量核对。实际入口和保存链已在 §5 复核。
+- **生成器与库存一致：** `scripts/help-docs.mjs:131–132` 和 `docs/user-guide/screens.json:302–312` 对同一两个企业应用面板使用第 24 章，案件面板来源指向实际挂载的 `apps-section-fixui3a.tsx`。这是映射文本核对，未运行生成器、站点或构建。
+- **能力边界：** `15-integrations.md:123,143` 修正旧章节链接，把群 Webhook/ICS 与已接入的企业应用 API 分开。`18-arbitration.md:46–48` 的“机构期间已接入”能追到 `apps/server/src/lexorder/deadlines/service.ts:185–218,222–264`：规则/触发事实检查、`computeArbitrationAwareCnPeriod` 调用、送达地提示和 draft 状态均仍存在。这里只确认文档与源码相符，不对规则法律正确性作额外结论。
+- **副本：** 本提交实际修改的 11 对中文 Markdown 正本与 `lexorder-help/references` 对应副本，变更补丁逐项一致；不存在本次只更新正本、遗漏其随包副本的改动。
+- **保留发现：** `25-billing-data-and-exports.md:63` 又把所有保存冲突统一指向专用“重新载入”按钮。这是 B6-03 的同一误导扩展到新页面，不因本次导航/副本接线完成而关闭，也不重复计一个新问题。
+
+固定证据：[DOCS3 集成提交](https://github.com/zaenzhang/Lexorder-lw/commit/a30138785598238d22c46542813a05825bce7e57)。第 14 章下载按钮文案改为页面现有“导出中文 Word 账单”中的“下载中文账单”；下载副本与案件账务记录仍分开说明。
 
 ## 8. BRAND-A：内部标识、历史与版权边界
 
@@ -230,6 +243,21 @@ INT9 `4a57c21b9e536c83f35333e9a177e06953610e97` 到达后，已重新核对全�
 - **D03 的 main 其他旧品牌提示，以及未到达的其他品牌组：** 仍按原审计/共享交接处理。未提交的改动不能预先确认关闭；也没有将全部 `LegalWork`、`Eigenwelt`、`legalwork-*` 当作应该删除的文本。
 - 截至本阶段读取，`INTEGRATION-BRAND-SHARED.md` 尚未出现在 main；BRAND-A 报告仍在追加分组。该文档及后续实现需要按实际到达提交核对。本任务没有改动共享文件来补这些接点。
 
+### 8.3 随后到达的品牌代码增量
+
+以下提交继续按固定 SHA 核对，未把显示名称替换推导为内部标识、历史内容或已部署产品的迁移：
+
+| 固定提交 | 证据与静态结论 |
+| --- | --- |
+| [`97040824`](https://github.com/zaenzhang/Lexorder-lw/commit/9704082413425514ed0f7bd0598e2e4f44ff9e9d) | 8 个文件的自有错误说明改为已配置的平台/发布者；`data-service/self-hosted/src/eigenwelt/connect.ts:59,87`、`state.ts:37` 和 `data-service/updater/src/updater.ts:87,103` 的认证、issuer/JWKS、指纹、公钥/签名和最低版本判断保留。真实服务 URL、错误代码和协议未被改为虚构的 Lexorder 服务。 |
+| [`50ea0edc`](https://github.com/zaenzhang/Lexorder-lw/commit/50ea0edcbd908a100a19220a9001420a8eb22092) | 13 个文件的固定能力/工具说明。`legalwork-capabilities-knowledge.ts:14–22,61–65,105–117` 用 Lexorder 产品身份、中文 lexorder-help，但保留 `legalwork_skill_read`、`legalwork.capabilities` 及既有挂载机制；`legalwork-runtime-config.ts:354–364` 保留 legalwork agent key、继承和定时权限。LegalMemory 明示 Eigenwelt Labs 第三方归属，服务/工具 ID 不改。 |
+| [`f0729e93`](https://github.com/zaenzhang/Lexorder-lw/commit/f0729e93fc64b661ff698e9a45e0d6b17f8fcfeb) | 15 个文件的服务端文字及新建默认值。`project-store.ts:214–244` 仍先取 LEGALWORK_PROJECTS_DIR/nativeDirectory，只把无配置的新项目目录设为 ~/Lexorder/Projects，保留同名递增。`project-file-sync.ts:200–208`、`project-sync.ts:734–742` 只改无名冲突副本 fallback；`push/apns.ts:26–32` 保留预览隐私、正文和线程判断。未增加旧项目/历史正文迁移。 |
+| [`f1dad8c4`](https://github.com/zaenzhang/Lexorder-lw/commit/f1dad8c48f207ef5a106394e719304be3707969b) | 普通日历请求恢复既有 invalid_timezone/400 契约，草稿 IANA 校验保留，未确认新增缺陷；**B6-04 仍未关闭**，见该项后续复核。 |
+| [`82b8e967`](https://github.com/zaenzhang/Lexorder-lw/commit/82b8e9677201751769e82d315cea0d4670e73188) | `shell-config.tsx:110–114,153–159,245–253` 只改默认品牌，已保存/组织自定义优先级保留。`scripts/lexorder-html-branding.ts:12–31` 只处理已知 HTML 标题/icon，Vite 的 Electron 相对 base 与 Office /word-addin/ 保留。`word-addin.ts:269–270,288–290,319–360` 保留 LegalWork.Icon* ID 与静态缓存。4 个新 PNG 的签名/IHDR 尺寸为 16/32/80/180；SVG 无外部资源。仅静态结构审查，未渲染图标，也未改许可证挂载。 |
+| [`80e66612`](https://github.com/zaenzhang/Lexorder-lw/commit/80e6661266505a7f65f86c7c4801b9dc855d2f36) | 实际 userData 从 `main.mjs:497–509,2119–2123` 贯通 bridge、`mcp-view.tsx:293–314,705–706` 到 `extension-detail-modal.tsx:125–164,593–598,645–676`。dev 的 node/仓库入口及 prod 的 npx/-y/legalwork-ui-mcp 启动参数保留；宿主环境对象原本只有 discovery 路径，新增筛选未丢必需变量或复制 token。`packages/legalwork-ui-mcp/index.mjs:41–74,161–164` 保留显式覆盖、旧目录、server/tool 名及 JSON 字段；package 作者、MIT 和上游归属保留。未执行实际 MCP 启动。 |
+
+以上文件名未写目录前缀时，服务端位于 `apps/server/src/`，renderer 位于 `apps/app/src/react-app/` 对应 domain/shell 路径；具体文件见各固定提交差异。未确认这 6 项增量引入其他 P0/P1/P2；尚未关闭的共享边界仍以 §8.2 为准。
+
 ## 进度
 
 - 2026-12-07：完成 §1–2；B5-01、B5-02 静态已关闭。下一节：DOCS2/UIREVIEW2、SEC-01、UI3A/UI3B/SH-01 与期间新增 INT9/BRAND-A。
@@ -249,3 +277,5 @@ INT9 `4a57c21b9e536c83f35333e9a177e06953610e97` 到达后，已重新核对全�
 - 2026-12-07：追入 BRAND-A `c6d8d388`；B6-01 静态已关闭，B6-02 异版过滤已修但资产引用归属仍未校验，更新为部分关闭。保留初次发现的证据和后续复核，未执行包装器。
 
 - 2026-12-07：完成 §7.3、§8；覆盖到品牌 `1636e8b/798442d`，保留 D01/S04/U10 等共享边界；未把缺少的 DOCS3/BRAND-SHARED 提交预先认定已完成。正在核对最终 main 增量及报告交付。
+
+- 2026-12-07：完成 DOCS3 第五项接线和 9704082/50ea0ed/f0729e9/f1dad8c/82b8e96/80e6661 六组品牌增量；B6-03/B6-04 未关闭。最终产品快照固定为 `5b98a9c6040ee81d4f23b6050e3c4d9dc82da01d`，该快照内剩余品牌/手册增量及最终总评继续分段提交。
