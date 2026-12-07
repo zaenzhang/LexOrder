@@ -1,3 +1,4 @@
+import lexorderMark from "@/assets/lexorder-mark.svg";
 import { t } from "@/i18n";
 import { connectorDefinitions } from "@legalwork/types/connectors";
 // Owned here: reload vocabulary is part of the extension manifest contract.
@@ -194,7 +195,7 @@ export const BUILT_IN_LEGALWORK_EXTENSION_MANIFESTS: LegalWorkExtensionManifest[
     get description() { return t("ext.voice_desc"); },
     preview: true,
     source: { format: "legalwork-builtin", origin: "builtin", trusted: true },
-    icon: { src: "/legalwork-mark.svg" },
+    icon: { src: lexorderMark },
     resources: [
       {
         type: "provider",

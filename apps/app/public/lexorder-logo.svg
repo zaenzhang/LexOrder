@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 304 72" width="304" height="72">
+  <title>Lexorder</title>
+  <rect x="4" y="6" width="60" height="60" rx="13" fill="#173C47"/>
+  <path d="M22 20h8v25h17v8H22Z" fill="#F4F1E9"/>
+  <text x="79" y="47" font-family="ui-sans-serif,system-ui,sans-serif" font-size="32" font-weight="600" letter-spacing="-1" fill="#173C47">Lexorder</text>
+</svg>

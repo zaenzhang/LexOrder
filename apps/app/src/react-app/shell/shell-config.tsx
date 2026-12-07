@@ -1,6 +1,7 @@
 /** @jsxImportSource react */
 import { createContext, useCallback, use, useEffect, useMemo, useState, type ReactNode } from "react";
 
+import { LEXORDER_APP_NAME } from "@/app/lexorder-brand";
 import { useOrgPolicy } from "../domains/connections/org-policy";
 
 /* ------------------------------------------------------------------ */
@@ -108,8 +109,8 @@ export const DEFAULT_SHELL_CONFIG: ShellConfig = {
   navBackOffice: true,
   navTimeTracking: true,
   navEvaluations: true,
-  appName: "LegalWork",
-  sidebarBrandName: "LegalWork",
+  appName: LEXORDER_APP_NAME,
+  sidebarBrandName: LEXORDER_APP_NAME,
   sidebarBrandLogoDataUrl: "",
   sidebar: true,
   cloudSignin: true,
