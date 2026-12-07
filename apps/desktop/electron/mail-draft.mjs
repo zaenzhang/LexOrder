@@ -1,3 +1,4 @@
+import { desktopAppName } from "./lexorder-brand.mjs";
 import { execFile } from "node:child_process";
 import { access, chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
@@ -109,7 +110,7 @@ function runMailScript(input, script, appName, automationName) {
       { timeout: 120000, maxBuffer: 64000 }, (error) => {
         if (!error) { resolve(undefined); return; }
         if (error.message.includes("-1743")) {
-          reject(new Error(`Allow LegalWork to control ${automationName} in System Settings > Privacy & Security > Automation, then try again.`));
+          reject(new Error(`Allow ${desktopAppName()} to control ${automationName} in System Settings > Privacy & Security > Automation, then try again.`));
         } else {
           reject(new Error(`${appName} could not finish opening the draft. Check ${appName} for a partially created draft before trying again.`));
         }

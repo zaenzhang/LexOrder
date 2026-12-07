@@ -997,7 +997,7 @@ function createWindowBrowserPanel({ app, BaseWindow, WebContentsView, clipboard,
       if (event.senderFrame === event.sender.mainFrame && [...browserTabs.values()].some(tab => tab.view.webContents === event.sender) && (!menuOverlayRequest || menuOverlayRequest.source === "autofill")) hideMenuOverlay();
     });
     ipcMain.handle("legalwork:browser:registerConnection", (event, value) => {
-      if (!nativeHost || event.sender !== window()?.webContents || event.senderFrame && event.senderFrame !== event.sender.mainFrame || !isAllowedAppNavigation(event.sender.getURL())) throw new Error("Only the trusted LegalWork app can register its selected server.");
+      if (!nativeHost || event.sender !== window()?.webContents || event.senderFrame && event.senderFrame !== event.sender.mainFrame || !isAllowedAppNavigation(event.sender.getURL())) throw new Error("Only the trusted app can register its selected server.");
       return nativeHost.registerConnection(window(), value);
     });
     ipcMain.handle("legalwork:browser:attachSession", async (_event, context) => {

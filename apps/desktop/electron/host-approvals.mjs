@@ -1,3 +1,4 @@
+import { desktopAppName } from "./lexorder-brand.mjs";
 /** Present manual HTTP approvals only in the host's native main window. */
 export function createHostApprovalHandler({ getWindow, showMessageBox }) {
   let queue = Promise.resolve();
@@ -16,7 +17,7 @@ export function createHostApprovalHandler({ getWindow, showMessageBox }) {
           : `Connected client (app, agent or remote connection)${request.actor.clientId ? `: ${request.actor.clientId}` : ""}`;
         const result = await showMessageBox(window, {
           type: "question",
-          title: "LegalWork approval",
+          title: `${desktopAppName()} approval`,
           message: "Allow this workspace change?",
           detail: [
             `Source: ${source}`,

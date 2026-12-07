@@ -88,14 +88,14 @@ export function createUiControlServer({ appName, appIdentifier, getWindow, getUs
     if (command === "snapshot") {
       return evaluateLegalworkControl(`(async () => {
         const control = window.__legalworkControl;
-        if (!control) return { ok: false, error: "LegalWork control surface is not available yet." };
+        if (!control) return { ok: false, error: "The app control surface is not available yet." };
         return { ok: true, ...control.snapshot() };
       })()`);
     }
     if (command === "actions") {
       return evaluateLegalworkControl(`(async () => {
         const control = window.__legalworkControl;
-        if (!control) return { ok: false, error: "LegalWork control surface is not available yet." };
+        if (!control) return { ok: false, error: "The app control surface is not available yet." };
         return { ok: true, actions: control.listActions() };
       })()`);
     }
@@ -114,15 +114,15 @@ export function createUiControlServer({ appName, appIdentifier, getWindow, getUs
       try { return await Promise.race([cancelled, evaluateLegalworkControl(`(async () => {
         const control = window.__legalworkControl;
         const input = JSON.parse(${argsJsonLiteral});
-        if (!control) return { ok: false, error: "LegalWork control surface is not available yet." };
+        if (!control) return { ok: false, error: "The app control surface is not available yet." };
         if (!input || typeof input.actionId !== "string" || !input.actionId.trim()) {
-          return { ok: false, error: "Missing LegalWork actionId." };
+          return { ok: false, error: "Missing actionId." };
         }
         return control.execute(input.actionId, input.args ?? {}, typeof input.callerSessionId === "string" ? input.callerSessionId : undefined, ${execution});
       })()`, { focus: args.focus === true })]); }
       finally { clearTimeout(timer); controller.signal.removeEventListener("abort", abort); operations.delete(requestId); }
     }
-    return { ok: false, error: `Unknown LegalWork control command: ${command}` };
+    return { ok: false, error: `Unknown ${appName} control command: ${command}` };
   }
 
   async function start() {
@@ -171,7 +171,7 @@ export function createUiControlServer({ appName, appIdentifier, getWindow, getUs
     });
     const address = uiControlServer.address();
     const port = typeof address === "object" && address ? address.port : null;
-    if (!port) throw new Error("Could not start LegalWork UI control bridge.");
+    if (!port) throw new Error(`Could not start ${appName} UI control bridge.`);
     const discoveryPath = path.join(getUserDataDir(), "legalwork-ui-control.json");
     const temporaryPath = `${discoveryPath}.${randomBytes(16).toString("hex")}.tmp`;
     // Never put a fresh token in an existing inode: older releases created this

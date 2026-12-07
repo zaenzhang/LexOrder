@@ -160,11 +160,11 @@ export function createNativeBrowserHost(options) {
   async function authorize(context) {
     if (!context?.connectionId || connections.get(context.connectionId)?.local) return options.authorizeBrowserAutomation(context);
     const connection = connections.get(context.connectionId);
-    if (!connection || connection.owner.isDestroyed()) throw new Error("The registered LegalWork server is no longer available.");
+    if (!connection || connection.owner.isDestroyed()) throw new Error("The registered server is no longer available.");
     const response = await fetch(`${gateway(connection, context)}/api/session/${encodeURIComponent(context.sessionId)}`, {
       headers: { Authorization: `Bearer ${connection.token}` }, redirect: "error", signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) throw new Error(`The LegalWork server denied browser access (${response.status}).`);
+    if (!response.ok) throw new Error(`The server denied browser access (${response.status}).`);
     const { data } = await response.json();
     if (data?.id !== context.sessionId || !data.location?.directory) throw new Error("The browser chat could not be verified.");
     return data;
@@ -177,7 +177,7 @@ export function createNativeBrowserHost(options) {
     },
     async registerConnection(owner, value) {
       const url = new URL(value?.baseUrl);
-      if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.hash || url.search || typeof value.token !== "string" || !value.token.trim()) throw new Error("A valid LegalWork server URL and client token are required.");
+      if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.hash || url.search || typeof value.token !== "string" || !value.token.trim()) throw new Error("A valid server URL and client token are required.");
       const baseUrl = url.toString().replace(/\/+$/, "");
       for (const [id, connection] of connections) if (connection.owner === owner && connection.baseUrl === baseUrl && connection.token === value.token) return { connectionId: id };
       const local = await options.resolveLegalworkServer?.();
@@ -193,7 +193,7 @@ export function createNativeBrowserHost(options) {
       const connection = connections.get(context.connectionId), prefix = `${gateway(connection, context)}/extensions`;
       const headers = { Authorization: `Bearer ${connection.token}`, "Content-Type": "application/json" };
       const registration = await fetch(`${prefix}/register`, { method: "POST", headers, body: JSON.stringify({ tabID }), redirect: "error" });
-      if (!registration.ok) throw new Error("The LegalWork server could not register browser extensions.");
+      if (!registration.ok) throw new Error("The server could not register browser extensions.");
       const { capability } = await registration.json();
       if (!/^[a-f0-9]{64}$/.test(capability)) throw new Error("The server returned an invalid browser extension identity.");
       const endpoint = `${prefix}/${capability}`, abort = new AbortController(), active = new Map();

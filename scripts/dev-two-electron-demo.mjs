@@ -15,7 +15,7 @@ const demoRoot =
 const appProfiles = {
   admin: {
     appIdentifier: "com.eigenweltlabs.legalwork.demo.admin",
-    appName: "LegalWork Demo A",
+    appName: "Lexorder Demo A",
     bootstrapName: "admin-bootstrap.json",
     cdpFlag: "--admin-cdp",
     cdpPort: "9923",
@@ -27,7 +27,7 @@ const appProfiles = {
   },
   consumer: {
     appIdentifier: "com.eigenweltlabs.legalwork.demo.consumer",
-    appName: "LegalWork Demo B",
+    appName: "Lexorder Demo B",
     bootstrapName: "consumer-bootstrap.json",
     cdpFlag: "--consumer-cdp",
     cdpPort: "9924",

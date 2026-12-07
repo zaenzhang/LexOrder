@@ -88,7 +88,7 @@ export function createActaportConnection(options) {
     const version = generation;
     if (!tokenProvider) {
       const saved = await stored();
-      if (!saved) throw new Error("Connect Actaport in LegalWork to restore access.");
+      if (!saved) throw new Error("Connect Actaport in the app to restore access.");
       const auth = await options.loadAuth();
       if (version !== generation) throw new Error("The Actaport connection changed.");
       if (!tokenProvider) {
