@@ -40,6 +40,7 @@ This manual is bundled with the app. Ask the assistant a question about LegalWor
 | How do I use LegalWork inside Word, Excel or PowerPoint? | [Office Add-ins](office-addins.md) |
 | How do I use Lexorder templates, formatting and citation checks in WPS Writer? | [WPS 文字加载项](../user-guide-zh/20-wps-addin.md) |
 | How do I connect a firm’s OA system, sync matters or resolve field conflicts? | [Mainland matter tools](lexorder-mainland.md) |
+| How do I connect Feishu, DingTalk or WeCom custom apps, sync case dates or import group messages? | [IM custom apps](../user-guide-zh/21-im-apps.md) |
 | Where are privacy, secrets, permissions and other settings? | [Settings and privacy](settings-privacy.md) |
 | Why is something unavailable, disconnected or not saving? | [Troubleshooting](troubleshooting.md) |
 | What is this button called in my language? | [Localization](localization.md) and [all UI translations](i18n.json) |

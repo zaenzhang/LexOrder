@@ -301,6 +301,16 @@
       "source": "apps/app/src/lexorder/oa/oa-settings.tsx"
     },
     {
+      "id": "lexorder-im-apps-settings",
+      "guide": "21-im-apps.md",
+      "source": "apps/app/src/lexorder/notify/apps-section.tsx"
+    },
+    {
+      "id": "lexorder-im-apps-matter",
+      "guide": "21-im-apps.md",
+      "source": "apps/app/src/lexorder/notify/apps-section.tsx"
+    },
+    {
       "id": "lexorder-wps-addin",
       "guide": "20-wps-addin.md",
       "source": "apps/app/src/lexorder/wps-addin/wps-addin-root.tsx"

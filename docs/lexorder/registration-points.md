@@ -855,3 +855,19 @@ B3-01/02 继续使用 f46da18a 的 host 角色/可选执行配置及旧仓 68560
 | 帮助主题、屏幕清单、第21章及副本 | 当前入口、取消本次等待与远端已执行的边界。 |
 
 OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步工具；无需修改 lexorder-tools 或业务路由聚合器。相关行为测试见 INT4-REPORT。
+
+## LW-P9B-IM · 企业自建应用接线（LW-INT6）
+
+| 位置 | 接入内容 |
+| --- | --- |
+| `packages/types/package.json:111` | 导出 lexorder-im-apps，保留 lexorder-notify。 |
+| `apps/server/src/routes/lexorder.ts:665` | 一次挂载七条自建应用路由。 |
+| `apps/app/src/app/lib/legalwork-server.ts:1768` | 公开已有透传 timeoutMs 选项，保留全部长请求例外与取消信号。 |
+| `apps/app/src/react-app/domains/settings/pages/shell-view.tsx:70` | 设置 → 自定义 → 企业自建应用。 |
+| `apps/app/src/react-app/domains/workspace/project-home.tsx:313` | 案件首页同步、回执恢复、群消息分页入卷。 |
+| `apps/server/src/lexorder/destinations.ts:324` | 独立注册只读自建应用数据去向来源。 |
+| `apps/app/src/i18n/locales/{zh,en,de}.ts` / lexorder.im_apps.* | 每语 19 个词条，保留占位符。 |
+| `legalwork-help/SKILL.md`、`docs/user-guide/index.md`、`screens.md`、`scripts/help-docs.mjs`、`docs/user-guide/screens.json` | 帮助主题与两个面板登记。 |
+| `docs/user-guide-zh/15-integrations.md` | 从原日历订阅能力表指向企业自建应用说明。 |
+
+沿用现有 host-owner 凭证管理与保管库；动作由案件页面手动触发，不增设后台定时器或助手工具。相关行为测试及真实平台联调边界见 INT4-REPORT。

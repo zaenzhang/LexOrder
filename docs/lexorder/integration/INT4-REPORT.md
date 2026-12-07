@@ -21,6 +21,8 @@
 
 | P9BO（LW-INT5） | 已接入类型/schema及映射打包、唯一 OA adapter、10 路由、原分钟回调、案件刷新、数据去向、设置入口、三语标题/描述及第21章帮助；B3-05 四类长操作保留取消信号且不再受10秒默认限制。 | 无共享接线遗漏；真实律所 OA 厂商接口留目标环境联调。 | 三端类型检查按 INT5 单留给下轮。 | `bun test apps/server/src/lexorder/oa/integration.test.ts apps/app/tests/lexorder-oa-client.test.ts`：16 pass / 0 fail；`pnpm --filter legalwork-server build:lexorder-oa` 通过，schema及两份映射核对一致；docs:generate/check 通过（126 files）。 |
 
+| P9BI（LW-INT6） | 已接入类型出口、七路由、设置/案件首页、客户端 timeoutMs 公开签名、三语各19词条、自建应用数据去向和帮助/两面板登记；保留既有长请求例外与取消信号。 | 无共享接线遗漏；真实三平台租户接口未联调，路由测试的同步批次及平台 HTTP 使用模拟；凭证保管库、设置、群快照与材料入卷用实际实现。 | 三端类型检查按 INT5 单留给下轮；8个改动 TS/TSX 语法诊断0，三语键/占位符一致。 | `bun test apps/server/src/lexorder/notify/apps/integration.test.ts apps/app/tests/lexorder-im-apps-client.test.ts`：16 pass / 0 fail，116 assertions；`pnpm docs:generate`、`pnpm docs:check` 通过（126 files）。 |
+
 ## 验证与边界
 
 - 使用合成测试材料；不上传真实案件材料，不调用真实邮箱、OA、企业群或模型执行。

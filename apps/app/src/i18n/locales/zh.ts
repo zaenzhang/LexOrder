@@ -6,6 +6,26 @@
  */
 
 export default {
+  "lexorder.im_apps.title": "企业自建应用",
+  "lexorder.im_apps.matter_title": "企业自建应用",
+  "lexorder.im_apps.matter_sync_title": "{platform}案件同步",
+  "lexorder.im_apps.save": "保存设置",
+  "lexorder.im_apps.test": "测试连接",
+  "lexorder.im_apps.save_test": "保存并测试连接",
+  "lexorder.im_apps.sync": "同步本案期限与开庭",
+  "lexorder.im_apps.read": "读取群消息",
+  "lexorder.im_apps.import": "将当前页存入案件材料",
+  "lexorder.im_apps.next_page": "读取下一页",
+  "lexorder.im_apps.refresh": "刷新应用设置",
+  "lexorder.im_apps.working": "正在处理…",
+  "lexorder.im_apps.imported": "本页已存入材料",
+  "lexorder.im_apps.reload": "重新加载",
+  "lexorder.im_apps.discard": "放弃本页修改",
+  "lexorder.im_apps.read_title": "读取指定群消息",
+  "lexorder.im_apps.revision_conflict": "应用设置已有变更，本次操作未开始。请刷新后核对设置。",
+  "lexorder.im_apps.request_failed": "操作未完成，请检查服务器连接和平台配置后重试。",
+  "lexorder.im_apps.write_uncertain": "未能取得操作结果。请先核对平台记录；再次同步会显示已记录的结果，结果待核对项可关联平台记录后继续。",
+
   "lexorder.oa.title": "律所 OA",
   "lexorder.oa.description": "把案件信息与律所办公系统同步。字段冲突保留双方值，由你选择如何处理。",
 

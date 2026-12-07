@@ -2,6 +2,7 @@ import { registerLexorderEngineRoutes } from "../lexorder/engine/routes.js";
 import { readLexorderOrgDefaults, initializeMatterLegalContext } from "../lexorder/org-defaults.js";
 import { NewMatterLegalContextInitializationSchema } from "../lexorder/org-defaults-schema.js";
 import { readCaseCard } from "../lexorder/matter/case-card.js";
+import { registerLexorderImAppRoutes } from "../lexorder/notify/apps/routes.js";
 import { registerLexorderNotifyRoutes } from "../lexorder/notify/routes.js";
 import { registerCorrespondenceRoutes } from "../lexorder/mail/routes.js";
 import type { WechatImportOptions } from "../lexorder/wechat/import.js";
@@ -661,6 +662,7 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
 
   registerP6Routes(options);
   registerLexorderNotifyRoutes(options);
+  registerLexorderImAppRoutes(options);
 registerCorrespondenceRoutes({
   ...options,
   listWorkspaces: options.listP6Workspaces,

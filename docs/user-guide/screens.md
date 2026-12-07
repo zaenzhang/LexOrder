@@ -73,6 +73,8 @@ Opening a project or changing a filter can reveal items hidden in an aggregate l
 | Customization | How do I change language, appearance, project defaults and Show costs? | [Settings](settings-privacy.md), [Localization](localization.md) |
 | Customization > Lexorder research, packs and watch settings | Inspect source coverage and installed packs; configure tracking and research services | [Mainland matter tools](lexorder-mainland.md) |
 | Customization > Firm OA | Configure the OA address, authentication and mapping; sync and associate matters; review conflicts and the latest 20 records. | [Mainland matter tools](lexorder-mainland.md) |
+| Settings > Customization > Enterprise custom apps | Save application credentials, test the token connection and choose sync content | [IM custom apps](../user-guide-zh/21-im-apps.md) |
+| Project Home > Enterprise app sync | Sync registered case dates, review delivery results and import the selected page of group messages | [IM custom apps](../user-guide-zh/21-im-apps.md) |
 | 设置 → 自定义 → Lexorder 包 → 律迹引擎 | 安装、配置、连接、查询状态；开关及本机重建 | [使用律迹引擎](engine.md) |
 | Secrets | How do I save browser passwords, use automatic filling and apply environment changes? | [Settings](settings-privacy.md) |
 | Privacy | How do usage analytics and online catalog updates work? | [Settings](settings-privacy.md) |

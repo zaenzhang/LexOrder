@@ -5,6 +5,26 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 export default {
+  "lexorder.im_apps.title": "Enterprise custom apps",
+  "lexorder.im_apps.matter_title": "Enterprise custom apps",
+  "lexorder.im_apps.matter_sync_title": "{platform} case sync",
+  "lexorder.im_apps.save": "Save settings",
+  "lexorder.im_apps.test": "Test connection",
+  "lexorder.im_apps.save_test": "Save and test connection",
+  "lexorder.im_apps.sync": "Sync this case's deadlines and hearings",
+  "lexorder.im_apps.read": "Read group messages",
+  "lexorder.im_apps.import": "Save this page to case materials",
+  "lexorder.im_apps.next_page": "Read next page",
+  "lexorder.im_apps.refresh": "Refresh app settings",
+  "lexorder.im_apps.working": "Processing…",
+  "lexorder.im_apps.imported": "This page is saved",
+  "lexorder.im_apps.reload": "Reload",
+  "lexorder.im_apps.discard": "Discard page changes",
+  "lexorder.im_apps.read_title": "Read messages from a selected group",
+  "lexorder.im_apps.revision_conflict": "App settings have changed. This operation has not started. Refresh and review the settings.",
+  "lexorder.im_apps.request_failed": "The operation did not complete. Check the server connection and app configuration, then try again.",
+  "lexorder.im_apps.write_uncertain": "The operation result could not be retrieved. Check the platform records first. Sync again to see saved results; link any existing platform record for items with an uncertain result before continuing.",
+
   "lexorder.oa.title": "Firm OA",
   "lexorder.oa.description": "Sync matter details with your firm’s office system. Field conflicts retain both values so you can choose how to resolve them.",
 
