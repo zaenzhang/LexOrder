@@ -62,7 +62,7 @@ import {
   ELECTRON_UPDATER_FEEDS,
   registerUpdaterIpc,
 } from "./updater.mjs";
-import { RELEASE_REPOSITORY } from "./release-feeds.mjs";
+import { RELEASE_PAGE_URL } from "./release-feeds.mjs";
 import { createUiControlServer } from "./ui-control-server.mjs";
 import { createOpenComputerUseIntegration } from "./open-computer-use.mjs";
 import { assistantRecorderLibrary } from "./audio/assistant-recorder.mjs";
@@ -196,15 +196,11 @@ const APP_NAME =
 const APP_IDENTIFIER =
   process.env.LEGALWORK_ELECTRON_APP_IDENTIFIER?.trim() ||
   (isDevMode ? DEV_APP_IDENTIFIER : APP_BUNDLE_IDENTIFIER);
-// Our update feed mirrors GitHub's releases/latest/download file layout and
-// redirects to the GitHub assets (see eigenwelt-website
-// app/legalwork/update/[file]/route.ts). If it misbehaves, resolution falls
-// back to GitHub directly so the arch-mismatch download flow never depends on
-// our site being up. The URLs are defined once, in updater.mjs, so this flow
-// and the self-updater can never point at different feeds.
+// Architecture downloads use the same configured feeds as the self-updater.
+// A GitHub fallback exists only when a release repository is configured;
+// an empty release configuration keeps downloads and the release page unavailable.
 const RELEASE_DOWNLOAD_BASE_URL = ELECTRON_UPDATER_FEEDS.stable;
 const RELEASE_DOWNLOAD_FALLBACK_BASE_URL = ELECTRON_UPDATER_FALLBACK_FEEDS.stable;
-const RELEASE_PAGE_URL = `https://github.com/${RELEASE_REPOSITORY}/releases/latest`;
 const allowPaymentNavigation = await desktopSubscriptionEnabled();
 
 const WINDOWS_PASTE_SCRIPT = `
@@ -1235,7 +1231,7 @@ const runtimeManager = createRuntimeManager({
       service: recorderService,
       trashItem: (file) => shell.trashItem(file),
       control: async (input) => {
-        if (!mainWindow || mainWindow.isDestroyed()) throw new Error("Open LegalWork to control recording.");
+        if (!mainWindow || mainWindow.isDestroyed()) throw new Error(`Open ${APP_NAME} to control recording.`);
         return mainWindow.webContents.executeJavaScript(`(async () => {
           if (!window.__legalworkRecorder) return { ok: false, error: "Recorder is not ready yet." };
           return window.__legalworkRecorder(${JSON.stringify(input)});
@@ -1295,7 +1291,7 @@ const SHUTDOWN_SCREEN_URL = `data:text/html;charset=utf-8,${encodeURIComponent(`
   <body>
     <main>
       <div class="spinner" aria-hidden="true"></div>
-      <div class="title">Stopping LegalWork services</div>
+      <div class="title">Stopping ${APP_NAME.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")} services</div>
       <div class="body">Closing local workers and background services...</div>
     </main>
   </body>
@@ -1325,13 +1321,13 @@ async function disposeRuntimeBeforeQuit() {
 
 function assertLegalworkServerReady(info) {
   if (!info?.running) {
-    throw new Error("LegalWork server did not stay running after startup.");
+    throw new Error(`${APP_NAME} server did not stay running after startup.`);
   }
   if (!info.baseUrl) {
-    throw new Error("LegalWork server did not report a base URL after startup.");
+    throw new Error(`${APP_NAME} server did not report a base URL after startup.`);
   }
   if (!info.ownerToken && !info.clientToken) {
-    throw new Error("LegalWork server did not report an access token after startup.");
+    throw new Error(`${APP_NAME} server did not report an access token after startup.`);
   }
   return info;
 }
@@ -1363,7 +1359,7 @@ async function describeRuntimeBootFailure(error) {
     mkdirSync(logsDir, { recursive: true });
     logPath = path.join(logsDir, "runtime-boot-failure.log");
     const dump = [
-      `LegalWork runtime boot failure`,
+      `${APP_NAME} runtime boot failure`,
       `error: ${message}`,
       error instanceof Error && error.stack ? `stack:\n${error.stack}` : null,
       `diagnostics:\n${JSON.stringify(diagnostics, null, 2)}`,
@@ -2026,7 +2022,7 @@ const desktopCommandHandlers = {
   },
   "startupSupport": async (event, includeContact) => {
     if (!event.senderFrame || event.senderFrame !== event.sender.mainFrame || !isAppUrl(event.sender.getURL()))
-      throw new Error("Startup support is available only in the LegalWork window.");
+      throw new Error(`Startup support is available only in the ${APP_NAME} window.`);
     return runtimeManager.startupSupport(includeContact === true);
   },
   "supportTicketConfirmationGet": async (event) => {
@@ -2082,10 +2078,15 @@ const desktopCommandHandlers = {
       }
   },
   "getLegalworkUiMcpCommand": async (event, ...args) => {
-      if (process.env.LEGALWORK_DEV_MODE === "1") {
+      if (!app.isPackaged) {
         return ["node", path.resolve(__dirname, "../../..", "packages/legalwork-ui-mcp/index.mjs")];
       }
-      return ["npx", "-y", "legalwork-ui-mcp"];
+      const nodePath = path.join(process.resourcesPath, "node", process.platform === "win32" ? "node.exe" : "node");
+      const entryPath = path.join(process.resourcesPath, "legalwork-ui-mcp", "index.mjs");
+      if (!existsSync(nodePath) || !existsSync(entryPath)) {
+        throw new Error(`${APP_NAME} UI control resources are missing. Reinstall the desktop app.`);
+      }
+      return [nodePath, entryPath];
   },
   "getActaportMcpCommand": async (event, ...args) => {
       // The worker's PATH already contains LegalWork's bundled Node runtime.
@@ -3372,7 +3373,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(async () => {
     void workdayRecordings.flush();
     setInterval(() => { void workdayRecordings.flush(); }, 60_000).unref();
-    await prepareActaportMcpRuntime().catch(() => console.warn("Actaport MCP bundle unavailable. Rebuild LegalWork to enable Actaport."));
+    await prepareActaportMcpRuntime().catch(() => console.warn(`Actaport MCP bundle unavailable. Rebuild ${APP_NAME} to enable Actaport.`));
     // Recreate the private token bridge before workspace engines reconnect saved MCP entries.
     await getActaportConnection().environment();
     // Serve recording audio to <audio> elements. The element loads this URL

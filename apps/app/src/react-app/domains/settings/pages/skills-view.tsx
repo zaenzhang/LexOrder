@@ -46,6 +46,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { t } from "@/i18n";
+import { lexorderBrandText } from "@/app/lexorder-brand-messages";
 import { LegalQuantsImportButton } from "./legalquants-import";
 import { HubScopeToggle, useHubScope } from "./hub-scope-context";
 import type {
@@ -747,7 +748,7 @@ export function SkillsView(props: SkillsViewProps) {
                 {(isWorkflowsView ? pagedWorkflows : filteredSkills).map((skill) => {
 
                   const displayName = isWorkflowsView ? workflowDisplayName(skill.name) : pluginImportSkillName(skill);
-                  const typeLabel = isWorkflowsView ? t("workflows.workflow") : isLegalworkInjectedSkill(skill) ? "LegalWork" : null;
+                  const typeLabel = isWorkflowsView ? t("workflows.workflow") : isLegalworkInjectedSkill(skill) ? lexorderBrandText("builtInSkillBadge") : null;
                   const TypeIcon = isWorkflowsView ? Bot : Blocks;
                   const owner = importedSkillPlugin(skill, libraryLayout?.importedPackages);
                   if (!isWorkflowsView) return <SkillLibraryRow key={skill.path} name={displayName} description={skill.description || t("skills.no_description")} source={skill.firm ? t("firm_hub.scope_team") : owner ? t("integrations.plugin_source", { name: pluginImportName(owner) }) : typeLabel} busy={props.busy} onOpen={() => { if (skill.firm) setFirmSkill(skill); else void openSkill(skill); }}

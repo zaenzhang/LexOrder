@@ -12,6 +12,7 @@
     "index.mjs"
   ],
   "scripts": {
+    "build": "bun build index.mjs --outdir dist --target node --format esm --entry-naming \"[name].mjs\"",
     "check": "node --check index.mjs",
     "test": "node --check index.mjs"
   },

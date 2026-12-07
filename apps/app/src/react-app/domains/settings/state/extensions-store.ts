@@ -5,6 +5,7 @@ import { applyEdits, modify } from "jsonc-parser";
 
 import { toast } from "@/components/ui/sonner";
 import { t } from "../../../../i18n";
+import { lexorderBrandText } from "@/app/lexorder-brand-messages";
 import type {
   Client,
   HubSkillCard,
@@ -1373,7 +1374,7 @@ export function createExtensionsStore(options: {
     }
 
     if (snapshot.pluginScope === "project" && hasLegalworkTarget) {
-      setStateField("pluginStatus", "LegalWork server cannot write plugins for this workspace.");
+      setStateField("pluginStatus", lexorderBrandText("serverCannotWritePlugins"));
       return;
     }
 
@@ -1452,7 +1453,7 @@ export function createExtensionsStore(options: {
     }
 
     if (snapshot.pluginScope === "project" && hasLegalworkTarget) {
-      setStateField("pluginStatus", "LegalWork server cannot write plugins for this workspace.");
+      setStateField("pluginStatus", lexorderBrandText("serverCannotWritePlugins"));
       return;
     }
 
