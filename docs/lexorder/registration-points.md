@@ -951,3 +951,12 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | `apps/server/src/lexorder/engine/runtime.ts` / inCase、status、readStatus | 状态绕开业务队列，只读采集且不启停连接；按配置/绑定/现役连接身份过滤旧状态，保留撤销/关闭校验；业务计数提供忙态。 |
 | `packages/types/src/lexorder-engine.ts`；`apps/app/src/lexorder/{engine-status,engine-client,packs-section}` | 添加兼容旧服务端的 busy/observedAt；刷新失败保留并标时快照，忙态/重建可关闭，设置回收等待180秒；保留精确包去重。 |
 | 三语 locales；`INTEGRATION-P10B.md` §7；第16章正本/帮助副本 | 状态时间、忙态、刷新失败与关闭文案及实际行为说明。 |
+
+## LW-INT8 · DOCS2 中文导航与帮助转接（2026-12-07）
+
+| 既有文件与定位 | 接入内容 |
+| --- | --- |
+| `docs-site/.vitepress/config.mts` / manualNavigation、themeConfig | 从模块相对路径读取现有 navigation.json 的 nav/sidebar；保留 srcDir、README重写、base、Vue解析、搜索、主题与页脚。 |
+| `apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md` / ordinary how-to 前 | 保留网站登录动作优先；中文律迹问题转接 lexorder-help 并读已加载包的确切资源路径；缺包沿用旧包中文页，不声称已安装。 |
+| `INTEGRATION-DOCS2.md` | 记录共享接入完成、首次安装stamp及后续构建/运行/用户副本升级边界；自动发现、打包和现有技能工具无需重复注册。 |
+| `apps/server/resources/lexorder/skills/lexorder-help/references/15-integrations.md` | 同步正本已存在的企业应用说明；当前68组Markdown正副本一致，未把24/25增量接入导航。 |
