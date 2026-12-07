@@ -34,7 +34,7 @@ function emptyCompose(): ComposeState {
   return { fields: { to: "", cc: "", bcc: "", subject: "", text: "", attachments: [] }, operation: null, draft: null, sent: null };
 }
 
-export function useMailViewUi3b({ client, workspaceId }: CorrespondenceCaseProps) {
+export function useMailViewUi3b({ client, workspaceId }: Pick<CorrespondenceCaseProps, "client" | "workspaceId">) {
   const { state, update } = useRetainedCorrespondenceState<MailViewState>(
     correspondenceQueryKey(client, "mail-view-ui3b", workspaceId),
     () => ({ mode: "mailbox", accountId: "" }),
@@ -77,6 +77,7 @@ export function ComposePanelUi3b({ client, workspaceId, account, onInspectMailbo
   const { state, read, update } = useRetainedCorrespondenceState<ComposeState>(
     correspondenceQueryKey(client, "mail-compose-ui3b", workspaceId, account.id), emptyCompose,
   );
+  const { setAccountId: rememberAccount } = useMailViewUi3b({ client, workspaceId });
   const [fileError, setFileError] = useState<Error | null>(null);
   const recipientInput = useRef<HTMLInputElement | null>(null);
   const fileInput = useRef<HTMLInputElement | null>(null);
@@ -100,11 +101,14 @@ export function ComposePanelUi3b({ client, workspaceId, account, onInspectMailbo
   const submit = async (kind: Operation["kind"]) => {
     const snapshot = read();
     if (snapshot.operation?.status === "pending" || snapshot.sent || fileError) return;
+    rememberAccount(account.id);
     const request: Operation = { id: crypto.randomUUID(), kind, status: "pending",
       fingerprint: fingerprint(snapshot.fields), startedAt: new Date().toISOString(), error: null };
     update(current => ({ ...current, operation: request }));
     try {
       const input = await composeInput(account.id, snapshot.fields);
+      // File encoding may outlive a cleared connection cache; do not begin an obsolete write.
+      if (read().operation?.id !== request.id) return;
       if (kind === "send" && !input.to?.length && !input.cc?.length && !input.bcc?.length) throw new Error("请填写至少一个收件邮箱地址。");
       if (kind === "draft") {
         const result = await saveMailDraft(client, workspaceId, input);
