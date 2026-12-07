@@ -84,3 +84,18 @@
 ### 进度追加
 
 - 2026-12-07 · 核引标记小节完成：新增 1 文件、11 个用例，与报告同步推送 main；继续文书/服务/导出与客户端生命周期补充。
+
+## 6. P9BO · OA 传输与双案件同步（已编写，待执行）
+
+| 新文件 | 用例数 | 新覆盖 |
+| --- | ---: | --- |
+| `apps/server/src/lexorder/oa/transport.tests-b.test.ts` | 9 | none/bearer/basic/header/HMAC 鉴权、签名正文及幂等键、HTTP 重试分类与 Retry-After、UTF-8/JSON、10 MiB 输入/声明/流式上限、前置/在途取消、确定性超时及定时器清理 |
+| `apps/server/src/lexorder/oa/case-isolation.tests-b.test.ts` | 7 | 两案件绑定和推送字段隔离、甲案冲突不覆盖乙案、同号歧义不发送、跨页重复 ID 整批拒绝、OA 端点切换的绑定命名空间、已绑定案件不可访问、取消后的迟到响应不落盘 |
+
+- 测试调用真实 OA adapter、映射与本地状态存储，仅外部 fetch 为替身；凭据和案件内容均为合成数据，环境变量/spy/定时器在测试结束恢复。
+- 静态复核 adapter `a693f5c5b6b73580c1b6e85f719109508ae536e4`、transport `f247f67267223d5ce3f40da83db4507717921ead`、settings `63a4b8f20ae2b8fdef003c7acb488cf3b6e4b857` 的 blob；兼容当前设置已迁入 OAuthVault 的实现，不写旧明文设置格式。
+- 未运行测试；截至本节静态核对未发现新的确定源码 bug。
+
+### 进度追加
+
+- 2026-12-07 · OA 小节完成：新增 2 文件、16 个用例，静态复核后推送 main；STATUTES 提交 `5e747af2bdba7c70dc5213f736a3b10de04ec494`，核引标记提交 `fddb4f1e8d8b35d61d963418d0c0ad263254a834`。所有测试仍未运行。
