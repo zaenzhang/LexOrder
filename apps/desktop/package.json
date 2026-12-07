@@ -19,7 +19,7 @@
     "package:electron:dir": "pnpm run build:electron:production && pnpm exec electron-builder --config electron-builder.yml --dir",
     "electron": "pnpm run build:browser && pnpm exec electron ./electron/main.mjs",
     "check:electron": "node ./scripts/check-electron-bridge.mjs",
-    "typecheck:electron": "pnpm run build:browser && pnpm --dir ../server exec tsc -p ../desktop/tsconfig.electron.json --noEmit",
+    "typecheck:electron": "pnpm run build:browser && node ../server/node_modules/typescript/bin/tsc -p tsconfig.electron.json --noEmit",
     "test:browser-panel": "pnpm run build:browser && electron scripts/browser-panel-regression.mjs",
     "test:browser-workflow": "pnpm run build:browser && electron scripts/browser-workflow-regression.mjs",
     "test:browser-passwords": "pnpm run build:browser && electron scripts/browser-passwords-regression.mjs",
