@@ -914,3 +914,14 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | `docs/user-guide-zh/17-mail-wechat.md` 及 `apps/server/resources/lexorder/skills/lexorder-help/references/17-mail-wechat.md` | 按现行章节补齐原始日期状态、一般附件字节和解析说明；同步 INT6 日历转换/历史提示，保留第16章跳转。 |
 
 第04/13/15章的独立实例、脱敏附加文字和通知加密迁移说明已存在。本项不新增界面、工具或 i18n 键；静态核对及运行边界见 `integration/INT4-REPORT.md` 的 LW-INT7 记录。
+
+## LW-INT7 · FIXB3O 接入复核与帮助补齐
+
+| 文件与锚点 | 接线结果 |
+| --- | --- |
+| `apps/app/src/app/lib/legalwork-server.ts` 的 `lexorder` | 已有 OA push/pull/bind/conflicts/:id/resolve 四类 `timeoutMs: 0`，保留 signal 和其他长请求例外；沿用 `34b75f2`。 |
+| `apps/app/src/lexorder/oa/client.ts`、`oa-settings.tsx` | 四类调用传递取消信号，mutation 不自动重试；成功/失败/取消后只刷新已有状态。 |
+| `apps/server/src/lexorder/oa/settings.ts`；企业应用原同步/恢复入口 | OA 保险库迁移和远端编号校验由现有路由消费；失败日程继续使用原关联/解除操作，无新增共享合同。 |
+| `docs/lexorder/integration/INTEGRATION-P9BO.md`；第21、22章及 `lexorder-help/references/` 同名副本 | 明确单次HTTP超时、凭据加密迁移及备份边界、取消后核对、三平台失败日程恢复；同步当前企业应用入口。 |
+
+本项不新增路由、工具、页面或 i18n 键。代码接点沿用已有集成；静态核对及运行边界见 `integration/INT4-REPORT.md`。
