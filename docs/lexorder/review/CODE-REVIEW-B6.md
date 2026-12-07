@@ -42,6 +42,38 @@
 
 本节未确认新增独立 P0/P1/P2。待真实运行验证的行为是长调用、重建中关闭和 Windows 进程回收；本轮没有执行这些验证，也没有继承旧报告的测试通过结论。
 
+## 3. SECURITY-REVIEW-1 与 FIXSEC01 / INT9
+
+| 原编号或原观察 | 修复／接线提交 | 最终判定 | 关闭口径 |
+| --- | --- | --- | --- |
+| SEC-01（P2） | `deda2fbb95039f3fb6f64467fdb8846959e919a6` | **已关闭** | 已确认的“同一材料重复引用、输出页数无界复制”在复制页之前按每次引用计入预算。 |
+| 原 §8.2 金额格式化候选（无正式 SEC 编号） | `22a4e5a702b2902278f01b6bc9238dc409d401b6` + INT9 `ea71b2eb5e386d04d53e4212c3fc0b71ad0fa983` | **已关闭** | 文书单次／累计预算与公共金额输入、BigInt 结果格式化入口都已受限；不再只有文书路径受限。 |
+| 原未定级观察 A/B/C/D | 本批未专门修复 | **未关闭／保留观察** | 固定供应商响应预算、受信静态目录链接、原始引擎诊断、镜像重定向仍是原报告的未定级观察，不算新增已确认漏洞，也不据其他修复宣告关闭。 |
+
+### 3.1 SEC-01：真实生成路径已经计入重复引用
+
+- [apps/server/src/lexorder/evidence/export-budget.ts:4–48](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/server/src/lexorder/evidence/export-budget.ts#L4-L48) 统一设置 1000 条目、2000 实际输出页和 256 MiB 引用／发布字节预算；累计使用剩余预算比较，没有先做不安全的大数相加。
+- [apps/server/src/lexorder/evidence/bundle.ts:69–90](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/server/src/lexorder/evidence/bundle.ts#L69-L90) 先检查引用字节，再预读所有来源页数；同一 PDF 即使复用解析缓存，每次引用仍计入计划页数，图片每次引用计一页。全计划通过后才创建输出 PDF、复制页面和分配逐页映射。因此原“物理文件只算一次而输出重复复制”的触发链被阻断。
+- [apps/server/src/lexorder/evidence/store.ts:71–94](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/server/src/lexorder/evidence/store.ts#L71-L94) 在创建暂存目录、写产物和更新最新映射之前校验 PDF、Word、Excel、映射 JSON 的合计字节；[apps/server/src/lexorder/evidence/store.ts:104–123](https://github.com/zaenzhang/Lexorder-lw/blob/cfaffc8c21cac605d8ebe2d413e42498c1812859/apps/server/src/lexorder/evidence/store.ts#L104-L123) 先完整生成再发布，超限不会写回最新成功 map 或覆盖历史导出。
+- `catalog-export.ts:62` 与 `catalog-xlsx.ts:31` 都调用同一目录预算，旧映射不能绕过条目／页数上限。
+- INT9 [docs/user-guide-zh/04-evidence.md:17–21](https://github.com/zaenzhang/Lexorder-lw/blob/ea71b2eb5e386d04d53e4212c3fc0b71ad0fa983/docs/user-guide-zh/04-evidence.md#L17-L21) 与帮助副本准确说明限额、重复引用计数、旧目录再生成的限制及原磁盘产物保留。
+
+**保留限制：** 原报告还建议传递取消信号、设置处理超时和使用可终止的隔离任务；本批没有完成这些增强，不能写成“取消后一定停止”。序列化字节检查不等于解析器硬内存上限，PDF 解析仍在服务进程内。SEC-01 的“已关闭”只对应已确认的无界重复复制机制；本轮未进行资源耗尽或取消运行验证。
+
+### 3.2 金额候选：补齐公共计算入口
+
+初始快照只在文书路径处理金额预算，随后到达的 INT9 `ea71b2eb5e386d04d53e4212c3fc0b71ad0fa983` 已补齐公共金额模块，故初始“部分关闭”的判断在此更新：
+
+- `drafting/amount-output-budget.ts:1–23`、`drafting/render.ts:289–310` 在单文书正文、页眉、页脚和重复字段之间共享 128 字符输入及 1 MiB 大写金额累计预算；`drafting/service.ts:237–252` 将渲染失败转换为 422，并发生在 receipt／文书写入前（上述三处固定于 `cfaffc8c21cac605d8ebe2d413e42498c1812859`）。
+- [apps/server/src/lexorder/calc/cn-amount.ts:3–9](https://github.com/zaenzhang/Lexorder-lw/blob/ea71b2eb5e386d04d53e4212c3fc0b71ad0fa983/apps/server/src/lexorder/calc/cn-amount.ts#L3-L9) 在 trim 前限制原始字符串，避免前后空格绕过；[apps/server/src/lexorder/calc/cn-amount.ts:20–29](https://github.com/zaenzhang/Lexorder-lw/blob/ea71b2eb5e386d04d53e4212c3fc0b71ad0fa983/apps/server/src/lexorder/calc/cn-amount.ts#L20-L29) 的直接 `yuanToFen` 调用再次检查。
+- [apps/server/src/lexorder/calc/cn-amount.ts:72–81](https://github.com/zaenzhang/Lexorder-lw/blob/ea71b2eb5e386d04d53e4212c3fc0b71ad0fa983/apps/server/src/lexorder/calc/cn-amount.ts#L72-L81) 在 BigInt 转十进制和大写拼接前限制结果绝对值；诉讼费／迟延利息的运算结果不能绕过仅对输入所设的限制。普通金额的分位计算、符号与精度逻辑未被替换。
+- [apps/server/src/routes/lexorder.ts:583–598](https://github.com/zaenzhang/Lexorder-lw/blob/ea71b2eb5e386d04d53e4212c3fc0b71ad0fa983/apps/server/src/routes/lexorder.ts#L583-L598) 保留原 viewer 边界及 `RangeError → 400`；没有新增确认步骤或白名单。第 03、05 章正本和帮助副本同步输入长度、结果超限和文书累计预算。
+- 仅按受限合成场景审查边界：128 字符边界、前后空格计入、结果超大、重复金额累计。**没有执行这些测试，也没有把新增测试文件当作测试通过证据。**
+
+本安全子范围未确认新的独立 P0/P1/P2 回归。
+
 ## 进度
 
 - 2026-12-07：完成 §1–2；B5-01、B5-02 静态已关闭。下一节：DOCS2/UIREVIEW2、SEC-01、UI3A/UI3B/SH-01 与期间新增 INT9/BRAND-A。
+
+- 2026-12-07：完成 §3；SEC-01 与金额候选静态关闭，已追入 INT9 `ea71b2e`，明确保留取消／超时／解析器资源限制及未定级观察。下一节：DOCS2/UIREVIEW2、已到达 UI3A 接线、UI3B/SH-01 与 BRAND-A 增量。
