@@ -1,9 +1,7 @@
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
-import { toast } from "@/components/ui/sonner";
-import { t } from "@/i18n";
 import { LegalContextViewSchema, type LegalJurisdiction } from "@legalwork/types/lexorder-legal-context";
 import { MatterFactsSchema, type MatterFactsPatch } from "@legalwork/types/lexorder-matter";
-import type { LexorderOrgDefaults } from "@legalwork/types/lexorder-org-defaults";
+import type { NewMatterLegalContextChoice } from "@legalwork/types/lexorder-org-defaults";
 import { initializeCreatedMatterLegalContext } from "./org-defaults-client";
 
 function casePath(workspaceId: string): string {
@@ -20,21 +18,12 @@ export async function putLegalContext(client: LegalworkServerClient, workspaceId
   }));
 }
 
-export async function saveCreatedProjectJurisdiction(
+export async function initializeCreatedProjectLegalContext(
   client: LegalworkServerClient,
   workspaceId: string,
-  forum?: LegalJurisdiction | null,
-  member?: LexorderOrgDefaults,
+  explicit?: NewMatterLegalContextChoice,
 ) {
-  try {
-    await initializeCreatedMatterLegalContext(client, workspaceId, {
-      ...(forum === undefined ? {} : { explicit: { forum } }),
-      ...(member === undefined ? {} : { member }),
-    });
-  } catch {
-    // The project already exists. Surface the initialization failure without creating it twice.
-    toast.error(t("lexorder.created_jurisdiction_error"));
-  }
+  return initializeCreatedMatterLegalContext(client, workspaceId, { explicit });
 }
 
 export async function getMatterFacts(client: LegalworkServerClient, workspaceId: string, signal?: AbortSignal) {

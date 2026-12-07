@@ -261,8 +261,8 @@ function planPackage(files: PackageFiles, root: string, request: PluginImportReq
   return planPluginFiles(files, root, { provider: source.provider, scope: request.scope, path: "path" in source ? source.path : undefined, connector: "path" in source && Boolean(source.connector), asWorkflow: request.asWorkflow, marketplaceEntry, origin: { ...origin, ...(request.asWorkflow ? { asWorkflow: true } : {}), ...(request.convertPluginSkills ? { convertPluginSkills: true } : {}), ...(request.workflowSkillPaths !== undefined ? { workflowSkillPaths: request.workflowSkillPaths } : {}) } }, workspaceRoot, connectorWarnings);
 }
 
-export function planCreatedPlugin(files: PackageFiles, workspaceRoot: string, id: string): PluginImportPlan {
-  return planPluginFiles(files, "", { provider: "legalwork", scope: "global", id }, workspaceRoot);
+export function planCreatedPlugin(files: PackageFiles, workspaceRoot: string, id: string, scope: "global" | "project" = "global"): PluginImportPlan {
+  return planPluginFiles(files, "", { provider: "legalwork", scope, id }, workspaceRoot);
 }
 
 function planPluginFiles(files: PackageFiles, root: string, target: { provider: PluginImportProvider | "legalwork"; scope: "global" | "project"; path?: string; connector?: boolean; asWorkflow?: boolean; marketplaceEntry?: Record<string, unknown>; id?: string; origin?: Omit<PluginImportProvenance, "root" | "digest" | "version"> }, workspaceRoot: string, connectorWarnings: string[] = []): PluginImportPlan {

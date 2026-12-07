@@ -30,11 +30,6 @@ const contentLanguages: { [Surface in ContentSurface]: Record<ContentLanguage, S
   "lexorder-review-pack": { en: "zh-Hans", de: "zh-Hans", "zh-Hans": "zh-Hans" },
 };
 
-const jurisdictionLabelKeys = {
-  "cn-mainland": "lexorder.jurisdiction.cn-mainland",
-  "cn-hk": "lexorder.jurisdiction.cn-hk",
-} satisfies Record<LegalJurisdiction, string>;
-
 type ContentLocaleOptions = {
   interfaceLanguage?: Language;
   preferredContentLanguage?: ContentLanguage;
@@ -62,7 +57,7 @@ export function resolveContentLocale<Surface extends ContentSurface>(
     preferredContentLanguage,
     contentLanguage: contentLanguages[surface][preferredContentLanguage],
     jurisdiction,
-    jurisdictionLabelKey: jurisdiction ? jurisdictionLabelKeys[jurisdiction] : "lexorder.jurisdiction.unset",
+    jurisdictionLabelKey: "lexorder.jurisdiction." + (jurisdiction ?? "unset"),
   };
 }
 

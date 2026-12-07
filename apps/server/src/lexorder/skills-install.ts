@@ -1,63 +1,76 @@
+import { readdir } from "node:fs/promises";
+import { join } from "node:path";
 import { readInstalledCloudPlugins } from "../cloud-plugins.js";
-import { installPluginImport } from "../plugin-import-install.js";
+import { ApiError } from "../errors.js";
+import { parseFrontmatter } from "../frontmatter.js";
+import { assertPluginUnmodified, installPluginImport } from "../plugin-import-install.js";
 import { planCreatedPlugin, readPluginFolder, withPluginImportLock } from "../plugin-imports.js";
 import { GLOBAL_MCP_ID } from "../runtime-opencode-config-store.js";
-import type { ServerConfig } from "../types.js";
-import { globalOpencodeConfigDir, globalSkillsDir } from "../workspace-files.js";
-import { access, cp, mkdir, readdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
-
-import { isMissingFile } from "./json-store.js";
+import { listSkills } from "../skills.js";
+import type { ServerConfig, WorkspaceInfo } from "../types.js";
+import { validateSkillName } from "../validators.js";
 import { lexorderResources } from "./resources.js";
+import type { LexorderContentScope, LexorderSkillCatalogEntry, LexorderSkillInstall } from "./content-catalog-schema.js";
 
-let installing: Promise<void> | undefined;
+const catalogId = (name: string) => `lexorder:catalog:${name}`;
 
-async function exists(path: string): Promise<boolean> {
-  try {
-    await access(path);
-    return true;
-  } catch (error) {
-    if (isMissingFile(error)) return false;
-    throw error;
+async function libraryState(config: ServerConfig, workspace: WorkspaceInfo, scope: LexorderContentScope) {
+  const [installed, skills] = await Promise.all([
+    readInstalledCloudPlugins(config, scope === "global" ? GLOBAL_MCP_ID : workspace.id),
+    listSkills(workspace, scope === "global"),
+  ]);
+  return { installed: installed.plugins, skills };
+}
+
+async function bundledSkill(workspace: WorkspaceInfo, name: string, scope: LexorderContentScope) {
+  validateSkillName(name);
+  const files = await readPluginFolder(join(lexorderResources(), "skills", name));
+  const launcher = files.get("SKILL.md");
+  if (!launcher) throw new ApiError(404, "lexorder_skill_not_found", "找不到这项随包技能或工作流。");
+  const content = Buffer.from(launcher.bytes).toString("utf8");
+  const { data, body } = parseFrontmatter(content);
+  if (data.name !== name || typeof data.description !== "string") throw new ApiError(500, "lexorder_skill_invalid", "随包技能或工作流的名称、说明不完整。");
+  const kind: "skill" | "workflow" = data.kind === "workflow" || name.startsWith("workflow-") ? "workflow" : "skill";
+  const title = body.match(/^# (.+)$/m)?.[1]?.trim() || name;
+  const plan = planCreatedPlugin(files, workspace.path, catalogId(name), scope);
+  return { name, title, description: data.description, kind, content, plan };
+}
+
+async function catalogEntry(workspace: WorkspaceInfo, source: Awaited<ReturnType<typeof bundledSkill>>, scope: LexorderContentScope, state: Awaited<ReturnType<typeof libraryState>>): Promise<LexorderSkillCatalogEntry> {
+  const installed = state.installed[catalogId(source.name)];
+  const base = { name: source.name, title: source.title, description: source.description, kind: source.kind, content: source.content, version: source.plan.preview.digest };
+  if (installed) {
+    let modified = false;
+    try { await assertPluginUnmodified(workspace.path, installed, scope === "global"); }
+    catch (error) { if (!(error instanceof ApiError) || error.code !== "plugin_locally_changed") throw error; modified = true; }
+    const installedDigest = installed.history?.at(-1)?.digest ?? null;
+    return { ...base, state: modified ? "modified" : installedDigest === base.version ? "installed" : "update-available", installedName: installed.files.find(file => file.objectType === "skill")?.title ?? null, installedDigest };
   }
+  // Previous installations and authored overrides remain in their native library.
+  const legacy = state.skills.find(item => item.name === source.name);
+  return { ...base, state: legacy ? "legacy" : "available", installedName: legacy?.name ?? null, installedDigest: null };
 }
 
-async function installSourcePack(config: ServerConfig, target: string): Promise<void> {
-  if (config.readOnly) return;
-  const source = join(lexorderResources(), "plugins", "cn-sources");
-  const stamp = join(target, ".lexorder-installed-plugin-cn-sources");
-  await withPluginImportLock(async () => {
-    if (await exists(stamp) || !await exists(join(source, "plugin.json"))) return;
-    const id = "lexorder:cn-sources:global";
-    const { plugins } = await readInstalledCloudPlugins(config, GLOBAL_MCP_ID);
-    if (!plugins[id]) {
-      const root = globalOpencodeConfigDir();
-      const plan = planCreatedPlugin(await readPluginFolder(source), root, id);
-      await installPluginImport(config, GLOBAL_MCP_ID, root, plan, true);
-    }
-    await writeFile(stamp, "1\n");
+/** Read the shipped originals without copying them into the user's library. */
+export async function listLexorderSkillCatalog(config: ServerConfig, workspace: WorkspaceInfo, scope: LexorderContentScope) {
+  const names = (await readdir(join(lexorderResources(), "skills"), { withFileTypes: true })).filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+  const state = await libraryState(config, workspace, scope);
+  const items = await Promise.all(names.map(async name => catalogEntry(workspace, await bundledSkill(workspace, name, scope), scope, state)));
+  return { scope, items };
+}
+
+/** Only an explicit install uses the existing package lifecycle and its edit guard. */
+export async function installLexorderSkill(config: ServerConfig, workspace: WorkspaceInfo, name: string, input: LexorderSkillInstall) {
+  if (config.readOnly) throw new ApiError(403, "read_only", "服务器为只读，无法选装技能或工作流。");
+  const source = await bundledSkill(workspace, name, input.scope);
+  if (source.plan.preview.digest !== input.expectedVersion) throw new ApiError(409, "lexorder_catalog_changed", "随包原件已更新，请重新打开后选装。");
+  return withPluginImportLock(async () => {
+    const current = await catalogEntry(workspace, source, input.scope, await libraryState(config, workspace, input.scope));
+    if (current.installedDigest !== input.expectedInstalledDigest) throw new ApiError(409, "lexorder_catalog_changed", "这项内容已在另一窗口改变，请重新读取。");
+    if (current.state === "legacy") throw new ApiError(409, "lexorder_skill_owned", "库里已有这项内容，保留其内容和当前设置。可从原条目编辑或导出。");
+    if (current.state === "modified") throw new ApiError(409, "plugin_locally_changed", "已选装副本有编辑或删除，升级不会覆盖这些改动。请先从原条目导出或保留副本。");
+    if (current.state === "installed") return { item: current, changed: false };
+    await installPluginImport(config, workspace.id, workspace.path, source.plan, input.scope === "global");
+    return { item: await catalogEntry(workspace, source, input.scope, await libraryState(config, workspace, input.scope)), changed: true };
   });
-}
-
-async function installSkills(config: ServerConfig): Promise<void> {
-  const bundled = join(lexorderResources(), "skills");
-  const target = globalSkillsDir();
-  await mkdir(target, { recursive: true });
-  for (const entry of await readdir(bundled, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const source = join(bundled, entry.name);
-    const stamp = join(target, ".lexorder-installed-" + entry.name);
-    if (await exists(stamp) || !await exists(join(source, "SKILL.md"))) continue;
-    await cp(source, join(target, entry.name), { recursive: true, force: false });
-    await writeFile(stamp, "1\n");
-  }
-  await installSourcePack(config, target);
-}
-
-export function ensureLexorderSkills(config: ServerConfig): Promise<void> {
-  installing ??= installSkills(config).catch(error => {
-    installing = undefined;
-    throw error;
-  });
-  return installing;
 }
