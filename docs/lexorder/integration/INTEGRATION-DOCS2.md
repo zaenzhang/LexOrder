@@ -1,12 +1,14 @@
 # LW-DOCS2 接入说明：中文手册、中文帮助与站点导航
 
+**LW-INT8 集成状态（2026-12-07）：** 站点顶部/侧栏已读取现有 `navigation.json`；通用 `legalwork-help` 已加入中文优先转接，同时保留网站登录动作和原主题表。自动发现/发布收录沿用现有链路，不重复注册，不修改用户已安装副本或安装 stamp。当前68份中文正本与帮助副本已按路径/blob核对；补齐第15章滞后段落，其余67份一致。本轮仅静态核对，未构建或发布站点，未运行技能加载。DOCS3 等增量接入依 INT8 任务单留后续。
+
 ## 交付边界与基线
 
 本包按 `docs/lexorder/dispatch/batch4/full-DOCS2.md` 执行。最初读取基线为 `main@521513a70d9fb7e34072f5b5f0841c7c5eb712c5`；入口与读取契约终审核对到 `main@886cb4f9f90be5c51bf53d72c165a7367753ab4b`。并行集成已接入收费、邮件/微信、群机器人及 Windows 外部 WPS 打开接点，相关正文与 [界面覆盖表](../../user-guide-zh/lw-screens.md) 按明确的源码基线描述，不把后续未核对提交或具体用户安装版一并算作已完成。
 
-本包实际修改范围为 `docs/user-guide-zh/`、新增的 `apps/server/resources/lexorder/skills/lexorder-help/`，以及任务点名的本说明。未修改应用入口、服务器路由、工具注册、i18n、桌面入口或 `registration-points.md`。
+原 DOCS2 交付的修改范围为 `docs/user-guide-zh/`、新增的 `apps/server/resources/lexorder/skills/lexorder-help/`，以及任务点名的本说明。未修改应用入口、服务器路由、工具注册、i18n、桌面入口或 `registration-points.md`。
 
-任务同时要求同步 VitePress 导航，又限定只改上述文档和新技能目录。本包把完整导航数据放在 `docs/user-guide-zh/navigation.json`，更新索引和正文链接；`docs-site/.vitepress/config.mts` 的接入留给集成者，完整修改块见第四节。因此本包的文档内容及导航数据已同步，**站点顶部/侧栏读取新数据仍待集成，不能宣称已经完成站点构建或上线**。
+原 DOCS2 任务把完整导航数据放在 `docs/user-guide-zh/navigation.json`，同步索引和正文链接，并将共享配置留给集成者。LW-INT8 已按第四节接入 `docs-site/.vitepress/config.mts`，站点顶部/侧栏现读取这份导航数据；保留原 srcDir、README 重写、base、Vue 解析、搜索和页脚。**源码接入已完成，站点构建和上线未执行。**
 
 ## 一、编号与中文手册的唯一来源
 
@@ -87,15 +89,15 @@ NODE
 
 ## 三、现有通用帮助入口的中文优先路由
 
-新技能能通过现有技能发现及加载机制使用。为使已经固定选中 `legalwork-help` 的通用帮助入口也转到整本中文手册，建议集成者在 `apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md` 中，保留开头两个网站登录动作段落，在 `For an ordinary how-to question` 段落之前插入以下**完整段落**：
+新技能能通过现有技能发现及加载机制使用。LW-INT8 已在 `apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md` 保留开头两个网站登录动作段落，并在 `For an ordinary how-to question` 之前插入以下**完整段落**，使中文帮助优先读取整本中文手册：
 
 ```markdown
 For Chinese-language how-to questions about Lexorder or 律迹, load `lexorder-help` with `legalwork_skill_load` and use its Chinese manual routing. Read the matching resource with `legalwork_skill_read` using `name="lexorder-help"` and the exact `references/...` path returned by that package. For “期限在哪里算”, read `references/03-deadlines.md`: calculate in the current case chat, then review and register candidates in the case homepage's 案件期限 panel; do not invent a separate deadline calculator page. Keep existing website-login action routing above this rule. If this installation does not include `lexorder-help`, use the corresponding Chinese page already bundled in this package and state any documented version or availability limitation; do not claim the new skill is installed.
 ```
 
-保留原主题表与英文资源，避免其它语言帮助回归。以上是集成建议，本包没有改上游技能，也没有改提示缓存、请求权限或用户会话。旧包的中文文件名继续由原 `helpDocFiles()` 收录；无需将英文 `calendar.md`、`index.md` 等强制改名。
+保留原主题表与英文资源，避免其它语言帮助回归。原 DOCS2 交付未改上游技能；上述转接已由 LW-INT8 接入，没有改提示缓存、请求权限或用户会话。旧包的中文文件名继续由原 `helpDocFiles()` 收录；无需将英文 `calendar.md`、`index.md` 等强制改名。
 
-## 四、VitePress 导航接入（待集成者修改一个文件）
+## 四、VitePress 导航接入（LW-INT8 已接入共享配置）
 
 文件：`docs-site/.vitepress/config.mts`。
 
@@ -145,7 +147,7 @@ const manualNavigation = JSON.parse(
 
 已完成的只读核对包括：用 `rg` 和文件清单核对章节与新旧文件名；逐项比较技能中 56 个 Markdown 引用与中文手册的 65 个 Markdown 源文件，未见缺失路径；读取 `legalwork-skill-tools.ts` 的加载许可、文件清单检查和 `offset` 契约；以固定提交读取项目首页、自定义设置、Lexorder 路由及桌面接点，并通读第 16–22 章的入口前言与条件步骤。以上是文件及源码核对，未向真实邮箱、企业平台或案件发送请求，也未运行技能加载或站点构建。最终发布副本与正文按字节核对一致，不以目录存在替代内容核对。
 
-集成者需要逐项确认：
+下列清单保留作维护核对：LW-INT8 已静态核对第1–3项；第4项运行验证及第5项真实安装升级保持后续边界。
 
 1. 将第四节三个配置改动接入站点；顶部和侧栏应能找到 01–23 篇及通用章节，不重复旧别名页。
 2. 如通用帮助入口固定使用旧技能，按第三节加入中文优先路由；保留原帮助行为。
@@ -166,7 +168,7 @@ const manualNavigation = JSON.parse(
 
 ### 尚存边界
 
-站点全局配置与上游帮助路由的共享修改按第三、四节交集成者；本包未构建或发布站点。工作屏、独立引擎、多法域完整保存及其他待接入页面的状态，只反映覆盖表注明的源码快照。后续集成应同步对应正文和覆盖表，不能把本次静态核对当作每个平台、每个安装包的运行验收。
+站点全局配置与上游帮助路由已由 LW-INT8 按第三、四节接入；未构建或发布站点。工作屏、独立引擎、多法域完整保存及其他待接入页面的状态，只反映覆盖表注明的源码快照。后续集成应同步对应正文和覆盖表，不能把本次静态核对当作每个平台、每个安装包的运行验收。
 
 ### 并行内容包合流
 

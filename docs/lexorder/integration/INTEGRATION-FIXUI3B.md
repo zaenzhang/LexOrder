@@ -334,3 +334,37 @@ AM-04：原 `mailboxes.error || search.error` 改为两个带操作名的错误�
 7. 删除文件后回焦相邻移除按钮/文件输入；关闭重开保留选中 File 引用和截图转写，打开产物依旧调用传入的 onOpenFile。
 
 未运行测试、类型检查、构建或界面；只进行源码人工核对。没有使用或上传真实案件材料。
+
+
+## 共享接线、文案与 SH-01（交集成者，未修改）
+
+### 必需接线汇总
+
+| 既有文件 | 必需动作 | 对应问题 |
+| --- | --- | --- |
+| `apps/app/src/lexorder/mail/mail-import-dialog.tsx` | 按邮箱节换入 ComposePanelUi3b、视图状态 hook 和分别标明操作的错误组件；删除旧局部 ComposePanel 与其失效 imports。 | AM-01～AM-04 |
+| `apps/app/src/react-app/domains/workspace/project-home.tsx` | 将 LegalForumPicker 和 WechatImport 两个 import 分别指向新增 ui3b 实现，调用与 props 不变。 | ARB-01/02、AM-05 |
+| `apps/app/src/lexorder/cite-check/workbench.tsx` | 按 CW 节加 selection context、提示与返回回焦接点，保留原 rowId 草稿和保存队列。 | CW-01 |
+| `apps/app/src/lexorder/wps-addin/index.tsx` | WpsAddinRoot 的 import 指向 wps-addin-root-ui3。 | WPS-01/02 |
+| `apps/app/src/lexorder/multi-jurisdiction-editor.tsx` | 以新增 LawsField 替换原局部字段函数，保留 uniqueLaws / editableContext / withEnteredLaw 及保存流程。 | MJ-01 |
+| `apps/app/src/lexorder/matter/case-card.tsx` | 用 CaseCardReadingRegion 替换实际 overflow 容器，保留内部 article。 | MJ-02 |
+
+### 共享组件与客户端边界
+
+- `components/ui/dialog.tsx`：无需通过禁止 X/Escape 或新增确认框解决本轮问题。仲裁旧回调通过业务会话身份守护解决；邮箱、微信通过会话内状态恢复解决。本包没有修改共享 Dialog，也没有改变其关闭能力。
+- `app/lib/legalwork-server.ts`：WPS 所需 search/start/limit 参数已经存在，省略 limit 的完整游标读取能力来自现有服务端，具体证据见 WPS 节。无需改共享客户端；不要把 start 当页偏移。
+- `components/ui/switch.tsx` 的 **SH-01** 是原审查中的独立共享项，**未在本包修复，也不计入这 12 项完成数**。读取基线 blob `4774aa1dd6a794c3d1a72a7cfe0ac2aa2f266614`，Root/Thumb 原样保留。集成者可按下列明确替换完成 token 一致性：
+  - Root className 中把 `transition-all` 替换为 `transition-[background-color,border-color,box-shadow,opacity] duration-[var(--lw-duration-fast)] ease-[var(--lw-ease-standard)]`。
+  - Thumb className 中保留 `transition-transform`，紧接添加 `duration-[var(--lw-duration-fast)] ease-[var(--lw-ease-standard)]`。
+  - 保留现有 checked/disabled/RTL/焦点及其余样式。共享 token 已在 `packages/ui/src/styles/tokens.css:162–169` 定义；`styles/design-system.css:4–10` 采用同一时长与曲线。本建议只统一普通过渡，不重复指称全局减弱动态失效。
+- 本包没有修改路由、lexorder-tools、settings、main.mjs、electron-builder、registration-points 或 INT4-REPORT；以上仅为交接，不代表任何共享接线已经实施。
+
+### i18n 与用户帮助
+
+本轮新增文案沿用这些业务页的中文实现方式，没有修改共享 zh/en/de 字典。若集成者把新增中文统一迁入现有翻译键，应逐项保留以下语义：回执对应上次提交、当前输入未保存、结果未知不等于回滚、只读核对、选中项不在筛选/当前页、旧版式产物和来源归属。不要在迁移时把“上次结果”缩写成没有归属的“已完成”。
+
+按根 AGENTS 的用户帮助规则，由集成者在实际入口接线后更新对应邮箱、微信、核引、WPS、仲裁、多法域/案件卡帮助条目及 topic routing。使用本包实际按钮名称，例如“查找邮箱中的记录”“重新读取目录”“按对话标题搜索”“搜索对话”“清除搜索”“上一页/下一页”“在 WPS 中打开上次生成的文书”。本执行包按任务只新增规则没有改 `docs/user-guide-zh/`、`lexorder-help/references/` 的已有文件或其他既有手册；没有运行 docs:generate/docs:check。
+
+### 状态保存的准确范围
+
+本修复只在当前 QueryClient 内存中保存状态，不主动写入 localStorage；页面重载或进程重启后不保证恢复。静态核对了主应用 `index.react.tsx:36–43`、`react-app/infra/query-client.ts:7–46`、`query-cache-state.ts:11–27` 以及 WPS `index.tsx:12、67–72` 的初始化链。主应用复用内存 QueryClient，WPS 使用独立内存 QueryClient 并在重连时清理；本实现不宣称跨进程持久化。未使用代码搜索零结果作为不存在持久化的证明。
