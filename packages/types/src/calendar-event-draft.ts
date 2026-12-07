@@ -2,13 +2,17 @@ import { z } from "zod";
 import { CalendarValueSchema, CalendarTimeZoneSchema, DEFAULT_CALENDAR_TIME_ZONE } from "./calendar.js";
 import { connectorCalendarDraftTargetSchema, connectorDraftDeliverySchema } from "./connectors.js";
 
+const calendarDraftTimeZoneSchema = CalendarTimeZoneSchema.refine(value => {
+  try { new Intl.DateTimeFormat("en", { timeZone: value }); return true; } catch { return false; }
+}, "Choose a valid time zone.");
+
 export const CalendarEventDraftInputSchema = z.object({
   title: z.string().trim().min(1).max(1000),
   description: z.string().max(20000).default(""),
   location: z.string().max(2000).default(""),
   start: CalendarValueSchema.describe("ISO date for all-day events, or ISO date-time. Local date-times use timeZone; provide an offset for ambiguous DST times."),
   end: CalendarValueSchema.describe("Exclusive end. For a one-day all-day event use the following date."),
-  timeZone: CalendarTimeZoneSchema.default(DEFAULT_CALENDAR_TIME_ZONE),
+  timeZone: calendarDraftTimeZoneSchema.default(DEFAULT_CALENDAR_TIME_ZONE),
   organizer: z.union([z.email(), z.literal("")]).default(""),
   attendees: z.string().max(2000).default("").refine(value => value.split(",").every(email => !email.trim() || z.email().safeParse(email.trim()).success), "Use comma-separated email addresses."),
   url: z.union([z.url({ protocol: /^https?$/ }), z.literal("")]).default(""),
@@ -17,7 +21,7 @@ export const CalendarEventDraftInputSchema = z.object({
 });
 /** The edit endpoint resolves omission against the current draft while holding its write lock. */
 export const CalendarEventDraftRequestSchema = CalendarEventDraftInputSchema.extend({
-  timeZone: CalendarTimeZoneSchema.optional(),
+  timeZone: calendarDraftTimeZoneSchema.optional(),
 });
 export type CalendarEventDraftInput = z.infer<typeof CalendarEventDraftInputSchema>;
 export const GoogleCalendarDraftMetadataSchema = z.object({

@@ -3,9 +3,7 @@ import { z } from "zod";
 
 /** Default only for new inputs without an explicit time zone. */
 export const DEFAULT_CALENDAR_TIME_ZONE = "Asia/Shanghai";
-export const CalendarTimeZoneSchema = z.string().min(1).max(100).refine(value => {
-  try { new Intl.DateTimeFormat("en", { timeZone: value }); return true; } catch { return false; }
-}, "Choose a valid time zone.");
+export const CalendarTimeZoneSchema = z.string().min(1).max(100);
 
 export const CalendarDaySchema = z.iso.date();
 export const CalendarValueSchema = z.union([CalendarDaySchema, z.iso.datetime({ offset: true }), z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/)]);
