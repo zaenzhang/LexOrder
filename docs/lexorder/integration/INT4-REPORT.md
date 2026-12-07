@@ -37,6 +37,8 @@
 
 | FIXB3E（LW-INT7，2026-12-07） | 复核既有 P10B 接入 `165de923`：正常 host 配置选择 lexorder_host，建案仅用 creationTarget；真实插件环境读取可选 target/Goose 完整组。共用 unregisterWorkspace 首步 await revokeCase，registerLocalProject 完成配置发布后 await registerCase，stop 在停止后台回调后 await closeAll；P10B 说明、接线登记及第16章/engine-connection 正副本已同步，沿用既有接线。 | 无该包共享接线遗漏；保留旧仓 Rust `685602e9` 配合修复，未运行引擎、Goose、Windows Job 或双案生命周期实机验收。 | 本项仅追加复核记录，未改产品代码；三端类型检查按 INT7 任务单交下一轮。 | 按用户要求不跑测试；静态核对调用顺序、宿主/执行配置合同及正副本一致性。 |
 
+| FIXB3O（LW-INT7，2026-12-07） | 复核 `34b75f2` 已接 OA push/pull/bind/resolve 四类 timeoutMs:0，保留 AbortSignal、其他长请求及 mutation 不自动重试；现有 OA 路由消费保险库迁移/ID 点段校验，企业应用原 UI/路由消费 failed 日程恢复与 remoteMissing 停止旧 ID 更新。补齐第21/22章凭据、单次超时、取消后核对、三平台日程恢复及正副本，更新 P9BO 接入说明/登记和当前入口。 | 无该包共享接线遗漏；未连接真实 OA、飞书、钉钉、企业微信，取消不等同撤回远端写入。 | 本项仅文档补齐及登记，未改产品代码；三端类型检查按 INT7 任务单交下一轮。 | 按用户要求不跑测试；静态核对取消/恢复调用链及两组正副本。 |
+
 ## 验证与边界
 
 - 使用合成测试材料；不上传真实案件材料，不调用真实邮箱、OA、企业群或模型执行。

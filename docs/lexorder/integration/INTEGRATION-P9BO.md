@@ -433,3 +433,6 @@ node node_modules/typescript/bin/tsc --noEmit -p apps/app/src/lexorder/oa/tsconf
 5. 追加注册记录，并按本轮允许范围做类型检查；文档生成、构建、GUI 和真实 OA 联调留到对应后续任务，不把源码接线视为已完成真实 OA 验收。
 
 LW-INT5：共享接线已完成；B3-05 的四类 OA 长操作使用 `timeoutMs: 0` 并保留取消信号，其余读取保留默认预算。当前中文正文为 `21-oa.md`，旧 `20-oa.md` 保留跳转；相关行为测试和真实 OA 联调边界见 INT4-REPORT。
+
+LW-INT7：按 `INTEGRATION-FIXB3O.md` 第 2 节复核上述四类长请求例外与取消信号，保留其他包的超时配置；第 3 节的凭据迁移、取消后核对和日程恢复说明已同步至第 21、22 章及 `lexorder-help/references/` 同名副本。未新增路由、工具或 i18n 键，本轮不运行测试。
+
