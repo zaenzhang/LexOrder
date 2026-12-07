@@ -1,8 +1,10 @@
-# LegalWork user guide
+# Lexorder user guide
 
-LegalWork runs an assistant against the files, models and connected services you choose. Project folders work on the computer running LegalWork; connectors provide access to the services you connect. Model requests go to the selected provider. Local execution does not mean every model or connector operates offline.
+Lexorder runs an assistant against the files, models and connected services you choose. Project folders work on the computer running Lexorder; connectors provide access to the services you connect. Model requests go to the selected provider. Local execution does not mean every model or connector operates offline.
 
-This manual is bundled with the app. Ask the assistant a question about LegalWork to use the `legalwork-help` skill. Start with the [screen map](screens.md) to find the right surface. The generated [screen inventory](screens.json), live UI, account access, permissions and enabled integrations establish what is available in your session.
+This manual is bundled with the app. Ask the assistant a question about Lexorder to use the `legalwork-help` skill. Start with the [screen map](screens.md) to find the right surface. The generated [screen inventory](screens.json), live UI, account access, permissions and enabled integrations establish what is available in your session.
+
+The default Lexorder distribution uses local projects and your own model providers. Third-party Eigenwelt account, subscription and managed-service instructions apply only when those features are enabled for your installation. They do not describe a Lexorder-operated subscription or support service.
 
 ## Find the right topic
 
@@ -37,7 +39,7 @@ This manual is bundled with the app. Ask the assistant a question about LegalWor
 | How do I compare models on my own legal tasks? | [Evaluations](evaluations.md) |
 | How do recording, dictation and Voice Mode differ? | [Audio](audio.md) |
 | How do I configure transcription models, dictation and meeting detection? | [Recorder settings](recorder-settings.md) |
-| How do I use LegalWork inside Word, Excel or PowerPoint? | [Office Add-ins](office-addins.md) |
+| How do I use Lexorder inside Word, Excel or PowerPoint? | [Office Add-ins](office-addins.md) |
 | How do I use Lexorder templates, formatting and citation checks in WPS Writer? | [WPS 文字加载项](../user-guide-zh/20-wps-addin.md) |
 | How do I connect a firm’s OA system, sync matters or resolve field conflicts? | [Mainland matter tools](lexorder-mainland.md) |
 | How do I connect Feishu, DingTalk or WeCom custom apps, sync case dates or import group messages? | [IM custom apps](../user-guide-zh/21-im-apps.md) |
