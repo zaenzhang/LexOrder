@@ -171,13 +171,15 @@ test("OA timeout aborts the pending HTTP call, clears its timer and reports a re
   const nativeClearTimeout = globalThis.clearTimeout;
   const handles: ReturnType<typeof setTimeout>[] = [];
   let expire: (() => void) | undefined;
-  const timer = spyOn(globalThis, "setTimeout").mockImplementation((callback, delay, ...args) => {
-    if (typeof callback !== "function" || delay !== 30000) throw new Error("Unexpected OA deadline");
-    const handle = nativeSetTimeout(() => {}, 60000);
-    handles.push(handle);
-    expire = () => callback(...args);
-    return handle;
-  });
+  const timer = spyOn(globalThis, "setTimeout").mockImplementation(new Proxy(nativeSetTimeout, {
+    apply(_target, _thisArg, [callback, delay, ...args]: Parameters<typeof nativeSetTimeout>) {
+      if (typeof callback !== "function" || delay !== 30000) throw new Error("Unexpected OA deadline");
+      const handle = nativeSetTimeout(() => {}, 60000);
+      handles.push(handle);
+      expire = () => callback(...args);
+      return handle;
+    },
+  }));
   const clear = spyOn(globalThis, "clearTimeout");
   cleanups.push(() => { timer.mockRestore(); clear.mockRestore(); for (const handle of handles) nativeClearTimeout(handle); });
   let requestSignal: AbortSignal | null | undefined;
