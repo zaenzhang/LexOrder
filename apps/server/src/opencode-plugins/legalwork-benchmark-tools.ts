@@ -168,7 +168,7 @@ const decision=resolveSkillDecision(ablation.skills,name);if(!decision.allowed)t
 });
 await ctx.tool.transform(editor=>{
 editor.add(nativeTool(ctx,{name:"benchmark_create_task",description:
-        "Create a task in the LegalWork benchmark's Tasks table. Use when the user wants to create/add a benchmark task, eval, or test case — i.e. define a legal task (instructions + expected deliverables + pass/fail criteria) to compare how connected models perform. Optionally attach input documents by path (documentPaths) — the files the model must read. The task is saved as an editable custom task the user can then run.",
+        "Create a task in the Lexorder benchmark's Tasks table. Use when the user wants to create/add a benchmark task, eval, or test case — i.e. define a legal task (instructions + expected deliverables + pass/fail criteria) to compare how connected models perform. Optionally attach input documents by path (documentPaths) — the files the model must read. The task is saved as an editable custom task the user can then run.",
 schema: createTaskArgs,
 async execute(rawArgs: unknown, context: OpenCodeContext) {
         const args = createTaskArgs.parse(rawArgs);
@@ -177,7 +177,7 @@ async execute(rawArgs: unknown, context: OpenCodeContext) {
         if (!url || !token) {
           return JSON.stringify({
             ok: false,
-            error: "LegalWork server connection is not configured for this engine.",
+            error: "Lexorder server connection is not configured for this engine.",
           });
         }
         try {

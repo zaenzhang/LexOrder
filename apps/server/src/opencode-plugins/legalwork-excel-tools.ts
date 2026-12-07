@@ -26,19 +26,19 @@ const EXCEL_TOOL_RULES = `Rules for excel_* tools:
 - Attach a short excel_add_comment on written cells for substantive changes (assumptions, formulas, sources).
 - After editing, summarize what you wrote and where in one or two sentences.
 - excel_run_code executes raw Office.js for anything the typed tools cannot do (number formats, charts, tables, conditional formatting, sorting). Prefer the typed tools when they fit; keep the highlight-and-report discipline for any cell you change.
-- If a tool answers "No Office pane is connected", tell the user to open the LegalWork pane in Excel and retry.`;
+- If a tool answers "No Office pane is connected", tell the user to open the Lexorder pane in Excel and retry.`;
 
 /** Always in the system prompt; a connected pane is reported as a reminder. */
 const EXCEL_TOOLS_INSTRUCTION = `## Microsoft Excel workbook tools
-For a Excel workbook open in LegalWork’s own sidebar, prefer inapp_documents_list and the inapp_* editor tools; those operate on its live draft. The native tools below target a separate Microsoft Office application.
+For a Excel workbook open in Lexorder’s own sidebar, prefer inapp_documents_list and the inapp_* editor tools; those operate on its live draft. The native tools below target a separate Microsoft Office application.
 
-The user may work with the LegalWork pane open inside Microsoft Excel. The excel_* tools read and edit the workbook that is currently open in Excel.
+The user may work with the Lexorder pane open inside Microsoft Excel. The excel_* tools read and edit the workbook that is currently open in Excel.
 
 ${EXCEL_TOOL_RULES}`;
 
 /** Reported when an Excel pane connects: switch to workbook-first behavior. */
 const excelModeInstruction = (documentUrl: string | null) => `## You are working inside Microsoft Excel right now
-The user has the LegalWork pane open inside Microsoft Excel with a workbook next to the chat. ${describeOpenDocument(documentUrl)} Behave accordingly:
+The user has the Lexorder pane open inside Microsoft Excel with a workbook next to the chat. ${describeOpenDocument(documentUrl)} Behave accordingly:
 
 - Assume data-related requests refer to the open workbook. Orient with excel_read_workbook, then read the relevant ranges before answering.
 - Prefer excel_* tools for workbook work over editing files in the workspace.
@@ -102,7 +102,7 @@ export default Plugin.define({
         if (pane === undefined) return null;
         return pane ? excelModeInstruction(pane.documentUrl) : "";
       },
-      cleared: "The LegalWork pane in Microsoft Excel is no longer connected. Earlier Excel reminders no longer apply; excel_* tools are unavailable until the user opens the pane again.",
+      cleared: "The Lexorder pane in Microsoft Excel is no longer connected. Earlier Excel reminders no longer apply; excel_* tools are unavailable until the user opens the pane again.",
     });
     await registerPrimaryContext(ctx, (event) => {
       event.system.push({ type: "text", text: EXCEL_TOOLS_INSTRUCTION });
@@ -111,7 +111,7 @@ export default Plugin.define({
       editor.add(nativeTool(ctx, {
         name: "excel_read_workbook",
         description:
-          "Get an overview of the Excel workbook open next to the LegalWork pane: worksheet names, their used ranges and sizes, and the active sheet. Call this first to orient before reading or writing data.",
+          "Get an overview of the Excel workbook open next to the Lexorder pane: worksheet names, their used ranges and sizes, and the active sheet. Call this first to orient before reading or writing data.",
         schema: z.object({}),
         async execute(args, context) {
           return callOfficeTool(context, "excel_read_workbook", args);
