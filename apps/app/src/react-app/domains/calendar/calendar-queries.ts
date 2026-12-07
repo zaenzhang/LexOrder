@@ -24,13 +24,14 @@ export function useCalendarOccurrences(context: CalendarContext, from: string, t
       const responses = await Promise.allSettled([client.calendarOccurrences(workspaceId ?? null, from, to), ...sources.map(source => source.client.calendarOccurrences(source.workspaceId, from, to))]);
       const local = responses[0];
       if (local.status === "rejected") throw local.reason;
-      const occurrences = [...local.value.occurrences], unavailable: string[] = [];
+      const occurrences = [...local.value.occurrences], unavailable: string[] = [...(local.value.unavailable ?? [])];
       responses.slice(1).forEach((response, index) => {
         const source = sources[index];
         if (response.status === "rejected") { unavailable.push(source.name); return; }
+        if (response.value.unavailable?.length) unavailable.push(source.name);
         occurrences.push(...response.value.occurrences.map(item => ({ ...item, id: `${source.id}:${item.id}`, projectId: source.id, projectName: source.name })));
       });
-      return { occurrences: occurrences.sort((a, b) => a.start.localeCompare(b.start)), unavailable };
+      return { occurrences: occurrences.sort((a, b) => a.start.localeCompare(b.start)), unavailable: [...new Set(unavailable)] };
     },
   });
 }

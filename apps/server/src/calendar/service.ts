@@ -17,14 +17,38 @@ export async function calendarVisible(config: ServerConfig, workspace: Workspace
   const connection = await readEigenweltConnection(config);
   return connectedTaskOrgId(connection) === link.orgId && link.state === "active" && link.settings.scope.calendar !== false;
 }
-export async function calendarOccurrences(config: ServerConfig, workspace: WorkspaceInfo, from: string, to: string): Promise<CalendarOccurrence[]> {
+/** Reject an unreadable matter context instead of assigning its tasks a different time zone. */
+async function requiredTaskTimeZone(workspace?: WorkspaceInfo): Promise<string> {
+  try { return await calendarDefaultTimeZone(workspace); }
+  catch {
+    throw new ApiError(422, "calendar_task_timezone_unavailable", "This project's legal context could not be read. Repair it before exporting or subscribing to its task dates.", { projectId: workspace?.id });
+  }
+}
+async function availableTaskTimeZone(workspace: WorkspaceInfo, unavailable?: string[]): Promise<string | null> {
+  try { return await requiredTaskTimeZone(workspace); }
+  catch {
+    unavailable?.push(workspace.id);
+    console.warn("[calendar] Task dates unavailable", { projectId: workspace.id, code: "calendar_task_timezone_unavailable" });
+    return null;
+  }
+}
+function taskDateMayOccur(dueDate: string, from: string, to: string): boolean {
+  if (dueDate.length === 10) return dueDate >= from && dueDate < to;
+  // Absolute timestamps can move onto an adjacent day in the matter's time zone.
+  const utcDay = dayInZone(dueDate, "UTC");
+  return utcDay >= addDays(from, -1) && utcDay < addDays(to, 1);
+}
+export async function calendarOccurrences(config: ServerConfig, workspace: WorkspaceInfo, from: string, to: string, unavailable?: string[]): Promise<CalendarOccurrence[]> {
   if (to <= from || to > addDays(from, 366)) throw new ApiError(400, "calendar_range", "Choose a date range of at most one year.");
   if (!(await calendarVisible(config, workspace))) return [];
   const store = await calendarStore(config), name = workspace.name || workspace.id;
   const result = store.list(workspace.id).flatMap(item => occurrences(item, name, from, to));
-  const tasks = await datedTasks(config, workspace.id), timeZone = await calendarDefaultTimeZone(workspace);
+  const tasks = await datedTasks(config, workspace.id);
+  let timeZone: string | null | undefined;
   for (const task of tasks) {
-    if (!task.dueDate || task.deletedAt || task.status === "cancelled") continue;
+    if (!task.dueDate || task.deletedAt || task.status === "cancelled" || !taskDateMayOccur(task.dueDate, from, to)) continue;
+    if (timeZone === undefined) timeZone = await availableTaskTimeZone(workspace, unavailable);
+    if (timeZone === null) continue;
     const allDay = task.dueDate.length === 10, day = allDay ? task.dueDate : dayInZone(task.dueDate, timeZone);
     if (day < from || day >= to) continue;
     result.push({ id: `task:${task.id}`, itemId: task.id, uid: `task-${task.id}@legalwork`, projectId: workspace.id, projectName: name,
@@ -34,26 +58,35 @@ export async function calendarOccurrences(config: ServerConfig, workspace: Works
   return result.sort((a, b) => a.start.localeCompare(b.start));
 }
 /** The same aggregate used by the global Calendar view and the Assistant, including inbox tasks. */
-export async function globalCalendarOccurrences(config: ServerConfig, from: string, to: string, workspaces = config.workspaces, sources: { calendar: boolean; tasks: boolean; worker?: CalendarWorker } = { calendar: true, tasks: true }): Promise<CalendarOccurrence[]> {
+export async function globalCalendarOccurrences(config: ServerConfig, from: string, to: string, workspaces = config.workspaces, sources: { calendar: boolean; tasks: boolean; worker?: CalendarWorker; unavailable?: string[] } = { calendar: true, tasks: true }): Promise<CalendarOccurrence[]> {
   if (to <= from || to > addDays(from, 366)) throw new ApiError(400, "calendar_range", "Choose a date range of at most one year.");
   const store = sources.calendar ? await calendarStore(config) : null, links = await projectSyncStore(config);
   const visible = (await Promise.all(workspaces.map(async workspace => await calendarVisible(config, workspace) ? workspace : null)))
     .filter((workspace): workspace is WorkspaceInfo => workspace !== null);
   const names = new Map(visible.map(workspace => [workspace.id, workspace.displayName || workspace.name || workspace.id]));
-  const taskTimeZones = new Map<string, string>();
-  await Promise.all(visible.map(async workspace => {
-    taskTimeZones.set(workspace.id, await calendarDefaultTimeZone(workspace));
-  }));
+  const visibleWorkspaces = new Map(visible.map(workspace => [workspace.id, workspace]));
+  const taskTimeZones = new Map<string, string | null>();
   const inboxTimeZone = await calendarDefaultTimeZone();
   const result = store ? visible.flatMap(workspace => store.list(workspace.id).flatMap(item => occurrences(item, names.get(workspace.id)!, from, to, sources.worker))) : [];
   // Load tasks once for the global view, rather than once per project.
   for (const task of sources.tasks ? await datedTasks(config) : []) {
-    if (!task.dueDate || task.deletedAt || task.status === "cancelled") continue;
+    if (!task.dueDate || task.deletedAt || task.status === "cancelled" || !taskDateMayOccur(task.dueDate, from, to)) continue;
     if (task.projectId) {
       const link = links.linkByWorkspace(task.projectId);
       if (!names.has(task.projectId) || (link?.role === "member" && !link.settings.scope.tasks)) continue;
     }
-    const timeZone = task.projectId ? taskTimeZones.get(task.projectId)! : inboxTimeZone;
+    let timeZone = inboxTimeZone;
+    if (task.projectId) {
+      let projectTimeZone = taskTimeZones.get(task.projectId);
+      if (projectTimeZone === undefined) {
+        const workspace = visibleWorkspaces.get(task.projectId);
+        if (!workspace) continue;
+        projectTimeZone = await availableTaskTimeZone(workspace, sources.unavailable);
+        taskTimeZones.set(task.projectId, projectTimeZone);
+      }
+      if (projectTimeZone === null) continue;
+      timeZone = projectTimeZone;
+    }
     const day = task.dueDate.length === 10 ? task.dueDate : dayInZone(task.dueDate, timeZone);
     if (day < from || day >= to) continue;
     result.push({ id: `task:${task.id}`, itemId: task.id, uid: `task-${task.id}@legalwork`, projectId: task.projectId ?? null,
@@ -76,11 +109,12 @@ export async function datedTasks(config: ServerConfig, projectId?: string) {
 export async function calendarExportItems(config: ServerConfig, workspace?: WorkspaceInfo, privateTasksOnly = false) {
   if (workspace && !(await calendarVisible(config, workspace))) return [];
   const items = workspace ? (await calendarStore(config)).list(workspace.id) : [];
-  const timeZone = await calendarDefaultTimeZone(workspace);
+  let timeZone: string | undefined;
   for (const task of await datedTasks(config, workspace?.id)) {
     if (!workspace && task.projectId) continue;
     if (privateTasksOnly && task.sync.orgId !== null) continue;
-    if (!task.dueDate || task.status === "cancelled") continue;
+    if (!task.dueDate || task.deletedAt || task.status === "cancelled") continue;
+    if (timeZone === undefined) timeZone = await requiredTaskTimeZone(workspace);
     const item: CalendarItem = { id: task.id, uid: `task-${task.id}@legalwork`, projectId: workspace?.id ?? "inbox", title: task.title, description: task.description,
       kind: "deadline", start: task.dueDate, end: null, timeZone, status: task.status === "done" ? "completed" : "active", verified: true,
       assigneeUserId: task.assigneeUserId, taskIds: [], attachmentPaths: [], sessionIds: [], reminders: [], provenance: { kind: "manual", source: "Task due date", reason: "" },

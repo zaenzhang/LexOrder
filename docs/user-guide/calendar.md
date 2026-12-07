@@ -16,6 +16,8 @@ Loaded date ranges stay cached in memory for the app session without a time limi
 
 Open a connected event to read its full description, dates and times, time zone, location, organizer, attendees and responses, recurrence and reminders when provided. Meeting links, description links and supplied attachment links are clickable. Outlook attachments that are only identified as present can be viewed with **Open in Outlook Calendar**. The preview groups the schedule, location, organizer, reminders and files alongside the description. **Repeats** shows the interval, selected weekdays and end condition when the source supplies the rule. For rules not supplied with an occurrence, use the source calendar to inspect the full schedule. Choose **Show all** to expand a long attendee list. The preview scrolls to keep every detail accessible. Personal calendar events remain associated with their connected account and calendar.
 
+If a project's legal context cannot be read, Calendar lists that project as unavailable while keeping other projects and that project's saved calendar entries visible. Its affected task dates are omitted rather than assigned a different time zone. Restore the project's legal context, then choose **Refresh**. Tasks without a due date, deleted tasks and cancelled tasks do not trigger this lookup. An export or subscription that needs the affected task dates reports an error instead of replacing its last complete copy with an incomplete one.
+
 ## Add a deadline
 
 1. Open the intended project's Calendar and choose the new-deadline action. In the combined calendar, choose the project in the dialog.

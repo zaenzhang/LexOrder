@@ -1023,3 +1023,12 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | `packages/legalwork-ui-mcp/package.json`、`apps/desktop/scripts/electron-build.mjs`、`apps/desktop/electron-builder.yml`、`main.mjs` | UI MCP沿既有Bun/Node构建方式生成本仓库bundle；三个桌面打包入口共用基础资源配置，Lexorder overlay继承。正式包使用随包Node和本版MCP绝对路径；开发版使用仓库源码，缺资源明确报错，不拉取未更新远端npm包。discovery环境变量及工具/server/package标识保留，不复制bridge token。 |
 | `docs/user-guide-zh/` 的10/15章与11份lw帮助，以及同名 `lexorder-help/references/` | H07/H08/H09/H10、S11/S12/X01共13对逐字一致；自配模型/本地工作前置，第三方账号/同步/工单条件与真实OAuth对象明确，路径以应用实际显示为准，显式/已有时区优先与案件缺省时区保持。 |
 | `scripts/help-docs.mjs` / generateHelpI18n | 复用现有TypeScript AST静态读取同一显式品牌覆盖，仅合并当前发布三语；保留未发布语种/回退及原表hash，另记录覆盖源与hash，后续gen-core-skills自动消费。屏幕路由映射不变。 |
+
+## LW-INT10 · B6-04 日历局部失败（2026-12-07）
+
+| 文件/位置 | 接入内容 |
+| --- | --- |
+| `apps/server/src/calendar/service.ts` | 全局/单案任务按日期候选、取消/删除及原权限筛选后懒读法域，按案缓存；失败只跳过相关任务并收集unavailable。导出没有实际任务不读法域，必要读取失败用明确422，保持已有条目时区与ICS身份。 |
+| `routes/calendar.ts`、`routes/assistant-search.ts`、`assistant-project-overview.ts` | 日历接口返回兼容的局部unavailable，界面接口用可见案件名，Assistant沿用案件ID；查询/概览不把部分结果当完整结果。 |
+| `apps/app/src/app/lib/legalwork-server.ts`、`react-app/domains/calendar/calendar-queries.ts` | 可选unavailable类型与既有提示接通，保留正常occurrences并合并去重局部错误；兼容未提供该字段的服务。 |
+| `docs/user-guide/calendar.md`、中文 `lw-calendar.md` 与同名帮助副本 | 明确局部不可用、法域恢复后刷新及导出/订阅错误行为；中文正副本逐字一致。 |

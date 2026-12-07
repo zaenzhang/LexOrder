@@ -60,7 +60,11 @@ export function registerCalendarRoutes(options: {
     });
   };
   route("GET", "", async (ctx, workspace) => ({ items: (await calendarStore(config)).list(workspace.id, ctx.url.searchParams.get("deleted") === "include"), conflicts: (await calendarStore(config)).conflicts(workspace.id) }));
-  route("GET", "/occurrences", async (ctx, workspace) => { const { from, to } = range(ctx); return { occurrences: await calendarOccurrences(config, workspace, from, to) }; });
+  route("GET", "/occurrences", async (ctx, workspace) => {
+    const { from, to } = range(ctx), unavailable: string[] = [];
+    const occurrences = await calendarOccurrences(config, workspace, from, to, unavailable);
+    return { occurrences, unavailable: unavailable.map(() => workspace.displayName?.trim() || workspace.name || workspace.id) };
+  });
   route("GET", "/export", async (ctx, workspace) => new Response(await calendarExport(config, workspace, ctx.url.searchParams.get("profile") === "native" ? "native" : "calendar"), { headers: { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "no-store" } }));
   route("GET", "/rules", async () => ({ skills: DEADLINE_SKILLS, codeHash: DEADLINE_CODE_HASH }));
   // Subscription URLs are bearer credentials. Viewer clients cannot retrieve them.
@@ -161,8 +165,12 @@ export function registerCalendarRoutes(options: {
   });
   addRoute(options.routes, "GET", "/calendar/occurrences", "client", async ctx => {
     options.requireClientScope(ctx, "viewer"); const { from, to } = range(ctx);
-    const occurrences = await globalCalendarOccurrences(config, from, to);
-    return options.jsonResponse({ occurrences });
+    const unavailable: string[] = [];
+    const occurrences = await globalCalendarOccurrences(config, from, to, config.workspaces, { calendar: true, tasks: true, unavailable });
+    return options.jsonResponse({ occurrences, unavailable: unavailable.map(id => {
+      const workspace = config.workspaces.find(workspace => workspace.id === id);
+      return workspace?.displayName?.trim() || workspace?.name || id;
+    }) });
   });
   addRoute(options.routes, "POST", "/calendar/reminders/claim", "client", async ctx => {
     options.requireClientScope(ctx, "collaborator"); await collectCalendarReminders(config);

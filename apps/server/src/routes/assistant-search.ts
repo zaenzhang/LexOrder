@@ -87,14 +87,15 @@ export function registerAssistantSearchRoutes(options: {
         after = cursor.after;
       } catch { throw new ApiError(400, "search_cursor", "Keep the same calendar filters with a valid cursor."); }
     }
+    const unavailable = [...accessible.unavailable];
     const occurrences = input.projectId
-      ? await calendarOccurrences(config, accessible.workspaces[0], input.from, input.to)
-      : await globalCalendarOccurrences(config, input.from, input.to, accessible.workspaces);
+      ? await calendarOccurrences(config, accessible.workspaces[0], input.from, input.to, unavailable)
+      : await globalCalendarOccurrences(config, input.from, input.to, accessible.workspaces, { calendar: true, tasks: true, unavailable });
     const key = (item: CalendarOccurrence) => `${item.start}\0${item.projectId ?? ""}\0${item.id}`;
     const matches = occurrences.filter(item => (!input.kind || input.kind === item.kind) && matchesSearch(item.title, input.query) && key(item).localeCompare(after, "en") > 0)
       .sort((a, b) => key(a).localeCompare(key(b), "en"));
     const items = matches.slice(0, input.limit);
     const last = items.at(-1);
-    return jsonResponse({ items, nextCursor: matches.length > items.length && last ? Buffer.from(JSON.stringify({ fingerprint, after: key(last) })).toString("base64url") : null, unavailable: accessible.unavailable });
+    return jsonResponse({ items, nextCursor: matches.length > items.length && last ? Buffer.from(JSON.stringify({ fingerprint, after: key(last) })).toString("base64url") : null, unavailable });
   });
 }
