@@ -1,15 +1,17 @@
+import { LEXORDER_APP_NAME, LEXORDER_PROTOCOL } from "./lexorder-brand.js";
+
 /**
  * Long-cacheable bootstrap shell for the Office task pane.
  *
  * Word's SourceLocation URL (taskpane.html) serves THIS page with a
  * one-year max-age, so the Office webview can render it from its HTTP
- * cache even while the LegalWork server is down — instead of Office's
+ * cache even while the Lexorder server is down — instead of Office's
  * uncustomizable "Add-in Error" page. The shell has exactly two jobs:
  *
  *   1. Server reachable  -> refresh its own cache entry, then hand off to
  *      /word-addin/app.html (the real pane, served no-store as always).
- *   2. Server down       -> show "LegalWork is not running" with an
- *      Open LegalWork button (legalwork:// deep link) and poll until the
+ *   2. Server down       -> show "Lexorder is not running" with an
+ *      Open Lexorder button (lexorder:// deep link) and poll until the
  *      server appears, then hand off automatically.
  *
  * Updates: app updates never require a shell change (the shell only
@@ -40,16 +42,16 @@
  * Without a bump, existing installs keep rendering the old shell for up
  * to a year. Increment the number.
  */
-export const WORD_ADDIN_SHELL_VERSION = "6";
+export const WORD_ADDIN_SHELL_VERSION = "7";
 
 export function buildWordAddinShellHtml(): string {
   return `<!doctype html>
-<!-- LegalWork task pane shell v${WORD_ADDIN_SHELL_VERSION} -->
+<!-- ${LEXORDER_APP_NAME} task pane shell v${WORD_ADDIN_SHELL_VERSION} -->
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>LegalWork</title>
+<title>${LEXORDER_APP_NAME}</title>
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js" defer onerror="this.remove()"></script>
 <style>
   /* Colors are the pane theme's computed dls tokens (deployment "web"),
@@ -89,13 +91,13 @@ export function buildWordAddinShellHtml(): string {
 <body>
   <div class="box" id="connecting">
     <div class="spinner"></div>
-    <p class="body" id="connecting-text">Connecting to LegalWork...</p>
+    <p class="body" id="connecting-text">Connecting to ${LEXORDER_APP_NAME}...</p>
   </div>
   <div class="box hidden" id="offline">
-    <p class="title" id="offline-title">LegalWork is not running</p>
-    <p class="body" id="offline-body">Start the LegalWork app to use the add-in. This pane connects automatically as soon as it is running.</p>
+    <p class="title" id="offline-title">${LEXORDER_APP_NAME} is not running</p>
+    <p class="body" id="offline-body">Start the ${LEXORDER_APP_NAME} app to use the add-in. This pane connects automatically as soon as it is running.</p>
     <div class="row">
-      <button type="button" class="primary" id="open-btn">Open LegalWork</button>
+      <button type="button" class="primary" id="open-btn">Open ${LEXORDER_APP_NAME}</button>
       <button type="button" class="ghost" id="retry-btn">Try again</button>
     </div>
     <p class="ver">v${WORD_ADDIN_SHELL_VERSION}</p>
@@ -103,18 +105,35 @@ export function buildWordAddinShellHtml(): string {
 <script>
 (function () {
   "use strict";
-  // Match the app's locale behavior: English unless the user chose German
-  // in LegalWork (same-origin localStorage, readable offline). The OS
-  // language is deliberately ignored, like the app does.
+  // Match the app's saved preference, including its default system language.
   var lang = "";
   try { lang = localStorage.getItem("legalwork.language") || ""; } catch (e) { /* ignore */ }
+  if (lang !== "en" && lang !== "de" && lang !== "zh") {
+    lang = "en";
+    var tags = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    for (var i = 0; i < tags.length; i++) {
+      var candidate = String(tags[i] || "").trim().toLowerCase().split("-")[0];
+      if (candidate === "en" || candidate === "de" || candidate === "zh") {
+        lang = candidate;
+        break;
+      }
+    }
+  }
+  document.documentElement.lang = lang;
   if (lang === "de") {
-    document.getElementById("connecting-text").textContent = "Verbindung zu LegalWork...";
-    document.getElementById("offline-title").textContent = "LegalWork ist nicht geöffnet";
+    document.getElementById("connecting-text").textContent = "Verbindung zu ${LEXORDER_APP_NAME}...";
+    document.getElementById("offline-title").textContent = "${LEXORDER_APP_NAME} ist nicht geöffnet";
     document.getElementById("offline-body").textContent =
-      "Starte die LegalWork-App, um das Add-in zu verwenden. Diese Ansicht verbindet sich automatisch, sobald die App läuft.";
-    document.getElementById("open-btn").textContent = "LegalWork öffnen";
+      "Starte die ${LEXORDER_APP_NAME}-App, um das Add-in zu verwenden. Diese Ansicht verbindet sich automatisch, sobald die App läuft.";
+    document.getElementById("open-btn").textContent = "${LEXORDER_APP_NAME} öffnen";
     document.getElementById("retry-btn").textContent = "Erneut versuchen";
+  } else if (lang === "zh") {
+    document.getElementById("connecting-text").textContent = "正在连接律迹...";
+    document.getElementById("offline-title").textContent = "律迹尚未启动";
+    document.getElementById("offline-body").textContent =
+      "启动律迹后即可使用加载项。应用运行后，此窗格会自动连接。";
+    document.getElementById("open-btn").textContent = "打开律迹";
+    document.getElementById("retry-btn").textContent = "重试";
   }
 
   // The fragment comes from the private local manifest, never an HTTP URL.
@@ -166,7 +185,7 @@ export function buildWordAddinShellHtml(): string {
   }
 
   function openLegalwork() {
-    var url = "legalwork://open";
+    var url = "${LEXORDER_PROTOCOL}://open";
     try {
       var office = window.Office;
       if (office && office.context && office.context.ui && office.context.ui.openBrowserWindow) {
@@ -214,7 +233,7 @@ export function buildWordAddinRedirectorHtml(): string {
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>LegalWork</title>
+<title>${LEXORDER_APP_NAME}</title>
 </head>
 <body>
 <script>
