@@ -135,6 +135,34 @@ FIX-UI3A 新组件在初始快照尚未接入；INT9 `c9cf39068eade4fa9197080bd1
 - 实际调用的既有 `lexorder.im_apps.*` 19 个键，以及 billing.title、oa.title/description、notify.title 在 zh/en/de 均存在。未发现新增缺失的 `t()` 键；页面仍有中文直写说明，不能把“键未漏配”写成所有界面已完整三语化。
 - 本次接线新增的收费 FAQ 恢复说明缺口列为 **B6-03**，与上述九个产品逻辑原编号分开，不以此否定已闭合的草稿修复。
 
+## 6. UI-REVIEW-3：FIX-UI3B 十二项与 SH-01
+
+INT9 `4a57c21b9e536c83f35333e9a177e06953610e97` 到达后，已重新核对全部六处入口；新增替代实现不再只是未使用文件。此表与 §5 合计覆盖原 UI-REVIEW-3 的全部 22 个编号。
+
+| 原编号 | 判定 | 固定 SHA `4a57c21b9e536c83f35333e9a177e06953610e97` 的主要证据 |
+| --- | --- | --- |
+| AM-01 | **已关闭** | [mail/compose-panel-ui3b.tsx:53–55](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/mail/compose-panel-ui3b.tsx#L53-L55)、同文件 `:101–117,169–172` 为字段和附件稳定 ID 生成指纹，区分当前修改与上次草稿回执；`mail-import-dialog.tsx:198` 已实际挂载。 |
+| AM-02 | **已关闭** | [correspondence/use-retained-correspondence-state.ts:4–20](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/correspondence/use-retained-correspondence-state.ts#L4-L20) 与 [mail/compose-panel-ui3b.tsx:37–45](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/mail/compose-panel-ui3b.tsx#L37-L45)、`:77–80,101–126,162–167` 按连接/凭据/案件/账号保留状态，以 operation ID 处理迟到结果；`mail-import-dialog.tsx:219–236` 已使用保留视图状态。 |
+| AM-03 | **已关闭** | [mail/compose-panel-ui3b.tsx:82–97](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/mail/compose-panel-ui3b.tsx#L82-L97)、同文件 `:145–155,178–181` 用附件稳定 ID，删除/清空后回焦相邻项或文件输入，新写一封回焦收件人；使用同一已接入组件。 |
+| AM-04 | **已关闭** | [mail/mailbox-errors-ui3b.tsx:3–10](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/mail/mailbox-errors-ui3b.tsx#L3-L10) 分开显示文件夹和邮件搜索错误；`mail-import-dialog.tsx:85` 已替换旧 `mailboxes.error || search.error`，旧错误不再遮住新动作的错误。 |
+| AM-05 | **已关闭** | [wechat/wechat-import-ui3b.tsx:49–110](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/wechat/wechat-import-ui3b.tsx#L49-L110)、同文件 `:172–202` 保留提交快照、进度及最后成功产物，未知结果有准确说明；`project-home.tsx:3` 已切换到该实现。 |
+| CW-01 | **已关闭** | [cite-check/workbench-selection-context.tsx:12–74](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/cite-check/workbench-selection-context.tsx#L12-L74) 说明筛选外/页外条目并计算返回页；`workbench.tsx:25,84,344,447,467–477` 已接入 hook、列表 ref 和返回动作；旧 rowId 草稿和保存队列保持。原问题不是写错对象，本轮未扩大其性质。 |
+| WPS-01 | **已关闭** | [wps-addin/citation-workspace-ui3.tsx:25–39](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/wps-addin/citation-workspace-ui3.tsx#L25-L39)、同文件 `:48–92` 复用标题搜索和全游标读取，再按 25 条本地分页；`routes/sessions.ts:203–211,284–292` 与 `engine-client.ts:123–138` 支持省略 limit 后遍历 cursor，已排除“只给原 100 条加分页”的疑点。 |
+| WPS-02 | **已关闭** | [wps-addin/panels/style-panel-ui3.tsx:75–153](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/wps-addin/panels/style-panel-ui3.tsx#L75-L153) 为结果保留所属版式/来源/产物；[wps-addin/wps-addin-root-ui3.tsx:19–49](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/wps-addin/wps-addin-root-ui3.tsx#L19-L49) 规范化文档身份并按连接/案件隔离。WPS 实际 `index.tsx:9` 已导入新 root，失败或改变选项后不把旧产物说成当前结果。 |
+| ARB-01 | **已关闭** | [arbitration/forum-picker-ui3b.tsx:153–180](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/arbitration/forum-picker-ui3b.tsx#L153-L180) 每次打开建立新的编辑对象，只由对应保存结果关闭该对象；案件页 `project-home.tsx:20` 已换新实现，迟到成功不关闭后来打开的编辑器。 |
+| ARB-02 | **已关闭** | [arbitration/forum-picker-ui3b.tsx:88–100](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/arbitration/forum-picker-ui3b.tsx#L88-L100) 区分初次失败/缓存刷新失败/成功空目录，常驻只读重读且保留手填输入，沿同一已接入口生效。 |
+| MJ-01 | **已关闭** | [matter/laws-field-ui3b.tsx:24–64](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/matter/laws-field-ui3b.tsx#L24-L64) 使用法域值作稳定 ID，用户删除自定义项才回焦；`multi-jurisdiction-editor.tsx:11,18–32,58–63,91–96` 已使用新 LawsField，保留既有比较/去重合同。 |
+| MJ-02 | **已关闭** | [matter/case-card-reading-region.tsx:4–8](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/matter/case-card-reading-region.tsx#L4-L8) 为滚动区提供 tabIndex、命名 region、busy 与焦点样式；[matter/case-card.tsx:48–52](https://github.com/zaenzhang/Lexorder-lw/blob/4a57c21b9e536c83f35333e9a177e06953610e97/apps/app/src/lexorder/matter/case-card.tsx#L48-L52) 替换的是实际滚动层，而非外套一个不滚动的 region。 |
+| SH-01（原 P3） | **已关闭** | 固定 `894489a51e0854cc1e4ff73a7554f7a92ee4c1e3`：[apps/app/src/components/ui/switch.tsx:17–24](https://github.com/zaenzhang/Lexorder-lw/blob/894489a51e0854cc1e4ff73a7554f7a92ee4c1e3/apps/app/src/components/ui/switch.tsx#L17-L24) 的 Root 收窄过渡属性、Root/Thumb 都使用既有时长/曲线 token，未改 checked/disabled/onCheckedChange、props 或 RTL。 |
+
+### 状态、语言与共享组件边界
+
+- 邮箱/微信缓存包含连接 URL、credentialScope、案件和账号；编码前后检查 operation ID。缓存清理后迟到结果不重建旧状态。WPS 核引面板仍按连接/案件/sessionId 为 key，本次没有引入跨对话局部状态复用。
+- 仲裁迟到结果仍可更新所属案件缓存，但不把新开的编辑器当成旧请求的对象。没有新增关闭确认流程。
+- WPS 沿用既有 `lang="zh-CN"` 的专用工具页；本轮未将中文内联说明等同于公共三语词条丢失，也未宣称其完整三语化。
+- SH-01 的原关注是普通模式 token 一致性。固定 `894489a51e0854cc1e4ff73a7554f7a92ee4c1e3` 的 `packages/ui/src/styles/tokens.css:163,166` 已定义对应 token，`app/index.css:10–11` 实际导入，`styles/design-system.css:130–143` 的全元素 reduced-motion 覆盖保留。**没有把既有减弱动态误报为失效。**
+- 本节未确认新的独立 P0/P1/P2。焦点、辅助技术、WPS 宿主和长时间通信结果只作源码审查，未执行运行验收。
+
 ## 进度
 
 - 2026-12-07：完成 §1–2；B5-01、B5-02 静态已关闭。下一节：DOCS2/UIREVIEW2、SEC-01、UI3A/UI3B/SH-01 与期间新增 INT9/BRAND-A。
@@ -146,3 +174,5 @@ FIX-UI3A 新组件在初始快照尚未接入；INT9 `c9cf39068eade4fa9197080bd1
 - 2026-12-07：完成 §5 和 B6-03；INT9 `c9cf390` 后 UI3A 九项均静态关闭，收费 FAQ 为新 P2 文档缺口。下一节：UI3B/SH-01、DOCS2/3 与品牌后续增量。
 
 - 2026-12-07：确认 B6-04（P2），固定 `d58e889`；任务默认时区解析新增全局日历的无关法域依赖。复现仅静态推导，未修改合成或真实案件文件。UI3B/SH-01 接线复核已收到，继续逐项入表。
+
+- 2026-12-07：完成 §6；已追入 `4a57c21` 与 `894489a`，UI3B 十二项和 SH-01 静态关闭；连同 §5 已逐条覆盖 UI-REVIEW-3 全部22项。下一节：DOCS2/3、品牌汇总与最终截止。
