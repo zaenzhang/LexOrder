@@ -29,8 +29,11 @@ if (!/^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(tag)) {
 if (packageApp) {
   const pkg = JSON.parse(await readFile(path.join(root, "apps/desktop/package.json"), "utf8"));
   if (pkg.version !== tag.slice(1)) throw new Error("The release tag must match apps/desktop/package.json before packaging.");
-  const result = spawnSync(process.platform === "win32" ? "pnpm.cmd" : "pnpm",
-    ["--filter", "@legalwork/desktop", "package:lexorder"], { cwd: root, stdio: "inherit", shell: false });
+  const windows = process.platform === "win32";
+  const result = spawnSync(windows ? (process.env.ComSpec || "cmd.exe") : "pnpm",
+    windows ? ["/d", "/s", "/c", "pnpm --filter @legalwork/desktop package:lexorder"]
+      : ["--filter", "@legalwork/desktop", "package:lexorder"],
+    { cwd: root, stdio: "inherit", shell: false });
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
@@ -40,7 +43,15 @@ const installers = entries.filter((entry) => entry.isFile()
   && entry.name.includes(`-${tag.slice(1)}.`)
   && /\.(?:dmg|zip|exe|AppImage|deb|rpm)(?:\.blockmap)?$/.test(entry.name)).map((entry) => entry.name).sort();
 if (!installers.length) throw new Error(`No ${LEXORDER_APP_NAME} assets for ${tag} were found in ${assetsDir}.`);
-const manifests = entries.filter((entry) => entry.isFile() && /^latest(?:-[a-z0-9-]+)?\.yml$/.test(entry.name)).map((entry) => entry.name).sort();
+// A shared output directory can still contain another platform's older manifest.
+const manifests = [];
+for (const entry of entries) {
+  if (!entry.isFile() || !/^latest(?:-[a-z0-9-]+)?\.yml$/.test(entry.name)) continue;
+  const manifest = await readFile(path.join(assetsDir, entry.name), "utf8");
+  const version = manifest.match(/^version:\s*["']?([^"'\s]+)["']?\s*$/m)?.[1];
+  if (version === tag.slice(1)) manifests.push(entry.name);
+}
+manifests.sort();
 const files = [...installers, ...manifests];
 const sums = await Promise.all(files.map(async (name) =>
   `${createHash("sha256").update(await readFile(path.join(assetsDir, name))).digest("hex")}  ${name}`));
