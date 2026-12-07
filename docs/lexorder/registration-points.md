@@ -995,3 +995,10 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | `lexorder/wps-addin/index.tsx` | 指向wps-addin-root-ui3，沿用启动/连接合同。 |
 | `lexorder/multi-jurisdiction-editor.tsx`；`matter/case-card.tsx` | 使用独立LawsField和实际滚动层CaseCardReadingRegion；保留完整法域保存与只读article。 |
 | 第16/17/18/19/20章及同名帮助副本 | 对齐查询/回执/返回焦点及状态恢复范围，沿用现有topic和屏幕映射。 |
+
+## LW-INT9 · UIREVIEW-3 共享收尾（2026-12-07）
+
+| 文件/位置 | 接入内容 |
+| --- | --- |
+| `apps/app/src/components/ui/switch.tsx` / Root与Thumb className | Root收窄过渡属性，两层使用既有fast/standard动效token；保留状态、RTL、焦点和全局减弱动态。 |
+| `project-home.tsx` / 企业应用文件打开 | 复用FIXUI3A已接回调与案件相对路径合同，无重复挂载；其他页面接线沿FIXUI3A/FIXUI3B。 |
