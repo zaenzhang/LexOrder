@@ -38,3 +38,24 @@
 | 日期 | 已完成 | 下一步 |
 | --- | --- | --- |
 | 2026-12-07 | 完成任务约束、现有正文/兼容页/帮助副本目录盘点；明确当前最大号 23，记录十主题已有章节及实际补充方向。 | 完成新增章节的源码核对，逐章提交正文、逐字一致副本及本报告进度；最后提交 INTEGRATION-DOCS3.md。 |
+
+## 第 24 章：企业自建应用已接入版入口与首次同步
+
+新增正文：`docs/user-guide-zh/24-im-apps-connected.md`；同名副本：`apps/server/resources/lexorder/skills/lexorder-help/references/24-im-apps-connected.md`。
+
+本章补足第 22 章首部仍为“尚待集成”造成的当前入口说明缺口，保留第 22 章的完整平台配置教程。内容覆盖真实设置/案件入口、首次手动同步、六种结果状态、不确定写入的恢复、飞书按页入卷、保存位置和常见问题。三平台不支持的能力、无自动定时同步、平台变更不自动回写等边界均明确说明；没有新增门禁、白名单或确认弹窗。
+
+| 事实 | 已核对源码片段 |
+| --- | --- |
+| 设置和案件面板真实挂载 | `apps/app/src/react-app/domains/settings/pages/shell-view.tsx:68–71`；`apps/app/src/react-app/domains/workspace/project-home.tsx:310–314`。 |
+| 服务端动作已注册 | `apps/server/src/routes/lexorder.ts:663–678`；`apps/server/src/lexorder/notify/apps/routes.ts:24–75`。 |
+| 平台、按钮、结果和恢复动作 | `apps/app/src/lexorder/notify/apps-section.tsx:24–39,135–179,205–228,240–285,330–343,371–470`。 |
+| 手动范围、去重与状态持久化 | `apps/server/src/lexorder/notify/apps/sync.ts:22–24,73–120,128–141,172–199,208–235`。 |
+| 凭据、消息快照和材料 | `apps/server/src/lexorder/notify/apps/store.ts:16–48,68–70`；`materials.ts:17–21,57–62,106–130,209–228,246–280`。 |
+| 能力边界 | 同目录 `feishu-app.ts:23–39`、`dingtalk-app.ts:14–30`、`wecom-app.ts:12–28`。 |
+
+静态校验：正文和副本 UTF-8 字节一致，SHA-256 均为 `467da9e66be2e7e96459cf4579370ee3f1847c442e7dc37a58b9154cb3a182e0`；本章相对文件链接在正文和副本目录均存在。已复核换机说明，系统密钥链保护不误写为“复制文件即可跨机解密”。未使用真实企业账号联调。
+
+前一段提交：`871c8bdb57e8b5202999eaf6284974d941700553`（覆盖盘点）。
+
+进度｜2026-12-07｜第 24 章正文、同名帮助副本与本节核对记录已完成，随本次提交推送 main；下一步为第 25 章收费数据与导出补充。
