@@ -1,3 +1,4 @@
+import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CircleHelp, MessageCircle } from "lucide-react";
@@ -19,11 +20,11 @@ export function SupportMenu({ client, workspaceId, onAsk }: {
   const menuId = useId();
   const [{ open, reserveContact, lookup }, setMenu] = useState({ open: false, reserveContact: false, lookup: 0 });
   const desktop = isDesktopRuntime();
-  const savedAccount = useQuery(supportAccountQueryOptions());
-  const account = useEigenweltEntitlements({ client, workspaceId, enabled: !desktop });
+  const savedAccount = useQuery({ ...supportAccountQueryOptions(), enabled: lexorderFlags.subscription });
+  const account = useEigenweltEntitlements({ client, workspaceId, enabled: lexorderFlags.subscription && !desktop });
   const identity = account.data?.connected ? account.data.account : null;
-  const authenticated = desktop ? savedAccount.data?.authenticated === true : Boolean(identity);
-  const checkingAccount = desktop ? savedAccount.isLoading : account.isLoading;
+  const authenticated = lexorderFlags.subscription && (desktop ? savedAccount.data?.authenticated === true : Boolean(identity));
+  const checkingAccount = lexorderFlags.subscription && (desktop ? savedAccount.isLoading : account.isLoading);
   const contact = useQuery({
     queryKey: ["support-contact", menuId, open ? lookup : null, client?.baseUrl, identity?.userId, identity?.orgId],
     queryFn: async ({ signal }) => client ? (await client.supportContact(signal)).contact : null,

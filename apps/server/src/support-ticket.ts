@@ -6,7 +6,7 @@ import { resolveServerConfig } from "./config.js";
 import { ApiError } from "./errors.js";
 import { readEigenweltConnection } from "./eigenwelt-connection-store.js";
 import { EIGENWELT_DEPLOYMENTS, eigenweltConnectionPlatformUrl } from "./eigenwelt-endpoints.js";
-import { EIGENWELT_BOOTSTRAP_PLATFORM_URL } from "./native-shared-values.js";
+import { EIGENWELT_BOOTSTRAP_PLATFORM_URL, lexorderFlags } from "./native-shared-values.js";
 import { ensureFreshPlatformToken } from "./eigenwelt-refresh.js";
 import { createDiagnosticRedactor } from "./support-diagnostics.js";
 import type { ServerConfig } from "./types.js";
@@ -36,6 +36,7 @@ function authenticatedSupportAccount(connection: Awaited<ReturnType<typeof readE
 }
 
 export async function supportTicketAvailable(config: ServerConfig): Promise<boolean> {
+  if (!lexorderFlags.subscription) return false;
   return Boolean(config.desktopSupport && !config.readOnly && authenticatedSupportAccount(await readEigenweltConnection(config)));
 }
 
@@ -48,6 +49,7 @@ const supportContactSchema = z.object({ contact: z.object({
 }).nullable() });
 
 export async function readSupportContact(config: ServerConfig, signal: AbortSignal) {
+  if (!lexorderFlags.subscription) return { contact: null };
   const before = await readEigenweltConnection(config);
   if (!before.account || !(before.platformToken || before.refreshToken)) {
     throw new ApiError(401, "support_sign_in_required", "Sign in with Eigenwelt to view support contacts.");
@@ -88,6 +90,7 @@ async function fetchSupportContact(config: Pick<ServerConfig, "configPath">, con
 export async function readStartupSupport(configPath: string, includeContact: boolean): Promise<StartupSupportView> {
   const location = { configPath };
   const signedOut = { authenticated: false, contact: null };
+  if (!lexorderFlags.subscription) return signedOut;
   const before = await readEigenweltConnection(location);
   const identity = authenticatedSupportAccount(before);
   if (!identity) return signedOut;
@@ -110,7 +113,9 @@ export async function readStartupSupport(configPath: string, includeContact: boo
 
 export async function submitSupportTicket(config: ServerConfig, input: z.infer<typeof supportTicketInput>, signal: AbortSignal) {
   const support = config.desktopSupport;
-  if (!support || config.readOnly) throw new ApiError(403, "support_unavailable", "Open a local LegalWork desktop chat to send feedback.");
+  if (!support || config.readOnly || !lexorderFlags.subscription) {
+    throw new ApiError(403, "support_unavailable", "Use Lexorder Help or export diagnostics from Settings > Updates. Third-party support is not configured for this installation.");
+  }
   const account = authenticatedSupportAccount(await readEigenweltConnection(config));
   if (!account) throw new ApiError(401, "support_sign_in_required", "Sign in with Eigenwelt to send a support ticket.");
   const cleaned = createDiagnosticRedactor().clean({ description: input.description });
@@ -132,12 +137,12 @@ export async function submitSupportTicket(config: ServerConfig, input: z.infer<t
       if (!exported) throw new Error("Detailed support export was empty.");
       detailedLogs = (await compressLogs(exported)).toString("base64");
     } catch {
-      throw new ApiError(503, "support_log_collection_failed", "LegalWork could not collect the detailed support logs. Try again or choose Send without logs.");
+      throw new ApiError(503, "support_log_collection_failed", "Lexorder could not collect the detailed support logs. Try again or choose Send without logs.");
     }
   }
   const body = JSON.stringify({ description, ...(detailedLogs ? { detailedLogs } : {}) });
   if (Buffer.byteLength(body) > MAX_REQUEST_BYTES)
-    throw new ApiError(413, "support_logs_too_large", "This detailed log export is too large to attach. Ask LegalWork to use a shorter period, or export the full file from Settings > Updates.");
+    throw new ApiError(413, "support_logs_too_large", "This detailed log export is too large to attach. Ask Lexorder to use a shorter period, or export the full file from Settings > Updates.");
   const latest = await readEigenweltConnection(config);
   if (latest.platformToken !== token || latest.account?.userId !== account.userId ||
       latest.account.orgId !== account.orgId || latest.account.userEmail !== account.userEmail ||
@@ -152,7 +157,7 @@ export async function submitSupportTicket(config: ServerConfig, input: z.infer<t
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body,
     });
   } catch {
-    throw new ApiError(502, "support_delivery_unknown", "LegalWork could not confirm delivery of the support ticket. Avoid sending it again until delivery has been checked.");
+    throw new ApiError(502, "support_delivery_unknown", "Lexorder could not confirm delivery of the support ticket. Avoid sending it again until delivery has been checked.");
   }
   const result: unknown = await response.json().catch(() => null);
   if (!response.ok && result && typeof result === "object" && "code" in result) {
@@ -169,6 +174,6 @@ export async function submitSupportTicket(config: ServerConfig, input: z.infer<t
   }
   const receipt = receiptSchema.safeParse(result);
   if (!response.ok || !receipt.success || receipt.data.attachedLogs !== Boolean(detailedLogs))
-    throw new ApiError(502, "support_delivery_unknown", "LegalWork could not confirm delivery of the support ticket. Avoid sending it again until delivery has been checked.");
+    throw new ApiError(502, "support_delivery_unknown", "Lexorder could not confirm delivery of the support ticket. Avoid sending it again until delivery has been checked.");
   return { submitted: true, attachedLogs: receipt.data.attachedLogs };
 }
