@@ -1,7 +1,7 @@
 import { CaseCardButton } from "@/lexorder/matter/case-card";
 import { MailImportDialog } from "@/lexorder/mail/mail-import-dialog";
 import { WechatImport } from "@/lexorder/wechat/wechat-import";
-import { BillingPanel } from "@/lexorder/billing/billing-panel";
+import { BillingPanel } from "@/lexorder/billing/billing-panel-fixui3a";
 import { ChronologyEntry } from "@/lexorder/chronology/chronology-panel";
 import { desktopBridge } from "@/app/lib/desktop";
 import { RedactionButton } from "@/lexorder/redaction/redaction-preview";
@@ -9,7 +9,7 @@ import { DeadlineCandidatesPanel } from "@/lexorder/deadlines/deadline-candidate
 import { DraftingTemplatePicker } from "@/lexorder/drafting/template-picker";
 import { SmsInboxButton } from "@/lexorder/sms/sms-inbox";
 import { ServiceRecordsPanel } from "@/lexorder/sms/service-records-panel";
-import { NotifyAppsMatterPanel } from "@/lexorder/notify/apps-section";
+import { NotifyAppsMatterPanel } from "@/lexorder/notify/apps-section-fixui3a";
 import { MatterFeedPanel } from "@/lexorder/watch/feed-panel";
 
 import { projectFieldsSchema, type ProjectDetails, type ProjectField } from "@legalwork/types/workspace";
@@ -310,7 +310,7 @@ export function ProjectHome(props: {
         <DeadlineCandidatesPanel key={workspaceId} client={client} workspaceId={workspaceId} active={props.active} />
         <ServiceRecordsPanel client={client} workspaceId={workspaceId} />
         <MatterFeedPanel client={client} workspaceId={workspaceId} />
-        <NotifyAppsMatterPanel client={client} workspaceId={workspaceId} />
+        <NotifyAppsMatterPanel client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />
         <BillingPanel key={workspaceId} client={client} workspaceId={workspaceId} />
 
         <ContextMenu>
