@@ -4,7 +4,7 @@ import { OAuthVault, oauthVaultPath, vaultLock } from "../../file-storage/oauth/
 import type { ServerConfig } from "../../types.js";
 import {
   MailAccountInputSchema, MailAccountSecretSchema, accountSummary, createAccount,
-  type MailAccountInput, type MailAccountSecret,
+  type MailAccountInput, type MailAccountSecret, type MailAccountSummary,
 } from "./runtime.js";
 
 const accountsSchema = z.array(MailAccountSecretSchema).max(100).refine(
@@ -21,7 +21,7 @@ export function createMailAccounts(config: Pick<ServerConfig, "configPath">) {
     return await vault.getEntry(entry, accountsSchema) ?? [];
   };
   return {
-    async list() { return (await read()).map(accountSummary); },
+    async list(): Promise<MailAccountSummary[]> { return (await read()).map(accountSummary); },
     async resolve(id: string): Promise<MailAccountSecret> {
       const account = (await read()).find(item => item.id === id);
       if (!account) throw new ApiError(404, "lexorder_mail_account", "邮箱账号不存在或已移除，请重新选择账号。");

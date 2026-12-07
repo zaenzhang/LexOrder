@@ -141,3 +141,11 @@ pnpm --filter @legalwork/desktop --fail-if-no-match run typecheck:electron
 server现有typecheck脚本先检查帮助生成资源，再执行 `tsc -p tsconfig.json --noEmit`；desktop现有typecheck:electron先生成browser类型产物，再从server工作区执行 `tsc -p ../desktop/tsconfig.electron.json --noEmit`。这些前置步骤不能被省略后把缺资源当成类型通过。本轮没有执行帮助生成器，`screens.json`的路由/屏幕映射未变，生成的翻译/核心技能产物仍待完整环境生成。
 
 本轮对源代码、显式翻译键/占位符、资产引用/摘要校验位置、局部日历错误调用链，以及全部16对改动中文正文/随包副本做了静态核对。没有运行测试、打包、发行、证书操作、真实案件/UI/平台验收或消息发送；源码接线完成不等于已安装产品的运行验收。统一全量测试继续等待Zhang授权，本轮不启动。
+
+## LW-INT11 PC 类型错误修复（2026-12-07）
+
+任务基线 `edcce910b269c9c1e7f6c1b29c875469d34b7cad`；仅按 full-INT11 修复列出的类型问题及 Windows 类型检查调用。逐项提交推送 main，不建分支、不取全仓快照、不运行测试；缺包引起的 TS2307 不通过改源码、锁文件、依赖声明或编译选项规避。当前没有完整 pnpm 工作副本及 TypeScript 编译器，以下静态核对不等于 PC 三端类型检查通过。
+
+| 包/事项 | 已接入与结果 | 未接入/原因 | 类型检查 | 测试 |
+| --- | --- | --- | --- | --- |
+| 邮件账号类型（LW-INT11，第1项） | 在 mail/accounts.ts 复用运行时模块已有 MailAccountSummary，为 list() 明确 Promise<MailAccountSummary[]> 返回合同，由数据源约束 destinations.ts 的 account 与 IMAP/SMTP 投影；保持既有 schema 校验与列表逻辑，无新增断言或 any。任务单的 mail/destinations.ts 实际为 lexorder/destinations.ts。 | 不处理 ai、zod、@lexorder/mail-mcp 等缺包 TS2307，也未改包安装/锁文件。 | 静态核对 package exports、schema 类型、accountSummary 返回及消费字段；未运行完整类型检查，PC 依赖恢复后复核。 | 按用户要求不运行测试。 |
