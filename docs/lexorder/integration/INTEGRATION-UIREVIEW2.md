@@ -1,12 +1,15 @@
 # LW-UIREVIEW2：共享接线与后续处理
 
+**LW-INT8 接入状态（2026-12-07）：** 已复核 §1–7 的依赖、锁文件、类型出口和共享入口均在 main，§9 的中文通信错误上下文也已接入；不重复挂载或改写这些实现。§8 六章帮助说明本轮已与当前 UI 源码核对并补到中文正本及同名帮助副本。引擎去重采用本轮 B5-01/B5-02 的最新行为。§10 保留原审查后续建议，本轮不扩大业务流程。未运行测试、构建、帮助生成器或三端类型检查，历史定向检查结果不算本轮结果。
+
+
 ## 范围、基线与使用方式
 
-审查基线：`zaenzhang/Lexorder-lw main@521513a70d9fb7e34072f5b5f0841c7c5eb712c5`。本轮仅修改任务单允许的界面文件，并新增本说明和 `docs/lexorder/review/UI-REVIEW-2.md`。
+审查基线：`zaenzhang/Lexorder-lw main@521513a70d9fb7e34072f5b5f0841c7c5eb712c5`。原 UIREVIEW2 仅修改任务单允许的界面文件，并新增本说明和 `docs/lexorder/review/UI-REVIEW-2.md`。
 
 提交前已合并并复核 `main@6b5e8b8c5b1d36c94850187c3b6c1620c83cb105`，包含 INT3 截至 `1705d382e138f2674a28052e8ba38d90ec9f2b22` 的接线及 LW-FIX-B2 邮件修复。下表区分已接入与仍待接入的项目。原包尚待集成不等于本轮 UI 小修造成回归。不要用下列片段整文件覆盖并发修改；路由、工具和生命周期继续以各包原有 INTEGRATION 文档为准。
 
-随后 main 推进至 `d652db781f3c5737964a38f2bf50192389cae96b`，新增内容为 CONTENT-B 资源和 B3 审查报告，没有改变上述 UI 或依赖源码。本轮三个代码提交均基于该 main，最后代码提交为 `1e71c4d28e629b0d55ecb6f3e6f5542605408af5`；已核对远端内容与本轮定向类型检查的源码逐一相同。
+随后 main 推进至 `d652db781f3c5737964a38f2bf50192389cae96b`，新增内容为 CONTENT-B 资源和 B3 审查报告，没有改变上述 UI 或依赖源码。原 UIREVIEW2 的三个代码提交均基于该 main，最后代码提交为 `1e71c4d28e629b0d55ecb6f3e6f5542605408af5`；已核对远端内容与原 UIREVIEW2 定向类型检查的源码逐一相同。
 
 文档提交前另收到 DOCS2 的 `396eb88851d05be1762bf27691a9282d8b5e7adb`，只涉及手册及帮助资源，未改变本轮 UI 或依赖源码。本说明已将邮件、WPS 帮助增补目标更新为其新编号 17、20，保留旧章节重定向，不覆盖 DOCS2 成果。
 
@@ -15,27 +18,27 @@
 | P8 收费设置、案件收费面板、全局财务台账导航 | 已接入，类型出口与 `lexorder-p8` 刷新根已加入 | §2–4 的对应片段仅留作核对，不重复插入 |
 | P9AM 邮箱设置、邮件／微信案件按钮 | 已接入；邮件包已登记在锁文件 | 保留 INT3 的真实 props 和三语标题 |
 | P9AN 群机器人设置 | 已接入；相关路由和每日 runner 已登记 | 保留已接线实现，不发送真实群消息验收 |
-| 自建应用 P9BI、OA P9BO | 设置／案件入口及对应类型出口仍缺 | 按 §1–3 与原包说明补齐缺项 |
-| 引擎状态、引证工作台、WPS 独立加载项 | 仍缺实际入口或构建脚本 | 按 §5–7 接入；P9AN 的 WPS 文件发现／打开不是独立侧栏接线 |
-| app 直接依赖 Zod、通信共用错误中文上下文 | 仍缺 | 按 §1、§9 处理 |
+| 自建应用 P9BI、OA P9BO | LW-INT8 复核设置／案件入口及类型出口已接入 | 保留当前 props、挂载位置及各包完整接线，不重复插入 |
+| 引擎状态、引证工作台、WPS 独立加载项 | LW-INT8 复核实际入口和构建脚本已接入 | 保留 §5–7 接线及 B5-02 的标时快照；P9AN 的 WPS 文件打开仍是另一入口 |
+| app 直接依赖 Zod、通信共用错误中文上下文 | LW-INT8 复核均已接入 | 保留 §1、§9 的当前实现；邮件发送不确定错误仍保留原始详情 |
 
-INT3 报告中的各端统一类型检查在上述提交仍标为待检查；本轮定向 UI 类型检查不替代它。
+INT3 报告中的各端统一类型检查在上述提交仍标为待检查；原 UIREVIEW2 的历史定向 UI 类型检查不替代它。
 
-## 1. 必须补齐的依赖与类型出口
+## 1. 依赖与类型出口（LW-INT8 已复核）
 
 ### `apps/app/package.json`：Zod 直接依赖
 
-位置：`dependencies` 对象，`yaml` 与 `zustand` 附近新增一个成员，保持 JSON 逗号合法：
+位置：`dependencies` 对象；当前已包含以下直接依赖，保留其值及对应锁文件：
 
 ```json
 "zod": "^4.3.6"
 ```
 
-证据：`apps/app/src/lexorder/mail/client.ts`、`oa/client.ts` 直接导入 `zod`；`correspondence/import-result.tsx` 直接导入 `ZodError`。基线 app 的 manifest 未声明该依赖。不要依赖其他 workspace 包的传递安装位置来让前端碰巧解析成功。
+证据：`apps/app/src/lexorder/mail/client.ts`、`oa/client.ts` 直接导入 `zod`；`correspondence/import-result.tsx` 直接导入 `ZodError`。原审查基线 app 的 manifest 未声明该依赖；LW-INT8 复核当前 manifest 与 app importer 已一致声明并锁定 Zod 4.3.6。不要依赖其他 workspace 包的传递安装位置来让前端碰巧解析成功。
 
 ### `pnpm-lock.yaml`：邮件包已登记，后续依赖变动需同步
 
-初始基线执行 `pnpm --filter @legalwork/app... install --frozen-lockfile --ignore-scripts` 时，首先因 `packages/lexorder-mail-mcp/package.json` 的依赖未记录在锁文件而退出。这一历史缺项已由 INT3 在本轮推送前登记 importer；不要继续把“邮件包尚未入锁”作为未完成项。随后 LW-FIX-B2 将 `postal-mime` 声明改为 `4.0.5`，当前锁文件该 importer 的 specifier/version 仍为 `4.0.1`（第 851–853 行），存在新的版本不一致。集成者需让当前 manifest、app 新增 Zod 与锁文件保持一致。本轮未重新执行安装，没有声称此时 frozen 安装成功，也未修改依赖或锁文件。
+初始基线执行 `pnpm --filter @legalwork/app... install --frozen-lockfile --ignore-scripts` 时，首先因 `packages/lexorder-mail-mcp/package.json` 的依赖未记录在锁文件而退出。这一历史缺项已由 INT3 在本轮推送前登记 importer；不要继续把“邮件包尚未入锁”作为未完成项。随后 LW-FIX-B2 将 `postal-mime` 声明改为 `4.0.5`，当时锁文件仍为 `4.0.1`。LW-INT8 已复核当前邮件 manifest、importer specifier/version、package 与 snapshot 均为 `4.0.5`，app Zod 也已同步。无需再次改锁或安装；本轮未执行安装，未声称 frozen 安装通过。以后确有依赖变化时再用下列原命令更新，不手工拼造解析结果：
 
 ```sh
 pnpm install --lockfile-only --ignore-scripts
@@ -45,7 +48,7 @@ pnpm install --lockfile-only --ignore-scripts
 
 ### `packages/types/package.json`：保留各包完整出口
 
-位置：现有 `exports` 的 `./lexorder-*` 成员旁。`./lexorder-billing`、`./lexorder-correspondence`、`./lexorder-notify` 已由 INT3 登记，保留原值；以下四个出口仍缺，补充：
+位置：现有 `exports` 的 `./lexorder-*` 成员旁。`./lexorder-billing`、`./lexorder-correspondence`、`./lexorder-notify` 已由 INT3 登记，保留原值；以下四个出口现已接入，保留：
 
 ```json
 "./lexorder-im-apps": "./src/lexorder-im-apps.ts",
@@ -54,13 +57,13 @@ pnpm install --lockfile-only --ignore-scripts
 "./lexorder-cite-workbench": "./src/lexorder-cite-workbench.ts"
 ```
 
-本轮针对未接入口组件的类型检查沿用 OA/自建应用包已有的做法，把 `@legalwork/types/*` 定向到仓库真实的 `packages/types/src/*.ts`。这验证真实合同和导入闭包，不代表上述发布出口已接通。
+原 UIREVIEW2 针对当时未接入口组件的定向类型检查，把 `@legalwork/types/*` 指向仓库真实的 `packages/types/src/*.ts`；该历史检查只覆盖合同与导入闭包，当时不能证明发布出口已接通。LW-INT8 已另行静态核对当前发布出口齐全，没有重跑或沿用该历史检查作为本轮结果。
 
 ## 2. 设置 → 自定义
 
 文件：`apps/app/src/react-app/domains/settings/pages/shell-view.tsx`。
 
-`BillingSettingsSection`、`MailSettings`、`NotifySection` 已接入（提交前分别位于第 57、67、66 行）。以下只补自建应用和 OA，不重复挂载已接入组件。
+`BillingSettingsSection`、`MailSettings`、`NotifySection`、`NotifyAppsSection`、`OaSettings` 和 `DestinationsSection` 均已接入。以下片段仅用于维护核对，不重复挂载；当前顺序及真实 props 以 main 为准。
 
 在 import 区补齐缺少的导入：
 
@@ -96,7 +99,7 @@ import { NotifyAppsMatterPanel } from "@/lexorder/notify/apps-section";
         <NotifyAppsMatterPanel client={client} workspaceId={workspaceId} />
 ```
 
-面板内部已经按服务器、凭据范围和案件隔离状态。保留标题工具行现有 `min-w-0 flex-wrap`。大事记、证据目录内的“主张与证据”和脱敏在审查基线已有入口，不重复挂载。
+LW-INT8 已确认自建应用面板在正文中、邮件与微信入口保留 `props.onOpenFile`。面板内部已经按服务器、凭据范围和案件隔离状态。保留标题工具行现有 `min-w-0 flex-wrap`。大事记、证据目录内的“主张与证据”和脱敏在审查基线已有入口，不重复挂载。
 
 ## 4. 收费台账导航（INT3 已完成，仅保留核对片段）
 
@@ -146,7 +149,7 @@ import { Button as BillingNavButton } from "@/components/ui/button";
 
 ## 5. 核引工作屏入口
 
-文件：`apps/app/src/lexorder/cite-check/cite-check-panel.tsx`。本轮按任务范围不改这个旧入口组件。
+文件：`apps/app/src/lexorder/cite-check/cite-check-panel.tsx`。原 UIREVIEW2 按任务范围未改这个旧入口组件；LW-INT8 已复核下方接点在 main 存在。
 
 import 区新增：
 
@@ -187,7 +190,7 @@ import { engineStatusQueryKey, getEngineStatus } from "./engine-client";
     queryFn: ({ signal }) => getEngineStatus(client, workspaceId, signal),
     refetchInterval: 5_000,
   });
-  const enginePluginId = engine.isError ? undefined : engine.data?.installation?.pluginId;
+  const enginePluginId = engine.data?.installation?.pluginId;
 ```
 
 将当前 `const packs = ...` 改为以下完整表达式，仅按已解析的插件 ID 排除被专用状态区接管的引擎包：
@@ -207,7 +210,7 @@ import { engineStatusQueryKey, getEngineStatus } from "./engine-client";
 </>;
 ```
 
-对应开头从 `return <LayoutSection>` 改为 `return <><LayoutSection>`，中间包列表内容保留。查询仍使用同一个缓存键，不复制运行时状态或再启动引擎连接。
+对应开头从 `return <LayoutSection>` 改为 `return <><LayoutSection>`，中间包列表内容保留。查询仍使用同一个缓存键，不复制运行时状态或再启动引擎连接。LW-INT8/B5-02 已改为保留标明读取时间的已知快照；刷新失败时不把引擎包重新混入通用状态行，不能回退旧 `engine.isError` 去重片段。
 
 ## 7. WPS 独立入口与 i18n
 
@@ -222,11 +225,11 @@ import { engineStatusQueryKey, getEngineStatus } from "./engine-client";
 
 原 Word 构建先执行，WPS 构建后执行，发布时保留 `/word-addin/wps/` 子目录；静态资源/安装登记以原文档为准。本轮没有执行构建、安装宿主加载项或改发布脚本。
 
-本轮新增文案限于任务指定的中文组件，不新增共享翻译键。原包入口的 zh/en/de 键由 LW-INT3 按各自文档一并合入，不在这份说明再复制一套同名词条。
+原 UIREVIEW2 新增文案限于任务指定的中文组件，没有新增共享翻译键。原包入口的 zh/en/de 键由 LW-INT3 按各自文档一并合入，不在这份说明再复制一套同名词条。
 
 ## 8. 帮助文档同步建议
 
-本轮任务只授权这些界面文件和两份交付文档；因此没有修改共享手册索引或运行文档生成。以下为同一轮 UI 小修对应的帮助增补，供集成者在 DOCS2 最新正文中查重后插入，避免把待接入口写成已经可用。`16-mail-wechat.md`、`19-wps-addin.md` 现为重定向页，后续内容分别写入 `17-mail-wechat.md`、`20-wps-addin.md`。
+原 UIREVIEW2 交付仅修改获准界面文件和两份交接文档。LW-INT8 已将下列六段与当前 UI 源码逐项核对，查重后接入 DOCS2 最新中文正本及同名帮助副本；保留后续引擎、邮件日历转换等已接行为，没有运行文档生成。以下保留已接入的帮助段落供维护核对。`16-mail-wechat.md`、`19-wps-addin.md` 现为重定向页，后续内容分别写入 `17-mail-wechat.md`、`20-wps-addin.md`。
 
 ### `docs/user-guide-zh/04-evidence.md`：“大事记：从材料提取后逐条取舍”中的材料选择说明后
 
@@ -266,9 +269,9 @@ import { engineStatusQueryKey, getEngineStatus } from "./engine-client";
 
 ## 9. 共用通信错误提示
 
-文件：`apps/app/src/lexorder/correspondence/import-result.tsx`，基线第 24 行的 `importError` 最后一个 return。该目录不在本任务允许修改范围，因此本轮保留原文件。
+文件：`apps/app/src/lexorder/correspondence/import-result.tsx`，基线第 24 行的 `importError` 最后一个 return。该目录不在原 UI 审查任务的修改范围；LW-INT8 复核其共享修复已在 main，无需再次改动。
 
-现有实现直接显示普通 `Error.message`，网络错误可能只有英文。保留前面的 Zod 与证据修订冲突专门分支，仅将最后一个 return 替换为：
+原实现直接显示普通 `Error.message`，网络错误可能只有英文。当前实现已保留 Zod 与证据修订冲突专门分支，并使用以下最后一个 return：
 
 ```ts
   return error instanceof Error
@@ -278,7 +281,9 @@ import { engineStatusQueryKey, getEngineStatus } from "./engine-client";
 
 此增量保留原始详情，尤其是“邮件发送结果尚不能确定”的提示；不能一律提示重试发送，避免使用户误以为上次必然未发出。
 
-## 10. 三项后续交互事项
+## 10. 原审查后续交互建议（本轮不展开）
+
+以下保留原审查记录，LW-INT8 完成的是 §1–9 共享接线核对及帮助补齐；这些建议不作为此次小修的接线阻塞项，后续变动以各自任务的实现和验收记录为准。
 
 - **收费子页草稿保留（P2）**：`billing/billing-panel.tsx` 以条件渲染切换四个子页，未保存输入随原子树卸载丢失。后续需要按连接身份、案件和记录统一管理草稿，并处理外部修订与切换收费约定；本轮不以额外确认弹窗或自动保存改变业务流程。
 - **WPS 对话选择（P2）**：`wps-addin/wps-addin-root.tsx` 的 `CitationWorkspace` 固定请求 `roots: true, limit: 100`，没有搜索或继续读取入口。超过 100 条根对话的案件，集合外的旧报告可能不能选到。现有 `client.listSessions` 支持 `search/start`，后续应统一决定搜索或分页，以及切换搜索时保持选中对话的规则；本轮仅记录，没有改该流程。
