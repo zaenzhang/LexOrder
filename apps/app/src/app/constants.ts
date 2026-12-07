@@ -1,4 +1,5 @@
-import legalworkMark from "@/assets/legalwork-mark-dark.svg";
+import { lexorderBrandText } from "./lexorder-brand-messages";
+import lexorderMark from "@/assets/lexorder-mark.svg";
 import type { ModelRef, SuggestedPlugin } from "./types";
 import { t } from "../i18n";
 import { deriveMcpServerName } from "./mcp-identity";
@@ -68,9 +69,8 @@ export type McpDirectoryInfo = {
   /** Whether this extension is still in preview. */
   preview?: boolean;
   /**
-   * First-party connector pinned to the front of the catalog and given a
-   * distinct card. Reserved for Eigenwelt's own products, which a firm has
-   * usually already bought before it opens this page.
+   * Promoted connector pinned to the front of the catalog and given a
+   * distinct card. Provider identity remains the connector's actual vendor.
    */
   featured?: boolean;
   /** Product page for a featured connector, opened from a "Learn more" link. */
@@ -158,9 +158,9 @@ export const MCP_QUICK_CONNECT: McpDirectoryInfo[] = [
   {
     get name() { return t("mcp.quick_connect_legalmemory_title"); },
     serverName: "legalmemory",
-    get description() { return t("mcp.quick_connect_legalmemory_desc"); },
-    // First-party: LegalMemory (Knowledge Index) is Eigenwelt Labs' own
-    // knowledge appliance (github.com/eigenweltlabs/LegalMemory), so every firm
+    get description() { return lexorderBrandText("legalMemoryDescription"); },
+    // Optional third-party service: LegalMemory (Knowledge Index) is Eigenwelt Labs'
+    // knowledge appliance (github.com/eigenweltlabs/LegalMemory). Each deployment
     // has its own base URL — the {appliance} segment is filled in the setup
     // form. The template carries no scheme: the appliance is the firm's own
     // host, so the setup form defaults it to https but lets an internal
@@ -177,10 +177,8 @@ export const MCP_QUICK_CONNECT: McpDirectoryInfo[] = [
     type: "remote",
     kind: "mcp",
     get composerPrompt() { return t("mcp.composer_search_legalmemory") },
-    // Eigenwelt's own product, and the one a firm on this page is most likely
-    // to already run, so it leads the catalog rather than sitting alphabetically
-    // among third-party vendors.
-    featured: true,
+    // Present this optional service with the other third-party connectors.
+    featured: false,
     learnMoreUrl: "https://eigenweltlabs.com/legalmemory",
     iconSrc: "/ext-legalmemory.svg",
     get setupNote() { return t("mcp.quick_connect_legalmemory_note"); },
@@ -626,7 +624,7 @@ export const MCP_QUICK_CONNECT: McpDirectoryInfo[] = [
     command: ["npx", "-y", "legalwork-ui-mcp"],
     oauth: false,
     kind: "ui-control",
-    iconSrc: legalworkMark,
+    iconSrc: lexorderMark,
   },
   ...BUILT_IN_LEGALWORK_EXTENSION_MANIFESTS.filter(manifest => manifest.id !== "google-workspace").map(extensionManifestToDirectoryInfo),
 ];
