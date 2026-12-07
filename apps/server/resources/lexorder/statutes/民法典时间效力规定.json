@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "id": "cn-civil-code-temporal-effect-2020",
+  "title": "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定",
+  "shortName": "民法典时间效力规定",
+  "citationTitle": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》",
+  "publisher": "最高人民法院",
+  "publishedOn": "2020-12-29",
+  "effectiveFrom": "2021-01-01",
+  "versionId": "7ee9e6105b6d18743981a1c5bcadb4e680d8fc7d49a5cf0faba81a3f21da5c2b",
+  "profileVersion": "0.1.4",
+  "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html",
+  "status": "draft",
+  "validity": "current",
+  "basis": "法释〔2020〕15号于2020年12月29日公告公布，自2021年1月1日起施行。",
+  "aliases": [
+    "民法典时间效力司法解释",
+    "民法典时间效力的若干规定"
+  ],
+  "notes": [
+    "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。"
+  ],
+  "articles": [
+    {
+      "number": 1,
+      "label": "第一条",
+      "text": "第一条民法典施行后的法律事实引起的民事纠纷案件，适用民法典的规定。\n民法典施行前的法律事实引起的民事纠纷案件，适用当时的法律、司法解释的规定，但是法律、司法解释另有规定的除外。\n民法典施行前的法律事实持续至民法典施行后，该法律事实引起的民事纠纷案件，适用民法典的规定，但是法律、司法解释另有规定的除外。\n",
+      "versionId": "18600c6fe2228ea9366887f02ef6ded30312ad5bf5c3332f75e2eff3e81f080f",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第一条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 2,
+      "label": "第二条",
+      "text": "第二条民法典施行前的法律事实引起的民事纠纷案件，当时的法律、司法解释有规定，适用当时的法律、司法解释的规定，但是适用民法典的规定更有利于保护民事主体合法权益，更有利于维护社会和经济秩序，更有利于弘扬社会主义核心价值观的除外。\n",
+      "versionId": "3c80c5320650fb4a43d33597908e5ff0aad9043659e2eb5c0699da2a98388fdc",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第二条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 3,
+      "label": "第三条",
+      "text": "第三条民法典施行前的法律事实引起的民事纠纷案件，当时的法律、司法解释没有规定而民法典有规定的，可以适用民法典的规定，但是明显减损当事人合法权益、增加当事人法定义务或者背离当事人合理预期的除外。\n",
+      "versionId": "78af7de3b4d69837430cb80a2202d2eeb1d65341d7bd2f522569d5c575e5671a",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第三条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 4,
+      "label": "第四条",
+      "text": "第四条民法典施行前的法律事实引起的民事纠纷案件，当时的法律、司法解释仅有原则性规定而民法典有具体规定的，适用当时的法律、司法解释的规定，但是可以依据民法典具体规定进行裁判说理。\n",
+      "versionId": "21e563ebacc4bfcf78c7a381ff928b9838733338f1605192a656f1a09ff0d0a1",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第四条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 5,
+      "label": "第五条",
+      "text": "第五条民法典施行前已经终审的案件，当事人申请再审或者按照审判监督程序决定再审的，不适用民法典的规定。\n",
+      "versionId": "5ed3e2b5e53fbc3ef0d38de29627686d1528551ce876b18f4fc0fc6324f8744d",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第五条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 6,
+      "label": "第六条",
+      "text": "第六条《中华人民共和国民法总则》施行前，侵害英雄烈士等的姓名、肖像、名誉、荣誉，损害社会公共利益引起的民事纠纷案件，适用民法典第一百八十五条的规定。\n",
+      "versionId": "7e9491e6ccc9847dfdd67839ba57bfaac1ceb0abd221e904929dca17ecc3be89",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第六条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 7,
+      "label": "第七条",
+      "text": "第七条民法典施行前，当事人在债务履行期限届满前约定债务人不履行到期债务时抵押财产或者质押财产归债权人所有的，适用民法典第四百零一条和第四百二十八条的规定。\n",
+      "versionId": "b4ee0c9308b5d2a793d92b65d7f36585ab215565f289138ded68d1a43a87a3ee",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第七条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 8,
+      "label": "第八条",
+      "text": "第八条民法典施行前成立的合同，适用当时的法律、司法解释的规定合同无效而适用民法典的规定合同有效的，适用民法典的相关规定。\n",
+      "versionId": "e1a57f878f5b96e0d7b8c4192702fbdf6160e6ad8986df95ee6ca90eed1f4439",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第八条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 9,
+      "label": "第九条",
+      "text": "第九条民法典施行前订立的合同，提供格式条款一方未履行提示或者说明义务，涉及格式条款效力认定的，适用民法典第四百九十六条的规定。\n",
+      "versionId": "ab6558ad7eda18737957216fbc20c4f520edbf4867c6f6af3fcad75679ea9910",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第九条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 10,
+      "label": "第十条",
+      "text": "第十条民法典施行前，当事人一方未通知对方而直接以提起诉讼方式依法主张解除合同的，适用民法典第五百六十五条第二款的规定。\n",
+      "versionId": "ef549f9eb47f5fdd686676da8b40d0476b85a70e6ac9a77f6ca26f39ff515728",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第十条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 11,
+      "label": "第十一条",
+      "text": "第十一条民法典施行前成立的合同，当事人一方不履行非金钱债务或者履行非金钱债务不符合约定，对方可以请求履行，但是有民法典第五百八十条第一款第一项、第二项、第三项除外情形之一，致使不能实现合同目的，当事人请求终止合同权利义务关系的，适用民法典第五百八十条第二款的规定。\n",
+      "versionId": "b75728bbb83ddeb118e487388b864bf95d4573f24e072fc26d6146585f4a0f1c",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第十一条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 12,
+      "label": "第十二条",
+      "text": "第十二条民法典施行前订立的保理合同发生争议的，适用民法典第三编第十六章的规定。\n",
+      "versionId": "1e5226a26b8357c1be692048ee2d411060408115526bd6c6c2f5412f33518a36",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第十二条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 13,
+      "label": "第十三条",
+      "text": "第十三条民法典施行前，继承人有民法典第一千一百二十五条第一款第四项和第五项规定行为之一，对该继承人是否丧失继承权发生争议的，适用民法典第一千一百二十五条第一款和第二款的规定。\n民法典施行前，受遗赠人有民法典第一千一百二十五条第一款规定行为之一，对受遗赠人是否丧失受遗赠权发生争议的，适用民法典第一千一百二十五条第一款和第三款的规定。\n",
+      "versionId": "286a54248c3130b39501c864bd14bad88931955bf633048072e6ad9effa940c1",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第十三条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 14,
+      "label": "第十四条",
+      "text": "第十四条被继承人在民法典施行前死亡，遗产无人继承又无人受遗赠，其兄弟姐妹的子女请求代位继承的，适用民法典第一千一百二十八条第二款和第三款的规定，但是遗产已经在民法典施行前处理完毕的除外。\n",
+      "versionId": "369a16f03b87ce27f994edcfea0e6fa7f21276d46a7f9d96727a369721d8322c",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第十四条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 15,
+      "label": "第十五条",
+      "text": "第十五条民法典施行前，遗嘱人以打印方式立的遗嘱，当事人对该遗嘱效力发生争议的，适用民法典第一千一百三十六条的规定，但是遗产已经在民法典施行前处理完毕的除外。\n",
+      "versionId": "3d52eb1bff01f258cad4d81062eee872e83c55def593ab5326610bc7bbcefd05",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第十五条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 16,
+      "label": "第十六条",
+      "text": "第十六条民法典施行前，受害人自愿参加具有一定风险的文体活动受到损害引起的民事纠纷案件，适用民法典第一千一百七十六条的规定。\n",
+      "versionId": "f7d65ae139223b0079d8e660d2fc76f2e18dc7e04661d2e5c9c7b48c9660e595",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第十六条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 17,
+      "label": "第十七条",
+      "text": "第十七条民法典施行前，受害人为保护自己合法权益采取扣留侵权人的财物等措施引起的民事纠纷案件，适用民法典第一千一百七十七条的规定。\n",
+      "versionId": "0db26d685b846b2f798115b94c201c15d7b58e51dcbeccc593982085a91ba412",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第十七条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 18,
+      "label": "第十八条",
+      "text": "第十八条民法典施行前，因非营运机动车发生交通事故造成无偿搭乘人损害引起的民事纠纷案件，适用民法典第一千二百一十七条的规定。\n",
+      "versionId": "461d4efc262140131f93591d7eb6ad983d85951e082ceec7e9857b7a0b6fe4fb",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第十八条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 19,
+      "label": "第十九条",
+      "text": "第十九条民法典施行前，从建筑物中抛掷物品或者从建筑物上坠落的物品造成他人损害引起的民事纠纷案件，适用民法典第一千二百五十四条的规定。\n",
+      "versionId": "f7ba728948367b981cacf7d36e6badfc0370dcf71927e705b6f9e4f2680c8611",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第十九条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 20,
+      "label": "第二十条",
+      "text": "第二十条民法典施行前成立的合同，依照法律规定或者当事人约定该合同的履行持续至民法典施行后，因民法典施行前履行合同发生争议的，适用当时的法律、司法解释的规定；因民法典施行后履行合同发生争议的，适用民法典第三编第四章和第五章的相关规定。\n",
+      "versionId": "9f66b46104aeb0282b11749b59dc0947926c617bcb2eec3a921cea663fba6649",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第二十条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 21,
+      "label": "第二十一条",
+      "text": "第二十一条民法典施行前租赁期限届满，当事人主张适用民法典第七百三十四条第二款规定的，人民法院不予支持；租赁期限在民法典施行后届满，当事人主张适用民法典第七百三十四条第二款规定的，人民法院依法予以支持。\n",
+      "versionId": "92b21e7d9233391c2541e5bb0994d43c6733c3267edee34bfce4cdd6433333ee",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第二十一条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 22,
+      "label": "第二十二条",
+      "text": "第二十二条民法典施行前，经人民法院判决不准离婚后，双方又分居满一年，一方再次提起离婚诉讼的，适用民法典第一千零七十九条第五款的规定。\n",
+      "versionId": "38750e88f392958600f75d993d1c546b0057edf67e3b0a49b5ee98bb3350d61a",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第二十二条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 23,
+      "label": "第二十三条",
+      "text": "第二十三条被继承人在民法典施行前立有公证遗嘱，民法典施行后又立有新遗嘱，其死亡后，因该数份遗嘱内容相抵触发生争议的，适用民法典第一千一百四十二条第三款的规定。\n",
+      "versionId": "aa2aa0fbb3ebdbbcf38142d28b8935778c63a0b3c3823b97b5e8aa8b8d35b3c2",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第二十三条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 24,
+      "label": "第二十四条",
+      "text": "第二十四条侵权行为发生在民法典施行前，但是损害后果出现在民法典施行后的民事纠纷案件，适用民法典的规定。\n",
+      "versionId": "c1c2e4ee7c33129f8025a12ed3e85a000e3355b4cb20f1f371c3dc6418413ba5",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第二十四条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 25,
+      "label": "第二十五条",
+      "text": "第二十五条民法典施行前成立的合同，当时的法律、司法解释没有规定且当事人没有约定解除权行使期限，对方当事人也未催告的，解除权人在民法典施行前知道或者应当知道解除事由，自民法典施行之日起一年内不行使的，人民法院应当依法认定该解除权消灭；解除权人在民法典施行后知道或者应当知道解除事由的，适用民法典第五百六十四条第二款关于解除权行使期限的规定。\n",
+      "versionId": "56a6c68c660ac4f3883c0674f365e9b16766f492b6d5d031366b88ecb9ec26cb",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第二十五条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 26,
+      "label": "第二十六条",
+      "text": "第二十六条当事人以民法典施行前受胁迫结婚为由请求人民法院撤销婚姻的，撤销权的行使期限适用民法典第一千零五十二条第二款的规定。\n",
+      "versionId": "c6da62adbc91dddfac5be899647a0a55faae15d60540870cf975b5885c6e88ce",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第二十六条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 27,
+      "label": "第二十七条",
+      "text": "第二十七条民法典施行前成立的保证合同，当事人对保证期间约定不明确，主债务履行期限届满至民法典施行之日不满二年，当事人主张保证期间为主债务履行期限届满之日起二年的，人民法院依法予以支持；当事人对保证期间没有约定，主债务履行期限届满至民法典施行之日不满六个月，当事人主张保证期间为主债务履行期限届满之日起六个月的，人民法院依法予以支持。\n",
+      "versionId": "70be3124b22286b810a48943d34685d6e021a3e638691541c35bf1d6e589a259",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第二十七条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    },
+    {
+      "number": 28,
+      "label": "第二十八条",
+      "text": "第二十八条本规定自2021年1月1日起施行。\n本规定施行后，人民法院尚未审结的一审、二审案件适用本规定。\n",
+      "versionId": "74fe75325c50a1d2bf97b4dc12dbd98f15be6ec2a13d7e2b97daeb500f3a7050",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第二十八条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html"
+    }
+  ]
+}

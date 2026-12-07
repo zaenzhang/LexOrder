@@ -4,6 +4,8 @@
 
 ## 数据目录
 
+已有当前源码对应、通过完整校验的生产 OpenCode 运行时，可在开发窗口中显式复用：`pnpm --filter @legalwork/desktop dev:electron -- --engine-mode production`。这只选择基础 OpenCode 运行时，窗口仍使用开发模式和开发数据目录，不会打包，也不改变律迹 Rust 插件。设置 `LEGALWORK_ELECTRON_SKIP_SHARED_PREPARE=1` 时仍会按所选模式校验准备产物；须先构建 Actaport 和邮件 MCP。没有对应准备产物时按错误提示准备，启动器不会跳过校验。
+
 | 数据 | Windows 开发版 | Windows 正式版 |
 | --- | --- | --- |
 | Electron 用户数据 | `%APPDATA%\com.lexorder.app.dev` | `%APPDATA%\com.lexorder.app` |

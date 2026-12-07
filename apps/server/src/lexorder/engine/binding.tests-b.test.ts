@@ -93,7 +93,7 @@ test("creation journals the complete request before dispatch and same-case calls
     if (name === "request.status") return { status: "unknown" };
     if (name === "jurisdiction.get") return { version: "synthetic-cn-v1" };
     if (name === "case.create") {
-      expect(saved.request).toEqual(args);
+      expect<unknown>(saved.request).toEqual(args);
       expect(saved.profileVersion).toBe("synthetic-cn-v1");
       expect(await readdir(f.paths.caseDir)).toEqual([]);
       dispatched = args;
@@ -122,7 +122,7 @@ test("a lost creation reply is recovered through the same request status before 
   const engine = connection(async (name, args) => {
     if (name === "request.status") {
       if (++statuses === 1) { requestIdentity = args; return { status: "unknown" }; }
-      expect(args).toEqual(requestIdentity);
+      expect<unknown>(args).toEqual(requestIdentity);
       return { status: "committed", result: { caseId: firstCaseId } };
     }
     if (name === "jurisdiction.get") return { version: "synthetic-cn-v1" };

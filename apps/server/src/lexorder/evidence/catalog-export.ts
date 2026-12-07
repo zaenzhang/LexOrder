@@ -1,6 +1,7 @@
 import type { EvidenceBundleMap } from "@legalwork/types/lexorder-evidence";
 import type { MatterParty } from "@legalwork/types/lexorder-matter";
 import { strToU8, zipSync } from "fflate";
+import { markGeneratedDocx } from "../drafting/service.js";
 import { assertEvidenceCatalogBudget, assertEvidenceOutputBytes } from "./export-budget.js";
 
 const declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
@@ -36,6 +37,11 @@ function row(values: string[], widths: number[], header = false) {
 
 export const evidenceCatalogHeadings = ["序号", "证据名称", "来源", "证明目的", "页码范围", "页数", "是否原件"];
 
+export function evidenceCatalogSummary(map: EvidenceBundleMap): string {
+  const coverage = map.entries[0]?.separatorPage === undefined ? "页码与本次合订本逐项对应。" : "合订本总页数含隔页，目录仅列证据正文页。";
+  return `共 ${map.entries.length} 份证据，合订本共 ${map.pageCount} 页。${coverage}`;
+}
+
 /** Shared by Word and Excel: every value belongs to the same frozen export. */
 export function evidenceCatalogRows(map: EvidenceBundleMap): string[][] {
   return map.entries.map((entry, index) => [
@@ -58,14 +64,14 @@ export function evidenceMatterLines(map: EvidenceBundleMap): string[] {
 }
 
 /** All evidence text, ordering and page ranges come from the completed bundle map. */
-export function renderEvidenceCatalog(map: EvidenceBundleMap): Uint8Array {
+export function renderEvidenceCatalog(map: EvidenceBundleMap) {
   assertEvidenceCatalogBudget(map);
   const widths = [700, 1800, 1200, 2900, 1200, 700, 1100];
   const table = `<w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map(edge => `<w:${edge} w:val="single" w:sz="4" w:color="808080"/>`).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="100" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(width => `<w:gridCol w:w="${width}"/>`).join("")}</w:tblGrid>${row(evidenceCatalogHeadings, widths, true)}${evidenceCatalogRows(map).map(values => row(values, widths)).join("")}</w:tbl>`;
   const document = `${declaration}<w:document xmlns:w="${w}"><w:body>${[
     paragraph("证据目录（草稿）", "Title", true),
     ...evidenceMatterLines(map).map(value => paragraph(value)),
-    paragraph(`共 ${map.entries.length} 份证据，合订本共 ${map.pageCount} 页。页码与本次合订本逐项对应。`),
+    paragraph(evidenceCatalogSummary(map)),
     table,
     paragraph(`草稿，供律师复核。导出时间：${map.createdAt.replace("T", " ").replace("Z", " UTC")}`, "Caption"),
     '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567"/><w:cols w:space="425"/></w:sectPr>',
@@ -82,7 +88,8 @@ export function renderEvidenceCatalog(map: EvidenceBundleMap): Uint8Array {
   add("word/_rels/document.xml.rels", `${declaration}<Relationships xmlns="${relationship}"><Relationship Id="rIdStyles" Type="${officeRelationship}/styles" Target="styles.xml"/><Relationship Id="rIdFonts" Type="${officeRelationship}/fontTable" Target="fontTable.xml"/><Relationship Id="rIdSettings" Type="${officeRelationship}/settings" Target="settings.xml"/></Relationships>`);
   add("docProps/core.xml", `${declaration}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>证据目录（草稿）</dc:title><dc:creator>律迹</dc:creator><dc:description>${xml(`草稿；导出 ${map.exportId}；清单修订 ${map.listRevision}；与本次 PDF 共用材料版本及页码映射。`)}</dc:description><cp:lastModifiedBy>律迹</cp:lastModifiedBy><dcterms:created xsi:type="dcterms:W3CDTF">${map.createdAt}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${map.createdAt}</dcterms:modified></cp:coreProperties>`);
   add("docProps/app.xml", `${declaration}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>律迹</Application></Properties>`);
-  const bytes = zipSync(parts);
+  const contentId = map.entries.some(entry => entry.generatedByAi) ? map.exportId : null;
+  const { bytes, labelStatus } = markGeneratedDocx(zipSync(parts), contentId);
   assertEvidenceOutputBytes(bytes.byteLength);
-  return bytes;
+  return { bytes, warnings: labelStatus === "not-written" ? ["标识未写入"] : [] };
 }

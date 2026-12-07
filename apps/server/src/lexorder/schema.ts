@@ -5,7 +5,7 @@ export type { LegalContext, LegalContextView, LegalJurisdiction } from "@legalwo
 export { MatterPartySchema, MatterFactsPatchSchema, MatterFactsSchema } from "@legalwork/types/lexorder-matter";
 export type { MatterFacts, MatterFactsPatch, MatterParty } from "@legalwork/types/lexorder-matter";
 
-export { EvidenceBundleMapSchema, EvidenceListSchema, EvidenceListWriteSchema } from "@legalwork/types/lexorder-evidence";
+export { EvidenceBundleMapSchema, EvidenceListSchema, EvidenceListWriteSchema, EvidenceExportErrorSchema, EvidenceExportProgressSchema } from "@legalwork/types/lexorder-evidence";
 export type { EvidenceBundleMap, EvidenceList, EvidenceListWrite, EvidenceView } from "@legalwork/types/lexorder-evidence";
 
 export { DEFAULT_MODEL_MIRROR, modelSourceProblem } from "@legalwork/types/lexorder-model-source";

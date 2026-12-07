@@ -1177,6 +1177,540 @@
       ],
       "file": "城市房地产管理法.json",
       "articleCount": 73
+    },
+    {
+      "id": "cn-company-law-interpretation-i-2014",
+      "title": "最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（一）",
+      "shortName": "公司法解释（一）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（一）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2014-02-20",
+      "effectiveFrom": "2014-03-01",
+      "versionId": "ddff1373aaef4eeec72d56d3972f5c52fa322565d50b007758589fd933fe7cda",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/6135.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2014〕2号于2014年2月20日公布，修正决定自2014年3月1日起施行。",
+      "aliases": [
+        "公司法司法解释（一）",
+        "公司法若干问题的规定（一）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+        "关于2024年7月1日施行的修订公司法与本规定的衔接，以法释〔2024〕7号及其他后续规定核查时际适用。最高人民法院民二庭说明，两者不冲突时可继续适用本规定；冲突时适用公司法。原文援引的公司法条号依正式公布文本逐版保留。说明原文：https://www.court.gov.cn/zixun/xiangqing/438551.html",
+        "截至2026年12月7日核查，最高人民法院于2025年9月30日公开的配套公司法司法解释为征求意见稿，未据该稿改写本规定或设置施行终止日：https://www.court.gov.cn/zixun/xiangqing/477881.html"
+      ],
+      "file": "公司法解释（一）.json",
+      "articleCount": 6
+    },
+    {
+      "id": "cn-company-law-interpretation-ii-2020",
+      "title": "最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（二）",
+      "shortName": "公司法解释（二）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（二）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-29",
+      "effectiveFrom": "2021-01-01",
+      "versionId": "314bd992a834f537c2c2811fc309b0207687c31e2cdc7d28074d97af420570c5",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/fabu/xiangqing/282631.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2020〕18号于2020年12月29日公布，修正决定自2021年1月1日起施行。",
+      "aliases": [
+        "公司法司法解释（二）",
+        "公司法若干问题的规定（二）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+        "关于2024年7月1日施行的修订公司法与本规定的衔接，以法释〔2024〕7号及其他后续规定核查时际适用。最高人民法院民二庭说明，两者不冲突时可继续适用本规定；冲突时适用公司法。原文援引的公司法条号依正式公布文本逐版保留。说明原文：https://www.court.gov.cn/zixun/xiangqing/438551.html",
+        "截至2026年12月7日核查，最高人民法院于2025年9月30日公开的配套公司法司法解释为征求意见稿，未据该稿改写本规定或设置施行终止日：https://www.court.gov.cn/zixun/xiangqing/477881.html"
+      ],
+      "file": "公司法解释（二）.json",
+      "articleCount": 24
+    },
+    {
+      "id": "cn-company-law-interpretation-iii-2020",
+      "title": "最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（三）",
+      "shortName": "公司法解释（三）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（三）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-29",
+      "effectiveFrom": "2021-01-01",
+      "versionId": "a99439cd468270aee9733d520a16cb0f39b4682ace15061fbe0aba921d30a0ae",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/fabu/xiangqing/282631.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2020〕18号于2020年12月29日公布，修正决定自2021年1月1日起施行。",
+      "aliases": [
+        "公司法司法解释（三）",
+        "公司法若干问题的规定（三）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+        "法释〔2014〕2号第八、十至十二项删除原第十二条第（一）项、重排原第（二）至（五）项；删除原第十五条，原第十六至二十九条依次成为第十五至二十八条。各版分别保留官方原号。修正依据：https://www.court.gov.cn/zixun/xiangqing/6135.html",
+        "关于2024年7月1日施行的修订公司法与本规定的衔接，以法释〔2024〕7号及其他后续规定核查时际适用。最高人民法院民二庭说明，两者不冲突时可继续适用本规定；冲突时适用公司法。原文援引的公司法条号依正式公布文本逐版保留。说明原文：https://www.court.gov.cn/zixun/xiangqing/438551.html",
+        "截至2026年12月7日核查，最高人民法院于2025年9月30日公开的配套公司法司法解释为征求意见稿，未据该稿改写本规定或设置施行终止日：https://www.court.gov.cn/zixun/xiangqing/477881.html"
+      ],
+      "file": "公司法解释（三）.json",
+      "articleCount": 28
+    },
+    {
+      "id": "cn-company-law-interpretation-iv-2020",
+      "title": "最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（四）",
+      "shortName": "公司法解释（四）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（四）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-29",
+      "effectiveFrom": "2021-01-01",
+      "versionId": "260785e531eb0e564fc96f0d76f4b5a442751eb329d3aa7cc317af37b4fe5100",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/fabu/xiangqing/282631.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2020〕18号于2020年12月29日公布，修正决定自2021年1月1日起施行。",
+      "aliases": [
+        "公司法司法解释（四）",
+        "公司法若干问题的规定（四）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+        "关于2024年7月1日施行的修订公司法与本规定的衔接，以法释〔2024〕7号及其他后续规定核查时际适用。最高人民法院民二庭说明，两者不冲突时可继续适用本规定；冲突时适用公司法。原文援引的公司法条号依正式公布文本逐版保留。说明原文：https://www.court.gov.cn/zixun/xiangqing/438551.html",
+        "截至2026年12月7日核查，最高人民法院于2025年9月30日公开的配套公司法司法解释为征求意见稿，未据该稿改写本规定或设置施行终止日：https://www.court.gov.cn/zixun/xiangqing/477881.html"
+      ],
+      "file": "公司法解释（四）.json",
+      "articleCount": 27
+    },
+    {
+      "id": "cn-company-law-interpretation-v-2020",
+      "title": "最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（五）",
+      "shortName": "公司法解释（五）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（五）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-29",
+      "effectiveFrom": "2021-01-01",
+      "versionId": "11126f1eb6cf484338b9397e5b1203803454215d7c3417f797cfba4a6b7bd17e",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/fabu/xiangqing/282631.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2020〕18号于2020年12月29日公布，修正决定自2021年1月1日起施行。",
+      "aliases": [
+        "公司法司法解释（五）",
+        "公司法若干问题的规定（五）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+        "关于2024年7月1日施行的修订公司法与本规定的衔接，以法释〔2024〕7号及其他后续规定核查时际适用。最高人民法院民二庭说明，两者不冲突时可继续适用本规定；冲突时适用公司法。原文援引的公司法条号依正式公布文本逐版保留。说明原文：https://www.court.gov.cn/zixun/xiangqing/438551.html",
+        "截至2026年12月7日核查，最高人民法院于2025年9月30日公开的配套公司法司法解释为征求意见稿，未据该稿改写本规定或设置施行终止日：https://www.court.gov.cn/zixun/xiangqing/477881.html"
+      ],
+      "file": "公司法解释（五）.json",
+      "articleCount": 6
+    },
+    {
+      "id": "cn-company-law-temporal-effect-2024",
+      "title": "最高人民法院关于适用《中华人民共和国公司法》时间效力的若干规定",
+      "shortName": "公司法时间效力规定",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国公司法〉时间效力的若干规定》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2024-06-29",
+      "effectiveFrom": "2024-07-01",
+      "versionId": "0eb2c6594aad8b324e6c1451d81ba77b9543901c484376f42de2b0386762b754",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/436481.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2024〕7号公告落款2024年6月29日，官网2024年6月30日刊发，自2024年7月1日起施行。",
+      "aliases": [
+        "公司法时间效力司法解释",
+        "公司法时间效力的若干规定"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+        "法释〔2024〕15号自2024年12月24日施行，其规定与本规定第四条第（一）项的溯及规则相冲突，自该批复施行后该项不再适用。正式公布的本规定原文保存，以供历史原文辨认。批复原文：https://www.court.gov.cn/zixun/xiangqing/450831.html"
+      ],
+      "file": "公司法时间效力规定.json",
+      "articleCount": 8
+    },
+    {
+      "id": "cn-civil-code-general-interpretation-2022",
+      "title": "最高人民法院关于适用《中华人民共和国民法典》总则编若干问题的解释",
+      "shortName": "民法典总则编解释",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国民法典〉总则编若干问题的解释》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2022-02-24",
+      "effectiveFrom": "2022-03-01",
+      "versionId": "e604bec4bcfde12e0efa7cd7d0cd70eab5fc4c8b12d7322845be9daf79b5e1ca",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/347221.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2022〕6号于2022年2月24日公告公布，自2022年3月1日起施行。",
+      "aliases": [
+        "总则编解释",
+        "民法典总则编司法解释"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。"
+      ],
+      "file": "民法典总则编解释.json",
+      "articleCount": 39
+    },
+    {
+      "id": "cn-civil-code-property-interpretation-i-2020",
+      "title": "最高人民法院关于适用《中华人民共和国民法典》物权编的解释（一）",
+      "shortName": "物权编解释（一）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国民法典〉物权编的解释（一）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-29",
+      "effectiveFrom": "2021-01-01",
+      "versionId": "e08720ba192264d0775970f3af3128bde8b3dba22e30823030a5a95601001e76",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282101.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2020〕24号于2020年12月29日公告公布，自2021年1月1日起施行。",
+      "aliases": [
+        "民法典物权编解释（一）",
+        "民法典物权编司法解释（一）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。"
+      ],
+      "file": "物权编解释（一）.json",
+      "articleCount": 21
+    },
+    {
+      "id": "cn-civil-code-inheritance-interpretation-i-2020",
+      "title": "最高人民法院关于适用《中华人民共和国民法典》继承编的解释（一）",
+      "shortName": "继承编解释（一）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国民法典〉继承编的解释（一）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-29",
+      "effectiveFrom": "2021-01-01",
+      "versionId": "988d198854548f9a42ac72269244ab4a8f26006ee9b3f71ef0fcfb0b85130fe9",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282091.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2020〕23号于2020年12月29日公告公布，自2021年1月1日起施行。",
+      "aliases": [
+        "民法典继承编解释（一）",
+        "民法典继承编司法解释（一）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。"
+      ],
+      "file": "继承编解释（一）.json",
+      "articleCount": 45
+    },
+    {
+      "id": "cn-civil-code-tort-interpretation-i-2024",
+      "title": "最高人民法院关于适用《中华人民共和国民法典》侵权责任编的解释（一）",
+      "shortName": "侵权责任编解释（一）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国民法典〉侵权责任编的解释（一）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2024-09-25",
+      "effectiveFrom": "2024-09-27",
+      "versionId": "8b971f48ef809062316d3edb5a85970b7a08bb14de61a4af1a196104d54f62a9",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/443891.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2024〕12号公告落款2024年9月25日，官网2024年9月26日刊发，自2024年9月27日起施行。",
+      "aliases": [
+        "民法典侵权责任编解释（一）",
+        "民法典侵权责任编司法解释（一）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。"
+      ],
+      "file": "侵权责任编解释（一）.json",
+      "articleCount": 26
+    },
+    {
+      "id": "cn-civil-code-marriage-family-interpretation-ii-2025",
+      "title": "最高人民法院关于适用《中华人民共和国民法典》婚姻家庭编的解释（二）",
+      "shortName": "婚姻家庭编解释（二）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国民法典〉婚姻家庭编的解释（二）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2025-01-15",
+      "effectiveFrom": "2025-02-01",
+      "versionId": "c7da41d0411ca5433de1cb62cbc7a088393befb4a3552ae4d16761e4fb9d672e",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/452771.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2025〕1号于2025年1月15日公告公布，自2025年2月1日起施行。",
+      "aliases": [
+        "民法典婚姻家庭编解释（二）",
+        "民法典婚姻家庭编司法解释（二）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。"
+      ],
+      "file": "婚姻家庭编解释（二）.json",
+      "articleCount": 23
+    },
+    {
+      "id": "cn-civil-code-temporal-effect-2020",
+      "title": "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定",
+      "shortName": "民法典时间效力规定",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-29",
+      "effectiveFrom": "2021-01-01",
+      "versionId": "7ee9e6105b6d18743981a1c5bcadb4e680d8fc7d49a5cf0faba81a3f21da5c2b",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282051.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2020〕15号于2020年12月29日公告公布，自2021年1月1日起施行。",
+      "aliases": [
+        "民法典时间效力司法解释",
+        "民法典时间效力的若干规定"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。"
+      ],
+      "file": "民法典时间效力规定.json",
+      "articleCount": 28
+    },
+    {
+      "id": "cn-labor-dispute-interpretation-ii-2025",
+      "title": "最高人民法院关于审理劳动争议案件适用法律问题的解释（二）",
+      "shortName": "劳动争议解释（二）",
+      "citationTitle": "《最高人民法院关于审理劳动争议案件适用法律问题的解释（二）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2025-07-31",
+      "effectiveFrom": "2025-09-01",
+      "versionId": "9fe44b20374b4ada975a61eed6140888bdfde868350d080a006ea45842f6430f",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/472691.html",
+      "status": "draft",
+      "validity": "current",
+      "basis": "法释〔2025〕12号公告落款2025年7月31日，官网2025年8月1日刊发，自2025年9月1日起施行。",
+      "aliases": [
+        "劳动争议司法解释（二）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+        "第二十一条废止解释（一）第三十二条第一款，并规定此前司法解释与本解释不一致时以本解释为准。"
+      ],
+      "file": "劳动争议解释（二）.json",
+      "articleCount": 21
+    },
+    {
+      "id": "cn-company-law-interpretation-i-2006",
+      "title": "最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（一）",
+      "shortName": "公司法解释（一）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（一）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2006-04-28",
+      "effectiveFrom": "2006-05-09",
+      "effectiveTo": "2014-03-01",
+      "versionId": "b07d658e64d1d5da952ebcdd2565ca40df270e80ebb696f81d3851e42fa850f5",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/fabu/xiangqing/1045.html",
+      "status": "draft",
+      "validity": "historical",
+      "basis": "法释〔2006〕3号于2006年4月28日公告公布，公告载明自2006年5月9日起施行。法释〔2014〕2号于2014年2月20日公布，修正决定自2014年3月1日起施行。",
+      "aliases": [
+        "公司法司法解释（一）",
+        "公司法若干问题的规定（一）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+        "第六条保留正式原文，具体施行日期采用公布公告载明日期。",
+        "修正依据：https://www.court.gov.cn/zixun/xiangqing/6135.html"
+      ],
+      "file": "公司法解释（一）-2006.json",
+      "articleCount": 6
+    },
+    {
+      "id": "cn-company-law-interpretation-ii-2008",
+      "title": "最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（二）",
+      "shortName": "公司法解释（二）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（二）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2008-05-12",
+      "effectiveFrom": "2008-05-19",
+      "effectiveTo": "2014-03-01",
+      "versionId": "e6fa4b3b732bdfb50b29afa278a32997effdf949852f277ea05ca3f5e1f0e584",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://gzw.sz.gov.cn/zwgk/zcfgjzcjd/zcjd/content/post_4695759.html",
+      "status": "draft",
+      "validity": "historical",
+      "basis": "法释〔2008〕6号于2008年5月12日公告公布，公告载明自2008年5月19日起施行。法释〔2014〕2号于2014年2月20日公布，修正决定自2014年3月1日起施行。",
+      "aliases": [
+        "公司法司法解释（二）",
+        "公司法若干问题的规定（二）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+        "正式原文由深圳市人民政府国有资产监督管理委员会转载，网页内重复刊载，取第一份完整正文。",
+        "修正依据：https://www.court.gov.cn/zixun/xiangqing/6135.html"
+      ],
+      "file": "公司法解释（二）-2008.json",
+      "articleCount": 24
+    },
+    {
+      "id": "cn-company-law-interpretation-ii-2014",
+      "title": "最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（二）",
+      "shortName": "公司法解释（二）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（二）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2014-02-20",
+      "effectiveFrom": "2014-03-01",
+      "effectiveTo": "2021-01-01",
+      "versionId": "288f3ac9e0b98f46cd7f2cb6294c0cb7425948fabcd6ca24be7dbd9538887c81",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/6135.html",
+      "status": "draft",
+      "validity": "historical",
+      "basis": "法释〔2014〕2号于2014年2月20日公布，修正决定自2014年3月1日起施行。法释〔2020〕18号于2020年12月29日公布，修正决定自2021年1月1日起施行。",
+      "aliases": [
+        "公司法司法解释（二）",
+        "公司法若干问题的规定（二）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+        "第二次修正依据：https://www.court.gov.cn/fabu/xiangqing/282631.html"
+      ],
+      "file": "公司法解释（二）-2014.json",
+      "articleCount": 24
+    },
+    {
+      "id": "cn-company-law-interpretation-iii-2011",
+      "title": "最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（三）",
+      "shortName": "公司法解释（三）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（三）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2011-01-27",
+      "effectiveFrom": "2011-02-16",
+      "effectiveTo": "2014-03-01",
+      "versionId": "32b28fe16a514f61c28c7724886562912daf6fb6b67e3da5824f6bb7b3b587c6",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://jjjcz.mee.gov.cn/djfg/gjflfg/sfjs/201101/t20110101_445441.html",
+      "status": "draft",
+      "validity": "historical",
+      "basis": "法释〔2011〕3号于2011年1月27日公告公布，公告载明自2011年2月16日起施行。法释〔2014〕2号于2014年2月20日公布，修正决定自2014年3月1日起施行。",
+      "aliases": [
+        "公司法司法解释（三）",
+        "公司法若干问题的规定（三）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+        "法释〔2014〕2号第八、十至十二项删除原第十二条第（一）项、重排原第（二）至（五）项；删除原第十五条，原第十六至二十九条依次成为第十五至二十八条。各版分别保留官方原号。修正依据：https://www.court.gov.cn/zixun/xiangqing/6135.html"
+      ],
+      "file": "公司法解释（三）-2011.json",
+      "articleCount": 29
+    },
+    {
+      "id": "cn-company-law-interpretation-iii-2014",
+      "title": "最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（三）",
+      "shortName": "公司法解释（三）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（三）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2014-02-20",
+      "effectiveFrom": "2014-03-01",
+      "effectiveTo": "2021-01-01",
+      "versionId": "24e08d069a5169d0849e064db6264b1233de6507d84fe53582417140a2c88a0d",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/6135.html",
+      "status": "draft",
+      "validity": "historical",
+      "basis": "法释〔2014〕2号于2014年2月20日公布，修正决定自2014年3月1日起施行。法释〔2020〕18号于2020年12月29日公布，修正决定自2021年1月1日起施行。",
+      "aliases": [
+        "公司法司法解释（三）",
+        "公司法若干问题的规定（三）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+        "法释〔2014〕2号第八、十至十二项删除原第十二条第（一）项、重排原第（二）至（五）项；删除原第十五条，原第十六至二十九条依次成为第十五至二十八条。各版分别保留官方原号。修正依据：https://www.court.gov.cn/zixun/xiangqing/6135.html",
+        "第二次修正依据：https://www.court.gov.cn/fabu/xiangqing/282631.html"
+      ],
+      "file": "公司法解释（三）-2014.json",
+      "articleCount": 28
+    },
+    {
+      "id": "cn-company-law-interpretation-iv-2017",
+      "title": "最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（四）",
+      "shortName": "公司法解释（四）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（四）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2017-08-25",
+      "effectiveFrom": "2017-09-01",
+      "effectiveTo": "2021-01-01",
+      "versionId": "a0e4a0756b10dcddfa30f78a6e5508d80809cbab35e484f46f1b46d9a8274835",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/57402.html",
+      "status": "draft",
+      "validity": "historical",
+      "basis": "法释〔2017〕16号于2017年8月25日公告公布，自2017年9月1日起施行。法释〔2020〕18号于2020年12月29日公布，修正决定自2021年1月1日起施行。",
+      "aliases": [
+        "公司法司法解释（四）",
+        "公司法若干问题的规定（四）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+        "修正依据：https://www.court.gov.cn/fabu/xiangqing/282631.html"
+      ],
+      "file": "公司法解释（四）-2017.json",
+      "articleCount": 27
+    },
+    {
+      "id": "cn-company-law-interpretation-v-2019",
+      "title": "最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（五）",
+      "shortName": "公司法解释（五）",
+      "citationTitle": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（五）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2019-04-28",
+      "effectiveFrom": "2019-04-29",
+      "effectiveTo": "2021-01-01",
+      "versionId": "ed1332b8c84f5b7f5c4b367a081f9ebd5cc1a004015be632fd5a791d15f7eef6",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/fabu/xiangqing/155292.html",
+      "status": "draft",
+      "validity": "historical",
+      "basis": "法释〔2019〕7号于2019年4月28日公告公布，自2019年4月29日起施行。法释〔2020〕18号于2020年12月29日公布，修正决定自2021年1月1日起施行。",
+      "aliases": [
+        "公司法司法解释（五）",
+        "公司法若干问题的规定（五）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+        "修正依据：https://www.court.gov.cn/fabu/xiangqing/282631.html"
+      ],
+      "file": "公司法解释（五）-2019.json",
+      "articleCount": 6
+    },
+    {
+      "id": "cn-labor-dispute-interpretation-i-2020",
+      "title": "最高人民法院关于审理劳动争议案件适用法律问题的解释（一）",
+      "shortName": "劳动争议解释（一）",
+      "citationTitle": "《最高人民法院关于审理劳动争议案件适用法律问题的解释（一）》",
+      "publisher": "最高人民法院",
+      "publishedOn": "2020-12-29",
+      "effectiveFrom": "2021-01-01",
+      "effectiveTo": "2025-09-01",
+      "versionId": "6085186691fcbad1a7af3542dd536bad055527828f6d2d52207a5e76917ec44f",
+      "profileVersion": "0.1.4",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/282121.html",
+      "status": "draft",
+      "validity": "historical",
+      "basis": "法释〔2020〕26号于2020年12月29日公告公布，自2021年1月1日起施行。法释〔2025〕12号第二十一条规定自2025年9月1日起废止本解释第三十二条第一款。",
+      "aliases": [
+        "劳动争议司法解释（一）"
+      ],
+      "notes": [
+        "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+        "本版本保存2025年9月1日之前的完整公布文本，第三十二条含原第一、第二款。2025年9月1日之后的汇编版本保留原第二款。后续解释原文：https://www.court.gov.cn/zixun/xiangqing/472691.html"
+      ],
+      "file": "劳动争议解释（一）-2020.json",
+      "articleCount": 54
     }
   ]
 }

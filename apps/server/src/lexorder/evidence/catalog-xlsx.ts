@@ -1,6 +1,6 @@
 import type { EvidenceBundleMap } from "@legalwork/types/lexorder-evidence";
 import { strToU8, zipSync } from "fflate";
-import { evidenceCatalogHeadings, evidenceCatalogRows, evidenceMatterLines } from "./catalog-export.js";
+import { evidenceCatalogHeadings, evidenceCatalogRows, evidenceCatalogSummary, evidenceMatterLines } from "./catalog-export.js";
 import { assertEvidenceCatalogBudget, assertEvidenceOutputBytes } from "./export-budget.js";
 
 const declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
@@ -33,7 +33,7 @@ export function renderEvidenceCatalogXlsx(map: EvidenceBundleMap): Uint8Array {
   const rows = [
     row(["证据目录（草稿）"], 1, 2),
     ...evidenceMatterLines(map).map((value, index) => row([value], index + 2)),
-    row([`共 ${map.entries.length} 份证据，合订本共 ${map.pageCount} 页。页码与本次合订本逐项对应。`], 6),
+    row([evidenceCatalogSummary(map)], 6),
     row([`草稿，供律师复核。合订时间：${map.createdAt}；清单修订：${map.listRevision}；导出编号：${map.exportId}`], 7, 3),
     row(evidenceCatalogHeadings, 8, 1),
     ...evidenceCatalogRows(map).map((values, index) => row(values, index + 9)),

@@ -1,11 +1,11 @@
 {
   "jurisdiction": "cn-mainland",
-  "version": "2026.12.06-verify-dl.1",
+  "version": "2026.12.07-deadlines.1",
   "status": "draft",
   "notes": [
     "原种子表重建时未读到旧仓库规则表。本轮已访问旧仓库0.1.4的periods.toml，核对2025、2026年日历；这不表示已完成本表全部期限与旧仓库规则编号的逐条映射。",
     "有效期边界含当日。当前服务未单列适用日期时按触发日核对，商事仲裁裁决撤销规则按裁决作出日选版；后者只是待核的算法假设，不能视为已核实的新旧法过渡规则。机构规则须结合受理时版本、有效约定、机构同意条件与个案通知确认，不能仅按送达日或validFrom选版。提醒天数为产品默认值。",
-    "2026年12月6日完成LW-VERIFY-DL逐条法律数据核对，详见同目录VERIFY-DL.md。法律数据保持draft；存在工作日累计、新旧法衔接或机构期间依据问题的条目已在名称或notes中提示，计算逻辑由后续代码任务处理。"
+    "2026年12月6日完成LW-VERIFY-DL逐条法律数据核对，详见同目录VERIFY-DL.md。后续补齐劳动仲裁答辩工作日累计、民事二审答辩、普通诉讼时效及最长权利保护期间。法律数据保持draft，个案适用与新旧法衔接请核对条目说明。"
   ],
   "rules": [
     {
@@ -101,6 +101,74 @@
         "makeupWorkdayCounts": true,
         "electronicServiceDate": "confirmed-receipt"
       }
+    },
+    {
+      "id": "civil-appeal-defense-15d",
+      "name": "民事二审答辩期",
+      "status": "draft",
+      "amount": 15,
+      "unit": "day",
+      "trigger": "被上诉人收到民事上诉状副本的有效送达日",
+      "basis": [
+        { "law": "中华人民共和国民事诉讼法", "article": "第一百七十四条第一款", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "中华人民共和国民事诉讼法", "article": "第九十条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" },
+        { "law": "人民法院在线诉讼规则", "article": "第三十一条", "url": "https://www.court.gov.cn/zixun/xiangqing/309551.html" }
+      ],
+      "remindDays": [7, 3, 1],
+      "foreign": false,
+      "validFrom": "2024-01-01",
+      "validTo": null,
+      "notes": [
+        "十五日适用于普通民事二审答辩，以被上诉人有效收到上诉状副本为起点。未提交答辩状不影响二审审理。",
+        "涉外案件先核对被上诉人住所和民事诉讼法第二百八十六条，适用三十日的选用涉外民事答辩规则。电子送达按送达凭证确认生效日。"
+      ],
+      "parameters": { "electronicServiceDate": "confirmed-receipt" }
+    },
+    {
+      "id": "civil-limitation-3y",
+      "name": "民事普通诉讼时效（三年）",
+      "status": "draft",
+      "amount": 3,
+      "unit": "year",
+      "trigger": "权利人知道或者应当知道权利受到损害以及义务人之日",
+      "basis": [
+        { "law": "中华人民共和国民法典", "article": "第一百八十八条、第一百八十九条至第一百九十六条", "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html" },
+        { "law": "中华人民共和国民法典", "article": "第二百条至第二百零四条", "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html" },
+        { "law": "最高人民法院关于适用《中华人民共和国民法典》总则编若干问题的解释", "article": "第三十五条", "url": "https://www.court.gov.cn/zixun/xiangqing/347221.html" }
+      ],
+      "remindDays": [30, 7, 1],
+      "foreign": false,
+      "validFrom": "2021-01-01",
+      "validTo": null,
+      "notes": [
+        "须确认损害及义务人两项均已知或应知。计算展示通常起点下的候选日期；特别法、特别起点、不适用诉讼时效的请求权、中止、中断和时间效力须逐项核对。",
+        "普通诉讼时效可以中止、中断。届满后义务人可以提出时效抗辩，人民法院不得主动适用。"
+      ],
+      "parameters": { "countingBasis": "civil-code" }
+    },
+    {
+      "id": "civil-longest-protection-20y",
+      "name": "民事最长权利保护期间（二十年）",
+      "status": "draft",
+      "amount": 20,
+      "unit": "year",
+      "trigger": "权利实际受到损害之日",
+      "basis": [
+        { "law": "中华人民共和国民法典", "article": "第一百八十八条第二款", "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html" },
+        { "law": "中华人民共和国民法典", "article": "第二百条至第二百零四条", "url": "https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_20cf1a2e1b854924b5caa744c8045d1f.html" },
+        { "law": "最高人民法院关于适用《中华人民共和国民法典》总则编若干问题的解释", "article": "第三十五条", "url": "https://www.court.gov.cn/zixun/xiangqing/347221.html" },
+        { "law": "最高人民法院指导性案例249号", "article": "裁判要点", "url": "https://www.court.gov.cn/fabu/xiangqing/459211.html" }
+      ],
+      "remindDays": [30, 7, 1],
+      "foreign": false,
+      "validFrom": "2021-01-01",
+      "validTo": null,
+      "notes": [
+        "以权利实际受到损害的日期计算候选。适用二十年期间时，期间本身不因中止、中断改变；有特殊情况，人民法院可依权利人申请决定延长。",
+        "是否适用二十年保护期间应结合普通诉讼时效及个案事实核对。债权人持续主张且普通诉讼时效多次中断仍未届满的情形另核指导性案例249号。民法典施行前的事实另核时间效力。"
+      ],
+      "parameters": { "countingBasis": "civil-code" }
     },
     {
       "id": "civil-jurisdiction-objection-15d",
@@ -1239,10 +1307,10 @@
     },
     {
       "id": "labor-arbitration-defense-10d",
-      "name": "劳动仲裁答辩期（十个工作日，须人工核算）",
+      "name": "劳动仲裁答辩期（十个工作日）",
       "status": "draft",
       "amount": 10,
-      "unit": "day",
+      "unit": "workday",
       "trigger": "被申请人有效收到劳动仲裁申请书副本之日",
       "basis": [
         {
@@ -1252,7 +1320,7 @@
         },
         {
           "law": "劳动人事争议仲裁办案规则",
-          "article": "第十九条、第二十条、第三十三条第二款、第八十条、第八十一条",
+          "article": "第十九条、第二十条、第三十三条第二款、第五十八条、第八十条",
           "url": "https://chinajob.mohrss.gov.cn/h5/c/2022-07-15/356204.shtml"
         }
       ],
@@ -1265,10 +1333,10 @@
       "validFrom": "2017-07-01",
       "validTo": null,
       "notes": [
-        "《劳动人事争议仲裁办案规则》第三十三条第二款结合第八十条规定，答辩期间的“十日”指十个工作日。应自有效收到申请书副本的次日起累计工作日，并按实际调休工作日历核对。",
-        "【计算逻辑待修】当前期限计算仍按十个公历日累计、只调整末日，不能据此取得本条十个工作日的法定答辩截止日。请依据仲裁机构通知与工作日历人工核算。",
-        "与商事仲裁答辩及法院民事答辩分别计算；不答辩不妨碍劳动仲裁程序继续。送达依办案规则第二十条及凭证核实，不能将单位内部通知或阅读短信日期当然作为法定送达日。"
-      ]
+        "办案规则第三十三条第二款及第八十条规定十个工作日，依第十九条参照民诉期间计算排除收件当日。按公布的日历逐日计数。",
+        "简易处理时，经与被申请人协商同意，仲裁庭可以缩短或者取消答辩期。依据实际送达凭证和仲裁庭通知核对，逾期未交答辩书不影响仲裁继续。"
+      ],
+      "parameters": { "electronicServiceDate": "confirmed-receipt" }
     },
     {
       "id": "labor-wages-after-termination-1y",

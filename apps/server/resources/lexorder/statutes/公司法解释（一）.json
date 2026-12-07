@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "cn-company-law-interpretation-i-2014",
+  "title": "最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（一）",
+  "shortName": "公司法解释（一）",
+  "citationTitle": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（一）》",
+  "publisher": "最高人民法院",
+  "publishedOn": "2014-02-20",
+  "effectiveFrom": "2014-03-01",
+  "versionId": "ddff1373aaef4eeec72d56d3972f5c52fa322565d50b007758589fd933fe7cda",
+  "profileVersion": "0.1.4",
+  "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/6135.html",
+  "status": "draft",
+  "validity": "current",
+  "basis": "法释〔2014〕2号于2014年2月20日公布，修正决定自2014年3月1日起施行。",
+  "aliases": [
+    "公司法司法解释（一）",
+    "公司法若干问题的规定（一）"
+  ],
+  "notes": [
+    "正文来自所列官方全文，保留各版本的条号、段落、分项和正文标点；移除页面导航、编者标题及页脚。",
+    "关于2024年7月1日施行的修订公司法与本规定的衔接，以法释〔2024〕7号及其他后续规定核查时际适用。最高人民法院民二庭说明，两者不冲突时可继续适用本规定；冲突时适用公司法。原文援引的公司法条号依正式公布文本逐版保留。说明原文：https://www.court.gov.cn/zixun/xiangqing/438551.html",
+    "截至2026年12月7日核查，最高人民法院于2025年9月30日公开的配套公司法司法解释为征求意见稿，未据该稿改写本规定或设置施行终止日：https://www.court.gov.cn/zixun/xiangqing/477881.html"
+  ],
+  "articles": [
+    {
+      "number": 1,
+      "label": "第一条",
+      "text": "第一条 公司法实施后，人民法院尚未审结的和新受理的民事案件，其民事行为或事件发生在公司法实施以前的，适用当时的法律法规和司法解释。\n",
+      "versionId": "5349cbc46ebca04fa7a30f6eb98a2f88bbabd4591e114affeda6fede4b644443",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（一）》第一条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/6135.html"
+    },
+    {
+      "number": 2,
+      "label": "第二条",
+      "text": "第二条 因公司法实施前有关民事行为或者事件发生纠纷起诉到人民法院的，如当时的法律法规和司法解释没有明确规定时，可参照适用公司法的有关规定。\n",
+      "versionId": "e200636ed95a97157498a262d5dea918bb9a15f014ed89df47ead812016adb4b",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（一）》第二条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/6135.html"
+    },
+    {
+      "number": 3,
+      "label": "第三条",
+      "text": "第三条 原告以公司法第二十二条第二款、第七十四条第二款规定事由，向人民法院提起诉讼时，超过公司法规定期限的，人民法院不予受理。\n",
+      "versionId": "d7fabc9ecd67e463a8d21eb2a96eec714b2cdd4d7ba3e4ca1137d0ebb7a368cc",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（一）》第三条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/6135.html"
+    },
+    {
+      "number": 4,
+      "label": "第四条",
+      "text": "第四条 公司法第一百五十一条规定的180日以上连续持股期间，应为股东向人民法院提起诉讼时，已期满的持股时间；规定的合计持有公司百分之一以上股份，是指两个以上股东持股份额的合计。\n",
+      "versionId": "6d39e218236347ab070a12dd2762c776e68f87ce702d272674d7a9164975bae7",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（一）》第四条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/6135.html"
+    },
+    {
+      "number": 5,
+      "label": "第五条",
+      "text": "第五条 人民法院对公司法实施前已经终审的案件依法进行再审时，不适用公司法的规定。\n",
+      "versionId": "3372c5ad8f14ca753111b62424d110a73f1e163d25ffcbcc1e626a58a4152c0f",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（一）》第五条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/6135.html"
+    },
+    {
+      "number": 6,
+      "label": "第六条",
+      "text": "第六条 本规定自公布之日起实施。\n",
+      "versionId": "81fc9ac622cce9402dd7fdea81345d5c8a31d2ffe03ad16c242e43a7252d0886",
+      "status": "draft",
+      "basis": "《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（一）》第六条",
+      "sourceUrl": "https://www.court.gov.cn/zixun/xiangqing/6135.html"
+    }
+  ]
+}

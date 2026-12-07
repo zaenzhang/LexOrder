@@ -257,6 +257,7 @@ function workspaceToolPath(method: string, pathname: string): string | null {
     if (route === "evidence/catalog") {
       return method === "GET" ? decodeURIComponent(lexorder[1]) : null;
     }
+    if (/^evidence\/export(?:\/[^/]+)?$/.test(route) && method === "GET") return decodeURIComponent(lexorder[1]);
     if (route === "chronology") {
       return method === "GET" ? decodeURIComponent(lexorder[1]) : null;
     }
@@ -272,7 +273,7 @@ function workspaceToolPath(method: string, pathname: string): string | null {
     const allowed = /^(?:legal-context|matter-facts|evidence)$/.test(route) ? method === "GET" || method === "PUT"
       : /^(?:document-templates|drafting-lookups|review-packs|ledger)$/.test(route) ? method === "GET"
       : route === "service-records" ? method === "GET" || method === "POST"
-      : /^(?:evidence\/export|document-draft|document-restyle|review-packs\/import|sms\/parse|express\/track|sessions\/[^/]+\/cite-check)$/.test(route) && method === "POST";
+      : /^(?:evidence\/export|document-draft|document-markdown|document-restyle|review-packs\/import|sms\/parse|express\/track|sessions\/[^/]+\/cite-check)$/.test(route) && method === "POST";
     return allowed ? decodeURIComponent(lexorder[1]) : null;
   }
   const deadline = method === "POST"

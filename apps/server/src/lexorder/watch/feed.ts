@@ -7,6 +7,8 @@ import { calendarStore, type CalendarStore } from "../../calendar/store.js";
 import { projectSyncStore } from "../../project-sync-store.js";
 import type { ServerConfig, WorkspaceInfo } from "../../types.js";
 import { listCaseDates } from "../deadlines/candidates.js";
+import { readLegalContext } from "../legal-context-store.js";
+import { jurisdictionLabel } from "../multi-jurisdiction-schema.js";
 import { projectLexorderPath, readJson } from "../json-store.js";
 import { listServiceRecords } from "../service-records/store.js";
 import { listCourtSms, listCourtSmsCandidates } from "../sms/suggestions.js";
@@ -19,7 +21,7 @@ const dayMs = 86_400_000;
 const eventSchema = z.object({
   id: z.string(),
   workspaceId: z.string().nullable(),
-  kind: z.enum(["deadline", "sms", "service", "calendar", "external"]),
+  kind: z.enum(["deadline", "sms", "service", "calendar", "external", "legal-context"]),
   title: z.string(),
   occurredAt: z.iso.datetime({ offset: true }),
   detail: z.string().optional(),
@@ -292,14 +294,38 @@ async function readTodayCandidates(workspace: WorkspaceInfo, through: string, st
   return entries;
 }
 
+async function readContextEvents(workspace: WorkspaceInfo) {
+  try {
+    const context = await readLegalContext(workspace.path);
+    const label = (value: string | null) => value ? jurisdictionLabel(value) : "未设置";
+    return {
+      events: context.history.map(change => draftFeedEvent({
+        id: `legal-context:${workspace.id}:${change.at}`,
+        workspaceId: workspace.id,
+        kind: "legal-context",
+        title: "案件法域设置已更新",
+        occurredAt: change.at,
+        detail: change.from === change.to
+          ? "法院地未变，准据法、参考法域、受理机关或法律基准日等设置已更新。请打开案件法域查看当前设置。"
+          : `法院地由「${label(change.from)}」改为「${label(change.to)}」。既有期限和文书保留，请核对受影响的记录。`,
+        basis: [],
+      })),
+      notes: [],
+    };
+  } catch {
+    return { events: [], notes: ["案件法域变更记录暂时无法读取，其他动态仍可查看。请检查案件法域设置后刷新。"] };
+  }
+}
+
 async function matterOverview(
   config: ServerConfig, workspace: WorkspaceInfo, now: number, today: string, through: string, includeCandidates = false,
 ) {
-  const [sms, records, state, calendar] = await Promise.all([
+  const [sms, records, state, calendar, legalContext] = await Promise.all([
     listCourtSms(workspace),
     listServiceRecords(workspace.path),
     watchStatePath(workspace.path).then(readWatchState),
     readWatchDeadlines(config, workspace, today, through),
+    readContextEvents(workspace),
   ]);
   const reminders = new Map(state.events.filter(event => event.kind === "deadline").map(event => [event.id, event]));
   const active = calendar.entries.filter(entry => watchDateKey(entry.date) >= addDays(today, -recentDays)).map(entry => {
@@ -316,10 +342,10 @@ async function matterOverview(
     feed: {
       events: recentWatchEvents([
         ...state.events.filter(event => event.kind !== "deadline"), ...active, ...calendarEvents,
-        ...sms.map(record => smsWatchEvent(workspace.id, record)), ...serviceEvents,
+        ...sms.map(record => smsWatchEvent(workspace.id, record)), ...serviceEvents, ...legalContext.events,
       ], now),
       lastCheckedAt: state.lastCheckedAt,
-      notes: state.notes,
+      notes: [...state.notes, ...legalContext.notes],
     },
     deadlines: calendar.entries.map(({ item: _item, ...entry }): TodayEntry => entry),
     candidates: includeCandidates && calendar.store ? await readTodayCandidates(workspace, through, calendar.store) : [],

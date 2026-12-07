@@ -8,10 +8,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { t } from "@/i18n";
-import { downloadEvidenceCatalog, evidenceQueryKey, exportEvidence, getEvidence, putEvidence } from "./evidence-client";
+import { downloadEvidenceCatalog, evidenceQueryKey, exportEvidence, getEvidence, getLatestEvidenceExport, putEvidence } from "./evidence-client";
 import { EvidenceFilePicker } from "./evidence-file-picker";
 import { ClaimEvidencePanel } from "./claim-evidence-panel";
 import { OfficeConvertButton, type OfficeConverter } from "./office-convert";
@@ -26,6 +27,7 @@ type EditorState = {
   savedList: EvidenceList;
   items: EvidenceItem[];
   pageNumberPosition: EvidenceList["pageNumberPosition"];
+  includeSeparators: boolean;
   latestBundle: EvidenceView["latestBundle"];
   sources: EvidenceView["sources"];
   sourcesVerified: boolean;
@@ -34,6 +36,7 @@ type EditorState = {
 
 function hasChanges(state: EditorState): boolean {
   return state.pageNumberPosition !== state.savedList.pageNumberPosition
+    || state.includeSeparators !== (state.savedList.includeSeparators === true)
     || JSON.stringify(state.items) !== JSON.stringify(state.savedList.items);
 }
 
@@ -53,6 +56,7 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
 }) {
   const [state, setState] = useState<EditorState>(() => ({
     savedList: view.list, items: view.list.items, pageNumberPosition: view.list.pageNumberPosition,
+    includeSeparators: view.list.includeSeparators === true,
     latestBundle: view.latestBundle, sources: view.sources, sourcesVerified: true, externalRevision: null,
   }));
   const [operation, setOperation] = useState<"saving" | "exporting" | "catalog" | null>(null);
@@ -63,9 +67,22 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
   const form = useRef<HTMLFormElement>(null);
   const reorderHelpId = useId();
   const sectionId = useId();
+  const completedExport = useRef(view.latestBundle?.exportId);
   const queries = useQueryClient();
   const queryKey = evidenceQueryKey(client, workspaceId);
-  const busy = operation !== null || refreshing;
+  const jobKey = [...queryKey, "export-job"];
+  const jobs = useQuery({
+    queryKey: jobKey,
+    queryFn: ({ signal }) => getLatestEvidenceExport(client, workspaceId, signal),
+    enabled: active,
+    refetchInterval: query => {
+      const status = query.state.data?.status;
+      return active && (status === "queued" || status === "running") ? 750 : false;
+    },
+  });
+  const exportJob = jobs.data;
+  const progress = exportJob?.status === "running" ? exportJob.progress : null;
+  const busy = operation !== null || refreshing || exportJob?.status === "queued" || exportJob?.status === "running";
   const dirty = hasChanges(state);
   useEffect(() => {
     setState(current => {
@@ -77,10 +94,29 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
         externalRevision: view.list.revision === current.savedList.revision ? null : view.list.revision,
       } : {
         savedList: view.list, items: view.list.items, pageNumberPosition: view.list.pageNumberPosition,
+        includeSeparators: view.list.includeSeparators === true,
         latestBundle: view.latestBundle, sources: view.sources, sourcesVerified: true, externalRevision: null,
       };
     });
   }, [view, viewUpdatedAt]);
+  useEffect(() => {
+    if (exportJob?.status !== "complete" || completedExport.current === exportJob.id) return;
+    completedExport.current = exportJob.id;
+    const { bundle: latestBundle } = exportJob;
+    setState(current => current.latestBundle && current.latestBundle.createdAt >= latestBundle.createdAt
+      ? current : { ...current, latestBundle, sourcesVerified: false });
+    setNotice(t("lexorder.evidence.exported", { revision: latestBundle.listRevision }));
+    void queries.invalidateQueries({ queryKey: ["project-files", workspaceId] });
+    void queries.invalidateQueries({ queryKey: ["workspace-files", workspaceId] });
+    const key = evidenceQueryKey(client, workspaceId);
+    void queries.cancelQueries({ queryKey: key, exact: true }).then(() => queries.fetchQuery({
+      queryKey: key,
+      queryFn: ({ signal }) => getEvidence(client, workspaceId, signal),
+      staleTime: 0,
+    })).catch((failure: unknown) => {
+      setError(t("lexorder.evidence.source_refresh_failed") + (failure instanceof Error ? ` ${failure.message}` : ""));
+    });
+  }, [client, exportJob, queries, workspaceId]);
 
   const updateItem = (id: string, patch: Partial<EvidenceItem>) => {
     setState(current => ({ ...current, items: current.items.map(item => item.id === id ? { ...item, ...patch } : item) }));
@@ -105,16 +141,20 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
   const addFiles = (entries: LegalworkWorkspaceDirectoryEntry[]) => {
     setState(current => ({ ...current, items: [...current.items, ...entries.filter(entry => !current.items.some(item => item.path === entry.path))
       .map(entry => ({ id: crypto.randomUUID(), path: entry.path, name: entry.name.replace(/\.[^.]+$/, ""),
-        source: "", purpose: "", isOriginal: false, group: "" }))] }));
+        source: "", purpose: "", isOriginal: false, group: "", generatedByAi: false }))] }));
     setNotice(null);
   };
   const persist = async (): Promise<EvidenceList> => {
     if (!dirty) return state.savedList;
     const savedList = await putEvidence(client, workspaceId, {
       revision: state.savedList.revision, items: state.items, pageNumberPosition: state.pageNumberPosition,
+      includeSeparators: state.includeSeparators,
     });
     await queries.cancelQueries({ queryKey, exact: true });
-    setState(current => ({ ...current, savedList, items: savedList.items, pageNumberPosition: savedList.pageNumberPosition, externalRevision: null }));
+    setState(current => ({
+      ...current, savedList, items: savedList.items, pageNumberPosition: savedList.pageNumberPosition,
+      includeSeparators: savedList.includeSeparators === true, externalRevision: null,
+    }));
     void queries.invalidateQueries({ queryKey, exact: true });
     return savedList;
   };
@@ -132,17 +172,9 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
     setOperation("exporting"); setError(null); setNotice(null);
     try {
       const saved = await persist();
-      const latestBundle = await exportEvidence(client, workspaceId, saved.revision);
-      await queries.cancelQueries({ queryKey, exact: true });
-      setState(current => ({ ...current, latestBundle, sourcesVerified: false }));
-      setNotice(t("lexorder.evidence.exported", { revision: latestBundle.listRevision }));
-      void queries.invalidateQueries({ queryKey: ["project-files", workspaceId] });
-      void queries.invalidateQueries({ queryKey: ["workspace-files", workspaceId] });
-      try {
-        await queries.fetchQuery({ queryKey, queryFn: ({ signal }) => getEvidence(client, workspaceId, signal), staleTime: 0 });
-      } catch (failure) {
-        setError(t("lexorder.evidence.source_refresh_failed") + (failure instanceof Error ? ` ${failure.message}` : ""));
-      }
+      const job = await exportEvidence(client, workspaceId, saved.revision);
+      await queries.cancelQueries({ queryKey: jobKey, exact: true });
+      queries.setQueryData(jobKey, job);
     } catch (failure) { setError(requestError(failure, "lexorder.evidence.export_failed")); }
     finally { setOperation(null); }
   };
@@ -153,8 +185,9 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
     if (busy || !bundle) return;
     setOperation("catalog"); setError(null); setNotice(null);
     try {
-      await downloadEvidenceCatalog(client, workspaceId, format, bundle.exportId);
-      setNotice(`已按上次合订本的页码映射下载 ${format === "xlsx" ? "Excel" : "Word"} 目录（清单修订 ${bundle.listRevision}）。`);
+      const warnings = await downloadEvidenceCatalog(client, workspaceId, format, bundle.exportId);
+      const downloaded = `已按上次合订本的页码映射下载 ${format === "xlsx" ? "Excel" : "Word"} 目录（清单修订 ${bundle.listRevision}）。`;
+      setNotice(warnings?.length ? `${downloaded} ${t("lexorder.drafting.label_missing")}` : downloaded);
     } catch (failure) { setError(requestError(failure, "lexorder.evidence.export_failed")); }
     finally { setOperation(null); }
   };
@@ -204,6 +237,7 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
         <p role="alert" className="text-sm text-destructive">{t("lexorder.evidence.external_change", { revision: state.externalRevision })}</p>
         <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => {
           setState({ savedList: view.list, items: view.list.items, pageNumberPosition: view.list.pageNumberPosition,
+            includeSeparators: view.list.includeSeparators === true,
             latestBundle: view.latestBundle, sources: view.sources, sourcesVerified: true, externalRevision: null });
           setError(null); setNotice(null);
         }}>{t("lexorder.evidence.reload_saved")}</Button>
@@ -256,12 +290,20 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
           <SelectTrigger aria-label={t("lexorder.evidence.page_position")}><SelectValue /></SelectTrigger>
           <SelectContent>{positions.map(position => <SelectItem key={position.value} value={position.value}>{position.label}</SelectItem>)}</SelectContent>
         </Select>
+        <Label className="flex items-center gap-2">
+          <Checkbox checked={state.includeSeparators} disabled={busy} onCheckedChange={includeSeparators => {
+            setState(current => ({ ...current, includeSeparators }));
+            setNotice(null);
+          }} />
+          {t("lexorder.evidence.separators")}
+        </Label>
       </div>
       {bundle && <section className="space-y-3 rounded-xl border p-4" aria-label={t("lexorder.evidence.latest_output")}>
         <div className="space-y-1">
           <h3 className="text-sm font-medium">{t("lexorder.evidence.latest_output")}</h3>
           <p className="text-xs text-muted-foreground">{t("lexorder.evidence.output_revision", { revision: bundle.listRevision, pages: bundle.pageCount })}</p>
           <p className="text-xs text-muted-foreground">{t(!state.sourcesVerified ? "lexorder.evidence.sources_unverified" : outputCurrent ? "lexorder.evidence.output_current" : "lexorder.evidence.output_previous")}</p>
+          {!!bundle.warnings?.length && <p role="status" className="text-sm text-muted-foreground">{t("lexorder.drafting.label_missing")}</p>}
           {sourcesChanged && <p role="status" className="text-xs text-muted-foreground">来源已变化；仍可按上次合订本的页码映射下载目录。新顺序和新材料需要重新生成合订本。</p>}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -276,6 +318,18 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
       <div aria-live="polite" className="space-y-2">
         {dirty && <p className="text-xs text-muted-foreground">{t("lexorder.evidence.save_before_leaving")}</p>}
         {operation && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{operation === "catalog" ? "正在按上次页码映射导出目录…" : t(operation === "saving" ? "lexorder.evidence.saving" : "lexorder.evidence.exporting")}</p>}
+        {exportJob?.status === "queued" && <p role="status" className="text-sm text-muted-foreground">{t("lexorder.evidence.export_queued")}</p>}
+        {progress && <div className="space-y-2 text-sm text-muted-foreground">
+          <p role="status">{t(`lexorder.evidence.export_${progress.stage}`)}
+            {progress.stage !== "writing" && ` ${progress.completed} / ${progress.total}`}
+          </p>
+          {progress.stage !== "writing" && <Progress aria-label={t(`lexorder.evidence.export_${progress.stage}`)} value={progress.completed} max={progress.total} />}
+        </div>}
+        {exportJob?.status === "failed" && <p role="alert" className="text-sm text-destructive">{exportJob.error.message}</p>}
+        {jobs.error && <div className="flex flex-wrap items-center gap-2">
+          <p role="alert" className="text-sm text-destructive">{requestError(jobs.error, "lexorder.evidence.export_progress_failed")}</p>
+          <Button type="button" variant="outline" size="sm" disabled={jobs.isFetching} onClick={() => void jobs.refetch()}>{t("workspace_files.try_again")}</Button>
+        </div>}
         {notice && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}
         {error && <p role="alert" className="break-all text-sm text-destructive">{error}</p>}
       </div>
