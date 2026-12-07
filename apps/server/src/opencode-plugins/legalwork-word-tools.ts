@@ -31,11 +31,11 @@ const WORD_TOOL_RULES = `Rules for word_* tools:
 - Every edit is normally applied as a tracked change (redline). Never claim you changed text silently; the user reviews and accepts each change in Word. If an edit result carries trackedChange: false with a warning, follow that warning.
 - Make the smallest exact-span edit that fulfills the request. Preserve surrounding wording, numbering, formatting and unrelated revisions. Explain your reasoning in chat; add document comments only when the user explicitly asks for comments.
 - word_run_code executes raw Office.js for anything the typed tools cannot do (formatting, styles, tables, headers/footers, sections). Prefer the typed tools when they fit; keep snippets small and return a compact summary.
-- If a tool answers "No Office pane is connected", tell the user to open the LegalWork pane in Word and retry.`;
+- If a tool answers "No Office pane is connected", tell the user to open the Lexorder pane in Word and retry.`;
 
 /** Always in the system prompt; a connected pane is reported as a reminder. */
 const WORD_TOOLS_INSTRUCTION = `## Microsoft Word document tools
-The user may have a Word document open either in LegalWork's in-app right sidebar or in the LegalWork pane inside Microsoft Word.
+The user may have a Word document open either in Lexorder's in-app right sidebar or in the Lexorder pane inside Microsoft Word.
 
 For an open/current document, try inapp_docx_read_document first. If it succeeds, stay in IN-APP LIVE mode and use only inapp_docx_* tools for that document. If it reports no matching in-app document, call word_read_document once. If that succeeds, stay in WORD LIVE mode and use only word_* tools. Only when both live surfaces are unavailable may you use the FILE backend for a workspace document. Never start with bash or the file pipeline for an unqualified request about the open document.
 
@@ -43,7 +43,7 @@ ${WORD_TOOL_RULES}`;
 
 /** Reported when a Word pane connects: switch to document-first behavior. */
 const wordModeInstruction = (documentUrl: string | null) => `## You are working inside Microsoft Word right now
-The user has the LegalWork pane open inside Microsoft Word with a document next to the chat. ${describeOpenDocument(documentUrl)} Behave accordingly:
+The user has the Lexorder pane open inside Microsoft Word with a document next to the chat. ${describeOpenDocument(documentUrl)} Behave accordingly:
 
 - Assume document-related requests refer to the open Word document. Read it with word_read_document before answering questions about "the document", "the contract", or similar.
 - An edit request that names no file is about the open document. "Rename X to Y", "change the date", "fix clause 4", "replace all X with Y" mean the document the user is looking at: go straight to the word_* tools. Do NOT grep the workspace for the text and do NOT treat it as a find-and-replace across files — that edits something the user cannot see and leaves the real document untouched.
@@ -51,7 +51,7 @@ The user has the LegalWork pane open inside Microsoft Word with a document next 
 - NON-NEGOTIABLE: edit the open document ONLY with the word_* tools (word_replace_text / word_insert_text / word_add_comment / word_run_code). They apply native tracked changes directly in the document the user is looking at. NEVER edit the open document through the file system: no docx-agent.mjs, no docx-redliner subagent, no bash/python on the .docx, and never a .redlined.docx or any other copy of it.
 - If the docx-edit skill or /edit-docx is invoked, follow its LIVE backend (the word_* tools) for the open document. Its FILE pipeline applies only to OTHER .docx files in the workspace that are not open in Word.
 - Keep edits minimal. Put rationale and unresolved questions in chat unless the user requested document comments. When asked to reply to an existing comment, use its native reply thread rather than adding a separate comment referring to an internal ID.
-- The user reviews your edits in Word itself (Review ribbon, accept/reject). Never tell them to open another file or the LegalWork viewer — the redlines are already in front of them.
+- The user reviews your edits in Word itself (Review ribbon, accept/reject). Never tell them to open another file or the Lexorder viewer — the redlines are already in front of them.
 - The chat is a narrow sidebar: keep replies short and skimmable. Lead with what you did or found, avoid wide tables and long headed sections, and do not paste large document excerpts back into the chat — the user can see the document.
 - After editing, summarize the redlines in one or two sentences and remind the user to review and accept or reject them in Word.`;
 
@@ -152,7 +152,7 @@ export default Plugin.define({
         if (pane === undefined) return null;
         return pane ? wordModeInstruction(pane.documentUrl) : "";
       },
-      cleared: "The LegalWork pane in Microsoft Word is no longer connected. Earlier Word reminders no longer apply; word_* tools are unavailable until the user opens the pane again.",
+      cleared: "The Lexorder pane in Microsoft Word is no longer connected. Earlier Word reminders no longer apply; word_* tools are unavailable until the user opens the pane again.",
     });
     await registerPrimaryContext(ctx, (event) => {
       event.system.push({ type: "text", text: WORD_TOOLS_INSTRUCTION });
@@ -171,7 +171,7 @@ export default Plugin.define({
       editor.add(nativeTool(ctx, {
         name: "word_read_document",
         description:
-          "Read the text of the Microsoft Word document currently open next to the LegalWork pane. Returns the document text (possibly truncated), its length, and the document URL. Use this before any edit so anchors are exact.",
+          "Read the text of the Microsoft Word document currently open next to the Lexorder pane. Returns the document text (possibly truncated), its length, and the document URL. Use this before any edit so anchors are exact.",
         schema: readDocumentArgs,
         async execute(args, context) {
           return callOfficeTool(context, "word_read_document", args);

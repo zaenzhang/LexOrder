@@ -101,7 +101,7 @@ async function requestJson(
   const url = serverUrl();
   const token = serverToken();
   if (!url || !token) {
-    return { ok: false, error: "LegalWork server connection is not configured for this engine." };
+    return { ok: false, error: "Lexorder server connection is not configured for this engine." };
   }
   const response = await fetch(`${url}${path}`, {
     method: options.method ?? "GET",
@@ -292,7 +292,7 @@ async execute(rawArgs: unknown, context: OpenCodeContext) {
         }
       }}));
 editor.add(nativeTool(ctx,{name:"legalwork_skill_list", outputSchema: nativeObjectOutput(z.object({ok:z.literal(true),skills:z.array(z.object({name:z.string(),description:z.string(),kind:z.string(),scope:z.string().optional()}).passthrough()),workflows:z.array(z.object({name:z.string(),description:z.string(),kind:z.string(),scope:z.string().optional()}).passthrough())}).passthrough()),description:
-        "List the skills and workflows installed in this LegalWork workspace, including the firm's shared library. Use before creating one to avoid duplicating an existing skill or workflow, or when the user asks what skills/workflows they have.",
+        "List the skills and workflows installed in this Lexorder workspace, including the firm's shared library. Use before creating one to avoid duplicating an existing skill or workflow, or when the user asks what skills/workflows they have.",
 schema: listArgs,
 async execute(_rawArgs: unknown, context: OpenCodeContext) {
         try {
