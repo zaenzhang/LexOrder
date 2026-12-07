@@ -123,6 +123,7 @@ export const lexorderP6Zh = {
   "lexorder.p6.watch.service": "送达",
   "lexorder.p6.watch.calendar": "日历",
   "lexorder.p6.watch.external": "外部案件信息",
+  "lexorder.p6.watch.legal-context": "法域变更",
 };
 
 export type LexorderP6CopyKey = keyof typeof lexorderP6Zh;

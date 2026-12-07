@@ -23,6 +23,7 @@ import {
   RedactionApplyRequestSchema, RedactionPreviewRequestSchema, RedactionRestoreRequestSchema,
 } from "../lexorder/redaction/schema.js";
 import { randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import { CourtFeeInputSchema } from "../lexorder/calc/court-fee.js";
 import { LateInterestInputSchema } from "../lexorder/calc/late-interest.js";
 import { CnDeadlineRequestSchema } from "../lexorder/deadlines/service.js";
@@ -42,7 +43,7 @@ import {
   ReferenceQuerySchema,
 } from "../lexorder/arbitration/reference-data.js";
 import { MatterFactsPatchSchema } from "@legalwork/types/lexorder-matter";
-import { EvidenceListWriteSchema } from "@legalwork/types/lexorder-evidence";
+import { EvidenceExportJobSchema, EvidenceListWriteSchema } from "@legalwork/types/lexorder-evidence";
 import { StatuteLookupSchema, StatuteVerifySchema } from "../lexorder/statute-library.js";
 import { registerAppStateReminders } from "./native-app-state-reminders.js";
 import { nativeTool, nativeToolSignal } from "./native-tool.js";
@@ -97,7 +98,7 @@ const matterOperation = z.object({
   update: MatterFactsPatchSchema.optional().describe("Omit to read. Set only fields that should change. parties replaces the list."),
 });
 const evidenceOperation = z.object({
-  update: EvidenceListWriteSchema.optional().describe("Omit to read the saved evidence list, last export and source status. To save, use the revision from the read result and replace items in the desired order. Removing an item never deletes its source file."),
+  update: EvidenceListWriteSchema.optional().describe("Omit to read the saved evidence list, last export and source status. To save, use the revision from the read result and replace items in the desired order. Set generatedByAi:true on each item whose name or purpose you substantially draft or rewrite. Preserve that flag on later edits. Removing an item never deletes its source file."),
 });
 
 async function caseDeadlinePath(context: OpenCodeContext) {
@@ -122,6 +123,11 @@ const documentDraftOperation = z.strictObject({
 const documentRestyleOperation = z.strictObject({
   sourcePath: z.string().min(1).describe("案件中的 DOCX 文件引用。"),
   styleId: draftingStyle.optional(),
+});
+const markdownDraftOperation = z.strictObject({
+  draftId: z.uuid().describe("从 lexorder_document_templates 获取；相同输入重试时复用。"),
+  content: z.string().min(1).max(1_048_576).describe("备忘正文，支持已有 YAML 文件头；按 UTF-8 计不超过 1 MiB。"),
+  generatedByAi: z.boolean().describe("助手实质起草或改写内容填 true；仅保存律师自写内容填 false。"),
 });
 
 export default Plugin.define({
@@ -259,8 +265,22 @@ export default Plugin.define({
         description: "从已保存的证据清单修订和同一次材料快照生成连续页码、书签 PDF 合订本，以及可编辑中文 Word 和 Excel 目录。三个文档共享实际页码映射；返回文件路径、材料摘要和逐页对应，保留历史导出与原件。",
         schema: z.strictObject({ revision: z.number().int().nonnegative().describe("Revision of the saved list returned by lexorder_evidence_list.") }),
         permission: "domain",
-        execute: (input, context) => toolResult(async () =>
-          request("POST", await casePath(context) + "/evidence/export", input, context, 300_000)),
+        execute: (input, context) => toolResult(async () => {
+          const path = await casePath(context) + "/evidence/export";
+          const result = await request("POST", path, input, context);
+          if (!result.ok) return result;
+          let job = EvidenceExportJobSchema.parse(result.referenceData);
+          const signal = nativeToolSignal(300_000, context);
+          while (job.status === "queued" || job.status === "running") {
+            await delay(750, undefined, { signal });
+            const progress = await request("GET", path + "/" + encodeURIComponent(job.id), undefined, context);
+            if (!progress.ok) return progress;
+            job = EvidenceExportJobSchema.parse(progress.referenceData);
+          }
+          return job.status === "complete"
+            ? { ok: true, referenceData: job.bundle }
+            : { ok: false, referenceData: job.error };
+        }),
       }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_evidence_catalog",
@@ -390,6 +410,14 @@ export default Plugin.define({
         permission: "domain",
         execute: (input, context) => toolResult(async () =>
           request("POST", await casePath(context) + "/document-draft", input, context)),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_markdown_draft",
+        description: "将法律备忘保存为当前案件文书文件夹中的 Markdown 草稿，处理隐式标识及回读。向用户展示返回的文件路径、message 和 warnings。",
+        schema: markdownDraftOperation,
+        permission: "domain",
+        execute: (input, context) => toolResult(async () =>
+          request("POST", await casePath(context) + "/document-markdown", input, context)),
       }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_document_restyle",

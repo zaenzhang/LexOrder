@@ -1,9 +1,11 @@
 import { expect, spyOn, test } from "bun:test";
-import type { EvidenceBundleMap } from "@legalwork/types/lexorder-evidence";
+import { EvidenceBundleMapSchema, type EvidenceBundleMap } from "@legalwork/types/lexorder-evidence";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PDFDocument } from "pdf-lib";
+import { strFromU8, unzipSync } from "fflate";
+import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, PageSizes, decodePDFRawStream } from "pdf-lib";
+import { readAigcLabel } from "../aigc-label/readback.js";
 import { buildEvidencePdf } from "./bundle.js";
 import { readEvidenceBundleMap } from "./bundle-map.js";
 import { renderEvidenceCatalog } from "./catalog-export.js";
@@ -13,7 +15,8 @@ import {
   assertEvidenceExportItems, assertEvidenceOutputBytes, assertEvidenceReferencedBytes,
 } from "./export-budget.js";
 import type { EvidenceSourceSnapshot } from "./sources.js";
-import { exportEvidence, writeEvidenceList } from "./store.js";
+import { readEvidenceExport, readLatestEvidenceExport, startEvidenceExport } from "./export-jobs.js";
+import { writeEvidenceList } from "./store.js";
 
 const createdAt = "2026-12-07T00:00:00.000Z";
 
@@ -51,6 +54,74 @@ test("ordinary repeated references retain their own contiguous pages and evidenc
     ["one", 1, 2], ["two", 3, 4],
   ]);
   expect(bundle.entries[1].pages).toEqual([{ sourcePage: 1, bundlePage: 3 }, { sourcePage: 2, bundlePage: 4 }]);
+});
+
+test("separator numbering, bookmarks and both catalogs agree on three source ranges", async () => {
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0uUAAAAASUVORK5CYII=", "base64");
+  const sources = [
+    source(await blankPdf(2), "one"),
+    source(png, "two", "png"),
+    source(await blankPdf(1), "three"),
+  ];
+  sources[2].item.path = "另一份合成材料.pdf";
+  const bundle = await buildEvidencePdf(sources, "right", createdAt, { includeSeparators: true });
+  const map = EvidenceBundleMapSchema.parse({ ...catalogMap(7), entries: bundle.entries });
+  expect(map.entries.map(entry => [entry.separatorPage, entry.startPage, entry.endPage, entry.pageCount])).toEqual([
+    [1, 2, 3, 2], [4, 5, 5, 1], [6, 7, 7, 1],
+  ]);
+  expect(map.entries.map(entry => entry.pages)).toEqual([
+    [{ sourcePage: 1, bundlePage: 2 }, { sourcePage: 2, bundlePage: 3 }],
+    [{ sourcePage: 1, bundlePage: 5 }],
+    [{ sourcePage: 1, bundlePage: 7 }],
+  ]);
+  expect(EvidenceBundleMapSchema.safeParse({
+    ...map, entries: [map.entries[0], { ...map.entries[1], separatorPage: 3 }, map.entries[2]],
+  }).success).toBe(false);
+
+  const pdf = await PDFDocument.load(bundle.bytes);
+  const pages = pdf.getPages();
+  expect(pages).toHaveLength(7);
+  for (const [index, page] of pages.entries()) {
+    const contents = page.node.lookup(PDFName.of("Contents"), PDFArray);
+    const operations = strFromU8(decodePDFRawStream(contents.lookup(contents.size() - 1, PDFRawStream)).decode());
+    const number = Buffer.from(String(index + 1)).toString("hex");
+    expect(operations).toContain(`<${number}> Tj`);
+  }
+  for (const page of [pages[0], pages[3], pages[4], pages[5]]) {
+    expect([page.getWidth(), page.getHeight()]).toEqual(PageSizes.A4);
+  }
+  const outlines = pdf.catalog.lookup(PDFName.of("Outlines"), PDFDict);
+  let bookmark = outlines.lookup(PDFName.of("First"), PDFDict);
+  for (const [index, entry] of map.entries.entries()) {
+    expect(bookmark.lookup(PDFName.of("Title"), PDFHexString).decodeText()).toBe(entry.name);
+    expect(bookmark.lookup(PDFName.of("Dest"), PDFArray).get(0)).toEqual(pages[entry.startPage - 1].ref);
+    if (index + 1 < map.entries.length) bookmark = bookmark.lookup(PDFName.of("Next"), PDFDict);
+  }
+
+  const word = strFromU8(unzipSync(renderEvidenceCatalog(map).bytes)["word/document.xml"]);
+  const excel = unzipSync(renderEvidenceCatalogXlsx(map));
+  const summary = strFromU8(excel["xl/worksheets/sheet1.xml"]);
+  const pagesSheet = strFromU8(excel["xl/worksheets/sheet2.xml"]);
+  for (const catalog of [word, summary]) {
+    expect(catalog).toContain("合订本共 7 页。合订本总页数含隔页，目录仅列证据正文页。");
+    for (const range of ["2—3", "5", "7"]) expect(catalog).toContain(`>${range}<`);
+  }
+  for (const [index, page] of [2, 3, 5, 7].entries()) {
+    expect(pagesSheet).toContain(`r="F${index + 2}" t="inlineStr" s="0"><is><t xml:space="preserve">${page}</t>`);
+  }
+});
+
+test("Word evidence catalogs only mark AI-written entries, and keep the readable file if marking fails", () => {
+  const mechanical = catalogMap(1);
+  const input = { ...mechanical, entries: [{ ...mechanical.entries[0], generatedByAi: true }] };
+  expect(readAigcLabel(renderEvidenceCatalog(mechanical).bytes)).toBeNull();
+  const labeled = renderEvidenceCatalog(input);
+  expect(labeled.warnings).toEqual([]);
+  expect(readAigcLabel(labeled.bytes)?.ProduceID).toBe(input.exportId);
+  const failed = renderEvidenceCatalog({ ...input, exportId: "" });
+  expect(failed.warnings).toEqual(["标识未写入"]);
+  expect(unzipSync(failed.bytes)["word/document.xml"]).toBeDefined();
+  expect(readAigcLabel(failed.bytes)).toBeNull();
 });
 
 test("repeated cached PDF references may exactly fill the page budget", async () => {
@@ -128,25 +199,51 @@ test("actual mapping row counts cannot bypass the saved-map page budget", () => 
   }
 });
 
-test("a rejected repeat export preserves the previously published files and latest map", async () => {
+async function awaitExport(workspace: { path: string }, id: string) {
+  const deadline = Date.now() + 4000;
+  for (;;) {
+    const job = await readEvidenceExport(workspace, id);
+    if (job.status === "complete" || job.status === "failed") return job;
+    if (Date.now() >= deadline) throw new Error("Synthetic export did not finish in time");
+    await Bun.sleep(20);
+  }
+}
+
+test("a worker export can be polled and separator budget failure preserves previous outputs", async () => {
   const root = await mkdtemp(join(tmpdir(), "lexorder-fixsec01-"));
   const workspace = { path: root };
   try {
     await writeFile(join(root, "合成材料.pdf"), await blankPdf(1));
     const first = await writeEvidenceList(workspace, {
-      revision: 0, pageNumberPosition: "center", items: [source(new Uint8Array(), "one").item],
+      revision: 0, pageNumberPosition: "center", items: [{ ...source(new Uint8Array(), "one").item, generatedByAi: true }],
     });
-    const previous = await exportEvidence(workspace, first.revision);
+    const [submitted, sameRevision] = await Promise.all([
+      startEvidenceExport(workspace, first.revision),
+      startEvidenceExport(workspace, first.revision),
+    ]);
+    expect(submitted.status).toBe("queued");
+    expect(sameRevision.id).toBe(submitted.id);
+    expect((await readLatestEvidenceExport(workspace))?.id).toBe(submitted.id);
+    await expect(readEvidenceExport({ path: join(root, "另一案件") }, submitted.id)).rejects.toMatchObject({ status: 404 });
+    const complete = await awaitExport(workspace, submitted.id);
+    expect(complete.status).toBe("complete");
+    if (complete.status !== "complete") throw new Error(JSON.stringify(complete.error));
+    const previous = complete.bundle;
     const previousPdf = await readFile(join(root, previous.pdfPath));
     const previousCatalog = await readFile(join(root, previous.catalogPath));
     const previousMap = await readFile(join(root, previous.mapPath));
-    await writeFile(join(root, "合成材料.pdf"), await blankPdf(MAX_EVIDENCE_EXPORT_PAGES / 2 + 1));
+    expect(previous.entries[0].generatedByAi).toBe(true);
+    expect(readAigcLabel(previousCatalog)?.ProduceID).toBe(previous.exportId);
+    await writeFile(join(root, "合成材料.pdf"), await blankPdf(MAX_EVIDENCE_EXPORT_PAGES / 2));
     const next = await writeEvidenceList(workspace, {
-      revision: first.revision, pageNumberPosition: "center",
+      revision: first.revision, pageNumberPosition: "center", includeSeparators: true,
       items: [source(new Uint8Array(), "one").item, source(new Uint8Array(), "two").item],
     });
-    await expect(exportEvidence(workspace, next.revision))
-      .rejects.toMatchObject({ status: 413, code: "lexorder_evidence_page_limit" });
+    expect(next.items[0].generatedByAi).toBe(true);
+    const overflow = await startEvidenceExport(workspace, next.revision);
+    expect(await awaitExport(workspace, overflow.id)).toMatchObject({
+      status: "failed", error: { code: "lexorder_evidence_page_limit" },
+    });
     expect(await readEvidenceBundleMap(workspace)).toEqual(previous);
     expect(await readdir(join(root, "证据导出"))).toEqual([previous.exportId]);
     expect(await readFile(join(root, previous.pdfPath))).toEqual(previousPdf);

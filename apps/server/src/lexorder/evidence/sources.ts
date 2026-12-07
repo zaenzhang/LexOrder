@@ -79,7 +79,9 @@ async function sourceSnapshot(path: string, name: string, remainingBytes: number
 }
 
 /** Freeze each physical source once; repeated references reuse its bytes and digest. */
-export async function snapshotEvidenceSources(workspace: WorkspaceRoots, items: EvidenceItem[]): Promise<EvidenceSourceSnapshot[]> {
+export async function snapshotEvidenceSources(
+  workspace: WorkspaceRoots, items: EvidenceItem[], onRead?: (completed: number) => void,
+): Promise<EvidenceSourceSnapshot[]> {
   assertEvidenceExportItems(items.length);
   const versions = new Map<string, Awaited<ReturnType<typeof sourceSnapshot>>>();
   const result: EvidenceSourceSnapshot[] = [];
@@ -99,6 +101,7 @@ export async function snapshotEvidenceSources(workspace: WorkspaceRoots, items: 
       versions.set(key, version);
     }
     result.push({ item, kind: file.kind, ...version });
+    onRead?.(result.length);
   }
   return result;
 }
