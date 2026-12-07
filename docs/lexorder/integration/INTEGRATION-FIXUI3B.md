@@ -71,3 +71,33 @@
 | 编号 | 处理 | 交付状态 |
 | --- | --- | --- |
 | CW-01 | 新增筛选/分页外选中项上下文说明、返回到正确页的计算及仅用户动作触发的回焦；保留原 rowId 草稿和保存队列。 | 实现已新增，按本节接线后生效；未运行测试。 |
+
+
+## 仲裁机构：ARB-01、ARB-02
+
+### 已新增文件
+
+- `apps/app/src/lexorder/arbitration/forum-picker-ui3b.tsx`：保留原 `LegalForumPicker({ client, workspaceId })` 接口、查询 key、保存契约、自由输入和规则说明。
+
+实现差异：
+- ARB-01：弹层打开状态与编辑快照使用同一个状态对象。每次打开会创建独立的 `structuredClone` 编辑对象；保存回调只能关闭仍持有该对象的编辑会话。旧保存依旧执行原查询缓存更新和失效，不会关闭后开的会话，不新增关闭门槛。
+- ARB-02：读取失败、带缓存的刷新失败、成功但无可选机构分别说明；目录区常驻共享 Button 的“重新读取目录”，只调用 `institutions.refetch()`，读取中显示进度并防止重复读取。按钮在失败、重读、恢复成功之间保持同一节点，避免状态转换卸载聚焦按钮；机构/规则手填内容均不重置，目录外机构继续可保存。
+
+### 待集成接线（未改）
+
+在 `apps/app/src/react-app/domains/workspace/project-home.tsx` 的已有 import 中替换以下一行，调用点和 props 不变：
+
+```diff
+-import { LegalForumPicker } from "@/lexorder/arbitration/forum-picker";
++import { LegalForumPicker } from "@/lexorder/arbitration/forum-picker-ui3b";
+```
+
+这一个入口切换同时接入 ARB-01/ARB-02。原 `forum-picker.tsx` 不在本包修改；切换前应用仍执行旧实现。新实现完全保留原有关闭按钮在保存期间的 disabled 状态，也没有新增对 Dialog 的 X/Escape 关闭限制。
+
+### 人工复核步骤（未执行）
+
+1. 使用合成案件，将第一次保存响应延后；保存后经 X/Escape 关闭，重新打开并输入第二轮机构名称；完成第一轮响应，第二轮编辑仍打开，文字不变。
+2. 同一轮正常保存成功后应关闭弹层；缓存照常更新。改换服务器、凭据 scope、案件，原外层 key 仍隔离各上下文。
+3. 机构目录首次失败，手填机构与规则，点击“重新读取目录”；请求成功/失败均不覆盖手填内容，按钮在请求及结果切换时不卸载。成功空数组和仅 guidance 项均显示“目录中暂无可选机构”及重读按钮。
+4. 缓存目录背景刷新失败，显示上次目录说明；重读中按钮说明进度，保存流程不额外设确认。
+
