@@ -28,6 +28,12 @@ To update links, open the deadline, choose **Link records**, and select or desel
 
 The manual date entry is available without a calculation skill. **Entered manually** describes how a date was recorded; it is not a legal verification. Editing an imported or recurring entry preserves advanced properties that the simple dialog does not expose. Do not assume a date edit has rewritten an entire recurring series.
 
+## Save an event draft from chat
+
+In a project's chat, open the assistant's **Event draft** card and review the title, dates, times and time zone. Choose **Add to LegalWork calendar**. The action saves pending draft edits, adds the event to that project's Calendar and retains its time zone and chat link. **Added to LegalWork calendar** confirms the current draft version was saved.
+
+After editing a previously added draft, choose **Update LegalWork calendar** to update the same event. If the draft or calendar entry changed in another window, reload and review the latest values before trying again. If the calendar entry was deleted, restore it in Calendar before updating it from the draft.
+
 ## Ask the assistant to calculate a deadline
 
 Provide the jurisdiction/procedure, the triggering event and its date, the relevant source and any court or filing-time details. Ask the assistant to use an installed deadline skill, record its calculation and attach the source. For example: "Use the supported deadline skill to calculate this deadline from the attached service record. Ask for any missing facts and show the calculation before I review it."

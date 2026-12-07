@@ -65,7 +65,7 @@ export async function importMail(workspace: WorkspaceRoots, input: MailImportInp
     const originals = [original.original];
     const files: ImportFile[] = [original.file];
     const candidates: EvidenceItem[] = [];
-    const notes = ["原始邮件按完整 RFC822 字节保存；二进制附件仅还原 MIME 传输编码，不作文字、字符集或换行改写，摘要对应实际保存字节。", "发件人、主题和时间来自邮件头，未作发送身份、收件或真实性认证。",
+    const notes = ["完整原始 EML 按原字节保存；附件摘要对应实际保存副本，是否经过转换请查看逐附件字节状态和解析说明。", "发件人、主题和时间来自邮件头，未作发送身份、收件或真实性认证。",
       `本次解析版本：${MAIL_DERIVATION_VERSION}；解析说明和逐附件字节状态见 ${folder}/解析说明.json。`];
     if (previousImportId) notes.push(`这是旧导入 ${previousImportId} 的新派生版本。旧材料、律师编辑和证据清单均保留；旧解析器产生的附件不能据此认定为原字节。`);
     if (dateNote) notes.push(dateNote);

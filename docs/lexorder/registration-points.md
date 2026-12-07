@@ -871,3 +871,15 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | `docs/user-guide-zh/15-integrations.md` | 从原日历订阅能力表指向企业自建应用说明。 |
 
 沿用现有 host-owner 凭证管理与保管库；动作由案件页面手动触发，不增设后台定时器或助手工具。相关行为测试及真实平台联调边界见 INT4-REPORT。
+
+## LW-INT6 · 日历草稿恢复与 B4-01
+
+| 位置 | 修复内容 |
+| --- | --- |
+| `apps/server/src/routes/calendar.ts:126` | 恢复日历草稿状态/写入接口；复用原权限、可见性、案件和会话校验、文件锁与两层版本冲突；保留中国时区导入。 |
+| `packages/lexorder-mail-mcp/src/parse-source.ts:7` | 派生版本 v3；共用 attachmentBytes 将日历 MIME 的二进制解析结果也标为 converted，普通附件保持原字节路径。 |
+| `apps/server/src/lexorder/mail/import.ts:68` | 原信与附件副本的来源说明分开，逐附件记录转换状态。 |
+| `apps/server/src/lexorder/mail/materials.ts:142` | v2 日历附件只读提示与历史 legacy 标记；从原 EML 重提取到 v3 新目录，保留旧文件和人工编辑。 |
+| `docs/user-guide/calendar.md`、`docs/user-guide-zh/17-mail-wechat.md` | 聊天草稿保存操作、日历附件转换与旧版重新提取说明。 |
+
+日历修复恢复既有接口，不新增入口或确认流程；B4-01 两条邮件解析链继续复用固定 PostalMime 4.0.5 的共享 helper。相关真实存储/合成 EML 测试及边界见 INT4-REPORT。
