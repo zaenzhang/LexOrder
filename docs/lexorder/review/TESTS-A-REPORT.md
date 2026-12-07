@@ -37,6 +37,12 @@
 - B2-06 专门回归：`writeLegalForum` 与 `writeLegalContext` 交替更新保留对方字段；不带快照的独立补丁共用锁；同一 `expectedContext` 的并发保存只能一个成功，过期快照返回 409，重读后可恢复保存。
 - 静态核对：writer 基线 blob `69771b6685a4364e1d51cfde1dbb269abba183a2`、仲裁兼容入口 `c71693643b67b360f7e47180f1dbcc790fea5fa4`、目录实现 `e4339eba51c604c5a2bed3f2e3334730ea48b290`。测试恢复资源路径并清理临时数据；未运行。
 
+### P9AN · 群摘要（10 项）
+
+- 新增 `apps/server/src/lexorder/notify/digest.test.ts`：覆盖空摘要、匿名汇总不含案件文本、按通道主题过滤、北京时间/全天日期、24 小时默认窗口、30 天上限、截止点开区间/当前时刻闭区间、未来动态排除、换行与 mention 文本处理、中文/emoji 1800 字节预算及未读案件提示。
+- 采集测试替换案件 feed 读取器，核对仅访问传入案件集合、同根去重、不误取配置中的其他案件、单案失败不吞掉其他案件以及取消向上传递；每项测试恢复替身。
+- 静态核对 `digest.ts`、`watch/feed.ts` 的公开类型与实际筛选分支；未运行。
+
 ## 3. 以后统一运行的命令
 
 最终文件清单确定后追加精确命令。本任务没有执行这些命令。
@@ -46,6 +52,7 @@
 ```bash
 pnpm --dir apps/server exec bun test src/lexorder/billing/fee-arrangements.test.ts
 pnpm --filter legalwork-server test src/lexorder/arbitration/reference-data.test.ts src/lexorder/legal-context-store.test.ts
+pnpm --filter legalwork-server test src/lexorder/notify/digest.test.ts
 ```
 
 ## 4. 静态核对发现与边界
@@ -57,3 +64,4 @@ pnpm --filter legalwork-server test src/lexorder/arbitration/reference-data.test
 - 阶段 1：完成五模块现有测试盘点及覆盖缺口清单；先提交本报告。测试、类型检查、构建均未运行。下一步新增各模块测试。
 - 阶段 2：新增 P8 收费约定与应收 10 项测试，随本报告分段提交。测试、类型检查、构建均未运行；下一步继续票据/核销及其他模块。
 - 阶段 3：新增 P11ARB 资料目录 8 项及统一 writer 24 项测试，覆盖 B2-06 双入口并发与案件隔离，随报告提交。未运行；下一步继续多法域核引、通知、邮件/微信及收费余项。
+- 阶段 4：新增 P9AN 摘要 10 项测试，覆盖匿名、字节/时间边界及采集案件范围，随报告提交。未运行；下一步通知设置/传输以及其余模块。
