@@ -202,8 +202,9 @@ export function FeeArrangementsPanel({ client, workspaceId, view, onSaved }: {
   function choose(id: string) {
     if (!editors.some(editor => editor.id === id)) {
       const initial = view.state.arrangements.find(item => item.id === id);
-      if (!initial) return;
-      setEditors(current => [...current, { id, initial, generation: 0, stateRevision: view.state.revision, notice: "", refreshError: null }]);
+      if (id && !initial) return;
+      setEditors(current => [...current, { id, initial, generation: 0,
+        stateRevision: id ? view.state.revision : Math.max(view.state.revision, ...current.map(editor => editor.stateRevision)), notice: "", refreshError: null }]);
     }
     setSelected(id);
   }
@@ -219,17 +220,17 @@ export function FeeArrangementsPanel({ client, workspaceId, view, onSaved }: {
     const arrangement = result.state.arrangements.find(item => item.id === result.arrangementId);
     setEditors(current => current.map(editor => editor.id === id ? {
       ...editor,
-      initial: id ? arrangement ?? editor.initial : undefined,
+      id: result.arrangementId,
+      initial: arrangement ?? editor.initial,
       stateRevision: result.state.revision,
-      notice: `上次保存的收费约定${arrangement ? `“${arrangement.title}”` : ""}已记录。${id ? "后续修改尚需再次保存。" : "可以继续新建下一份收费约定。"}`,
+      notice: `上次保存的收费约定${arrangement ? `“${arrangement.title}”` : ""}已记录。后续修改尚需再次保存。`,
       refreshError: null,
     } : editor));
+    setSelected(current => current === id ? result.arrangementId : current);
     // Saving succeeded even when the subsequent read cannot refresh the billing view.
     try { await onSaved(); }
     catch (error) {
-      setEditors(current => current.map(editor => editor.id === id ? { ...editor, refreshError: error } : editor));
-    } finally {
-      if (!id) setEditors(current => current.map(editor => editor.id === id ? { ...editor, generation: editor.generation + 1 } : editor));
+      setEditors(current => current.map(editor => editor.id === result.arrangementId ? { ...editor, refreshError: error } : editor));
     }
   }
   const missingEditors = editors.filter(editor => editor.id && !view.state.arrangements.some(item => item.id === editor.id));

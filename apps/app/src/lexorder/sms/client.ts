@@ -39,6 +39,7 @@ export type SmsCandidate = {
   dedupeKey: string;
   status: "draft";
   state: "pending" | "registered";
+  calendarItemId?: string;
   reviewRequired: boolean;
   reviewReason: string | null;
   basis: string[];

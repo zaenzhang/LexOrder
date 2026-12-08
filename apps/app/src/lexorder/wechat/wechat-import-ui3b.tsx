@@ -46,7 +46,7 @@ function isScreenshot(file: File): boolean {
   return /\.(?:png|jpe?g)$/i.test(file.name);
 }
 
-function ImportPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProps) {
+function ImportPanel({ client, workspaceId, onOpenFile, onOpenChronology }: CorrespondenceCaseProps) {
   const queries = useQueryClient();
   const { state, read, update } = useRetainedCorrespondenceState<ImportState>(
     correspondenceQueryKey(client, "wechat-import-ui3b", workspaceId), emptyImport,
@@ -190,8 +190,8 @@ function ImportPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProp
         上次成功导入：{receipt.submitted.title.trim()}。
         {currentSaved ? "当前输入与该次已保存内容一致。" : "下方为上次成功结果，当前输入尚未取得新的成功回执。"}
       </p>
-      <CorrespondenceImportResultView key={receipt.result.importId} client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} result={receipt.result} />
-      {receipt.result.records.some(record => record.needsOcr) && <ScreenshotReextract key={receipt.result.importId} client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} result={receipt.result} />}
+      <CorrespondenceImportResultView key={"result:" + receipt.result.importId} client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} onOpenChronology={onOpenChronology} result={receipt.result} />
+      {receipt.result.records.some(record => record.needsOcr) && <ScreenshotReextract key={"reextract:" + receipt.result.importId} client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} onOpenChronology={onOpenChronology} result={receipt.result} />}
     </section>}
   </div>;
 }
@@ -229,7 +229,7 @@ function ScreenshotReextract(props: CorrespondenceCaseProps & { result: Correspo
       {state.pending ? t("lexorder.materials.ocr_working") : t("lexorder.materials.ocr_retry")}
     </Button>
     <ImportError error={state.error} />
-    {state.result && <CorrespondenceImportResultView {...props} result={state.result} />}
+    {state.result && <CorrespondenceImportResultView key={state.result.importId} {...props} result={state.result} />}
   </section>;
 }
 
@@ -255,8 +255,8 @@ function ChatImportHistory(props: CorrespondenceCaseProps) {
         {history.data?.nextCursor && <Button type="button" variant="ghost" onClick={() => setCursor(history.data.nextCursor ?? undefined)}>{t("lexorder.materials.history_more")}</Button>}
       </div>
       {saved.data && <>
-        <CorrespondenceImportResultView {...props} result={saved.data} />
-        {saved.data.records.some(record => record.needsOcr) && <ScreenshotReextract key={saved.data.importId} {...props} result={saved.data} />}
+        <CorrespondenceImportResultView key={"result:" + saved.data.importId} {...props} result={saved.data} />
+        {saved.data.records.some(record => record.needsOcr) && <ScreenshotReextract key={"reextract:" + saved.data.importId} {...props} result={saved.data} />}
       </>}
     </div>}
   </section>;
