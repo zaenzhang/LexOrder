@@ -20,7 +20,7 @@ OCR 用于读取扫描页面和图片。打开 **设置 → AI 提供商 → 文
 
 ## 2. 下载、切换本地模型
 
-1. 在 **设置 → 自定义 → 模型下载源** 选择 **官方**、**镜像**或**本地文件夹**，填写对应地址或目录并点 **保存**。
+1. 在 **设置 → AI 提供商 → 下载与离线导入** 选择 **官方**、**镜像**或**本地文件夹**，填写对应地址或目录并点 **保存**。
 2. 回到 **设置 → AI 提供商 → 文档识别提供商（OCR）**，在目标模型右侧菜单选择 **下载模型**。共享检测文件已下载且校验一致时会复用。
 3. 下载与准备完成后，模型状态变为 **就绪**。菜单中的 **测试样例**只发送应用内置的演示图像，用于检查能否返回文本，不是 40 页质量评测。
 4. 选择 **设为默认**，之后需要 OCR 的页面使用该模型。更换模型不会自动重新识别之前已经处理的材料。
@@ -142,7 +142,7 @@ python3.11 -m venv .venv-mineru-ocr
 | 033–036 | 营业执照字段样式 | 虚构企业字段与无效编码。 |
 | 037–040 | 传真件 | 二值化、噪点、缺线与低清晰度。 |
 
-手写样张由脚本定义笔画，不是真人笔迹；证件类只借用字段结构，不是可用证照。**整页字符准确率不能直接当作签名识别准确率、表格结构准确率或证件真实性判断。** 签名可能只占整页很少几个字，需同时查看它所在的图片区域和逐页输出。[样张说明与标准文本规则](https://github.com/zaenzhang/Lexorder-lw/blob/main/apps/server/resources/lexorder/ocr-samples/README.md)
+手写样张由脚本定义笔画，不是真人笔迹；证件类只借用字段结构，不是可用证照。**整页字符准确率不能直接当作签名识别准确率、表格结构准确率或证件真实性判断。** 签名可能只占整页很少几个字，需同时查看它所在的图片区域和逐页输出。[样张说明与标准文本规则](https://github.com/zaenzhang/LexOrder/blob/main/apps/server/resources/lexorder/ocr-samples/README.md)
 
 ### 重新生成样张
 
@@ -226,7 +226,7 @@ node scripts/lexorder/ocr-compare.mjs --model-dir "<已准备的 OCR models 目�
 - [PaddleX 基本服务部署](https://paddlepaddle.github.io/PaddleX/latest/zh/pipeline_deploy/serving.html)与 [PP-StructureV3 请求、响应格式](https://www.paddleocr.ai/latest/en/version3.x/pipeline_usage/PP-StructureV3.html)。
 - [MinerU 4.3.0 Python 入口](https://github.com/opendatalab/MinerU/blob/a42ef86cf9a92406685607ace87eb953891b1d16/mineru/parser/__init__.py)、[ParseResult.markdown 实现](https://github.com/opendatalab/MinerU/blob/a42ef86cf9a92406685607ace87eb953891b1d16/mineru/parser/base.py)与 [版本要求](https://github.com/opendatalab/MinerU/blob/a42ef86cf9a92406685607ace87eb953891b1d16/pyproject.toml)。
 - MinerU [进程内配置](https://github.com/opendatalab/MinerU/blob/a42ef86cf9a92406685607ace87eb953891b1d16/mineru/config.py)与 [可选 LLM 后处理](https://github.com/opendatalab/MinerU/blob/a42ef86cf9a92406685607ace87eb953891b1d16/mineru/backend/postprocess/llm_aided.py)。
-- [旧仓本机 MinerU 工作进程](https://github.com/zaenzhang/LexOrder/blob/main/tools/material-ocr/mineru-worker.py)，仅借鉴本机解析与临时文件处理，不把其不同的 HTTP 格式当作直接兼容。
+- [律迹 MinerU 版面服务适配脚本](https://github.com/zaenzhang/LexOrder/blob/main/apps/server/resources/lexorder/ocr/mineru-layout-server.py)，对应本章的启动命令与 `/layout-parsing` 请求格式。
 
 <!-- manual-navigation -->
 
