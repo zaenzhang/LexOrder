@@ -93,7 +93,6 @@ test("ten citations retain exact offsets and individual marks after reopening an
   const excel = await exportCiteWorkbench(root, sessionId, { ...query, format: "xlsx" });
   expect(word.fileName).toBe("合成文书-核引清单-2026-12-07.docx");
   expect(excel.fileName).toBe("合成文书-核引清单-2026-12-07.xlsx");
-  expect(zipPart(excel.base64, "xl/worksheets/sheet1.xml")).not.toContain("旧报告未记录输入版本");
   const doc = new DOMParser().parseFromString(zipPart(word.base64, "word/document.xml"), "application/xml");
   const wordRows = Array.from(doc.getElementsByTagNameNS(wordNs, "tr"));
   const sheet = new DOMParser().parseFromString(zipPart(excel.base64, "xl/worksheets/sheet2.xml"), "application/xml");
@@ -110,6 +109,23 @@ test("ten citations retain exact offsets and individual marks after reopening an
     expect(spreadsheetCells[26].textContent).toBe(`=合成备注 ${index + 1} <&>`);
     expect(spreadsheetCells[26].getAttribute("t")).toBe("inlineStr");
   }
+});
+
+const exportFormats: ("docx" | "xlsx")[] = ["docx", "xlsx"];
+test.each(exportFormats)("a %s workbench export discloses the missing input version without inventing a fingerprint", async format => {
+  const view = await runCiteWorkbench(root, sessionId, textInput());
+  if (!view.result) throw new Error("Expected a saved report");
+  const { document, report } = view.result;
+  expect(report.inputSnapshot).toBeUndefined();
+  const exported = await exportCiteWorkbench(root, sessionId, { documentId: document.id, reportId: report.id, format });
+  const part = format === "docx" ? "word/document.xml" : "xl/worksheets/sheet1.xml";
+  const element = new DOMParser().parseFromString(zipPart(exported.base64, part), "application/xml").documentElement;
+  if (!element) throw new Error("Expected an exported XML document");
+  const summary = element.textContent;
+  expect(summary).toContain("未记录输入版本，不能据此认定当前文书已经核对。");
+  expect(summary).toContain(report.id);
+  expect(summary).not.toContain("输入 SHA-256");
+  expect(summary).not.toContain(document.id);
 });
 
 test("a stale rerun, mark or export cannot affect a newer report", async () => {

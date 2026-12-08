@@ -40,7 +40,7 @@ function paragraph(value: string, style = "Normal"): string {
 
 function wordPackage(matter: MatterFacts, events: ChronologyEvent[], revision: number, createdAt: string, warnings: string[]): Uint8Array {
   const widths = [1800, 5000, 5100, 2670];
-  const row = (cells: string[], header = false) => `<w:tr>${header ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}${cells.map((cell, index) =>
+  const row = (cells: string[], header = false) => `<w:tr><w:trPr><w:cantSplit/>${header ? "<w:tblHeader/>" : ""}</w:trPr>${cells.map((cell, index) =>
     `<w:tc><w:tcPr><w:tcW w:w="${widths[index]}" w:type="dxa"/></w:tcPr>${paragraph(cell)}</w:tc>`,
   ).join("")}</w:tr>`;
   const table = `<w:tbl><w:tblPr><w:tblW w:w="14570" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map(edge => `<w:${edge} w:val="single" w:sz="4" w:color="808080"/>`).join("")}</w:tblBorders></w:tblPr><w:tblGrid>${widths.map(width => `<w:gridCol w:w="${width}"/>`).join("")}</w:tblGrid>${row(["日期", "事件", "出处", "取舍与备注"], true)}${events.map((event, index) => row([
@@ -62,6 +62,7 @@ function wordPackage(matter: MatterFacts, events: ChronologyEvent[], revision: n
       paragraph(`${index + 1}. ${chronologySourceLabel(event.source)}`, "Heading2"),
       paragraph(event.source.quote),
       paragraph(`材料版本摘要（SHA-256）：${event.source.sha256}\n提取时间：${event.extractedAt}`),
+      ...("kind" in event.source ? [paragraph(`通信批次：${event.source.importId}\n记录：${event.source.recordId}\n整理稿：${event.source.transcript.path}\n整理稿摘要（SHA-256）：${event.source.transcript.sha256}`)] : []),
     ]),
     paragraph(`草稿，供律师复核。导出时间：${createdAt}`),
     '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr>',
@@ -99,6 +100,7 @@ export async function exportChronologyWord(workspace: WorkspaceRoots, input: Chr
     // Reuse the established font/style engine; a wide table uses landscape paper.
     const styled = await applyDocxStyle(wordPackage(matter, events, view.record.revision, createdAt, warnings), {
       ...style, paper: { ...style.paper, widthMm: 297, heightMm: 210, topMm: 20, bottomMm: 20, leftMm: 20, rightMm: 20 },
+      paragraphs: { ...style.paragraphs, body: { ...style.paragraphs.body, align: "left" } },
     });
     bytes = styled.bytes;
   } catch (error) {

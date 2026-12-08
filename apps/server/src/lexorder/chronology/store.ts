@@ -8,6 +8,7 @@ import { withFileWriteLock } from "../../file-write-lock.js";
 import { resolveWorkspaceFile, type WorkspaceRoots } from "../../project-storage-paths.js";
 import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
 import { extractChronologyCandidates } from "./extract.js";
+import { correspondenceChronologyReader } from "./correspondence.js";
 import { readChronologyExports } from "./export-history.js";
 import {
   ChronologyExtractInputSchema, ChronologyRecordSchema, ChronologyReviewInputSchema,
@@ -106,31 +107,38 @@ export async function extractChronology(
   })).values()];
   const candidates: ChronologyEvent[] = [];
   const documents: ChronologyDocument[] = [];
-  let remaining = MAX_BATCH_BYTES;
+  const budget = { remaining: MAX_BATCH_BYTES };
+  const readCorrespondence = correspondenceChronologyReader(workspace, signal, budget);
   for (const source of sources) {
     signal.throwIfAborted();
     const extractedAt = new Date().toISOString();
     try {
-      if (!CORPUS_EXTENSIONS.has(extname(source.path).toLowerCase())) {
-        throw new Error("此材料暂不支持文字提取；DOC 请先用 Word 或 WPS 另存为 DOCX 或 PDF。");
+      const correspondence = await readCorrespondence(source.reference, extractedAt);
+      if (correspondence) {
+        candidates.push(...correspondence.events);
+        documents.push(correspondence.document);
+      } else {
+        if (!CORPUS_EXTENSIONS.has(extname(source.path).toLowerCase())) {
+          throw new Error("此材料暂不支持文字提取；DOC 请先用 Word 或 WPS 另存为 DOCX 或 PDF。");
+        }
+        const info = await stat(source.path);
+        if (!info.isFile() || info.size > MAX_FILE_BYTES || info.size > budget.remaining) {
+          throw new Error("材料须为普通文件，单份不超过 64 MiB，本次合计不超过 256 MiB。请分批选择。");
+        }
+        budget.remaining -= info.size;
+        const extracted = await extractCorpusText(workspace, source.reference, preparation, signal);
+        const events = extractChronologyCandidates(source.reference, extracted, extractedAt);
+        candidates.push(...events);
+        documents.push({
+          path: source.reference, sha256: extracted.hash, extractedAt,
+          status: extracted.complete ? "complete" : "partial", eventCount: events.length,
+          notes: [
+            ...(!extracted.complete ? ["材料部分文字未能可靠读取，请对照原件并检查 OCR 设置；未发现候选不代表没有事件。"] : []),
+            ...(extracted.issue ? [extracted.issue.slice(0, 4000)] : []),
+            ...(!events.length ? ["本次未提取到含日期的事件，请人工核对材料；这不是对案件事实的否定结论。"] : []),
+          ],
+        });
       }
-      const info = await stat(source.path);
-      if (!info.isFile() || info.size > MAX_FILE_BYTES || info.size > remaining) {
-        throw new Error("材料须为普通文件，单份不超过 64 MiB，本次合计不超过 256 MiB。请分批选择。");
-      }
-      remaining -= info.size;
-      const extracted = await extractCorpusText(workspace, source.reference, preparation, signal);
-      const events = extractChronologyCandidates(source.reference, extracted, extractedAt);
-      candidates.push(...events);
-      documents.push({
-        path: source.reference, sha256: extracted.hash, extractedAt,
-        status: extracted.complete ? "complete" : "partial", eventCount: events.length,
-        notes: [
-          ...(!extracted.complete ? ["材料部分文字未能可靠读取，请对照原件并检查 OCR 设置；未发现候选不代表没有事件。"] : []),
-          ...(extracted.issue ? [extracted.issue.slice(0, 4000)] : []),
-          ...(!events.length ? ["本次未提取到含日期的事件，请人工核对材料；这不是对案件事实的否定结论。"] : []),
-        ],
-      });
     } catch (error) {
       signal.throwIfAborted();
       documents.push({

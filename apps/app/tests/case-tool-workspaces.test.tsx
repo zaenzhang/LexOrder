@@ -7,6 +7,7 @@ import { BrowserRouter, HashRouter, MemoryRouter, useLocation, useNavigate } fro
 import type { ChronologyView } from "@legalwork/types/lexorder-chronology";
 import type { CiteCheckReport } from "@legalwork/types/lexorder-cite-check";
 import type { EvidenceView } from "@legalwork/types/lexorder-evidence";
+import type { SmsMessage } from "../src/lexorder/sms/client";
 import { createLegalworkServerClient } from "../src/app/lib/legalwork-server";
 import { CaseToolReturnBar, CaseToolsController } from "../src/lexorder/case-tools-controller";
 import { CaseToolWorkspacePage } from "../src/lexorder/case-tool-workspace";
@@ -50,6 +51,7 @@ function Scene() {
   return <>
     <output data-route>{location.pathname + location.search}</output>
     <CaseToolsController workspaces={[workspace]} baseUrl={client.baseUrl} token="synthetic" hostToken="synthetic-host" onCreateSession={async () => { throw new Error("Must not create a replacement session"); }} onAskSmsAssistant={() => {}} />
+    <CaseToolReturnBar />
     {tool && <CaseToolWorkspacePage tool={tool} client={client} workspaceId="case-a" projectId="case-a" />}
     {file && <aside aria-label="原生文件查看器接收的文件">{file.entry.path}<button onClick={() => useCaseTools.setState({ file: null })}>关闭测试文件</button></aside>}
   </>;
@@ -129,6 +131,41 @@ test("independent tool routes stay in the project tools shell and encode exact s
   expect(caseToolWorkspaceFromPath("/workspace/case-a/tools/not-a-tool")).toBeUndefined();
 });
 
+test("a delayed evidence-dialog close cannot cancel a practice output file handoff", async () => {
+  setLocale("zh");
+  const item = { id: "source-a", path: sourcePath, name: "合成签收单", source: "合成材料", purpose: "核对签收日期", isOriginal: true, group: "" };
+  const view: EvidenceView = {
+    list: { version: 1, revision: 1, updatedAt: "2026-12-08T09:00:00Z", items: [item], pageNumberPosition: "center" },
+    sources: [{ id: item.id, status: "current" }], latestBundle: {
+      version: 1, exportId: reportId, listRevision: 1, createdAt: "2026-12-08T09:00:00Z", pageCount: 1, pageNumberPosition: "center",
+      pdfPath: "exports/合成证据.pdf", catalogPath: "exports/合成目录.docx", mapPath: "exports/合成页码.json",
+      matter: { version: 1, parties: [], caseNumber: "", court: "", cause: "", instance: "", judge: "", lawyer: "" },
+      entries: [{ ...item, sha256: "b".repeat(64), byteLength: 30, pageCount: 1, startPage: 1, endPage: 1, pages: [{ sourcePage: 1, bundlePage: 1 }] }],
+    },
+  };
+  const fetch = spyOn(globalThis, "fetch").mockImplementation(async input => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/evidence/export")) return Response.json(null);
+    if (url.pathname.endsWith("/evidence")) return Response.json(view);
+    throw new Error("Unexpected request " + url.pathname);
+  });
+  const reopened: Event[] = [];
+  const onPractice = (event: Event) => reopened.push(event);
+  window.addEventListener("lexorder:open-trial-practice", onPractice);
+  cleanups.push(() => { fetch.mockRestore(); window.removeEventListener("lexorder:open-trial-practice", onPractice); });
+  requestCaseTool("evidence", context, { href: "/home?project=case-a", practice: true });
+  const host = await mount("/home?project=case-a");
+  const staleClose = document.querySelector<HTMLButtonElement>('[role="dialog"] [data-slot="dialog-close"]');
+  if (!staleClose) throw new Error("Missing evidence close action");
+  // A queued close from the outgoing dialog must not finish the action after
+  // its Open Word handler already handed a file to the workspace viewer.
+  await act(async () => { button("打开 Word 目录").click(); staleClose.click(); await settle(); });
+  expect(useCaseTools.getState().file?.entry.path).toBe("exports/合成目录.docx");
+  expect(useCaseTools.getState().active).toMatchObject({ tool: "evidence", open: false, origin: { practice: true } });
+  expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/tools");
+  expect(reopened).toEqual([]);
+});
+
 test("chronology opens as a real page, retains its event while showing files, and retries only a failed output link", async () => {
   let saved = chronology();
   const receipt = { id: reportId, relativePath: "exports/合成大事记.docx", sha256: "d".repeat(64), revision: 2, createdAt: "2026-12-08T09:00:00Z", eventCount: 1, selection: "included", labelStatus: "not-applicable", contentId: null, warnings: [], eventIds: ["a".repeat(64)], sources: [{ path: sourcePath, sha256: "b".repeat(64) }] };
@@ -180,6 +217,43 @@ test("chronology opens as a real page, retains its event while showing files, an
   await click("返回原位置");
   expect(host.querySelector("[data-route]")?.textContent).toBe("/home?project=case-a");
   expect(useCaseTools.getState().active).toBeNull();
+});
+
+test.each(["case-a", "case-b"])("SMS calendar handoff checks original matter %s and returns to the same candidate", async candidateWorkspaceId => {
+  const smsId = "e".repeat(64), candidateId = "synthetic-sms-candidate", itemId = "synthetic-existing-calendar-item";
+  const message: SmsMessage = {
+    sms: { sourceId: smsId, rawText: "【合成法院】2026年12月20日09:30开庭。", platform: "12368", status: "draft", kind: "hearing", caseNumbers: [], documentNames: [], needsAssistant: false, basis: [], sourceLinks: [], notes: [] },
+    workspaceId: "case-a", match: { kind: "matched", workspaceId: "case-a", candidates: [], notes: [] }, receivedAt: "2026-12-08T09:00:00Z", notes: [],
+    candidates: [{ id: candidateId, workspaceId: candidateWorkspaceId, kind: "hearing", title: "合成开庭", date: "2026-12-20T09:30:00+08:00", sourceId: smsId, sourceIds: [smsId], dedupeKey: "synthetic-sms", status: "draft", state: "registered", calendarItemId: itemId, reviewRequired: false, reviewReason: null, basis: [], sourceLinks: [], notes: [], history: [] }],
+  };
+  const writes: string[] = [];
+  const fetch = spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+    const url = new URL(String(input));
+    if (init?.method && init.method !== "GET") writes.push(url.pathname);
+    if (url.pathname.endsWith("/sms/inbox")) return Response.json({ messages: [message] });
+    if (url.pathname.endsWith("/deadline/candidates")) return Response.json({ candidates: [], registered: [] });
+    if (url.pathname.endsWith("/service-records")) return Response.json({ records: [] });
+    if (url.pathname.endsWith("/legal-context")) return Response.json({ context: { version: 1, forum: "cn-mainland", governingLaw: ["cn-mainland"], comparative: [], asOf: null, history: [] }, calculationsNeedingReview: [] });
+    throw new Error("Unexpected request " + url.pathname);
+  });
+  cleanups.push(() => fetch.mockRestore());
+  requestCaseTool("sms", context, { href: "/workspace/case-a/tools" });
+  const host = await mount("/workspace/case-a/tools");
+  await act(async () => { await settle(); });
+  await click("打开日历项");
+  if (candidateWorkspaceId !== "case-a") {
+    expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/tools");
+    expect(useCaseTools.getState().active?.open).toBe(true);
+  } else {
+    expect(host.querySelector("[data-route]")?.textContent).toBe(`/workspace/case-a/calendar?item=${itemId}&day=2026-12-20`);
+    expect(useCaseTools.getState().active).toMatchObject({ open: false, scope: { workspaceId: "case-a", smsId, candidateId, calendar: { itemId, day: "2026-12-20" } } });
+    await click("返回整理法院短信");
+    expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/tools");
+    expect(useCaseTools.getState().active?.open).toBe(true);
+    expect(document.activeElement?.getAttribute("data-sms-candidate")).toBe(candidateId);
+    expect(document.querySelector('[data-sms-record="' + smsId + '"]')?.closest("details")?.open).toBe(true);
+  }
+  expect(writes).toEqual([]);
 });
 
 test("a direct historical citation route reopens the exact report without a nested workspace dialog or new session", async () => {
