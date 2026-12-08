@@ -1,5 +1,8 @@
 /** @jsxImportSource react */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import type { TaskRun } from "@legalwork/types/task-runs";
 import { ListTodo, Loader2 } from "lucide-react";
 
 import type { LegalworkTaskAttachment, LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -9,9 +12,11 @@ import { toast } from "@/components/ui/sonner";
 import { t } from "@/i18n";
 import { resolveWorkspaceEndpoint, workspaceServerId } from "@/app/lib/workspace-endpoint";
 import { useWorkspace } from "@/react-app/shell/workspace-provider";
-import { startTaskWorkflow } from "./start-workflow";
-import { StartWorkflowDialog, type StartWorkflowSelection } from "./start-workflow-dialog";
-import { useTaskRunStore } from "./task-run-store";
+import { resumeTaskRun, startTaskWorkflow } from "./start-workflow";
+import { StartWorkflowDialog, type StartTaskMode, type StartWorkflowPickerState, type StartWorkflowSelection } from "./start-workflow-dialog";
+import { rememberTaskWorkflowLibraryReturn } from "./task-workflow-library-return";
+import { useLocal } from "@/react-app/kernel/local-provider";
+import { taskRunFileTab } from "./task-run-file-tab";
 import { rememberTaskSessionReturn, useTaskSessionReturn } from "./task-session-return";
 import { PanelEmptyState } from "@/react-app/design-system/panel-chrome";
 import { importViewerFile } from "@/react-app/domains/session/panel/import-viewer-file";
@@ -60,8 +65,11 @@ type TaskContentProps = Omit<TaskPanelProps, "sessionId" | "tab"> & {
 
 /** Shared task editor for the side panel and calendar dialog. */
 export function TaskContent(props: TaskContentProps) {
+  const navigate = useNavigate(), location = useLocation(), queries = useQueryClient(), local = useLocal();
   const sessionContext = useWorkspace();
-  const [choosingProject, setChoosingProject] = useState(false);
+  const [chooserMode, setChooserMode] = useState<StartTaskMode | null>(null);
+  const [pickerSelection, setPickerSelection] = useState<StartWorkflowPickerState | undefined>();
+  const consumedReturn = useRef(0);
   const [starting, setStarting] = useState(false);
   const startingRef = useRef(false);
   const workspaceId = props.workspaceId ?? "";
@@ -83,6 +91,11 @@ export function TaskContent(props: TaskContentProps) {
   useEffect(() => {
     if (title !== undefined) props.onTitleChange?.(title);
   }, [props.onTitleChange, title]);
+  useEffect(() => {
+    if (!returnSelection?.workflowPicker || consumedReturn.current === returnSelection.at || returnSelection.credentialScope !== props.client?.credentialScope || returnSelection.taskId !== props.taskId || returnSelection.panelWorkspaceId !== workspaceId) return;
+    consumedReturn.current = returnSelection.at;
+    setPickerSelection(returnSelection.workflowPicker); setChooserMode("workflow");
+  }, [returnSelection, props.client?.credentialScope, props.taskId, workspaceId]);
 
   if (!props.client || !workspaceId) {
     return <PanelEmptyState icon={<ListTodo />} title={t("tasks.load_failed")} description={t("side_panel.wait_for_workspace")} />;
@@ -114,18 +127,19 @@ export function TaskContent(props: TaskContentProps) {
   const paneScope = `${client.credentialScope}/task-content:${props.draftKey ?? task.id}`;
   const sessionProjects = sessionContext.workspaces.filter(workspace =>
     resolveWorkspaceEndpoint(workspace, sessionContext)?.baseUrl === client.baseUrl);
-  const rememberReturn = (run: { workspaceId: string; sessionId: string; workflowName: string | null; linked: boolean; linkError?: string }) => {
+  const rememberReturn = (run: { workspaceId: string; sessionId: string; workflowName: string | null; linked: boolean; linkError?: string; runId?: string }) => {
     const workspace = sessionProjects.find(project => project.id === run.workspaceId);
     const target = workspace ? resolveWorkspaceEndpoint(workspace, sessionContext) : null;
     if (!target) return;
     rememberTaskSessionReturn({ taskId: task.id, taskTitle: task.title, projectId: run.workspaceId, sessionId: run.sessionId,
       workflowName: run.workflowName, linked: run.linked, linkError: run.linkError, paneScope, panelWorkspaceId: workspaceId,
-      href: window.location.pathname + window.location.search,
+      runId: run.runId,
+      href: location.pathname + location.search + location.hash,
       relay: { serverUrl: client.baseUrl, credentialScope: client.credentialScope, workspaceId },
       target: { serverUrl: target.client.baseUrl, credentialScope: target.client.credentialScope, workspaceId: target.workspaceId },
     }, client);
   };
-  const startSession = async (selection: StartWorkflowSelection) => {
+  const startSession = async (selection: StartWorkflowSelection, existing?: TaskRun) => {
     if (startingRef.current) return;
     startingRef.current = true;
     setStarting(true);
@@ -134,18 +148,19 @@ export function TaskContent(props: TaskContentProps) {
       const current = await client.getTask(workspaceId, task.id);
       const result = await startTaskWorkflow({
         relay: { client, workspaceId }, task: current.task, workspace: selection.workspace,
-        baseUrl: sessionContext.baseUrl, token: sessionContext.token, hostToken: sessionContext.hostToken, workflowName: null, model: null,
+        baseUrl: sessionContext.baseUrl, token: sessionContext.token, hostToken: sessionContext.hostToken, workflowName: selection.workflowName,
+        model: existing ? existing.model : local.prefs.defaultModel, runId: existing?.id,
       });
-      useTaskRunStore.getState().recordRun(task.id, { ...result, startedAt: Date.now(), workflowName: null, taskTitle: current.task.title });
-      rememberReturn({ ...result, workflowName: null });
-      setChoosingProject(false);
+      rememberReturn({ ...result, workflowName: selection.workflowName });
+      setChooserMode(null);
+      void queries.invalidateQueries({ queryKey: ["task-runs"] });
       sessionContext.onOpenSession(result.workspaceId, result.sessionId);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("tasks.session_failed"));
     } finally { startingRef.current = false; setStarting(false); }
   };
   const requestSession = () => {
-    if (!task.projectId) { setChoosingProject(true); return; }
+    if (!task.projectId) { setChooserMode("session"); return; }
     const workspace = sessionProjects.find(project => workspaceServerId(project) === task.projectId);
     if (!workspace) { toast.error(t("tasks.linked_project_unavailable")); return; }
     void startSession({ workspace, workflowName: null });
@@ -175,6 +190,21 @@ export function TaskContent(props: TaskContentProps) {
   return (
     <><TaskDetail
       client={client}
+      runWorkspaceId={workspaceId}
+      onOpenRunFile={async (run, file) => {
+        props.onOpenAttachment(taskRunFileTab(client, run, file));
+      }}
+      onRecoverRun={async run => {
+        if (run.sessionId) {
+          await resumeTaskRun(client, run.id, run.workspaceId);
+          rememberReturn({ workspaceId: run.workspaceId, sessionId: run.sessionId, workflowName: run.workflowName, linked: true, runId: run.id });
+          sessionContext.onOpenSession(run.workspaceId, run.sessionId);
+        } else {
+          const workspace = sessionProjects.find(project => project.id === run.workspaceId);
+          if (!workspace) throw new Error(t("tasks.run_workspace_unreachable"));
+          await startSession({ workspace, workflowName: run.workflowName }, run);
+        }
+      }}
       draftKey={props.draftKey}
       onDirtyChange={props.onDirtyChange}
       inPanel
@@ -192,6 +222,7 @@ export function TaskContent(props: TaskContentProps) {
       accountUserId={access.accountUserId}
       onBack={props.onClose}
       onStartSession={requestSession}
+      onStartWorkflow={() => setChooserMode("workflow")}
       onOpenSession={link => { rememberReturn({ ...link, linked: true }); sessionContext.onOpenSession(link.workspaceId, link.sessionId); }}
       onPatch={(patch) => updateTask.mutateAsync({ taskId: task.id, patch })}
       conflicts={detailQuery.data?.conflicts}
@@ -219,9 +250,13 @@ export function TaskContent(props: TaskContentProps) {
       }}
       onRemoveAttachment={(attachment) => deleteAttachment.mutateAsync({ taskId: task.id, attachmentId: attachment.id })}
     />
-    <StartWorkflowDialog mode={choosingProject ? "session" : null} taskTitle={task.title}
-      onClose={() => { if (!starting) setChoosingProject(false); }} workspaces={sessionProjects}
-      defaultWorkspaceId={workspaceId} baseUrl={sessionContext.baseUrl} token={sessionContext.token}
+    <StartWorkflowDialog mode={chooserMode} taskTitle={task.title}
+      onClose={() => { if (!starting) setChooserMode(null); }} workspaces={sessionProjects}
+      defaultWorkspaceId={task.projectId ?? workspaceId} linkedProjectId={task.projectId ?? undefined} baseUrl={sessionContext.baseUrl} token={sessionContext.token} hostToken={sessionContext.hostToken}
+      initialSelection={pickerSelection} onManageWorkflows={picker => {
+        rememberTaskWorkflowLibraryReturn({ relay: { serverUrl: client.baseUrl, credentialScope: client.credentialScope, workspaceId }, taskId: task.id, taskTitle: task.title, href: location.pathname + location.search + location.hash, paneScope, panelWorkspaceId: workspaceId, picker });
+        setPickerSelection(picker); setChooserMode(null); navigate("/workflows");
+      }}
       busy={starting} onStart={selection => void startSession(selection)} />
     </>
   );

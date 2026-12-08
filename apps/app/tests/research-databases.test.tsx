@@ -17,15 +17,15 @@ test("onboarding starts with all sources in case-relevant order and offers custo
   </QueryClientProvider>);
   try {
     const german = render("DE");
-    expect(german).toContain("beck-online"); expect(german).toContain("juris"); expect(german).toContain("Bloomberg Law");
-    expect(german.indexOf("beck-online")).toBeLessThan(german.indexOf("Bloomberg Law"));
+    expect(german).toContain("juris"); expect(german).toContain("Bloomberg Law");
+    expect(german.indexOf("juris")).toBeLessThan(german.indexOf("Bloomberg Law"));
     expect(german).toContain("Libra (Wolters Kluwer)"); expect(german).toContain("app.libratech.ai");
     expect(german).toContain("Add another website"); expect(german).toContain("Save logins later");
     expect(german).toContain('aria-valuenow="7"'); expect(german).toContain('aria-valuemax="7"');
     const american = render("US", 4);
     expect(american).toContain("CourtListener"); expect(american).toContain("Free account"); expect(american).toContain("Westlaw");
-    expect(american).toContain("beck-online"); expect(american).toContain('aria-valuenow="4"');
-    expect(render("CN")).toContain("北大法宝");
+    expect(american).not.toContain(">beck-online</span>"); expect(american).toContain('aria-valuenow="4"');
+    for (const name of ["北大法宝", "威科先行·法律信息库", "元典智库", "beck-online"]) expect(render("CN")).not.toContain(`>${name}</span>`);
     expect(render("")).toContain('role="checkbox"');
   } finally { cache.clear(); }
 });

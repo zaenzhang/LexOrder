@@ -14,9 +14,9 @@ export type ShellWindowNavKey = Exclude<ShellNavKey, "navAssistant" | "navBackOf
 const DEFAULT_NAV_ORDER: ShellNavKey[] = ["navHome", "navAssistant", "navProjects", "navCalendar", "navTasks", "navScheduled", "navWorkflows", "navRecorder", "navWikis", "navEvaluations", "navTimeTracking", "navBackOffice"];
 
 export type ChatSectionKey = "navNewChat" | "sectionPinned" | "sectionPinnedProjects" | "sectionSharedProjects" | "sectionProjects" | "sectionRecent";
-export type ProjectNavKey = "projectCalendar" | "projectHome" | "projectReviews" | "projectTasks" | "projectTools" | "projectFiles" | "projectSessions";
+export type ProjectNavKey = "projectCalendar" | "projectHome" | "projectBilling" | "projectReviews" | "projectTasks" | "projectTools" | "projectFiles" | "projectSessions";
 const DEFAULT_CHAT_ORDER: ChatSectionKey[] = ["navNewChat", "sectionPinned", "sectionPinnedProjects", "sectionSharedProjects", "sectionProjects", "sectionRecent"];
-const DEFAULT_PROJECT_ORDER: ProjectNavKey[] = ["projectHome", "projectCalendar", "projectReviews", "projectTasks", "projectTools", "projectFiles", "projectSessions"];
+const DEFAULT_PROJECT_ORDER: ProjectNavKey[] = ["projectHome", "projectBilling", "projectCalendar", "projectReviews", "projectTasks", "projectTools", "projectFiles", "projectSessions"];
 
 export type ShellConfig = {
   newWindowBehavior: "ask" | "empty" | "copy";
@@ -33,6 +33,7 @@ export type ShellConfig = {
   projectNavOrder: ProjectNavKey[];
   projectCalendar: boolean;
   projectHome: boolean;
+  projectBilling: boolean;
   projectReviews: boolean;
   projectTasks: boolean;
   projectTools: boolean;
@@ -96,6 +97,7 @@ export const DEFAULT_SHELL_CONFIG: ShellConfig = {
   projectNavOrder: DEFAULT_PROJECT_ORDER,
   projectCalendar: true,
   projectHome: true,
+  projectBilling: true,
   projectReviews: true,
   projectTasks: true,
   projectTools: true,
@@ -179,6 +181,11 @@ export function readShellConfig(): ShellConfig {
       navOrder.splice(navOrder.indexOf("navRecorder") + 1, 0, "navWikis");
     }
     const chatSectionOrder = readChatOrder(next.chatSectionOrder);
+    const projectNavOrder = readOrder(next.projectNavOrder, DEFAULT_PROJECT_ORDER);
+    if (Array.isArray(next.projectNavOrder) && !next.projectNavOrder.includes("projectBilling")) {
+      projectNavOrder.splice(projectNavOrder.indexOf("projectBilling"), 1);
+      projectNavOrder.splice(projectNavOrder.indexOf("projectHome") + 1, 0, "projectBilling");
+    }
     if (Array.isArray(next.chatSectionOrder) && !next.chatSectionOrder.includes("sectionPinnedProjects")) {
       chatSectionOrder.splice(chatSectionOrder.indexOf("sectionPinnedProjects"), 1);
       chatSectionOrder.splice(chatSectionOrder.indexOf("sectionPinned") + 1, 0, "sectionPinnedProjects");
@@ -188,7 +195,7 @@ export function readShellConfig(): ShellConfig {
       newWindowBehavior: next.newWindowBehavior === "empty" || next.newWindowBehavior === "copy" ? next.newWindowBehavior : "ask",
       navOrder,
       chatSectionOrder,
-      projectNavOrder: readOrder(next.projectNavOrder, DEFAULT_PROJECT_ORDER),
+      projectNavOrder,
       projectSessions: true,
       // The notifications bell has no UI toggle anymore, so force it off even if
       // an older persisted config had it enabled.

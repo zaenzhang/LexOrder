@@ -6,7 +6,7 @@ import { ResearchSourcesSection } from "./research-sources-section";
 import { StatuteLibrarySection } from "./statute-library-section";
 import { lexorderSettingsCopy } from "./settings-copy";
 
-/** The URL retains the open resource list while a saved login is managed in Integrations. */
+/** The URL retains the open resource list while a research connection is managed. */
 export function LegalResourcesDialog({ client, entry, workspaceId }: {
   client: LegalworkServerClient; entry: string; workspaceId?: string | null;
 }) {
@@ -26,7 +26,7 @@ export function LegalResourcesDialog({ client, entry, workspaceId }: {
     <DialogTrigger render={<Button type="button" variant="outline" size="sm">{title}</Button>} />
     <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-3xl">
       <DialogHeader><DialogTitle>{title}</DialogTitle>
-        <DialogDescription>按当前资料地区浏览已有来源、法规、文书格式及核引覆盖。网站登录从集成管理。</DialogDescription>
+        <DialogDescription>按当前资料地区浏览已有来源、法规、文书格式及核引覆盖。官方 MCP 从集成管理。</DialogDescription>
       </DialogHeader>
       {open && <div className="space-y-6">
         <ResearchSourcesSection client={client} workspaceId={workspaceId} />

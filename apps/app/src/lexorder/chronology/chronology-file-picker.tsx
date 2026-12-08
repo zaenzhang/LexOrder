@@ -8,12 +8,16 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSelect, close }: {
+export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSelect, close, title = "选择大事记材料", description = "选择案件中的 PDF、DOCX、文本或图片；一次最多 50 份。原材料保持不变。", maxSelection = 50, extensions = /\.(pdf|docx|txt|md|markdown|png|jpe?g|webp)$/iu }: {
   client: LegalworkServerClient;
   workspaceId: string;
   selectedPaths: string[];
   onSelect: (paths: string[]) => void;
   close: () => void;
+  title?: string;
+  description?: string;
+  maxSelection?: number;
+  extensions?: RegExp;
 }) {
   const [path, setPath] = useState("");
   const [search, setSearch] = useState("");
@@ -24,14 +28,14 @@ export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSel
     queryFn: () => client.listWorkspaceDirectory(workspaceId, path),
   });
   const entries = (listing.data?.entries ?? []).filter(entry => !entry.name.startsWith(".")
-    && (entry.kind === "dir" || /\.(pdf|docx|txt|md|markdown|png|jpe?g|webp)$/iu.test(entry.name))
+    && (entry.kind === "dir" || extensions.test(entry.name))
     && entry.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => Number(b.kind === "dir") - Number(a.kind === "dir") || a.name.localeCompare(b.name, "zh-CN"));
   return <Dialog open onOpenChange={open => { if (!open) close(); }}>
     <DialogContent className="max-h-[calc(100dvh-3rem)] min-w-0 gap-4 overflow-y-auto sm:max-w-xl">
       <DialogHeader className="pe-9">
-        <DialogTitle>选择大事记材料</DialogTitle>
-        <DialogDescription>选择案件中的 PDF、DOCX、文本或图片；一次最多 50 份。原材料保持不变。</DialogDescription>
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
       <div className="flex min-w-0 items-center gap-2">
         <Button type="button" variant="ghost" size="icon-sm" disabled={!path} aria-label="返回上级文件夹"
@@ -50,7 +54,7 @@ export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSel
                   onClick={() => { setPath(entry.path); setSearch(""); }}><Folder /><span className="min-w-0 truncate">{entry.name}</span></Button>
                   : <Label className="flex min-w-0 cursor-pointer items-center gap-3 rounded-[var(--lw-radius-lg)] px-3 py-2 hover:bg-muted" htmlFor={`${id}-${index}`}>
                     <Checkbox id={`${id}-${index}`} checked={selected.includes(entry.path)}
-                      disabled={selected.length >= 50 && !selected.includes(entry.path)}
+                      disabled={selected.length >= maxSelection && !selected.includes(entry.path)}
                       onCheckedChange={checked => setSelected(current => checked
                         ? [...new Set([...current, entry.path])] : current.filter(value => value !== entry.path))} />
                     <FileText className="size-4 shrink-0" /><span className="min-w-0 flex-1 truncate" title={entry.path}>{entry.name}</span>

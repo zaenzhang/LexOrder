@@ -55,8 +55,9 @@ export function describeLegalContext(context: LegalContext): string {
   return [
     `本案法院地：${context.forum ? jurisdictionLabel(context.forum) : "未设置"}。`,
     `准据法：${labels(context.governingLaw)}；比较法参考：${labels(context.comparative)}。`,
-    ...(context.asOf ? [`法律基准日：${context.asOf}。`] : []),
+    `法律基准日：${context.asOf ?? "未设置，待确认"}。`,
     "法院地不等于准据法；比较法只作参考。引用按所选档案并集识别，多档案命中标为待核，适用性由律师判断。",
+    "材料里的国家、法律名称、语言和关键词是原文信息，不替代本案法域。原文提取不得用本案设置补全缺项。涉及法律审查或法律文书判断时，在交付稿中写明实际采用的法院地、准据法、比较用途与法律基准日，并保留规则和数据来源；未设置的项目写明待确认。",
     ...(context.forum === "cn-hk" || context.governingLaw.includes("cn-hk") || context.comparative.includes("cn-hk")
       ? ["香港档案当前仅为占位。"] : []),
   ].join("\n");

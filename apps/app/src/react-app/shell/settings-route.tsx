@@ -41,7 +41,7 @@ import type {
 import { getWorkspaceTaskLoadErrorDisplay } from "@/app/utils";
 import { removeProjectFromSidebar } from "./project-removal";
 import { isProjectRemoving, retainRemovingProjects } from "@/app/lib/project-removal-state";
-import { contentLocale, t } from "@/i18n";
+import { currentLocale, t } from "@/i18n";
 import { lexorderBrandText } from "@/app/lexorder-brand-messages";
 import { useModelPicker } from "@/react-app/domains/session/modals/use-model-picker";
 import {
@@ -1860,7 +1860,7 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
       let list: WorkspaceList | null = null;
       if (legalworkClient) {
         list = await legalworkClient
-          .createLocalWorkspace({ folderPath: folder, name: workspaceName, preset, templateLanguage: contentLocale() })
+          .createLocalWorkspace({ folderPath: folder, name: workspaceName, preset, templateLanguage: currentLocale() })
           .catch(() => null);
       }
       if (!list) {

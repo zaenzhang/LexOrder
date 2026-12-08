@@ -42,7 +42,7 @@ async function packageBytes(directory: string, path: string): Promise<Buffer> {
 }
 
 /** One walk supplies both the pinned version and the complete resource inventory. */
-export async function inspectSkillPackage(skillPath: string) {
+async function inspectPackage(skillPath: string, retain?: (path: string, bytes: Uint8Array) => void) {
   const directory = await skillPackageDirectory(skillPath);
   const hash = createHash("sha256");
   const files: Array<{ path: string; size: number }> = [];
@@ -57,11 +57,21 @@ export async function inspectSkillPackage(skillPath: string) {
       size += bytes.length;
       if (size > MAX_BYTES || files.length >= 10000) throw new ApiError(422, "skill_dependency", "Skill package is too large to pin.");
       hash.update(path).update("\0").update(bytes).update("\0");
+      retain?.(path, bytes);
       files.push({ path, size: bytes.length });
     }
   }
   await walk("");
   return { directory, files, hash: hash.digest("hex") };
+}
+
+export const inspectSkillPackage = (skillPath: string) => inspectPackage(skillPath);
+
+/** Freeze exactly the validated bytes used for this package's version, in one walk. */
+export async function snapshotSkillPackage(skillPath: string) {
+  const contents: Array<{ path: string; bytes: Uint8Array }> = [];
+  const inspected = await inspectPackage(skillPath, (path, bytes) => contents.push({ path, bytes }));
+  return { ...inspected, contents };
 }
 
 /** Extraction never executes a package helper or changes the installed files. */

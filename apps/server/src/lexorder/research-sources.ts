@@ -1,8 +1,7 @@
-import { join } from "node:path";
 import { z } from "zod";
 import { ApiError } from "../errors.js";
 import { readJson } from "./json-store.js";
-import { lexorderResources } from "./resources.js";
+import { jurisdictionProvider } from "./jurisdiction-provider.js";
 
 const scope = z.enum(["national", "provincial"]);
 const kind = z.enum(["legislation", "cases", "justice-administration", "lawyers-association", "commercial-database", "government"]);
@@ -53,11 +52,12 @@ export type LexorderResearchSourceRegistry = z.infer<typeof registry>;
 
 export async function readLexorderResearchSources(
   filter: z.infer<typeof ResearchSourcesFilterSchema> = {},
+  path?: string,
 ): Promise<LexorderResearchSourceRegistry> {
-  const path = join(lexorderResources(), "research-sources", "cn-sources.json");
   let catalog: LexorderResearchSourceRegistry;
   try {
-    catalog = registry.parse(await readJson(path));
+    const file = path ?? jurisdictionProvider.resourcePath(await jurisdictionProvider.forSelection(["cn-mainland"]), "researchSources");
+    catalog = registry.parse(await readJson(file));
   } catch {
     throw new ApiError(500, "lexorder_research_sources", "随包国内检索来源登记表无法读取。");
   }

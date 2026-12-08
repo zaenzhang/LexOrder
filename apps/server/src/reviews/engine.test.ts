@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -11,6 +11,11 @@ import { ensureWikiAgentToken } from "../wiki/agent-access.js";
 import { ReviewExecutor } from "./executor.js";
 import { ReviewColumnSchema, SavedReviewSchema } from "./schema.js";
 import { REVIEW_SUBMIT_TOOL } from "./worker-identity.js";
+import * as runtimeDb from "../runtime-db.js";
+import type { SqliteHandle } from "../runtime-db.js";
+import { closeRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
+import { resetOrgPolicyRuntimeForTests } from "../org-policy.js";
+import { closeEigenweltConnectionForTests } from "../eigenwelt-connection-store.js";
 
 type Transport = { method: string; path: string; status: number; raw: string; authorization: string | null; scoped: boolean; afterSubmission: boolean };
 const binary = process.env.LEGALWORK_TEST_OPENCODE_BIN;
@@ -21,10 +26,25 @@ test.skipIf(!binary)("real server grants only active native review workers, vali
   const other: WorkspaceInfo = { id: "other", name: "Other", path: join(root, "other"), preset: "starter", workspaceType: "local" };
   for (const folder of [workspace.path, other.path, ...["home", "config", "data", "cache", "state", "plugins"].map(name => join(root, name))]) await mkdir(folder, { recursive: true });
   const previous = { ...process.env };
-  process.env.LEGALWORK_RUNTIME_DB = join(root, "runtime.sqlite");
+  const databasePath = join(root, "runtime.sqlite");
+  process.env.LEGALWORK_RUNTIME_DB = databasePath;
   process.env.LEGALWORK_TOKEN_STORE = join(root, "tokens.json");
   process.env.LEGALWORK_DATA_DIR = join(root, "legalwork-data");
   const config: ServerConfig = { host: "127.0.0.1", port: 0, token: "fixture", hostToken: "fixture-host", configPath: join(root, "server.json"), approval: { mode: "auto", timeoutMs: 1000 }, corsOrigins: [], workspaces: [workspace, other], authorizedRoots: [workspace.path, other.path], readOnly: false, startedAt: Date.now(), tokenSource: "cli", hostTokenSource: "cli", logFormat: "pretty", logRequests: false };
+  // The HTTP fixture owns this database, including process-lived stores which
+  // intentionally outlive server.stop(). Keep real queries and close its handles.
+  const handles = new Set<SqliteHandle>(), openSqlite = runtimeDb.openSqlite;
+  const sqlite = spyOn(runtimeDb, "openSqlite").mockImplementation(async path => {
+    const database = await openSqlite(path);
+    if (path !== databasePath) return database;
+    let closed = false;
+    const handle: SqliteHandle = { ...database, close: () => {
+      if (closed) return;
+      database.close(); closed = true; handles.delete(handle);
+    } };
+    handles.add(handle);
+    return handle;
+  });
   let engine: Awaited<ReturnType<typeof createManagedOpencodeServer>> | undefined;
   let server: Awaited<ReturnType<typeof startServer>> | undefined;
   const serverUrl = () => { if (!server) throw new Error("Real server is not started."); return `http://127.0.0.1:${server.port}`; };
@@ -200,10 +220,21 @@ test.skipIf(!binary)("real server grants only active native review workers, vali
     if (failed.length) console.error("Real review transport failures:", JSON.stringify(failed));
     throw error;
   } finally {
-    modelRelease.resolve(); cleanupRelease.resolve();
-    await server?.stop(); await engine?.close(); relay.stop(true); engineProxy.stop(true); model.stop(true);
-    for (const key of Object.keys(process.env)) if (!(key in previous)) delete process.env[key];
-    Object.assign(process.env, previous);
+    try {
+      modelRelease.resolve(); cleanupRelease.resolve();
+      await server?.stop(); await engine?.close();
+      await Promise.all([relay.stop(true), engineProxy.stop(true), model.stop(true)]);
+      await closeRuntimeOpencodeConfig(config);
+      await resetOrgPolicyRuntimeForTests(config);
+      await closeEigenweltConnectionForTests(config);
+      for (const handle of handles) handle.close();
+      expect(handles.size).toBe(0);
+    } finally {
+      sqlite.mockRestore(); sqlite.mockClear();
+      for (const key of Object.keys(process.env)) if (!(key in previous)) delete process.env[key];
+      Object.assign(process.env, previous);
+    }
+    Bun.gc(true);
     await rm(root, { recursive: true, force: true });
   }
 }, 45000);

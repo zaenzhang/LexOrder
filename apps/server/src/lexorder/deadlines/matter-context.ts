@@ -3,7 +3,7 @@ import { ApiError } from "../../errors.js";
 import { withFileWriteLocks } from "../../file-write-lock.js";
 import type { WorkspaceInfo } from "../../types.js";
 import { projectLexorderPath } from "../json-store.js";
-import { readLegalContext } from "../legal-context-store.js";
+import { jurisdictionProvider } from "../jurisdiction-provider.js";
 import { readMatterFacts } from "../matter/store.js";
 import { listServiceRecords } from "../service-records/store.js";
 import { normalizeJurisdictionCode } from "../multi-jurisdiction-schema.js";
@@ -32,7 +32,7 @@ export function deadlineMatterSnapshotReader(workspace: DeadlineMatter) {
   let factsRead: Promise<MatterFacts> | undefined;
   let recordsRead: Promise<ServiceRecord[]> | undefined;
   return async (source: DeadlineMatterSource = {}): Promise<DeadlineMatterSnapshot> => {
-    const context = await (contextRead ??= readLegalContext(workspace.path));
+    const context = await (contextRead ??= jurisdictionProvider.forWorkspace(workspace, "procedure").then(scope => scope.context));
     if (!context.forum) throw new ApiError(422, "lexorder_deadline_forum_missing", "本案尚未确认法院地或程序所属地区，请先在案件资料中选择后计算期限。");
     const facts = source.sms ? await (factsRead ??= readMatterFacts(workspace.path)) : undefined;
     const record = source.serviceRecordId ? (await (recordsRead ??= listServiceRecords(workspace.path))).find(item => item.id === source.serviceRecordId) : undefined;

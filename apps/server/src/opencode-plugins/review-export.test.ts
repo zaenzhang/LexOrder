@@ -16,4 +16,5 @@ test("exports 5,000 agreements and 40,000 actual cells without losing statuses o
   expect(data.exceptions).not.toContain("doc-1,");
   expect(JSON.parse(data.manifest).columns).toEqual(review.columns);
   expect(JSON.stringify(review.cells[0])).toContain("needs_review");
+  expect(Buffer.byteLength(JSON.stringify({ path: "synthetic.manifest.json", content: data.manifest }))).toBeLessThan(5_000_000);
 });

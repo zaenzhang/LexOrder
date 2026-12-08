@@ -34,6 +34,7 @@ import { ProjectFilesDropzone } from "../../workspace/project-files-dropzone";
 import { FileSelectionProvider, useHasFileSelection } from "../../workspace/file-selection";
 import { WorkspaceFileMoveTarget } from "../../workspace/workspace-file-move-target";
 import { writeWorkspaceFileMove } from "@/app/lib/workspace-file-move";
+import { MaterialsImportDialog } from "@/lexorder/correspondence/materials-import-dialog";
 
 type WorkspaceFilesPanelProps = {
   client: LegalworkServerClient | null;
@@ -205,6 +206,7 @@ function WorkspaceFilesPanelContent({
       <ProjectFilesDropzone projectId={workspaceId ?? ""} workspaceId={workspaceId ?? ""} isRemoteWorkspace={isRemoteWorkspace || !client || !workspaceId} destinationPath={path}>
       <div className="flex h-full min-h-0 flex-col bg-background/90">
         <PanelHeader wrapActions headerTarget={headerTarget} title={t("workspace_files.files")}>
+          {client && workspaceId && <MaterialsImportDialog client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} />}
           {uploadPlacement === "header" && client && workspaceId && <WorkspaceUploadButton workspaceId={workspaceId} isRemoteWorkspace={isRemoteWorkspace} folderPath={path} compact />}
           <WorkspaceEntryMenu client={client} workspaceId={workspaceId} workspaceRoot={workspaceRoot} isRemoteWorkspace={isRemoteWorkspace}
             folderPath={path} onRefresh={() => void refetch()} toolbar />

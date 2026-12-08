@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { mkdtemp, realpath, rm, symlink } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, realpath, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
@@ -41,6 +41,18 @@ test("review reads reject a symbolic link to a JSON file", async () => {
   const link = join(root, "linked.json");
   await symlink(path, link);
   await expect(readJson(link, schema)).rejects.toThrow("must not use symbolic links");
+});
+
+test("a failed atomic save preserves its destination, removes temporary data and releases the I/O queue", async () => {
+  const { root } = await fixture();
+  const path = join(root, "blocked.json");
+  await mkdir(path);
+  await expect(atomicJson(path, { revision: 1 })).rejects.toThrow();
+  expect((await readdir(root)).sort()).toEqual(["blocked.json", "review.json"]);
+  expect(await readdir(path)).toEqual([]);
+  await rm(path, { recursive: true });
+  await atomicJson(path, { revision: 2 });
+  expect(await readJson(path, schema)).toEqual({ revision: 2 });
 });
 
 test("review reads reject a symbolic link in the parent path", async () => {

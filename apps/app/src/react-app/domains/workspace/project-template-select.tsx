@@ -22,15 +22,16 @@ const hasPresetContent = selected?.nameSource === "suggested" || selected?.field
   const itemTextClassName = compact ? "block min-w-0 shrink truncate" : undefined;
   return <><Select value={selected?.id ?? ""} onValueChange={(id) => onChange(id || null)} disabled={disabled}>
     <SelectTrigger className={compact ? "h-9 w-auto max-w-full border-0 bg-transparent px-0 text-sm text-muted-foreground shadow-none" : "w-full"} aria-label={t("projects.templates.template")} title={compact ? t("projects.templates.starting_hint") : undefined}>
-      <SelectValue className="min-w-0 truncate">{compact && `${t("projects.templates.short_label")}: `}{selected ? projectTemplateName(selected, contentLanguage) : emptyLabel ?? t("projects.templates.none")}</SelectValue>
+      <SelectValue className="min-w-0 truncate">{compact && `${t("projects.templates.short_label")}: `}{selected ? projectTemplateName(selected, interfaceLanguage) : emptyLabel ?? t("projects.templates.none")}</SelectValue>
     </SelectTrigger>
     {/* Compact trigger is narrower than the labels; widen the popup and truncate long custom names. */}
     <SelectContent align={compact ? "start" : "center"} className={compact ? "w-72 max-w-(--available-width)" : undefined}>
       {compact && <p className="px-3 py-2 text-xs text-muted-foreground">{t("projects.templates.starting_hint")}</p>}
       <SelectItem value="" textClassName={itemTextClassName}>{emptyLabel ?? t("projects.templates.none")}</SelectItem>
-      {templates.map((template) => <SelectItem key={template.id} value={template.id} textClassName={itemTextClassName} title={projectTemplateName(template, contentLanguage)}>{projectTemplateName(template, contentLanguage)}</SelectItem>)}
+      {templates.map((template) => <SelectItem key={template.id} value={template.id} textClassName={itemTextClassName} title={projectTemplateName(template, interfaceLanguage)}>{projectTemplateName(template, interfaceLanguage)}</SelectItem>)}
     </SelectContent>
   </Select>
 {hasPresetContent && <ContentLanguageNote contentLanguage={selected?.id === "lexorder_civil_commercial" ? "zh-Hans" : contentLanguage} className="block" />}
+{selected?.id === "lexorder_civil_commercial" && <small className="block text-xs text-muted-foreground">适用于中国内地民商事案件的元数据字段；本案法院地仍需单独确认。</small>}
   </>;
 }

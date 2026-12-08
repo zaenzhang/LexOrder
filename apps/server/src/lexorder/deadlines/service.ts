@@ -8,7 +8,7 @@ import { parse as parseToml, TomlError } from "smol-toml";
 import { z } from "zod";
 import type { CalendarStore } from "../../calendar/store.js";
 import { isMissingFile } from "../json-store.js";
-import { lexorderResources } from "../resources.js";
+import { jurisdictionProvider } from "../jurisdiction-provider.js";
 import { computeCnPeriod, computeCnWorkdayPeriod, isCnDate, isCnWorkday, type CnCalendar } from "./cn-periods.js";
 import {
   ARBITRATION_PERIOD_ADAPTER_VERSION,
@@ -115,7 +115,7 @@ async function readResource(path: string, parse: (content: string) => unknown): 
 
 async function loadCalendars(root: string): Promise<CnCalendar[]> {
   const calendars = await Promise.all(CALENDAR_YEARS.map(async year => {
-    const raw = await readResource(join(root, "calendars", `${JURISDICTION}-${year}.json`), JSON.parse);
+    const raw = await readResource(join(root, `${JURISDICTION}-${year}.json`), JSON.parse);
     const calendar = CalendarSchema.safeParse(raw);
     return calendar.success && calendar.data.year === year ? calendar.data : null;
   }));
@@ -123,12 +123,13 @@ async function loadCalendars(root: string): Promise<CnCalendar[]> {
 }
 
 async function loadDeadlineResources() {
-  const root = lexorderResources();
+  const scope = await jurisdictionProvider.forSelection([JURISDICTION]);
+  const rulesDirectory = jurisdictionProvider.resourcePath(scope, "deadlineRules");
   const [rawTable, rawContentbTable, rawProfile, calendars] = await Promise.all([
-    readResource(join(root, "deadlines", "cn-rules.json"), JSON.parse),
-    readResource(join(root, "deadlines", "cn-rules-contentb.json"), JSON.parse),
-    readResource(join(root, "jurisdictions", JURISDICTION, "profile.toml"), parseToml),
-    loadCalendars(root),
+    readResource(join(rulesDirectory, "cn-rules.json"), JSON.parse),
+    readResource(join(rulesDirectory, "cn-rules-contentb.json"), JSON.parse),
+    readResource(join(jurisdictionProvider.resourcePath(scope, "profile"), "profile.toml"), parseToml),
+    loadCalendars(jurisdictionProvider.resourcePath(scope, "calendars")),
   ]);
   const table = RuleTableSchema.safeParse(rawTable);
   const contentbTable = RuleTableSchema.safeParse(rawContentbTable);

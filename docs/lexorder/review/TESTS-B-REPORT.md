@@ -229,13 +229,13 @@
 - 两条 TESTSB-P10W-02 用例要求刷新/冲突重试读取在切案或卸载时被取消，静态预计在当前实现失败；统一 cleanup 有界完成合成 promise，不等待悬挂请求，不标记 skip/todo/failing。
 - 静态复核公开 props、共享类型、控件标签、凭据 scope 身份与响应顺序。未运行测试、构建或类型检查；DOM 模拟不能替代真实桌面滚动/焦点及 Office 验收。
 
-### TESTSB-P10W-02 · 刷新与冲突重试遗漏取消信号（仅报告，不改源码）
+### TESTSB-P10W-02 · 刷新与冲突重试遗漏取消信号（12 月 8 日已修复并复验）
 
 - 文件：`apps/app/src/lexorder/cite-check/workbench.tsx`，blob `8a154a91dbc29a5a919b6a18cf03fb0b5f1a32b2`。
 - 证据：`reload()` 第 282 行及 `retry()` 第 316 行调用 `getCiteWorkbench(scope)`，未创建/传递本次读取的 AbortSignal；第 260–264 行卸载清理只能中止已有 initial-load/run controller。
 - 触发：刷新或冲突后重试的读取仍在等待时切换案件、会话、服务器、凭据或卸载组件。后果：旧读取不被生命周期清理中止，可能继续等待；第 42–48 行的 scopeKey 组件重建和 mounted 检查仍能隔离旧结果，因此此处没有确认跨案件显示泄漏。
-- 建议集成修复：把 reload/retry 的读取纳入现有取消生命周期并校验取消后的回写。本任务只补正确行为回归，不改生产代码。
-- 对应测试名：`regression TESTSB-P10W-02: switching cases aborts an in-flight refresh read`；`regression TESTSB-P10W-02: unmount aborts an in-flight conflict-retry read`。两者当前 signal 为 undefined 的判断来自静态分析，未执行验证。
+- 第一批集中回归实际复现两条读取的 signal 为 undefined。修后刷新与冲突重试均使用组件现有的 AbortController，离开原作用域即取消，迟到的结果和错误均不再更新界面。
+- 对应测试 `regression TESTSB-P10W-02: switching cases aborts an in-flight refresh read` 和 `regression TESTSB-P10W-02: unmount aborts an in-flight conflict-retry read` 在同一组 9 文件、50 项前端测试中通过。
 
 ### 进度追加
 
@@ -289,8 +289,8 @@
 | --- | --- | --- | --- |
 | TESTSB-WPS-01 | `TESTSB-WPS-01: bootstrap JSON must remain within the connection deadline after response headers` | 响应头返回后计时器已清除，正文挂起不会按期拒绝 | 待源码修复；本任务未改生产文件 |
 | TESTSB-WPS-01 | `TESTSB-WPS-01: session JSON must remain within the connection deadline after response headers` | 会话响应正文有同样缺口 | 待源码修复；本任务未改生产文件 |
-| TESTSB-P10W-02 | `regression TESTSB-P10W-02: switching cases aborts an in-flight refresh read` | reload 未传信号，切案时没有可中止的刷新读取 | 待源码修复；本任务未改生产文件 |
-| TESTSB-P10W-02 | `regression TESTSB-P10W-02: unmount aborts an in-flight conflict-retry read` | retry 未传信号，卸载未取消该读取 | 待源码修复；本任务未改生产文件 |
+| TESTSB-P10W-02 | `regression TESTSB-P10W-02: switching cases aborts an in-flight refresh read` | 切案中止进行中的刷新读取 | 12 月 8 日修复并通过 |
+| TESTSB-P10W-02 | `regression TESTSB-P10W-02: unmount aborts an in-flight conflict-retry read` | 卸载中止冲突重试中的读取 | 12 月 8 日修复并通过 |
 
 这四条用例表达所需正确行为，当前静态预计失败；其他 250 条同样未执行，没有宣称它们会通过。所有异步缺陷回归都安排有界收尾。最终文本扫描没有 test/it/describe 的 only、skip、todo、failing 注册标记。
 

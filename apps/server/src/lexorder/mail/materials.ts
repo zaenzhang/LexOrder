@@ -11,11 +11,11 @@ import { snapshotEvidenceSources } from "../evidence/sources.js";
 import { isMissingFile, projectLexorderPath, readJson, writeJson } from "../json-store.js";
 import {
   CORRESPONDENCE_MAX_FILE_BYTES, CORRESPONDENCE_MAX_TOTAL_BYTES,
-  CorrespondenceEvidenceInputSchema, CorrespondenceImportIdSchema, CorrespondenceImportResultSchema,
+  CorrespondenceEvidenceInputSchema, CorrespondenceImportHistorySchema, CorrespondenceImportIdSchema, CorrespondenceImportResultSchema,
   type CorrespondenceEvidenceInput, type CorrespondenceImportResult, type CorrespondenceOriginal,
   type CorrespondenceRecord,
 } from "./schema.js";
-import { isCalendarAttachmentMime, mailDateNote, parseMailDate, MailImportHistorySchema } from "./runtime.js";
+import { isCalendarAttachmentMime, mailDateNote, parseMailDate } from "./runtime.js";
 
 export type TranscriptPdfRenderer = (html: string) => Promise<Uint8Array>;
 export type CorrespondenceImportOptions = { renderTranscriptPdf?: TranscriptPdfRenderer };
@@ -147,18 +147,26 @@ function isV2CalendarDerivation(result: CorrespondenceImportResult): boolean {
 
 /** Small pages of existing case-local imports; mailbox credentials and other cases are never read. */
 export async function listMailImports(workspace: WorkspaceRoots, cursor: string | null = null) {
+  return listCorrespondenceImports(workspace, "mail", cursor);
+}
+
+export async function listWechatImports(workspace: WorkspaceRoots, cursor: string | null = null) {
+  return listCorrespondenceImports(workspace, "wechat", cursor);
+}
+
+async function listCorrespondenceImports(workspace: WorkspaceRoots, kind: "mail" | "wechat", cursor: string | null) {
   if (cursor) CorrespondenceImportIdSchema.parse(cursor);
   let names: string[];
   try { names = await readdir(await projectLexorderPath(workspace.path, "lexorder", "correspondence")); }
   catch (error) { if (!isMissingFile(error)) throw error; names = []; }
-  const ids = names.filter(name => /^mail-[a-f0-9]{64}\.json$/.test(name)).map(name => name.slice(0, -5))
+  const ids = names.filter(name => name.startsWith(kind + "-") && /^(?:mail|wechat)-[a-f0-9]{64}\.json$/.test(name)).map(name => name.slice(0, -5))
     .filter(id => !cursor || id > cursor).sort();
   const imports = await Promise.all(ids.slice(0, 50).map(async importId => {
     const saved = await readCorrespondenceImport(workspace, importId);
     return { importId, title: saved.title, createdAt: saved.createdAt,
-      legacy: isV2CalendarDerivation(saved) || !saved.generatedFiles.some(file => file.path === `${saved.folder}/解析说明.json`) };
+      legacy: saved.kind === "mail" && (isV2CalendarDerivation(saved) || !saved.generatedFiles.some(file => file.path === `${saved.folder}/解析说明.json`)) };
   }));
-  return MailImportHistorySchema.parse({ imports, nextCursor: ids.length > 50 ? ids[49] : null });
+  return CorrespondenceImportHistorySchema.parse({ imports, nextCursor: ids.length > 50 ? ids[49] : null });
 }
 
 export async function readCorrespondenceImport(workspace: WorkspaceRoots, importId: string): Promise<CorrespondenceImportResult> {

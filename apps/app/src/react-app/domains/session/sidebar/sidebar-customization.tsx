@@ -6,7 +6,7 @@ import { LazyMotion, Reorder, domMax, useDragControls } from "motion/react";
 import { toast } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import lexorderMark from "@/assets/lexorder-mark.svg";
+import legalworkMarkDark from "@/assets/legalwork-mark-dark.svg";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { DEFAULT_SHELL_CONFIG, useShellConfig, type ShellNavKey, type ChatSectionKey, type ProjectNavKey } from "../../../shell/shell-config";
@@ -28,9 +28,10 @@ export const SIDEBAR_ITEMS = {
   sectionRecent: { label: "sidebar.recent_sessions", icon: Clock },
   projectCalendar: { label: "calendar.title", icon: CalendarDays },
   projectHome: { label: "projects.home", icon: House },
+  projectBilling: { label: "lexorder.billing.title", icon: BriefcaseBusiness },
   projectReviews: { label: "projects.tab_review", icon: TableProperties },
   projectTasks: { label: "projects.tasks", icon: ListTodo },
-  projectTools: { label: "办案工具", icon: BriefcaseBusiness },
+  projectTools: { label: "lexorder.case_tools.title", icon: BriefcaseBusiness },
   projectFiles: { label: "projects.files", icon: Files },
   projectSessions: { label: "sidebar.collapse_sessions", icon: MessageSquare },
   navNewChat: { label: "projects.new_chat", icon: SquarePen },
@@ -116,7 +117,7 @@ function SidebarBrandEditor({ onDone }: { onDone: () => void }) {
     <>
       <div className="group/brand-logo relative size-8 shrink-0">
         <Button variant="ghost" size="icon" className="size-8 overflow-hidden rounded-md p-0" disabled={uploading || locked} aria-label={t("settings.customization.upload_logo")} title={lockedText ?? t("settings.customization.upload_logo")} onClick={() => logoInput.current?.click()}>
-          <img src={config.sidebarBrandLogoDataUrl || lexorderMark} alt="" className="size-8 object-contain" />
+          <img src={config.sidebarBrandLogoDataUrl || legalworkMarkDark} alt="" className="size-8 object-contain" />
           <span className={cn("absolute inset-0 flex items-center justify-center bg-background/85 transition-opacity group-hover/brand-logo:opacity-100 group-focus-within/brand-logo:opacity-100", !uploading && "opacity-0", locked && "hidden")}>
             {uploading ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5" />}
           </span>

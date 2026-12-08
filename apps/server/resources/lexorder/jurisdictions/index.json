@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "profiles": [
+    {
+      "jurisdiction": "cn-mainland",
+      "family": "civil-law",
+      "defaultLanguage": "zh-Hans",
+      "engineProfileId": "cn-mainland",
+      "deadlineSkill": "cn-civil-deadlines",
+      "citationAdapter": "cn-statutes",
+      "timeZone": "Asia/Shanghai",
+      "resources": {
+        "profile": "jurisdictions/cn-mainland",
+        "statutes": "statutes",
+        "templates": "templates",
+        "styles": "doc-styles",
+        "reviewPacks": "review-packs",
+        "skills": "skills",
+        "researchSources": "research-sources/cn-sources.json",
+        "deadlineRules": "deadlines",
+        "calendars": "calendars",
+        "courts": "courts.json",
+        "causes": "causes.json",
+        "regions": "regions.json",
+        "invoiceTemplates": "invoice-templates"
+      }
+    },
+    { "jurisdiction": "cn-hk", "family": "common-law", "defaultLanguage": "zh-Hant", "engineProfileId": "cn-hk", "timeZone": "Asia/Hong_Kong", "resources": {} },
+    { "jurisdiction": "DE", "family": "civil-law", "defaultLanguage": "de", "engineProfileId": "de", "deadlineSkill": "de-civil-deadlines", "timeZone": "Europe/Berlin", "resources": { "citationProfiles": "citation-profiles.json" } },
+    { "jurisdiction": "GB-EW", "family": "common-law", "defaultLanguage": "en", "engineProfileId": "uk-ew", "deadlineSkill": "ew-civil-deadlines", "timeZone": "Europe/London", "resources": { "citationProfiles": "citation-profiles.json" } },
+    { "jurisdiction": "GB-SCT", "resources": {} },
+    { "jurisdiction": "GB-NIR", "resources": {} },
+    { "jurisdiction": "GB", "resources": {} },
+    { "jurisdiction": "EU", "family": "supranational", "defaultLanguage": "en", "engineProfileId": "eu", "resources": { "citationProfiles": "citation-profiles.json" } },
+    { "jurisdiction": "FR", "family": "civil-law", "defaultLanguage": "fr", "engineProfileId": "fr", "resources": { "citationProfiles": "citation-profiles.json" } },
+    { "jurisdiction": "JP", "family": "civil-law", "defaultLanguage": "ja", "engineProfileId": "jp", "resources": { "citationProfiles": "citation-profiles.json" } },
+    { "jurisdiction": "SG", "family": "common-law", "defaultLanguage": "en", "engineProfileId": "sg", "resources": { "citationProfiles": "citation-profiles.json" } },
+    { "jurisdiction": "US", "engineProfileId": "us", "resources": {} },
+    { "jurisdiction": "US-FED", "family": "common-law", "defaultLanguage": "en", "engineProfileId": "us", "deadlineSkill": "us-federal-civil-deadlines", "resources": { "citationProfiles": "citation-profiles.json" } },
+    { "jurisdiction": "US-CA", "engineProfileId": "us-ca", "resources": { "citationProfiles": "citation-profiles.json" } },
+    { "jurisdiction": "US-NY", "engineProfileId": "us-ny", "resources": { "citationProfiles": "citation-profiles.json" } },
+    { "jurisdiction": "US-DE", "engineProfileId": "us-de", "resources": { "citationProfiles": "citation-profiles.json" } },
+    { "jurisdiction": "AT", "resources": {} },
+    { "jurisdiction": "INT", "resources": {} },
+    { "jurisdiction": "INT-ECHR", "resources": {} }
+  ]
+}

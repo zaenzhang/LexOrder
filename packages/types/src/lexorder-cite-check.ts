@@ -27,6 +27,7 @@ export const CiteCheckMarkInputSchema = z.strictObject({ reportId: z.uuid(), mis
 export const CiteCheckInputSnapshotSchema = z.object({
   schemaVersion: z.literal(1), workspaceId: z.string().min(1).max(200), sessionId: z.string().min(1).max(200),
   kind: z.enum(["text", "docx"]), sha256, byteLength: z.int().nonnegative(),
+  archivePath: z.string().min(1).max(4096).optional(),
   source: z.discriminatedUnion("kind", [
     z.strictObject({ kind: z.literal("submitted_text") }),
     z.strictObject({ kind: z.literal("uploaded_docx"), fileName: z.string().min(1).max(200).optional() }),
@@ -34,6 +35,15 @@ export const CiteCheckInputSnapshotSchema = z.object({
     CiteCheckHostSourceSchema,
   ]),
 });
+
+export const CiteCheckInputSourceSchema = z.discriminatedUnion("status", [
+  z.strictObject({ status: z.literal("available"), source: z.enum(["archive", "current_match"]), path: z.string().min(1), sha256 }),
+  z.strictObject({ status: z.literal("unavailable"), message: z.string().min(1) }),
+]);
+export type CiteCheckInputSource = z.infer<typeof CiteCheckInputSourceSchema>;
+export function isCiteCheckInputArchivePath(path: string | undefined) {
+  return Boolean(path && /^\.legalwork\/lexorder\/cite-check\/inputs\/[a-f0-9]{64}\/[a-f0-9-]{36}\.(?:txt|docx)$/u.test(path));
+}
 
 const positive = z.int().positive();
 const location = z.object({

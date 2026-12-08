@@ -5,10 +5,17 @@ import path from "node:path";
 import { EventEmitter } from "node:events";
 import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { execFileSync } from "node:child_process";
 
-import {
+const fixtureFeed = "https://updates.fixture.invalid/lexorder";
+const fixtureRepository = "synthetic/lexorder-release-fixture";
+const originalFeed = process.env.LEXORDER_UPDATE_FEED_URL;
+const originalRepository = process.env.LEXORDER_RELEASE_REPOSITORY;
+process.env.LEXORDER_UPDATE_FEED_URL = fixtureFeed;
+process.env.LEXORDER_RELEASE_REPOSITORY = fixtureRepository;
+const {
   ELECTRON_UPDATER_FALLBACK_FEEDS,
-  checkForUpdatesWithFeedFallback as checkUpdates,
+  checkForUpdatesWithFeedFallback: checkUpdates,
   isVersionNewer,
   alphaFeedUrl,
   serializeUpdaterTasks,
@@ -16,7 +23,11 @@ import {
   electronUpdaterFeedConfig,
   downloadUpdateReady,
   isEligibleUpdate,
-} from "./updater.mjs";
+} = await import("./updater.mjs");
+if (originalFeed === undefined) delete process.env.LEXORDER_UPDATE_FEED_URL;
+else process.env.LEXORDER_UPDATE_FEED_URL = originalFeed;
+if (originalRepository === undefined) delete process.env.LEXORDER_RELEASE_REPOSITORY;
+else process.env.LEXORDER_RELEASE_REPOSITORY = originalRepository;
 
 const checkForUpdatesWithFeedFallback = (app, updater) => checkUpdates(app, updater, { resolveFeed: async () => { throw new Error("Simulated API outage"); } });
 
@@ -30,7 +41,7 @@ const { AppUpdater } = createRequire(import.meta.url)("electron-updater/out/AppU
 
 it("the real updater retains its gradual-rollout identity across app launches", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "legalwork-rollout-check-"));
-  const selected = { tag: "v4.0.0", version: "4.0.0", releaseId: 1, manifest: "latest.yml", assetNames: [], kind: "stable", feedUrl: "https://github.com/eigenweltlabs/legalwork/releases/download/v4.0.0" };
+  const selected = { tag: "v4.0.0", version: "4.0.0", releaseId: 1, manifest: "latest.yml", assetNames: [], kind: "stable", feedUrl: "https://github.com/synthetic/lexorder-release-fixture/releases/download/v4.0.0" };
   const app = { isPackaged: true, version: "3.0.0", name: "LegalWork", userDataPath: root,
     baseCachePath: root, appUpdateConfigPath: path.join(root, "app-update.yml"),
     whenReady: async () => {}, relaunch() {}, quit() {}, onQuit() {},
@@ -44,7 +55,7 @@ it("the real updater retains its gradual-rollout identity across app launches", 
       updater.logger = { info() {}, warn() {}, error() {} };
       updater.httpExecutor = { request: async (options) => {
         requests.push(options);
-        return "version: 4.0.0\nfiles:\n  - url: legalwork-mac-arm64-4.0.0.zip\n    sha512: abc\n    size: 10\n";
+        return "version: 4.0.0\nfiles:\n  - url: lexorder-mac-arm64-4.0.0.zip\n    sha512: abc\n    size: 10\n";
       } };
       const { channelState, result } = await checkUpdates(app, updater, { resolveFeed: async () => selected });
       assert.equal(channelState.feedFallback, false);
@@ -54,8 +65,8 @@ it("the real updater retains its gradual-rollout identity across app launches", 
     const persisted = await readFile(path.join(root, ".updaterId"), "utf8");
     assert.equal(requests.length, 3);
     for (const req of requests) {
-      assert.equal(req.hostname, "eigenweltlabs.com");
-      assert.match(req.path, /^\/legalwork\/update\/releases\/v4\.0\.0\/latest.*\.yml/);
+      assert.equal(req.hostname, "updates.fixture.invalid");
+      assert.match(req.path, /^\/lexorder\/latest.*\.yml/);
       assert.equal(req.headers["x-user-staging-id"], persisted);
       assert.deepEqual(Object.keys(req.headers).sort(), ["x-user-staging-id", "x-legalwork-version", "x-legalwork-update-channel"].sort());
     }
@@ -67,7 +78,7 @@ it("the real updater retains its gradual-rollout identity across app launches", 
 it("honors the real updater's gradual-rollout decision before offering or downloading an update", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "legalwork-staged-rollout-"));
   const id = "11111111-2222-4333-8444-555555555555";
-  const selected = { tag: "v4.0.0", version: "4.0.0", releaseId: 1, manifest: "latest.yml", assetNames: [], kind: "stable", feedUrl: "https://github.com/eigenweltlabs/legalwork/releases/download/v4.0.0" };
+  const selected = { tag: "v4.0.0", version: "4.0.0", releaseId: 1, manifest: "latest.yml", assetNames: [], kind: "stable", feedUrl: "https://github.com/synthetic/lexorder-release-fixture/releases/download/v4.0.0" };
   const app = { isPackaged: true, version: "3.0.0", name: "LegalWork", userDataPath: root,
     baseCachePath: root, appUpdateConfigPath: path.join(root, "app-update.yml"),
     whenReady: async () => {}, relaunch() {}, quit() {}, onQuit() {},
@@ -81,7 +92,7 @@ it("honors the real updater's gradual-rollout decision before offering or downlo
       updater.logger = { info() {}, warn() {}, error() {} };
       updater.httpExecutor = { request: async (options) => {
         assert.equal(options.headers["x-user-staging-id"], id);
-        return `version: 4.0.0\nstagingPercentage: ${stagingPercentage}\nfiles:\n  - url: legalwork-mac-arm64-4.0.0.zip\n    sha512: abc\n    size: 10\n`;
+        return `version: 4.0.0\nstagingPercentage: ${stagingPercentage}\nfiles:\n  - url: lexorder-mac-arm64-4.0.0.zip\n    sha512: abc\n    size: 10\n`;
       } };
       const { result } = await checkUpdates(app, updater, { resolveFeed: async () => selected });
       assert.equal(result.updateInfo.version, "4.0.0");
@@ -99,7 +110,7 @@ it("honors the real updater's gradual-rollout decision before offering or downlo
 for (const autoInstallOnAppQuit of [false, true]) {
   for (const preparationFails of [false, true]) {
     it(`prepares through the real MacUpdater handoff (auto install=${autoInstallOnAppQuit}, failure=${preparationFails})`, async () => {
-      const root = await mkdtemp(path.join(os.tmpdir(), "legalwork-mac-updater-"));
+      const root = await mkdtemp(path.join(os.tmpdir(), "lexorder-mac-updater-"));
       const downloadedFile = path.join(root, "update.zip");
       const payload = Buffer.from("downloaded update fixture");
       await writeFile(downloadedFile, payload);
@@ -162,12 +173,12 @@ it("resolves each persisted channel to an exact release without permitting a dow
       await writeFile(path.join(root, "electron-updater-channel.v1.json"), JSON.stringify({ channel }));
       const app = { isPackaged: true, getVersion: () => "5.0.0", getPath: () => root };
       const updater = { feed: "", setFeedURL({ url }) { this.feed = url; }, async checkForUpdates() { return { updateInfo: { version: "4.0.0" } }; } };
-      const selected = { tag: "v4.0.0", releaseId: 1, kind: "stable", manifest: "latest.yml", assetNames: [], version: "4.0.0", feedUrl: "https://github.com/eigenweltlabs/legalwork/releases/download/v4.0.0" };
+      const selected = { tag: "v4.0.0", releaseId: 1, kind: "stable", manifest: "latest.yml", assetNames: [], version: "4.0.0", feedUrl: "https://github.com/synthetic/lexorder-release-fixture/releases/download/v4.0.0" };
       const { channelState } = await checkUpdates(app, updater, { resolveFeed: async (chosen) => {
         assert.equal(chosen, channel === "alpha" && process.platform === "linux" ? "stable" : channel);
         return selected;
       } });
-      const websiteFeed = "https://eigenweltlabs.com/legalwork/update/releases/v4.0.0";
+      const websiteFeed = "https://updates.fixture.invalid/lexorder";
       assert.equal(channelState.feedUrl, websiteFeed);
       assert.equal(updater.feed, websiteFeed);
       assert.equal(channelState.feedFallback, false);
@@ -183,14 +194,14 @@ for (const tag of ["v4.0.0", "v4.0.0-beta.2", "alpha-macos-v4.0.0-alpha.7-abcdef
   for (const websiteFailure of ["outage", "stale"]) {
     it(`retries the exact selected ${tag} on GitHub after a website ${websiteFailure}`, async () => {
       const app = { isPackaged: true, getVersion: () => "3.0.0", getPath: () => "/nonexistent/legalwork-test" };
-      const selected = { tag, version: "4.0.0", releaseId: 1, manifest: "latest.yml", assetNames: [], kind: "stable", feedUrl: `https://github.com/eigenweltlabs/legalwork/releases/download/${tag}` };
+      const selected = { tag, version: "4.0.0", releaseId: 1, manifest: "latest.yml", assetNames: [], kind: "stable", feedUrl: `https://github.com/synthetic/lexorder-release-fixture/releases/download/${tag}` };
       const checks = [];
       const updater = {
         feed: "", requestHeaders: { existing: "retained" }, allowDowngrade: false,
         setFeedURL({ url }) { this.feed = url; },
         async checkForUpdates() {
           checks.push(this.feed);
-          if (this.feed.startsWith("https://eigenweltlabs.com")) {
+          if (this.feed.startsWith("https://updates.fixture.invalid")) {
             if (websiteFailure === "outage") throw new Error("Website unavailable");
             return { updateInfo: { version: "3.0.0" } };
           }
@@ -198,7 +209,7 @@ for (const tag of ["v4.0.0", "v4.0.0-beta.2", "alpha-macos-v4.0.0-alpha.7-abcdef
         },
       };
       const { channelState } = await checkUpdates(app, updater, { resolveFeed: async () => selected });
-      assert.deepEqual(checks, [`https://eigenweltlabs.com/legalwork/update/releases/${tag}`, selected.feedUrl]);
+      assert.deepEqual(checks, [`https://updates.fixture.invalid/lexorder`, selected.feedUrl]);
       assert.equal(channelState.feedUrl, selected.feedUrl);
       assert.equal(channelState.feedFallback, true);
       assert.equal(updater.feed, selected.feedUrl, "follow-up downloads must use the feed that answered");
@@ -300,7 +311,7 @@ describe("downloadUpdateReady", () => {
 });
 
 it("keeps Windows installer architectures separate on every update feed", () => {
-  for (const url of ["https://eigenweltlabs.com/legalwork/update", ELECTRON_UPDATER_FALLBACK_FEEDS.stable, "https://example.test/alpha"]) {
+  for (const url of ["https://updates.fixture.invalid/lexorder", ELECTRON_UPDATER_FALLBACK_FEEDS.stable, "https://example.test/alpha"]) {
     assert.deepEqual(electronUpdaterFeedConfig(url, "win32", "arm64"), { provider: "generic", url, channel: "latest-arm64" });
     assert.deepEqual(electronUpdaterFeedConfig(url, "win32", "x64"), { provider: "generic", url });
     assert.deepEqual(electronUpdaterFeedConfig(url, "darwin", "arm64"), { provider: "generic", url });
@@ -339,14 +350,14 @@ describe("checkForUpdatesWithFeedFallback", () => {
   it("uses the tracked feed when it answers", async () => {
     const updater = fakeUpdater({ failFeeds: [] });
     const { channelState, result } = await checkForUpdatesWithFeedFallback(feedApp, updater);
-    assert.equal(channelState.feedUrl, "https://eigenweltlabs.com/legalwork/update");
+    assert.equal(channelState.feedUrl, "https://updates.fixture.invalid/lexorder");
     assert.equal(channelState.feedFallback, false);
     assert.equal(result.updateInfo.version, "9.9.9");
-    assert.deepEqual(updater.feedUrls, ["https://eigenweltlabs.com/legalwork/update"]);
+    assert.deepEqual(updater.feedUrls, ["https://updates.fixture.invalid/lexorder"]);
   });
 
   it("falls back to GitHub when the tracked feed errors", async () => {
-    const updater = fakeUpdater({ failFeeds: ["https://eigenweltlabs.com"] });
+    const updater = fakeUpdater({ failFeeds: ["https://updates.fixture.invalid"] });
     const { channelState, result } = await checkForUpdatesWithFeedFallback(feedApp, updater);
     assert.equal(channelState.feedFallback, true);
     assert.equal(channelState.feedUrl, ELECTRON_UPDATER_FALLBACK_FEEDS.stable);
@@ -359,7 +370,7 @@ describe("checkForUpdatesWithFeedFallback", () => {
   });
 
   it("throws only when both feeds fail, tagging the error against redundant retries", async () => {
-    const updater = fakeUpdater({ failFeeds: ["https://eigenweltlabs.com", "https://github.com"] });
+    const updater = fakeUpdater({ failFeeds: ["https://updates.fixture.invalid", "https://github.com"] });
     const error = await checkForUpdatesWithFeedFallback(feedApp, updater).then(
       () => assert.fail("expected rejection"),
       (rejection) => rejection,
@@ -376,7 +387,7 @@ describe("checkForUpdatesWithFeedFallback", () => {
   it("cross-checks GitHub on 'no update' and prefers the newer version", async () => {
     const updater = fakeUpdater({
       failFeeds: [],
-      versions: { "https://eigenweltlabs.com": "0.1.0" }, // stale: equals current
+      versions: { "https://updates.fixture.invalid": "0.1.0" }, // stale: equals current
     });
     const { channelState, result } = await checkForUpdatesWithFeedFallback(feedApp, updater);
     assert.equal(result.updateInfo.version, "9.9.9");
@@ -392,7 +403,7 @@ describe("checkForUpdatesWithFeedFallback", () => {
   it("keeps the tracked feed's answer when GitHub agrees there is no update", async () => {
     const updater = fakeUpdater({
       failFeeds: [],
-      versions: { "https://eigenweltlabs.com": "0.1.0", "https://github.com": "0.1.0" },
+      versions: { "https://updates.fixture.invalid": "0.1.0", "https://github.com": "0.1.0" },
     });
     const { channelState, result } = await checkForUpdatesWithFeedFallback(feedApp, updater);
     assert.equal(result.updateInfo.version, "0.1.0");
@@ -400,21 +411,21 @@ describe("checkForUpdatesWithFeedFallback", () => {
     // The tracked feed is re-applied after the cross-check.
     assert.equal(
       updater.feedUrls[updater.feedUrls.length - 1],
-      "https://eigenweltlabs.com/legalwork/update",
+      "https://updates.fixture.invalid/lexorder",
     );
   });
 
   it("ignores a failing GitHub cross-check when the tracked feed answered", async () => {
     const updater = fakeUpdater({
       failFeeds: ["https://github.com"],
-      versions: { "https://eigenweltlabs.com": "0.1.0" },
+      versions: { "https://updates.fixture.invalid": "0.1.0" },
     });
     const { channelState, result } = await checkForUpdatesWithFeedFallback(feedApp, updater);
     assert.equal(result.updateInfo.version, "0.1.0");
     assert.equal(channelState.feedFallback, false);
     assert.equal(
       updater.feedUrls[updater.feedUrls.length - 1],
-      "https://eigenweltlabs.com/legalwork/update",
+      "https://updates.fixture.invalid/lexorder",
     );
   });
 });
@@ -431,9 +442,45 @@ describe("staleUpdaterStatePaths", () => {
   });
 });
 
-it("alpha fallback never offers an ARM-only macOS installer to an Intel Mac", () => {
-  assert.equal(alphaFeedUrl("darwin", "x64"), "https://eigenweltlabs.com/legalwork/update");
-  assert.match(alphaFeedUrl("darwin", "arm64"), /alpha-macos-latest$/);
-  assert.match(alphaFeedUrl("win32", "x64"), /alpha-windows-latest$/);
-  assert.match(alphaFeedUrl("win32", "arm64"), /alpha-windows-latest$/);
+it("alpha uses the configured distribution feed on every architecture without an upstream rolling pointer", () => {
+  assert.equal(alphaFeedUrl("darwin", "x64"), fixtureFeed);
+  assert.equal(alphaFeedUrl("darwin", "arm64"), fixtureFeed);
+  assert.equal(alphaFeedUrl("win32", "x64"), fixtureFeed);
+  assert.equal(alphaFeedUrl("win32", "arm64"), fixtureFeed);
+});
+
+it("a distribution without an update feed makes no updater or release-metadata requests", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "lexorder-updates-disabled-"));
+  try {
+    for (const repository of ["", fixtureRepository]) {
+      execFileSync(process.execPath, ["--input-type=module", "-e", `
+        import assert from "node:assert/strict";
+        const { checkForUpdatesWithFeedFallback } = await import(${JSON.stringify(new URL("./updater.mjs", import.meta.url).href)});
+        let checks = 0, metadata = 0, feeds = 0;
+        const app = { isPackaged: true, getVersion: () => "0.1.0", getPath: () => ${JSON.stringify(root)} };
+        const updater = { setFeedURL() { feeds++; }, async checkForUpdates() { checks++; throw new Error("Unexpected update request"); } };
+        const result = await checkForUpdatesWithFeedFallback(app, updater, { resolveFeed: async () => { metadata++; throw new Error("Unexpected metadata request"); } });
+        assert.equal(result.result, null);
+        assert.equal(result.selectedRelease, null);
+        assert.equal(checks, 0); assert.equal(metadata, 0); assert.equal(feeds, 0);
+      `], { windowsHide: true, stdio: "pipe", env: { ...process.env, LEXORDER_UPDATE_FEED_URL: "", LEXORDER_RELEASE_REPOSITORY: repository } });
+    }
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+it("a feed-only distribution stays on its explicit feed and never queries GitHub", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "lexorder-updates-feed-only-"));
+  try {
+    execFileSync(process.execPath, ["--input-type=module", "-e", `
+      import assert from "node:assert/strict";
+      const { checkForUpdatesWithFeedFallback } = await import(${JSON.stringify(new URL("./updater.mjs", import.meta.url).href)});
+      const feeds = []; let checks = 0, metadata = 0;
+      const app = { isPackaged: true, getVersion: () => "0.1.0", getPath: () => ${JSON.stringify(root)} };
+      const updater = { setFeedURL(value) { feeds.push(value.url); }, async checkForUpdates() { checks++; return { updateInfo: { version: "0.2.0" } }; } };
+      const result = await checkForUpdatesWithFeedFallback(app, updater, { resolveFeed: async () => { metadata++; throw new Error("Unexpected metadata request"); } });
+      assert.equal(result.result.updateInfo.version, "0.2.0");
+      assert.deepEqual(feeds, [${JSON.stringify(fixtureFeed)}]);
+      assert.equal(checks, 1); assert.equal(metadata, 0);
+    `], { windowsHide: true, stdio: "pipe", env: { ...process.env, LEXORDER_UPDATE_FEED_URL: fixtureFeed, LEXORDER_RELEASE_REPOSITORY: "" } });
+  } finally { await rm(root, { recursive: true, force: true }); }
 });

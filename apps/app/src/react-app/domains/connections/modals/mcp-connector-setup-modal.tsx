@@ -15,7 +15,7 @@ import type { McpDirectoryInfo } from "@/app/constants";
 import { openDesktopUrl } from "@/app/lib/desktop";
 import { isDesktopRuntime } from "@/app/utils";
 import { getMcpOAuthErrorMessage } from "@/app/mcp-oauth-errors";
-import { t } from "@/i18n";
+import { currentLocale, t } from "@/i18n";
 import { useMcpOAuthRedirectUri } from "../mcp-oauth-redirect";
 
 const PLACEHOLDER_RE = /\{([^}]+)\}/g;
@@ -229,12 +229,12 @@ export function McpConnectorSetupModal(props: McpConnectorSetupModalProps) {
       const connected = await props.onConnect({ ...entry, url, oauthConfig, ...(headers ? { headers } : {}) });
       if (submissionRef.current.id !== submissionId) return;
       if (connected === false) {
-        setError("Could not connect. Check your settings and try again.");
+        setError(t("mcp.connect_failed"));
         return;
       }
       close();
     } catch (error) {
-      if (submissionRef.current.id === submissionId) setError(getMcpOAuthErrorMessage(error, "Could not connect. Try again."));
+      if (submissionRef.current.id === submissionId) setError(getMcpOAuthErrorMessage(error, t("mcp.connect_failed")));
     } finally {
       if (submissionRef.current.id === submissionId) {
         submissionRef.current.busy = false;
@@ -255,7 +255,7 @@ export function McpConnectorSetupModal(props: McpConnectorSetupModalProps) {
     >
       <DialogContent className="flex max-h-[90vh] min-h-0 w-full max-w-lg flex-col overflow-hidden sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Set up {entry?.name ?? "connector"}</DialogTitle>
+          <DialogTitle>{t("catalog.connect_named", { name: entry?.name ?? "MCP" })}</DialogTitle>
           <DialogDescription>
             {entry?.setupNote ?? (clientIdOnly
               ? t("mcp_setup.oauth_client_hint")
@@ -280,7 +280,7 @@ export function McpConnectorSetupModal(props: McpConnectorSetupModalProps) {
                 void openDesktopUrl(entry.setupUrl).catch(() => setError("Could not open the provider's setup instructions."));
               }}
             >
-              Provider setup instructions
+              {t("env_var.open_setup_guide")}
             </a>
           ) : null}
           {error ? (
@@ -353,7 +353,7 @@ export function McpConnectorSetupModal(props: McpConnectorSetupModalProps) {
                 className={inputClass}
               />
               <span className="block text-[11px] leading-relaxed text-dls-secondary">
-                Sent as <span className="font-mono">Authorization: Bearer …</span> — skips OAuth.
+                {currentLocale() === "zh" ? "使用请求头 " : "Send as "}<span className="font-mono">Authorization: Bearer …</span>{currentLocale() === "zh" ? "；此连接使用令牌认证。" : " (token authentication)."}
               </span>
             </label>
           ) : null}
@@ -366,9 +366,9 @@ export function McpConnectorSetupModal(props: McpConnectorSetupModalProps) {
         </fieldset>
 
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>{t("common.cancel")}</DialogClose>
           <Button type="button" disabled={!canSubmit} onClick={submit}>
-            {connecting ? "Connecting..." : "Connect"}
+            {connecting ? currentLocale() === "zh" ? "正在连接…" : "Connecting…" : t("mcp.connect")}
           </Button>
         </DialogFooter>
       </DialogContent>

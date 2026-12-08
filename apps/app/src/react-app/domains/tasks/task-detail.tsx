@@ -71,6 +71,8 @@ import { hasStorageFileDrag, readStorageFileDrag, type StorageFileDragItem } fro
 import { writeTaskAttachmentDrag } from "@/app/lib/task-attachment-drag";
 import { formatBytes } from "@/app/utils";
 import { t } from "@/i18n";
+import type { TaskRun, TaskRunFile } from "@legalwork/types/task-runs";
+import { TaskRunHistory } from "./task-run-history";
 import { getArtifactType } from "@/lib/artifacts";
 import { cn } from "@/lib/utils";
 import { DocumentIcon, type DocumentIconKind } from "@/react-app/design-system/document-icon";
@@ -181,6 +183,10 @@ function Fact(props: { label: string; children: ReactNode }) {
 }
 
 export type TaskDetailProps = {
+  runWorkspaceId?: string;
+  runScope?: "project" | "global";
+  onOpenRunFile?: (run: TaskRun, file: TaskRunFile) => Promise<void>;
+  onRecoverRun?: (run: TaskRun) => Promise<void>;
   focusRequest?: number;
   client?: LegalworkServerClient | null;
   draftKey?: string;
@@ -822,6 +828,8 @@ export function TaskDetail(props: TaskDetailProps) {
               </div>
             </Section>
           ) : null}
+
+          {props.client && props.runWorkspaceId && props.onOpenRunFile && <TaskRunHistory client={props.client} workspaceId={props.runWorkspaceId} task={task} scope={props.runScope} onOpenSession={props.onOpenSession} onOpenFile={props.onOpenRunFile} onRecover={props.onRecoverRun} />}
 
           {task.sessions.length ? (
             // Every session on this machine the task is tied to, newest

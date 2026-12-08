@@ -7,17 +7,20 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ServiceBrandIcon } from "@/react-app/design-system/service-brand-icon";
 import { notifyAppsRequestError, previewNotifyAppMatterSync } from "./apps-client";
+import { calendarSyncCopy } from "./calendar-sync-copy";
 
 type Props = {
   client: LegalworkServerClient; workspaceId: string; input: AppOperationInput;
-  open: boolean; busy: boolean; calendarItemId?: string;
+  open: boolean; busy: boolean; calendarItemId?: string; calendarItemRevision?: number;
   error?: string;
   onOpenChange: (open: boolean) => void; onConfirm: (input: AppItemSyncInput) => Promise<boolean>;
 };
 const names = { feishu: "飞书", dingtalk: "钉钉", wecom: "企业微信" };
 
-function Confirmation({ client, workspaceId, input, open, busy, calendarItemId, error, onOpenChange, onConfirm }: Props) {
+function Confirmation({ client, workspaceId, input, open, busy, calendarItemId, calendarItemRevision, error, onOpenChange, onConfirm }: Props) {
+  const copy = calendarSyncCopy();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [unexpectedError, setUnexpectedError] = useState("");
   const itemSelectId = useId();
@@ -28,14 +31,16 @@ function Confirmation({ client, workspaceId, input, open, busy, calendarItemId, 
     refetchOnWindowFocus: false,
   });
   const preview = query.data;
-  const selected = preview?.items.find(item => selectedId ? item.sourceId === selectedId : item.itemId === calendarItemId);
+  const items = preview?.items.filter(item => !calendarItemId || item.itemId === calendarItemId) ?? [];
+  const selected = items.find(item => selectedId ? item.sourceId === selectedId : item.itemId === calendarItemId);
+  const changed = selected && calendarItemRevision !== undefined && selected.itemRevision !== calendarItemRevision;
   const target = preview?.targets.find(value => value.operation === operation) ?? (preview?.targets.length === 1 ? preview.targets[0] : undefined);
   const date = (value: string) => selected ? new Intl.DateTimeFormat("zh-CN", { timeZone: selected.timeZone, dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) : "";
-  const ready = selected && target && !query.isFetching && !query.isError && !busy;
+  const ready = selected && target && !changed && !query.isFetching && !query.isError && !busy;
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-xl">
       <DialogHeader>
-        <DialogTitle>确认同步到{names[input.platform]}</DialogTitle>
+        <DialogTitle className="flex items-center gap-2"><ServiceBrandIcon service={input.platform} />确认同步到{names[input.platform]}</DialogTitle>
         <DialogDescription>选择本案一条已登记事项，核对目标和写入类型后确认。预览不会向平台写入。</DialogDescription>
       </DialogHeader>
       {query.isPending && <p role="status">正在读取本案已登记事项…</p>}
@@ -44,11 +49,12 @@ function Confirmation({ client, workspaceId, input, open, busy, calendarItemId, 
       {preview && <div className="min-w-0 space-y-4">
         <div className="space-y-2">
           <Label htmlFor={itemSelectId}>本案事项</Label>
-          <Select value={selected?.sourceId ?? ""} disabled={busy || query.isFetching} items={preview.items.map(item => ({ value: item.sourceId, label: item.title }))} onValueChange={setSelectedId}>
+          <Select value={selected?.sourceId ?? ""} disabled={busy || query.isFetching} items={items.map(item => ({ value: item.sourceId, label: item.title }))} onValueChange={setSelectedId}>
             <SelectTrigger id={itemSelectId} className="w-full"><SelectValue placeholder="选择一条已登记事项" /></SelectTrigger>
-            <SelectContent>{preview.items.map(item => <SelectItem key={item.sourceId} value={item.sourceId}>{item.title}</SelectItem>)}</SelectContent>
+            <SelectContent>{items.map(item => <SelectItem key={item.sourceId} value={item.sourceId}>{item.title}</SelectItem>)}</SelectContent>
           </Select>
-          {!preview.items.length && <p className="text-sm text-muted-foreground">本案未来三十天没有符合该平台设置的已登记期限或开庭。</p>}
+          {!items.length && <p className="text-sm text-muted-foreground">{calendarItemId ? copy.itemUnavailable : "本案未来三十天没有符合该平台设置的已登记期限或开庭。"}</p>}
+          {changed && <p role="alert" className="text-sm text-destructive">{copy.changed}</p>}
         </div>
         <fieldset className="space-y-2" disabled={busy}>
           <legend className="text-sm font-medium">写入类型与目标</legend>
@@ -67,6 +73,7 @@ function Confirmation({ client, workspaceId, input, open, busy, calendarItemId, 
           <p>{target?.operation === "todo" ? `待办到期：${date(selected.dueAt)}` : `日程：${date(selected.startAt)} 至 ${date(selected.endAt)}`}</p>
           <p className="text-xs text-muted-foreground">时区：{selected.timeZone}。平台提醒沿用本案日历记录；变更后需重新预览。</p>
         </div>}
+        <p className="break-words text-xs text-muted-foreground">{copy.destination}：{input.platform === "feishu" ? "accounts.feishu.cn、open.feishu.cn" : input.platform === "dingtalk" ? "api.dingtalk.com" : "qyapi.weixin.qq.com"}。{copy.sentFields}</p>
         {preview.notes.map(note => <p key={note} className="text-xs text-muted-foreground">{note}</p>)}
       </div>}
       <DialogFooter>
@@ -86,5 +93,5 @@ function Confirmation({ client, workspaceId, input, open, busy, calendarItemId, 
 }
 
 export function SingleMatterSyncDialog(props: Props) {
-  return <Confirmation key={JSON.stringify([props.client.baseUrl, props.client.credentialScope, props.workspaceId, props.input.platform, props.input.expectedRevision, props.open])} {...props} />;
+  return <Confirmation key={JSON.stringify([props.client.baseUrl, props.client.credentialScope, props.workspaceId, props.input.platform, props.input.expectedRevision, props.calendarItemId, props.calendarItemRevision, props.open])} {...props} />;
 }

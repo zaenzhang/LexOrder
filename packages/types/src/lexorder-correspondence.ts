@@ -10,6 +10,10 @@ const name = z.string().trim().min(1).max(255).refine(value => !value.includes("
 const base64 = z.string().min(1).max(Math.ceil(CORRESPONDENCE_MAX_FILE_BYTES / 3) * 4)
   .regex(/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/, "文件编码无效。");
 export const CorrespondenceImportIdSchema = z.string().regex(/^(?:mail|wechat)-[a-f0-9]{64}$/);
+export const CorrespondenceImportHistorySchema = z.strictObject({
+  imports: z.array(z.strictObject({ importId: CorrespondenceImportIdSchema, title: z.string(), createdAt: z.iso.datetime(), legacy: z.boolean() })),
+  nextCursor: CorrespondenceImportIdSchema.nullable(),
+});
 export const MailImportInputSchema = z.strictObject({
   rawBase64: base64,
   originalName: name.default("原始邮件.eml"),
@@ -22,6 +26,10 @@ export const MailImportInputSchema = z.strictObject({
 });
 export type MailImportInput = z.input<typeof MailImportInputSchema>;
 
+export const CorrespondenceOcrLanguagesSchema = z.array(z.string().min(2).max(64).refine(value => {
+  try { return Intl.getCanonicalLocales(value).length === 1; } catch { return false; }
+}, "请填写有效的材料语言代码。")).min(1).max(8).default(["zh-CN"]);
+
 export const WechatFileInputSchema = z.strictObject({
   name,
   base64,
@@ -32,8 +40,15 @@ export const WechatImportInputSchema = z.strictObject({
   title: z.string().trim().min(1).max(300).default("微信聊天记录"),
   text: z.string().max(CORRESPONDENCE_MAX_TEXT_LENGTH).optional(),
   files: z.array(WechatFileInputSchema).max(40).default([]),
+  languages: CorrespondenceOcrLanguagesSchema,
 }).refine(value => Boolean(value.text?.trim()) || value.files.length > 0, "请粘贴聊天文字或选择文件。");
 export type WechatImportInput = z.input<typeof WechatImportInputSchema>;
+export const WechatReextractInputSchema = z.strictObject({
+  importId: CorrespondenceImportIdSchema,
+  requestId: z.uuid(),
+  languages: CorrespondenceOcrLanguagesSchema,
+});
+export type WechatReextractInput = z.input<typeof WechatReextractInputSchema>;
 
 export const CorrespondenceSourceSchema = z.strictObject({
   path: z.string().min(1),

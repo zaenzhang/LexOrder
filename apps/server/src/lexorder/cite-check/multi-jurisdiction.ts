@@ -1,15 +1,15 @@
-import { join } from "node:path";
 import { z } from "zod";
 import type { CiteCheckCitation, CiteCheckVerification } from "@legalwork/types/lexorder-cite-check";
 import type { LegalContext } from "@legalwork/types/lexorder-legal-context";
 import { ApiError } from "../../errors.js";
 import { readJson } from "../json-store.js";
-import { lexorderResources } from "../resources.js";
+import { jurisdictionProvider } from "../jurisdiction-provider.js";
 import {
   caseJurisdictions, jurisdictionLabel, normalizeJurisdictionCode,
   type JurisdictionCitationCoverage,
 } from "../multi-jurisdiction-schema.js";
-import { verifyCitation, type CiteCheckLibrary } from "./verify.js";
+import { loadCitationGrammar } from "./extract.js";
+import { loadCiteCheckLibrary, noOriginalTextLibrary, verifyCitation, type CiteCheckLibrary } from "./verify.js";
 
 const basisSchema = z.object({ name: z.string().min(1), article: z.string().min(1), officialUrls: z.array(z.url()).min(1) });
 const ruleSchema = z.object({
@@ -44,9 +44,15 @@ function jsPattern(pattern: string): RegExp {
   return new RegExp(pattern.replaceAll("(?P<", "(?<"), "gu");
 }
 
-export async function loadCitationProfiles(): Promise<CitationProfile[]> {
+export async function loadCitationProfiles(path?: string): Promise<CitationProfile[]> {
+  if (path) return readCitationProfileFile(path);
+  const catalog = await jurisdictionProvider.forSelection([], true);
+  return loadRegisteredCitationProfiles(jurisdictionProvider.resources(catalog, "citationProfiles"));
+}
+
+async function readCitationProfileFile(path: string): Promise<CitationProfile[]> {
   try {
-    const registry = registrySchema.parse(await readJson(join(lexorderResources(), "citation-profiles.json")));
+    const registry = registrySchema.parse(await readJson(path));
     const seen = new Set<string>();
     for (const profile of registry.profiles) {
       const code = normalizeJurisdictionCode(profile.jurisdiction);
@@ -68,12 +74,56 @@ export async function loadCitationProfiles(): Promise<CitationProfile[]> {
   }
 }
 
-function selectedProfiles(context: LegalContext, profiles: readonly CitationProfile[]) {
-  const selected = caseJurisdictions(context);
+export async function loadRegisteredCitationProfiles(refs: readonly { jurisdiction: string; path: string }[]): Promise<CitationProfile[]> {
+  const paths = new Map<string, string[]>();
+  for (const ref of refs) {
+    const existing = paths.get(ref.path);
+    if (existing) existing.push(ref.jurisdiction);
+    else paths.set(ref.path, [ref.jurisdiction]);
+  }
+  const registries = await Promise.all([...paths].map(async ([path, jurisdictions]) => ({
+    jurisdictions, profiles: await readCitationProfileFile(path),
+  })));
+  const seen = new Set<string>();
+  const registered: CitationProfile[] = [];
+  for (const { jurisdictions, profiles } of registries) {
+    for (const profile of profiles) {
+      const code = normalizeJurisdictionCode(profile.jurisdiction);
+      if (seen.has(code)) throw new ApiError(500, "lexorder_citation_profiles", `多个引注规则文件重复声明了 ${code}，请检查法域资源登记。`);
+      seen.add(code);
+    }
+    registered.push(...matchingProfiles(jurisdictions, profiles));
+  }
+  return registered;
+}
+
+/** Resolve the source of each check once. Format-only references have no mainland original to load. */
+export async function loadMatterCitationResources(workspace: { path: string; id?: string }) {
+  const scope = await jurisdictionProvider.forWorkspace(workspace, "citation");
+  const originals = jurisdictionProvider.resources(scope, "statutes").find(resource => resource.jurisdiction === "cn-mainland");
+  const grammarRoot = jurisdictionProvider.resources(scope, "profile").find(resource => resource.jurisdiction === "cn-mainland");
+  if (scope.jurisdictions.includes("cn-mainland") && (!originals || !grammarRoot)) {
+    throw new ApiError(422, "lexorder_jurisdiction_resource_unavailable", "本次内地核引缺少原文库或引注规则。");
+  }
+  const foreign = jurisdictionProvider.resources(scope, "citationProfiles");
+  const [library, grammar, profiles] = await Promise.all([
+    originals ? loadCiteCheckLibrary(originals.path) : noOriginalTextLibrary,
+    grammarRoot ? loadCitationGrammar(grammarRoot.path) : null,
+    loadRegisteredCitationProfiles(foreign),
+  ]);
+  return { context: scope.context, library, grammar, profiles };
+}
+
+function matchingProfiles(selected: readonly string[], profiles: readonly CitationProfile[]) {
   const ids = new Set(selected);
   // The reference state profiles inherit federal citation syntax, not federal governing law.
   if (["US-CA", "US-NY", "US-DE"].some(code => ids.has(code))) ids.add("US-FED");
-  return { selected, active: profiles.filter(profile => ids.has(normalizeJurisdictionCode(profile.jurisdiction))) };
+  return profiles.filter(profile => ids.has(normalizeJurisdictionCode(profile.jurisdiction)));
+}
+
+function selectedProfiles(context: LegalContext, profiles: readonly CitationProfile[]) {
+  const selected = caseJurisdictions(context);
+  return { selected, active: matchingProfiles(selected, profiles) };
 }
 
 export function citationCoverage(context: LegalContext, profiles: readonly CitationProfile[]): JurisdictionCitationCoverage {

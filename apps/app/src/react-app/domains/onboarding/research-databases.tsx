@@ -3,6 +3,7 @@ import { useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, Check, Plus, Search } from "lucide-react";
 import { legalResearchCountries, legalResearchProviders, researchWebsite, type ResearchProvider } from "@legalwork/types/legal-research";
+import { isMcpOnlyResearchProvider } from "@/app/legal-research-mcp";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -52,6 +53,7 @@ export function ResearchDatabasesStep(props: ResearchDatabasesProps) {
   const countries = [...legalResearchCountries].sort((a, b) => (names.of(a) ?? a).localeCompare(names.of(b) ?? b, currentLocale()));
   const query = search.trim().toLocaleLowerCase();
   const providers = jurisdictions.order(legalResearchProviders.filter(provider =>
+    !isMcpOnlyResearchProvider(provider.id) &&
     (!filterByCountry || provider.countries.includes(country)) &&
     (!query || [provider.name, ...provider.aliases].some(value => value.toLocaleLowerCase().includes(query))),
   ), provider => provider.countries);

@@ -39,4 +39,4 @@ status: draft
 
 ---
 
-[上一章：在对话中核对引文](07-cite-check.md) · [总索引](00-index.md) · [下一章：案件台账、今日和案件动态](09-ledger-watch.md)
+[上一章：在对话中核对引文](07-cite-check.md) · [总索引](00-index.md) · [下一章：案件台账与案件动态](09-ledger-watch.md)

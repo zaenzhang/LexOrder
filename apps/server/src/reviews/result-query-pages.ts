@@ -64,7 +64,13 @@ function* queryRecords(review: SavedReview, input: QueryReviewResults, matches: 
       yield { type: "probabilities", ...ref, outcomes: probabilities.slice(offset, offset + 5), offset, totalOutcomes: probabilities.length, decisionThreshold: result.decisionThreshold };
     for (const [citationIndex, citation] of result.citations.entries()) for (const part of textParts(citation.quote))
       yield { type: "citation", ...ref, citationIndex, page: citation.page, source: citation.source, ...part };
-    yield { type: "provenance", ...ref, backend: result.backend, providerId: result.providerId, model: result.model, sourceHash: result.sourceHash, completedAt: result.completedAt };
+    const contextJson = JSON.stringify(result.legalContext ?? null);
+    const contextInParts = Buffer.byteLength(contextJson) > 12_000;
+    yield { type: "provenance", ...ref, backend: result.backend, providerId: result.providerId, model: result.model,
+      sourceHash: result.sourceHash, completedAt: result.completedAt, libraryId: result.prompt.libraryId ?? null,
+      libraryVersion: result.prompt.libraryVersion ?? null, libraryColumnKey: result.prompt.libraryColumnKey ?? null,
+      ...(contextInParts ? { legalContextInParts: true } : { legalContext: result.legalContext ?? null }) };
+    if (contextInParts) for (const part of textParts(contextJson)) yield { type: "legal_context_json", ...ref, ...part };
     for (const part of textParts(result.prompt.question)) yield { type: "question", ...ref, ...part };
   }
 }

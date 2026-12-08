@@ -1,5 +1,6 @@
 import { t } from "@/i18n";
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import type { FinanceAging, FinanceLedgerResponse } from "@legalwork/types/lexorder-billing";
@@ -8,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { billingQueryKey } from "../billing/client";
 import { BillingError, BillingNotes, billingToday, Choice, currencyOptions, TextField } from "../billing/ui";
 import { exportFinanceLedger, getFinanceLedger, type FinanceLedgerFilters } from "./finance-client";
+import { financeRoute, type FinanceMatterContext } from "./finance-navigation";
 
 const agingFields: { key: keyof FinanceAging; label: string }[] = [
   { key: "undated", label: "未约定日期" }, { key: "notDue", label: "未到期" }, { key: "days1to30", label: "逾期 1—30 天" },
@@ -35,16 +37,30 @@ function LedgerTotals({ data }: { data: FinanceLedgerResponse }) {
   </section>;
 }
 
-function FinanceLedgerContent({ client, onOpenMatter }: { client: LegalworkServerClient; onOpenMatter?: (workspaceId: string) => void }) {
-  const [query, setQuery] = useState("");
+type FinanceLedgerPageProps = { client: LegalworkServerClient; onOpenMatter?: (workspaceId: string, context: FinanceMatterContext) => void };
+
+function FinanceLedgerContent({ client, onOpenMatter }: FinanceLedgerPageProps) {
+  const [params, setParams] = useSearchParams();
+  const query = params.get("query") ?? "";
   const deferredQuery = useDeferredValue(query);
-  const [currency, setCurrency] = useState("");
-  const [asOf, setAsOf] = useState(billingToday());
+  const currency = params.get("currency") ?? "";
+  const asOf = params.get("asOf") || billingToday();
+  const focus = params.get("focus");
+  const setFilter = (key: string, value: string) => setParams(current => {
+    if (value) current.set(key, value); else current.delete(key);
+    current.delete("focus");
+    return current;
+  }, { replace: true });
   const filters: FinanceLedgerFilters = { query: deferredQuery, currency, asOf };
   const ledger = useQuery({
     queryKey: billingQueryKey(client, "finance-ledger", deferredQuery, currency, asOf),
     queryFn: ({ signal }) => getFinanceLedger(client, filters, signal),
   });
+  useEffect(() => {
+    if (!focus || !ledger.data) return;
+    const frame = requestAnimationFrame(() => document.getElementById("finance-row-" + focus)?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [focus, ledger.data]);
   const exportFile = useMutation({ mutationFn: () => exportFinanceLedger(client, filters) });
   return <main className="min-h-0 min-w-0 flex-1 overflow-y-auto p-5 sm:p-8">
     <section className="mx-auto min-w-0 max-w-7xl space-y-5 wrap-anywhere">
@@ -59,9 +75,9 @@ function FinanceLedgerContent({ client, onOpenMatter }: { client: LegalworkServe
         </div>
       </header>
       <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr]">
-        <TextField label="搜索案件、案号或委托人" value={query} onChange={setQuery} type="search" />
-        <Choice label="币种" value={currency} options={[{ value: "", label: "全部币种" }, ...currencyOptions]} onChange={setCurrency} />
-        <TextField label="账龄截止日期（北京时间）" type="date" value={asOf} onChange={setAsOf} required />
+        <TextField label="搜索案件、案号或委托人" value={query} onChange={value => setFilter("query", value)} type="search" />
+        <Choice label="币种" value={currency} options={[{ value: "", label: "全部币种" }, ...currencyOptions]} onChange={value => setFilter("currency", value)} />
+        <TextField label="账龄截止日期（北京时间）" type="date" value={asOf} onChange={value => setFilter("asOf", value)} required />
       </div>
       <BillingError error={exportFile.error} />
       {exportFile.isSuccess && <p role="status" className="text-sm">上次财务台账已生成，已请求下载。</p>}
@@ -79,7 +95,9 @@ function FinanceLedgerContent({ client, onOpenMatter }: { client: LegalworkServe
           <Table containerClassName="overflow-visible rounded-[var(--lw-radius-xl)] border border-[var(--lw-border)]" className="min-w-max">
             <TableHeader><TableRow>{["案件", "案号", "委托人", "币种", "应收", "净已开票", "净已收", "未收", "未分配收款", "最长逾期", "明细"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow></TableHeader>
             <TableBody>{ledger.data.rows.map(row => <TableRow key={row.workspaceId + ":" + row.currency}>
-              <TableCell className="max-w-60 whitespace-normal wrap-anywhere">{onOpenMatter ? <Button type="button" variant="link" className="h-auto max-w-full whitespace-normal wrap-anywhere p-0 text-start" onClick={() => onOpenMatter(row.workspaceId)}>{row.name}</Button> : row.name}</TableCell>
+              <TableCell className="max-w-60 whitespace-normal wrap-anywhere">{onOpenMatter ? <Button id={"finance-row-" + row.workspaceId + ":" + row.currency} type="button" variant="link" className="h-auto max-w-full whitespace-normal wrap-anywhere p-0 text-start" onClick={() => onOpenMatter(row.workspaceId, {
+                currency: row.currency, returnTo: financeRoute({ query, currency, asOf }, row.workspaceId + ":" + row.currency),
+              })}>{row.name}</Button> : row.name}</TableCell>
               <TableCell className="max-w-48 whitespace-normal wrap-anywhere">{row.caseNumber || "—"}</TableCell><TableCell className="max-w-48 whitespace-normal wrap-anywhere">{row.clientNames.join("、") || "—"}</TableCell>
               <TableCell>{row.currency}</TableCell><TableCell>{row.receivable}</TableCell><TableCell>{row.invoiced}</TableCell>
               <TableCell>{row.received}</TableCell><TableCell>{row.outstanding}</TableCell><TableCell>{row.unallocated}</TableCell>
@@ -94,6 +112,6 @@ function FinanceLedgerContent({ client, onOpenMatter }: { client: LegalworkServe
   </main>;
 }
 
-export function FinanceLedgerPage({ client, onOpenMatter }: { client: LegalworkServerClient; onOpenMatter?: (workspaceId: string) => void }) {
+export function FinanceLedgerPage({ client, onOpenMatter }: FinanceLedgerPageProps) {
   return <FinanceLedgerContent key={client.baseUrl + ":" + client.credentialScope} client={client} onOpenMatter={onOpenMatter} />;
 }

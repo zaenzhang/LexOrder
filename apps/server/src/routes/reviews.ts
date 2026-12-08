@@ -76,6 +76,7 @@ export function registerReviewRoutes(options: {
   route("DELETE", "/library/:entry", async ctx => { await library.remove(ctx.params.entry); return { ok: true }; });
   route("GET", "", async (_ctx, workspace) => ({ reviews: await reviews.list(workspace) }));
   route("POST", "/wait", async (ctx, workspace) => reviews.wait(workspace, await body(ctx), ctx.request.signal), true);
+  route("POST", "/report-evidence", async (ctx, workspace) => reviews.reportEvidence(workspace, await body(ctx), ctx.request.signal), true);
   route("POST", "", async (ctx, workspace) => reviews.create(workspace, await body(ctx)));
   route("GET", "/:review", (ctx, workspace) => reviews.get(workspace, ctx.params.review));
   route("GET", "/:review/updates", (ctx, workspace) => reviews.changes(workspace, ctx.params.review,

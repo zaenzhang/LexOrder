@@ -6,7 +6,7 @@ import type { EngineBindingState, LexorderEngineBinding } from "@legalwork/types
 import { ApiError } from "../../errors.js";
 import { canonicalFilePath, withFileWriteLocks } from "../../file-write-lock.js";
 import { isMissingFile, projectLexorderPath, readJson, writeJson } from "../json-store.js";
-import { readLegalContext } from "../legal-context-store.js";
+import { jurisdictionProvider } from "../jurisdiction-provider.js";
 import { readMatterFacts } from "../matter/store.js";
 import { normalizeJurisdictionCode } from "../multi-jurisdiction-schema.js";
 import { enginePaths, prepareEngineHostConfig, validateEngineStoragePaths, type EngineConfiguration, type EngineWorkspace } from "./host-config.js";
@@ -37,21 +37,15 @@ export type EngineBindingInspection = {
 
 const bindingPath = (workspace: EngineWorkspace) => projectLexorderPath(workspace.path, "lexorder", "engine-binding.json");
 
-const engineJurisdictions = new Map([
-  ["cn-mainland", "cn-mainland"], ["cn-hk", "cn-hk"], ["DE", "de"], ["GB-EW", "uk-ew"],
-  ["EU", "eu"], ["FR", "fr"], ["JP", "jp"], ["SG", "sg"], ["US", "us"], ["US-FED", "us"],
-  ["US-CA", "us-ca"], ["US-NY", "us-ny"], ["US-DE", "us-de"],
-]);
-
-function engineJurisdiction(value: string): string {
-  const mapped = engineJurisdictions.get(normalizeJurisdictionCode(value));
-  if (!mapped) throw new ApiError(422, "lexorder_engine_jurisdiction_unsupported", `本版引擎没有与 ${value} 对应的法域档案，案件原件与历史仍可阅读。`);
-  return mapped;
-}
-
 async function currentEngineJurisdictions(workspace: EngineWorkspace) {
-  const context = await readLegalContext(workspace.path);
+  const scope = await jurisdictionProvider.forWorkspace(workspace);
+  const context = scope.context;
   if (!context.forum) throw new ApiError(422, "lexorder_engine_forum_missing", "本案尚未确认法院地或程序所属地区，不能默认按中国内地建立引擎案卷。请先核对案件资料。");
+  function engineJurisdiction(value: string): string {
+    const mapped = scope.profiles.find(profile => profile.jurisdiction === normalizeJurisdictionCode(value))?.engineProfileId;
+    if (!mapped) throw new ApiError(422, "lexorder_engine_jurisdiction_unsupported", `本版引擎没有与 ${value} 对应的法域档案，案件原件与历史仍可阅读。`);
+    return mapped;
+  }
   const primaryJurisdiction = engineJurisdiction(context.forum);
   return { primaryJurisdiction, relatedJurisdictions: [...new Set([...context.governingLaw, ...context.comparative].map(engineJurisdiction))]
     .filter(id => id !== primaryJurisdiction).sort() };

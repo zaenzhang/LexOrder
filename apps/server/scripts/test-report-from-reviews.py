@@ -6,6 +6,8 @@ from pathlib import Path
 import tempfile
 import unittest
 import re
+import subprocess
+import sys
 from zipfile import ZipFile
 from docx import Document
 
@@ -36,6 +38,7 @@ class ReportBuilderChecks(unittest.TestCase):
                                     "citations": [{"sourceRef": "S00001", "page": 2, "quote": "A share transfer requires lender consent."}]}]}
         template = Document()
         template.add_paragraph("{{executive_summary}}")
+        template.add_paragraph("{{scope_description}}")
         template.add_paragraph("{{report_status}}: {{reviewed_files}} reviewed; {{unresolved_files}} open; {{c_rows}} / {{c_open}}.")
         for tokens in [["sev", "finding", "action"], ["rid", "risk_finding", "risk_source", "risk_action"],
                        ["aid", "action_timing", "action_owner", "action_deliverable"]]:
@@ -46,7 +49,7 @@ class ReportBuilderChecks(unittest.TestCase):
         template.save(self.project / "template.docx")
 
     def save(self, path, value):
-        (self.project / path).write_text(json.dumps(value))
+        (self.project / path).write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
 
     def build(self):
         self.save("packet.json", self.packet)
@@ -95,10 +98,104 @@ class ReportBuilderChecks(unittest.TestCase):
         self.assertIn("Property financing review", rendered)
         self.assertEqual(text_parts(template), original)
 
+    def test_native_mixed_execution_contexts_survive_draft_scope_and_reach_the_report_body(self):
+        de = "Matter legal context / 本案法域（执行时记录）\nForum / 法院地：德国 (DE)\nGoverning law / 准据法：德国 (DE)"
+        cn = "Matter legal context / 本案法域（执行时记录）\nForum / 法院地：中国内地 (cn-mainland)\nGoverning law / 准据法：待确认"
+        old = "Matter legal context / 本案法域：Not recorded / 未记录。No current values have been backfilled / 未补写当前值。"
+        self.packet["reviews"][0].update(reviewId="mixed", name="Synthetic mixed review", legalContextText=cn,
+                                          executionContextText=[de, cn, old], executionContexts=[{"forum": "DE"}, {"forum": "cn-mainland"}, None],
+                                          resultPrompts=[{"libraryId": "qa", "libraryVersion": "1", "question": "What was promised?"},
+                                                         {"libraryId": "qa", "libraryVersion": "2", "question": "What was received?"}])
+        prose = "Counsel's agreed scope remains here. Draft claims every result used the latest context."
+        self.draft["fields"].update(scope_description=prose, legalContextText="Draft replacement must not become native scope.")
+        plan, _, _ = helper.assemble(self.packet, self.draft)
+        scope = plan["fields"]["scope_description"]
+        self.assertTrue(scope.startswith(prose + "\n\nNative review legal context"))
+        self.assertIn("Latest run context / 最近运行法域：\n" + cn, scope)
+        for index, text in enumerate([de, cn, old]):
+            self.assertIn("Saved-result context / 已保存结果法域 [" + str(index) + "]：\n" + text, scope)
+        self.assertNotIn("Draft replacement", scope)
+        self.build()
+        body = "\n".join(p.text for p in Document(self.project / "reports/report.docx").paragraphs)
+        self.assertIn(scope, body)
+        self.assertIn("Question [0] · qa · 1\nWhat was promised?", body)
+        self.assertIn("Question [1] · qa · 2\nWhat was received?", body)
+        saved = json.loads((self.project / "reports/report-support/template-content.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["fields"]["scope_description"], scope)
+
+    def test_no_saved_results_remains_distinct_from_an_old_result_without_a_snapshot(self):
+        native_latest = "Native latest run: CN mainland; governing law pending confirmation."
+        native_old = "Native saved result: Not recorded / 未记录，未补写当前值。"
+        self.packet["reviews"] = [
+            {"reviewId": "old-result", "legalContextText": native_latest, "executionContextText": [native_old]},
+            {"reviewId": "no-result", "legalContextText": native_latest, "executionContextText": []},
+        ]
+        plan, _, _ = helper.assemble(self.packet, self.draft)
+        scope = plan["fields"]["scope_description"]
+        old_section, no_result_section = scope.split("Review / 审查：no-result")
+        self.assertIn("Saved-result context / 已保存结果法域 [0]：\n" + native_old, old_section)
+        self.assertNotIn("[0]：\n" + native_latest, old_section)
+        self.assertIn("No saved results / 尚无已保存结果。", no_result_section)
+        self.assertNotIn("已保存结果法域 [0]", no_result_section)
+
+    def test_legacy_packet_is_explicitly_unrecorded_without_using_structured_or_draft_values(self):
+        self.packet["reviews"][0]["legalContext"] = {"forum": "DE"}
+        self.draft["fields"].update(scope_description="Counsel's original prose.", legalContextText="Draft says CN mainland.")
+        plan, _, _ = helper.assemble(self.packet, self.draft)
+        scope = plan["fields"]["scope_description"]
+        self.assertIn("原生执行法域未记录，不能用当前值补写。", scope)
+        self.assertNotIn("DE", scope)
+        self.assertNotIn("Draft says", scope)
+        self.assertTrue(scope.startswith("Counsel's original prose."))
+
+    def test_malformed_new_native_text_projection_is_rejected(self):
+        for latest, executions in [(None, []), ("Native scope", "DE"), ("Native scope", [None]), ("", [])]:
+            with self.subTest(latest=latest, executions=executions):
+                self.packet["reviews"][0].update(legalContextText=latest, executionContextText=executions)
+                with self.assertRaisesRegex(ValueError, "native report packet"):
+                    helper.assemble(self.packet, self.draft)
+        self.packet["reviews"][0].pop("executionContextText")
+        self.packet["reviews"][0]["legalContextText"] = "Native scope"
+        with self.assertRaisesRegex(ValueError, "native report packet"):
+            helper.assemble(self.packet, self.draft)
+
     def test_changed_source_is_not_verified(self):
         (self.project / "agreement.pdf").write_bytes(b"changed source")
         with self.assertRaisesRegex(ValueError, "Source changed"):
             self.build()
+
+    def test_separate_content_and_engine_roots_build_from_the_native_packet_and_frozen_source(self):
+        content, engine = self.project / "documents", self.project / "engine"
+        content.mkdir()
+        engine.mkdir()
+        frozen = ".legalwork/tasks/task/attachments/run/agreement.pdf"
+        original = engine / frozen
+        original.parent.mkdir(parents=True)
+        original.write_bytes(b"original source")
+        evidence = json.loads((self.project / "evidence.json").read_text())
+        evidence["document"] = frozen
+        (content / "evidence.json").write_text(json.dumps(evidence))
+        self.packet["sources"][0]["document"] = frozen
+        self.packet["storageRoots"] = {"contentRoot": str(content), "supportRoot": str(engine)}
+        (content / "packet.json").write_text(json.dumps(self.packet))
+        (content / "draft.json").write_text(json.dumps(self.draft))
+        command = [sys.executable, str(script), "--project", str(content), "--support-root", str(engine),
+                   "--packet", "packet.json", "--data", "draft.json", "--template", str(self.project / "template.docx"),
+                   "--out", "reports/report.docx"]
+        result = subprocess.run(command, cwd=engine, capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(result.stdout)["verifiedCitations"], 1)
+        self.assertTrue((content / "reports/report.docx").is_file())
+        self.assertFalse((engine / "reports").exists())
+        with self.assertRaisesRegex(ValueError, "supportRoot"):
+            helper.build(content, "packet.json", "draft.json", self.project / "template.docx", "reports/wrong-root.docx")
+        # A same-named content file must never replace a changed frozen original.
+        shadow = content / frozen
+        shadow.parent.mkdir(parents=True)
+        shadow.write_bytes(b"original source")
+        original.write_bytes(b"changed frozen original")
+        with self.assertRaisesRegex(ValueError, "Source changed"):
+            helper.build(content, "packet.json", "draft.json", self.project / "template.docx", "reports/changed.docx", engine)
+        self.assertFalse((content / "reports/changed.docx").exists())
 
     def test_aggregate_finding_cannot_hide_an_uncited_affected_source(self):
         second = {**self.packet["sources"][0], "ref": "S00002", "document": "second.pdf"}

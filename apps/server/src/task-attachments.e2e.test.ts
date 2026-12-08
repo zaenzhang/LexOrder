@@ -11,9 +11,25 @@ import { startServer } from "./server.js";
 import type { ServerConfig } from "./types.js";
 import pluginDefinition from "./opencode-plugins/legalwork-task-tools.js";
 import { nativePluginTools } from "./opencode-plugins/native-plugin-test-support.js";
+import { closeTaskStore } from "./task-store.js";
 
-test("native task tools create, download, replace and remove attachments through the real server", async () => {
+const scenario = "native task tools create, download, replace and remove attachments through the real server";
+const childRoot = process.env.LEGALWORK_ATTACHMENT_E2E_CHILD;
+if (!childRoot) test(scenario, async () => {
   const root = await mkdtemp(join(tmpdir(), "legalwork-task-attachments-"));
+  try {
+    // The full server opens other runtime stores as well. Let their owning
+    // process exit before removing SQLite files on Windows.
+    const child = Bun.spawn([process.execPath, "test", "--timeout", "30000", import.meta.path], {
+      env: { ...process.env, LEGALWORK_ATTACHMENT_E2E_CHILD: root }, stdout: "pipe", stderr: "pipe",
+    });
+    const [exit, stdout, stderr] = await Promise.all([child.exited, new Response(child.stdout).text(), new Response(child.stderr).text()]);
+    if (exit !== 0) throw new Error(stdout + "\n" + stderr);
+    expect(exit).toBe(0);
+  } finally { await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+}, 40_000);
+else test(scenario, async () => {
+  const root = childRoot;
   const directory = join(root, "project");
   await mkdir(directory);
   const previous = {
@@ -87,7 +103,7 @@ test("native task tools create, download, replace and remove attachments through
   } finally {
     await plugin.close();
     await server.stop();
-    await rm(root, { recursive: true, force: true });
+    await closeTaskStore(config);
     for (const [key, value] of Object.entries(previous)) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;

@@ -1,10 +1,11 @@
 import { Database } from "bun:sqlite";
 import { afterEach, describe, expect, test } from "bun:test";
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { ApiError } from "./errors.js";
+import { randomUUID } from "node:crypto";
 import { TaskStore, type RemoteTask, type TaskActor } from "./task-store.js";
 
 const cleanups: Array<() => Promise<void> | void> = [];
@@ -16,6 +17,7 @@ async function makeStore(): Promise<{ store: TaskStore; dir: string }> {
   const dir = await mkdtemp(join(tmpdir(), "legalwork-tasks-"));
   cleanups.push(() => rm(dir, { recursive: true, force: true }));
   const store = await TaskStore.open(join(dir, "runtime.sqlite"), join(dir, "task-attachments"));
+  cleanups.push(() => store.close());
   return { store, dir };
 }
 
@@ -109,6 +111,7 @@ describe("task-store: local tasks", () => {
     raw.run("INSERT INTO task_session_links VALUES (?, ?, ?)", [task.id, "ses_old", "ws-1"]);
     raw.close();
     const reopened = await TaskStore.open(join(dir, "runtime.sqlite"), join(dir, "task-attachments"));
+    cleanups.push(() => reopened.close());
     expect(reopened.getTask(task.id)?.sessions).toEqual([
       { sessionId: "ses_old", workspaceId: "ws-1", kind: "created", workflowName: null, startedAt: "1970-01-01T00:00:01.000Z" },
     ]);
@@ -531,6 +534,7 @@ describe("task-store: project links", () => {
     expect(store.listTasks({ projectId: "project-a" }).tasks.map((task) => task.id)).toEqual([second.id]);
     expect(store.listTasks({ projectId: "project-b" }).tasks.map((task) => task.id)).toEqual([other.id, first.id]);
     const reopened = await TaskStore.open(join(dir, "runtime.sqlite"), join(dir, "task-attachments"));
+    cleanups.push(() => reopened.close());
     expect(reopened.getTask(first.id)?.projectId).toBe("project-b");
     reopened.patchTask(first.id, { projectId: null }, ANON, 5000);
     expect(reopened.getTask(first.id)?.projectId).toBeNull();
@@ -560,4 +564,124 @@ test("completed tasks remain searchable and follow active tasks even when more r
   const results = store.searchTasks("escrow", null, "a");
   expect(results.map(task => task.id)).toEqual([active.id, done.id]);
   expect(results.map(task => task.completed)).toEqual([false, true]);
+});
+
+describe("immutable task runs", () => {
+  test("report and attachment associations merge in either order without merging different source paths", async () => {
+    const { store } = await makeStore();
+    const task = store.createTask({ title: "Check delivery" }, ADA);
+    const bytes = new TextEncoder().encode("Actual report");
+    for (const [index, attachmentFirst] of [false, true].entries()) {
+      const run = await store.createRun(task.id, { id: randomUUID(), workspaceId: "project-a", workflowName: "due-diligence", model: null }, ADA, null);
+      store.updateRun(run.id, { sessionId: `session-${index}` });
+      const file = { filename: "report.docx", contentType: "application/octet-stream", bytes, path: "reports/a/report.docx" };
+      if (attachmentFirst) await store.addRunAttachment(run.id, file);
+      await store.addRunArtifact(run.id, { ...file, kind: "report", reportId: "report-id", revision: "v1" });
+      if (!attachmentFirst) await store.addRunAttachment(run.id, file);
+      expect(store.getRun(run.id)?.outputs).toHaveLength(1);
+      expect(store.getRun(run.id)?.outputs[0]).toMatchObject({ kind: "report", reportId: "report-id", revision: "v1", attachmentId: expect.any(String) });
+      await store.addRunArtifact(run.id, { ...file, path: "reports/b/report.docx", kind: "report", reportId: "second-report-id" });
+      expect(store.getRun(run.id)?.outputs).toHaveLength(2);
+      await store.addRunAttachment(run.id, file);
+      expect(store.getRun(run.id)?.outputs).toHaveLength(2);
+    }
+  });
+
+  test("old pathless attachment duplicates project to one output and every old ID can reopen it", async () => {
+    const { store, dir } = await makeStore();
+    const task = store.createTask({ title: "Check delivery" }, ADA);
+    const run = await store.createRun(task.id, { id: randomUUID(), workspaceId: "project-a", workflowName: null, model: null }, ADA, null);
+    store.updateRun(run.id, { sessionId: "session" });
+    const actual = await store.addRunArtifact(run.id, { filename: "report.docx", contentType: "application/octet-stream", bytes: new TextEncoder().encode("Old report"), path: "reports/report.docx", kind: "report" });
+    const output = actual.outputs[0]; if (!output) throw new Error("Missing actual output");
+    const legacy = { ...actual, outputs: [{ ...output, id: "legacy-report" }, { ...output, id: "legacy-attachment", path: null, kind: "file", attachmentId: "old-attachment" }] };
+    const raw = new Database(join(dir, "runtime.sqlite"));
+    try { raw.run("UPDATE task_runs SET body_json = ? WHERE id = ?", [JSON.stringify(legacy), run.id]); } finally { raw.close(); }
+    const projected = store.getRun(run.id); if (!projected) throw new Error("Missing run");
+    expect(projected.outputs).toHaveLength(1);
+    expect(projected.outputs[0]?.attachmentId).toBe("old-attachment");
+    expect(new TextDecoder().decode((await store.readRunFile(projected, "legacy-report")).bytes)).toBe("Old report");
+    expect(new TextDecoder().decode((await store.readRunFile(projected, "legacy-attachment")).bytes)).toBe("Old report");
+  });
+  test("same-name inputs and two runs keep their own bytes and only their actual outputs after reopening", async () => {
+    const { store, dir } = await makeStore();
+    let task = store.createTask({ title: "Check equipment delivery", description: "Check the signed receipt.", projectId: "project-a" }, ADA);
+    task = await store.addAttachment(task.id, { filename: "contract.txt", contentType: "text/plain", bytes: new TextEncoder().encode("First contract") }, { id: "source-a" });
+    task = await store.addAttachment(task.id, { filename: "contract.txt", contentType: "text/plain", bytes: new TextEncoder().encode("Other contract") }, { id: "source-b" });
+    const first = await store.createRun(task.id, { id: randomUUID(), workspaceId: "project-a", workflowName: "due-diligence", model: null }, ADA, null, 1000);
+    expect(new Set(first.inputs.map(file => file.path)).size).toBe(2);
+    expect(first.inputs.map(file => file.attachmentId)).toEqual(["source-a", "source-b"]);
+    store.updateRun(first.id, { sessionId: "session-first" });
+    await store.addRunArtifact(first.id, { filename: "report.docx", path: "reports/report.docx", contentType: "application/octet-stream", bytes: new TextEncoder().encode("First report"), kind: "export", revision: "v1" });
+    await store.deleteAttachment(task.id, "source-a");
+    await store.deleteAttachment(task.id, "source-b");
+    await store.addAttachment(task.id, { filename: "contract.txt", contentType: "text/plain", bytes: new TextEncoder().encode("Changed terms") }, { id: "source-c" });
+    store.patchTask(task.id, { description: "Check the changed terms." }, ADA);
+    const second = await store.createRun(task.id, { id: randomUUID(), workspaceId: "project-a", workflowName: "due-diligence", model: null }, ADA, null, 2000);
+    store.updateRun(second.id, { sessionId: "session-second" });
+    const reopened = await TaskStore.open(join(dir, "runtime.sqlite"), join(dir, "task-attachments"));
+    cleanups.push(() => reopened.close());
+    const runs = reopened.listRuns(task.id);
+    expect(runs.map(run => run.sessionId)).toEqual(["session-second", "session-first"]);
+    expect(runs[0]?.outputs).toHaveLength(0);
+    expect(runs[1]?.outputs).toHaveLength(1);
+    expect(reopened.getRun(first.id)?.task.description).toBe("Check the signed receipt.");
+    expect(new TextDecoder().decode((await reopened.readRunFile(first, "source-a")).bytes)).toBe("First contract");
+    expect(new TextDecoder().decode((await reopened.readRunFile(first, "source-b")).bytes)).toBe("Other contract");
+    expect(new TextDecoder().decode((await reopened.readRunFile(second, "source-c")).bytes)).toBe("Changed terms");
+    expect(first.inputs[0]?.path).not.toBe(second.inputs[0]?.path);
+    const output = runs[1]?.outputs[0];
+    if (!output) throw new Error("Missing first report");
+    expect(new TextDecoder().decode((await reopened.readRunFile(runs[1]!, output.id)).bytes)).toBe("First report");
+  });
+
+  test("association/upload retries are idempotent and cannot retarget or erase a confirmed dispatch", async () => {
+    const { store } = await makeStore();
+    const task = store.createTask({ title: "Check delivery", projectId: "project-a" }, ADA);
+    const input = { id: randomUUID(), workspaceId: "project-a", workflowName: "due-diligence", model: null };
+    const run = await store.createRun(task.id, input, ADA, null);
+    store.patchTask(task.id, { title: "Changed title" }, ADA);
+    expect((await store.createRun(task.id, input, ADA, null)).task.title).toBe("Check delivery");
+    expect(() => store.updateRun(run.id, { dispatchStatus: "sent" })).toThrow();
+    store.updateRun(run.id, { sessionId: "session" });
+    store.updateRun(run.id, { sessionId: "session", dispatchStatus: "sent" });
+    expect(store.getTask(task.id)?.sessions).toHaveLength(1);
+    expect(() => store.updateRun(run.id, { sessionId: "other-session" })).toThrow();
+    expect(store.updateRun(run.id, { dispatchStatus: "unknown", error: "Late dispatch timeout" })).toMatchObject({ dispatchStatus: "sent", error: null });
+    const file = { filename: "report.txt", contentType: "text/plain", bytes: new TextEncoder().encode("Report v1") };
+    await store.addRunAttachment(run.id, file);
+    await store.addRunAttachment(run.id, file);
+    expect(store.getTask(task.id)?.attachments).toHaveLength(1);
+    expect(store.getRun(run.id)?.outputs).toHaveLength(1);
+    // Same filename and size is not proof of the same version.
+    await store.addRunAttachment(run.id, { ...file, bytes: new TextEncoder().encode("Report v2") });
+    await store.addRunAttachment(run.id, file);
+    expect(store.getTask(task.id)?.attachments).toHaveLength(2);
+    expect(store.getRun(run.id)?.outputs).toHaveLength(2);
+    const otherTask = store.createTask({ title: "A different task" }, ADA);
+    const otherRun = await store.createRun(otherTask.id, { ...input, id: randomUUID() }, ADA, null);
+    store.updateRun(otherRun.id, { sessionId: "other-task-session" });
+    await store.addRunAttachment(otherRun.id, file);
+    expect(store.getTask(task.id)?.attachments).toHaveLength(2);
+    expect(store.getTask(otherTask.id)?.attachments).toHaveLength(1);
+    expect(store.getTask(task.id)?.attachments.some(attachment => attachment.id === store.getTask(otherTask.id)?.attachments[0]?.id)).toBe(false);
+    await expect(store.createRun(task.id, { ...input, workspaceId: "project-b" }, ADA, null)).rejects.toThrow();
+    await expect(store.createRun(task.id, input, ADA, "other-org")).rejects.toThrow();
+  });
+
+  test("a missing or altered saved version is refused rather than replaced with the current source", async () => {
+    const { store, dir } = await makeStore();
+    const task = store.createTask({ title: "Check delivery" }, ADA);
+    await store.addAttachment(task.id, { filename: "contract.txt", contentType: "text/plain", bytes: new TextEncoder().encode("Original") }, { id: "source" });
+    const run = await store.createRun(task.id, { id: randomUUID(), workspaceId: "project-a", workflowName: null, model: null }, ADA, null);
+    const file = run.inputs[0];
+    if (!file) throw new Error("Missing source");
+    const blob = join(dir, "task-attachments", "runs", run.id, file.sha256);
+    await writeFile(blob, "Altered");
+    await expect(store.readRunFile(run, file.id)).rejects.toThrow("saved version has changed");
+    await rm(blob);
+    await expect(store.readRunFile(run, file.id)).rejects.toThrow("recorded version is missing");
+    await store.deleteAttachment(task.id, "source");
+    expect(store.getRun(run.id)?.inputs).toHaveLength(1);
+  });
 });

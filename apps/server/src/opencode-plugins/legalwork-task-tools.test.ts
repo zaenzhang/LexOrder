@@ -112,7 +112,7 @@ function stubFetch() {
       form: body instanceof FormData ? body : null,
     });
 
-    const path = url.slice(SERVER_URL.length);
+    const path = new URL(url).pathname;
     if (path === "/workspaces") {
       return new Response(JSON.stringify({ items: [WORKSPACE] }), { status: 200 });
     }
@@ -201,6 +201,7 @@ describe("registration", () => {
       "legalwork_task_download_attachment",
       "legalwork_task_get",
       "legalwork_task_list",
+      "legalwork_task_record_artifact",
       "legalwork_task_restore",
       "legalwork_task_update",
     ]);
@@ -530,7 +531,7 @@ describe("legalwork_task_download_attachment", () => {
     expect(result).toEqual({ ok: true, taskId: "task-1", attachmentId: "att-1", local_path: target.absolute, bytes: ATTACHMENT_BYTES.byteLength });
     expect(new Uint8Array(await readFile(target.absolute))).toEqual(ATTACHMENT_BYTES);
     expect(taskRequests()).toHaveLength(1);
-    expect(taskRequests()[0]?.url).toBe(`${SERVER_URL}/workspace/ws-1/tasks/task-1/attachments/att-1`);
+    expect(taskRequests()[0]?.url).toBe(`${SERVER_URL}/workspace/ws-1/tasks/task-1/attachments/att-1?sessionId=ses_word`);
     expect(taskRequests()[0]?.headers.get("Authorization")).toBe("Bearer test-token");
     expect(await readdir(join(WORKSPACE.path, ".legalwork", "storage-downloads"))).toEqual([]);
   });
@@ -565,7 +566,7 @@ describe("legalwork_task_download_attachment", () => {
       const result = JSON.parse(await tools.legalwork_task_download_attachment.execute(
         { taskId: "task-1", attachmentId: "att-1", path: "outside-alias/source.pdf" }, { directory: WORKSPACE.path },
       ));
-      expect(result).toMatchObject({ ok: false, error: expect.stringContaining("inside this workspace") });
+      expect(result).toMatchObject({ ok: false, error: expect.stringContaining("outside the project folder") });
       expect(await readdir(outside)).toEqual([]);
     } finally { await rm(outside, { recursive: true, force: true }); }
   });

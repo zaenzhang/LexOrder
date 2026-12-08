@@ -1,12 +1,13 @@
 import { afterEach, expect, test } from "bun:test";
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { writeLegalContext } from "../legal-context-store.js";
 import { writeJson } from "../json-store.js";
-import { citeCheckLatestPath } from "./store.js";
+import { archiveCiteCheckReport, citeCheckInputReference, citeCheckLatestPath } from "./store.js";
+import { readCiteCheckInputSource } from "./input-archive.js";
 import { exportCiteCheck, listCiteCheckReports, listCiteCheckSessionReports, markCiteCheckRow, readCiteCheck, runCiteCheck } from "./service.js";
 import type { CiteCheckWorkspace } from "./input.js";
 import { CiteCheckInputSchema } from "../schema.js";
@@ -33,7 +34,8 @@ test("the actual saved input version survives file edits, another report and reo
   const first = await runCiteCheck(workspace, sessionId, { kind: "project_file", path, expectedSha256: digest(body) });
   if (first.status !== "checked") throw new Error("Actual citation library must recognize the fixture citation");
   expect(first.inputSnapshot).toEqual({ schemaVersion: 1, workspaceId: workspace.id, sessionId,
-    kind: "text", sha256: digest(body), byteLength: Buffer.byteLength(body), source: { kind: "project_file", path: "合成文书.md" } });
+    kind: "text", sha256: digest(body), byteLength: Buffer.byteLength(body), source: { kind: "project_file", path: "合成文书.md" },
+    archivePath: citeCheckInputReference(sessionId, first.id, "text") });
   await writeFile(path, body + "\n合成第二版。");
   await expect(runCiteCheck(workspace, sessionId, { kind: "project_file", path, expectedSha256: digest(body) }))
     .rejects.toMatchObject({ status: 409, code: "lexorder_cite_check_input_changed" });
@@ -52,6 +54,15 @@ test("the actual saved input version survives file edits, another report and reo
   expect(summary).not.toContain(second.id);
   expect(exported.fileName).toContain(first.id.slice(0, 8));
   expect((await listCiteCheckReports(workspace)).length).toBe(2);
+  const original = await readCiteCheckInputSource(workspace, sessionId, first.id);
+  expect(original.status).toBe("available");
+  if (original.status !== "available") throw new Error("First report must retain its actual input");
+  expect(original.source).toBe("archive");
+  expect(await readFile(join(workspace.path, original.path), "utf8")).toBe(body);
+  const next = await readCiteCheckInputSource(workspace, sessionId, second.id);
+  if (next.status !== "available") throw new Error("Second report must retain its independent input");
+  expect(next.path).not.toBe(original.path);
+  expect(await readFile(join(workspace.path, next.path), "utf8")).toBe(body + "\n合成第二版。");
 });
 
 test("identical case names or text never allow report IDs to cross case or session ownership", async () => {
@@ -62,6 +73,8 @@ test("identical case names or text never allow report IDs to cross case or sessi
   await expect(readCiteCheck(a, "another-session", report.id)).rejects.toMatchObject({ status: 404 });
   await expect(markCiteCheckRow(b, sessionId, "1", { reportId: report.id, misidentified: true })).rejects.toMatchObject({ status: 404 });
   await expect(exportCiteCheck(a, "another-session", report.id)).rejects.toMatchObject({ status: 404 });
+  await expect(readCiteCheckInputSource(b, sessionId, report.id)).rejects.toMatchObject({ status: 404 });
+  await expect(readCiteCheckInputSource(a, "another-session", report.id)).rejects.toMatchObject({ status: 404 });
   expect(await readCiteCheck(a, sessionId, report.id)).toEqual(report);
 });
 
@@ -138,9 +151,32 @@ test("uploaded and project DOCX inputs keep the exact checked bytes and independ
   expect(upload.inputSnapshot?.sha256).toBe(digest(bytes));
   expect(upload.inputSnapshot?.source).toEqual({ kind: "uploaded_docx", fileName: "上传副本.docx" });
   expect(saved.inputSnapshot?.source).toEqual({ kind: "project_file", path: "合成.docx" });
+  for (const report of [saved, upload]) {
+    const archived = await readCiteCheckInputSource(workspace, sessionId, report.id);
+    if (archived.status !== "available") throw new Error("DOCX input copy required");
+    expect(await readFile(join(workspace.path, archived.path))).toEqual(bytes);
+  }
   expect(saved.rows[0].citation).toEqual(upload.rows[0].citation);
   expect(CiteCheckInputSchema.safeParse({ kind: "text", text: body, inputSnapshot: saved.inputSnapshot }).success).toBe(false);
   expect(CiteCheckInputSchema.safeParse({ kind: "text", text: body, source: { kind: "project_file", path } }).success).toBe(false);
   await expect(runCiteCheck(workspace, sessionId, { kind: "docx", base64: Buffer.from("invalid DOCX").toString("base64") })).rejects.toMatchObject({ status: 400 });
   expect((await listCiteCheckSessionReports(workspace, sessionId)).length).toBe(2);
+});
+
+test("older reports open a current source only when its saved digest still matches, and never replace a missing or corrupted archive", async () => {
+  const workspace = await fixture();
+  const path = join(workspace.contentPath ?? workspace.path, "older.md");
+  await writeFile(path, body);
+  const current = await runCiteCheck(workspace, sessionId, { kind: "project_file", path });
+  if (current.status === "unchecked" || !current.inputSnapshot) throw new Error("Actual snapshot required");
+  const { archivePath, ...oldSnapshot } = current.inputSnapshot;
+  const legacy = { ...current, id: randomUUID(), inputSnapshot: oldSnapshot };
+  await archiveCiteCheckReport(workspace, sessionId, legacy);
+  expect(await readCiteCheckInputSource(workspace, sessionId, legacy.id)).toEqual({ status: "available", source: "current_match", path: "older.md", sha256: digest(body) });
+  await writeFile(path, body + "v2");
+  expect(await readCiteCheckInputSource(workspace, sessionId, legacy.id)).toMatchObject({ status: "unavailable", message: expect.stringContaining("原版本未保存") });
+  if (!archivePath) throw new Error("New report input archive required");
+  await chmod(join(workspace.path, archivePath), 0o600);
+  await writeFile(join(workspace.path, archivePath), "altered archive bytes");
+  expect(await readCiteCheckInputSource(workspace, sessionId, current.id)).toMatchObject({ status: "unavailable", message: expect.stringContaining("已变化") });
 });

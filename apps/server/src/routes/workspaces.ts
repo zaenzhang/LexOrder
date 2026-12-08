@@ -271,7 +271,8 @@ export function registerWorkspaceRoutes(options: RegisterWorkspaceRoutesOptions)
   });
 
   addRoute(routes, "GET", "/workspaces/project-templates", "client", async (ctx) => {
-    const language = new URL(ctx.request.url).searchParams.get("language") === "de" ? "de" : "en";
+    const requestedLanguage = ctx.url.searchParams.get("language");
+    const language = requestedLanguage === "de" || requestedLanguage === "zh" ? requestedLanguage : "en";
     return jsonResponse(localizeProjectTemplates(await readProjectTemplates(config), language));
   });
 
@@ -333,7 +334,7 @@ export function registerWorkspaceRoutes(options: RegisterWorkspaceRoutesOptions)
     if (body.matters !== undefined) {
       const matters = projectRecordReferenceSchema.safeParse(body.matters);
       if (!matters.success) throw new ApiError(400, "invalid_project_metadata", "Choose available matters for the project.");
-      projectFields = parseProjectFields(withProjectMatters(projectFields, matters.data, body.templateLanguage === "de" ? "de" : "en"));
+      projectFields = parseProjectFields(withProjectMatters(projectFields, matters.data, body.templateLanguage === "de" || body.templateLanguage === "zh" ? body.templateLanguage : "en"));
     }
     await validateProjectReferences(config, [], projectFields);
     let folderPath = typeof body.folderPath === "string" ? body.folderPath.trim() : "";

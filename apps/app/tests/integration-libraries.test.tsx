@@ -1,3 +1,4 @@
+import "./fixtures/browser-dom";
 import { expect, test } from "bun:test";
 import { Plus, Search } from "lucide-react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -231,11 +232,11 @@ function workflowLibrary(source: IntegrationLibrarySource, query = "", page = fa
   return html;
 }
 
-test("Workflows defaults to the combined library without duplicate installed team items or the old Local toggle", () => {
+test("Workflows defaults to available personal and authorized team items, keeping unclaimed items in discovery", () => {
   const html = workflowLibrary("all", "", true);
   expect(html).toContain("Personal Review");
   expect(html.match(/>Team Review</g)).toHaveLength(1);
-  expect(html).toContain("Optional Check");
+  expect(html).not.toContain("Optional Check");
   expect(html).not.toContain(">skill-13<");
   expect(html).not.toContain(">Local<");
   expect(html).not.toContain('aria-label="Library scope"');
@@ -254,7 +255,7 @@ test("team workflows obey the same source and search filters as integration skil
 test("the prompt library follows the page's All, Personal and Team filter", () => {
   const queries = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   const client = createLegalworkServerClient({ baseUrl: "https://example.invalid" });
-  queries.setQueryData(["review-library", "test", "en"], { entries: ["builtin", "personal", "firm"].map(source => ReviewLibraryEntrySchema.parse({
+  queries.setQueryData(["review-library", client.baseUrl, client.credentialScope, "test", "en"], { entries: ["builtin", "personal", "firm"].map(source => ReviewLibraryEntrySchema.parse({
     id: source, kind: "set", version: 1, name: `${source} review set`, source, language: "en", updatedAt: 1,
     columns: [{ key: "test", label: "Test", question: "Test?", kind: "text" }],
   })) });
@@ -326,7 +327,7 @@ test("Workflows hosts Skills with one toolbar and the shared source filter", () 
   const html = renderToStaticMarkup(<QueryClientProvider client={queries}><WorkflowsView initialSection="skills" workspaceId="test" workspaceName="Test" busy={false} canInstallSkillCreator canUseDesktopTools extensions={{ ...extensions, workspaceContextKey: () => "test" }} onOpenLink={noop} createSessionAndOpen={noop} firmSkillsView={<p>Team catalogue</p>} /></QueryClientProvider>);
   expect(html).toContain("Review prompts");
   expect(html).toContain("skill-13");
-  expect(html).toContain("Team catalogue");
+  expect(html).not.toContain("Team catalogue");
   expect(html).toContain('title="Library source"');
   expect(html.match(/aria-label="More actions"/g)).toHaveLength(1);
   expect(html).not.toContain(">Local<");

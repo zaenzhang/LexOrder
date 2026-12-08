@@ -1,6 +1,6 @@
 import { FinanceLedgerPage } from "@/lexorder/ledger/finance-ledger-page";
+import type { FinanceMatterContext } from "@/lexorder/ledger/finance-navigation";
 import { CaseToolsController, OPEN_TRIAL_PRACTICE_EVENT } from "@/lexorder/case-tools-controller";
-import { TodayPage } from "@/lexorder/watch/today-page";
 import { requestCaseTool, type CaseToolContext } from "@/lexorder/case-tools";
 import { TrialPractice } from "@/lexorder/practice/trial-practice";
 import type { TrialPracticeReference, TrialPracticeStep } from "@legalwork/types/lexorder-trial-practice";
@@ -136,7 +136,7 @@ import {
   resolveModelDisplayName,
   safeStringify,
 } from "@/app/utils";
-import { contentLocale, t } from "@/i18n";
+import { currentLocale, t } from "@/i18n";
 import {
   type RouteWorkspace,
   type RouteSession,
@@ -263,7 +263,7 @@ import { useSessionGroupSync } from "./use-session-group-sync";
 import { useWorkspaceRouteState } from "./use-workspace-route-state";
 import { getReactQueryClient } from "@/react-app/infra/query-client";
 import { useSessionControlActions } from "@/react-app/domains/session/control/session-control-actions";
-import { wikiWorkspaceRoute, composerSettingsPath, homeRoute, homeProjectIdFromSearch, isSessionIndexRoute, workspaceProjectRoute, workspaceSessionRoute, workspaceSettingsRoute, workspaceTasksRoute, type ComposerSettingsSection } from "./workspace-routes";
+import { wikiWorkspaceRoute, composerSettingsPath, homeRoute, homeProjectIdFromSearch, isSessionIndexRoute, workspaceProjectRoute, workspaceSessionRoute, workspaceSettingsRoute, workspaceTasksRoute, workspaceViewRoute, type ComposerSettingsSection } from "./workspace-routes";
 import { SettingsSurface } from "./settings-route";
 import { loadPluginSelectionContext } from "@/react-app/domains/session/surface/composer/plugin-selection";
 import { WorkspaceProvider } from "./workspace-provider";
@@ -2355,7 +2355,7 @@ export function SessionRoute() {
       let createdOnServer = false;
       if (client) {
         list = await client
-          .createLocalWorkspace({ folderPath: folder, name: workspaceName, preset, templateLanguage: contentLocale() })
+          .createLocalWorkspace({ folderPath: folder, name: workspaceName, preset, templateLanguage: currentLocale() })
           .then((serverList) => {
             createdOnServer = true;
             return serverList;
@@ -2479,6 +2479,12 @@ export function SessionRoute() {
   const openLexorderMatter = (workspaceId: string) => {
     const workspace = workspaces.find(item => workspaceServerId(item) === workspaceId || item.id === workspaceId);
     if (workspace) navigate(workspaceProjectRoute(workspace.id));
+  };
+  const openFinanceMatter = (workspaceId: string, context: FinanceMatterContext) => {
+    const workspace = workspaces.find(item => workspaceServerId(item) === workspaceId || item.id === workspaceId);
+    if (!workspace) return;
+    const search = new URLSearchParams({ billingTab: "receivables", financeCurrency: context.currency, financeReturn: context.returnTo });
+    navigate(workspaceViewRoute(workspace.id, "billing") + "?" + search.toString());
   };
   const askSmsAssistant = async ({ rawText, workspaceId }: { rawText: string; workspaceId?: string }) => {
     const workspace = projectPickerWorkspaces.find(item => item.preset !== "wiki" && item.preset !== "main-assistant" &&
@@ -2996,11 +3002,10 @@ export function SessionRoute() {
             remoteSources={[]} />
         ) : lexorderPage === "finance" ? (
           client
-            ? <FinanceLedgerPage client={client} onOpenMatter={openLexorderMatter} />
+            ? <FinanceLedgerPage client={client} onOpenMatter={openFinanceMatter} />
             : <PageLoading><PageLoadingSpinner /></PageLoading>
-        ) : lexorderPage === "today" || lexorderPage === "sms" ? (
-          client ? lexorderPage === "today" ? <TodayPage client={client} onOpenMatter={openLexorderMatter} />
-            : <main className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-8">
+        ) : lexorderPage === "sms" ? (
+          client ? <main className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-8">
                 <div className="mx-auto max-w-3xl space-y-4">
                   <h1 className="font-heading text-2xl font-semibold">{p6Text("lexorder.p6.sms.title")}</h1>
                   <SmsInbox client={client} onAskAssistant={input => void askSmsAssistant(input)} />

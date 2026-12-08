@@ -91,11 +91,33 @@ export function workspaceReviewsRoute(workspaceId: string, reviewId?: string) {
 
 export function workspaceCalendarRoute(workspaceId: string) { return `/workspace/${encodeURIComponent(workspaceId.trim())}/calendar`; }
 
+export type CaseToolWorkspace = "chronology" | "cite";
+
+export function caseToolWorkspaceFromPath(pathname: string): CaseToolWorkspace | undefined {
+  const tool = /^\/workspace\/[^/]+\/tools\/(chronology|cite)\/?$/.exec(pathname)?.[1];
+  return tool === "chronology" || tool === "cite" ? tool : undefined;
+}
+
+export function workspaceCaseToolRoute(workspaceId: string, tool: CaseToolWorkspace, context: {
+  sessionId?: string; reportId?: string; document?: { path: string; expectedSha256?: string };
+} = {}) {
+  const search = new URLSearchParams();
+  if (context.sessionId) search.set("session", context.sessionId);
+  if (context.reportId) search.set("report", context.reportId);
+  if (context.document) {
+    search.set("file", context.document.path);
+    if (context.document.expectedSha256) search.set("sha256", context.document.expectedSha256);
+  }
+  const query = search.toString();
+  return `/workspace/${encodeURIComponent(workspaceId.trim())}/tools/${tool}${query ? `?${query}` : ""}`;
+}
+
 export function workspaceViewRoute(workspaceId: string, view: ProjectView) {
   return `/workspace/${encodeURIComponent(workspaceId.trim())}/${view === "home" ? "project" : view}`;
 }
 
 export function projectViewFromPath(pathname: string): ProjectView | undefined {
+  if (caseToolWorkspaceFromPath(pathname)) return "tools";
   const match = /^\/workspace\/[^/]+\/([^/]+)\/?$/.exec(pathname);
   const view = match?.[1] === "project" ? "home" : match?.[1];
   return isProjectView(view) && view !== "back-office" ? view : undefined;

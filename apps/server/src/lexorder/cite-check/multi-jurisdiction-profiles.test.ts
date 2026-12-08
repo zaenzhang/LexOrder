@@ -1,25 +1,16 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadCitationProfiles, type CitationProfile } from "./multi-jurisdiction.js";
 
 let resourcesRoot: string;
-let previousResourcesPath: PropertyDescriptor | undefined;
 
 beforeEach(async () => {
   resourcesRoot = await mkdtemp(join(tmpdir(), "lexorder-citation-profiles-tests-a-"));
-  previousResourcesPath = Object.getOwnPropertyDescriptor(process, "resourcesPath");
-  const statutes = join(resourcesRoot, "lexorder", "statutes");
-  await mkdir(statutes, { recursive: true });
-  // The resource locator checks this marker; no real packaged resources are edited.
-  await writeFile(join(statutes, "index.json"), "{}");
-  Object.defineProperty(process, "resourcesPath", { configurable: true, writable: true, value: resourcesRoot });
 });
 
 afterEach(async () => {
-  if (previousResourcesPath) Object.defineProperty(process, "resourcesPath", previousResourcesPath);
-  else Reflect.deleteProperty(process, "resourcesPath");
   await rm(resourcesRoot, { recursive: true, force: true });
 });
 
@@ -36,17 +27,17 @@ function profile(jurisdiction = "DE"): CitationProfile {
 }
 
 async function saveProfiles(profiles: unknown[]) {
-  await writeFile(join(resourcesRoot, "lexorder", "citation-profiles.json"), JSON.stringify({ version: 1, status: "draft", profiles }));
+  await writeFile(join(resourcesRoot, "citation-profiles.json"), JSON.stringify({ version: 1, status: "draft", profiles }));
 }
 
 async function expectProfileError() {
-  await expect(loadCitationProfiles()).rejects.toMatchObject({ status: 500, code: "lexorder_citation_profiles" });
+  await expect(loadCitationProfiles(join(resourcesRoot, "citation-profiles.json"))).rejects.toMatchObject({ status: 500, code: "lexorder_citation_profiles" });
 }
 
 test("valid draft profiles retain their rules and provenance", async () => {
   const profiles = [profile(), profile("FR")];
   await saveProfiles(profiles);
-  expect(await loadCitationProfiles()).toEqual(profiles);
+  expect(await loadCitationProfiles(join(resourcesRoot, "citation-profiles.json"))).toEqual(profiles);
 });
 
 test("duplicate jurisdictions are rejected after case and alias normalization", async () => {
@@ -95,6 +86,6 @@ test("a missing registry produces an explicit loading error rather than empty su
 });
 
 test("malformed registry JSON produces the same explicit loading error", async () => {
-  await writeFile(join(resourcesRoot, "lexorder", "citation-profiles.json"), "{synthetic-corruption");
+  await writeFile(join(resourcesRoot, "citation-profiles.json"), "{synthetic-corruption");
   await expectProfileError();
 });

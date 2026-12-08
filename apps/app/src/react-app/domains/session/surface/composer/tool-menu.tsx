@@ -10,10 +10,11 @@ import { mcpAuthEntryFromServer } from "@/app/mcp-connect-state";
 import type { McpServerEntry, McpStatusMap, SkillCard } from "@/app/types";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
+import { workflowLibraryLabel } from "@/lexorder/content-library";
 import { ConnectorStatus, configuredConnectorState, PluginConnectorStatus, type ConnectorState } from "@/react-app/domains/settings/pages/connector-status";
 import { importedConnectorPlugin, pluginImportName, pluginImportSkillName } from "@/react-app/domains/settings/pages/plugin-import-presentation";
 import { pluginFileInstalledName } from "@/react-app/domains/settings/pages/plugin-package-contents";
-import { isWorkflowCard, workflowDisplayName } from "@/react-app/domains/settings/state/workflow-document";
+import { isWorkflowCard } from "@/react-app/domains/settings/state/workflow-document";
 import type { ComposerToolSection } from "@/react-app/shell/workspace-routes";
 import { CaseToolMenu } from "@/lexorder/case-tool-cards";
 import { useCaseToolChatContext } from "@/lexorder/case-tools";
@@ -75,7 +76,7 @@ export function ComposerToolMenu(props: {
     return <button key={skill.name} type="button" className={itemClass} onClick={() => props.onSelectSkill(skill.name)}>
       <Icon size={16} className="mt-0.5 shrink-0 text-gray-9" />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-xs font-semibold">{workflow ? workflowDisplayName(skill.name) : pluginImportSkillName(skill)}</div>
+        <div className="truncate text-xs font-semibold">{workflow ? workflowLibraryLabel(skill) : pluginImportSkillName(skill)}</div>
         {skill.description ? <div className="truncate text-xs text-gray-10">{skill.description}</div> : null}
       </div>
     </button>;

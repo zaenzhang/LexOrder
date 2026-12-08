@@ -25,6 +25,8 @@ const { setLocale } = await import("../../src/i18n");
 const smsApi = await import("../../src/lexorder/sms/client");
 const { ProjectHome } = await import("../../src/react-app/domains/workspace/project-home");
 const { ProjectPersonalisationProvider } = await import("../../src/react-app/domains/workspace/project-personalisation-modal");
+const { CaseToolsController } = await import("../../src/lexorder/case-tools-controller");
+const { requestCaseTool, useCaseTools } = await import("../../src/lexorder/case-tools");
 const { p6Text } = await import("../../src/lexorder/p6-ui");
 
 const pending: SmsMessage = {
@@ -51,8 +53,11 @@ function button(text: string, parent: ParentNode = document) {
 async function click(text: string, parent: ParentNode = document) { await act(async () => { button(text, parent).click(); await settle(); }); }
 try {
   setLocale("zh");
-  await act(async () => { root.render(<QueryClientProvider client={cache}><MemoryRouter><ProjectPersonalisationProvider groups={[]} client={client}><ProjectHome client={client} workspaceId="synthetic-a" projectId="synthetic-a" name="虚构案件甲" isRemoteWorkspace inWorkspace active={false} onStartRecording={() => {}} onOpenFile={() => {}} onBeforeDeleteNote={() => true} onNewSession={() => {}} tasksView={<div>合成任务</div>} onAskSmsAssistant={input => requests.push(input)} /></ProjectPersonalisationProvider></MemoryRouter></QueryClientProvider>); await settle(); });
-  await click(p6Text("lexorder.p6.sms.title"));
+  await act(async () => { root.render(<QueryClientProvider client={cache}><MemoryRouter><ProjectPersonalisationProvider groups={[]} client={client}><ProjectHome client={client} workspaceId="synthetic-a" projectId="synthetic-a" name="虚构案件甲" isRemoteWorkspace inWorkspace active={false} onStartRecording={() => {}} onOpenFile={() => {}} onBeforeDeleteNote={() => true} onNewSession={() => {}} tasksView={<div>合成任务</div>} />
+    <CaseToolsController workspaces={[{ id: "synthetic-a", name: "虚构案件甲", path: "/synthetic/a", preset: "starter", workspaceType: "local", displayNameResolved: "虚构案件甲" }]} baseUrl={client.baseUrl} token="" onCreateSession={async () => { throw new Error("SMS must not create sessions"); }} onAskSmsAssistant={input => requests.push(input)} />
+  </ProjectPersonalisationProvider></MemoryRouter></QueryClientProvider>); await settle(); });
+  assert.ok(!host.textContent?.includes(p6Text("lexorder.p6.sms.title")), "ProjectHome must not mount the removed SMS/deadline panel");
+  await act(async () => { requestCaseTool("sms", { projectId: "synthetic-a" }, { href: "/workspace/synthetic-a/tools" }); await settle(); });
   const field = document.querySelector("textarea");
   const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
   assert.ok(field && setter);
@@ -64,10 +69,10 @@ try {
   await click("确认并打开助手", dialog);
   assert.equal(parse.mock.calls[0]?.[3], true);
   assert.equal(assign.mock.calls[0]?.[2], "synthetic-b");
-  assert.deepEqual(requests, [{ sourceId: pending.sms.sourceId, rawText: pending.sms.rawText, workspaceId: "synthetic-b" }], "ProjectHome must not overwrite the confirmed B with the displayed A");
+  assert.deepEqual(requests, [{ sourceId: pending.sms.sourceId, rawText: pending.sms.rawText, workspaceId: "synthetic-b" }], "The matter action must not overwrite the confirmed B with the displayed A");
   console.log("project-home SMS routing passed");
 } finally {
-  await act(async () => { root.unmount(); await settle(); }); cache.clear(); parse.mockRestore(); assign.mockRestore(); await dom.happyDOM.close();
+  await act(async () => { root.unmount(); await settle(); }); useCaseTools.setState({ request: null, active: null, file: null }); cache.clear(); parse.mockRestore(); assign.mockRestore(); await dom.happyDOM.close();
 }
 // App-owned stores can keep timers alive; assertions and component cleanup finished above.
 process.exit(0);

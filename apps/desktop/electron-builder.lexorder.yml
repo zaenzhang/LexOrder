@@ -3,6 +3,11 @@ appId: com.lexorder.app
 productName: Lexorder
 extraMetadata:
   description: Lexorder desktop workspace for legal practice
+  repository:
+    type: git
+    url: https://github.com/zaenzhang/LexOrder.git
+  bugs:
+    url: https://github.com/zaenzhang/LexOrder/issues
 # A single Protocol replaces the inherited array. Two arrays are concatenated.
 protocols:
   name: Lexorder
@@ -11,11 +16,6 @@ protocols:
 artifactName: lexorder-${os}-${arch}-${version}.${ext}
 publish: null
 extraResources:
-  - from: ../server/resources/lexorder
-    to: lexorder
-    filter:
-      - "**/*"
-      - "!samples{,/**/*}"
   # Must match scripts/lexorder/trial-samples.mjs; the trial entry checks it.
   - from: ../server/resources/lexorder/samples/trial-case
     to: lexorder/samples/trial-case
@@ -25,6 +25,8 @@ extraResources:
       - "材料/03-货物签收单（合成）.pdf"
       - "材料/04-业务聊天记录（合成）.png"
       - "材料/05-交付现场示意（合成）.png"
+      - "材料/06-民事判决书（合成）.pdf"
+      - "材料/07-送达回证（合成）.pdf"
       - ".legalwork/legal-context.json"
       - ".legalwork/lexorder/matter-facts.json"
       - ".legalwork/lexorder/evidence-list.json"

@@ -1,20 +1,22 @@
 import { createHash } from "node:crypto";
+import { open } from "node:fs/promises";
 import { extname } from "node:path";
 import { imageSize } from "image-size";
 import type { EvidenceItem } from "@legalwork/types/lexorder-evidence";
 import { ApiError } from "../../errors.js";
-import type { WorkspaceRoots } from "../../project-storage-paths.js";
+import { resolveWorkspaceFile, type WorkspaceRoots } from "../../project-storage-paths.js";
 import type { OcrService } from "../../ocr/service.js";
 import { buildEvidencePdf } from "../evidence/bundle.js";
 import type { EvidenceSourceSnapshot } from "../evidence/sources.js";
 import {
-  CORRESPONDENCE_MAX_TEXT_LENGTH, CORRESPONDENCE_MAX_TOTAL_BYTES,
+  CORRESPONDENCE_MAX_FILE_BYTES, CORRESPONDENCE_MAX_TEXT_LENGTH, CORRESPONDENCE_MAX_TOTAL_BYTES,
   WechatImportInputSchema, type WechatImportInput, type CorrespondenceRecord,
-  type CorrespondenceOriginal,
+  WechatReextractInputSchema, type WechatReextractInput, type CorrespondenceOriginal,
 } from "../mail/schema.js";
 import {
   decodeImportBase64, evidenceCandidate, evidenceMedia, importOriginal,
   persistCorrespondenceImport, type CorrespondenceImportOptions, type ImportFile,
+  readCorrespondenceImport, sha256,
 } from "../mail/materials.js";
 import { bindWechatRecords, parseWechatJson, parseWechatText, parseWechatXml } from "./parse.js";
 
@@ -48,7 +50,7 @@ export async function importWechat(workspace: WorkspaceRoots, input: WechatImpor
   if (files.reduce((total, file) => total + file.bytes.byteLength, pastedBytes?.byteLength ?? 0) + transcriptionBytes > CORRESPONDENCE_MAX_TOTAL_BYTES) {
     throw new ApiError(413, "lexorder_wechat_total", "本次文件与转录文字合计超过 48 MiB，请分批导入。");
   }
-  const digest = createHash("sha256").update("wechat-import-v1\0").update(parsed.title).update("\0");
+  const digest = createHash("sha256").update("wechat-import-v2\0").update(parsed.title).update("\0").update(JSON.stringify(parsed.languages)).update("\0");
   digest.update(pastedBytes ?? Buffer.alloc(0)).update("\0");
   for (const file of files) {
     // Length framing makes file boundaries unambiguous and order-sensitive.
@@ -98,7 +100,7 @@ export async function importWechat(workspace: WorkspaceRoots, input: WechatImpor
           try {
             const result = await options.ocr.extract({ sourceId: original.sha256,
               pages: [{ pageNumber: 1, mimeType: media.kind === "png" ? "image/png" : "image/jpeg", width: info.width, height: info.height, data: Uint8Array.from(file.bytes) }],
-              languages: ["zh-CN"], engineId: options.ocrEngineId, signal: options.signal });
+              languages: parsed.languages, engineId: options.ocrEngineId, signal: options.signal });
             const recognized = result.pages.find(resultPage => resultPage.pageNumber === 1 && resultPage.imageSha256 === original.sha256);
             if (recognized) {
               text = recognized.text;
@@ -149,5 +151,69 @@ export async function importWechat(workspace: WorkspaceRoots, input: WechatImpor
     }
     if (records.some(record => record.needsOcr)) notes.push("部分截图待识别；整理稿已保留原图和页码，没有编造缺失的发言人或时间。");
     return { files: stored, originals, records, evidenceCandidates: candidates, imagePdfPath, notes };
+  }, options);
+}
+
+/** Add a transcription version from the same preserved images; earlier files and lawyer edits remain untouched. */
+export async function reextractWechat(workspace: WorkspaceRoots, input: WechatReextractInput, options: WechatImportOptions = {}) {
+  const parsed = WechatReextractInputSchema.parse(input);
+  const previous = await readCorrespondenceImport(workspace, parsed.importId);
+  if (previous.kind !== "wechat") throw new ApiError(400, "lexorder_wechat_reextract_kind", "请选择本案的聊天记录导入。");
+  const missing = new Set(previous.records.filter(record => record.needsOcr).map(record => record.source.path));
+  if (!missing.size) throw new ApiError(409, "lexorder_wechat_reextract_complete", "此版本没有待识别原图，请直接核对已有转录。");
+  if (!options.ocr) throw new ApiError(409, "lexorder_wechat_reextract_ocr", "请先在模型管理中配置可用的 OCR，再回到此原图重试。");
+  const ocr = options.ocr;
+  return persistCorrespondenceImport(workspace, { kind: "wechat", title: previous.title, sourceHash: previous.sourceHash,
+    derivationVersion: `wechat-ocr-v2:${parsed.requestId}:${JSON.stringify(parsed.languages)}`, previousImportId: previous.importId }, async ({ importId }) => {
+    const records: CorrespondenceRecord[] = [];
+    const notes = [`本次为 ${previous.importId} 的补充转录版本，沿用同一批原件及页码。旧整理稿、人工编辑、已核对文字和证据清单均保留。`,
+      `本次 OCR 材料语言：${parsed.languages.join("、")}。仅重试原版本中待识别的图片，不重做已有转录。`];
+    let totalBytes = 0;
+    for (const record of previous.records) {
+      options.signal?.throwIfAborted();
+      if (!record.needsOcr) {
+        records.push({ ...record, id: `${importId}:message:${records.length + 1}` });
+        continue;
+      }
+      const original = previous.originals.find(item => item.path === record.source.path && item.role === "screenshot");
+      if (!original) throw new ApiError(409, "lexorder_wechat_original_missing", "待识别页没有可核对的原图，旧记录保持不变。");
+      const handle = await open(resolveWorkspaceFile(workspace, original.path).path, "r").catch(() => {
+        throw new ApiError(409, "lexorder_wechat_original_missing", "原图不存在或无法读取，未重新识别；旧记录保持不变。");
+      });
+      let bytes: Buffer;
+      try {
+        const stat = await handle.stat();
+        if (!stat.isFile() || stat.size > CORRESPONDENCE_MAX_FILE_BYTES) throw new ApiError(413, "lexorder_wechat_original_size", "原图超过单份读取范围。");
+        const chunks: Buffer[] = [];
+        let length = 0;
+        for await (const chunk of handle.createReadStream({ autoClose: false })) {
+          if (!Buffer.isBuffer(chunk)) throw new Error("original_content");
+          length += chunk.length;
+          if (length > CORRESPONDENCE_MAX_FILE_BYTES || totalBytes + length > CORRESPONDENCE_MAX_TOTAL_BYTES) throw new ApiError(413, "lexorder_wechat_original_size", "待识别原图超过本次读取范围。");
+          chunks.push(chunk);
+        }
+        bytes = Buffer.concat(chunks);
+        totalBytes += bytes.byteLength;
+      } finally { await handle.close(); }
+      if (bytes.byteLength !== original.byteLength || sha256(bytes) !== original.sha256) {
+        throw new ApiError(409, "lexorder_wechat_original_changed", "原图与导入时摘要不符，未重新识别；请核对原文件，旧记录保持不变。");
+      }
+      const media = evidenceMedia(bytes);
+      const dimensions = imageSize(bytes);
+      if (!media || media.kind === "pdf" || !dimensions.width || !dimensions.height) throw new ApiError(422, "lexorder_wechat_image", "原图无法作为 PNG/JPEG 识别。");
+      const result = await ocr.extract({ sourceId: original.sha256, pages: [{ pageNumber: 1,
+        mimeType: media.kind === "png" ? "image/png" : "image/jpeg", width: dimensions.width, height: dimensions.height, data: Uint8Array.from(bytes) }],
+        languages: parsed.languages, engineId: options.ocrEngineId, signal: options.signal });
+      const recognized = result.pages.find(page => page.pageNumber === 1 && page.imageSha256 === original.sha256);
+      if (!recognized?.text.trim()) {
+        records.push({ ...record, id: `${importId}:message:${records.length + 1}`, notes: [...record.notes, "本次 OCR 未返回可用文字；原图和旧转录仍保留。"] });
+        continue;
+      }
+      textBudget(recognized.text);
+      const extracted = bindWechatRecords(parseWechatText(recognized.text), record.source, importId, records.length, "ocr");
+      for (const item of extracted) item.notes.push(`补充 OCR（${result.engine.label}），须对照同一原图；未改写旧转录。`, ...(recognized.truncated ? ["OCR 输出已截断，缺失部分待核。"] : []));
+      records.push(...extracted);
+    }
+    return { files: [], originals: previous.originals, records, evidenceCandidates: [], imagePdfPath: previous.imagePdfPath, notes };
   }, options);
 }

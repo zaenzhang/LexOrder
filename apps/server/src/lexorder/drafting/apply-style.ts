@@ -6,6 +6,7 @@ import { strFromU8, strToU8, unzipSync, zipSync, type Unzipped } from "fflate";
 import { z } from "zod";
 
 export const DEFAULT_DOCX_STYLE_ID = "court-common";
+export const documentResourceId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100);
 
 const fontRoles = ["body", "title", "heading1", "heading2", "letterhead", "signature", "pageNumber"] as const;
 export type DocxFontRole = (typeof fontRoles)[number];
@@ -34,7 +35,7 @@ const paragraphs = {
 };
 
 export const docxStyleSchema = z.object({
-  id: z.enum([DEFAULT_DOCX_STYLE_ID, "gbt9704"]),
+  id: documentResourceId,
   name: z.string().min(1),
   status: z.literal("draft"),
   sources: z.array(z.object({ basis: z.string().min(1), url: z.url() })).min(1),

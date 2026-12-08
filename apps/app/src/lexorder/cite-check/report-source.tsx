@@ -11,7 +11,7 @@ export function citeCheckHistoryKey(scope: CiteCheckScope) {
   return ["lexorder-cite-check-history", scope.client.baseUrl, scope.client.credentialScope, scope.workspaceId, scope.sessionId];
 }
 
-export function CiteCheckReportSource({ report, onOpenSource }: { report: CiteCheckReport; onOpenSource?: (path: string) => void }) {
+export function CiteCheckReportSource({ report }: { report: CiteCheckReport }) {
   if (report.status === "unchecked") return null;
   const snapshot = report.inputSnapshot;
   return <div className="space-y-1 break-words text-xs text-muted-foreground">
@@ -22,9 +22,6 @@ export function CiteCheckReportSource({ report, onOpenSource }: { report: CiteCh
       <p className="[overflow-wrap:anywhere]">输入版本（SHA-256）：{snapshot.sha256}</p>
       {snapshot.source.kind === "project_file" && <p>
         本案文件：{snapshot.source.path}。此报告对应读取时的保存版本，文件后续修改不会更新报告。
-        {onOpenSource && <Button size="xs" variant="link" onClick={() => {
-          if (snapshot.source.kind === "project_file") onOpenSource(snapshot.source.path);
-        }}>打开本案文书</Button>}
       </p>}
       {snapshot.source.kind === "uploaded_docx" && snapshot.source.fileName && <p>上传文件：{snapshot.source.fileName}</p>}
       {snapshot.source.kind === "host_body" && <p>
