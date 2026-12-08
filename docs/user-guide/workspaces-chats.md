@@ -32,6 +32,12 @@ Workspace settings include authorized folders. Global settings include model pro
 
 Project menus provide the actions available in this context, including renaming and opening another window. Choose **Remove project** and confirm to take a project out of the sidebar. The project shows **Removing…** with a loading indicator while the server responds. Its actions and data loading pause during removal, and the row disappears when the server confirms it. If removal fails, the project remains available and Lexorder reports the failed removal. Its saved chats and files on disk remain preserved. A workspace export is not a backup of every cloud account, secret or remote source.
 
+## Project metadata templates
+
+Open **Settings → Customization → Project metadata templates** to choose the default for new projects or edit your templates. Built-in names and suggested field labels follow the interface language. In Chinese, the general presets appear as **法律案件**, **内部项目**, **合同与交易** and **研究与分析**. Switching language does not save a new default, restore a deleted template, rename custom labels, or rewrite existing field values and choices. New projects copy the chosen template; only unchanged preset choices are translated when making that copy.
+
+The general presets do not select a country or legal jurisdiction. **民商事案件** provides metadata fields for mainland China; confirm the matter's forum separately. A preferred region does not automatically replace your template or its explicit default.
+
 ## Conversations
 
 Long conversations load older messages automatically as you scroll up. Lexorder keeps only a few nearby batches loaded to keep memory use under control. Messages outside that window stay saved and load again when you scroll back. Loading another batch keeps the message you are reading in place. Use **Jump to latest** to return to the newest messages.

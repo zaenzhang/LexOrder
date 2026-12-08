@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 import { t } from "@/i18n";
+import { matchesContentApplicability, type ContentApplicability } from "@legalwork/types/content-applicability";
+import { ContentApplicabilityNote } from "@/lexorder/library-applicability";
+import { useContentApplicabilityItems, useContentLibraryApplicability } from "@/lexorder/library-applicability-context";
 import { toast } from "@/components/ui/sonner";
 import { ConfirmModal } from "@/react-app/design-system/modals/confirm-modal";
 import type { ImportedPlugin } from "../../../../app/lib/extension-imports";
@@ -127,19 +130,20 @@ export function matchingBuiltInSkills(searchQuery = "") {
 }
 
 export function BuiltInSkills(props: { searchQuery?: string; showEmpty?: boolean } = {}) {
-  const skills = matchingBuiltInSkills(props.searchQuery);
+  const applicability = useContentLibraryApplicability();
+  const searched = matchingBuiltInSkills(props.searchQuery);
+  const general: ContentApplicability = { kind: "general", codes: [] };
+  useContentApplicabilityItems(searched.map(() => general));
+  const skills = searched.filter(() => matchesContentApplicability(general, applicability?.filter ?? "all"));
   const [selected, setSelected] = useState<typeof skills[number] | null>(null);
   if (skills.length === 0 && !props.showEmpty) return null;
   return (
-    <div className="space-y-4">
-      <IntegrationGroupHeading hideInLibrary title={t("skills.built_in_title")} count={skills.length} />
+    <>
       {skills.length === 0 ? <IntegrationEmptyState icon={Blocks} title={t("integrations.no_skill_matches")} description={t("integrations.search_hint")} /> : null}
-      <div className="space-y-1">
         {skills.map((skill) => (
-          <IntegrationLibraryRow key={skill.id} name={skill.name} description={skill.description()} source={t("integrations.included")} onOpen={() => setSelected(skill)}
+          <IntegrationLibraryRow key={skill.id} name={skill.name} description={skill.description()} source={t("integrations.included")} note={<ContentApplicabilityNote value={general} />} onOpen={() => setSelected(skill)}
             icon={<span className="grid size-9 shrink-0 place-items-center rounded-xl border border-border"><Blocks className="size-4 text-muted-foreground" /></span>} />
         ))}
-      </div>
       <Dialog open={selected !== null} onOpenChange={open => { if (!open) setSelected(null); }}>
         <DialogContent>
           <DialogHeader><DialogTitle>{selected?.name}</DialogTitle><DialogDescription>{selected?.description()}</DialogDescription></DialogHeader>
@@ -148,6 +152,6 @@ export function BuiltInSkills(props: { searchQuery?: string; showEmpty?: boolean
           <DialogFooter><Button onClick={() => setSelected(null)}>{t("common.close")}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 }

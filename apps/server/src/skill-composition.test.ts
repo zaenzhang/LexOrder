@@ -16,6 +16,7 @@ test("expert correction composes in a fresh load, preserves base, respects scope
     import assert from 'node:assert/strict';
     const { upsertSkill, listSkills } = await import(${JSON.stringify(new URL("./skills.ts", import.meta.url).href)});
     const { composedSkill, skillFingerprint } = await import(${JSON.stringify(new URL("./skill-composition.ts", import.meta.url).href)});
+    const { snapshotTaskWorkflow } = await import(${JSON.stringify(new URL("./task-run-workflow.ts", import.meta.url).href)});
     const workspace = join(process.env.XDG_CONFIG_HOME, 'project');
     const other = join(process.env.XDG_CONFIG_HOME, 'other');
     await mkdir(join(workspace, '.git'), { recursive:true });
@@ -39,8 +40,13 @@ test("expert correction composes in a fresh load, preserves base, respects scope
     assert.match(loaded.chain[1].content,/26 Jan 2026/);
     assert.equal((await composedSkill(other,'de-civil-demo')).chain.length,1);
     assert.equal((await composedSkill(workspace,'payment-order-correction')).chain.length,2);
+    const savedWorkflow = await snapshotTaskWorkflow({id:'synthetic', name:'Synthetic', path:workspace, preset:'default',workspaceType:'local'}, listed);
+    assert.ok(savedWorkflow.contents.some(file => file.path.includes('packages/0-de-civil-demo/SKILL.md')));
+    assert.ok(savedWorkflow.contents.some(file => file.path.includes('packages/1-payment-order-correction/SKILL.md') && new TextDecoder().decode(file.bytes).includes('needs_information')));
     await assert.rejects(upsertSkill(workspace,{name:'de-civil-demo',content:'Cycle',description:'Cycle',lesson:{...lesson,base:'payment-order-correction'}}),{code:'skill_cycle'});
     await writeFile(base.path, original+'\\nChanged code-selection guidance.\\n');
+    assert.ok(savedWorkflow.contents.some(file => file.path.includes('packages/0-de-civil-demo/SKILL.md') && new TextDecoder().decode(file.bytes) === original));
+    await assert.rejects(snapshotTaskWorkflow({id:'synthetic', name:'Synthetic', path:workspace, preset:'default',workspaceType:'local'}, listed), {code:'skill_base_changed'});
     await assert.rejects(composedSkill(workspace,'de-civil-demo'),{code:'skill_base_changed'});
     console.log('fresh load, original preserved, positive and negative example, scoped, cycle and update checks passed');
   `);

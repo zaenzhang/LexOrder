@@ -1,11 +1,9 @@
 import {
   MultiJurisdictionCiteCheckReportSchema as CiteCheckReportSchema,
   type MultiJurisdictionCiteCheckReport as CiteCheckReport,
-  caseJurisdictions,
 } from "../multi-jurisdiction-schema.js";
-import { readLegalContext } from "../legal-context-store.js";
 import {
-  extractMultiJurisdictionCitations, loadCitationProfiles, verifyJurisdictionCitation,
+  extractMultiJurisdictionCitations, loadMatterCitationResources, verifyJurisdictionCitation,
   type MultiJurisdictionExtraction,
 } from "./multi-jurisdiction.js";
 import { randomUUID } from "node:crypto";
@@ -22,7 +20,7 @@ import { prepareCiteCheckInput, type CiteCheckWorkspace } from "./input.js";
 import { archiveCiteCheckReport, listCiteCheckSessionReports, readStoredCiteCheck, saveStoredCiteCheck, saveCiteCheckRowReport, withCiteCheckSession } from "./store.js";
 import { exportCiteCheckWorkbook } from "./export.js";
 import { CiteCheckExtractError, extractCitations, readCitationParagraphs } from "./extract.js";
-import { loadCiteCheckLibrary } from "./verify.js";
+import { archiveCiteCheckInput } from "./input-archive.js";
 
 const MAX_CITATIONS = 1500;
 const chinaDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" });
@@ -47,14 +45,11 @@ export async function runCiteCheck(
   const source = prepared.extraction;
   return withCiteCheckSession(workspace, sessionId, async () => {
     signal?.throwIfAborted();
-    const [library, context, profiles] = await Promise.all([
-      loadCiteCheckLibrary(), readLegalContext(workspace.path), loadCitationProfiles(),
-    ]);
+    const { library, grammar, context, profiles } = await loadMatterCitationResources(workspace);
     let extraction: MultiJurisdictionExtraction;
     try {
       const paragraphs = readCitationParagraphs(source);
-      const mainland = caseJurisdictions(context).includes("cn-mainland")
-        ? extractCitations(source, library.lawNames, paragraphs) : [];
+      const mainland = grammar ? extractCitations(source, library.lawNames, grammar, paragraphs) : [];
       extraction = extractMultiJurisdictionCitations(paragraphs, context, mainland, profiles);
     } catch (error) {
       if (!(error instanceof CiteCheckExtractError)) throw error;
@@ -76,6 +71,8 @@ export async function runCiteCheck(
       const verification = await verifyJurisdictionCitation(citation, library, metadata.asOf, today);
       rows.push({ id: String(rows.length + 1), citation: citation.citation, verification, misidentified: false });
     }
+    signal?.throwIfAborted();
+    metadata.inputSnapshot.archivePath = await archiveCiteCheckInput(workspace, sessionId, metadata.id, prepared);
     const report = CiteCheckReportSchema.parse(rows.length
       ? { ...metadata, status: "checked", rows }
       : { ...metadata, status: "no_references", rows: [] });

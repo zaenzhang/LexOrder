@@ -158,6 +158,8 @@ export function builtinReviewLibrary(language: Language, version: 2 | 3 = 3): Re
     const id = `builtin-set-${set.key}-${language}`;
     return { id, version, name: set[language], description: set.description[language],
       tags: [set.key, set.extraction ? "llm" : "jev"], language, source: "builtin", kind: "set", updatedAt: 0,
+      applicability: { kind: "general", codes: [] },
+      applicabilityStatement: language === "en" ? "General document extraction and triage. The original instructions require document evidence and state that a classification is not a legal conclusion." : "Allgemeine Dokumentauswertung und Vorprüfung. Die Originalhinweise verlangen Dokumentbelege; eine Klassifikation ist keine rechtliche Schlussfolgerung.",
       columns: set.columns.map(key => {
         const starter = STARTERS.find(item => item.key === key);
         if (!starter) throw new Error(`Unknown builtin review column: ${key}`);
@@ -170,6 +172,8 @@ export function builtinReviewLibrary(language: Language, version: 2 | 3 = 3): Re
     return { id, version, name: item[language].label, description: item[language].question,
       tags: [...SETS.filter(set => set.columns.includes(item.key)).map(set => set.key), item.kind === "text" ? "llm" : "jev"],
       language, source: "builtin", kind: "prompt", updatedAt: 0, columns: [column(item, id)],
+      applicability: { kind: "general", codes: [] },
+      applicabilityStatement: language === "en" ? "General document extraction and triage. The original instructions require document evidence and state that a classification is not a legal conclusion." : "Allgemeine Dokumentauswertung und Vorprüfung. Die Originalhinweise verlangen Dokumentbelege; eine Klassifikation ist keine rechtliche Schlussfolgerung.",
     } satisfies ReviewLibraryEntry;
   });
   return [...sets, ...columns];

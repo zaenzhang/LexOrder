@@ -2,12 +2,12 @@ import { useRef, useState } from "react";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import type { DocumentDraftResult, DraftingCatalog } from "@/lexorder/drafting/drafting-client";
-import { CatalogError, ChoiceField, DocumentResultSummary, panelError, useDraftingCatalog, usePanelLifetime } from "./panel-shared";
+import { CatalogError, ChoiceField, DocumentResultSummary, panelError, useDraftingCatalog, usePanelLifetime, useRefreshChangedCatalog } from "./panel-shared";
 
 export type StylePanelProps = {
   client: LegalworkServerClient;
   workspaceId: string;
-  onRestyle: (styleId: string) => Promise<DocumentDraftResult>;
+  onRestyle: (styleId: string, resourceVersion?: string, styleVersion?: string) => Promise<DocumentDraftResult>;
   onOpenDocument: (relativePath: string) => Promise<void>;
 };
 
@@ -25,11 +25,12 @@ function StylePanelScope(props: StylePanelProps) {
       {catalog.isFetching ? "正在重新加载…" : "重新加载"}
     </Button>
   </div>;
-  return <StyleForm {...props} styles={catalog.data.styles} />;
+  return <StyleForm key={catalog.data.resourceVersion} {...props} styles={catalog.data.styles} resourceVersion={catalog.data.resourceVersion} />;
 }
 
-function StyleForm({ styles, onRestyle, onOpenDocument }: StylePanelProps & { styles: DraftingCatalog["styles"] }) {
+function StyleForm({ client, workspaceId, styles, resourceVersion, onRestyle, onOpenDocument }: StylePanelProps & Pick<DraftingCatalog, "styles" | "resourceVersion">) {
   const alive = usePanelLifetime();
+  const refreshChangedCatalog = useRefreshChangedCatalog(client, workspaceId);
   const [styleId, setStyleId] = useState(styles.find(style => style.id === "court-common")?.id ?? styles[0]?.id ?? null);
   const [result, setResult] = useState<DocumentDraftResult | null>(null);
   const [operation, setOperation] = useState<"restyling" | "opening" | null>(null);
@@ -51,19 +52,21 @@ function StyleForm({ styles, onRestyle, onOpenDocument }: StylePanelProps & { st
   }
 
   async function applyStyle() {
-    if (!styleId || busy.current) return;
+    const style = styles.find(item => item.id === styleId);
+    if (!style || busy.current) return;
     busy.current = true;
     setOperation("restyling");
     setError(null);
     setOpenError(null);
     try {
-      const next = await onRestyle(styleId);
+      const next = await onRestyle(style.id, resourceVersion, style.version);
       if (!alive.current) return;
       setResult(next);
       setOperation("opening");
       try { await onOpenDocument(next.relativePath); }
       catch (failure) { if (alive.current) setOpenError(panelError(failure, "请重试打开文书。")); }
     } catch (failure) {
+      refreshChangedCatalog(failure);
       if (alive.current) setError(panelError(failure, "套版式失败，请检查当前文档后重试。"));
     } finally {
       busy.current = false;

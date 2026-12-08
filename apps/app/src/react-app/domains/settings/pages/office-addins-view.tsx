@@ -1,5 +1,6 @@
 /** @jsxImportSource react */
 import { useState } from "react";
+import { WpsAddinSettings } from "@/lexorder/wps-addin-settings";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, CheckCircle2, Info, TriangleAlert, XCircle } from "lucide-react";
 import { orgPolicyAllows, useOrgPolicyForbids } from "@/react-app/domains/connections/org-policy";
@@ -149,6 +150,7 @@ export function OfficeAddinsView() {
           <AlertTitle>{t("office_addins.requires_desktop_title")}</AlertTitle>
           <AlertDescription>{t("office_addins.requires_desktop")}</AlertDescription>
         </Alert>
+        <WpsAddinSettings desktop={false} />
       </LayoutStack>
     );
   }
@@ -162,6 +164,8 @@ export function OfficeAddinsView() {
         <AlertTitle>{t("office_addins.about_title")}</AlertTitle>
         <AlertDescription>{t("office_addins.about_body")}</AlertDescription>
       </Alert>
+
+      <WpsAddinSettings desktop />
 
       {status?.portMovedFrom && status.port ? (
         <Alert>

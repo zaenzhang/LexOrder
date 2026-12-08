@@ -112,16 +112,6 @@ export const ChronologyRecordSchema = z.strictObject({
 });
 export type ChronologyRecord = z.infer<typeof ChronologyRecordSchema>;
 
-export const ChronologyViewSchema = z.strictObject({
-  record: ChronologyRecordSchema,
-  sources: z.array(z.strictObject({
-    path: file,
-    currentSha256: digest.nullable(),
-    message: z.string().optional(),
-  })),
-});
-export type ChronologyView = z.infer<typeof ChronologyViewSchema>;
-
 export const ChronologyExtractInputSchema = z.strictObject({
   revision,
   paths: z.array(file).min(1, "请先选择材料。").max(50).refine(paths => new Set(paths).size === paths.length, "材料路径不能重复。"),
@@ -155,6 +145,25 @@ export const ChronologyExportResultSchema = z.strictObject({
   warnings: z.array(z.string()),
 });
 export type ChronologyExportResult = z.infer<typeof ChronologyExportResultSchema>;
+
+export const ChronologyExportReceiptSchema = ChronologyExportResultSchema.extend({
+  id: z.uuid(),
+  eventIds: z.array(digest).max(2000),
+  sources: z.array(z.strictObject({ path: file, sha256: digest })).max(2000),
+});
+export type ChronologyExportReceipt = z.infer<typeof ChronologyExportReceiptSchema>;
+export const ChronologyExportHistorySchema = z.strictObject({ version: z.literal(1), exports: z.array(ChronologyExportReceiptSchema) });
+
+export const ChronologyViewSchema = z.strictObject({
+  record: ChronologyRecordSchema,
+  sources: z.array(z.strictObject({
+    path: file,
+    currentSha256: digest.nullable(),
+    message: z.string().optional(),
+  })),
+  exports: z.array(ChronologyExportReceiptSchema).default([]),
+});
+export type ChronologyView = z.infer<typeof ChronologyViewSchema>;
 
 export const ChronologyToolInputSchema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("read") }),

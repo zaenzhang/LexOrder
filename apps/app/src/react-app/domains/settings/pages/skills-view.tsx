@@ -46,6 +46,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { t } from "@/i18n";
+import { matchesContentApplicability, skillContentApplicability } from "@legalwork/types/content-applicability";
+import { ContentApplicabilityNote } from "@/lexorder/library-applicability";
+import { ContentLibraryApplicabilityProvider, LibraryApplicabilityControl, useContentApplicabilityItems, useContentLibraryApplicability } from "@/lexorder/library-applicability-context";
+import { localizedBundledContent } from "@/lexorder/content-catalog-labels";
 import { lexorderBrandText } from "@/app/lexorder-brand-messages";
 import { LegalQuantsImportButton } from "./legalquants-import";
 import { HubScopeToggle, useHubScope } from "./hub-scope-context";
@@ -82,7 +86,9 @@ import { onSyncPoke } from "@/react-app/kernel/sync-events";
 import type { LegalworkClaudePluginPreview } from "@/app/lib/legalwork-server";
 import type { FirmHubSkillFile } from "@legalwork/types/firm-hub";
 import { BuiltInSkills, matchingBuiltInSkills, packageParts, type SkillPackagesStore } from "./skill-packages";
-import { chineseBundledWorkflowTitle } from "@/lexorder/content-catalog-labels";
+import { availableLibrarySkills, workflowLibraryLabel } from "@/lexorder/content-library";
+import { contentDiscoveryText } from "@/lexorder/content-discovery-dialog";
+export { workflowDisplayName } from "@/lexorder/content-library";
 import { importedSkillPlugin, pluginImportName, pluginImportSkillName } from "./plugin-import-presentation";
 import { SkillDetailsDialog } from "./skill-details-dialog";
 import { FirmSkillDialog } from "./firm-skill-dialog";
@@ -200,8 +206,9 @@ export type SkillsViewProps = {
   onShareWithFirm?: (skillName: string, kind: "skill" | "workflow", displayName?: string) => void | Promise<void>;
   /** Firm Hub: "download workflows shared with your firm" section (self-gating). */
   firmDownloadView?: ReactNode;
-  /** Optional shipped originals use the same library's explicit installation flow. */
-  bundledCatalog?: (query: string) => ReactNode;
+  onBrowseBundled?: () => void;
+  onBrowseTeam?: () => void;
+  addTriggerRef?: RefObject<HTMLButtonElement | null>;
   /** Opens the multi-select "Share with your firm" dialog (Team scope only). */
   onOpenTeamShare?: () => void;
 };
@@ -214,13 +221,6 @@ const WORKFLOW_PREFIX = "workflow-";
 export function isWorkflowCard(card: Pick<SkillCard, "name" | "kind">): boolean {
   return card.kind === "workflow" || card.name.startsWith(WORKFLOW_PREFIX);
 }
-export function workflowDisplayName(name: string): string {
-  const chinese = chineseBundledWorkflowTitle(name);
-  if (chinese) return chinese;
-  const slug = name.replace(/^workflow-(?:tabular|assistant)-/, "").replace(/^workflow-/, "");
-  return slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
 type SkillsViewLocalState = {
   uninstallTarget: SkillCard | null;
   searchQuery: string;
@@ -270,6 +270,12 @@ function skillsViewLocalReducer(
 }
 
 export function SkillsView(props: SkillsViewProps) {
+  const library = useContentLibraryApplicability();
+  return library ? <SkillsViewContent {...props} /> : <ContentLibraryApplicabilityProvider><LibraryApplicabilityControl /><SkillsViewContent {...props} /></ContentLibraryApplicabilityProvider>;
+}
+function SkillsViewContent(props: SkillsViewProps) {
+  const applicability = useContentLibraryApplicability();
+  const applicabilityFilter = applicability?.filter ?? "all";
   const libraryLayout = useIntegrationLibraryLayout();
   const { extensions } = props;
   const [localState, dispatchLocal] = useReducer(
@@ -323,7 +329,7 @@ export function SkillsView(props: SkillsViewProps) {
   }, [extensions]);
   // The firm's skills and workflows change with its hub.
   useEffect(() => onSyncPoke((poke) => {
-    if (poke.hub) void extensions.refreshSkills({ force: true });
+    if (poke.hub || poke.reload || poke.resync) void extensions.refreshSkills({ force: true });
   }), [extensions]);
 
   useEffect(() => {
@@ -364,10 +370,8 @@ export function SkillsView(props: SkillsViewProps) {
   const allSkills = extensions.skills();
   // Each view shows only its own kind; both live in the same skill store.
   const skills = useMemo(
-    () => allSkills.filter((skill) => isWorkflowCard(skill) === isWorkflowsView
-      && (source === "all" || (source === "team" ? Boolean(skill.firm) : !skill.firm))
-      // The embedded team catalogue includes installed and offered items together.
-      && !(libraryLayout && !isWorkflowsView && props.firmDownloadView && skill.firm)),
+    () => availableLibrarySkills(allSkills).filter((skill) => isWorkflowCard(skill) === isWorkflowsView
+      && (source === "all" || (source === "team" ? Boolean(skill.firm) : !skill.firm))),
     [allSkills, isWorkflowsView, source, libraryLayout, props.firmDownloadView],
   );
   const hubSkills = extensions.hubSkills();
@@ -381,15 +385,18 @@ export function SkillsView(props: SkillsViewProps) {
     [skills],
   );
 
-  const filteredSkills = useMemo(() => {
+  const searchedSkills = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     if (!query) return skills;
     return skills.filter((skill) => {
-      const description = skill.description ?? "";
+      const localized = localizedBundledContent(skill);
+      const description = `${skill.title ?? ""} ${skill.description ?? ""} ${localized?.title ?? ""} ${localized?.description ?? ""}`;
       const owner = importedSkillPlugin(skill, libraryLayout?.importedPackages);
       return skill.name.toLowerCase().includes(query) || pluginImportSkillName(skill).toLowerCase().includes(query) || description.toLowerCase().includes(query) || Boolean(owner && pluginImportName(owner).toLowerCase().includes(query));
     });
   }, [searchQuery, skills, libraryLayout?.importedPackages]);
+  useContentApplicabilityItems(searchedSkills.map(skillContentApplicability));
+  const filteredSkills = searchedSkills.filter(skill => matchesContentApplicability(skillContentApplicability(skill), applicabilityFilter));
 
   // Workflows render as a paginated 2-column card grid (6 per page); skills keep
   // the hairline ledger. Page resets whenever the filtered set shrinks or search changes.
@@ -435,7 +442,7 @@ export function SkillsView(props: SkillsViewProps) {
 
   // Workflows are local-authored only — no Hub/Cloud catalogs.
   const effectiveActiveFilter = !SKILLS_HUB_UI_ENABLED && activeFilter === "hub" ? "all" : activeFilter;
-  const showInstalledSection = showLocal && (isWorkflowsView || filteredSkills.length > 0 || (source === "personal" || (source === "all" && !props.firmDownloadView && matchingBuiltInSkills(searchQuery).length === 0))) && (effectiveActiveFilter === "all" || effectiveActiveFilter === "installed");
+  const showInstalledSection = showLocal && (effectiveActiveFilter === "all" || effectiveActiveFilter === "installed");
   // Read the imported packages again once the import dialog brought one in.
   const [packagesRevision, setPackagesRevision] = useState(0);
   // One of the firm's skills, open to read.
@@ -685,7 +692,11 @@ export function SkillsView(props: SkillsViewProps) {
                   saveSkillResource={extensions.saveSkillResource}
                 />
                 {libraryLayout ? <>
-                  {!managedAdd ? <IntegrationAddMenu disabled={props.busy} actions={[{ label: t("skills.new_skill"), icon: Plus, onClick: async () => { if (await orgPolicyAllows("skills.allowCustom")) setSkillCreateOpen(true); } }]} /> : null}
+                  {!managedAdd ? <IntegrationAddMenu triggerRef={props.addTriggerRef} disabled={props.busy} actions={[
+                    { label: t("skills.new_skill"), icon: Plus, onClick: async () => { if (await orgPolicyAllows("skills.allowCustom")) setSkillCreateOpen(true); } },
+                    ...(props.onBrowseBundled ? [{ label: contentDiscoveryText("bundled"), icon: Download, onClick: props.onBrowseBundled }] : []),
+                    ...(props.onBrowseTeam ? [{ label: contentDiscoveryText("team"), icon: Share2, onClick: props.onBrowseTeam }] : []),
+                  ]} /> : null}
                   <IntegrationMoreMenu busy={props.busy} onRefresh={refreshCatalogs}>
                     <DropdownMenuItem disabled={props.busy || !props.canUseDesktopTools} onClick={() => runDesktopAction(extensions.revealSkillsFolder)}><FolderOpen />{t("skills.reveal_folder")}</DropdownMenuItem>
                   </IntegrationMoreMenu>
@@ -731,7 +742,6 @@ export function SkillsView(props: SkillsViewProps) {
 
       {showInstalledSection ? (
         <div className="space-y-4">
-          <IntegrationGroupHeading hideInLibrary={!isWorkflowsView} title={isWorkflowsView ? t("skills.workflows_title") : t("integrations.your_skills")} count={filteredSkills.length} />
 
           {isWorkflowsView && templateRun ? (
             <TemplateGenerationRow
@@ -745,18 +755,18 @@ export function SkillsView(props: SkillsViewProps) {
             />
           ) : null}
 
-          {filteredSkills.length === 0 ? (
+          {isWorkflowsView && filteredSkills.length === 0 ? (
             <IntegrationEmptyState icon={Blocks} title={t(searchQuery.trim() ? "integrations.no_skill_matches" : isWorkflowsView ? "skills.no_workflows" : "integrations.no_skills_title")} description={t(searchQuery.trim() ? "integrations.search_hint" : "integrations.no_skills_description")} />
           ) : (
             <div className="space-y-5">
-              <div className={isWorkflowsView ? "grid gap-3 sm:grid-cols-2" : "space-y-1"}>
+              <div data-library-rows={isWorkflowsView ? "legacy-workflows" : "skills"} className={isWorkflowsView ? "grid gap-3 sm:grid-cols-2" : "space-y-1"}>
                 {(isWorkflowsView ? pagedWorkflows : filteredSkills).map((skill) => {
 
-                  const displayName = isWorkflowsView ? workflowDisplayName(skill.name) : pluginImportSkillName(skill);
+                  const displayName = isWorkflowsView ? workflowLibraryLabel(skill) : localizedBundledContent(skill)?.title ?? skill.title ?? pluginImportSkillName(skill);
                   const typeLabel = isWorkflowsView ? t("workflows.workflow") : isLegalworkInjectedSkill(skill) ? lexorderBrandText("builtInSkillBadge") : null;
                   const TypeIcon = isWorkflowsView ? Bot : Blocks;
                   const owner = importedSkillPlugin(skill, libraryLayout?.importedPackages);
-                  if (!isWorkflowsView) return <SkillLibraryRow key={skill.path} name={displayName} description={skill.description || t("skills.no_description")} source={skill.firm ? t("firm_hub.scope_team") : owner ? t("integrations.plugin_source", { name: pluginImportName(owner) }) : typeLabel} busy={props.busy} onOpen={() => { if (skill.firm) setFirmSkill(skill); else void openSkill(skill); }}
+                  if (!isWorkflowsView) return <SkillLibraryRow key={skill.path} name={displayName} description={localizedBundledContent(skill)?.description ?? skill.description ?? t("skills.no_description")} note={<ContentApplicabilityNote value={skillContentApplicability(skill)} />} source={skill.firm ? t("firm_hub.scope_team") : owner ? t("integrations.plugin_source", { name: pluginImportName(owner) }) : typeLabel} busy={props.busy} onOpen={() => { if (skill.firm) setFirmSkill(skill); else void openSkill(skill); }}
                     onExport={!skill.firm && props.canUseDesktopTools ? () => void exportSkill(skill) : undefined}
                     onShare={!skill.firm && props.canShareWithFirm && props.onShareWithFirm ? () => void props.onShareWithFirm?.(skill.name, "skill", displayName) : undefined}
                     onRemove={!skill.firm && props.canUseDesktopTools ? () => setUninstallTarget(skill) : undefined} />;
@@ -876,6 +886,11 @@ export function SkillsView(props: SkillsViewProps) {
                     </div>
                   );
                 })}
+                {!isWorkflowsView ? <>
+                  {libraryLayout && props.firmDownloadView ? <IntegrationLibrarySearchContext.Provider value={{ query: searchQuery, hasOtherResults: filteredSkills.length > 0 || (source === "all" && matchingBuiltInSkills(searchQuery).length > 0), applicabilityFilter }}>{props.firmDownloadView}</IntegrationLibrarySearchContext.Provider> : null}
+                  {source === "team" && !props.firmDownloadView && filteredSkills.length === 0 ? <IntegrationEmptyState icon={Blocks} title={t("firm_hub.empty_skills")} /> : null}
+                  {source === "all" ? <BuiltInSkills searchQuery={searchQuery} /> : null}
+                </> : null}
               </div>
               {isWorkflowsView && workflowPageCount > 1 ? (
                 <div className="flex items-center justify-between border-t border-dls-border pt-4">
@@ -911,14 +926,6 @@ export function SkillsView(props: SkillsViewProps) {
         </div>
       ) : null}
 
-      {showLocal && !isWorkflowsView ? (
-        <>
-          {libraryLayout && props.firmDownloadView ? <IntegrationLibrarySearchContext.Provider value={{ query: searchQuery, hasOtherResults: filteredSkills.length > 0 || (source === "all" && matchingBuiltInSkills(searchQuery).length > 0) }}>{props.firmDownloadView}</IntegrationLibrarySearchContext.Provider> : null}
-          {source === "team" && !props.firmDownloadView && filteredSkills.length === 0 ? <IntegrationEmptyState icon={Blocks} title={t("firm_hub.empty_skills")} /> : null}
-          {source === "all" ? <BuiltInSkills searchQuery={searchQuery} /> : null}
-          {source === "all" ? props.bundledCatalog?.(searchQuery) : null}
-        </>
-      ) : null}
 
       {/* Hub catalog hidden for now; flip SKILLS_HUB_UI_ENABLED to restore. */}
       {showHubSection ? (

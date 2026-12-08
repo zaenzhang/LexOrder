@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { CiteCheckCitation, CiteCheckVerification } from "@legalwork/types/lexorder-cite-check";
 import { ApiError } from "../../errors.js";
 import { readJson } from "../json-store.js";
-import { lexorderResources } from "../resources.js";
+import { jurisdictionProvider } from "../jurisdiction-provider.js";
 
 const metadataSchema = z.object({
   id: z.string().min(1),
@@ -66,6 +66,12 @@ export interface CiteCheckLibrary {
   readVersion: (entry: IndexEntry) => Promise<Statute>;
 }
 
+export const noOriginalTextLibrary: CiteCheckLibrary = {
+  lawNames: [],
+  versionsFor: () => [],
+  readVersion: async () => { throw libraryError("本次核引范围没有原文库。"); },
+};
+
 const bundledAliases: Readonly<Record<string, readonly string[]>> = {
   "cn-civil-procedure-law-2023": ["民诉法"],
   "cn-civil-procedure-interpretation-2022": ["民事诉讼法解释", "民诉解释"],
@@ -80,15 +86,14 @@ function libraryError(message: string): ApiError {
   return new ApiError(500, "lexorder_cite_check_library", message);
 }
 
-export async function loadCiteCheckLibrary(
-  directory = join(lexorderResources(), "statutes"),
-): Promise<CiteCheckLibrary> {
+export async function loadCiteCheckLibrary(directory?: string): Promise<CiteCheckLibrary> {
+  const root = directory ?? jurisdictionProvider.resourcePath(await jurisdictionProvider.forSelection(["cn-mainland"]), "statutes");
   const versionsByTitle = new Map<string, IndexEntry[]>();
   const titlesByName = new Map<string, Set<string>>();
   const names = new Set<string>();
   const versionsById = new Map<string, IndexEntry>();
   try {
-    const index = indexSchema.parse(await readJson(join(directory, "index.json")));
+    const index = indexSchema.parse(await readJson(join(root, "index.json")));
     for (const entry of index.statutes) {
       if ((entry.effectiveTo && entry.effectiveTo <= entry.effectiveFrom) || versionsById.has(entry.id)) {
         throw libraryError("法规索引含有无效施行区间或重复版本标识。");
@@ -126,7 +131,7 @@ export async function loadCiteCheckLibrary(
       if (previous) return previous;
       const reading = (async () => {
         try {
-          const version = statuteSchema.parse(await readJson(join(directory, entry.file)));
+          const version = statuteSchema.parse(await readJson(join(root, entry.file)));
           if (version.id === entry.id && version.title === entry.title && version.versionId === entry.versionId
             && version.publishedOn === entry.publishedOn && version.effectiveFrom === entry.effectiveFrom
             && version.effectiveTo === entry.effectiveTo && version.sourceUrl === entry.sourceUrl

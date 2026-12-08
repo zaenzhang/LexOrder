@@ -1,10 +1,14 @@
-# Lexorder Windows x64 本地内测
+# Lexorder Windows x64 本地试用发行
 
-## 0.1.0-trial.2 · 审查修复与五阶段集成（2026-12-06）
+## 当前构建与验证
 
-本轮完成 LW-3T-R1 的 1 阻塞 / 4 应修，以及 R2 的 3 应改 / 1 建议；接入 P2、P4、P5、P5C、P6。试用重点仍是普通案件首页的证据清单及匹配 Word/PDF。完整范围、逐项审查状态及已核/待核记录见 [VERIFICATION.md](VERIFICATION.md)。
+Windows x64 使用 `node scripts/lexorder/package-trial.mjs --version 0.1.0-trial.3`，每次显式选择一个尚无交付目录的版本。旧的 `0.1.0-trial.2` 交付保留。先加 `--prepare-only` 可仅核验固定生产引擎、单平台归档和 Bun。完整命令执行三端类型检查，调用既有生产构建链，并以 `--publish never` 生成未签名 NSIS 安装器。
 
-仅现有 main；已 fetch 并无冲突地合入五个云端提交，合入前路径无重叠；保留待提交合并和本地修改。未 commit、未 push、未运行测试、未上传或外发。
+打包后按实际文件更新下表，保存当前分支、提交、工作树与合并状态，不要求存在未完成的合并。源码快照和构建记录位于同级 `source-review/`。随包合成案固定 12 个文件，包含五份证据原件和独立送达练习的判决书、回证。通用法域资源从基础 Electron 配置继承，样例由 Lexorder 白名单单独加入。
+
+出包只证明本次类型检查、构建和封包检查通过。运行 `node apps/desktop/scripts/packaged-startup-regression.mjs <本次win-unpacked/Lexorder.exe的绝对路径>` 可在新建临时用户配置中启动实际应用、界面和内嵌引擎，并核对自动更新仍关闭。五步业务路径可在构建服务端后运行 `node scripts/lexorder/accept-practice.mjs --out <新的绝对输出目录>`；它使用合成材料和真实本机 HTTP、Node 工作线程，不调用模型、Office、Rust 或外部服务。界面逐项操作、实际安装和升级、Word/WPS 宿主、OCR 与商业 MCP 分别按实际结果签收。持续验收见 [本机验收账本](acceptance/ACCEPTANCE-20261207.md)。
+
+## 已登记产物
 
 <!-- trial-artifact:start -->
 
@@ -21,6 +25,10 @@
 
 <!-- trial-artifact:end -->
 
+## 0.1.0-trial.2 的历史实施说明（2026-12-06）
+
+该轮完成 LW-3T-R1 的 1 阻塞 / 4 应修，以及 R2 的 3 应改 / 1 建议；接入 P2、P4、P5、P5C、P6。完整范围、逐项审查状态和该版产物身份保留在 [VERIFICATION.md](VERIFICATION.md)，后续出包不重写这份历史记录。当时 main 已 fetch 并无冲突地合入五个云端提交，保留待提交合并和本地修改，未 commit、push、运行测试、上传或外发。后续本地行为验证以验收账本为准。
+
 ## 交付内容与手工核对
 
 交付目录包含安装器、first-trial-guide.md、VERSION.json、SHA256SUMS.txt 和固定文件清单的 trial-case；给张的源码及执行记录位于同级 source-review。安装器未签名，自动更新源为空。保持首轮五份材料原顺序，只编辑名称/证明目的，保存并重开后导出；第二轮把来源文件 05-交付现场示意（合成）.png 移至第二位，再核对 1–2、3、4–6、7、8。其他添加/移除/排序练习放在两轮之后。
@@ -29,7 +37,7 @@
 
 ## 重现打包
 
-运行 node scripts/lexorder/package-trial.mjs。脚本固定版本、生产 manifest 和 Windows x64，跑 app/server/desktop typecheck，再沿原 Electron + NSIS 构建链全量重建界面，以 --publish never 封包并自动整理交付。校验固定样例文件清单，清除生成的旧引擎打包暂存目录；成功后写入本文、VERIFICATION、VERSION 和 SHA256SUMS。仅在界面源码未变时，可在用 scripts/ci/portable-assets.mjs seal 留存已构建输出的摘要后，显式传 --reuse-verified-ui，由原构建链核对 HEAD、环境和输出摘要再复用；默认仍全量重建。已有完成的同版本 delivery 会拒绝覆盖。
+运行 `node scripts/lexorder/package-trial.mjs --version 0.1.0-trial.3`。生产 manifest 和 Windows x64 固定；成功后更新本文的产物区、交付 `VERSION.json` 和 `SHA256SUMS.txt`，保留旧版 VERIFICATION。仅在界面源码未变时，可在用 `scripts/ci/portable-assets.mjs seal` 留存已构建输出的摘要后，显式传 `--reuse-verified-ui`，由原构建链核对 HEAD、环境和输出摘要再复用；默认仍全量重建。已有完成的同版本 delivery 会拒绝覆盖。
 
 服务端共享校验器统一由 lexorder/schema.ts 内联成 JavaScript，安装包运行时不依赖开发期 @legalwork/types。构建子进程使用 8 GiB Node 堆上限，清空可选 SQLite 缓存测试和签名环境变量；不会运行测试或发布。按 v3，界面、Word/WPS 和干净机器核对仍交张执行。
 

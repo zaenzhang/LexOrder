@@ -11,6 +11,7 @@ import { prepareOpencodeEngine } from "../../packages/opencode-release/build/pre
 import recipe from "../../packages/opencode-release/build/recipe.json" with { type: "json" };
 import handoff from "../../packages/opencode-release/build/production-handoff.json" with { type: "json" };
 import { assembleTrialDelivery, fileDigests, preservedGeneratedFiles, pruneTrialEngineResources, runRecorded, verifyTrialResourceConfig } from "./trial-delivery.mjs";
+import { trialOptions } from "./trial-options.mjs";
 
 const repository = fileURLToPath(new URL("../../", import.meta.url));
 const desktop = path.join(repository, "apps/desktop");
@@ -27,13 +28,7 @@ const source = {
   producerLog: `https://github.com/${handoff.producer.repository}/actions/runs/${handoff.producer.runId}/job/${handoff.producer.jobId}`,
   target: "windows-x64-baseline",
 };
-const args = process.argv.slice(2);
-const prepareOnly = args.includes("--prepare-only");
-const reuseVerifiedUi = args.includes("--reuse-verified-ui");
-const version = "0.1.0-trial.2";
-if (args.some(argument => !["--prepare-only", "--reuse-verified-ui"].includes(argument)) || prepareOnly && reuseVerifiedUi) {
-  throw new Error("Use no arguments to package, --prepare-only to prepare inputs, or --reuse-verified-ui for sealed current UI assets.");
-}
+const { prepareOnly, reuseVerifiedUi, version } = trialOptions(process.argv.slice(2));
 if (process.platform !== "win32" || process.arch !== "x64") {
   throw new Error("This local trial is built on Windows x64 only.");
 }

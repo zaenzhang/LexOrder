@@ -1,19 +1,19 @@
 import { t } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LegalworkServerError } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CORRESPONDENCE_MAX_TEXT_LENGTH, WechatImportInputSchema, type WechatImportInput } from "../../../../../packages/types/src/lexorder-correspondence";
-import { checkImportFiles, correspondenceQueryKey, fileBase64 } from "../correspondence/client";
+import { CORRESPONDENCE_MAX_TEXT_LENGTH, WechatImportInputSchema, WechatReextractInputSchema, type WechatImportInput, type CorrespondenceImportResult } from "../../../../../packages/types/src/lexorder-correspondence";
+import { checkImportFiles, correspondenceQueryKey, fileBase64, readCorrespondence } from "../correspondence/client";
 import { CorrespondenceImportResultView, ImportError, type CorrespondenceCaseProps } from "../correspondence/import-result";
 import { useRetainedCorrespondenceState } from "../correspondence/use-retained-correspondence-state";
-import { importWechat } from "./client";
+import { importWechat, listWechatImports, reextractWechat } from "./client";
 
 type SelectedFile = { id: string; file: File; transcription: string };
-type Fields = { title: string; text: string; files: SelectedFile[] };
+type Fields = { title: string; text: string; files: SelectedFile[]; languages: string };
 type Operation = {
   id: string;
   status: "pending" | "success" | "error";
@@ -35,11 +35,11 @@ type ImportState = {
 };
 
 function emptyImport(): ImportState {
-  return { fields: { title: "微信聊天记录", text: "", files: [] }, operation: null, receipt: null, fileError: null };
+  return { fields: { title: t("lexorder.materials.chat_title"), text: "", files: [], languages: "zh-CN" }, operation: null, receipt: null, fileError: null };
 }
 
 function fingerprint(fields: Fields): string {
-  return JSON.stringify([fields.title, fields.text, fields.files.map(item => [item.id, item.transcription])]);
+  return JSON.stringify([fields.title, fields.text, fields.languages, fields.files.map(item => [item.id, item.transcription])]);
 }
 
 function isScreenshot(file: File): boolean {
@@ -52,7 +52,7 @@ function ImportPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProp
     correspondenceQueryKey(client, "wechat-import-ui3b", workspaceId), emptyImport,
   );
   const { fields, operation, receipt, fileError } = state;
-  const { title, text, files } = fields;
+  const { title, text, files, languages } = fields;
   const busy = operation?.status === "pending";
   const currentFingerprint = fingerprint(fields);
   const currentSaved = receipt?.fingerprint === currentFingerprint;
@@ -89,6 +89,7 @@ function ImportPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProp
         ...(item.transcription.trim() ? { ocrText: item.transcription } : {}) });
       const input = WechatImportInputSchema.parse({
         title: submitted.title.trim(), ...(submitted.text.trim() ? { text: submitted.text } : {}), files: inputs,
+        languages: submitted.languages.split(/[,，\s]+/).filter(Boolean),
       });
       if (read().operation?.id !== request.id) return;
       remoteStarted = true;
@@ -100,6 +101,7 @@ function ImportPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProp
       if (read().operation?.id === request.id) {
         void queries.invalidateQueries({ queryKey: ["project-files", workspaceId] });
         void queries.invalidateQueries({ queryKey: ["workspace-files", workspaceId] });
+        void queries.invalidateQueries({ queryKey: correspondenceQueryKey(client, "chat-history", workspaceId) });
       }
     } catch (error) {
       const failure = error instanceof Error ? error : new Error("导入操作未完成，请核对案件文件。");
@@ -128,6 +130,10 @@ function ImportPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProp
         <label className="grid min-w-0 gap-1 text-sm">整理稿标题<Input required maxLength={300} value={title} onChange={event => {
           const value = event.currentTarget.value; edit(current => ({ ...current, title: value }));
         }} /></label>
+        <label className="grid min-w-0 gap-1 text-sm">{t("lexorder.materials.ocr_languages")}<Input required maxLength={520} value={languages} placeholder="zh-CN, en, de" onChange={event => {
+          const value = event.currentTarget.value; edit(current => ({ ...current, languages: value }));
+        }} /></label>
+        <p className="text-xs text-muted-foreground">{t("lexorder.materials.ocr_languages_help")}</p>
         <label className="grid min-w-0 gap-2 text-sm">粘贴聊天文字（可选）<Textarea rows={7} maxLength={CORRESPONDENCE_MAX_TEXT_LENGTH} value={text}
           placeholder={"保留原始发言人、日期和时间。例如：\n2026-12-01 09:30 张某\n请确认收到附件。"}
           onChange={event => { const value = event.currentTarget.value; edit(current => ({ ...current, text: value })); }} /></label>
@@ -185,12 +191,82 @@ function ImportPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProp
         {currentSaved ? "当前输入与该次已保存内容一致。" : "下方为上次成功结果，当前输入尚未取得新的成功回执。"}
       </p>
       <CorrespondenceImportResultView key={receipt.result.importId} client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} result={receipt.result} />
+      {receipt.result.records.some(record => record.needsOcr) && <ScreenshotReextract key={receipt.result.importId} client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} result={receipt.result} />}
     </section>}
   </div>;
 }
 
+type ReextractState = { languages: string; requestId: string | null; pending: boolean; error: Error | null; result: CorrespondenceImportResult | null };
+
+function ScreenshotReextract(props: CorrespondenceCaseProps & { result: CorrespondenceImportResult }) {
+  const queries = useQueryClient();
+  const { state, read, update } = useRetainedCorrespondenceState<ReextractState>(
+    correspondenceQueryKey(props.client, "screenshot-reextract", props.workspaceId, props.result.importId),
+    () => ({ languages: "zh-CN", requestId: null, pending: false, error: null, result: null }),
+  );
+  const submit = async () => {
+    const current = read();
+    if (current.pending) return;
+    const requestId = current.requestId ?? crypto.randomUUID();
+    update(value => ({ ...value, requestId, pending: true, error: null }));
+    try {
+      const input = WechatReextractInputSchema.parse({ importId: props.result.importId, requestId,
+        languages: current.languages.split(/[,，\s]+/).filter(Boolean) });
+      const result = await reextractWechat(props.client, props.workspaceId, input);
+      update(value => ({ ...value, pending: false, requestId: null, result }));
+      for (const key of ["workspace-files", "project-files"]) void queries.invalidateQueries({ queryKey: [key, props.workspaceId] });
+      void queries.invalidateQueries({ queryKey: correspondenceQueryKey(props.client, "chat-history", props.workspaceId) });
+    } catch (error) {
+      update(value => ({ ...value, pending: false, error: error instanceof Error ? error : new Error(t("lexorder.materials.ocr_retry")) }));
+    }
+  };
+  return <section className="space-y-3 rounded-xl border p-4" aria-label={t("lexorder.materials.ocr_retry")}>
+    <p className="text-sm text-muted-foreground">{t("lexorder.materials.ocr_retry_help")}</p>
+    <label className="grid gap-1 text-sm">{t("lexorder.materials.ocr_languages")}<Input value={state.languages} disabled={state.pending} maxLength={520} onChange={event => {
+      const languages = event.currentTarget.value; update(value => ({ ...value, languages, requestId: null }));
+    }} /></label>
+    <Button type="button" variant="outline" disabled={state.pending || Boolean(state.result && !state.result.records.some(record => record.needsOcr))} onClick={() => void submit()}>
+      {state.pending ? t("lexorder.materials.ocr_working") : t("lexorder.materials.ocr_retry")}
+    </Button>
+    <ImportError error={state.error} />
+    {state.result && <CorrespondenceImportResultView {...props} result={state.result} />}
+  </section>;
+}
+
+function ChatImportHistory(props: CorrespondenceCaseProps) {
+  const [shown, setShown] = useState(false);
+  const [cursor, setCursor] = useState<string>();
+  const [selected, setSelected] = useState<string>();
+  const history = useQuery({ queryKey: correspondenceQueryKey(props.client, "chat-history", props.workspaceId, cursor ?? ""),
+    queryFn: ({ signal }) => listWechatImports(props.client, props.workspaceId, cursor, signal), enabled: shown });
+  const saved = useQuery({ queryKey: correspondenceQueryKey(props.client, "chat-record", props.workspaceId, selected ?? ""),
+    queryFn: ({ signal }) => { if (!selected) throw new Error("请选择导入记录。"); return readCorrespondence(props.client, props.workspaceId, selected, signal); }, enabled: Boolean(selected) });
+  return <section className="space-y-3">
+    <Button type="button" variant="outline" aria-expanded={shown} onClick={() => setShown(value => !value)}>{t("lexorder.materials.history")}</Button>
+    {shown && <div className="space-y-3">
+      {history.isPending && <p role="status">{t("lexorder.materials.loading")}</p>}
+      <ImportError error={history.error || saved.error} />
+      {history.data?.imports.length === 0 && <p role="status" className="text-sm text-muted-foreground">{t("lexorder.materials.history_empty")}</p>}
+      {history.data?.imports.map(item => <Button key={item.importId} type="button" variant="outline" className="h-auto whitespace-normal text-start" onClick={() => setSelected(item.importId)}>
+        {item.title} · {item.createdAt}
+      </Button>)}
+      <div className="flex gap-2">
+        {cursor && <Button type="button" variant="ghost" onClick={() => setCursor(undefined)}>{t("lexorder.materials.history_first")}</Button>}
+        {history.data?.nextCursor && <Button type="button" variant="ghost" onClick={() => setCursor(history.data.nextCursor ?? undefined)}>{t("lexorder.materials.history_more")}</Button>}
+      </div>
+      {saved.data && <>
+        <CorrespondenceImportResultView {...props} result={saved.data} />
+        {saved.data.records.some(record => record.needsOcr) && <ScreenshotReextract key={saved.data.importId} {...props} result={saved.data} />}
+      </>}
+    </div>}
+  </section>;
+}
+
 export function WechatImportPanel(props: CorrespondenceCaseProps) {
-  return <ImportPanel key={props.client.baseUrl + "/" + props.client.credentialScope + "/" + props.workspaceId} {...props} />;
+  return <div key={props.client.baseUrl + "/" + props.client.credentialScope + "/" + props.workspaceId} className="space-y-5">
+    <ChatImportHistory {...props} />
+    <ImportPanel {...props} />
+  </div>;
 }
 
 export function WechatImport(props: CorrespondenceCaseProps) {

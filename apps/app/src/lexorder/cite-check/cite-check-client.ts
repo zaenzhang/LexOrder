@@ -4,7 +4,7 @@ import {
 } from "@legalwork/types/lexorder-multi-cite-check";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import {
-  CiteCheckExportSchema, CiteCheckHistorySchema, type CiteCheckHostSource, type CiteCheckReportSummary,
+  CiteCheckExportSchema, CiteCheckHistorySchema, CiteCheckInputSourceSchema, type CiteCheckHostSource, type CiteCheckReportSummary,
 } from "@legalwork/types/lexorder-cite-check";
 
 export type CiteCheckScope = {
@@ -32,6 +32,10 @@ export async function getCiteCheckReport(scope: CiteCheckScope, signal?: AbortSi
 
 export async function getCiteCheckHistory(scope: CiteCheckScope, signal?: AbortSignal): Promise<CiteCheckReportSummary[]> {
   return CiteCheckHistorySchema.parse(await scope.client.lexorder(reportPath(scope) + "/history", { signal }));
+}
+
+export async function getCiteCheckInputSource(scope: CiteCheckScope, reportId: string) {
+  return CiteCheckInputSourceSchema.parse(await scope.client.lexorder(reportPath(scope) + "/input?reportId=" + encodeURIComponent(reportId)));
 }
 
 function readDocxBase64(file: File): Promise<string> {

@@ -8,7 +8,7 @@ import { projectViewLabel } from "../panel/side-panel";
 import type { AssistantProfile } from "@legalwork/types/main-assistant";
 /** @jsxImportSource react */
 import * as React from "react";
-import lexorderMark from "@/assets/lexorder-mark.svg";
+import legalworkMarkDark from "@/assets/legalwork-mark-dark.svg";
 import {
   Search,
   Clock,
@@ -660,7 +660,7 @@ function AppSidebarContent(props: AppSidebarProps) {
 
   const customSidebarBrandName = shellConfig.sidebarBrandName.trim();
   const customSidebarBrandLogo = shellConfig.sidebarBrandLogoDataUrl.trim();
-  const sidebarBrandLogoSrc = customSidebarBrandLogo || lexorderMark;
+  const sidebarBrandLogoSrc = customSidebarBrandLogo || legalworkMarkDark;
   const showSidebarBrandName = customSidebarBrandName.length > 0 || !customSidebarBrandLogo;
   const sidebarBrandName = showSidebarBrandName
     ? (customSidebarBrandName || DEFAULT_SHELL_CONFIG.sidebarBrandName)
@@ -1085,6 +1085,11 @@ function WorkspaceSidebarGroup({
                       <span>{t("workspace.overview")}</span>
                     </SidebarMenuSubButton>
                   </SidebarMenuSubItem>,
+                  projectBilling: <SidebarMenuSubItem key="projectBilling">
+                    <SidebarMenuSubButton draggable onDragStart={event => startProjectViewDrag(event.dataTransfer, workspace.id, "billing")} className={PROJECT_FEATURE_CLASS} isActive={isSelected && ctx.activeProjectFeature === "billing"} onDoubleClick={() => ctx.onOpenProjectWindow?.(workspace.id, "billing")} onClick={() => { void ctx.onOpenProjectPage(workspace.id, "billing"); }}>
+                      <SIDEBAR_ITEMS.projectBilling.icon className="size-4" strokeWidth={1.5} /><span>{t("lexorder.billing.title")}</span>
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>,
                   projectReviews: <SidebarMenuSubItem key="projectReviews">
                     <SidebarMenuSubButton draggable onDragStart={event => startProjectViewDrag(event.dataTransfer, workspace.id, "reviews")} className={PROJECT_FEATURE_CLASS} isActive={isSelected && ctx.activeProjectFeature === "reviews"} onDoubleClick={() => ctx.onOpenProjectWindow?.(workspace.id, "reviews")} onClick={() => { void ctx.onOpenProjectPage(workspace.id, "reviews"); }}>
                       <TableProperties className="size-4" strokeWidth={1.5} />
@@ -1099,7 +1104,7 @@ function WorkspaceSidebarGroup({
                   </SidebarMenuSubItem>,
                   projectTools: <SidebarMenuSubItem key="projectTools">
                     <SidebarMenuSubButton draggable onDragStart={event => startProjectViewDrag(event.dataTransfer, workspace.id, "tools")} className={PROJECT_FEATURE_CLASS} isActive={isSelected && ctx.activeProjectFeature === "tools"} onClick={() => { void ctx.onOpenProjectPage(workspace.id, "tools"); }}>
-                      <SIDEBAR_ITEMS.projectTools.icon className="size-4" strokeWidth={1.5} /><span>办案工具</span>
+                      <SIDEBAR_ITEMS.projectTools.icon className="size-4" strokeWidth={1.5} /><span>{t("lexorder.case_tools.title")}</span>
                     </SidebarMenuSubButton>
                   </SidebarMenuSubItem>,
                   projectFiles: <SidebarMenuSubItem key="projectFiles">

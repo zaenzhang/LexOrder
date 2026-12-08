@@ -10,18 +10,20 @@ import { FapiaoPanel } from "./fapiao-panel-fixui3a";
 import { PaymentsPanel } from "./payments-panel-fixui3a";
 import { BillingError } from "./ui";
 
-type BillingTab = "arrangements" | "receivables" | "fapiao" | "payments";
+export type BillingTab = "arrangements" | "receivables" | "fapiao" | "payments";
 const tabs: { value: BillingTab; label: string }[] = [
   { value: "arrangements", label: "收费约定" }, { value: "receivables", label: "应收与账单" },
   { value: "fapiao", label: "开票登记" }, { value: "payments", label: "收款与对账" },
 ];
 
-function BillingWorkspace({ client, workspaceId }: { client: LegalworkServerClient; workspaceId: string }) {
-  const [active, setActive] = useState<BillingTab>("arrangements");
-  const [visited, setVisited] = useState<BillingTab[]>(["arrangements"]);
+function BillingWorkspace({ client, workspaceId, tab, onTabChange }: BillingPanelProps) {
+  const [selected, setSelected] = useState<BillingTab>("arrangements");
+  const active = tab ?? selected;
+  const [visited, setVisited] = useState<BillingTab[]>([active]);
   function selectTab(tab: BillingTab) {
     setVisited(current => current.includes(tab) ? current : [...current, tab]);
-    setActive(tab);
+    setSelected(tab);
+    onTabChange?.(tab);
   }
   const queryClient = useQueryClient();
   const billing = useQuery({ queryKey: billingQueryKey(client, "case", workspaceId), queryFn: ({ signal }) => getBillingCase(client, workspaceId, signal) });
@@ -40,22 +42,24 @@ function BillingWorkspace({ client, workspaceId }: { client: LegalworkServerClie
     {billing.isPending && <p role="status">正在加载本案收费记录…</p>}
     <BillingError error={billing.error} retry={() => void billing.refetch()} />
     {billing.data && <>
-      {visited.includes("arrangements") && <div hidden={active !== "arrangements"}>
+      {(active === "arrangements" || visited.includes("arrangements")) && <div hidden={active !== "arrangements"}>
         <FeeArrangementsPanel client={client} workspaceId={workspaceId} view={billing.data} onSaved={refresh} />
       </div>}
-      {visited.includes("receivables") && <div hidden={active !== "receivables"}>
+      {(active === "receivables" || visited.includes("receivables")) && <div hidden={active !== "receivables"}>
         <FeeAssessmentPanel client={client} workspaceId={workspaceId} view={billing.data} onSaved={refresh} />
       </div>}
-      {visited.includes("fapiao") && <div hidden={active !== "fapiao"}>
+      {(active === "fapiao" || visited.includes("fapiao")) && <div hidden={active !== "fapiao"}>
         <FapiaoPanel client={client} workspaceId={workspaceId} view={billing.data} onSaved={refresh} />
       </div>}
-      {visited.includes("payments") && <div hidden={active !== "payments"}>
+      {(active === "payments" || visited.includes("payments")) && <div hidden={active !== "payments"}>
         <PaymentsPanel client={client} workspaceId={workspaceId} view={billing.data} onSaved={refresh} />
       </div>}
     </>}
   </section>;
 }
 
-export function BillingPanel({ client, workspaceId }: { client: LegalworkServerClient; workspaceId: string }) {
-  return <BillingWorkspace key={JSON.stringify([client.baseUrl, client.credentialScope, workspaceId])} client={client} workspaceId={workspaceId} />;
+type BillingPanelProps = { client: LegalworkServerClient; workspaceId: string; tab?: BillingTab; onTabChange?: (tab: BillingTab) => void };
+
+export function BillingPanel(props: BillingPanelProps) {
+  return <BillingWorkspace key={JSON.stringify([props.client.baseUrl, props.client.credentialScope, props.workspaceId])} {...props} />;
 }

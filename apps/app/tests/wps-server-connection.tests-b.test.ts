@@ -275,11 +275,10 @@ async function expectBodyDeadline(path: "/word-addin/bootstrap" | "/word-addin/s
     await Promise.race([reading.promise, observed.done.then(() => { throw new Error("WPS finished before reading the synthetic body"); })]);
     host.advance(12000);
     await flush();
-    // TESTSB-WPS-01: currently expected to fail by static review. localRequest
-    // clears its timer at response headers, leaving connectionJson unbounded.
-    // The assertion expresses the required behavior, not the current defect.
+    // The connection deadline includes reading JSON after response headers.
     expect(observed.state.outcome?.status).toBe("rejected");
     expect(host.writes).toEqual([]);
+    expect(host.timers.every(timer => !timer.active)).toBe(true);
   } finally {
     // Even when the regression assertion fails, unblock JSON and finish all
     // promises. This test never waits a real 12 seconds or leaves a hung stream.

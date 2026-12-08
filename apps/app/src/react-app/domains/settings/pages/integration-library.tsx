@@ -9,6 +9,7 @@ import { SectionHeading, IconTile } from "@/react-app/design-system/surface";
 import { t } from "@/i18n";
 import type { ImportedPlugin } from "@/app/lib/extension-imports";
 import type { ConnectorState } from "./connector-status";
+import type { ContentApplicability, ContentApplicabilityValue, ContentJurisdictionFilter } from "@legalwork/types/content-applicability";
 
 /** The page owns toolbar positions; each library keeps its own actions and search state. */
 export type IntegrationLibrarySource = "all" | "personal" | "team";
@@ -16,7 +17,8 @@ export type IntegrationLibraryKind = "connector" | "skill" | "storage";
 export type IntegrationAddRequest = { kind: IntegrationLibraryKind; id: number };
 export const IntegrationLibraryLayoutContext = createContext<{ actions: HTMLElement | null; search: HTMLElement | null; leadingActions?: HTMLElement | null; directoryRequest?: number; directoryActions?: ReactNode; customPluginOpen?: boolean; pluginSearch?: string; onRefresh?: () => void; revision?: number; source?: IntegrationLibrarySource; addRequest?: IntegrationAddRequest | null; onAddHandled?: () => void; connectorToOpen?: string | null; onConnectorOpened?: () => void; ownsMoreMenu?: boolean; importedPackages?: readonly ImportedPlugin[]; connectorState?: (name: string) => ConnectorState | undefined } | null>(null);
 /** Embedded team catalogues follow their library's search. */
-export const IntegrationLibrarySearchContext = createContext({ query: "", hasOtherResults: false });
+export type ReviewCatalogSummary = { id: string; name: string; description: string; tags: string[]; applicability: ContentApplicability };
+export const IntegrationLibrarySearchContext = createContext<{ query: string; hasOtherResults: boolean; applicabilityFilter?: ContentJurisdictionFilter; onApplicabilityItems?: (items: ContentApplicabilityValue[]) => void; onReviewCatalogItems?: (items: ReviewCatalogSummary[]) => void }>({ query: "", hasOtherResults: false });
 
 /** Use the same pane-relative content column and gutters as Tasks. */
 export function IntegrationLibraryPage({ children }: { children: ReactNode }) {
@@ -91,11 +93,11 @@ export function IntegrationMoreMenu(props: { children?: ReactNode; busy?: boolea
 }
 
 /** Every library uses the same click-to-open row and trailing action menu. */
-export function IntegrationLibraryRow(props: { name: string; description: string; icon: ReactNode; source?: ReactNode; status?: ReactNode; busy?: boolean; selected?: boolean; opensEditor?: boolean; onOpen: () => void; onEdit?: () => void; onExport?: () => void; onShare?: () => void; onRemove?: () => void; actions?: ReactNode }) {
+export function IntegrationLibraryRow(props: { name: string; description: string; icon: ReactNode; source?: ReactNode; status?: ReactNode; note?: ReactNode; busy?: boolean; selected?: boolean; opensEditor?: boolean; onOpen: () => void; onEdit?: () => void; onExport?: () => void; onShare?: () => void; onRemove?: () => void; actions?: ReactNode }) {
   return <div className={cn("flex items-center gap-3 rounded-xl px-1 py-2.5 transition-colors hover:bg-muted/30", props.selected && "bg-muted")}>
     <button type="button" onClick={props.onOpen} aria-haspopup={props.opensEditor ? undefined : "dialog"} aria-pressed={props.selected} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       {props.icon}
-      <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{props.name}</span><span className="mt-0.5 block truncate text-xs text-muted-foreground">{props.description}</span></span>
+      <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{props.name}</span><span className="mt-0.5 block truncate text-xs text-muted-foreground">{props.description}</span>{props.note ? <span className="mt-0.5 block text-xs text-muted-foreground">{props.note}</span> : null}</span>
       {props.source ? <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">{props.source}</span> : null}
       {props.status}
     </button>

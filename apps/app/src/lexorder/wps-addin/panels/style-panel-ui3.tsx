@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import type { DocumentDraftResult, DraftingCatalog } from "@/lexorder/drafting/drafting-client";
-import { CatalogError, ChoiceField, panelError, useDraftingCatalog, usePanelLifetime } from "./panel-shared";
+import { CatalogError, ChoiceField, panelError, useDraftingCatalog, usePanelLifetime, useRefreshChangedCatalog } from "./panel-shared";
 
 export type RestyleReceiptUi3 = {
   result: DocumentDraftResult;
@@ -14,7 +14,7 @@ export type RestyleReceiptUi3 = {
 export type StylePanelUi3Props = {
   client: LegalworkServerClient;
   workspaceId: string;
-  onRestyle: (styleId: string) => Promise<RestyleReceiptUi3>;
+  onRestyle: (styleId: string, resourceVersion?: string, styleVersion?: string) => Promise<RestyleReceiptUi3>;
   onGetDocumentKey: () => string | null;
   onOpenDocument: (relativePath: string) => Promise<void>;
 };
@@ -35,11 +35,12 @@ function StylePanelScope(props: StylePanelUi3Props) {
       {catalog.isFetching ? "正在重新加载…" : "重新加载"}
     </Button>
   </div>;
-  return <StyleForm {...props} styles={catalog.data.styles} />;
+  return <StyleForm key={catalog.data.resourceVersion} {...props} styles={catalog.data.styles} resourceVersion={catalog.data.resourceVersion} />;
 }
 
-function StyleForm({ styles, onRestyle, onGetDocumentKey, onOpenDocument }: StylePanelUi3Props & { styles: DraftingCatalog["styles"] }) {
+function StyleForm({ client, workspaceId, styles, resourceVersion, onRestyle, onGetDocumentKey, onOpenDocument }: StylePanelUi3Props & Pick<DraftingCatalog, "styles" | "resourceVersion">) {
   const alive = usePanelLifetime();
+  const refreshChangedCatalog = useRefreshChangedCatalog(client, workspaceId);
   const [styleId, setStyleId] = useState(styles.find(style => style.id === "court-common")?.id ?? styles[0]?.id ?? null);
   const [applied, setApplied] = useState<AppliedStyle | null>(null);
   const [documentKey, setDocumentKey] = useState<string | null>(onGetDocumentKey);
@@ -83,13 +84,14 @@ function StyleForm({ styles, onRestyle, onGetDocumentKey, onOpenDocument }: Styl
     // Both the style name and the source identity belong to this submitted call.
     // A later catalog/selection change must never relabel an earlier artifact.
     try {
-      const next = await onRestyle(style.id);
+      const next = await onRestyle(style.id, resourceVersion, style.version);
       if (!alive.current) return;
       setApplied({ ...next, styleId: style.id, styleName: style.name });
       setOperation("opening");
       try { await onOpenDocument(next.result.relativePath); }
       catch (failure) { if (alive.current) setOpenError(panelError(failure, "请重试打开文书。")); }
     } catch (failure) {
+      refreshChangedCatalog(failure);
       if (alive.current) setError(panelError(failure, "套版式失败，请检查当前文档后重试。"));
     } finally {
       busy.current = false;
@@ -97,7 +99,8 @@ function StyleForm({ styles, onRestyle, onGetDocumentKey, onOpenDocument }: Styl
     }
   }
 
-  const differentStyle = applied !== null && applied.styleId !== styleId;
+  const differentStyle = applied !== null && (applied.styleId !== styleId
+    || applied.result.styleVersion !== styles.find(style => style.id === styleId)?.version);
   const differentSource = applied !== null && documentKey !== null
     && documentKey !== applied.sourceDocumentKey && documentKey !== applied.resultDocumentKey;
 

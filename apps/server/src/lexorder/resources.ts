@@ -4,10 +4,11 @@ import { fileURLToPath } from "node:url";
 
 export function lexorderResources(): string {
   const source = fileURLToPath(new URL("../../resources/lexorder", import.meta.url));
+  const installed = process.resourcesPath ? join(process.resourcesPath, "lexorder") : null;
+  if (installed && existsSync(installed)) return installed;
   const candidates = [
-    ...(process.resourcesPath ? [join(process.resourcesPath, "lexorder")] : []),
     source,
     fileURLToPath(new URL("../resources/lexorder", import.meta.url)),
   ];
-  return candidates.find(path => existsSync(join(path, "statutes", "index.json"))) ?? source;
+  return candidates.find(path => existsSync(join(path, "jurisdictions", "index.json"))) ?? source;
 }

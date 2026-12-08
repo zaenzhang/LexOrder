@@ -1,179 +1,100 @@
+import { taskRunMessageId, taskRunPrompt, type TaskRun } from "@legalwork/types/task-runs";
 import { sendSessionPrompt } from "@/app/lib/system-reminder";
 import { createSessionView } from "@/app/lib/opencode-read";
-/**
- * "Start workflow" / "Start session" — work on a task in a folder.
- *
- * The task lives in the server's store; the run lives in the folder. Its
- * attachments are read from the server (fetched from the platform first if
- * they are not on this machine yet) and written into the chosen folder, and a
- * session is created there. The task is named by id (task-reference.ts), never by content:
- * the agent reads it itself with legalwork_task_get, so the sender's text
- * arrives inside the tool's untrusted block, never as the user's words.
- *
- * With a workflow, the first message invokes the workflow skill and the agent
- * starts right away. Without one, nothing is sent: the task goes into the new
- * session's message box as a pill with a short ask, for the user to edit or
- * send.
- * The only thing that travels back to the platform is `lastLocalRunAt`: a
- * content-free marker that says "someone ran this on their machine", never
- * which machine, which folder or which session. Which session it was is kept
- * by the local server, tied to the task, so the task can open it again.
- */
 import { createClient, unwrap } from "@/app/lib/opencode";
-import type {
-  LegalworkTask,
-  LegalworkServerClient,
-} from "@/app/lib/legalwork-server";
+import type { LegalworkTask, LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { toSessionTransportDirectory } from "@/app/lib/session-scope";
 import { resolveWorkspaceEndpoint } from "@/app/lib/workspace-endpoint";
 import type { ModelRef } from "@/app/types";
 import type { RouteWorkspace } from "@/react-app/shell/route-workspaces";
 import { t } from "@/i18n";
 import { useComposerStateStore } from "@/react-app/domains/session/surface/composer-state-store";
-import {
-  createTaskComposerMention,
-  encodeComposerMentionValue,
-} from "@/react-app/domains/session/surface/composer/mention-encoding";
-import { taskReference } from "./task-reference";
-import { saveTaskSessionAssociation } from "./task-session-association";
-
-/** Where a task's downloaded attachments live inside the chosen folder. */
-function taskAttachmentDir(taskId: string): string {
-  return `.legalwork/tasks/${taskId}`;
-}
-
-/**
- * Attachment filenames come from email, so they can carry separators or `..`.
- * The server rejects escaping paths anyway; flattening here keeps the name the
- * agent sees identical to the one written.
- */
-function safeAttachmentName(filename: string, fallback: string): string {
-  const flattened = filename.replace(/[\\/]+/g, "_").replace(/^\.+/, "").trim();
-  return flattened || fallback;
-}
+import { createTaskComposerMention, encodeComposerMentionValue } from "@/react-app/domains/session/surface/composer/mention-encoding";
 
 export type StartWorkflowInput = {
-  /** Relay handle: the server that holds the firm's platform token. */
   relay: { client: LegalworkServerClient; workspaceId: string };
   task: LegalworkTask;
-  /** Folder the run happens in. */
   workspace: RouteWorkspace;
-  /** Local LegalWork server handle, used to resolve the folder's endpoint. */
-  baseUrl: string;
-  token: string;
-  hostToken?: string;
-  /** Workflow skill name (`kind: "workflow"`) from the user's own library;
-   *  null opens a plain session that only carries the task's context. */
-  workflowName: string | null;
-  model: ModelRef | null;
+  baseUrl: string; token: string; hostToken?: string;
+  workflowName: string | null; model: ModelRef | null;
+  /** Reuse only to recover an already prepared launch, never for a new run. */
+  runId?: string;
 };
-
 export type StartWorkflowResult = {
-  workspaceId: string;
-  sessionId: string;
-  /** Files actually written, relative to the folder root. */
-  attachmentPaths: string[];
-  linked: boolean;
-  linkError?: string;
+  workspaceId: string; sessionId: string; runId: string;
+  attachmentPaths: string[]; linked: boolean; linkError?: string;
+  dispatchStatus: TaskRun["dispatchStatus"];
 };
 
-/**
- * A workflow run's first message: the task reference, and where its files are.
- * Only the folder is named, never a filename — filenames are sender-chosen, and
- * the agent gets them from legalwork_task_get inside the untrusted block.
- */
-function buildSeedPrompt(task: LegalworkTask, workflowName: string, attachmentPaths: string[]): string {
-  const lines = [t("tasks.run_prompt_heading", { workflow: workflowName, task: taskReference(task.id) })];
-  if (attachmentPaths.length) {
-    lines.push(t("tasks.run_prompt_attachments", { folder: `${taskAttachmentDir(task.id)}/` }));
-  }
-  return lines.join("\n\n");
-}
-
-/**
- * Put the task into a session's message box: a task pill and a short ask. The
- * pill becomes the task badge when the user sends, along with a one-turn
- * instruction to read the task (mention-encoding.ts). The mention is registered
- * first so the editor knows the token is a pill when the draft arrives.
- */
 function prefillTaskSession(sessionId: string, taskId: string): void {
-  const reference = createTaskComposerMention(taskId);
-  const composer = useComposerStateStore.getState();
+  const reference = createTaskComposerMention(taskId), composer = useComposerStateStore.getState();
   composer.setMentions(sessionId, { [reference]: "task" });
   composer.setDraft(sessionId, `@${encodeComposerMentionValue(reference)} ${t("tasks.session_draft_message")}`);
 }
 
-export async function startTaskWorkflow(input: StartWorkflowInput): Promise<StartWorkflowResult> {
-  const endpoint = resolveWorkspaceEndpoint(input.workspace, {
-    baseUrl: input.baseUrl,
-    token: input.token,
-    hostToken: input.hostToken,
-  });
-  if (!endpoint) throw new Error(t("tasks.run_workspace_unreachable"));
-
-  // Attachments first: the agent is pointed at their folder, so they have to
-  // be on disk before it reads the task.
-  const attachmentPaths: string[] = [];
-  const directory = taskAttachmentDir(input.task.id);
-  for (const [index, attachment] of input.task.attachments.entries()) {
-    const download = await input.relay.client.downloadTaskAttachment(
-      input.relay.workspaceId,
-      input.task.id,
-      attachment.id,
-    );
-    const name = safeAttachmentName(attachment.filename, `attachment-${index + 1}`);
-    const path = `${directory}/${name}`;
-    await endpoint.client.writeWorkspaceBinaryFile(endpoint.workspaceId, {
-      path,
-      data: download.data,
-      force: true,
-    });
-    attachmentPaths.push(path);
-  }
-
-  const workspaceRoot = input.workspace.path?.trim() || "";
-  const opencode = createClient(endpoint.opencodeBaseUrl, workspaceRoot || undefined, {
-    token: endpoint.token,
-    mode: "legalwork",
-  });
-  const transportDirectory = toSessionTransportDirectory(workspaceRoot) || undefined;
-  const session = unwrap(
-    await createSessionView(opencode,{
-      directory: transportDirectory,
-      title: input.task.title,
-    }),
-  );
-
-  if (input.workflowName) {
-    const result = await sendSessionPrompt(opencode,{
-      sessionID: session.id,
-      directory: transportDirectory,
-      model: input.model ?? undefined,
-      parts: [{ type: "text", text: buildSeedPrompt(input.task, input.workflowName, attachmentPaths) }],
-    });
-  } else {
-    prefillTaskSession(session.id, input.task.id);
-  }
-
-  // Tie the session to the task on this machine, and leave the firm a
-  // content-free marker that the task was picked up locally. A failure in
-  // either must not lose the run the user already started.
-  let linked = true;
-  let linkError: string | undefined;
+/** Resume the saved session only after actual server/queue state has been read. */
+export async function resumeTaskRun(client: LegalworkServerClient, runId: string, workspaceId: string): Promise<TaskRun> {
+  let { run } = await client.getTaskRun(workspaceId, runId);
+  if (!run.sessionId) throw new Error(t("tasks.run_session_missing"));
+  if (!run.workflowName || run.dispatchStatus === "sent") return run;
+  run = (await client.reconcileTaskRun(workspaceId, run.id)).run;
+  if (run.dispatchStatus === "sent") return run;
+  if (run.dispatchStatus !== "failed") throw new Error(t("tasks.run_dispatch_unknown"));
+  await client.materializeTaskRun(workspaceId, run.id);
+  if (!run.sessionId) throw new Error(t("tasks.run_session_missing"));
+  const text = taskRunPrompt(run);
   try {
-    await saveTaskSessionAssociation(input.relay.client, {
-      relay: { workspaceId: input.relay.workspaceId },
-      taskId: input.task.id, sessionId: session.id, projectId: input.workspace.id, workflowName: input.workflowName,
-    });
+    await client.dispatchSession(workspaceId, run.sessionId, { kind: "prompt", id: taskRunMessageId(run.id), text, resume: true,
+      model: run.model ? { providerID: run.model.providerID, id: run.model.modelID } : undefined,
+      metadata: { legalworkPrompt: { visibleText: text, reminders: [] } } });
   } catch (error) {
-    linked = false;
-    linkError = error instanceof Error ? error.message : "任务运行记录未保存";
+    await client.updateTaskRun(workspaceId, run.id, { dispatchStatus: "unknown", error: error instanceof Error ? error.message : String(error) }).catch(() => undefined);
+    throw error;
   }
-  await input.relay.client
-    .patchTask(input.relay.workspaceId, input.task.id, {
-      lastLocalRunAt: new Date().toISOString(),
-    })
-    .catch(() => undefined);
+  return (await client.updateTaskRun(workspaceId, run.id, { dispatchStatus: "sent", error: null })).run;
+}
 
-  return { workspaceId: input.workspace.id, sessionId: session.id, attachmentPaths, linked, linkError };
+/** Freeze inputs before creation; persist the session before dispatching once. */
+export async function startTaskWorkflow(input: StartWorkflowInput): Promise<StartWorkflowResult> {
+  const endpoint = resolveWorkspaceEndpoint(input.workspace, input);
+  if (!endpoint || endpoint.client.baseUrl !== input.relay.client.baseUrl || endpoint.client.credentialScope !== input.relay.client.credentialScope) throw new Error(t("tasks.run_workspace_unreachable"));
+  const client = endpoint.client;
+  let { run } = await input.relay.client.createTaskRun(input.relay.workspaceId, input.task.id, {
+    id: input.runId ?? crypto.randomUUID(), workspaceId: endpoint.workspaceId, workflowName: input.workflowName, model: input.model,
+  });
+  await client.materializeTaskRun(endpoint.workspaceId, run.id);
+  const workspaceRoot = input.workspace.path?.trim() || "";
+  const opencode = createClient(endpoint.opencodeBaseUrl, workspaceRoot || undefined, { token: endpoint.token, hostToken: endpoint.hostToken, mode: "legalwork" });
+  const directory = toSessionTransportDirectory(workspaceRoot) || undefined;
+  let sessionId = run.sessionId;
+  if (!sessionId && input.runId) {
+    run = (await client.recoverTaskRunSession(endpoint.workspaceId, run.id)).run;
+    sessionId = run.sessionId;
+  }
+  if (!sessionId) {
+    try { sessionId = unwrap(await createSessionView(opencode, { directory, title: run.task.title, metadata: { legalworkTaskRunId: run.id } })).id; }
+    catch (error) {
+      await client.updateTaskRun(endpoint.workspaceId, run.id, { sessionStatus: "failed", error: error instanceof Error ? error.message : String(error) }).catch(() => undefined);
+      throw error;
+    }
+  }
+  let linked = true, linkError: string | undefined;
+  try { run = (await client.updateTaskRun(endpoint.workspaceId, run.id, { sessionId, sessionStatus: "created", error: null })).run; }
+  catch (error) { linked = false; linkError = error instanceof Error ? error.message : String(error); }
+  if (linked && run.workflowName && run.dispatchStatus !== "sent") {
+    try {
+      if (input.runId) run = await resumeTaskRun(client, run.id, endpoint.workspaceId);
+      else {
+        await sendSessionPrompt(opencode, { sessionID: sessionId, directory, model: run.model ?? undefined, messageID: taskRunMessageId(run.id),
+          parts: [{ type: "text", text: taskRunPrompt(run) }] });
+        run = (await client.updateTaskRun(endpoint.workspaceId, run.id, { dispatchStatus: "sent", error: null })).run;
+      }
+    } catch (error) {
+      linkError = error instanceof Error ? error.message : String(error);
+      run = (await client.updateTaskRun(endpoint.workspaceId, run.id, { dispatchStatus: "unknown", error: linkError }).catch(() => ({ run: { ...run, dispatchStatus: "unknown" } satisfies TaskRun }))).run;
+    }
+  } else if (!run.workflowName) prefillTaskSession(sessionId, run.taskId);
+  await input.relay.client.patchTask(input.relay.workspaceId, input.task.id, { lastLocalRunAt: new Date().toISOString() }).catch(() => undefined);
+  return { workspaceId: input.workspace.id, sessionId, runId: run.id, attachmentPaths: run.inputs.flatMap(file => file.path ? [file.path] : []),
+    linked, linkError, dispatchStatus: run.dispatchStatus };
 }

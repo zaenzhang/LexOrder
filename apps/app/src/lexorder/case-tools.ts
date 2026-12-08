@@ -1,8 +1,9 @@
 import { createContext, useContext } from "react";
 import { create } from "zustand";
 import type { LegalworkServerClient, LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
+import { workspaceCaseToolRoute, workspaceReviewsRoute, workspaceSessionRoute, workspaceViewRoute } from "@/react-app/shell/workspace-routes";
 
-export type CaseTool = "evidence" | "chronology" | "redaction" | "draft" | "cite" | "sms";
+export type CaseTool = "evidence" | "chronology" | "redaction" | "draft" | "cite" | "sms" | "review";
 export const caseTools: { id: CaseTool; title: string; description: string; kind: "grid" | "redline" | "summary" }[] = [
   { id: "evidence", title: "整理证据目录", description: "编排材料，导出目录和 PDF 合订本", kind: "grid" },
   { id: "chronology", title: "生成事实时间线", description: "对照出处整理事件，导出大事记", kind: "summary" },
@@ -19,6 +20,7 @@ export type CaseToolContext = {
   sessionId?: string;
   document?: { path: string; expectedSha256?: string };
   reportId?: string;
+  reviewId?: string;
   smsId?: string;
   candidateId?: string;
   smsText?: string;
@@ -28,8 +30,8 @@ export type CaseToolContext = {
 export type CaseToolOrigin = { href: string; triggerId?: string; fileFocusKey?: string; practice?: boolean; returnAction?: ActiveCaseTool };
 export type CaseToolRequest = { id: number; tool: CaseTool; context: CaseToolContext; origin: CaseToolOrigin };
 export type CaseToolScope = CaseToolContext & { projectId: string; workspaceId: string; client: LegalworkServerClient };
-export type ActiveCaseTool = CaseToolRequest & { scope: CaseToolScope; open: boolean; blocked?: boolean };
-type ScopedFile = { id: number; scope: CaseToolScope; entry: LegalworkWorkspaceDirectoryEntry };
+export type ActiveCaseTool = CaseToolRequest & { scope: CaseToolScope; open: boolean; blocked?: boolean; entered?: boolean };
+type ScopedFile = { id: number; scope: CaseToolScope; entry: LegalworkWorkspaceDirectoryEntry; focusTargetId?: string };
 type State = {
   request: CaseToolRequest | null;
   active: ActiveCaseTool | null;
@@ -45,7 +47,14 @@ export function isBoundCaseToolContext(context: CaseToolContext) {
 }
 
 export function caseToolOrigin(triggerId?: string): CaseToolOrigin {
-  return { href: window.location.pathname + window.location.search, triggerId };
+  return { href: caseToolLocationHref(), triggerId };
+}
+function caseToolLocationHref() {
+  // Electron's HashRouter keeps the app path and query inside the URL fragment.
+  return window.location.hash.startsWith("#/") ? window.location.hash.slice(1).split("#")[0] : window.location.pathname + window.location.search;
+}
+export function caseToolCardsId(context: CaseToolContext, directory = false) {
+  return `case-tools-${encodeURIComponent(JSON.stringify([directory ? "directory" : context.sessionId ? "session" : "home", context.projectId ?? context.workspaceId ?? "choose", context.sessionId ?? ""]))}`;
 }
 export function requestCaseTool(tool: CaseTool, context: CaseToolContext, origin = caseToolOrigin()) {
   useCaseTools.setState({ request: { id: ++sequence, tool, context, origin } });
@@ -59,11 +68,23 @@ export function openCaseTool(request: CaseToolRequest, scope: CaseToolScope) {
   useCaseTools.setState({ request: null, active: { ...request, scope, open: true } });
   return true;
 }
-export function requestCaseToolFile(scope: CaseToolScope, entry: LegalworkWorkspaceDirectoryEntry, actionId?: number) {
+export function requestCaseToolFile(scope: CaseToolScope, entry: LegalworkWorkspaceDirectoryEntry, actionId?: number, focusTargetId?: string) {
   const active = useCaseTools.getState().active;
   if (actionId !== undefined && (!active || active.blocked || active.id !== actionId || !sameCaseToolScope(scope, { projectId: active.scope.projectId, workspaceId: active.scope.workspaceId, client: active.scope.client }))) return false;
-  useCaseTools.setState(state => ({ file: { id: ++sequence, scope, entry }, active: state.active ? { ...state.active, open: false } : null }));
+  useCaseTools.setState(state => ({ file: { id: ++sequence, scope, entry, focusTargetId }, active: state.active ? { ...state.active, open: isCaseToolWorkspace(state.active.tool) } : null }));
   return true;
+}
+export function isCaseToolWorkspace(tool: CaseTool): tool is "chronology" | "cite" { return tool === "chronology" || tool === "cite"; }
+export function caseToolRoute(tool: CaseTool, scope: CaseToolScope) {
+  if (isCaseToolWorkspace(tool)) return workspaceCaseToolRoute(scope.projectId, tool, scope);
+  if (tool === "review") return workspaceReviewsRoute(scope.projectId, scope.reviewId);
+  return scope.sessionId ? workspaceSessionRoute(scope.projectId, scope.sessionId) : workspaceViewRoute(scope.projectId, "tools");
+}
+export function caseToolTitle(tool: CaseTool) { return tool === "review" ? "表格审阅" : caseTools.find(item => item.id === tool)?.title; }
+export async function readCaseToolDocument(client: LegalworkServerClient, workspaceId: string, path: string) {
+  const file = await client.downloadWorkspaceFile(workspaceId, path);
+  const hash = await crypto.subtle.digest("SHA-256", file.data);
+  return { path, expectedSha256: Array.from(new Uint8Array(hash), value => value.toString(16).padStart(2, "0")).join("") };
 }
 export function sameCaseToolScope(scope: CaseToolScope, current: { projectId: string; workspaceId?: string | null; client?: LegalworkServerClient | null }) {
   return scope.projectId === current.projectId && scope.workspaceId === current.workspaceId
@@ -74,7 +95,7 @@ export function restoreCaseToolFocus(origin: CaseToolOrigin) {
   const stop = () => { observer.disconnect(); clearTimeout(deadline); cancelAnimationFrame(frame); };
   const focus = () => {
     frame = 0;
-    if (window.location.pathname + window.location.search !== origin.href) { stop(); return; }
+    if (caseToolLocationHref() !== origin.href) { stop(); return; }
     const trigger = origin.triggerId ? document.getElementById(origin.triggerId) : null;
     const target = trigger?.isConnected && trigger.getClientRects().length ? trigger : origin.fileFocusKey
       ? Array.from(document.querySelectorAll<HTMLButtonElement>("[data-case-file-menu]"))

@@ -9,13 +9,13 @@ async function connectionJson(response: Response): Promise<unknown> {
   catch { throw new Error("本机服务返回的连接信息无效，请核对加载项地址后重试。"); }
 }
 
-async function localRequest(path: string, init?: RequestInit): Promise<Response> {
+async function localRequest<T>(path: string, read: (response: Response) => T | Promise<T>, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 12_000);
   try {
-    return await fetch(path, { ...init, signal: controller.signal, cache: "no-store", redirect: "error" });
-  } catch {
-    throw new Error("无法连接本机律迹服务，请先启动律迹，并确认加载项地址与本机服务一致。");
+    const response = await fetch(path, { ...init, signal: controller.signal, cache: "no-store", redirect: "error" })
+      .catch(() => { throw new Error("无法连接本机律迹服务，请先启动律迹，并确认加载项地址与本机服务一致。"); });
+    return await read(response);
   } finally { window.clearTimeout(timeout); }
 }
 
@@ -32,9 +32,10 @@ export function consumeLaunchCredential(): string {
 
 /** Same bootstrap/session protocol and settings as Word, without importing Word's React entry. */
 export async function connectWpsServer(launchCredential = ""): Promise<void> {
-  const bootstrap = await localRequest("/word-addin/bootstrap");
-  if (!bootstrap.ok) throw new Error("本机加载项服务尚未启用，请按安装说明启用后重试。");
-  const metadata = await connectionJson(bootstrap);
+  const metadata = await localRequest("/word-addin/bootstrap", response => {
+    if (!response.ok) throw new Error("本机加载项服务尚未启用，请按安装说明启用后重试。");
+    return connectionJson(response);
+  });
   if (!isRecord(metadata) || metadata.app !== "legalwork-server") {
     throw new Error("当前地址不是律迹加载项服务，请核对加载项的安装地址。");
   }
@@ -42,22 +43,21 @@ export async function connectWpsServer(launchCredential = ""): Promise<void> {
   let token = (!settings.urlOverride || settings.urlOverride === window.location.origin)
     && settings.token?.startsWith("office_") ? settings.token : "";
   if (token) {
-    const status = await localRequest("/whoami", { headers: { Authorization: `Bearer ${token}` } });
-    if (!status.ok) token = "";
+    const valid = await localRequest("/whoami", response => response.ok, { headers: { Authorization: `Bearer ${token}` } });
+    if (!valid) token = "";
   }
   if (!token) {
     const launch = launchCredential.trim();
     if (!launch) throw new Error("首次使用请填写本机连接码；它由当前电脑的律迹加载项服务提供。");
     if (!/^[A-Za-z0-9_-]{64}$/.test(launch)) throw new Error("本机连接码格式不正确，请复制完整的加载项连接码。");
-    const response = await localRequest("/word-addin/session", {
-      method: "POST", headers: { "X-Legalwork-Office-Launch": launch },
-    });
-    if (!response.ok) {
-      throw new Error(response.status === 401 ? "连接码已失效或不属于此本机服务，请重新获取。"
-        : response.status === 403 ? "加载项页面与本机服务的地址不一致，请核对协议、主机名和端口。"
-        : "本机服务暂时无法建立连接，请稍后重试。");
-    }
-    const result = await connectionJson(response);
+    const result = await localRequest("/word-addin/session", response => {
+      if (!response.ok) {
+        throw new Error(response.status === 401 ? "连接码已失效或不属于此本机服务，请重新获取。"
+          : response.status === 403 ? "加载项页面与本机服务的地址不一致，请核对协议、主机名和端口。"
+          : "本机服务暂时无法建立连接，请稍后重试。");
+      }
+      return connectionJson(response);
+    }, { method: "POST", headers: { "X-Legalwork-Office-Launch": launch } });
     if (!isRecord(result) || typeof result.token !== "string" || !result.token.startsWith("office_")) {
       throw new Error("本机服务返回的连接信息无效，请重试。");
     }

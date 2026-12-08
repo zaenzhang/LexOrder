@@ -1,4 +1,11 @@
 import matter from "gray-matter";
+import { createHash } from "node:crypto";
+
+/** Same canonical payload as content-applicability.skillContentFingerprintText. */
+export function skillContentDigest(description, body) {
+  const normalized = body.replace(/<!-- legalwork:resources:start -->[\s\S]*?<!-- legalwork:resources:end -->/gu, "").replace(/\r\n/gu, "\n").trim();
+  return createHash("sha256").update(`${description}\n${normalized}`).digest("hex");
+}
 
 // Match OpenCode's ConfigMarkdown.sanitize for unquoted colons in YAML values.
 function sanitize(content) {

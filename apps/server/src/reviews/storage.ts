@@ -19,17 +19,23 @@ export function within(root: string, path: string) {
 }
 export async function atomicJson(path: string, data: unknown) {
   const tmp = `${path}.${randomUUID()}.tmp`;
-  await writeFile(tmp, JSON.stringify(data), { flag: "wx", mode: 0o600 });
-  await rename(tmp, path);
+  try {
+    await writeFile(tmp, JSON.stringify(data), { flag: "wx", mode: 0o600 });
+    // Windows cannot replace a file while one of our async readers holds it.
+    // Keep I/O separate from the enclosing review update's serialized key.
+    await serialized(`review-io:${path}`, () => rename(tmp, path));
+  } finally { await rm(tmp, { force: true }); }
 }
 export async function readJson<T>(path: string, schema: z.ZodType<T>): Promise<T> {
-  // On Linux, Bun's realpath(file) can report " (deleted)" when an atomic
-  // save replaces the file. Check the stable parent and final link separately.
-  const directory = dirname(path);
-  const file = await lstat(path);
-  if (file.isSymbolicLink() || await realpath(directory) !== directory) throw new ApiError(403, "review_path", "Review storage must not use symbolic links.");
-  if (file.size > 64 * 1024 * 1024) throw new ApiError(413, "review_size", "Review storage exceeds the size limit.");
-  return schema.parse(JSON.parse(await readFile(path, "utf8")));
+  return serialized(`review-io:${path}`, async () => {
+    // Check the stable parent and final link separately: on Linux, Bun's
+    // realpath(file) can report " (deleted)" after an external atomic save.
+    const directory = dirname(path);
+    const file = await lstat(path);
+    if (file.isSymbolicLink() || await realpath(directory) !== directory) throw new ApiError(403, "review_path", "Review storage must not use symbolic links.");
+    if (file.size > 64 * 1024 * 1024) throw new ApiError(413, "review_size", "Review storage exceeds the size limit.");
+    return schema.parse(JSON.parse(await readFile(path, "utf8")));
+  });
 }
 export class ReviewStore {
   constructor(readonly workspace: string) {}

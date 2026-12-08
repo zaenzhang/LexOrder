@@ -1,5 +1,6 @@
 import type { PluginCreateRequest, PluginImportPreview, PluginImportProvider, PluginImportRequest } from "@legalwork/types/plugin-import";
 import * as React from "react";
+import { resolveContentApplicability } from "@legalwork/types/content-applicability";
 
 import { applyEdits, modify } from "jsonc-parser";
 
@@ -780,14 +781,18 @@ export function createExtensionsStore(options: {
     }));
   };
 
-  function skillCardOf(entry: { name: string; description?: string; path: string; trigger?: string; kind?: string; workflowType?: string; firm?: "automatic" | "optional" }): SkillCard {
+  function skillCardOf(entry: { name: string; title?: string; description?: string; path: string; trigger?: string; kind?: string; workflowType?: string; firm?: "automatic" | "optional"; applicability?: unknown; contentDigest?: string; tags?: unknown }): SkillCard {
     return {
       name: entry.name,
+      title: entry.title,
       description: entry.description,
       path: entry.path,
       trigger: entry.trigger,
       kind: entry.kind,
       workflowType: entry.workflowType,
+      ...(entry.applicability !== undefined ? { applicability: resolveContentApplicability({ applicability: entry.applicability }) } : {}),
+      contentDigest: entry.contentDigest,
+      ...(Array.isArray(entry.tags) ? { tags: entry.tags.filter((tag): tag is string => typeof tag === "string") } : {}),
       ...(entry.firm ? { firm: entry.firm } : {}),
     };
   }
@@ -935,14 +940,7 @@ export function createExtensionsStore(options: {
         if (refreshSkillsAborted) return;
         notifySkippedSkills(`desktop:${root}`, local.skipped);
         const next: SkillCard[] = Array.isArray(local.items)
-          ? local.items.map((entry) => ({
-              name: entry.name,
-              description: entry.description,
-              path: entry.path,
-              trigger: entry.trigger,
-              kind: (entry as { kind?: string }).kind,
-              workflowType: (entry as { workflowType?: string }).workflowType,
-            }))
+          ? local.items.map(skillCardOf)
           : [];
         mutateState((current) => ({
           ...current,

@@ -1,5 +1,6 @@
 import { matchesSearch, searchExcerpt, type ContentSearchResult } from "./search-schema.js";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { TaskRunSchema, type TaskRun, type TaskRunCreate, type TaskRunFile, type TaskRunUpdate } from "./task-run-schema.js";
 import { existsSync, mkdirSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -37,6 +38,35 @@ export type TaskOrigin = "desktop" | "intake";
 export type TaskNoteSource = "member" | "agent";
 export type TaskSort = "created" | "updated" | "due" | "priority";
 export type TaskOrder = "asc" | "desc";
+export type TaskRunWorkflowSnapshot = { hash: string; contextPath?: string; contents: Array<{ path: string; bytes: Uint8Array }> };
+type RunArtifactFile = { filename: string; contentType: string; bytes: Uint8Array; path?: string | null; attachmentId?: string | null;
+  kind: Exclude<TaskRunFile["kind"], "input">; reportId?: string | null; revision?: string | null };
+const runArtifactId = (file: RunArtifactFile, sha256: string) => createHash("sha256")
+  .update(JSON.stringify(["artifact", file.path ?? file.filename, sha256])).digest("hex");
+
+/** Old uploads omitted their path. Merge those only when provenance has one
+ * unambiguous matching path, and retain every previous ID for reopening. */
+function projectRunOutputs(outputs: TaskRunFile[]): TaskRunFile[] {
+  const projected = new Map<string, TaskRunFile>();
+  for (const original of outputs) {
+    const matches = new Set(outputs.filter(file => file.path && file.sha256 === original.sha256 && file.filename === original.filename).map(file => file.path));
+    const path = original.path ?? (matches.size === 1 ? [...matches][0] : null) ?? null;
+    const id = runArtifactId({ ...original, path, bytes: new Uint8Array(), kind: original.kind === "input" ? "file" : original.kind }, original.sha256);
+    const old = projected.get(id);
+    const references = [...old?.references ?? [], ...(old && old.kind !== "input" ? [{ kind: old.kind, reportId: old.reportId, revision: old.revision }] : []),
+      ...original.references ?? [], ...(original.kind !== "input" ? [{ kind: original.kind, reportId: original.reportId, revision: original.revision }] : [])];
+    const seen = new Set<string>();
+    const unique = references.filter(reference => { const key = JSON.stringify(reference); if (seen.has(key)) return false; seen.add(key); return true; });
+    const base = old ?? original;
+    projected.set(id, { ...base, id, path, attachmentId: old?.attachmentId ?? original.attachmentId,
+      kind: base.kind === "file" ? original.kind : base.kind, reportId: base.reportId ?? original.reportId,
+      revision: base.revision === base.sha256 && original.revision ? original.revision : base.revision,
+      aliases: [...new Set([...(old?.aliases ?? []), ...(original.aliases ?? []), original.id, ...(old ? [old.id] : [])])].filter(alias => alias !== id), references: unique });
+  }
+  return [...projected.values()];
+}
+
+const projectRun = (run: TaskRun): TaskRun => ({ ...run, outputs: projectRunOutputs(run.outputs) });
 
 export type TaskAttachment = {
   id: string;
@@ -324,6 +354,12 @@ export const TASK_PAGE_MAX = 200;
 // ---------------------------------------------------------------------------
 
 const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS task_runs (
+    id TEXT PRIMARY KEY NOT NULL, task_id TEXT NOT NULL, workspace_id TEXT NOT NULL,
+    session_id TEXT, created_at INTEGER NOT NULL, body_json TEXT NOT NULL,
+    UNIQUE(workspace_id, session_id)
+  )`,
+  "CREATE INDEX IF NOT EXISTS task_runs_task ON task_runs(task_id, created_at DESC)",
   `CREATE TABLE IF NOT EXISTS task_projects (task_id TEXT PRIMARY KEY NOT NULL, project_id TEXT NOT NULL)`,
   "CREATE INDEX IF NOT EXISTS task_projects_project ON task_projects(project_id)",
   `CREATE TABLE IF NOT EXISTS tasks (
@@ -626,6 +662,7 @@ function parseOp(json: string): TaskSyncOp | null {
 // ---------------------------------------------------------------------------
 
 export class TaskStore {
+  close(): void { this.db.close(); }
   private constructor(
     private readonly db: SqliteHandle,
     private readonly filesDir: string,
@@ -754,6 +791,156 @@ export class TaskStore {
       [taskId, link.sessionId, link.workspaceId, link.kind, link.workflowName ?? null, now],
     );
     return this.requireTask(taskId);
+  }
+
+  private saveRun(run: TaskRun): TaskRun {
+    this.db.run("INSERT INTO task_runs (id, task_id, workspace_id, session_id, created_at, body_json) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET session_id = excluded.session_id, body_json = excluded.body_json",
+      [run.id, run.taskId, run.workspaceId, run.sessionId, Date.parse(run.createdAt), JSON.stringify(run)]);
+    return run;
+  }
+
+  getRun(id: string): TaskRun | null {
+    const row = this.db.get("SELECT body_json FROM task_runs WHERE id = ?", [id]);
+    return row ? projectRun(TaskRunSchema.parse(JSON.parse(text(row.body_json)))) : null;
+  }
+
+  runForSession(workspaceId: string, sessionId: string): TaskRun | null {
+    const row = this.db.get("SELECT body_json FROM task_runs WHERE workspace_id = ? AND session_id = ?", [workspaceId, sessionId]);
+    return row ? projectRun(TaskRunSchema.parse(JSON.parse(text(row.body_json)))) : null;
+  }
+
+  listRuns(taskId: string): TaskRun[] {
+    this.requireTask(taskId);
+    return this.db.all("SELECT body_json FROM task_runs WHERE task_id = ? ORDER BY created_at DESC, id", [taskId])
+      .map(row => projectRun(TaskRunSchema.parse(JSON.parse(text(row.body_json)))));
+  }
+
+  private runBlobPath(runId: string, sha256: string): string {
+    return join(this.filesDir, "runs", runId, sha256);
+  }
+
+  private async keepRunBlob(runId: string, bytes: Uint8Array): Promise<string> {
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    const path = this.runBlobPath(runId, sha256);
+    await ensureDir(dirname(path));
+    try { await writeFile(path, bytes, { flag: "wx" }); }
+    catch (error) { if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error; }
+    return sha256;
+  }
+
+  /** Freeze the actual task and attachment bytes before a session can consume them. */
+  async createRun(taskId: string, input: TaskRunCreate, actor: TaskActor, orgId: string | null, now = Date.now(), workflow?: TaskRunWorkflowSnapshot): Promise<TaskRun> {
+    const task = this.requireTask(taskId);
+    const existing = this.getRun(input.id);
+    if (existing) {
+      if (existing.taskId !== taskId || existing.workspaceId !== input.workspaceId || existing.workflowName !== input.workflowName
+        || JSON.stringify(existing.model) !== JSON.stringify(input.model) || existing.orgId !== orgId) {
+        throw new ApiError(409, "task_run_conflict", "This run ID already belongs to a different launch.");
+      }
+      return existing;
+    }
+    if (task.deletedAt) throw new ApiError(409, "task_deleted", "Restore this task before starting a run.");
+    if (task.projectId && task.projectId !== input.workspaceId) throw new ApiError(409, "task_run_project", "Start this task in its linked project.");
+    const inputs: TaskRunFile[] = [];
+    const createdAt = new Date(now).toISOString();
+    const workflowRoot = `.legalwork/tasks/${taskId}/runs/${input.id}/workflow`;
+    for (const file of workflow?.contents ?? []) {
+      const sha256 = await this.keepRunBlob(input.id, file.bytes);
+      inputs.push({ id: `workflow-${createHash("sha256").update(file.path).digest("hex")}`, attachmentId: null,
+        filename: file.path.split("/").at(-1) ?? file.path, contentType: file.path.endsWith(".md") ? "text/markdown" : "application/octet-stream",
+        size: file.bytes.byteLength, sha256, kind: "input", reportId: null, revision: sha256, path: `${workflowRoot}/${file.path}`, createdAt });
+    }
+    for (const attachment of task.attachments) {
+      const bytes = await this.readAttachment(taskId, attachment.id);
+      if (!bytes) throw new ApiError(409, "task_run_input_unavailable", "Download every task attachment before starting this run.", { attachmentId: attachment.id });
+      const sha256 = await this.keepRunBlob(input.id, bytes);
+      const filename = attachment.filename.replace(/[\\/<>:"|?*\x00-\x1f]+/g, "_").replace(/^\.+/, "").replace(/[. ]+$/, "").trim() || "attachment";
+      const key = createHash("sha256").update(attachment.id).digest("hex").slice(0, 16);
+      inputs.push({ id: attachment.id, attachmentId: attachment.id, filename: attachment.filename,
+        contentType: attachment.contentType, size: bytes.byteLength, sha256, kind: "input", reportId: null, revision: sha256,
+        path: `.legalwork/tasks/${taskId}/runs/${input.id}/inputs/${key}/source-${filename}`, createdAt });
+    }
+    // Recheck identity after awaiting file I/O. A concurrent edit must not change this frozen run.
+    const previous = this.getRun(input.id);
+    if (previous) return this.createRun(taskId, input, actor, orgId, now, workflow);
+    return this.saveRun({ id: input.id, taskId, workspaceId: input.workspaceId, sessionId: null, workflowName: input.workflowName, model: input.model,
+      createdAt, updatedAt: createdAt, createdByUserId: actor.userId, orgId,
+      workflowSnapshot: workflow ? { path: `${workflowRoot}/SKILL.md`, sha256: workflow.hash,
+        ...(workflow.contextPath ? { contextPath: `${workflowRoot}/${workflow.contextPath}` } : {}) } : null,
+      task: { title: task.title, description: task.description, projectId: task.projectId ?? null, updatedAt: task.updatedAt, assignmentNote: task.assignmentNote },
+      inputs, outputs: [], sessionStatus: "pending", dispatchStatus: input.workflowName ? "pending" : "draft", associationStatus: "pending", error: null });
+  }
+
+  /** Binding and the upstream task/session link commit together, before first dispatch. */
+  updateRun(id: string, update: TaskRunUpdate, now = Date.now()): TaskRun {
+    return this.transaction(() => {
+      const run = this.getRun(id);
+      if (!run) throw new ApiError(404, "task_run_not_found", "That task run does not exist.");
+      this.requireTask(run.taskId);
+      if (update.sessionId && run.sessionId && update.sessionId !== run.sessionId) throw new ApiError(409, "task_run_session_conflict", "This run already belongs to another session.");
+      if (update.dispatchStatus === "sent" && !run.sessionId && !update.sessionId) throw new ApiError(409, "task_run_session_required", "Save the run's session before dispatching it.");
+      const sessionId = update.sessionId ?? run.sessionId;
+      const next: TaskRun = { ...run, ...update, sessionId, updatedAt: new Date(now).toISOString(),
+        sessionStatus: sessionId ? "created" : update.sessionStatus ?? run.sessionStatus,
+        // A late network failure cannot erase an already confirmed dispatch.
+        dispatchStatus: run.dispatchStatus === "sent" ? "sent" : update.dispatchStatus ?? run.dispatchStatus,
+        ...(run.dispatchStatus === "sent" && update.dispatchStatus && update.dispatchStatus !== "sent" ? { error: run.error } : {}) };
+      if (sessionId) {
+        this.recordTaskSession(run.taskId, { workspaceId: run.workspaceId, sessionId, kind: run.workflowName ? "workflow" : "session", workflowName: run.workflowName }, Date.parse(run.createdAt));
+        next.associationStatus = "linked";
+      }
+      return this.saveRun(next);
+    });
+  }
+
+  /** Only a generated/explicitly selected artifact is recorded; no folder scans. */
+  async addRunArtifact(runId: string, file: RunArtifactFile, now = Date.now()): Promise<TaskRun> {
+    const run = this.getRun(runId);
+    if (!run?.sessionId) throw new ApiError(404, "task_run_not_found", "That task run has no saved session.");
+    this.requireTask(run.taskId);
+    const sha256 = await this.keepRunBlob(runId, file.bytes);
+    return this.recordRunArtifact(runId, file, sha256, now);
+  }
+
+  private recordRunArtifact(runId: string, file: RunArtifactFile, sha256: string, now: number): TaskRun {
+    const id = runArtifactId(file, sha256);
+    return this.transaction(() => {
+      const current = this.getRun(runId);
+      if (!current) throw new ApiError(404, "task_run_not_found", "That task run does not exist.");
+      const output: TaskRunFile = { id, filename: file.filename, contentType: file.contentType, size: file.bytes.byteLength, sha256,
+        attachmentId: file.attachmentId ?? null, path: file.path ?? null, kind: file.kind, reportId: file.reportId ?? null, revision: file.revision ?? sha256, createdAt: new Date(now).toISOString() };
+      return this.saveRun({ ...current, outputs: projectRunOutputs([...current.outputs, output]), updatedAt: output.createdAt });
+    });
+  }
+
+  async readRunFile(run: TaskRun, fileId: string): Promise<{ file: TaskRunFile; bytes: Uint8Array }> {
+    const file = [...run.inputs, ...run.outputs].find(entry => entry.id === fileId || entry.aliases?.includes(fileId));
+    if (!file) throw new ApiError(404, "task_run_file_not_found", "That file is not part of this run.");
+    let bytes: Uint8Array;
+    try { bytes = await readFile(this.runBlobPath(run.id, file.sha256)); }
+    catch { throw new ApiError(410, "task_run_file_missing", "The recorded version is missing. The current source was not substituted."); }
+    if (createHash("sha256").update(bytes).digest("hex") !== file.sha256) throw new ApiError(409, "task_run_file_changed", "The saved version has changed. The current source was not substituted.");
+    return { file, bytes };
+  }
+
+  /** File upload recovery reuses the saved artifact and attachment identity. */
+  async addRunAttachment(runId: string, file: { filename: string; contentType: string; bytes: Uint8Array; path?: string | null }): Promise<Task> {
+    const runBefore = this.getRun(runId);
+    if (!runBefore?.sessionId) throw new ApiError(404, "task_run_not_found", "That task run has no saved session.");
+    this.requireTask(runBefore.taskId);
+    const artifact: RunArtifactFile = { ...file, kind: "file" };
+    const sha256 = await this.keepRunBlob(runId, file.bytes);
+    let run = this.recordRunArtifact(runId, artifact, sha256, Date.now());
+    const outputId = runArtifactId(artifact, sha256);
+    const output = run.outputs.find(entry => entry.id === outputId || entry.aliases?.includes(outputId));
+    if (!output) throw new ApiError(500, "task_run_output", "The output snapshot was not recorded.");
+    const hex = createHash("sha256").update(JSON.stringify([run.taskId, run.id, output.id])).digest("hex");
+    const attachmentId = output.attachmentId ?? `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+    let task = this.requireTask(run.taskId);
+    if (!task.attachments.some(entry => entry.id === attachmentId)) task = await this.addAttachment(run.taskId, file, { id: attachmentId });
+    run = this.getRun(runId) ?? run;
+    this.saveRun({ ...run, outputs: run.outputs.map(entry => entry.id === output.id ? { ...entry, attachmentId } : entry) });
+    return task;
   }
 
   private rowsToTasks(rows: Row[]): Task[] {
@@ -1845,7 +2032,9 @@ export class TaskStore {
 
   /** Forget a task entirely — the platform no longer shows it to this member. */
   async removeTask(id: string): Promise<void> {
+    const runs = this.getTask(id) ? this.listRuns(id) : [];
     this.transaction(() => {
+      this.db.run("DELETE FROM task_runs WHERE task_id = ?", [id]);
       this.db.run("DELETE FROM task_sync_outbox WHERE task_id = ?", [id]);
       this.db.run("DELETE FROM task_notes WHERE task_id = ?", [id]);
       this.db.run("DELETE FROM task_attachments WHERE task_id = ?", [id]);
@@ -1853,6 +2042,7 @@ export class TaskStore {
       this.db.run("DELETE FROM tasks WHERE id = ?", [id]);
     });
     await rm(join(this.filesDir, id), { recursive: true, force: true });
+    for (const run of runs) await rm(join(this.filesDir, "runs", run.id), { recursive: true, force: true });
   }
 
   /** Pending writes that would go to this firm: on tasks synced with it, or never synced at all. */
@@ -1877,8 +2067,10 @@ export class TaskStore {
     const ids = this.db
       .all("SELECT id FROM tasks WHERE remote_org_id = ?", [orgId])
       .map((row) => text(row.id));
+    const runs = ids.flatMap(id => this.listRuns(id));
     this.transaction(() => {
       for (const id of ids) {
+        this.db.run("DELETE FROM task_runs WHERE task_id = ?", [id]);
         this.db.run("DELETE FROM task_sync_outbox WHERE task_id = ?", [id]);
         this.db.run("DELETE FROM task_notes WHERE task_id = ?", [id]);
         this.db.run("DELETE FROM task_attachments WHERE task_id = ?", [id]);
@@ -1890,6 +2082,7 @@ export class TaskStore {
       this.db.run("INSERT OR REPLACE INTO task_flags (key, value) VALUES (?, ?)", [SIGNED_OUT_FLAG, String(now)]);
     });
     for (const id of ids) await rm(join(this.filesDir, id), { recursive: true, force: true });
+    for (const run of runs) await rm(join(this.filesDir, "runs", run.id), { recursive: true, force: true });
     return { tasks: ids.length };
   }
 
@@ -1945,4 +2138,10 @@ export function taskStore(config: ServerConfig): Promise<TaskStore> {
   const opened = TaskStore.open(path, dir);
   storeByPath.set(path, opened);
   return opened;
+}
+
+export async function closeTaskStore(config: ServerConfig): Promise<void> {
+  const path = runtimeDbPath(config), opened = storeByPath.get(path);
+  storeByPath.delete(path);
+  if (opened) (await opened).close();
 }

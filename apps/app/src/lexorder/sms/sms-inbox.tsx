@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarPlus, ClipboardList } from "lucide-react";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -48,18 +48,18 @@ const assignmentCopy = {
   },
 };
 
-export function SmsRegisterButton({ client, candidateId, workspaceId, disabled, onRegistered }: {
+function SmsRegisterButton({ client, candidateId, workspaceId, disabled, onRegistered }: {
   client: LegalworkServerClient;
   candidateId: string;
   workspaceId: string;
   disabled?: boolean;
-  onRegistered?: (candidate: SmsCandidate) => void;
+  onRegistered: (candidate: SmsCandidate) => void;
 }) {
   const queryClient = useQueryClient();
   const register = useMutation({
     mutationFn: () => registerSms(client, candidateId, workspaceId),
     onSuccess: ({ candidate }) => {
-      onRegistered?.(candidate);
+      onRegistered(candidate);
       void queryClient.invalidateQueries({ queryKey: p6QueryKey(client) });
       void queryClient.invalidateQueries({ queryKey: ["calendar"] });
     },
@@ -341,7 +341,7 @@ export function SmsInbox({ client, workspaceId, onAskAssistant, initialSmsId, in
   </div>;
 }
 
-export function SmsInboxButton({ client, workspaceId, onAskAssistant, initialSmsId, initialCandidateId, initialText, showServiceRecords, open: controlledOpen, onOpenChange }: SmsInboxProps & { open?: boolean; onOpenChange?: (open: boolean) => void; showServiceRecords?: boolean }) {
+export function SmsInboxButton({ client, workspaceId, onAskAssistant, initialSmsId, initialCandidateId, initialText, showServiceRecords, children, open: controlledOpen, onOpenChange }: SmsInboxProps & { open?: boolean; onOpenChange?: (open: boolean) => void; showServiceRecords?: boolean; children?: ReactNode }) {
   const [localOpen, setLocalOpen] = useState(false);
   const open = controlledOpen ?? localOpen;
   const setOpen = onOpenChange ?? setLocalOpen;
@@ -363,6 +363,7 @@ export function SmsInboxButton({ client, workspaceId, onAskAssistant, initialSms
         <p className="text-sm text-muted-foreground">对照本案送达材料保存已核实日期，再回到原短信候选点击“按本案资料重新核算”。</p>
         <ServiceRecordsPanel client={client} workspaceId={workspaceId} />
       </details>}
+      {children}
     </DialogContent>
   </Dialog>;
 }

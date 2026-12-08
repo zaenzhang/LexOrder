@@ -36,14 +36,14 @@ function WorkspaceTools({ client, workspace }: { client: LegalworkServerClient; 
     if (activePanel.current !== owner) return;
     await openDocument(workspaceDocumentPath(workspace, relativePath));
   };
-  const restyle = async (styleId: string): Promise<RestyleReceiptUi3> => {
+  const restyle = async (styleId: string, resourceVersion?: string, styleVersion?: string): Promise<RestyleReceiptUi3> => {
     const fileName = getDocumentUrl();
     if (!fileName) throw new Error("请先把当前文档另存为所选案件目录内的 DOCX，然后重试。");
     const sourcePath = documentRelativePath(workspace, fileName);
     if (!/\.docx$/i.test(sourcePath)) throw new Error("请先在 WPS 中将当前文档另存为 .docx，再套版式。");
     await saveCurrentDocument(fileName);
     const result = await client.lexorder<DocumentDraftResult>(`/workspaces/${encodeURIComponent(workspace.id)}/document-restyle`, {
-      method: "POST", body: { sourcePath, styleId },
+      method: "POST", body: { sourcePath, styleId, resourceVersion, styleVersion },
     });
     return { result, sourcePath, sourceDocumentKey: documentKey(workspace, fileName),
       resultDocumentKey: documentKey(workspace, workspaceDocumentPath(workspace, result.relativePath)) };

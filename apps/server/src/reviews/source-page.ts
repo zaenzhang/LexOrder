@@ -10,7 +10,7 @@ import { sourceQuote } from "./citations.js";
 import { ocrQuoteRegions } from "../document-preparation/highlights.js";
 import { pageReviewReasons } from "../document-preparation/structure.js";
 
-async function preparedEvidence(workspace: string, preparationPath: string, hash: string, source: string) {
+export async function preparedEvidence(workspace: string, preparationPath: string, hash: string, source: string) {
   const root = await realpath(workspace), path = await realpath(resolve(root, preparationPath));
   if (!within(root, path) || (await stat(path)).size > 128 * 1024 * 1024) throw new ApiError(403, "review_path", "Invalid document evidence.");
   const prepared = preparedSchema.parse(JSON.parse(await readFile(path, "utf8")));

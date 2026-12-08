@@ -1,8 +1,8 @@
 import { reviewColumnLabel } from "./review-labels";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, FileText, MoreHorizontal, Pencil, RotateCcw, Trash2, X, CircleCheck, ListFilter, Text, ChevronUp, ChevronDown, CalendarDays, Hash, Banknote, Percent, ListChecks, ScanText } from "lucide-react";
-import type { ReviewCell, ReviewColumn, ReviewDocument, SavedReview } from "@legalwork/types/reviews";
+import type { ReviewCell, ReviewColumn, ReviewDocument, ReviewResult, SavedReview } from "@legalwork/types/reviews";
 import { incompatibleJevQuestion } from "@legalwork/types/reviews";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
@@ -12,12 +12,33 @@ import { ReviewAddColumnButton } from "./review-add-column";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { currentLocale, t } from "@/i18n";
+import { contentJurisdictionLabel } from "@/lexorder/library-applicability";
 import { cn } from "@/lib/utils";
 import { useRequestPanelTab } from "../session/panel/panel-tab-destination";
 import { classifyOpenTarget } from "../session/artifacts/open-target";
 import { ReviewError, ReviewStatus, ReviewProbabilities, reviewCellError, reviewAnswer, reviewResultReason } from "./review-ui";
 
 const recognizable = (document: ReviewDocument) => !!document.preparationPath && /\.(pdf|png|jpe?g|webp)$/i.test(document.path);
+
+function ResultSourceDetails({ result }: { result: ReviewResult }) {
+  const recorded = result.legalContext;
+  const missing = t("research.not_recorded");
+  const pending = t("lexorder.jurisdiction_unset");
+  const version = result.prompt.libraryVersion;
+  const details = recorded?.forumDetails;
+  const rows = [
+    [t("review.library"), result.prompt.libraryId || missing],
+    [t("review.prompt_version"), version === undefined ? missing : `v${version}`],
+    [t("lexorder.common_region.forum"), recorded ? [recorded.forum ? contentJurisdictionLabel(recorded.forum) : pending,
+      details?.institutionName || details?.institutionId, details?.rulesId, details?.rulesVersion].filter(Boolean).join(" · ") : missing],
+    [t("lexorder.common_region.laws_title"), recorded ? recorded.governingLaw.map(contentJurisdictionLabel).join(", ") || pending : missing],
+    [t("review.comparative_scope"), recorded ? recorded.comparative.map(contentJurisdictionLabel).join(", ") || pending : missing],
+    [t("research.law_as_of"), recorded ? recorded.asOf || pending : missing],
+  ];
+  return <dl className="space-y-1">{rows.map(([label, value]) => <div key={label} className="flex flex-wrap gap-x-2">
+    <dt className="font-medium">{label}</dt><dd className="break-words">{value}</dd>
+  </div>)}</dl>;
+}
 /** Opens the recognized pages; without a page, the first one that needs review. */
 const recognitionTab = (review: SavedReview, document: ReviewDocument): import("../session/panel/panel-tab-store").ArtifactPanelTab => ({ id: `review-recognition:${review.id}:${document.id}`, type: "artifact",
   label: t("review.recognition_tab", { name: document.name }), value: document.path, preview: classifyOpenTarget(document.path, "file"), reviewRecognition: { reviewId: review.id, documentId: document.id } });
@@ -117,6 +138,7 @@ export function ReviewGrid({ review, onSelect, selected, onEdit, onSave, onColum
 
 export function ReviewCellDetail({ client, workspaceId, review, cell, onClose, onRerun, onNavigate, busy }: { client: LegalworkServerClient; workspaceId: string; review: SavedReview; cell: ReviewCell; onClose: () => void; onRerun: () => void; onNavigate: (cell: ReviewCell) => void; busy: boolean }) {
   const requestPanelTab = useRequestPanelTab();
+  const sourceFocusId = useId();
   const [error, setError] = useState<unknown>(null);
   const [opening, setOpening] = useState(false);
   const document = review.documents.find(item => item.id === cell.documentId)!;
@@ -129,11 +151,11 @@ export function ReviewCellDetail({ client, workspaceId, review, cell, onClose, o
     const next = review.cells.find(item => item.documentId === review.documents[row]?.id && item.columnKey === review.columns[col]?.key);
     if (next) onNavigate(next);
   };
-  const openSource = async (page?: number | null, citationIndex?: number) => {
+  const openSource = async (page?: number | null, citationIndex?: number, returnFocusId?: string) => {
     setOpening(true); setError(null);
     try {
       const source = await client.reviewSource(workspaceId, review.id, document.id, result?.sourceHash);
-      requestPanelTab({ id: `review-source:${review.id}:${document.id}`, type: "artifact", label: document.name, value: source.path, preview: classifyOpenTarget(source.path, "file"), sourcePage: page ?? undefined, ...(result && page && citationIndex !== undefined ? { reviewCitation: { reviewId: review.id, documentId: document.id, columnKey: column.key, citationIndex, completedAt: result.completedAt } } : {}) });
+      requestPanelTab({ id: `review-source:${review.id}:${document.id}`, type: "artifact", label: document.name, value: source.path, preview: classifyOpenTarget(source.path, "file"), sourcePage: page ?? undefined, ...(result && page && citationIndex !== undefined ? { reviewCitation: { reviewId: review.id, documentId: document.id, columnKey: column.key, citationIndex, completedAt: result.completedAt } } : {}) }, { returnFocusId });
     } catch (cause) { setError(cause); } finally { setOpening(false); }
   };
   return <aside className="w-80 shrink-0 overflow-y-auto border-l bg-background p-5 xl:w-96"><div className="mb-5 flex items-start gap-3"><div className="min-w-0 flex-1"><h3 className="font-medium">{column.label}</h3><p className="mt-1 truncate text-xs text-muted-foreground">{document.name}</p></div><Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={t("review.close")}><X className="size-4" /></Button></div>
@@ -141,8 +163,8 @@ export function ReviewCellDetail({ client, workspaceId, review, cell, onClose, o
     {excluded ? <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">{t("review.jev_excluded_reason")}</p> : <ReviewStatus status={cell.status} />}<ReviewError error={error || (!excluded && reviewCellError(cell))} />
     {result && <div className="mt-5 space-y-5"><div><p className="whitespace-pre-wrap text-base leading-relaxed">{reviewAnswer(result)}</p>{reviewResultReason(result) && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{reviewResultReason(result)}</p>}</div>
       {result.decision && <div className="rounded-xl border p-3"><ReviewProbabilities result={result} /></div>}
-      <section className="space-y-3"><h4 className="text-xs font-medium text-muted-foreground">{t("review.sources")}</h4>{result.citations.length ? result.citations.map((citation, index) => <button key={index} type="button" disabled={opening} onClick={() => void openSource(citation.page, index)} className="w-full rounded-xl border p-3 text-left transition-colors hover:bg-muted/30"><p className="text-xs font-medium">{citation.page ? t("review.page", { page: citation.page }) : t("review.unpaginated")}{citation.source === "ocr" ? " · OCR" : ""}</p><blockquote className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{citation.quote}</blockquote></button>) : <p className="text-xs leading-relaxed text-muted-foreground">{t("review.no_citations")}</p>}<div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" disabled={opening} onClick={() => void openSource()}><FileText className="size-4" />{t("review.open_source")}</Button>{recognizable(document) && <Button variant="outline" size="sm" onClick={() => requestPanelTab(recognitionTab(review, document))}><ScanText className="size-4" />{t("review.recognized_text")}</Button>}</div></section>
-      <details className="border-t pt-4 text-xs"><summary className="cursor-pointer text-muted-foreground">{t("review.provenance")}</summary><div className="mt-3 space-y-3 text-muted-foreground"><p>{result.backend === "systemone" ? "JEV" : "LLM"} · {result.model}</p>{result.confidence && <p>{t("review.confidence")}: {t(result.confidence === "high" ? "review.high" : result.confidence === "medium" ? "review.medium" : "review.low")}</p>}<p className="font-medium">{t("review.snapshot")}</p><p className="whitespace-pre-wrap leading-relaxed">{result.prompt.question}</p>{result.prompt.options.length > 0 && <p>{result.prompt.options.join(" · ")}</p>}<p>{new Date(result.completedAt).toLocaleString(currentLocale())}</p></div></details>
+      <section className="space-y-3"><h4 className="text-xs font-medium text-muted-foreground">{t("review.sources")}</h4>{result.citations.length ? result.citations.map((citation, index) => <button key={index} id={`${sourceFocusId}-${index}`} type="button" disabled={opening} onClick={() => void openSource(citation.page, index, `${sourceFocusId}-${index}`)} className="w-full rounded-xl border p-3 text-left transition-colors hover:bg-muted/30"><p className="text-xs font-medium">{citation.page ? t("review.page", { page: citation.page }) : t("review.unpaginated")}{citation.source === "ocr" ? " · OCR" : ""}</p><blockquote className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{citation.quote}</blockquote></button>) : <p className="text-xs leading-relaxed text-muted-foreground">{t("review.no_citations")}</p>}<div className="flex flex-wrap gap-2"><Button id={`${sourceFocusId}-file`} variant="outline" size="sm" disabled={opening} onClick={() => void openSource(undefined, undefined, `${sourceFocusId}-file`)}><FileText className="size-4" />{t("review.open_source")}</Button>{recognizable(document) && <Button variant="outline" size="sm" onClick={() => requestPanelTab(recognitionTab(review, document))}><ScanText className="size-4" />{t("review.recognized_text")}</Button>}</div></section>
+      <details className="border-t pt-4 text-xs"><summary className="cursor-pointer text-muted-foreground">{t("review.provenance")}</summary><div className="mt-3 space-y-3 text-muted-foreground"><p>{result.backend === "systemone" ? "JEV" : "LLM"} · {result.model}</p>{result.confidence && <p>{t("review.confidence")}: {t(result.confidence === "high" ? "review.high" : result.confidence === "medium" ? "review.medium" : "review.low")}</p>}<ResultSourceDetails result={result} /><p className="font-medium">{t("review.snapshot")}</p><p className="whitespace-pre-wrap leading-relaxed">{result.prompt.question}</p>{result.prompt.options.length > 0 && <p>{result.prompt.options.join(" · ")}</p>}<p>{new Date(result.completedAt).toLocaleString(currentLocale())}</p></div></details>
     </div>}
     <Button variant="outline" size="sm" className="mt-6 w-full" disabled={busy || excluded} onClick={onRerun}><RotateCcw className="size-3.5" />{t("review.rerun_cell")}</Button>
   </aside>;

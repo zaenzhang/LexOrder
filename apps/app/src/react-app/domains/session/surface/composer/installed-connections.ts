@@ -3,6 +3,7 @@ import { connectorDefinitions, connectorIsConnected, type ConnectorStatus } from
 import type { StorageConnection } from "@legalwork/types/file-storage";
 import type { LegalworkBrowserPassword, RisIntegrationStatus } from "@/app/lib/legalwork-server";
 import { t } from "@/i18n";
+import { isMcpOnlyResearchWebsite } from "@/app/legal-research-mcp";
 import type { ConnectorState } from "@/react-app/domains/settings/pages/connector-status";
 
 export type ComposerConnection = { id: string; name: string; description: string; kind: "account" | "storage" | "website" | "extension"; selection: IntegrationSelection; iconSrc?: string; firm?: boolean; state?: ConnectorState };
@@ -23,7 +24,7 @@ export function installedConnections(accounts?: ConnectorStatus, storage: Storag
     items.push({ id: `saved-storage:${connection.id}`, name: connection.name, description: t("catalog.method_storage"), kind: "storage", selection: { kind: "storage", id: connection.id, label: connection.name }, firm: Boolean(connection.team), state: connection.enabled ? undefined : "disabled" });
   }
   for (const password of passwords) {
-    if (!password.websites.length) continue;
+    if (!password.websites.length || password.websites.some(isMcpOnlyResearchWebsite)) continue;
     items.push({ id: `saved-research:${password.id}`, name: password.label, description: t("catalog.method_website_automation"), kind: "website", selection: { kind: "website", id: password.id, label: password.label } });
   }
   return items.sort((a, b) => a.name.localeCompare(b.name));

@@ -367,8 +367,7 @@ test("refreshing to a new report detaches a failed old draft instead of applying
   await reply(ui.saves[1], snapshot(ui.saves[1].input, 1));
 });
 
-// TESTSB-P10W-02: current reload() omits AbortSignal. This bounded regression is
-// expected to fail until refresh reads participate in the component's cancellation lifecycle.
+// TESTSB-P10W-02: refresh reads must share the scope's cancellation lifecycle.
 test("regression TESTSB-P10W-02: switching cases aborts an in-flight refresh read", async () => {
   const ui = fixture();
   await ui.render();
@@ -380,8 +379,7 @@ test("regression TESTSB-P10W-02: switching cases aborts an in-flight refresh rea
   expect(refresh.signal?.aborted).toBe(true);
 });
 
-// TESTSB-P10W-02: current retry() also omits AbortSignal. No pending promise is
-// awaited here, so the failure reports the missing cancellation without hanging.
+// TESTSB-P10W-02: a conflict retry must not leave a read alive after unmount.
 test("regression TESTSB-P10W-02: unmount aborts an in-flight conflict-retry read", async () => {
   const ui = fixture();
   await ui.render();

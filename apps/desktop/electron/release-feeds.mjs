@@ -1,10 +1,10 @@
 import semver from "semver";
-import { LEXORDER_RELEASE_CONFIG, LEXORDER_RELEASE_REPOSITORY } from "./lexorder-distribution.mjs";
+import { LEXORDER_RELEASE_CONFIG } from "./lexorder-distribution.mjs";
 
 export const RELEASE_REPOSITORY = LEXORDER_RELEASE_CONFIG.repository;
 export const RELEASE_PAGE_URL = LEXORDER_RELEASE_CONFIG.releasePageUrl;
 const INSTALLER_NAME = LEXORDER_RELEASE_CONFIG.assetPrefix;
-const RELEASE_API = `https://api.github.com/repos/${RELEASE_REPOSITORY}/releases`;
+/** @typedef {{repository?: string, assetPrefix?: string}} ReleaseSourceOptions */
 
 export function compareVersions(left, right) {
   const a = typeof left === "string" ? semver.valid(left) : null;
@@ -35,13 +35,16 @@ export function manifestName(platform, arch) {
   throw new Error(`Unsupported update platform: ${platform}`);
 }
 
-export function selectReleaseFeed(releases, channel, platform, arch) {
+/** @param {ReleaseSourceOptions} [source] */
+export function selectReleaseFeed(releases, channel, platform, arch, source = {}) {
+  const { repository = RELEASE_REPOSITORY, assetPrefix = INSTALLER_NAME } = source;
   if (!["stable", "prerelease", "alpha"].includes(channel)) throw new Error("Invalid release channel");
   if (!["x64", "arm64"].includes(arch)) throw new Error(`Unsupported update architecture: ${arch}`);
+  if (!repository) return null;
   const manifest = manifestName(platform, arch);
-  const installerPrefix = platform === "darwin" ? `${INSTALLER_NAME}-mac-${arch}-`
-    : platform === "win32" ? `${INSTALLER_NAME}-win-${arch}-`
-      : `${INSTALLER_NAME}-linux-${arch === "x64" ? "x86_64" : arch}-`;
+  const installerPrefix = platform === "darwin" ? `${assetPrefix}-mac-${arch}-`
+    : platform === "win32" ? `${assetPrefix}-win-${arch}-`
+      : `${assetPrefix}-linux-${arch === "x64" ? "x86_64" : arch}-`;
   const extension = platform === "darwin" ? ".zip" : platform === "win32" ? ".exe" : ".AppImage";
   let selected = null;
   for (const release of releases) {
@@ -57,7 +60,7 @@ export function selectReleaseFeed(releases, channel, platform, arch) {
       releaseId: release.id,
       manifest,
       assetNames: assets.filter(uploaded).map((asset) => asset.name),
-      feedUrl: `https://github.com/${RELEASE_REPOSITORY}/releases/download/${encodeURIComponent(release.tag_name)}`,
+      feedUrl: `https://github.com/${repository}/releases/download/${encodeURIComponent(release.tag_name)}`,
     };
   }
   return selected;
@@ -66,22 +69,27 @@ export function selectReleaseFeed(releases, channel, platform, arch) {
 // Cache only briefly: editing the GitHub Pre-release flag must take effect
 // without a build. Fetch every page; API order and the Latest badge are not
 // version order. No stale cache is returned after an API failure.
-export function createReleaseFeedResolver({ fetchImpl = fetch, now = Date.now, cacheMs = 60_000, token = "" } = {}) {
+/** @param {ReleaseSourceOptions & {fetchImpl?: (url: string, init?: RequestInit) => Promise<Response>, now?: () => number, cacheMs?: number, token?: string}} [options] */
+export function createReleaseFeedResolver({ fetchImpl = fetch, now = Date.now, cacheMs = 60_000, token = "", repository = RELEASE_REPOSITORY, assetPrefix = INSTALLER_NAME } = {}) {
+  const releaseApi = `https://api.github.com/repos/${repository}/releases`;
   let cached = null;
   let expires = 0;
   let pending = null;
   async function load() {
     const releases = [];
-    let url = `${RELEASE_API}?per_page=100`;
+    let url = `${releaseApi}?per_page=100`;
     const seen = new Set();
     while (url) {
       const pageUrl = new URL(url);
       // GitHub's Link header uses its canonical numeric repository endpoint.
-      const ownPath = pageUrl.pathname === `/repos/${RELEASE_REPOSITORY}/releases`
-        || (!LEXORDER_RELEASE_REPOSITORY && pageUrl.pathname === "/repositories/1278160330/releases");
-      if (seen.has(url) || pageUrl.origin !== "https://api.github.com" || !ownPath || pageUrl.username || pageUrl.password) throw new Error("Invalid release pagination");
-      seen.add(url);
-      const response = await fetchImpl(url, {
+      const ownPath = pageUrl.pathname === `/repos/${repository}/releases`
+        || /^\/repositories\/\d+\/releases$/.test(pageUrl.pathname);
+      if (pageUrl.origin !== "https://api.github.com" || !ownPath || pageUrl.username || pageUrl.password) throw new Error("Invalid release pagination");
+      // Validate the original Link URL before normalizing GitHub's numeric path.
+      const requestUrl = `${releaseApi}${pageUrl.search}`;
+      if (seen.has(requestUrl)) throw new Error("Invalid release pagination");
+      seen.add(requestUrl);
+      const response = await fetchImpl(requestUrl, {
         headers: { Accept: "application/vnd.github+json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         signal: AbortSignal.timeout(15_000),
       });
@@ -90,20 +98,18 @@ export function createReleaseFeedResolver({ fetchImpl = fetch, now = Date.now, c
       if (!Array.isArray(page)) throw new Error("Invalid release metadata");
       releases.push(...page);
       url = response.headers.get("link")?.match(/<([^>]+)>;\s*rel="next"/)?.[1] ?? "";
-      // GitHub may use a numeric repository URL in Link headers. Keep the configured repository path.
-      if (LEXORDER_RELEASE_REPOSITORY && url) url = `${RELEASE_API}${new URL(url).search}`;
     }
     cached = releases;
     expires = now() + cacheMs;
     return releases;
   }
   return async (channel, platform = process.platform, arch = process.arch) => {
-    if (!RELEASE_REPOSITORY) return null;
+    if (!repository) return null;
     if (!cached || now() >= expires) {
       pending ??= load().finally(() => { pending = null; });
       await pending;
     }
-    return selectReleaseFeed(cached, channel, platform, arch);
+    return selectReleaseFeed(cached, channel, platform, arch, { repository, assetPrefix });
   };
 }
 

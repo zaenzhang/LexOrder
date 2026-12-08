@@ -15,7 +15,7 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 {"name":"lexorder-help","path":"references/03-deadlines.md"}
 ```
 
-根据正文说明从案件首页确认适用法域，再进入该案件聊天发起计算；计算后的候选在案件首页的 **案件期限** 面板查看。区分“计算期限”“查看候选”“登记到案件日历”三个动作，不虚构一个独立的期限计算器入口。这里只回答功能用法；用户要计算具体案件期限时，交给已安装的对应法域技能和现有期限工具，按它们的事实与依据要求执行。
+根据正文说明从本案 **办案工具** 确认适用法域，再进入该案件聊天发起计算；计算后的候选在 **办案工具 > 整理法院短信** 中查看和登记，已经登记的事项在 **日历**。区分“计算期限”“查看候选”“登记到案件日历”三个动作，不虚构一个独立的期限计算器入口。这里只回答功能用法；用户要计算具体案件期限时，交给已安装的对应法域技能和现有期限工具，按它们的事实与依据要求执行。
 
 ## 国内版问题路由
 
@@ -25,7 +25,7 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 | --- | --- |
 | 第一次使用、模型/常用地区/WPS 或 Word 三步、稍后配置、打开演练案件、取消或重开首次设置、一个案子从头到尾 | [快速上手](references/00-quick-start.md) |
 | 五步演练、证据同批 Word/PDF、草稿同版核引、缺日期短信、送达回证、真实日历项、恢复练习进度 | [26 五步演练与实际结果](references/26-trial-practice.md) |
-| 办案工具、分类卡片、打开结果、返回工具或原任务、工作流多次运行记录 | [办案工具与返回原任务](references/lw-case-tools.md) |
+| 办案工具、独立时间线和核引页、导出回执、准确原文副本、表审出处、返回工具或原任务、工作流多次运行记录 | [办案工具与返回原任务](references/lw-case-tools.md) |
 | 核引输入版本、保存稿哈希、原文来源、重开某次历史报告 | [07 核引与来源](references/07-cite-check.md) |
 | 左边图标、侧栏去哪找 | [左侧导航](references/00-sidebar.md) |
 | 想做某件事但不知道功能名称 | [按任务找章节](references/00-index.md) |
@@ -38,7 +38,7 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 | 中文审阅、审阅包、问题集、Wiki 法律资料、本次资料范围、国内检索、商业数据库登录与返回原事项、外部法规目录、资料源包、选装中文技能与工作流 | [06 审阅与检索](references/06-reviews-research.md) |
 | 法条引文核对、历史法规、识别标记、会话核引 | [07 核对引文](references/07-cite-check.md) |
 | 法院短信、送达登记、快递鸟、快递 100、物流凭据清除、快递自动查询案件授权 | [08 短信与送达](references/08-sms-service.md) |
-| 今日事项、案件台账与返回原位置、案件日历、期限候选、案件动态、元典开放平台监测与案件授权 | [09 台账与动态](references/09-ledger-watch.md) |
+| 案件台账与返回原位置、案件日历、期限候选、案件动态、元典开放平台监测与案件授权 | [09 台账与动态](references/09-ledger-watch.md) |
 | 数据发到哪里、本机或远程、数据去向、凭据、换机 | [10 数据去向](references/10-destinations.md) |
 | 中文转写、SenseVoice、Paraformer、百炼、庭审或问答笔录 | [11 中文转写](references/11-transcription.md) |
 | OCR、扫描件、PaddleOCR、MinerU、中文识别质量 | [12 中文 OCR](references/12-ocr.md) |
@@ -66,7 +66,7 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 | 项目、案件与客户关联、字段、共享 | [项目与共享](references/lw-projects-sharing.md) |
 | 会话、工作区、标签页、模型错误卡片 | [工作区与会话](references/lw-workspaces-chats.md) |
 | 文件、编辑器、保存产物 | [文件与文档](references/lw-files-documents.md) |
-| 普通待办、收件与通知 | [任务与收件](references/lw-tasks-intake.md) |
+| 普通待办、收件与通知、逐次输入和工作流版本、实际产物、只读预览、另存可编辑副本、启动中断与恢复 | [任务与收件](references/lw-tasks-intake.md) |
 | 日历、导入订阅、普通事件 | [日历](references/lw-calendar.md) |
 | 定时运行、暂停、运行历史 | [定时任务](references/lw-scheduled-tasks.md) |
 | 表格审阅、审阅单元格与引用 | [表格审阅](references/lw-reviews.md) |

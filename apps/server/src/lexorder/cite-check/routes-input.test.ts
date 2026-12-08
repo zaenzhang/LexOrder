@@ -59,6 +59,7 @@ test("ordinary HTTP handlers retain native session ownership, report IDs, safe f
     expect(first.inputSnapshot?.sessionId).toBe("a-chat");
     const latest = MultiJurisdictionCiteCheckReportSchema.parse(await request("POST", a.id, "a-chat", "", { kind: "text", text: "第二份合成无引用文书" }));
     expect(await request("GET", a.id, "a-chat", `?reportId=${first.id}`)).toEqual(first);
+    expect(await request("GET", a.id, "a-chat", `/input?reportId=${first.id}`, undefined, "viewer")).toMatchObject({ status: "available", source: "archive", path: first.inputSnapshot?.archivePath });
     expect(await request("GET", a.id, "a-chat")).toEqual(latest);
     await request("PUT", a.id, "a-chat", "/rows/1", { reportId: first.id, misidentified: true });
     const marked = MultiJurisdictionCiteCheckReportSchema.parse(await request("GET", a.id, "a-chat", `?reportId=${first.id}`));
@@ -68,6 +69,7 @@ test("ordinary HTTP handlers retain native session ownership, report IDs, safe f
     expect(history.length).toBe(2);
     expect(history[0]).not.toHaveProperty("rows");
     await expect(request("GET", b.id, "b-chat", `?reportId=${first.id}`)).rejects.toMatchObject({ status: 404 });
+    await expect(request("GET", b.id, "b-chat", `/input?reportId=${first.id}`)).rejects.toMatchObject({ status: 404 });
     await expect(request("POST", a.id, "a-chat", "", { kind: "text", text: "viewer" }, "viewer")).rejects.toMatchObject({ status: 403 });
     config.readOnly = true;
     await expect(request("PUT", a.id, "a-chat", "/rows/1", { reportId: first.id, misidentified: false })).rejects.toMatchObject({ status: 403 });

@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { reviewWorkerClaims } from "./worker.js";
 import { afterAll, beforeEach, expect, spyOn, test } from "bun:test";
 import { ReviewExecutor, isTextReviewModel } from "./executor.js";
-import { ReviewColumnSchema, SavedReviewSchema, type ReviewResult } from "./schema.js";
+import { ReviewColumnSchema, SavedReviewSchema, ReviewLegalContextSnapshotSchema, type ReviewResult } from "./schema.js";
+import { closeRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
+import { closeEigenweltConnectionForTests } from "../eigenwelt-connection-store.js";
 import { SystemOneProviderSchema, SystemOneResponseSchema, type SystemOneRequest, type SystemOneSettings } from "../systemone-schema.js";
 import type { Actor, ServerConfig, WorkspaceInfo } from "../types.js";
 import { ApiError } from "../errors.js";
@@ -74,7 +76,7 @@ const column = ReviewColumnSchema.parse({ key: "assignment", label: "Assignment"
 const review = (mode: "jev" | "mixed" | "llm") => SavedReviewSchema.parse({ id: "71953464-c3a7-47a5-ae2a-f28a1b090bea", name: "Review", revision: 0, createdAt: 0, updatedAt: 0, settings: { mode, jev: { providerId: "firm-jev", model: "jev" }, llm: { providerId: "firm", model: "chat" } }, documents: [], cells: [], columns: [column], status: "draft", runId: null });
 const evidence = { hash: "source-hash", complete: true, pages: [{ page: 1, text: "Assignment is permitted." }] };
 beforeEach(() => { calls.length = 0; decisions.length = 0; fail = false; wrongModel = false; fabricated = false; incomplete = false; modelOffline = false; quota = false; subscribed = false; noDefault = false; citationRepairSucceeds = false; incidentalAbsenceCitation = false; stalledPrompts = 0; onStalledPrompt = undefined; engineError = false; malformedResponses = 0; invalidStructures = 0; structuredResponse = false; });
-afterAll(async () => { await engine.stop(true); await rm(root, { recursive: true, force: true }); });
+afterAll(async () => { await engine.stop(true); await closeRuntimeOpencodeConfig(config); await closeEigenweltConnectionForTests(config); Bun.gc(true); await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 30 }); });
 test("model discovery filters embeddings, image and realtime models and retains actual engine text capabilities", () => {
   expect(isTextReviewModel(model)).toBe(true);
   for (const id of ["text-embedding-3-small", "gpt-realtime-2.1"]) expect(isTextReviewModel({ ...model, id })).toBe(false);
@@ -85,6 +87,44 @@ test("JEV mode uses explicit provider/model and preserves probabilities without 
   const result = await executor.execute(workspace, review("jev"), column, evidence, new AbortController().signal, actor);
   expect(decisions[0].model).toBe("jev"); expect(result).toMatchObject({ backend: "systemone", model: "serving-jev", requestedModel: "jev", value: "Yes", decision: { type: "noul", noul: .95 }, evidence: "uncited", citations: [], confidence: null });
   expect(calls.some(call => call.path === "/api/session")).toBe(false);
+});
+
+const matterSnapshot = () => ReviewLegalContextSnapshotSchema.parse({ version: 1, source: "case-legal-context", workspaceId: workspace.id,
+  capturedAt: "2026-12-07T10:00:00.000Z", contextUpdatedAt: null, forum: "DE", forumDetails: { kind: "court" },
+  governingLaw: ["DE"], comparative: ["cn-mainland", "GB-EW"], asOf: null });
+
+test("LLM user payload and stored result carry the pinned matter values separately from evidence and Chinese prompt sources", async () => {
+  const saved = review("llm"); saved.legalContext = matterSnapshot();
+  const scoped = { ...column, applicability: [{ kind: "jurisdictions", codes: ["cn-mainland"] }, { kind: "general", codes: [] }] };
+  const parsed = ReviewColumnSchema.parse(scoped);
+  const result = await executor.execute(workspace, saved, parsed, evidence, new AbortController().signal, actor);
+  const request = z.object({ text: z.string() }).parse(calls.find(call => call.path.endsWith("/prompt"))?.body);
+  const payload = JSON.parse(request.text);
+  expect(payload.matterContext.recordedMatter).toEqual(saved.legalContext);
+  expect(payload.matterContext.recordedMatter.asOf).toBeNull();
+  expect(payload.matterContext.promptApplicability).toEqual(parsed.applicability);
+  expect(payload.column).toEqual(parsed);
+  expect(payload.matterContext.boundary).toContain("Do not use the matter context to fill missing contract terms");
+  expect(payload.pages).toEqual([{ page: 1, text: "Assignment is permitted." }]);
+  expect(result.legalContext).toEqual(saved.legalContext);
+  expect(result.prompt.key).toBe(column.key);
+  expect(calls.find(call => call.path === "/api/session" && call.method === "POST")?.body).not.toHaveProperty("system");
+});
+
+test("all JEV relevance and answer requests carry the same snapshot without filling unset law or date from keywords", async () => {
+  const saved = review("jev"); saved.legalContext = { ...matterSnapshot(), forum: null, governingLaw: [], comparative: [], asOf: null };
+  const result = await executor.execute(workspace, saved, column, { ...evidence, pages: Array.from({ length: 3 }, (_, i) => ({ page: i + 1, text: "Chinese New York law keywords. Assignment is permitted. ".repeat(1800) })) }, new AbortController().signal, actor);
+  expect(decisions.length).toBeGreaterThan(1);
+  for (const request of decisions) {
+    expect(request.state).toMatchObject({ matterContext: { recordedMatter: saved.legalContext, missingValues: "Pending confirmation / 待确认" } });
+    const instructions = z.object({ question: z.string(), matter_context: z.string(), options: z.array(z.string()).optional() }).parse((request.questions.relevant ?? request.questions.answer).instructions);
+    expect(instructions.question).toBe(column.question);
+    expect(instructions.matter_context).toContain("separate from document evidence");
+    expect(instructions.matter_context).toContain("Do not use the matter context to fill missing contract terms");
+    if (request.questions.relevant) expect(instructions.options).toEqual(column.options);
+  }
+  expect(result.legalContext).toEqual(saved.legalContext);
+  expect(saved.legalContext.forum).toBeNull(); expect(saved.legalContext.governingLaw).toEqual([]);
 });
 test("Only JEV rejects text and uncertain evidence before inference", async () => {
   await expect(executor.execute(workspace, review("jev"), { ...column, kind: "text" }, evidence, new AbortController().signal, actor)).rejects.toThrow("Only JEV");
@@ -114,6 +154,7 @@ test("builtin JEV choices abstain for missing, irrelevant, uncertain and low-pro
         const question = request.questions.answer;
         expect(question.type).toBe("choice");
         if (question.type !== "choice") throw new Error("Expected explicit fallback choices");
+        expect(question.instructions).toMatchObject({ question: prompt.question, hint: prompt.hint, matter_context: expect.stringContaining("separate from document evidence") });
         expect(Object.keys(question.criteria)).toEqual(prompt.options);
         expect(Object.values(question.criteria).every(value => typeof value === "string")).toBe(true);
         return SystemOneResponseSchema.parse({ model: "serving-jev", answers: { answer: { type: "choice", choice: selected, probabilities: Object.fromEntries(prompt.options.map(option => [option, option === selected ? scenario.probability : (1 - scenario.probability) / (prompt.options.length - 1)])) } } });

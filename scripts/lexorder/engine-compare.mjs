@@ -150,11 +150,11 @@ async function calculateTs(kind, input, options) {
     return { raw, request, imports };
   }
   if (typeof input.text !== "string") throw new Error("引文对照要求文本输入；DOCX/PDF 应先另行得到双方相同的文本。");
-  const { extractCitations } = await imports.citation();
+  const { extractCitations, loadCitationGrammar } = await imports.citation();
   const { loadCiteCheckLibrary } = await imports.library();
-  const library = await loadCiteCheckLibrary();
+  const [library, grammar] = await Promise.all([loadCiteCheckLibrary(), loadCitationGrammar()]);
   const lawNames = Array.isArray(input.lawNames) ? input.lawNames : library.lawNames;
-  return { raw: extractCitations({ text: input.text }, lawNames), request: { text: input.text, asOf: input.asOf },
+  return { raw: extractCitations({ text: input.text }, lawNames, grammar), request: { text: input.text, asOf: input.asOf },
     context: { lawNames, lawNamesSource: Array.isArray(input.lawNames) ? "explicit-input" : "loadCiteCheckLibrary" } };
 }
 

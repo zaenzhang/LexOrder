@@ -15,6 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { ServiceBrandIcon } from "@/react-app/design-system/service-brand-icon";
 import {
   LayoutSection,
   LayoutSectionDescription,
@@ -164,7 +165,7 @@ function NotifyChannelForm({ client, channel, revision, settingsReady, onSaved, 
   return <LayoutSection>
     <LayoutSectionItem className="min-w-0 wrap-anywhere">
       <LayoutSectionItemHeader>
-        <LayoutSectionItemTitle>{name}群机器人</LayoutSectionItemTitle>
+        <LayoutSectionItemTitle className="flex items-center gap-2"><ServiceBrandIcon service={channel.platform} />{name}群机器人</LayoutSectionItemTitle>
         <LayoutSectionItemDescription>
           {channel.webhookConfigured ? "已保存 Webhook 地址。" : "尚未配置 Webhook 地址。"}
           {destination && <> {edits.webhookUrl === undefined ? "数据去向" : "保存后数据去向"}：<span className="break-all">{destination}</span> 对应的群聊。</>}

@@ -1,5 +1,5 @@
 import type { SkillCard } from "@/app/types";
-import { chineseBundledWorkflowTitle } from "@/lexorder/content-catalog-labels";
+export { workflowDisplayName } from "@/lexorder/content-library";
 
 export type WorkflowType = "assistant";
 
@@ -9,13 +9,6 @@ export function isWorkflowCard(card: Pick<SkillCard, "name" | "kind">) {
 
 export function workflowType(_card: SkillCard): WorkflowType {
   return "assistant";
-}
-
-export function workflowDisplayName(name: string) {
-  const chinese = chineseBundledWorkflowTitle(name);
-  if (chinese) return chinese;
-  return name.replace(/^workflow-(?:tabular|assistant)-/, "").replace(/^workflow-/, "")
-    .replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 const resourcesPattern = /(?:\r?\n)*<!-- legalwork:resources:start -->[\s\S]*?<!-- legalwork:resources:end -->(?:\r?\n)*/;

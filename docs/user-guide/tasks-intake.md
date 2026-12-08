@@ -1,6 +1,6 @@
 # Tasks and intake
 
-Each local run keeps its own conversation in the task’s **会话** records. **返回原任务** restores the original task and focus. If its association was not saved, **重试保存任务关联** saves the existing conversation link without starting the workflow again. See [matter tools and return paths](case-tools.md).
+Each local run keeps its own conversation, input versions and recorded deliverables in **Runs and deliverables**. **Return to original task** restores the task and focus. See [matter tools and return paths](case-tools.md).
 
 Open in Lexorder: [Tasks](legalwork://app/tasks), [Notifications](legalwork://app/settings/notifications).
 
@@ -32,11 +32,26 @@ Configure the firm's intake addresses and platform-side rules through the releva
 
 ## Start work on a task
 
-Choose **Start workflow**, select a workflow and a local folder, then start. The app prepares the task's attachments in that folder and opens an agent session. The local folder must be reachable, and the workflow must already exist in the library. Use **Open run** to return to a prior local session, or **Run again** when another pass is intended. A cloud-run status and a locally started run are different executions.
+1. Open **Project > Tasks**, select the task, and enter the purpose, materials and constraints in its description and attachments.
+2. Choose **Start workflow**, select an available workflow, then choose **Start**. The linked project is retained; choose a folder when the task has no project. To install or edit a workflow, use **Manage workflows** and then **Return to task** to restore the picker and its still-available selection.
+3. The app preserves this run's task text, attachment versions, workflow instructions, applicable corrections and templates before opening a conversation. A selected personal default model is used for that conversation. Native Tabular Review keeps its own review model and settings. **Start session** prepares a draft for you to send.
+4. In the conversation, expand **Inputs for this run / Outputs for this run** to open an exact saved version. Choose **Return to original task**, expand **Runs and deliverables**, and use **Open run** to revisit that particular conversation. A later run keeps its own inputs and outputs, even if filenames are identical.
+
+**Inputs for this run** counts the matter attachments. Expand **Workflow version / templates** separately to see the saved instructions and resources by relative path, with their recorded version. These workflow files are not counted as client materials. Older runs without a saved workflow version say it was not recorded.
+
+New workflow runs also save the matter's legal context and resource-registry version under **Workflow version / templates**. The saved context records the forum, governing law, comparison scope and legal date at launch. Check changes to that context before applying a different region's rules during an ongoing task.
+
+Run files open read only, including for authorized readers without write access. **Save an editable copy** asks for a new project file path and requires write permission. It preserves the saved run and existing files. Removing a current attachment or changing a source file does not replace the version retained by an earlier run. Older sessions without recorded versions show that evidence is missing.
+
+A project's task details show runs associated with that project. The global **Tasks** page can show the task's other authorized project histories; opening a file still checks its original project and account. A project with no link to that task's runs cannot read them as its own history.
+
+After restarting the app, reopen a recorded run and choose **Return to original task** to open its task detail on that project's **Tasks** page.
+
+If the session or first dispatch is interrupted, choose **Verify and recover this run** from its task entry or conversation. The app checks the existing session and saved dispatch state first. A confirmed task is not sent again; an unconfirmed state must be resolved before another send. If a file was generated but its task association failed, retry the association for that existing file. Do not generate the report again merely to save its link. A submitted first task is not a completed report, and completing a workflow does not mark the task done.
 
 The assistant can list/read tasks, create or update them, and manage their attachments. Ask it to download an attachment into the current project to read or edit it, attach an existing document or new deliverable, replace an outdated attachment with an edited file, or remove an attachment from the task. Downloads save a separate working copy and never overwrite an existing project file. Editing that copy does not update the attachment until you ask the assistant to replace it. Replacement adds the new file before removing the old attachment. Removing an attachment leaves the task and any downloaded copies in place. Cached attachments remain available offline; an intake file that has not been downloaded yet requires the firm's Eigenwelt connection.
 
-Ask the assistant to attach the completed deliverable back to the task, rather than leaving it discoverable only in chat. A task link in a response opens that task. Marking a task done changes its status; it does not validate the quality of the attached work.
+Ask the assistant to save the completed deliverable in the project's `reports/` folder and attach it back to this task. This also records the file against the current run. Explicitly recorded native reports and exports appear there too; the app does not infer a run's outputs from every file with a matching name. A task link in a response opens that task. Marking a task done changes its status; it does not validate the quality of the attached work.
 
 ## Notifications
 

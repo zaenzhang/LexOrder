@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, mkdir, writeFile, readFile, readdir, realpath, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
 import type { Actor, WorkspaceInfo } from "../types.js";
 import { DocumentPreparation } from "../document-preparation/service.js";
 import { OcrService } from "../ocr/service.js";
@@ -16,6 +16,8 @@ import { ReviewScheduler } from "./scheduler.js";
 import { builtinReviewLibrary } from "./builtin-library.js";
 import { CreateReviewSchema, EditReviewSchema, QueryReviewResultsSchema, SavedReviewSchema } from "./schema.js";
 import { prepareInput } from "../document-preparation/service.js";
+import { writeLegalContext, readLegalContext } from "../lexorder/legal-context-store.js";
+import { projectLexorderPath } from "../lexorder/json-store.js";
 
 const actor: Actor = { type: "remote", scope: "owner", clientId: "review-service-test" };
 const roots: string[] = [];
@@ -64,6 +66,42 @@ test("saved reviews survive restart, create retries deduplicate, and revisions r
   await f.service.edit(f.workspace, review.id, { revision: review.revision, name: "Changed" });
   await expect(f.service.edit(f.workspace, review.id, { revision: review.revision, name: "Lost edit" })).rejects.toThrow("changed");
   expect((await new ReviewStore(f.root).read(review.id)).name).toBe("Changed");
+});
+
+test("a run pins matter values once, retains prior cell provenance on a later partial rerun, and never rewrites the matter", async () => {
+  const seen: SavedReview["legalContext"][] = []; let changed = false;
+  const f = await fixture({ scheduler: new ReviewScheduler({ cells: 1, documents: 1 }), beforeExecute: async review => {
+    seen.push(review.legalContext);
+    if (!changed) { changed = true; await writeLegalContext(f.root, { forum: "cn-mainland", governingLaw: ["cn-mainland"], comparative: [], asOf: "2026-12-07" }); }
+  } });
+  await writeLegalContext(f.root, { forum: "DE", governingLaw: ["DE"], comparative: ["GB-EW"], asOf: null });
+  let review = await f.service.create(f.workspace, { requestId: randomUUID(), name: "Scope pin", files: ["contract.md"], columns: [column, { ...column, key: "other" }] });
+  await f.service.start(f.workspace, review.id, { revision: review.revision }, actor);
+  review = await settled(f.service, f.workspace, review.id);
+  expect(seen).toHaveLength(2); expect(seen[0]).toEqual(seen[1]);
+  expect(review.legalContext).toMatchObject({ forum: "DE", governingLaw: ["DE"], comparative: ["GB-EW"], asOf: null });
+  for (const cell of review.cells) expect(cell.result?.legalContext).toEqual(seen[0]);
+  const old = structuredClone(review.cells.find(cell => cell.columnKey === "other")?.result);
+  await f.service.start(f.workspace, review.id, { revision: review.revision, columnKeys: [column.key], rerun: true }, actor);
+  review = await settled(f.service, f.workspace, review.id);
+  expect(review.legalContext).toMatchObject({ forum: "cn-mainland", asOf: "2026-12-07" });
+  expect(review.cells.find(cell => cell.columnKey === "other")?.result).toEqual(old);
+  expect(review.cells.find(cell => cell.columnKey === column.key)?.result?.legalContext).toEqual(review.legalContext);
+  expect(await readLegalContext(f.root)).toMatchObject({ forum: "cn-mainland", asOf: "2026-12-07" });
+});
+
+test("an unset case stays pending and unreadable legal context fails before queueing work", async () => {
+  const f = await fixture(); let review = await f.create();
+  await f.service.start(f.workspace, review.id, { revision: review.revision }, actor); review = await settled(f.service, f.workspace, review.id);
+  expect(review.legalContext).toMatchObject({ forum: null, governingLaw: [], comparative: [], asOf: null });
+  expect(await readLegalContext(f.root)).toMatchObject({ history: [] });
+  const contextPath = await projectLexorderPath(f.root, "legal-context.json");
+  await mkdir(dirname(contextPath), { recursive: true }); await writeFile(contextPath, "{broken");
+  const before = await f.service.get(f.workspace, review.id);
+  const calls = f.calls.length;
+  await expect(f.service.start(f.workspace, review.id, { revision: review.revision, rerun: true }, actor)).rejects.toThrow();
+  expect(f.calls).toHaveLength(calls);
+  expect(await f.service.get(f.workspace, review.id)).toEqual(before);
 });
 
 test("review starts require the verified initiating actor before queueing any work", async () => {

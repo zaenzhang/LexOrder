@@ -11,6 +11,7 @@ import type { LegalworkBrowserPassword } from "@/app/lib/legalwork-server";
 import type { ImportedPlugin } from "@/app/lib/extension-imports";
 import { isBuiltInLegalWorkExtension, type McpDirectoryInfo } from "@/app/constants";
 import { getMcpIdentityKey } from "@/app/mcp";
+import { isMcpOnlyResearchProvider, isMcpOnlyResearchWebsite } from "@/app/legal-research-mcp";
 import { evaluateEnablement } from "@/app/enablement";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 import { usePlatform } from "@/react-app/kernel/platform";
 import { resolveBrandIconSrc } from "@/react-app/design-system/extension-icon-src";
+import { resolveServiceBrandIcon } from "@/react-app/design-system/service-brand-icon";
 import { ConfirmModal } from "@/react-app/design-system/modals/confirm-modal";
 import { ConnectorConfig } from "../connector-config";
 import { connectorStatusQuery } from "../connector-status-query";
@@ -59,6 +61,7 @@ type Target =
   | { kind: "lexorder"; service: LexorderIntegrationService };
 type Item = { id: string; name: string; description: string; category: ConnectorCategory; popular?: boolean; icon: ReactNode; target: Target; installed: boolean; status?: ConnectorState; team?: boolean };
 type StorageEditor = { kind: StorageKind; provider?: StorageOAuthProvider; connection?: StorageConnection; account?: StorageConnection };
+const cataloguePriority = (item: Item) => item.target.kind === "service" && item.target.entry.researchProviderId ? 0 : item.target.kind === "research" ? 1 : 2;
 const cloudProvider = (provider: { id: string; name: string; rootHint?: string }): StorageOAuthProvider => ({ ...provider, rootHint: provider.rootHint ?? t(provider.id === "google-drive" ? "storage.google_root_hint" : "storage.microsoft_root_hint") });
 const categoryLabel = (category: ConnectorCategory) => ({
   popular: t("catalog.category_popular"),
@@ -188,10 +191,10 @@ export function ConnectorBrowser(props: ExtensionsViewProps) {
     if (connectorDefinitions.some(value => value.id === provider.id)) continue;
     catalog.push({ id: `cloud:${provider.id}`, name: provider.name, description: t("connectors.files_description"), category: "files", icon: <Brand name={provider.name} slug={provider.id} />, target: { kind: "storage", storageKind: "oauth", provider }, installed: false });
   }
-  for (const provider of jurisdictions.order(legalResearchProviders, item => item.countries)) catalog.push({ id: `research:${provider.id}`, name: provider.name, description: t("catalog.browser_login_website", { website: new URL(provider.researchUrl).hostname }), category: "legal", popular: popularConnector(provider.id), icon: <Brand name={provider.name} />, target: { kind: "research", provider }, installed: false });
+  for (const provider of jurisdictions.order(legalResearchProviders.filter(provider => !isMcpOnlyResearchProvider(provider.id)), item => item.countries)) catalog.push({ id: `research:${provider.id}`, name: provider.name, description: t("catalog.browser_login_website", { website: new URL(provider.researchUrl).hostname }), category: "legal", popular: popularConnector(provider.id), icon: <Brand name={provider.name} />, target: { kind: "research", provider }, installed: false });
   for (const item of lexorderItems) catalog.push({
     id: `lexorder:${item.id}`, name: item.name, description: item.description, category: item.category,
-    icon: <Brand name={item.name} />, target: { kind: "lexorder", service: item.id }, installed: item.installed, status: item.state,
+    icon: <Brand name={item.name} src={resolveServiceBrandIcon(item.id)} />, target: { kind: "lexorder", service: item.id }, installed: item.installed, status: item.state,
   });
   const installed: Item[] = [...catalog, ...customItems].filter(item => item.installed);
   for (const connection of storage.data?.connections ?? []) {
@@ -205,7 +208,7 @@ export function ConnectorBrowser(props: ExtensionsViewProps) {
     if (value.installed) installed.push(value); else catalog.push(value);
   }
   for (const connection of passwords.data?.items ?? []) {
-    if (!connection.websites?.length) continue;
+    if (!connection.websites?.length || connection.websites.some(isMcpOnlyResearchWebsite)) continue;
     const provider = legalResearchProviders.find(value => connection.websites.some(site => site.providerId === value.id || site.url === value.researchUrl));
     installed.push({ id: `saved-research:${connection.id}`, name: connection.label, description: provider?.name ?? connection.websites.map(site => site.name).join(", "), category: provider ? "legal" : "productivity", icon: <Brand name={provider?.name ?? connection.label} />, target: { kind: "research", provider, connection }, installed: true });
   }
@@ -301,7 +304,13 @@ export function ConnectorBrowser(props: ExtensionsViewProps) {
   const detailsAccess: PluginDetailsAccess | undefined = props.skillDetails && props.renderPluginConnector ? { skills: props.skillDetails.skills, skillStore: props.skillDetails, canEditSkills: props.canAddSkill !== false, renderConnector: props.renderPluginConnector, readComponent: props.skillDetails.readPackageComponent } : undefined;
   const query = search.trim().toLocaleLowerCase();
   const matches = (item: Item) => `${item.name} ${item.description} ${categoryLabel(item.category)}`.toLocaleLowerCase().includes(query);
-  const visibleCatalog = catalog.filter(matches);
+  const visibleCatalog = jurisdictions.order(catalog.filter(matches).sort((a, b) => cataloguePriority(a) - cataloguePriority(b)), item => {
+    const target = item.target;
+    if (target.kind === "research") return target.provider?.countries ?? [];
+    if (target.kind !== "service") return [];
+    const providerId = target.entry.researchProviderId;
+    return legalResearchProviders.find(provider => provider.id === providerId)?.countries ?? [];
+  });
   const sections = category ? [category] : query ? connectorCategories.filter(value => value !== "popular") : connectorCategories;
   const row = (item: Item) => <div key={item.id} className="group flex min-w-0 items-center gap-2 rounded-xl py-3 transition-colors hover:bg-muted/40">
     <button type="button" className="flex min-w-0 flex-1 items-center gap-3 rounded-lg text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => select(item.id)}>{item.icon}<span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{item.name}</span><span className="mt-1 block truncate text-xs text-muted-foreground">{item.description}</span><ConnectionTags target={item.target} count={connectionCount(item)} /></span></button>
@@ -355,6 +364,7 @@ export function ConnectorBrowser(props: ExtensionsViewProps) {
           {target?.kind === "service" && mcp.builtInExtensionDisabled?.(target.entry) ? <p className="text-sm text-muted-foreground">{t("mcp.builtins_blocked")}</p> : null}
 
           {target?.kind === "service" && target.entry.setupNote ? <p className="text-sm leading-6 text-muted-foreground">{target.entry.setupNote}</p> : null}
+          {target?.kind === "service" && target.entry.researchProviderId && target.entry.setupUrl ? <Button variant="link" className="px-0" onClick={() => void platform.openLink(target.entry.setupUrl!)}>{t("env_var.open_setup_guide")}<ArrowUpRight className="size-3.5" /></Button> : null}
           {target?.kind === "service" && target.entry.learnMoreUrl ? <Button variant="link" className="px-0" onClick={() => void platform.openLink(target.entry.learnMoreUrl!)}>{t("catalog.website")}<ArrowUpRight className="size-3.5" /></Button> : null}
           {target?.kind === "research" ? <div className="space-y-4"><Button variant="link" className="px-0" onClick={() => { const url = target.provider?.researchUrl ?? target.connection?.websites[0]?.url; if (url) void platform.openLink(url); }}>{t("catalog.website")}<ArrowUpRight className="size-3.5" /></Button>{target.connection ? <Button className="ml-3" variant="outline" disabled={!client?.canApprove} onClick={() => setResearchEditor({ provider: target.provider, ...(target.provider ? {} : { template: target.connection }) })}><Plus className="size-4" />{t("catalog.add_another_login")}</Button> : null}</div> : null}
           {target?.kind === "storage" && target.connection && client && workspaceId ? <div className="space-y-4">{target.connection.team && target.connection.teamInstallation === "optional" ? <p className="text-sm text-muted-foreground">{t("integrations.team_optional")}</p> : null}{target.connection.config.kind === "oauth" && !target.connection.config.accountId ? <StorageOAuthSignIn client={client} workspaceId={workspaceId} connectionId={target.connection.id} revision={target.connection.updatedAt} onChanged={refresh} /> : null}{target.connection.team?.installed !== undefined && target.connection.teamInstallation === "optional" ? <Button variant="outline" onClick={() => { if (target.connection) void client.setTeamStorageInstalled(workspaceId, target.connection.id, !target.connection.team?.installed).then(refresh).catch(error => toast.error(error.message)); }}>{t(target.connection.team.installed ? "storage.remove_local" : "storage.install")}</Button> : null}{!target.connection.team ? <><Button variant="outline" disabled={storageForbidden} onClick={() => void openStorage({ kind: target.storageKind, provider: target.provider, ...(target.connection?.config.kind === "oauth" && target.connection.config.accountId ? { account: target.connection } : {}) })}><Plus className="size-4" />{t("catalog.add_another")}</Button>{target.provider && storage.data?.team?.canManage ? <Button variant="ghost" onClick={() => setSharing(target.connection ?? null)}>{t("storage.share_team")}</Button> : null}</> : null}</div> : null}
@@ -364,7 +374,7 @@ export function ConnectorBrowser(props: ExtensionsViewProps) {
         </article> : selectedId ? <p role="status" className="text-sm text-muted-foreground">{t(loading ? "common.loading" : "catalog.not_found")}</p> : <>
           <nav aria-label={t("catalog.categories")} className="-mx-3 flex flex-wrap gap-1 px-3"><Button size="sm" variant={category === null ? "secondary" : "ghost"} className="shrink-0 rounded-full" onClick={() => setCategory(null)}>{t("catalog.all")}</Button>{connectorCategories.map(value => <Button key={value} size="sm" variant={category === value ? "secondary" : "ghost"} className="shrink-0 rounded-full" onClick={() => setCategory(value)}>{categoryLabel(value)}</Button>)}</nav>
           <div className="sm:hidden"><h2 className="mb-2 text-sm font-medium">{t("catalog.installed")}</h2>{installed.filter(matches).map(row)}</div>
-          {sections.map(value => { const items = visibleCatalog.filter(item => value === "popular" ? item.popular : item.category === value).sort((a, b) => Number(b.target.kind === "research") - Number(a.target.kind === "research")); if (!items.length) return null; const displayed = category || query ? items : items.slice(0, 6); return <section key={value} className="space-y-3"><button type="button" onClick={() => setCategory(value)} className="flex items-center gap-1 text-sm font-medium">{categoryLabel(value)}<ChevronRight className="size-3.5 text-muted-foreground" /></button>{value === "legal" ? <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("catalog.research_description")}</p> : null}<div className="grid grid-cols-1 gap-x-12 gap-y-2 @min-[850px]/integrations:grid-cols-2">{displayed.map(row)}</div>{items.length > displayed.length ? <Button variant="link" size="sm" className="px-0 text-muted-foreground" onClick={() => setCategory(value)}>{t("catalog.see_all", { count: items.length })}</Button> : null}</section>; })}
+          {sections.map(value => { const items = visibleCatalog.filter(item => value === "popular" ? item.popular : item.category === value); if (!items.length) return null; const displayed = category || query ? items : items.slice(0, 6); return <section key={value} className="space-y-3"><button type="button" onClick={() => setCategory(value)} className="flex items-center gap-1 text-sm font-medium">{categoryLabel(value)}<ChevronRight className="size-3.5 text-muted-foreground" /></button>{value === "legal" ? <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("catalog.research_description")}</p> : null}<div className="grid grid-cols-1 gap-x-12 gap-y-2 @min-[850px]/integrations:grid-cols-2">{displayed.map(row)}</div>{items.length > displayed.length ? <Button variant="link" size="sm" className="px-0 text-muted-foreground" onClick={() => setCategory(value)}>{t("catalog.see_all", { count: items.length })}</Button> : null}</section>; })}
           {!visibleCatalog.some(item => !category || category === "popular" ? !category || item.popular : item.category === category) ? <p className="py-12 text-center text-sm text-muted-foreground">{t("catalog.no_matches")}</p> : null}
         </>}
       </div>
@@ -378,7 +388,7 @@ export function ConnectorBrowser(props: ExtensionsViewProps) {
     {managedServer ? cloneElement(props.mcpView, { detailsOnly: true, selectedMcp: managedServer, setSelectedMcp: setManagedServer }) : null}
     {managedPackage ? <IntegrationLibraryLayoutContext.Provider value={{ actions: null, search: null, connectorState: name => { const entry = mcp.mcpServers.find(server => server.name === name); return entry ? configuredConnectorState(entry, mcp.mcpStatuses[name]) : undefined; } }}><PluginDetailsDialog plugin={managedPackage} busy={props.busy} access={detailsAccess} imports={props.pluginImports} onChanged={refresh} onClose={() => setManagedPackage(null)} /></IntegrationLibraryLayoutContext.Provider> : null}
     <AddMcpModal open={customOpen} onClose={() => setCustomOpen(false)} onAdd={mcp.connectMcp} onProbe={mcp.probeMcp} onRegisterClient={mcp.registerMcpClient} onRedirectUri={mcp.mcpOAuthRedirectUri} busy={props.busy} isRemoteWorkspace={props.isRemoteWorkspace} />
-    <McpConnectorSetupModal entry={setup} open={Boolean(setup)} onRedirectUri={mcp.mcpOAuthRedirectUri} onClose={() => setSetup(null)} onCancel={mcp.cancelPendingMcpAuth} onConnect={async entry => { const result = await mcp.connectMcp(entry); if (result !== false) setSetup(null); }} />
+    <McpConnectorSetupModal entry={setup} open={Boolean(setup)} onRedirectUri={mcp.mcpOAuthRedirectUri} onClose={() => setSetup(null)} onCancel={mcp.cancelPendingMcpAuth} onConnect={async entry => { const result = await mcp.connectMcp(entry); if (result !== false) setSetup(null); return result; }} />
     {importOpen && props.pluginImports ? <PluginImportDialog connectionsOnly store={props.pluginImports} onClose={() => setImportOpen(false)} canImportPlugins={props.canEditPlugins && !pluginsForbidden} canImportSkills={false} canImportLocalSkills={false} onImported={() => { setImportOpen(false); refresh(); }} /> : null}
     {engineOpen && props.developerMode ? <Dialog open onOpenChange={setEngineOpen}><DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-3xl"><DialogHeader><DialogTitle>{t("extensions.engine_plugins")}</DialogTitle><DialogDescription>{t("plugins.desc")}</DialogDescription></DialogHeader><PluginsView extensions={props.extensions} busy={props.busy} selectedWorkspaceRoot={props.selectedWorkspaceRoot} canEditPlugins={props.canEditPlugins} canUseGlobalScope={props.canUseGlobalScope} accessHint={props.accessHint} suggestedPlugins={props.suggestedPlugins} /></DialogContent></Dialog> : null}
     <ConfirmModal open={Boolean(remove)} title={t("catalog.remove_named", { name: remove?.name ?? "" })} message={t(remove?.target.kind === "research" ? "catalog.remove_login_hint" : "catalog.remove_hint")} pending={removing} confirmLabel={t(removing ? "catalog.removing" : "common.remove")} cancelLabel={t("common.cancel")} confirmButtonVariant="destructive" onCancel={() => { if (!removing) setRemove(null); }} onConfirm={() => void removeSelected()} />

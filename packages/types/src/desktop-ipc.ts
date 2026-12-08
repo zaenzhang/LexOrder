@@ -281,6 +281,12 @@ export type ExecResult = {
 };
 
 export type LocalSkillCard = {
+  title?: string;
+  tags?: unknown;
+  applicability?: unknown;
+  contentDigest?: string;
+  kind?: string;
+  workflowType?: string;
   name: string;
   path: string;
   description?: string;
@@ -384,6 +390,16 @@ export type OfficeAddinStatus = {
   apps: OfficeAddinAppStatus[];
 };
 
+/** WPS resources and local service only; an installed/connected WPS host is verified inside WPS. */
+export type WpsAddinStatus = {
+  platform: string;
+  paneBundlePresent: boolean;
+  listenerRunning: boolean;
+  taskpaneUrl: string | null;
+  installation: "unverified";
+  documentConnection: "unverified";
+};
+
 export type OfficeAddinActionResult = {
   ok: boolean;
   error?: string;
@@ -423,7 +439,7 @@ export type DesktopCommandMap = {
     result: boolean;
   };
   openProjectWindow: {
-    args: [input: { workspaceId: string; page: "home" | "calendar" | "reviews" | "tasks" | "files" | "workspace"; seed?: string; title?: string }];
+    args: [input: { workspaceId: string; page: "home" | "billing" | "calendar" | "reviews" | "tasks" | "files" | "workspace"; seed?: string; title?: string }];
     result: boolean;
   };
 
@@ -549,6 +565,7 @@ export type DesktopCommandMap = {
 
   // Office add-ins (Word/Excel/PowerPoint task pane)
   officeAddinStatus: { args: []; result: OfficeAddinStatus };
+  officeAddinWpsStatus: { args: []; result: WpsAddinStatus };
   officeAddinInstall: { args: [app: OfficeAddinAppId]; result: OfficeAddinActionResult };
   officeAddinUninstall: { args: [app: OfficeAddinAppId]; result: OfficeAddinActionResult };
   officeAddinOpenApp: { args: [app: OfficeAddinAppId]; result: OfficeAddinOpenAppResult };

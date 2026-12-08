@@ -26,10 +26,11 @@ function normalizedTime(input: unknown): { raw: string; date: string | null; not
   const check = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
   if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day
     || hour > 23 || minute > 59 || second > 59) return { raw, date: null, notes: ["原文日期或时间无效，未自动纠正。"] };
-  const zone = match[7] ? match[7].replace(/^([+-]\d{2})(\d{2})$/, "$1:$2") : "+08:00";
+  if (!match[7]) return { raw, date: null, notes: ["原文未注明时区，保留原始时间待核，不推定设备所在地区。"] };
+  const zone = match[7].replace(/^([+-]\d{2})(\d{2})$/, "$1:$2");
   const date = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:${String(second).padStart(2, "0")}${zone}`;
   if (!z.iso.datetime({ offset: true }).safeParse(date).success) return { raw, date: null, notes: ["原文时区无效，保留原文待核。"] };
-  return { raw, date, notes: match[7] ? [] : ["原文未注明时区，按中国标准时间（UTC+08:00）整理；须对照原设备确认。"] };
+  return { raw, date, notes: [] };
 }
 
 function parsedRecord(speaker: string | undefined, time: unknown, text: string, extraNotes: string[] = []): ParsedRecord {

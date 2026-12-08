@@ -1,5 +1,6 @@
 import { lexorderBrandText } from "./lexorder-brand-messages";
-import lexorderMark from "@/assets/lexorder-mark.svg";
+import { officialLegalResearchMcpEntries } from "./legal-research-mcp";
+import legalworkMark from "@/assets/legalwork-mark-dark.svg";
 import type { ModelRef, SuggestedPlugin } from "./types";
 import { t } from "../i18n";
 import { deriveMcpServerName } from "./mcp-identity";
@@ -24,6 +25,8 @@ export const SUGGESTED_PLUGINS: SuggestedPlugin[] = [];
 export type ExtensionKind = "mcp" | "plugin" | "skill" | "ui-control" | "extension";
 
 export type McpDirectoryInfo = {
+  /** Researched official legal-data connection; distinct from a website login. */
+  researchProviderId?: string;
   id?: string;
   /** Display name shown in the UI. */
   name: string;
@@ -155,6 +158,7 @@ export function getMcpServerName(entry: Pick<McpDirectoryInfo, "name" | "serverN
 }
 
 export const MCP_QUICK_CONNECT: McpDirectoryInfo[] = [
+  ...officialLegalResearchMcpEntries,
   {
     get name() { return t("mcp.quick_connect_legalmemory_title"); },
     serverName: "legalmemory",
@@ -624,7 +628,7 @@ export const MCP_QUICK_CONNECT: McpDirectoryInfo[] = [
     command: ["npx", "-y", "legalwork-ui-mcp"],
     oauth: false,
     kind: "ui-control",
-    iconSrc: lexorderMark,
+    iconSrc: legalworkMark,
   },
   ...BUILT_IN_LEGALWORK_EXTENSION_MANIFESTS.filter(manifest => manifest.id !== "google-workspace").map(extensionManifestToDirectoryInfo),
 ];

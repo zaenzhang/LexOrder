@@ -51,10 +51,21 @@ test("invalid integration references cannot become hidden instructions", () => {
 test("installed accounts, named storage and website logins are all offered without secrets or duplicate native roots", () => {
   const accounts = connectorStatusSchema.parse({ configured: true, requiresSignIn: false, connectors: [{ id: "gmail", name: "Gmail", configured: true, connections: [{ id: "a", createdAt: null, needsReconnect: false }] }] });
   const storage = { ...storageInputSchema.parse({ name: "My records", config: { kind: "s3", bucket: "secret-bucket", region: "eu-central-1" } }), id: "s3", updatedAt: 1, configuredSecrets: ["secretAccessKey"] };
-  const items = installedConnections(accounts, [storage, { ...storage, id: "firm", name: "Firm records", team: { orgId: "org", version: 1, installed: true } }, { ...storage, id: "uninstalled", team: { orgId: "org", version: 1, installed: false } }, { ...storage, id: "connector:gmail" }], [{ id: "login", label: "beck-online", username: "private-user", origin: "https://beck-online.beck.de", updatedAt: "today", websites: [{ name: "beck-online", url: "https://beck-online.beck.de" }] }]);
+  const items = installedConnections(accounts, [storage, { ...storage, id: "firm", name: "Firm records", team: { orgId: "org", version: 1, installed: true } }, { ...storage, id: "uninstalled", team: { orgId: "org", version: 1, installed: false } }, { ...storage, id: "connector:gmail" }], [{ id: "login", label: "juris", username: "private-user", origin: "https://www.juris.de", updatedAt: "today", websites: [{ name: "juris", url: "https://www.juris.de/" }] }]);
   expect(items.map(item => item.selection.id).sort()).toEqual(["firm", "gmail", "login", "s3"]);
   expect(items.find(item => item.selection.id === "firm")?.firm).toBe(true);
   for (const secret of ["secret-bucket", "private-user", "secretAccessKey"]) expect(JSON.stringify(items)).not.toContain(secret);
+});
+
+test("MCP-only legal research providers do not reappear as browser connections in the composer", () => {
+  const records = ["pkulaw", "wolters-kluwer", "yuandian", "beck-online"].map(providerId => ({
+    id: providerId, label: providerId, username: "private-user", origin: "https://example.invalid", updatedAt: "today",
+    websites: [{ providerId, name: providerId, url: "https://example.invalid/" }],
+  }));
+  expect(installedConnections(undefined, [], records)).toEqual([]);
+  const urlOnly = { id: "old-login", label: "Saved browser login", username: "private-user", origin: "https://beck-online.beck.de", updatedAt: "today", websites: [{ name: "beck-online", url: "https://beck-online.beck.de/" }] };
+  expect(installedConnections(undefined, [], [urlOnly])).toEqual([]);
+  expect(records[0].websites[0].providerId).toBe("pkulaw");
 });
 
 test("selecting RIS uses native extension actions and keeps its localized chip on sent messages", () => {

@@ -48,7 +48,6 @@ import {
   type ComposerMentionKind,
 } from "./mention-encoding";
 import { t } from "@/i18n";
-import { useTaskRunStore } from "@/react-app/domains/tasks/task-run-store";
 
 /** A task title can run to a full sentence; the pill shows its start. */
 const TASK_PILL_MAX_CHARS = 48;
@@ -144,9 +143,7 @@ function mentionPillText(value: string, kind: ComposerMentionKind) {
   if (kind === "task") {
     const task = parseTaskComposerMention(value);
     if (task) {
-      // The title lives on this machine's run record, never in the draft.
-      const title = useTaskRunStore.getState().runsByTaskId[task.taskId]?.taskTitle?.trim();
-      const label = title || t("message_list.task_badge_fallback");
+      const label = t("message_list.task_badge_fallback");
       return `@${label.length > TASK_PILL_MAX_CHARS ? `${label.slice(0, TASK_PILL_MAX_CHARS).trimEnd()}…` : label}`;
     }
   }

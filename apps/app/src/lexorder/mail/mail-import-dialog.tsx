@@ -193,7 +193,7 @@ function EmlPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProps) 
   </section>;
 }
 
-function MailPanel(props: CorrespondenceCaseProps) {
+export function MailImportPanel(props: CorrespondenceCaseProps) {
   const accountSelectId = useId();
   const { mode, setMode, accountId, setAccountId } = useMailViewUi3b(props);
   const accounts = useQuery({ queryKey: mailAccountsKey(props.client), queryFn: ({ signal }) => listMailAccounts(props.client, signal), refetchOnWindowFocus: false });
@@ -232,7 +232,7 @@ export function MailImportDialog(props: CorrespondenceCaseProps) {
     <DialogTrigger render={<Button type="button" size="sm" variant="ghost">{t("lexorder.mail.open")}</Button>} />
     <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-3xl">
       <DialogHeader className="pr-8"><DialogTitle>{t("lexorder.mail.title")}</DialogTitle><DialogDescription>查找邮件、保存原信与附件，或编写邮件草稿。</DialogDescription></DialogHeader>
-      {open && <MailPanel key={props.client.baseUrl + "/" + props.client.credentialScope + "/" + props.workspaceId} {...props}
+      {open && <MailImportPanel key={props.client.baseUrl + "/" + props.client.credentialScope + "/" + props.workspaceId} {...props}
         onOpenFile={entry => { props.onOpenFile(entry); setOpen(false); }} />}
     </DialogContent>
   </Dialog>;

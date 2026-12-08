@@ -24,6 +24,7 @@ import { useTaskMembers } from "../tasks/tasks-queries";
 import { calendarError, calendarKindLabel, formatCalendarDay } from "./calendar-format";
 import { useWorkspace } from "../../shell/workspace-provider";
 import { startCalendarSession } from "./start-calendar-session";
+import { CalendarItemSync } from "@/lexorder/notify/calendar-item-sync";
 
 const UNASSIGNED = "__unassigned__";
 
@@ -74,7 +75,14 @@ export function DeadlineDialog(props: { client: LegalworkServerClient; workspace
   const advanced = Boolean(item && (item.start?.length !== 10 || /(?:RRULE|RDATE)[;:]/i.test(item.ical)));
   const dateChanged = Boolean(item && (day !== item.start?.slice(0, 10) || timeZone !== item.timeZone));
   const needsReason = item?.provenance.kind === "calculated" && dateChanged;
-  const busy = saving || deleting || uploading || starting;
+  const [syncing, setSyncing] = useState(false);
+  const busy = saving || deleting || uploading || starting || syncing;
+  const unsavedChanges = Boolean(item && (title.trim() !== item.title || description !== item.description || dateChanged
+    || status !== item.status || verified !== item.verified || reminder !== originalReminder
+    || (assignee === UNASSIGNED ? null : assignee) !== item.assigneeUserId
+    || source !== originalSource || links !== undefined
+    || JSON.stringify(attachmentPaths) !== JSON.stringify(item.attachmentPaths)
+    || JSON.stringify(sessionIds) !== JSON.stringify(item.sessionIds)));
   const reminderItems = [
     { value: "none", label: t("calendar.reminder_none") }, { value: "0", label: t("calendar.at_start") },
     { value: "60", label: t("calendar.reminder_hour") }, { value: "1440", label: t("calendar.reminder_day") }, { value: "10080", label: t("calendar.reminder_week") },
@@ -172,6 +180,8 @@ export function DeadlineDialog(props: { client: LegalworkServerClient; workspace
           {needsReason && <div className="flex flex-col gap-1.5"><Label htmlFor={ids.reason}>{t("calendar.override_reason")}</Label><Textarea id={ids.reason} required maxLength={4000} rows={2} value={reason} onChange={event => setReason(event.target.value)} /></div>}
           {item && item.provenance.kind !== "manual" && <div className="flex items-center gap-2"><Checkbox id={ids.reviewed} checked={verified} onCheckedChange={setVerified} /><Label htmlFor={ids.reviewed} className="text-xs">{t("calendar.verified")}</Label></div>}
           {item && <CalculationDetails item={item} />}
+          {item && (item.kind === "deadline" || item.kind === "event") && <CalendarItemSync client={client} workspaceId={workspaceId}
+            item={item} disabled={busy || unsavedChanges} unsavedChanges={unsavedChanges} onBusyChange={setSyncing} />}
         </fieldset>
         <DialogFooter className="m-0 shrink-0 border-border/60 bg-muted/20 px-6 py-3.5">
           {item && <Button type="button" variant="ghost" className="sm:mr-auto" disabled={busy} onClick={() => void remove()}>{deleting ? <Loader2 className="animate-spin" /> : <Trash2 />}{t("calendar.delete")}</Button>}

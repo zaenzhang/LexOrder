@@ -1,7 +1,3 @@
-import { BillingPanel } from "@/lexorder/billing/billing-panel-fixui3a";
-import { DeadlineCandidatesPanel } from "@/lexorder/deadlines/deadline-candidates-panel";
-import { ServiceRecordsPanel } from "@/lexorder/sms/service-records-panel";
-import { NotifyAppsMatterPanel } from "@/lexorder/notify/apps-section-fixui3a";
 import { MatterFeedPanel } from "@/lexorder/watch/feed-panel";
 
 import { projectFieldsSchema, type ProjectDetails, type ProjectField } from "@legalwork/types/workspace";
@@ -85,7 +81,6 @@ export function ProjectHome(props: {
   onStartRecording: () => void;
   name: string;
   onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry) => void;
-  onAskSmsAssistant?: (input: { sourceId: string; rawText: string; workspaceId?: string }) => void;
   onBeforeDeleteNote: (entry: LegalworkWorkspaceDirectoryEntry) => boolean;
   onNewSession: (shareRecording: boolean) => void | Promise<void>;
   tasksView: ReactNode;
@@ -261,11 +256,7 @@ export function ProjectHome(props: {
           <UpcomingDeadlines onViewAll={props.onViewAllDeadlines} client={client} workspaceId={workspaceId} projectId={props.projectId} projectName={props.name} />
         </div>
 
-        <DeadlineCandidatesPanel key={workspaceId} client={client} workspaceId={workspaceId} active={props.active} />
-        <ServiceRecordsPanel client={client} workspaceId={workspaceId} />
         <MatterFeedPanel client={client} workspaceId={workspaceId} />
-        <NotifyAppsMatterPanel client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />
-        <BillingPanel key={workspaceId} client={client} workspaceId={workspaceId} />
 
         <ContextMenu>
         <ContextMenuTrigger render={<section aria-label={t("projects.notes")} />}>

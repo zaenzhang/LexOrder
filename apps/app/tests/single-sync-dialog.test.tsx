@@ -6,13 +6,15 @@ const { act, useState } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
 const { createLegalworkServerClient } = await import("../src/app/lib/legalwork-server");
+const { currentLocale, setLocale } = await import("../src/i18n");
 const api = await import("../src/lexorder/notify/apps-client");
 const { SingleMatterSyncDialog } = await import("../src/lexorder/notify/single-sync-dialog");
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
 async function settle() { await new Promise(resolve => setTimeout(resolve, 15)); }
 
-async function fixture(calendarItemId: string) {
+async function fixture(calendarItemId: string, calendarItemRevision?: number) {
+  const originalLocale = currentLocale(); setLocale("zh");
   const preview: AppMatterSyncPreview = { platform: "feishu", workspaceId: "synthetic-case", expectedRevision: 1,
     from: "2026-12-07", through: "2027-01-06", notes: [],
     targets: [{ operation: "event", targetKey: "c".repeat(64), calendarId: "synthetic-calendar", operatorId: "synthetic-operator", assigneeIds: [] }],
@@ -30,10 +32,10 @@ async function fixture(calendarItemId: string) {
     const [error, setError] = useState("");
     return <SingleMatterSyncDialog client={createLegalworkServerClient({ baseUrl: "https://synthetic.invalid" })}
       workspaceId="synthetic-case" input={{ platform: "feishu", expectedRevision: 1 }} open busy={false}
-      calendarItemId={calendarItemId} error={error} onOpenChange={value => closes.push(value)}
+      calendarItemId={calendarItemId} calendarItemRevision={calendarItemRevision} error={error} onOpenChange={value => closes.push(value)}
       onConfirm={async input => { selections.push(input); if (selections.length === 1) { setError("所选事项已更改，请刷新预览。"); return false; } setError(""); return true; }} />;
   }
-  cleanups.push(async () => { await act(async () => { root.unmount(); await settle(); }); cache.clear(); read.mockRestore(); host.remove(); });
+  cleanups.push(async () => { await act(async () => { root.unmount(); await settle(); }); cache.clear(); read.mockRestore(); host.remove(); setLocale(originalLocale); });
   await act(async () => { root.render(<QueryClientProvider client={cache}><Demo /></QueryClientProvider>); await settle(); });
   await act(async () => { await settle(); });
   const confirm = [...document.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "确认同步这一项");
@@ -60,4 +62,12 @@ test("an unavailable calendar item requires a new explicit selection", async () 
   await act(async () => { local.confirm.click(); await settle(); });
   expect(local.selections).toEqual([]);
   expect(local.closes).toEqual([]);
+});
+
+test("a calendar entry cannot confirm a different saved revision", async () => {
+  const local = await fixture("b", 0);
+  expect(local.confirm.disabled).toBe(true);
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain("所选事项已更改");
+  await act(async () => { local.confirm.click(); await settle(); });
+  expect(local.selections).toEqual([]);
 });

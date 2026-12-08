@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 // Development-only real component composition. All API responses and writes are synthetic.
 import { createRoot, type Root } from "react-dom/client";
-import { BrowserRouter, Link, useLocation, useNavigate } from "react-router-dom";
+import { MemoryRouter, Link, useLocation, useNavigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { z } from "zod";
 import { legalResearchProviders } from "@legalwork/types/legal-research";
@@ -16,6 +16,8 @@ import { ExtensionsView, type ExtensionsViewProps } from "@/react-app/domains/se
 import { LegalResourcesDialog } from "@/lexorder/legal-resources-dialog";
 import { OaOperationsPage } from "@/lexorder/oa/oa-operations-page";
 import { setLocale } from "@/i18n";
+import { officialLegalResearchMcpEntries } from "@/app/legal-research-mcp";
+import { WpsAddinSettings } from "@/lexorder/wps-addin-settings";
 import mainland from "../../server/resources/lexorder/research-sources/cn-sources.json";
 import genericOa from "../../server/src/lexorder/oa/mappings/generic-rest.json";
 import "./app/index.css";
@@ -99,7 +101,7 @@ const props: ExtensionsViewProps = {
   canEditPlugins: true, canUseGlobalScope: true, suggestedPlugins: [], onRefresh: noop,
   extensions: { pluginScope: "global", setPluginScope: noop, refreshPlugins: noop, pluginConfigPath: () => null, pluginConfig: () => null, pluginList: () => [], pluginInput: () => "", setPluginInput: noop, pluginStatus: () => null, addPlugin: noop, removePlugin: noop, isPluginInstalledByName: () => false, activePluginGuide: () => null, setActivePluginGuide: noop },
   skillTools: { importedPackages: async () => [], removeImportedPackage: async () => {}, revealSkillsFolder: noop },
-  mcpView: <McpView busy={false} selectedWorkspaceRoot="/synthetic" isRemoteWorkspace={false} mcpServers={[]} mcpStatus={null} mcpStatuses={{}} mcpConnectingName={null} selectedMcp={null} setSelectedMcp={noop} quickConnect={[]} connectMcp={noop} authorizeMcp={noop} logoutMcpAuth={noop} removeMcp={noop} />,
+  mcpView: <McpView busy={false} selectedWorkspaceRoot="/synthetic" isRemoteWorkspace={false} mcpServers={[]} mcpStatus={null} mcpStatuses={{}} mcpConnectingName={null} selectedMcp={null} setSelectedMcp={noop} quickConnect={officialLegalResearchMcpEntries} connectMcp={entry => { requests.push({ method: "MCP_SETUP", path: entry.url ?? "", body: { name: entry.serverName ?? entry.name, oauth: entry.oauth ?? null, hasCredential: Boolean(entry.headers?.Authorization) } }); return Promise.resolve(false); }} authorizeMcp={noop} logoutMcpAuth={noop} removeMcp={noop} />,
 };
 function Preview() {
   const location = useLocation(), navigate = useNavigate(), params = new URLSearchParams(location.search);
@@ -109,8 +111,9 @@ function Preview() {
       <strong>合成设置验收 · 真实组件／模拟 API · 不连接外部平台</strong>
       <Button size="sm" variant="outline" nativeButton={false} render={<Link to="/lexorder-settings-preview.html" />}>集成</Button>
       <Button size="sm" variant="outline" nativeButton={false} render={<Link to="/lexorder-settings-preview.html?view=resources" />}>研究</Button>
+      <Button size="sm" variant="outline" nativeButton={false} render={<Link to="/lexorder-settings-preview.html?view=office" />}>WPS 状态</Button>
     </header>
-    <main className="min-h-0 flex-1">{resources ? <div className="p-6"><LegalResourcesDialog client={client} entry="a3" /></div>
+    <main className="min-h-0 flex-1 overflow-y-auto">{params.get("view") === "office" ? <div className="mx-auto max-w-3xl p-6"><WpsAddinSettings desktop readStatus={async () => ({ platform: "win32", paneBundlePresent: true, listenerRunning: false, taskpaneUrl: null, installation: "unverified", documentConnection: "unverified" })} /></div> : resources ? <div className="p-6"><LegalResourcesDialog client={client} entry="a3" /></div>
       : operations ? <OaOperationsPage client={client} onBack={() => navigate(params.get("returnTo") ?? "/lexorder-settings-preview.html")} />
       : <ExtensionsView {...props} />}</main>
     <Toaster />
@@ -119,4 +122,4 @@ function Preview() {
 const cache = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const root = window.lexorderA3Root ?? createRoot(document.getElementById("root")!);
 window.lexorderA3Root = root;
-root.render(<BrowserRouter><QueryClientProvider client={cache}><PlatformProvider value={{ ...createDefaultPlatform(), openLink: noop }}><TooltipProvider><Preview /></TooltipProvider></PlatformProvider></QueryClientProvider></BrowserRouter>);
+root.render(<MemoryRouter initialEntries={[window.location.pathname + window.location.search]}><QueryClientProvider client={cache}><PlatformProvider value={{ ...createDefaultPlatform(), openLink: noop }}><TooltipProvider><Preview /></TooltipProvider></PlatformProvider></QueryClientProvider></MemoryRouter>);

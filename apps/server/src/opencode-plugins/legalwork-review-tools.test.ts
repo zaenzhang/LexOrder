@@ -10,6 +10,7 @@ const calls: Array<{ path: string; search: string; method: string; body: unknown
 let denied = false;
 let unavailable = false;
 let launchFixture = false;
+let bundledFixture = false;
 let launchFail = false;
 let launchUnreadable = false;
 let selectionFixture: { count: number; status: string; uncertain?: boolean; incomplete?: boolean } | undefined;
@@ -18,11 +19,12 @@ let exportDraft = false;
 let reportFixture = false;
 let reportWrongHash = false;
 let reportLibraryFixture = false;
+let nativeReportFixture = false;
 const server = Bun.serve({ port: 0, async fetch(request) {
   if (request.headers.get("authorization") !== "Bearer fixture-relay") return new Response("", { status: 401 });
   const url = new URL(request.url), path = url.pathname;
   const text = await request.text(); calls.push({ path, search: url.search, method: request.method, body: text ? JSON.parse(text) : undefined });
-  if (path === "/workspaces") return Response.json({ items: [{ id: "project", path: "/project" }, { id: "nested", path: "/project/nested" }] });
+  if (path === "/workspaces") return Response.json({ items: [{ id: "project", path: "/project", contentPath: "/project-files" }, { id: "nested", path: "/project/nested" }] });
   if (denied) return Response.json({ code: "review_mode_conflict", message: "Only JEV accepts typed decisions." }, { status: 422 });
   if (selectionFixture && path.endsWith("/corpus/query")) {
     const args = z.object({ jobId: z.string().optional(), offset: z.number().default(0), paths: z.array(z.string()).optional(), evidencePath: z.string().optional(), evidenceOffset: z.number().default(0) }).parse(text ? JSON.parse(text) : {});
@@ -32,6 +34,12 @@ const server = Bun.serve({ port: 0, async fetch(request) {
     return Response.json({ jobId: id, question: "Which class?", kind: "classification", total: f.count, counts: { [f.uncertain ? "uncertain" : "Customer Agreements"]: f.count }, status: f.status, matching: f.count, results: Array.from({ length: end - args.offset }, (_, index) => ({ path: `room/${String(args.offset + index).padStart(5, "0")}.pdf`, sourceHash: `hash-${args.offset + index}`, chunks: 1, status: f.uncertain ? "uncertain" : "complete", answer: "Customer Agreements", confidence: 1 })), nextOffset: f.incomplete || end === f.count ? null : end });
   }
   if (exportFixture) {
+    if (nativeReportFixture && path.endsWith("/report-evidence")) {
+      if (reportWrongHash) return Response.json({ code: "review_source_changed", message: "Source changed" }, { status: 409 });
+      return Response.json({ documents: [{ document: "room/source.pdf", title: "Source", sourceHash: "hash",
+        passages: [{ page: 2, text: "The company owns its IP." }], verifiedCitations: [{ reviewId: id, revision: 8,
+          documentId: "source", columnKey: "ip", completedAt: 1, citationIndex: 0, page: 2, quote: "The company owns its IP." }] }] });
+    }
     if (reportLibraryFixture && path.endsWith("/library")) return Response.json({ entries: [{ id, version: 2, kind: "set", name: "DD", language: "en", source: "personal", updatedAt: 0,
       columns: [{ key: "ip", label: "IP", kind: "classification", question: "Owns IP?", hint: "", options: ["Yes", "No"] }] }] });
     if (path.endsWith("/files/content")) {
@@ -53,7 +61,7 @@ const server = Bun.serve({ port: 0, async fetch(request) {
     return Response.json(review);
   }
   if (launchFixture) {
-    if (path.endsWith("/library")) return Response.json({ entries: [{ id, version: 2, kind: "set", name: "DD", language: "en", source: "personal", updatedAt: 0,
+    if (path.endsWith("/library")) return Response.json({ entries: [{ id, version: 2, kind: "set", name: "DD", language: "en", source: bundledFixture ? "bundled" : "personal", updatedAt: 0,
       columns: [{ key: "ip", label: "IP", kind: "classification", question: "Does {{target}} own the IP?", hint: "As of {{review_date}}", options: ["Yes", "No"] }] }] });
     if (path.endsWith("/start") && launchFail) return Response.json({ code: "busy" }, { status: 409 });
     if (path.endsWith("/start") && launchUnreadable) return new Response("unreadable response");
@@ -64,7 +72,7 @@ const server = Bun.serve({ port: 0, async fetch(request) {
 } });
 process.env.LEGALWORK_SERVER_URL = server.url.origin; process.env.LEGALWORK_SERVER_TOKEN = "fixture-relay";
 const plugin = await LegalWorkReviewTools();
-beforeEach(() => { calls.length = 0; denied = false; unavailable = false; launchFixture = false; launchFail = false; launchUnreadable = false; selectionFixture = undefined; exportFixture = false; exportDraft = false; reportFixture = false; reportWrongHash = false; reportLibraryFixture = false; });
+beforeEach(() => { calls.length = 0; denied = false; unavailable = false; launchFixture = false; bundledFixture = false; launchFail = false; launchUnreadable = false; selectionFixture = undefined; exportFixture = false; exportDraft = false; reportFixture = false; reportWrongHash = false; reportLibraryFixture = false; nativeReportFixture = false; });
 afterAll(() => { server.stop(true); if (originalUrl === undefined) delete process.env.LEGALWORK_SERVER_URL; else process.env.LEGALWORK_SERVER_URL = originalUrl; if (originalToken === undefined) delete process.env.LEGALWORK_SERVER_TOKEN; else process.env.LEGALWORK_SERVER_TOKEN = originalToken; });
 const context = { directory: "/project", sessionID: "parent" };
 const id = "8d421fb4-3f23-49e3-a5a2-01a2f3cd9911";
@@ -97,7 +105,7 @@ test("one preparation exports full review data, measured draft fields and origin
   expect(result).toMatchObject({ ok: true, documents: 1, cells: 1, openCells: 0, draft: "reports/dd-report-data/draft.json" });
   expect(JSON.stringify(result)).not.toContain("The company owns");
   const writes = calls.filter(call => call.path.endsWith("/files/content") && call.method === "POST");
-  expect(writes).toHaveLength(9);
+  expect(writes).toHaveLength(10);
   expect(JSON.parse(z.object({ content: z.string() }).parse(writes.at(-1)?.body).content)).toMatchObject({ measuredFields: { reviewed_files: 1 }, cells: 1 });
   const classFile = writes.find(call => z.object({ path: z.string() }).parse(call.body).path.endsWith("class-1.txt"));
   expect(z.object({ content: z.string() }).parse(classFile?.body).content).toContain("Page 2:\nThe company owns its IP.");
@@ -113,6 +121,23 @@ test("report preparation preserves open cells and rejects mismatched evidence be
   expect(calls.some(call => call.method === "POST")).toBe(false);
   await expect(plugin.tool.legalwork_review_report_prepare.execute({ ...input, reviewIds: [id,id] }, context)).rejects.toThrow();
   await expect(plugin.tool.legalwork_review_report_prepare.execute({ ...input, outputPrefix: "reports/../room" }, context)).rejects.toThrow();
+});
+
+test("a native small-review report needs no corpus job, pins revisions and returns separate helper roots", async () => {
+  exportFixture = true; reportFixture = true; nativeReportFixture = true;
+  const result = JSON.parse(await plugin.tool.legalwork_review_report_prepare.execute({ reviewIds: [id], templateFields: "template-fields.json" }, context));
+  expect(result).toMatchObject({ ok: true, documents: 1, cells: 1, openCells: 0, projectRoot: "/project-files", supportRoot: "/project" });
+  expect(calls.find(call => call.path.endsWith("/report-evidence"))?.body).toEqual({ reviews: [{ id, revision: 8 }] });
+  expect(calls.some(call => /corpus|\/start$/.test(call.path))).toBe(false);
+  const writes = calls.filter(call => call.path.endsWith("/files/content") && call.method === "POST").map(call => z.object({ path: z.string(), content: z.string() }).parse(call.body));
+  expect(writes.find(file => file.path.endsWith("class-1.txt"))?.content).toContain("Page 2:\nThe company owns its IP.");
+  expect(JSON.parse(writes.find(file => /evidence\/source-[a-f0-9]{64}\.json$/.test(file.path))!.content)).toMatchObject({
+    document: "room/source.pdf", sourceHash: "hash", verifiedCitations: [{ reviewId: id, revision: 8, columnKey: "ip" }],
+  });
+  expect(JSON.parse(writes.at(-1)!.content)).toMatchObject({ workspaceId: "project", storageRoots: { contentRoot: "/project-files", supportRoot: "/project" } });
+  calls.length = 0; reportWrongHash = true;
+  expect(JSON.parse(await plugin.tool.legalwork_review_report_prepare.execute({ reviewIds: [id] }, context))).toMatchObject({ ok: false, error: { code: "review_source_changed" } });
+  expect(calls.some(call => call.path.endsWith("/files/content") && call.method === "POST")).toBe(false);
 });
 
 test("native report preparation binds renamed reviews through installed library provenance", async () => {
@@ -206,6 +231,21 @@ test("launch copies pinned installed columns and starts immediately without repe
   expect(writes[1]).toMatchObject({ path: `/workspace/project/reviews/${id}/start`, body: { revision: 7, rerun: false, reprocess: false } });
   await plugin.tool.legalwork_review_launch.execute(input, context);
   expect(calls.filter(call => call.path.endsWith("/reviews") && call.method === "POST").map(call => z.object({ requestId: z.string() }).parse(call.body).requestId).every(value => value === z.object({ requestId: z.string() }).parse(writes[0].body).requestId)).toBe(true);
+});
+
+test("uninstalled bundled originals are absent from agent discovery and cannot launch a review", async () => {
+  launchFixture = true; bundledFixture = true;
+  for (const detail of ["summary", "full"]) {
+    const result = JSON.parse(await plugin.tool.legalwork_review_library.execute({ detail }, context));
+    expect(JSON.stringify(result)).not.toContain('"name":"DD"');
+  }
+  const output = JSON.parse(await plugin.tool.legalwork_review_launch.execute({ name: "DD", files: ["room/synthetic.pdf"], libraryId: id, libraryVersion: 2, context: { target: "Synthetic", review_date: "2026-12-07" } }, context));
+  expect(output).toMatchObject({ ok: false, error: { message: expect.stringContaining("not installed") } });
+  expect(calls.some(call => call.method === "POST")).toBe(false);
+  bundledFixture = false;
+  const installed = JSON.parse(await plugin.tool.legalwork_review_launch.execute({ name: "DD", files: ["room/synthetic.pdf"], libraryId: id, libraryVersion: 2, context: { target: "Synthetic", review_date: "2026-12-07" } }, context));
+  expect(installed.review.status).toBe("running");
+  expect(calls.filter(call => call.method === "POST")).toHaveLength(2);
 });
 test("launch rejects changed sets or missing context before creating, and retains IDs after a failed start", async () => {
   launchFixture = true;

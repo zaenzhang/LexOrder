@@ -1,7 +1,13 @@
 import { useId, useState } from "react";
+import { resolveContentApplicability, type ContentApplicability, type ContentJurisdictionFilter } from "@legalwork/types/content-applicability";
+import { ContentApplicabilityFilter, ContentApplicabilityNote } from "@/lexorder/library-applicability";
+import { useContentLibraryApplicability } from "@/lexorder/library-applicability-context";
+import { reviewPackInstallHint } from "@/lexorder/review-pack-import";
+import { ReviewApplicabilityFields } from "./review-applicability-fields";
+import { classifyReviewLibrary, reviewPromptScopes } from "./review-applicability";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowLeft, ArrowUp, BookOpen, ChevronDown, Loader2, Plus, Search, Trash2 } from "lucide-react";
-import { SaveReviewLibrarySchema, reviewLibraryKind, reviewLibraryPrompts, type ReviewColumn, type ReviewLibraryEntry } from "@legalwork/types/reviews";
+import { SaveReviewLibrarySchema, reviewLibraryKind, type ReviewColumn, type ReviewLibraryEntry } from "@legalwork/types/reviews";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -27,6 +33,11 @@ export function ReviewLibraryEditor({ client, workspaceId, entry, kind: requeste
   const [name, setName] = useState(entry?.name ?? "");
   const [description, setDescription] = useState(entry?.description ?? "");
   const [tags, setTags] = useState(entry?.tags.join(", ") ?? "");
+  const [applicability, setApplicability] = useState<ContentApplicability | undefined>(entry?.applicability);
+  const [applicabilityStatement, setApplicabilityStatement] = useState(entry?.applicabilityStatement ?? "");
+  const parentScope = useContentLibraryApplicability();
+  const [libraryScope, setLibraryScope] = useState<ContentJurisdictionFilter>(() => parentScope?.filter ?? "all");
+  const declaredScope = applicability ?? resolveContentApplicability({ tags: tags.split(",").map(tag => tag.trim()).filter(Boolean) });
   const [details, setDetails] = useState(false);
   const [columns, setColumns] = useState(() => entry?.columns ?? [emptyColumn()]);
   const [selected, setSelected] = useState(Math.max(0, entry?.columns.findIndex(column => column.key === initialColumnKey) ?? 0));
@@ -37,10 +48,11 @@ export function ReviewLibraryEditor({ client, workspaceId, entry, kind: requeste
     setColumns(current => current.map((item, index) => index === selected ? { ...item, ...value } : item));
     if (!isSet && value.label !== undefined) setName(value.label);
   };
-  const input = { ...(personal ? { id: entry.id, version: entry.version } : {}), kind, language, name, description, tags: tags.split(",").map(tag => tag.trim()).filter(Boolean), columns: columns.map(column => ({ ...column, options: column.kind === "classification" || column.kind === "multi_select" ? column.options : [] })) };
+  const input = { ...(personal ? { id: entry.id, version: entry.version } : {}), kind, language, name, description, applicability, applicabilityStatement, tags: tags.split(",").map(tag => tag.trim()).filter(Boolean), columns: columns.map(column => ({ ...column, options: column.kind === "classification" || column.kind === "multi_select" ? column.options : [] })) };
   const queryClient = useQueryClient();
-  const library = useQuery({ queryKey: ["review-library", workspaceId, contentLocale()], queryFn: () => client.reviewLibrary(workspaceId, contentLocale()), enabled: isSet && picking });
-  const available = reviewLibraryPrompts(library.data?.entries ?? []).filter(item => `${item.column.label} ${item.column.question}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+  const library = useQuery({ queryKey: ["review-library", client.baseUrl, client.credentialScope, workspaceId, contentLocale()], queryFn: () => client.reviewLibrary(workspaceId, contentLocale()), enabled: isSet && picking });
+  const classified = classifyReviewLibrary(library.data?.entries ?? [], search, libraryScope);
+  const available = classified.prompts;
   const save = useMutation({ mutationFn: () => client.saveReviewLibrary(workspaceId, SaveReviewLibrarySchema.parse(input)), onSuccess: async () => {
     await queryClient.invalidateQueries({ queryKey: ["review-library"] }); onClose();
   } });
@@ -60,6 +72,7 @@ export function ReviewLibraryEditor({ client, workspaceId, entry, kind: requeste
     <CollapsibleContent className="space-y-4 pt-3">
       <Field className="gap-1.5"><FieldLabel htmlFor={`${id}-description`}>{t("review.description")}</FieldLabel><Textarea id={`${id}-description`} disabled={save.isPending} rows={2} value={description} maxLength={1500} onChange={event => setDescription(event.target.value)} /></Field>
       <Field className="gap-1.5"><FieldLabel htmlFor={`${id}-tags`}>{t("review.tags")}</FieldLabel><Input id={`${id}-tags`} disabled={save.isPending} value={tags} onChange={event => setTags(event.target.value)} /></Field>
+      <ReviewApplicabilityFields id={id} value={declaredScope} statement={applicabilityStatement} disabled={save.isPending} onChange={setApplicability} onStatementChange={setApplicabilityStatement} />
     </CollapsibleContent>
   </Collapsible>;
   return <Dialog open onOpenChange={open => { if (!open && !save.isPending) onClose(); }}><DialogContent className={cn("flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0", isSet ? "h-[min(760px,calc(100dvh-2rem))] sm:max-w-4xl" : "sm:max-w-xl")}>
@@ -84,8 +97,9 @@ export function ReviewLibraryEditor({ client, workspaceId, entry, kind: requeste
             <Button variant="ghost" size="sm" className="-ml-2" onClick={() => setPicking(false)}><ArrowLeft className="size-4" />{t("review.back_to_prompt")}</Button>
             <h3 className="text-sm font-medium">{t("review.add_existing_prompt")}</h3>
             <div className="relative"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input autoFocus className="pl-9" aria-label={t("review.search_library")} placeholder={t("review.search_library")} value={search} onChange={event => setSearch(event.target.value)} /></div>
+            <ContentApplicabilityFilter value={libraryScope} onChange={setLibraryScope} items={classified.searchedPrompts.map(reviewPromptScopes)} />
             <ReviewError error={library.error} />
-            {library.isPending ? <p className="text-sm text-muted-foreground">{t("review.loading")}</p> : !available.length ? <p className="text-sm text-muted-foreground">{t("review.library_empty")}</p> : <div className="divide-y">{available.map(item => <button key={item.id} type="button" disabled={save.isPending} onClick={() => add(item.column)} className="flex w-full items-center gap-4 py-3 text-left transition-colors hover:bg-muted/30"><span className="min-w-0 flex-1"><span className="block text-sm font-medium">{item.column.label}</span><span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-muted-foreground">{item.column.question}</span></span><Plus className="size-4 shrink-0 text-muted-foreground" /></button>)}</div>}
+            {library.isPending ? <p className="text-sm text-muted-foreground">{t("review.loading")}</p> : !available.length ? <p className="text-sm text-muted-foreground">{t("review.library_empty")}</p> : <div className="divide-y">{available.map(item => <button key={item.id} type="button" disabled={save.isPending || item.entry.source === "bundled"} onClick={() => add({ ...item.column, applicability: reviewPromptScopes(item) })} className="flex w-full items-center gap-4 py-3 text-left transition-colors hover:bg-muted/30"><span className="min-w-0 flex-1"><span className="block text-sm font-medium">{item.column.label}</span><ContentApplicabilityNote value={reviewPromptScopes(item)} />{item.entry.source === "bundled" && <span className="block text-xs text-muted-foreground">{reviewPackInstallHint()}</span>}<span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-muted-foreground">{item.column.question}</span></span><Plus className="size-4 shrink-0 text-muted-foreground" /></button>)}</div>}
           </div> : <>
             <div className="mb-5 flex items-center justify-between gap-3"><span className="text-xs text-muted-foreground">{t("review.prompt_position", { index: selected + 1, count: columns.length })}</span><div className="flex items-center gap-1"><Button variant="ghost" size="icon-sm" disabled={save.isPending || selected === 0} aria-label={t("review.move_up")} onClick={() => move(-1)}><ArrowUp className="size-4" /></Button><Button variant="ghost" size="icon-sm" disabled={save.isPending || selected === columns.length - 1} aria-label={t("review.move_down")} onClick={() => move(1)}><ArrowDown className="size-4" /></Button><Button variant="ghost" size="icon-sm" className="ml-1 text-muted-foreground hover:text-destructive" disabled={save.isPending || columns.length === 1} aria-label={t("review.remove")} onClick={() => { setColumns(columns.filter((_, index) => index !== selected)); setSelected(Math.min(selected, columns.length - 2)); }}><Trash2 className="size-4" /></Button></div></div>
             <ReviewPromptFields key={column.key} column={column} disabled={save.isPending} onChange={update} />

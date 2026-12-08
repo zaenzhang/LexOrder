@@ -9,10 +9,11 @@ import type { ServerConfig } from "../types.js";
 import { ReviewLibraryEntrySchema, SaveReviewLibrarySchema, reviewLibraryKind, type ReviewLibraryEntry } from "./schema.js";
 
 /** A prompt set as the firm's Team library carries it (payload `set`). */
-export const SharedReviewSetSchema = SaveReviewLibrarySchema.pick({ name: true, description: true, tags: true, language: true, columns: true });
+export const SharedReviewSetSchema = SaveReviewLibrarySchema.pick({ name: true, description: true, tags: true, language: true, columns: true, applicability: true, applicabilityStatement: true });
 import { atomicJson, missing, readJson, serialized } from "./storage.js";
 
 import { builtinReviewLibrary } from "./builtin-library.js";
+import { bundledReviewLibrary } from "../lexorder/review-pack-catalog.js";
 export { builtinReviewLibrary } from "./builtin-library.js";
 
 export class ReviewLibrary {
@@ -26,7 +27,7 @@ export class ReviewLibrary {
     try { return await readJson(await this.path(), z.array(ReviewLibraryEntrySchema)); }
     catch (error) { if (missing(error)) return []; throw error; }
   }
-  async list(language: "en" | "de") { return [...builtinReviewLibrary(language), ...await this.firm(), ...await this.personal()]; }
+  async list(language: "en" | "de") { return [...builtinReviewLibrary(language), ...await bundledReviewLibrary(), ...await this.firm(), ...await this.personal()]; }
   /** The firm's prompt sets (firm-hub.ts): its own, like the built-in ones, customized only as a copy. */
   private async firm(): Promise<ReviewLibraryEntry[]> {
     return (await firmHubPromptSets(this.config)).flatMap(({ id, version, payload }) => {
@@ -48,7 +49,10 @@ export class ReviewLibrary {
       if (existing && existing.version !== input.version) throw new ApiError(409, "review_library_conflict", "This saved prompt has changed. Reload it before saving.");
       const kind = input.kind ?? (existing ? reviewLibraryKind(existing) : reviewLibraryKind(input));
       if (kind === "prompt" && input.columns.length !== 1) throw new ApiError(400, "review_library_kind", "A prompt contains one column. Save multiple columns as a set.");
-      return this.write(entries, existing, { ...input, kind, hubItemId: existing?.hubItemId });
+      return this.write(entries, existing, { ...input, kind, hubItemId: existing?.hubItemId,
+        applicability: input.applicability === undefined ? existing?.applicability : input.applicability,
+        applicabilityStatement: input.applicabilityStatement === undefined ? existing?.applicabilityStatement : input.applicabilityStatement,
+      });
     });
   }
   /** A set from the firm's Team library (its payload), as the user's own copy; installed again, that copy is updated. */
@@ -65,7 +69,7 @@ export class ReviewLibrary {
   }
   private async write(entries: ReviewLibraryEntry[], existing: ReviewLibraryEntry | undefined, input: Omit<ReviewLibraryEntry, "id" | "version" | "source" | "updatedAt">) {
     const id = existing?.id ?? randomUUID(), version = (existing?.version ?? 0) + 1;
-    const entry: ReviewLibraryEntry = { ...input, id, version, source: "personal", updatedAt: Date.now(), columns: input.columns.map(column => ({ ...column, libraryId: id, libraryVersion: version, libraryColumnKey: column.key })) };
+    const entry: ReviewLibraryEntry = { ...input, id, version, source: "personal", updatedAt: Date.now(), columns: input.columns.map(column => ({ ...column, applicability: column.applicability ?? input.applicability, libraryId: id, libraryVersion: version, libraryColumnKey: column.key })) };
     await atomicJson(await this.path(), [...entries.filter(item => item.id !== id), entry]);
     return entry;
   }

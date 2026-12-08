@@ -1,4 +1,6 @@
 import { readdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { skillContentApplicability, skillContentFingerprintText } from "../content-applicability.js";
 import { join } from "node:path";
 import { readInstalledCloudPlugins } from "../cloud-plugins.js";
 import { ApiError } from "../errors.js";
@@ -9,7 +11,7 @@ import { GLOBAL_MCP_ID } from "../runtime-opencode-config-store.js";
 import { listSkills } from "../skills.js";
 import type { ServerConfig, WorkspaceInfo } from "../types.js";
 import { validateSkillName } from "../validators.js";
-import { lexorderResources } from "./resources.js";
+import { jurisdictionProvider } from "./jurisdiction-provider.js";
 import type { LexorderContentScope, LexorderSkillCatalogEntry, LexorderSkillInstall } from "./content-catalog-schema.js";
 
 const catalogId = (name: string) => `lexorder:catalog:${name}`;
@@ -22,9 +24,30 @@ async function libraryState(config: ServerConfig, workspace: WorkspaceInfo, scop
   return { installed: installed.plugins, skills };
 }
 
-async function bundledSkill(workspace: WorkspaceInfo, name: string, scope: LexorderContentScope) {
+async function bundledSkillDirectories() {
+  const resources = await jurisdictionProvider.forSelection([], true);
+  const roots = [...new Set(jurisdictionProvider.resources(resources, "skills").map(item => item.path))];
+  const entries = (await Promise.all(roots.map(async root =>
+    (await readdir(root, { withFileTypes: true })).filter(entry => entry.isDirectory())
+      .map(entry => ({ name: entry.name, directory: join(root, entry.name) })),
+  ))).flat().sort((a, b) => a.name.localeCompare(b.name));
+  const names = new Set<string>();
+  for (const entry of entries) {
+    if (names.has(entry.name)) throw new ApiError(500, "lexorder_skill_duplicate",
+      "不同地区的随包内容使用了相同标识，请为每份原件设置独立的技能或工作流标识。");
+    names.add(entry.name);
+  }
+  return entries;
+}
+
+async function bundledSkill(
+  workspace: WorkspaceInfo, name: string, scope: LexorderContentScope,
+  entries?: Awaited<ReturnType<typeof bundledSkillDirectories>>,
+) {
   validateSkillName(name);
-  const files = await readPluginFolder(join(lexorderResources(), "skills", name));
+  const source = (entries ?? await bundledSkillDirectories()).find(entry => entry.name === name);
+  if (!source) throw new ApiError(404, "lexorder_skill_not_found", "找不到这项随包技能或工作流。");
+  const files = await readPluginFolder(source.directory);
   const launcher = files.get("SKILL.md");
   if (!launcher) throw new ApiError(404, "lexorder_skill_not_found", "找不到这项随包技能或工作流。");
   const content = Buffer.from(launcher.bytes).toString("utf8");
@@ -33,12 +56,14 @@ async function bundledSkill(workspace: WorkspaceInfo, name: string, scope: Lexor
   const kind: "skill" | "workflow" = data.kind === "workflow" || name.startsWith("workflow-") ? "workflow" : "skill";
   const title = body.match(/^# (.+)$/m)?.[1]?.trim() || name;
   const plan = planCreatedPlugin(files, workspace.path, catalogId(name), scope);
-  return { name, title, description: data.description, kind, content, plan };
+  const contentDigest = createHash("sha256").update(skillContentFingerprintText(data.description, body)).digest("hex");
+  const tags = Array.isArray(data.tags) ? data.tags.filter((tag): tag is string => typeof tag === "string") : [];
+  return { name, title, description: data.description, kind, content, plan, contentDigest, tags, applicability: skillContentApplicability({ applicability: data.applicability, contentDigest }) };
 }
 
 async function catalogEntry(workspace: WorkspaceInfo, source: Awaited<ReturnType<typeof bundledSkill>>, scope: LexorderContentScope, state: Awaited<ReturnType<typeof libraryState>>): Promise<LexorderSkillCatalogEntry> {
   const installed = state.installed[catalogId(source.name)];
-  const base = { name: source.name, title: source.title, description: source.description, kind: source.kind, content: source.content, version: source.plan.preview.digest };
+  const base = { name: source.name, title: source.title, description: source.description, kind: source.kind, content: source.content, version: source.plan.preview.digest, contentDigest: source.contentDigest, applicability: source.applicability, tags: source.tags };
   if (installed) {
     let modified = false;
     try { await assertPluginUnmodified(workspace.path, installed, scope === "global"); }
@@ -53,9 +78,10 @@ async function catalogEntry(workspace: WorkspaceInfo, source: Awaited<ReturnType
 
 /** Read the shipped originals without copying them into the user's library. */
 export async function listLexorderSkillCatalog(config: ServerConfig, workspace: WorkspaceInfo, scope: LexorderContentScope) {
-  const names = (await readdir(join(lexorderResources(), "skills"), { withFileTypes: true })).filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+  const entries = await bundledSkillDirectories();
   const state = await libraryState(config, workspace, scope);
-  const items = await Promise.all(names.map(async name => catalogEntry(workspace, await bundledSkill(workspace, name, scope), scope, state)));
+  const items = await Promise.all(entries.map(async entry =>
+    catalogEntry(workspace, await bundledSkill(workspace, entry.name, scope, entries), scope, state)));
   return { scope, items };
 }
 

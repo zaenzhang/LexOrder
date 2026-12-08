@@ -13,7 +13,7 @@ import { rememberTaskSessionReturn, taskSessionReturnKey, useTaskSessionReturn, 
 import { saveTaskSessionAssociation } from "../src/react-app/domains/tasks/task-session-association";
 import { workspaceViewRoute, projectViewFromPath } from "../src/react-app/shell/workspace-routes";
 import { setLocale } from "../src/i18n";
-import { CaseToolsNativeTaskScene } from "./fixtures/case-tools-native-task";
+import { CaseToolsNativeTaskScene, nativeTaskFixture } from "./fixtures/case-tools-native-task";
 import { TooltipProvider } from "../src/components/ui/tooltip";
 import { defaultBackOfficeModel } from "@legalwork/types/back-office";
 import { calendarValueDay } from "../src/react-app/domains/calendar/calendar-format";
@@ -148,12 +148,13 @@ test("real suggestion cards retain general prompts and share six tools with the 
   await act(async () => tool.click());
   expect(useCaseTools.getState().request?.context.projectId).toBe("case-a");
   expect(useCaseTools.getState().request?.tool).toBe("evidence");
-  const general = host.querySelectorAll<HTMLButtonElement>(".lw-task-card")[6];
+  expect(host.querySelectorAll<HTMLButtonElement>(".lw-task-card")[0]?.textContent).toContain("表格审阅");
+  const general = host.querySelectorAll<HTMLButtonElement>(".lw-task-card")[0];
   if (!general) throw new Error("Missing original general suggestion");
   await act(async () => general.click());
   expect(prompts).toHaveLength(1);
   await act(async () => root.render(<CaseToolCards context={{ projectId: "case-a" }} directory />));
-  expect([...host.querySelectorAll(".case-tool-grid")].map(grid => grid.children.length)).toEqual([3, 2, 1]);
+  expect([...host.querySelectorAll(".case-tool-grid")].map(grid => grid.children.length)).toEqual([3, 3, 1]);
   expect(projectViewFromPath(workspaceViewRoute("case-a", "tools"))).toBe("tools");
 });
 
@@ -163,7 +164,9 @@ test("the native task detail opens both run histories and returns selection and 
   const root = createRoot(host);
   const cache = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   const directory = spyOn(client, "backOffice").mockResolvedValue({ scope: "local", model: defaultBackOfficeModel(), records: [], views: [], permissions: { userId: "synthetic", model: true, edit: true, finance: true }, sync: { enabled: false, cursor: 0, pending: 0, error: null } });
-  cleanups.push(async () => { await act(async () => root.unmount()); cache.clear(); directory.mockRestore(); host.remove(); });
+  const taskRead = spyOn(client, "getTask").mockResolvedValue({ task: nativeTaskFixture, submission: null, notes: [], conflicts: [] });
+  const runRead = spyOn(client, "getTaskRunForSession").mockResolvedValue({ run: null });
+  cleanups.push(async () => { await act(async () => root.unmount()); cache.clear(); directory.mockRestore(); taskRead.mockRestore(); runRead.mockRestore(); host.remove(); });
   await act(async () => root.render(<MemoryRouter initialEntries={["/native-task"]}><QueryClientProvider client={cache}><TooltipProvider><CaseToolsNativeTaskScene client={client} /></TooltipProvider></QueryClientProvider></MemoryRouter>));
   for (const index of [0, 1]) {
     const buttons = [...host.querySelectorAll<HTMLButtonElement>("li button")].filter(button => button.textContent?.includes("打开运行记录"));
@@ -171,6 +174,7 @@ test("the native task detail opens both run histories and returns selection and 
     const button = buttons[index];
     if (!button) throw new Error("Missing native history run");
     await act(async () => button.click());
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 15)); });
     expect(host.textContent).toContain(index === 0 ? "synthetic-run-2" : "synthetic-run-1");
     const back = [...host.querySelectorAll<HTMLButtonElement>("button")].find(value => value.textContent?.includes("返回原任务"));
     if (!back) throw new Error("Missing original task return");

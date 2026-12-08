@@ -3,7 +3,7 @@ import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { useId, useState } from "react";
 import { FolderOpen, FolderPlus, Loader2, X } from "lucide-react";
 
-import { contentLocale, t } from "@/i18n";
+import { currentLocale, t } from "@/i18n";
 import { Page, PageTitlebarRegion } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -85,7 +85,7 @@ export function WelcomePage(props: WelcomePageProps) {
                 name: name.trim(),
                 templateId,
                 legalContext: legalContext.choice,
-                templateLanguage: contentLocale(),
+                templateLanguage: currentLocale(),
                 folderMode: folder.trim() ? "selected" : "default",
                 ...(folder.trim() ? { folderPath: folder.trim() } : {}),
               });

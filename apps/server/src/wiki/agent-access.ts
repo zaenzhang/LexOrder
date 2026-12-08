@@ -182,9 +182,7 @@ async function inheritedOrigin(config: ServerConfig, access: RuntimeAccess, sess
 function narrowWikiPath(method: string, pathname: string): boolean {
   if (method === "GET" && pathname === "/lexorder/deadline/rules") return true;
   if (method === "POST" && /^\/lexorder\/calc\/(?:court-fee|late-interest)$/.test(pathname)) return true;
-  if (method === "GET" && pathname === "/lexorder/research-sources") return true;
   if (method === "GET" && ["/lexorder/arbitration-institutions", "/lexorder/legal-glossary"].includes(pathname)) return true;
-  if (method === "POST" && /^\/lexorder\/statutes\/(?:get|verify)$/.test(pathname)) return true;
   if (method === "POST" && /^\/assistant\/(?:delegate|follow-up|session-control|timekeeping-chat|save-report|scratchpad|briefing)$/.test(pathname)) return true;
   // Recording reads inherit the authenticated session's scope. The library
   // routes separately require owner access, including after a scope downgrade.
@@ -271,7 +269,8 @@ function workspaceToolPath(method: string, pathname: string): string | null {
     if (["redaction/preview", "redaction/apply", "redaction/restore"].includes(route))
       return method === "POST" ? decodeURIComponent(lexorder[1]) : null;
     const allowed = /^(?:legal-context|matter-facts|evidence)$/.test(route) ? method === "GET" || method === "PUT"
-      : /^(?:document-templates|drafting-lookups|review-packs|ledger)$/.test(route) ? method === "GET"
+      : /^(?:document-templates|drafting-lookups|review-packs|ledger|jurisdiction-resources|research-sources|resource-catalog)$/.test(route) ? method === "GET"
+      : /^statutes\/(?:get|verify)$/.test(route) ? method === "POST"
       : route === "service-records" ? method === "GET" || method === "POST"
       : /^(?:evidence\/export|document-draft|document-markdown|document-restyle|review-packs\/import|sms\/parse|express\/track|sessions\/[^/]+\/cite-check)$/.test(route) && method === "POST";
     return allowed ? decodeURIComponent(lexorder[1]) : null;

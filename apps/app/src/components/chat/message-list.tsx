@@ -135,7 +135,7 @@ import { useOpenTargets } from "@/lib/target-provider"
 import { resolveFilePartOpenTarget, resolvePathOpenTarget } from "@/react-app/domains/session/artifacts/open-target"
 import { WORKSPACE_ATTACHMENT_LINK_SOURCE, parseWorkspaceAttachmentLink } from "@/react-app/domains/session/surface/composer/workspace-attachment"
 import { TASK_REFERENCE_SOURCE, parseTaskReference } from "@/react-app/domains/tasks/task-reference"
-import { useTaskRunStore } from "@/react-app/domains/tasks/task-run-store"
+import { useQuery } from "@tanstack/react-query"
 import { LEGALMEMORY_OPEN_EVENT, parseLegalMemoryRef } from "@/components/markdown/legalmemory-ref"
 import { STORAGE_LINK_SOURCE, STORAGE_OPEN_EVENT, parseStorageRefLink, type StorageRef } from "@/components/markdown/storage-ref"
 import { groupMessages, isMessageGroup, getAssistantRenderGroups, groupAssistantToolRuns, hasToolRunTail, getFileTitle, getMediaBadge, getMessageCreated, formatMessageTimestamp, type UIMessageWithIndex, getMessagesText } from "./utils"
@@ -532,7 +532,14 @@ function UserSkillChip(props: { name: string }) {
  *  opens the task in the side panel. */
 function UserTaskChip(props: { taskId: string }) {
   const requestOpenTask = useRequestOpenTask();
-  const title = useTaskRunStore((state) => state.runsByTaskId[props.taskId]?.taskTitle)
+  const { legalworkClient, workspaceId, sessionId } = useMessageList();
+  const task = useQuery({ queryKey: ["task-reference", legalworkClient?.baseUrl, legalworkClient?.credentialScope, workspaceId, sessionId, props.taskId], enabled: Boolean(legalworkClient && workspaceId),
+    queryFn: async () => {
+      if (!legalworkClient) return null;
+      const { run } = await legalworkClient.getTaskRunForSession(workspaceId, sessionId);
+      return run?.taskId === props.taskId ? run.task : (await legalworkClient.getTask(workspaceId, props.taskId)).task;
+    } });
+  const title = task.data?.title;
   return (
     <button
       type="button"

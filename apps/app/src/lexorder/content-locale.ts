@@ -9,7 +9,7 @@ const interfaceLanguages = {
   zh: { contentLanguage: "zh-Hans", showEnglishFallback: true },
 } satisfies Record<Language, { contentLanguage: ContentLanguage; showEnglishFallback: boolean }>;
 
-// Upstream workspace templates, built-in review sets and wiki starters accept en and de.
+// Review sets and wiki starters still accept en and de; metadata templates also support Chinese.
 type UpstreamContentLanguage = "en" | "de";
 const upstreamContentLanguages: Record<ContentLanguage, UpstreamContentLanguage> = {
   en: "en",
@@ -17,14 +17,14 @@ const upstreamContentLanguages: Record<ContentLanguage, UpstreamContentLanguage>
   "zh-Hans": "en",
 };
 type SurfaceContentLanguages = {
-  "project-template": UpstreamContentLanguage;
+  "project-template": ContentLanguage;
   "builtin-review": UpstreamContentLanguage;
   "research-wiki": UpstreamContentLanguage;
   "lexorder-review-pack": "zh-Hans";
 };
 type ContentSurface = keyof SurfaceContentLanguages;
 const contentLanguages: { [Surface in ContentSurface]: Record<ContentLanguage, SurfaceContentLanguages[Surface]> } = {
-  "project-template": upstreamContentLanguages,
+  "project-template": { en: "en", de: "de", "zh-Hans": "zh-Hans" },
   "builtin-review": upstreamContentLanguages,
   "research-wiki": upstreamContentLanguages,
   "lexorder-review-pack": { en: "zh-Hans", de: "zh-Hans", "zh-Hans": "zh-Hans" },

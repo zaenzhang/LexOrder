@@ -94,4 +94,4 @@ checkedOn: 2026-12-06
 
 ---
 
-[上一章：案件台账、今日和案件动态](09-ledger-watch.md) · [总索引](00-index.md) · [下一章：中文录音转写和笔录整理](11-transcription.md)
+[上一章：案件台账与案件动态](09-ledger-watch.md) · [总索引](00-index.md) · [下一章：中文录音转写和笔录整理](11-transcription.md)

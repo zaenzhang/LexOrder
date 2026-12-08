@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
@@ -92,6 +92,41 @@ async function fixture() {
 
 const cnFacts = { ruleId: "civil-judgment-appeal-15d", triggerDate: "2026-09-10" };
 const deFacts = { rule: "de-zpo-period", triggerDate: "2026-09-10", region: "NW", duration: 1, unit: "months", source: "Synthetic confirmed service and period" };
+
+test("the installed procedure profile controls new deadlines while old calculation receipts keep their original values", async () => {
+  const f = await fixture();
+  const calculate = () => f.request("POST", `/workspace/${f.de.id}/calendar/calculate`, { skill: "de-civil-deadlines", input: deFacts });
+  const receipt = DeadlineCalculationSchema.parse((await calculate()).calculation);
+  const store = await calendarStore(f.config);
+  const installed = await mkdtemp(join(root, "profile-"));
+  const directory = join(installed, "lexorder", "jurisdictions");
+  await mkdir(directory, { recursive: true });
+  await writeFile(join(directory, "index.json"), JSON.stringify({
+    schemaVersion: 1, version: "synthetic", profiles: [
+      { jurisdiction: "DE", timeZone: "UTC", resources: {} },
+      { jurisdiction: "cn-mainland", resources: {} },
+    ],
+  }));
+  const previous = Object.getOwnPropertyDescriptor(process, "resourcesPath");
+  try {
+    Object.defineProperty(process, "resourcesPath", { configurable: true, value: installed });
+    await expect(calculate()).rejects.toMatchObject({ status: 422, code: "lexorder_deadline_skill_unavailable" });
+    await expect(f.request("POST", `/lexorder/workspace/${f.cn.id}/deadline/calculate`, cnFacts))
+      .rejects.toMatchObject({ status: 422, code: "lexorder_deadline_skill_unavailable" });
+    await expect(f.request("POST", `/workspace/${f.de.id}/calendar`, {
+      title: "Synthetic saved receipt", start: receipt.deadlineDay, calculationId: receipt.id,
+    })).rejects.toMatchObject({ status: 409, code: "lexorder_deadline_review_required" });
+    expect(store.calculation(f.de.id, receipt.id)).toEqual(receipt);
+    expect(store.list(f.de.id)).toEqual([]);
+    const manual = CalendarItemSchema.parse((await f.request("POST", `/workspace/${f.de.id}/calendar`, {
+      title: "Synthetic manual deadline", start: receipt.deadlineDay,
+    })).item);
+    expect(manual.timeZone).toBe("UTC");
+  } finally {
+    if (previous) Object.defineProperty(process, "resourcesPath", previous);
+    else Reflect.deleteProperty(process, "resourcesPath");
+  }
+});
 
 test("CN desktop and Agent endpoints share the case rules, while a DE case with Chinese governing law retains German procedure", async () => {
   const f = await fixture();

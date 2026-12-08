@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
-import { dirname, extname, join } from "node:path";
+import { dirname, extname } from "node:path";
 import { z } from "zod";
 import { ApiError } from "../../errors.js";
 import { withFileWriteLock } from "../../file-write-lock.js";
@@ -10,32 +10,25 @@ import { writeAigcLabelToDocx } from "../aigc-label/docx.js";
 import { readAigcLabel } from "../aigc-label/readback.js";
 import { isMissingFile, projectLexorderPath, readJson, writeJson } from "../json-store.js";
 import { readMatterFacts } from "../matter/store.js";
-import { readLegalContext } from "../legal-context-store.js";
-import { lexorderResources } from "../resources.js";
-import { applyDocxStyle, DEFAULT_DOCX_STYLE_ID, docxStyleSchema } from "./apply-style.js";
-import { draftFieldSchema, getMissingRequiredFields, renderDocxTemplate, type DraftValues } from "./render.js";
+import { jurisdictionProvider } from "../jurisdiction-provider.js";
+import { JurisdictionResourceSnapshotSchema } from "../resource-catalog-schema.js";
+import { applyDocxStyle, DEFAULT_DOCX_STYLE_ID, documentResourceId } from "./apply-style.js";
+import { getMissingRequiredFields, renderDocxTemplate, type DraftValues } from "./render.js";
+import { listDocumentTemplateResources, loadStyle, loadTemplate, type DraftTemplate } from "./resources.js";
 
-const resourceId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100);
-const styleId = z.enum(["court-common", "gbt9704"]).default(DEFAULT_DOCX_STYLE_ID);
+const styleId = documentResourceId.default(DEFAULT_DOCX_STYLE_ID);
+const resourceVersion = z.string().min(1).max(128).optional();
+const contentVersion = z.string().regex(/^[a-f0-9]{64}$/).optional();
 const fieldValues = z.record(z.string(), z.json());
 const docxByteLimit = 64 * 1024 * 1024;
 const documentFolder = "文书";
 
-const templateSchema = z.object({
-  id: resourceId,
-  title: z.string().min(1),
-  kind: resourceId,
-  variant: z.string().optional(),
-  description: z.string(),
-  status: z.literal("draft"),
-  sources: z.array(z.object({ title: z.string(), article: z.string().optional(), url: z.url() })),
-  notes: z.array(z.string()).optional(),
-  fields: z.array(draftFieldSchema),
-});
-
 export const documentDraftSchema = z.strictObject({
   draftId: z.uuid().transform(value => value.toLowerCase()),
-  templateId: resourceId,
+  templateId: documentResourceId,
+  resourceVersion,
+  templateVersion: contentVersion,
+  styleVersion: contentVersion,
   styleId,
   fields: fieldValues,
   generatedByAi: z.boolean().default(false),
@@ -43,11 +36,11 @@ export const documentDraftSchema = z.strictObject({
 
 export const documentRestyleSchema = z.strictObject({
   sourcePath: z.string().trim().min(1).max(4096),
+  resourceVersion,
+  styleVersion: contentVersion,
   styleId,
 });
 
-type DocumentDraftInput = z.infer<typeof documentDraftSchema>;
-type Template = z.infer<typeof templateSchema>;
 type MatterFacts = Awaited<ReturnType<typeof readMatterFacts>>;
 
 const resultSchema = z.object({
@@ -55,6 +48,9 @@ const resultSchema = z.object({
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
   contentId: z.string().nullable(),
   labelStatus: z.enum(["written", "not-written", "not-applicable"]),
+  resourceSnapshot: JurisdictionResourceSnapshotSchema.optional(),
+  templateVersion: contentVersion,
+  styleVersion: contentVersion,
   message: z.string(),
   warnings: z.array(z.string()),
   fonts: z.object({
@@ -85,25 +81,12 @@ export async function listDocumentDrafts(workspace: WorkspaceRoots) {
   return drafts.sort((a, b) => b.savedAt - a.savedAt);
 }
 
-async function loadTemplate(id: string) {
-  const name = resourceId.parse(id);
-  const template = await readJson(join(lexorderResources(), "templates", name + ".json"));
-  if (template === undefined) throw new ApiError(404, "lexorder_template_missing", "没有找到所选文书模板。");
-  const parsed = templateSchema.parse(template);
-  if (parsed.id !== name) throw new Error("Lexorder template ID does not match its filename.");
-  return parsed;
-}
-
-async function loadStyle(id: "court-common" | "gbt9704") {
-  return docxStyleSchema.parse(await readJson(join(lexorderResources(), "doc-styles", id + ".json")));
-}
-
 const partyFieldRoles = {
   plaintiffs: "plaintiff", defendants: "defendant", thirdParties: "third-party",
   appellants: "appellant", appellees: "appellee", applicants: "applicant", respondents: "respondent",
 } satisfies Record<string, MatterFacts["parties"][number]["role"]>;
 
-function matterPrefill(template: Template, matter: MatterFacts, arbitrationInstitution = "") {
+function matterPrefill(template: DraftTemplate, matter: MatterFacts, arbitrationInstitution = "") {
   const candidates: DraftValues = {
     cause: matter.cause,
     caseNumber: matter.caseNumber,
@@ -121,45 +104,53 @@ function matterPrefill(template: Template, matter: MatterFacts, arbitrationInsti
   }));
 }
 
-/** The resource catalogue and matter picker consume the same validated originals. */
-export async function listDocumentTemplateResources(templateId?: string) {
-  const directory = join(lexorderResources(), "templates");
-  const [files, court, gbt] = await Promise.all([
-    readdir(directory, { withFileTypes: true }), loadStyle("court-common"), loadStyle("gbt9704"),
-  ]);
-  const ids = files.filter(item => item.isFile() && item.name.endsWith(".json"))
-    .map(item => item.name.slice(0, -5)).sort();
-  if (templateId && !ids.includes(templateId)) {
-    throw new ApiError(404, "lexorder_template_missing", "没有找到所选文书模板。");
-  }
-  const templates = await Promise.all((templateId ? [templateId] : ids).map(loadTemplate));
-  const styles = [court, gbt].map(({ id, name }) => ({ id, name }));
-  return { templates, styles };
-}
-
 export async function listDocumentTemplates(workspace: WorkspaceRoots, options?: { templateId?: string; summary?: boolean }) {
-  const { templates, styles } = await listDocumentTemplateResources(options?.templateId);
-  if (options?.summary) {
-    return { templates: templates.map(({ id, title, kind, variant }) => ({ id, title, kind, variant })), styles };
+  const scope = await jurisdictionProvider.forWorkspace(workspace, "procedure");
+  const selection = { resourceVersion: scope.revision, jurisdictions: scope.jurisdictions };
+  const templateDirectory = options?.templateId ? jurisdictionProvider.resourcePath(scope, "templates")
+    : jurisdictionProvider.resources(scope, "templates")[0]?.path;
+  const { templates, styles } = await listDocumentTemplateResources(
+    templateDirectory, jurisdictionProvider.resources(scope, "styles")[0]?.path, options?.templateId,
+  );
+  if (options?.summary || !templates.length) {
+    return { ...selection, templates: templates.map(({ id, title, kind, variant, version }) => ({ id, title, kind, variant, version })), styles };
   }
-  const [matter, legal] = await Promise.all([
-    readMatterFacts(workspace.path),
-    readLegalContext(workspace.path),
-  ]);
-  const institutionName = legal.forumDetails?.kind === "arbitration-institution"
-    ? legal.forumDetails.institutionName ?? "" : "";
+  const matter = await readMatterFacts(workspace.path);
+  const forum = scope.context?.forumDetails;
+  const institutionName = forum?.kind === "arbitration-institution" ? forum.institutionName ?? "" : "";
   return {
+    ...selection,
     templates: templates.map(template => ({ ...template, prefill: matterPrefill(template, matter, institutionName) })),
     styles,
   };
 }
 
-export async function readDraftingLookups() {
-  const root = lexorderResources();
+export async function readDraftingLookups(workspace?: WorkspaceRoots) {
+  const scope = workspace ? await jurisdictionProvider.forWorkspace(workspace, "procedure")
+    : await jurisdictionProvider.forSelection(["cn-mainland"]);
+  async function lookup(kind: "courts" | "causes" | "regions") {
+    const [resource] = jurisdictionProvider.resources(scope, kind);
+    if (!resource) return { [kind]: [] };
+    const data = await readJson(resource.path);
+    if (data === undefined) throw new ApiError(500, "lexorder_lookup_missing", "已登记的案件参考资料缺失。", { kind });
+    return data;
+  }
   const [courts, causes, regions] = await Promise.all(
-    ["courts", "causes", "regions"].map(name => readJson(join(root, name + ".json"))),
+    [lookup("courts"), lookup("causes"), lookup("regions")],
   );
   return { courts, causes, regions };
+}
+
+async function procedureScope(workspace: WorkspaceRoots, expectedVersion?: string) {
+  const scope = await jurisdictionProvider.forWorkspace(workspace, "procedure");
+  requireVersion(expectedVersion, scope.revision);
+  return scope;
+}
+
+function requireVersion(expected: string | undefined, actual: string) {
+  if (expected !== undefined && expected !== actual) {
+    throw new ApiError(409, "lexorder_drafting_scope_changed", "本案程序法域、模板或版式已更新，请刷新文书目录后确认。");
+  }
 }
 
 function sha256(bytes: Uint8Array | string): string {
@@ -167,7 +158,7 @@ function sha256(bytes: Uint8Array | string): string {
 }
 
 // JSON object member order has no effect on a retry.
-function canonicalJson(input: DocumentDraftInput | DraftValues): string {
+function canonicalJson(input: unknown): string {
   return JSON.stringify(input, (_key, value: unknown) => {
     if (!value || typeof value !== "object" || Array.isArray(value)) return value;
     return Object.fromEntries(Object.keys(value).sort().map(key => [key, Reflect.get(value, key)]));
@@ -231,28 +222,29 @@ export async function generateDocumentDraft(workspace: WorkspaceRoots, request: 
       throw new ApiError(409, "lexorder_draft_exists", "案件中已有同名文件或草稿已被修改，请为新草稿分配编号。");
     }
 
-    const [template, style, matter, legal] = await Promise.all([
-      loadTemplate(input.templateId),
-      loadStyle(input.styleId),
-      readMatterFacts(workspace.path),
-      readLegalContext(workspace.path),
+    const scope = await procedureScope(workspace, input.resourceVersion);
+    const templateDirectory = jurisdictionProvider.resourcePath(scope, "templates");
+    const styleDirectory = jurisdictionProvider.resourcePath(scope, "styles");
+    const [{ template, document }, style, matter] = await Promise.all([
+      loadTemplate(templateDirectory, input.templateId), loadStyle(styleDirectory, input.styleId), readMatterFacts(workspace.path),
     ]);
-    const institutionName = legal.forumDetails?.kind === "arbitration-institution"
-      ? legal.forumDetails.institutionName ?? "" : "";
+    requireVersion(input.templateVersion, template.version);
+    requireVersion(input.styleVersion, style.version);
+    const forum = scope.context?.forumDetails;
+    const institutionName = forum?.kind === "arbitration-institution" ? forum.institutionName ?? "" : "";
     const values = { ...matterPrefill(template, matter, institutionName), ...input.fields };
     const missingFields = getMissingRequiredFields(template.fields, values);
     if (missingFields.length) {
       throw new ApiError(422, "lexorder_draft_missing_fields", "请补齐文书必填字段。", { missingFields });
     }
 
-    const templateBytes = await readFile(join(lexorderResources(), "templates", template.id + ".docx"));
-    const contentSnapshotSha256 = sha256(sha256(templateBytes) + canonicalJson(values));
+    const contentSnapshotSha256 = sha256(canonicalJson({ template: template.version, style: style.version, values, resourceVersion: scope.revision }));
     if (receipt && receipt.contentSnapshotSha256 !== contentSnapshotSha256) {
       throw new ApiError(409, "lexorder_draft_inputs_changed", "案件预填信息或模板已经变更，请为新草稿分配编号。");
     }
     let rendered: Uint8Array;
     try {
-      rendered = await renderDocxTemplate(templateBytes, values);
+      rendered = await renderDocxTemplate(document, values);
     } catch (error) {
       throw new ApiError(422, "lexorder_draft_render_failed", error instanceof Error ? error.message : "无法填充文书模板。");
     }
@@ -261,7 +253,8 @@ export async function generateDocumentDraft(workspace: WorkspaceRoots, request: 
     const contentId = input.generatedByAi ? input.draftId : null;
     const { bytes, labelStatus } = markGeneratedDocx(styled.bytes, contentId);
     const result = resultSchema.parse({
-      relativePath, sha256: sha256(bytes), contentId, labelStatus, fonts: styled.fonts,
+      relativePath, sha256: sha256(bytes), contentId, labelStatus, fonts: styled.fonts, resourceSnapshot: jurisdictionProvider.snapshot(scope),
+      templateVersion: template.version, styleVersion: style.version,
       message: input.generatedByAi ? "草稿，待律师复核" : "文书已生成",
       warnings: labelStatus === "not-written" ? ["标识未写入"] : [],
     });
@@ -273,12 +266,14 @@ export async function generateDocumentDraft(workspace: WorkspaceRoots, request: 
 }
 
 export async function restyleDocument(workspace: WorkspaceRoots, request: unknown): Promise<DocumentResult> {
-  const { sourcePath, styleId: selectedStyle } = documentRestyleSchema.parse(request);
+  const { sourcePath, styleId: selectedStyle, resourceVersion, styleVersion } = documentRestyleSchema.parse(request);
   if (extname(sourcePath).toLowerCase() !== ".docx") {
     throw new ApiError(400, "lexorder_docx_type", "请选择扩展名为 .docx 的文书。");
   }
   const source = resolveWorkspaceFile(workspace, sourcePath);
-  const [original, style] = await Promise.all([readDocx(source.path), loadStyle(selectedStyle)]);
+  const scope = await procedureScope(workspace, resourceVersion);
+  const [original, style] = await Promise.all([readDocx(source.path), loadStyle(jurisdictionProvider.resourcePath(scope, "styles"), selectedStyle)]);
+  requireVersion(styleVersion, style.version);
   if (!original) throw new ApiError(404, "lexorder_docx_missing", "在案件文件夹中找不到这份文书。");
 
   let styled: Awaited<ReturnType<typeof applyDocxStyle>>;
@@ -289,7 +284,8 @@ export async function restyleDocument(workspace: WorkspaceRoots, request: unknow
   }
   const relativePath = documentFolder + "/重新排版-" + randomUUID() + ".docx";
   const result = resultSchema.parse({
-    relativePath, sha256: sha256(styled.bytes), contentId: null, labelStatus: "not-applicable",
+    relativePath, sha256: sha256(styled.bytes), contentId: null, labelStatus: "not-applicable", resourceSnapshot: jurisdictionProvider.snapshot(scope),
+    styleVersion: style.version,
     message: "版式已应用", warnings: [], fonts: styled.fonts,
   });
   await saveDocx(workspace, relativePath, styled.bytes);

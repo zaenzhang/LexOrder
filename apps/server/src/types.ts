@@ -291,6 +291,10 @@ export interface McpItem {
 }
 
 export interface SkillItem {
+  title?: string;
+  tags?: string[];
+  applicability?: import("@legalwork/types/content-applicability").ContentApplicability;
+  contentDigest?: string;
   name: string;
   path: string;
   description: string;

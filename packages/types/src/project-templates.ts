@@ -5,7 +5,7 @@ import { z } from "zod";
 import { projectTemplateStrings } from "./project-template-strings.js";
 export { projectTemplateStrings } from "./project-template-strings.js";
 
-type Locale = "en" | "de";
+type Locale = keyof typeof projectTemplateStrings;
 
 
 function t(key: string, locale: Locale): string {
@@ -83,7 +83,7 @@ export function localizedTemplateFields(fields: ProjectField[], locale: Locale =
     const keys = field.id === "status" ? ["status_open", "status_active", "status_waiting", "status_closed"]
       : field.id === "priority" ? ["priority_low", "priority_normal", "priority_high"] : [];
     if (field.labelSource !== "suggested" || !keys.length || field.options?.length !== keys.length) return field;
-    const unchanged = (["en", "de"] satisfies Locale[]).some((language) => keys.every((key, index) => field.options?.[index] === t(`projects.schema.${key}`, language)));
+    const unchanged = (["en", "de", "zh"] satisfies Locale[]).some((language) => keys.every((key, index) => field.options?.[index] === t(`projects.schema.${key}`, language)));
     return unchanged ? { ...field, options: keys.map((key) => t(`projects.schema.${key}`, locale)) } : field;
   });
 }

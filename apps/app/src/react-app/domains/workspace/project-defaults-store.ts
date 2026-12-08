@@ -3,16 +3,16 @@ import { persist } from "zustand/middleware";
 import * as shared from "@legalwork/types/workspace";
 import { emptyProjectFields } from "@legalwork/types/workspace";
 import type { ProjectDetails, ProjectField, ProjectMetadataTemplate } from "@legalwork/types/workspace";
-import { contentLocale } from "@/i18n";
+import { currentLocale } from "@/i18n";
 
 export type { ProjectMetadataTemplate } from "@legalwork/types/workspace";
 export { emptyProjectFields } from "@legalwork/types/workspace";
-export const projectFieldLabel = (field: ProjectField, locale = contentLocale()) => shared.projectFieldLabel(field, locale);
-export const localizedProjectFields = (fields: ProjectField[], locale = contentLocale()) => shared.localizedProjectFields(fields, locale);
-export const localizedTemplateFields = (fields: ProjectField[], locale = contentLocale()) => shared.localizedTemplateFields(fields, locale);
-export const defaultAkteFields = () => shared.defaultAkteFields(contentLocale());
-export const defaultProjectTemplates = () => shared.defaultProjectTemplates(contentLocale());
-export const projectTemplateName = (template: ProjectMetadataTemplate, locale = contentLocale()) => shared.projectTemplateName(template, locale);
+export const projectFieldLabel = (field: ProjectField, locale = currentLocale()) => shared.projectFieldLabel(field, locale);
+export const localizedProjectFields = (fields: ProjectField[], locale = currentLocale()) => shared.localizedProjectFields(fields, locale);
+export const localizedTemplateFields = (fields: ProjectField[], locale = currentLocale()) => shared.localizedTemplateFields(fields, locale);
+export const defaultAkteFields = () => shared.defaultAkteFields(currentLocale());
+export const defaultProjectTemplates = () => shared.defaultProjectTemplates(currentLocale());
+export const projectTemplateName = (template: ProjectMetadataTemplate, locale = currentLocale()) => shared.projectTemplateName(template, locale);
 
 /** Older projects inherit defaults until their first save, including an explicitly empty save. */
 export function withInitialProjectFields(details: ProjectDetails, defaults: ProjectField[]): ProjectDetails {

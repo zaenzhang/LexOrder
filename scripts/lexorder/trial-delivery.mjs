@@ -52,13 +52,19 @@ async function allFiles(directory, prefix = "") {
 }
 
 export async function verifyTrialResourceConfig(repository) {
-  const require = createRequire(path.join(repository, "apps/server/package.json"));
-  const config = require("yaml").parse(await readFile(path.join(repository, "apps/desktop/electron-builder.lexorder.yml"), "utf8"));
-  const sample = config.extraResources.find(entry => entry.to === "lexorder/samples/trial-case");
-  const resources = config.extraResources.find(entry => entry.to === "lexorder");
+  const require = createRequire(new URL("../../apps/server/package.json", import.meta.url));
+  const desktop = path.join(repository, "apps/desktop");
+  const parse = require("yaml").parse;
+  const config = parse(await readFile(path.join(desktop, "electron-builder.lexorder.yml"), "utf8"));
+  if (config.extends !== "./electron-builder.yml") throw new Error("Trial packaging must extend the shared desktop configuration.");
+  const base = parse(await readFile(path.join(desktop, "electron-builder.yml"), "utf8"));
+  // electron-builder concatenates the base and overlay resource arrays.
+  const entries = [...base.extraResources, ...config.extraResources];
+  const samples = entries.filter(entry => entry.to === "lexorder/samples/trial-case");
+  const resources = entries.filter(entry => entry.to === "lexorder");
   if (config.appId !== "com.lexorder.app" || config.productName !== "Lexorder" || config.publish !== null
-    || !resources?.filter?.includes("!samples{,/**/*}")
-    || JSON.stringify(sample?.filter) !== JSON.stringify(trialSampleFiles)) {
+    || resources.length !== 1 || !resources[0].filter?.includes("!samples{,/**/*}")
+    || samples.length !== 1 || JSON.stringify(samples[0].filter) !== JSON.stringify(trialSampleFiles)) {
     throw new Error("Trial identity/resource configuration differs from the fixed delivery contract.");
   }
 }
@@ -104,8 +110,19 @@ async function inspectPackage(repository, output, version, samples, engine) {
   if (JSON.stringify(actualSamples) !== JSON.stringify([...trialSampleFiles].sort())) throw new Error("Packaged sample contains missing or extra files.");
   const packagedSampleDigests = await fileDigests(path.join(resources, "lexorder/samples/trial-case"), actualSamples);
   for (const file of samples) if (packagedSampleDigests[file.path] !== file.sha256) throw new Error(`Packaged sample changed: ${file.path}`);
-  const requiredResources = ["statutes/index.json", "templates", "skills", "review-packs", "research-sources"];
+  const requiredResources = ["jurisdictions/index.json", "statutes/index.json", "templates", "skills", "review-packs", "research-sources"];
   for (const name of requiredResources) await stat(path.join(resources, "lexorder", name));
+  const registry = JSON.parse(await readFile(path.join(resources, "lexorder/jurisdictions/index.json"), "utf8"));
+  const resourceRoot = path.resolve(resources, "lexorder");
+  for (const profile of registry.profiles) {
+    for (const location of Object.values(profile.resources)) {
+      if (typeof location !== "string") throw new Error("Invalid jurisdiction resource location.");
+      const target = path.resolve(resourceRoot, location);
+      const relative = path.relative(resourceRoot, target);
+      if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) throw new Error("Jurisdiction resource is outside the package.");
+      await stat(target);
+    }
+  }
   const engineDirectories = await readdir(path.join(resources, "opencode-engine"));
   if (engineDirectories.length !== 1 || engineDirectories[0] !== engine.manifestSha256) throw new Error("Unexpected engine distribution in package.");
   const engineTargets = await readdir(path.join(resources, "opencode-engine", engine.manifestSha256));
@@ -155,6 +172,17 @@ async function snapshotSource(repository, review, source) {
   return { file: "source-snapshot.zip", sha256: sha256(bytes), includedFiles: manifest.files.length };
 }
 
+export async function trialSourceState(repository) {
+  const gitText = args => execFileSync("git", args, { cwd: repository, encoding: "utf8" }).trim();
+  const source = { branch: gitText(["branch", "--show-current"]), baseCommit: gitText(["rev-parse", "HEAD"]),
+    state: gitText(["status", "--porcelain=v1"]) ? "worktree-changes" : "clean" };
+  try {
+    source.mergeParent = (await readFile(path.resolve(repository, gitText(["rev-parse", "--git-path", "MERGE_HEAD"])), "utf8")).trim();
+    source.state = "pending-merge";
+  } catch (error) { if (error.code !== "ENOENT") throw error; }
+  return source;
+}
+
 export async function assembleTrialDelivery({ repository, output, version, engine, checks, preservedBefore }) {
   const delivery = await mkdtemp(path.join(output, "delivery-staging-")), review = path.join(output, "source-review");
   const samples = await copyTrialSamples(path.join(repository, "apps/server/resources/lexorder/samples/trial-case"), path.join(delivery, "trial-case"));
@@ -163,21 +191,17 @@ export async function assembleTrialDelivery({ repository, output, version, engin
   const installerPath = path.join(output, installer);
   const installerBytes = (await stat(installerPath)).size;
   const installerSha256 = sha256(await readFile(installerPath));
-  const gitText = args => execFileSync("git", args, { cwd: repository, encoding: "utf8" }).trim();
-  const source = { branch: gitText(["branch", "--show-current"]), baseCommit: gitText(["rev-parse", "HEAD"]),
-    mergeParent: gitText(["rev-parse", "MERGE_HEAD"]), state: "pending-uncommitted-merge-and-worktree-changes" };
+  const source = await trialSourceState(repository);
   const preservedAfter = await fileDigests(repository, preservedGeneratedFiles);
   if (JSON.stringify(preservedBefore) !== JSON.stringify(preservedAfter)) throw new Error("Existing generated-file edits changed during build.");
   await writeFile(path.join(review, "package-inspection.json"), json(inspection));
   await writeFile(path.join(review, "typecheck-results.json"), json(checks));
   await writeFile(path.join(review, "preserved-worktree.json"), json({ before: preservedBefore, after: preservedAfter, unchanged: true }));
   await copyFile(path.join(repository, ".cache/lexorder-trial/production-source.json"), path.join(review, "engine-production-source.json"));
-  await copyFile(path.join(repository, ".cache/lexorder-trial/sandbox-source.json"), path.join(review, "sandbox-source.json"));
-  for (const file of ["LW-3T-R1-findings.md", "LW-3T-R2-findings.md", "integration-path-check.json"]) {
-    await copyFile(path.join(repository, "tmp/review-bundles", file), path.join(review, file));
-  }
-  const block = `<!-- trial-artifact:start -->\n\n| 本次产物 | 实际记录 |\n| --- | --- |\n| 版本 | ${version}；Windows x64 NSIS；未签名 |\n| 安装器 | ${installer} |\n| 大小 | ${installerBytes.toLocaleString("en-US")} 字节 |\n| SHA-256 | \`${installerSha256}\` |\n| 交付目录 | \`apps/desktop/dist-electron/lexorder-trial-${version}/delivery/\` |\n| 三端 typecheck | app、server、desktop 均退出 0；记录 source-review/typecheck-results.json 和对应日志 |\n| 封包检查 | 静态通过；${inspection.toolCount} 个助手工具、阶段服务和固定 10 文件样例齐全；未执行应用 |\n| 源码状态 | main@${source.baseCommit} + 待提交合并 ${source.mergeParent} + 工作区修改；未 commit/push |\n\n<!-- trial-artifact:end -->`;
-  for (const relative of ["docs/lexorder/VERIFICATION.md", "docs/lexorder/release.md"]) {
+  await copyFile(path.join(repository, "apps/server/resources/agent-sandbox/runtime/manifest.json"), path.join(review, "sandbox-manifest.json"));
+  const sourceDescription = `${source.branch || "detached"}@${source.baseCommit}；${source.state}${source.mergeParent ? `；合并来源 ${source.mergeParent.replaceAll("\n", ", ")}` : ""}`;
+  const block = `<!-- trial-artifact:start -->\n\n| 本次产物 | 实际记录 |\n| --- | --- |\n| 版本 | ${version}；Windows x64 NSIS；未签名 |\n| 安装器 | ${installer} |\n| 大小 | ${installerBytes.toLocaleString("en-US")} 字节 |\n| SHA-256 | \`${installerSha256}\` |\n| 交付目录 | \`apps/desktop/dist-electron/lexorder-trial-${version}/delivery/\` |\n| 三端 typecheck | app、server、desktop 均退出 0；记录 source-review/typecheck-results.json 和对应日志 |\n| 封包检查 | 静态通过；${inspection.toolCount} 个助手工具、阶段服务和固定 ${trialSampleFiles.length} 文件样例齐全；未执行应用 |\n| 源码状态 | ${sourceDescription}；此命令不提交或推送 |\n\n<!-- trial-artifact:end -->`;
+  for (const relative of ["docs/lexorder/release.md"]) {
     const file = path.join(repository, relative), content = await readFile(file, "utf8");
     if (!content.includes("<!-- trial-artifact:start -->")) throw new Error(`Missing artifact record marker: ${relative}`);
     await writeFile(file, content.replace(/<!-- trial-artifact:start -->[\s\S]*?<!-- trial-artifact:end -->/, block));
@@ -188,7 +212,7 @@ export async function assembleTrialDelivery({ repository, output, version, engin
     signed: false, automaticUpdatesConfigured: false, source, sourceSnapshot: snapshot, engine,
     checked: checks.map(check => ({ command: [check.command, ...check.args].join(" "), exitCode: check.exitCode, log: `../source-review/${check.log}`, logSha256: check.logSha256 })),
     staticInspection: "../source-review/package-inspection.json", sampleManifest: samples,
-    pending: ["开发版普通入口与保存重开", "两轮实际 Word/PDF 页码、书签与逐项对应", "Word/WPS 整篇渲染及编辑", "替换来源和界面竞态操作", "干净 Windows 安装启动、隔离及实际更新行为", "P2/P4/P5/P5C/P6 GUI、外部服务及法律内容验收"],
+    pending: ["本安装版普通入口与保存重开", "两轮实际 Word/PDF 页码、书签与逐项对应", "Word/WPS 整篇渲染及编辑", "替换来源和界面竞态操作", "干净 Windows 安装启动、隔离及实际更新行为", "本安装版业务界面、外部服务及法律内容验收"],
     testsRun: false, uploaded: false, builtAt: new Date().toISOString() };
   // A later cleanup can remove the builder's intermediate installer copy.
   await copyFile(installerPath, path.join(delivery, installer));

@@ -1,9 +1,6 @@
 import type { WorkspaceInfo } from "../types.js";
-import { readLegalContext } from "../lexorder/legal-context-store.js";
-import { normalizeJurisdictionCode } from "../lexorder/multi-jurisdiction-schema.js";
+import { jurisdictionProvider } from "../lexorder/jurisdiction-provider.js";
 import { ApiError } from "../errors.js";
-import { CN_DEADLINE_TIME_ZONE } from "../lexorder/schema.js";
-import { DEADLINE_SKILLS } from "./deadline-rules.js";
 import { parseCalendar } from "./ical.js";
 import { DEFAULT_CALENDAR_TIME_ZONE } from "./schema.js";
 
@@ -11,10 +8,8 @@ import { DEFAULT_CALENDAR_TIME_ZONE } from "./schema.js";
 export async function calendarDefaultTimeZone(
   workspace?: Pick<WorkspaceInfo, "path">, purpose: "ordinary" | "deadline" = "ordinary",
 ): Promise<string> {
-  const context = workspace ? await readLegalContext(workspace.path) : null;
-  const forum = context?.forum ? normalizeJurisdictionCode(context.forum) : null;
-  const fixedZone = forum === "cn-mainland" ? CN_DEADLINE_TIME_ZONE : forum === "cn-hk" ? "Asia/Hong_Kong"
-    : DEADLINE_SKILLS.find(skill => skill.jurisdiction === forum)?.timeZone;
+  const procedure = workspace ? await jurisdictionProvider.forWorkspace(workspace, "procedure") : null;
+  const fixedZone = procedure?.profiles[0]?.timeZone;
   if (fixedZone) return fixedZone;
   if (purpose === "deadline") throw new ApiError(422, "calendar_court_timezone_required",
     "本案资料不能确定唯一的法院时区。请为这条法律期限明确选择适用法院的 IANA 时区后再登记或导入。", { missingFacts: ["适用法院的 IANA 时区"] });

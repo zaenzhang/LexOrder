@@ -3,8 +3,10 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { readCorrespondenceImport, sha256 } from "../mail/materials.js";
-import { importWechat } from "./import.js";
+import { listWechatImports, readCorrespondenceImport, sha256 } from "../mail/materials.js";
+import { importWechat, reextractWechat } from "./import.js";
+import { OcrService } from "../../ocr/service.js";
+import type { OcrEngine } from "../../ocr/types.js";
 
 const temporary: string[] = [];
 afterEach(async () => {
@@ -156,4 +158,57 @@ test("a failed transcript renderer preserves originals and usable HTML/Markdown 
   expect(html).toContain("&lt;script&gt;synthetic-marker&lt;/script&gt;");
   expect(html).not.toContain("<script>synthetic-marker</script>");
   expect(await readFile(join(current.contentPath, result.transcriptPath), "utf8")).toContain("synthetic-marker");
+});
+
+const screenshot = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0uUAAAAASUVORK5CYII=", "base64");
+
+test("missing OCR can be retried on the same originals without replacing checked text or lawyer edits", async () => {
+  const current = await workspace();
+  const previous = await importWechat(current, { title: "合成多来源截图", files: [
+    { name: "feishu.png", base64: screenshot.toString("base64") },
+    { name: "wechat.png", base64: screenshot.toString("base64"), ocrText: "合成乙 2026-12-07 09:00 +00:00: 已核对文字" },
+  ] });
+  expect(previous.records.map(record => record.needsOcr)).toEqual([true, false]);
+  await writeFile(join(current.contentPath, previous.transcriptPath), "合成律师已核对的旧整理稿\n");
+  let recognitions = 0;
+  const engine: OcrEngine = {
+    info: { id: "synthetic", label: "Synthetic OCR", model: "synthetic", execution: "local", languages: ["de"], regions: false, warnings: [] },
+    async recognize(page, context) {
+      recognitions++;
+      expect(context.languages).toEqual(["de"]);
+      expect(page.data).toEqual(Uint8Array.from(screenshot));
+      return { text: "合成甲 2026-12-07 08:00 +01:00: 新识别文字", regions: [], truncated: false };
+    },
+  };
+  const ocr = new OcrService([engine], "synthetic");
+  const request = { importId: previous.importId, requestId: "31f62343-9ecd-470f-986c-f3378bdf5420", languages: ["de"] };
+  const result = await reextractWechat(current, request, { ocr });
+  expect(result.importId).not.toBe(previous.importId);
+  expect(result.originals).toEqual(previous.originals);
+  expect(result.records.map(record => record.text)).toEqual(["新识别文字", "已核对文字"]);
+  expect(result.records[0]?.source).toMatchObject(previous.records[0]?.source ?? {});
+  expect(result.records[1]?.extraction).toBe("user-transcription");
+  expect(result.records.map(record => record.needsOcr)).toEqual([false, false]);
+  expect(result.records[0]?.sentAt).toBe("2026-12-07T08:00:00+01:00");
+  expect(await readdir(join(current.contentPath, result.folder, "原件"))).toEqual([]);
+  expect(await readFile(join(current.contentPath, previous.transcriptPath), "utf8")).toBe("合成律师已核对的旧整理稿\n");
+  expect(await readCorrespondenceImport(current, previous.importId)).toEqual(previous);
+  expect(await reextractWechat(current, request, { ocr })).toEqual(result);
+  expect(recognitions).toBe(1);
+  const history = await listWechatImports(current);
+  expect(new Set(history.imports.map(item => item.importId))).toEqual(new Set([previous.importId, result.importId]));
+  expect(history.imports.every(item => !item.legacy)).toBe(true);
+});
+
+test("OCR retry rejects unavailable services and changed originals without publishing a transcription", async () => {
+  const current = await workspace();
+  const previous = await importWechat(current, { files: [{ name: "synthetic.png", base64: screenshot.toString("base64") }] });
+  const request = { importId: previous.importId, requestId: "685965fe-7c40-47cc-a904-9fb644342d57", languages: ["en"] };
+  await expect(reextractWechat(current, request)).rejects.toMatchObject({ status: 409, code: "lexorder_wechat_reextract_ocr" });
+  const original = previous.originals[0];
+  if (!original) throw new Error("Expected preserved screenshot");
+  await writeFile(join(current.contentPath, original.path), Buffer.from("synthetic changed source"));
+  await expect(reextractWechat(current, request, { ocr: { extract: async () => { throw new Error("must not run"); } } }))
+    .rejects.toMatchObject({ status: 409, code: "lexorder_wechat_original_changed" });
+  expect(await readdir(join(current.contentPath, "微信导入"))).toEqual([previous.importId]);
 });

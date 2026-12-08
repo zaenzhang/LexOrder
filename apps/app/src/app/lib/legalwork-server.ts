@@ -1,5 +1,7 @@
 export type RisIntegrationStatus = { enabled: boolean; allowed: boolean; readOnly: boolean; source: string; requiresAuthentication: false };
 import type { SupportContact } from "@legalwork/types/desktop-ipc";
+import type { TaskRun, TaskRunCreate, TaskRunUpdate, TaskRunArtifactInput } from "@legalwork/types/task-runs";
+export type { TaskRun as LegalworkTaskRun, TaskRunFile as LegalworkTaskRunFile } from "@legalwork/types/task-runs";
 import type { BackOfficeDataQuery } from "@legalwork/types/views";
 import { trackLegalMemoryInterfaceRead } from "./legalmemory-interface-activity";
 import { pendingProjectRemoval, waitForProjectRemoval } from "./project-removal-state";
@@ -590,6 +592,10 @@ export type LegalworkPluginItem = {
 };
 
 export type LegalworkSkillItem = {
+  title?: string;
+  tags?: string[];
+  applicability?: import("@legalwork/types/content-applicability").ContentApplicability;
+  contentDigest?: string;
   name: string;
   path: string;
   description: string;
@@ -2056,7 +2062,7 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
     getProjectDetails: (workspaceId: string) => requestJson<ProjectDetails>(baseUrl, `/workspace/${encodeURIComponent(workspaceId)}/project`, { token, hostToken }),
     updateProjectDetails: (workspaceId: string, payload: { revision: number; fields: ProjectField[] }) =>
       requestJson<ProjectDetails>(baseUrl, `/workspace/${encodeURIComponent(workspaceId)}/project`, { token, hostToken, method: "PATCH", body: payload }),
-    createLocalWorkspace: (payload: { folderPath?: string; folderMode?: "default" | "selected"; name: string; preset: string; templateId?: string | null; templateLanguage?: "en" | "de"; projectFields?: ProjectField[]; matters?: ProjectRecordReference; remoteFolders?: RemoteFolderSelection[]; initializeFromFolders?: boolean; fromRemoteFolder?: boolean }) =>
+    createLocalWorkspace: (payload: { folderPath?: string; folderMode?: "default" | "selected"; name: string; preset: string; templateId?: string | null; templateLanguage?: "en" | "de" | "zh"; projectFields?: ProjectField[]; matters?: ProjectRecordReference; remoteFolders?: RemoteFolderSelection[]; initializeFromFolders?: boolean; fromRemoteFolder?: boolean }) =>
       requestJson<WorkspaceList>(baseUrl, "/workspaces/local", {
         token,
         hostToken,
@@ -2872,6 +2878,30 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
         { token, hostToken, method: "POST", timeoutMs: timeouts.config },
       ),
     /** Tie a session started from the task to it (kept on this machine only). */
+    createTaskRun: (workspaceId: string, taskId: string, input: TaskRunCreate) => requestJson<{ run: TaskRun }>(baseUrl,
+      `/workspace/${encodeURIComponent(workspaceId)}/tasks/${encodeURIComponent(taskId)}/runs`, { token, hostToken, method: "POST", body: input, timeoutMs: timeouts.binary }),
+    listTaskRuns: (workspaceId: string, taskId: string) => requestJson<{ runs: TaskRun[] }>(baseUrl,
+      `/workspace/${encodeURIComponent(workspaceId)}/tasks/${encodeURIComponent(taskId)}/runs`, { token, hostToken, timeoutMs: timeouts.config }),
+    listGlobalTaskRuns: (taskId: string) => requestJson<{ runs: TaskRun[] }>(baseUrl,
+      `/tasks/${encodeURIComponent(taskId)}/runs`, { token, hostToken, timeoutMs: timeouts.config }),
+    getTaskRun: (workspaceId: string, runId: string) => requestJson<{ run: TaskRun }>(baseUrl,
+      `/workspace/${encodeURIComponent(workspaceId)}/task-runs/${encodeURIComponent(runId)}`, { token, hostToken, timeoutMs: timeouts.config }),
+    getTaskRunForSession: (workspaceId: string, sessionId: string) => requestJson<{ run: TaskRun | null }>(baseUrl,
+      `/workspace/${encodeURIComponent(workspaceId)}/task-runs/sessions/${encodeURIComponent(sessionId)}`, { token, hostToken, timeoutMs: timeouts.config }),
+    updateTaskRun: (workspaceId: string, runId: string, update: TaskRunUpdate) => requestJson<{ run: TaskRun }>(baseUrl,
+      `/workspace/${encodeURIComponent(workspaceId)}/task-runs/${encodeURIComponent(runId)}`, { token, hostToken, method: "PATCH", body: update, timeoutMs: timeouts.config }),
+    reconcileTaskRun: (workspaceId: string, runId: string) => requestJson<{ run: TaskRun }>(baseUrl,
+      `/workspace/${encodeURIComponent(workspaceId)}/task-runs/${encodeURIComponent(runId)}/reconcile`, { token, hostToken, method: "POST", body: {}, timeoutMs: timeouts.config }),
+    materializeTaskRun: (workspaceId: string, runId: string) => requestJson<{ run: TaskRun }>(baseUrl,
+      `/workspace/${encodeURIComponent(workspaceId)}/task-runs/${encodeURIComponent(runId)}/materialize`, { token, hostToken, method: "POST", body: {}, timeoutMs: timeouts.binary }),
+    recoverTaskRunSession: (workspaceId: string, runId: string) => requestJson<{ run: TaskRun }>(baseUrl,
+      `/workspace/${encodeURIComponent(workspaceId)}/task-runs/${encodeURIComponent(runId)}/recover-session`, { token, hostToken, method: "POST", body: {}, timeoutMs: timeouts.config }),
+    downloadTaskRunFile: (workspaceId: string, runId: string, fileId: string) => requestBinary(baseUrl,
+      `/workspace/${encodeURIComponent(workspaceId)}/task-runs/${encodeURIComponent(runId)}/files/${encodeURIComponent(fileId)}`, { token, hostToken, timeoutMs: timeouts.binary }),
+    copyTaskRunFile: (workspaceId: string, runId: string, fileId: string, path: string) => requestJson<{ ok: boolean; path: string; bytes: number; updatedAt: number; source: { workspaceId: string; workspaceRoot: string; projectName: string } }>(baseUrl,
+      `/workspace/${encodeURIComponent(workspaceId)}/task-runs/${encodeURIComponent(runId)}/files/${encodeURIComponent(fileId)}/copy`, { token, hostToken, method: "POST", body: { path }, timeoutMs: timeouts.binary }),
+    recordTaskRunArtifact: (workspaceId: string, sessionId: string, input: TaskRunArtifactInput) => requestJson<{ run: TaskRun | null }>(baseUrl,
+      `/workspace/${encodeURIComponent(workspaceId)}/task-runs/sessions/${encodeURIComponent(sessionId)}/artifacts`, { token, hostToken, method: "POST", body: input, timeoutMs: timeouts.binary }),
     recordTaskSession: (
       workspaceId: string,
       taskId: string,

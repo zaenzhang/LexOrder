@@ -5,6 +5,10 @@ description: Create or update reusable tabular-review column prompts and prompt 
 
 # Author tabular-review prompts
 
+For legal-evaluation questions, read the current matter's legal-context reminder and facts, refreshing with `lexorder_legal_forum({})` and `lexorder_matter_facts({})` without an update when necessary. Distinguish forum/procedure, governing law, comparison purpose and `asOf`; do not infer them from language or keywords. State which legal scope a question requires and which inputs remain unknown. Generic extraction questions do not acquire a country's law merely because they are written in that country's language.
+
+Save `applicability` and, where useful, `applicabilityStatement` for the reusable content's actual assumptions: `general` for a general method, `jurisdictions` with explicit supported codes when it relies on those legal rules, or `unspecified` when that has not been established. A general review method still needs the actual run's law/date before drawing legal conclusions. Keep dynamic case values in per-run instructions and the review output's scope/qualifications, not in reusable prompts or a fixed system message. Do not add a confirmation gate for mechanical extraction.
+
 Save structured library entries, not workflows or SKILL.md files. The user manages them under Workflows → Tabular Review Prompts, with separate Sets and All prompts views. This bundled skill is guidance for you; it is not a user workflow.
 
 1. Read `legalwork_review_settings` for the user's configured mode, then search `legalwork_review_library` for relevant prompts and sets. Reuse suitable definitions instead of duplicating them. A request to save reusable questions does not authorize starting a review or running inference.

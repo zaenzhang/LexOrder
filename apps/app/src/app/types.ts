@@ -287,6 +287,10 @@ export type WorkspaceLegalworkConfig = {
 };
 
 export type SkillCard = {
+  title?: string;
+  tags?: string[];
+  applicability?: import("@legalwork/types/content-applicability").ContentApplicability;
+  contentDigest?: string;
   name: string;
   path: string;
   description?: string;

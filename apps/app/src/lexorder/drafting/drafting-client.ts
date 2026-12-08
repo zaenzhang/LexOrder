@@ -1,4 +1,6 @@
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
+import type { JurisdictionResourceSnapshot } from "@legalwork/types/lexorder-resource-catalog";
+import { deadlineLegalContextKey } from "../deadlines/deadline-client";
 
 type FieldInfo = {
   key: string;
@@ -16,19 +18,25 @@ export type DraftingField = FieldInfo & (
 export type DraftingValues = { [key: string]: string | number | DraftingValues[] };
 
 export type DraftingCatalog = {
+  resourceVersion?: string;
+  jurisdictions?: string[];
   templates: Array<{
     id: string;
+    version?: string;
     title: string;
     description: string;
     fields: DraftingField[];
     prefill?: Record<string, unknown>;
   }>;
-  styles: Array<{ id: string; name: string; description?: string }>;
+  styles: Array<{ id: string; name: string; description?: string; version?: string }>;
 };
 
 export type DocumentDraftInput = {
   draftId: string;
   templateId: string;
+  resourceVersion?: string;
+  templateVersion?: string;
+  styleVersion?: string;
   styleId: string;
   fields: DraftingValues;
 };
@@ -38,6 +46,9 @@ export type DocumentDraftResult = {
   sha256: string;
   contentId: string | null;
   labelStatus: "written" | "not-written" | "not-applicable";
+  resourceSnapshot?: JurisdictionResourceSnapshot;
+  templateVersion?: string;
+  styleVersion?: string;
   warnings: string[];
   message: string;
   fonts: {
@@ -55,6 +66,10 @@ export type DocumentDraftResult = {
 
 function workspacePath(workspaceId: string) {
   return "/workspaces/" + encodeURIComponent(workspaceId);
+}
+
+export function draftingCatalogKey(client: LegalworkServerClient, workspaceId: string) {
+  return [...deadlineLegalContextKey(client, workspaceId), "drafting-catalog"];
 }
 
 export function listDraftingTemplates(client: LegalworkServerClient, workspaceId: string, signal?: AbortSignal) {

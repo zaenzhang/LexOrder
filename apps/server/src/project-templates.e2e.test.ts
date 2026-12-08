@@ -14,7 +14,20 @@ import LegalWorkProjectToolsDefinition from "./opencode-plugins/legalwork-projec
 import { z, BackOfficeRecordSchema } from "./back-office/schema.js";
 
 test("humans and agents create projects from the same edited catalog, with custom fields or no template", async () => {
-  const root = await mkdtemp(join(tmpdir(), "legalwork-template-api-"));
+  const childRoot = process.env.LEGALWORK_PROJECT_TEMPLATE_HTTP_FIXTURE;
+  if (!childRoot) {
+    const root = await mkdtemp(join(tmpdir(), "legalwork-template-api-"));
+    try {
+      const child = Bun.spawn([process.execPath, "test", import.meta.filename], {
+        env: { ...process.env, LEGALWORK_PROJECT_TEMPLATE_HTTP_FIXTURE: root }, stdout: "pipe", stderr: "pipe",
+      });
+      const [code, output, error] = await Promise.all([child.exited, new Response(child.stdout).text(), new Response(child.stderr).text()]);
+      if (code !== 0) throw new Error(output + error);
+      expect(code).toBe(0);
+    } finally { await rm(root, { recursive: true, force: true }); }
+    return;
+  }
+  const root = childRoot;
   const previous = {
     LEGALWORK_DATA_DIR: process.env.LEGALWORK_DATA_DIR,
     LEGALWORK_TOKEN_STORE: process.env.LEGALWORK_TOKEN_STORE,
@@ -40,7 +53,7 @@ test("humans and agents create projects from the same edited catalog, with custo
   process.env.LEGALWORK_SERVER_TOKEN = "template-owner";
   try {
     const initial = projectTemplateCatalogSchema.parse(await (await request("/workspaces/project-templates?language=de")).json());
-    expect(initial.templates.map((template) => template.name)).toEqual(["Akte", "Internes Projekt", "Vertrag & Transaktion", "Recherche & Analyse"]);
+    expect(initial.templates.map((template) => template.name)).toEqual(["Akte", "Internes Projekt", "Vertrag & Transaktion", "Recherche & Analyse", "民商事案件"]);
     expect(initial.templates[0].fields.map(field => field.id)).toEqual(["matter", "client"]);
     const draft = { ...initial, defaultTemplateId: "company", templates: [...initial.templates, {
       id: "company", name: "Our company workflow", fields: [
@@ -62,6 +75,19 @@ test("humans and agents create projects from the same edited catalog, with custo
       if (!workspace) throw new Error("Created project missing");
       return readProjectDetails(workspace.path);
     };
+    const chinese = projectTemplateCatalogSchema.parse(await (await request("/workspaces/project-templates?language=zh")).json());
+    expect(chinese.templates.slice(0, 4).map(template => template.name)).toEqual(["法律案件", "内部项目", "合同与交易", "研究与分析"]);
+    expect(chinese.templates.find(template => template.id === "company")?.name).toBe("Our company workflow");
+    expect(projectTemplateCatalogSchema.parse(JSON.parse(await plugin.tool.legalwork_project_templates.execute({ language: "zh" })))).toEqual(chinese);
+    const chineseHumanResponse = await request("/workspaces/local", { name: "合成人工中文项目", folderMode: "default", templateId: "internal", templateLanguage: "zh" });
+    expect(chineseHumanResponse.status).toBe(201);
+    const chineseHuman = z.object({ activeId: z.string() }).parse(await chineseHumanResponse.json());
+    const chineseAgent = z.object({ activeId: z.string() }).parse(JSON.parse(await plugin.tool.legalwork_project_create.execute({ name: "合成助手中文项目", templateId: "internal", templateLanguage: "zh" })));
+    const chineseFields = (await details(chineseHuman.activeId)).fields;
+    expect(chineseFields.map(field => field.label)).toEqual(["目标", "项目负责人", "部门", "状态", "优先级", "目标日期"]);
+    expect((await details(chineseAgent.activeId)).fields).toEqual(chineseFields);
+    expect((await readProjectTemplates(config)).defaultTemplateId).toBe("company");
+    expect((await readProjectTemplates(config)).revision).toBe(1);
     const original = await details(agentProject.activeId);
     expect(original.fields).toEqual(catalog.templates.at(-1)!.fields);
     const humanResponse = await request("/workspaces/local", { name: "Human custom template", folderMode: "default", templateId: "company", templateLanguage: "de" });
@@ -156,6 +182,6 @@ test("humans and agents create projects from the same edited catalog, with custo
     for (const [key, value] of Object.entries(previous)) {
       if (value === undefined) delete process.env[key]; else process.env[key] = value;
     }
-    await rm(root, { recursive: true, force: true });
+    // The parent removes this directory after the native SQLite handles exit.
   }
 }, 30_000);

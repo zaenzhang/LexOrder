@@ -16,7 +16,7 @@ import { discardDocumentsThen } from "../../session/artifacts/docx-document-stat
 import { useUiStateStore } from "@/react-app/shell/ui-state-store";
 import { dismissTemplateWorkflowRun, retryTemplateWorkflowImport, useTemplateWorkflowRun } from "../state/template-workflow-generation";
 import { bindWorkflowServices, discardWorkflow, openWorkflow, showWorkflow, useWorkflowEditorStore, workflowDirty, type WorkflowDraft } from "../state/workflow-editor-store";
-import { isWorkflowCard, workflowDisplayName, type WorkflowType } from "../state/workflow-document";
+import { isWorkflowCard, type WorkflowType } from "../state/workflow-document";
 import { ImportSkillsButton, SkillsView, TemplateGenerationRow, type SkillsViewProps } from "./skills-view";
 import { LegalQuantsImportButton } from "./legalquants-import";
 import { HubTabs } from "../segmented-tabs";
@@ -25,12 +25,18 @@ import { NewWorkflowDialog } from "./new-workflow-dialog";
 import { WORKFLOWS_PER_PAGE, WorkflowPagination } from "./workflow-pagination";
 import { FirmSkillDialog } from "./firm-skill-dialog";
 import { onSyncPoke } from "@/react-app/kernel/sync-events";
-import { IntegrationAddMenu, IntegrationEmptyState, IntegrationLibraryActions, IntegrationLibraryLayoutContext, IntegrationLibraryPage, IntegrationLibraryRow, IntegrationLibrarySearchContext, IntegrationMoreMenu, IntegrationSearch, IntegrationSourceFilter, type IntegrationLibrarySource } from "./integration-library";
-import { pluginImportSkillName } from "./plugin-import-presentation";
+import { IntegrationAddMenu, IntegrationEmptyState, IntegrationLibraryActions, IntegrationLibraryLayoutContext, IntegrationLibraryPage, IntegrationLibraryRow, IntegrationMoreMenu, IntegrationSearch, IntegrationSourceFilter, type IntegrationLibrarySource } from "./integration-library";
 
 import { workflowsPanelKey } from "../../session/panel/panel-scope";
 import { WorkflowsWorkspace } from "./workflows-workspace";
 import { LexorderContentCatalog } from "@/lexorder/content-catalog";
+import { matchesContentApplicability, skillContentApplicability } from "@legalwork/types/content-applicability";
+import { ContentApplicabilityNote, contentApplicabilityEmptyText } from "@/lexorder/library-applicability";
+import { ContentLibraryApplicabilityProvider, LibraryApplicabilityControl, useContentApplicabilityItems, useContentLibraryApplicability } from "@/lexorder/library-applicability-context";
+import { localizedBundledContent } from "@/lexorder/content-catalog-labels";
+import { availableLibrarySkills, workflowLibraryLabel } from "@/lexorder/content-library";
+import { ContentDiscoveryDialog, contentDiscoveryText } from "@/lexorder/content-discovery-dialog";
+import { TaskWorkflowLibraryReturnBar } from "../../tasks/task-workflow-library-return";
 
 export type WorkflowsViewProps = SkillsViewProps & {
   active?: boolean;
@@ -50,6 +56,11 @@ export type WorkflowsViewProps = SkillsViewProps & {
 };
 
 export function WorkflowsView(props: WorkflowsViewProps) {
+  return <ContentLibraryApplicabilityProvider><WorkflowsViewContent {...props} /></ContentLibraryApplicabilityProvider>;
+}
+function WorkflowsViewContent(props: WorkflowsViewProps) {
+  const applicability = useContentLibraryApplicability();
+  const applicabilityFilter = applicability?.filter ?? "all";
   const { extensions, workspaceId } = props;
   const [section, setSection] = useState<"workflows" | "prompts" | "skills">(props.initialSection ?? "workflows");
   useEffect(() => setSection(props.initialSection ?? "workflows"), [props.initialSection]);
@@ -65,30 +76,35 @@ export function WorkflowsView(props: WorkflowsViewProps) {
   const [refreshing, setRefreshing] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [legalQuantsOpen, setLegalQuantsOpen] = useState(false);
+  const [discovery, setDiscovery] = useState<"bundled" | "team" | null>(null);
+  const addTrigger = useRef<HTMLButtonElement>(null);
   const [removeTarget, setRemoveTarget] = useState<SkillCard | null>(null);
   const drafts = useWorkflowEditorStore((state) => state.drafts);
   const activeTab = useActivePanelTab(workflowsPanelKey(workspaceId));
   const panelOpen = useUiStateStore((state) => state.sidePanelState[workflowsPanelKey(workspaceId)] === "panel");
   const templateRun = useTemplateWorkflowRun();
-  const allSkills = extensions.skills();
+  const allSkills = availableLibrarySkills(extensions.skills());
   const resources = extensions.skillResources();
   const resourceStatus = extensions.skillResourcesStatus();
   const contextKey = extensions.workspaceContextKey();
   const canEdit = props.canInstallSkillCreator;
   const installedNames = useMemo(() => new Set(allSkills.map((skill) => skill.name)), [allSkills]);
   const workflowSkills = allSkills.filter(skill => isWorkflowCard(skill)
-    && (source === "all" || (source === "team" ? Boolean(skill.firm) : !skill.firm))
-    // The team catalogue includes its installed and offered workflows once.
-    && !(props.firmDownloadView && skill.firm));
+    && (source === "all" || (source === "team" ? Boolean(skill.firm) : !skill.firm)));
   const localDrafts = Object.values(drafts).filter((draft) => draft.workspaceId === workspaceId);
   const newDrafts = localDrafts.filter((draft) => draft.isNew);
   const search = query.trim().toLowerCase();
   const matches = (name: string, description = "") => `${name} ${description}`.toLowerCase().includes(search);
-  const filtered = workflowSkills.filter((skill) => {
+  const searched = workflowSkills.filter((skill) => {
     const draft = localDrafts.find((item) => item.name === skill.name && !item.isNew);
-    return matches(draft?.title || workflowDisplayName(pluginImportSkillName(skill)), draft?.description ?? skill.description);
+    const editedDraft = draft && workflowDirty(draft) ? draft : undefined;
+    const localized = localizedBundledContent(skill);
+    return matches(`${editedDraft?.title || workflowLibraryLabel(skill)} ${skill.name}`, `${editedDraft?.description ?? localized?.description ?? draft?.description ?? skill.description} ${skill.description}`);
   });
-  const filteredDrafts = source === "team" ? [] : newDrafts.filter((draft) => matches(draft.title, draft.description));
+  const searchedDrafts = source === "team" ? [] : newDrafts.filter((draft) => matches(draft.title, draft.description));
+  useContentApplicabilityItems(section === "workflows" ? [...searched.map(skillContentApplicability), ...searchedDrafts.map(() => skillContentApplicability({}))] : []);
+  const filtered = searched.filter(skill => matchesContentApplicability(skillContentApplicability(skill), applicabilityFilter));
+  const filteredDrafts = searchedDrafts.filter(() => matchesContentApplicability(skillContentApplicability({}), applicabilityFilter));
   const entries: { skill: SkillCard | null; draft: WorkflowDraft | undefined }[] = [
     ...filteredDrafts.map((draft) => ({ skill: null, draft })),
     ...filtered.map((skill) => ({ skill, draft: localDrafts.find((draft) => !draft.isNew && draft.name === skill.name) })),
@@ -101,7 +117,7 @@ export function WorkflowsView(props: WorkflowsViewProps) {
   // One of the firm's workflows, open to read.
   const [firmWorkflow, setFirmWorkflow] = useState<SkillCard | null>(null);
   // The firm's workflows change with its hub.
-  useEffect(() => onSyncPoke((poke) => { if (poke.hub) void extensions.refreshSkills({ force: true }); }), [extensions]);
+  useEffect(() => onSyncPoke((poke) => { if (poke.hub || poke.reload || poke.resync) void extensions.refreshSkills({ force: true }); }), [extensions]);
   useEffect(() => { setPage((value) => Math.min(value, lastPage)); }, [lastPage]);
   useEffect(() => { if (listRef.current) listRef.current.scrollTop = 0; }, [currentPage, source, query]);
 
@@ -147,12 +163,15 @@ export function WorkflowsView(props: WorkflowsViewProps) {
     }
   };
   const row = (skill: SkillCard | null, draft: WorkflowDraft | undefined) => {
-    const name = draft?.title || (skill ? workflowDisplayName(pluginImportSkillName(skill)) : t("skills.new_workflow"));
-    const description = draft?.description ?? skill?.description ?? "";
+    const editedDraft = draft && workflowDirty(draft) ? draft : undefined;
+    const localized = skill ? localizedBundledContent(skill) : undefined;
+    const name = editedDraft?.title || (skill ? workflowLibraryLabel(skill) : draft?.title || t("skills.new_workflow"));
+    const description = editedDraft?.description ?? localized?.description ?? draft?.description ?? skill?.description ?? "";
+    const note = <ContentApplicabilityNote value={skillContentApplicability(skill ?? {})} />;
     const icon = <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-border"><Workflow className="size-4 text-muted-foreground" /></span>;
     // The firm's workflow follows its hub: members read it, but cannot change or remove it here.
     if (skill?.firm) {
-      return <IntegrationLibraryRow key={skill.name} name={name} description={description} icon={icon} source={t("firm_hub.scope_team")} busy={props.busy} onOpen={() => setFirmWorkflow(skill)} />;
+      return <IntegrationLibraryRow key={skill.name} name={name} description={description} note={note} icon={icon} source={t("firm_hub.scope_team")} busy={props.busy} onOpen={() => setFirmWorkflow(skill)} />;
     }
     const selected = panelOpen && activeTab?.type === "workflow" && activeTab.id === draft?.id;
     const open = () => skill ? void openWorkflow(workspaceId, skill) : draft && showWorkflow(draft);
@@ -173,7 +192,7 @@ export function WorkflowsView(props: WorkflowsViewProps) {
     };
     return <ContextMenu key={draft?.id ?? skill?.name}>
       <ContextMenuTrigger render={<div />}>
-        <IntegrationLibraryRow name={name} description={description} icon={icon} selected={selected} opensEditor busy={props.busy} onOpen={open} actions={menuItems(false)}
+        <IntegrationLibraryRow name={name} description={description} note={note} icon={icon} selected={selected} opensEditor busy={props.busy} onOpen={open} actions={menuItems(false)}
           status={draft?.isNew ? <span className="shrink-0 text-xs text-muted-foreground">{t("workflows.draft")}</span> : draft && workflowDirty(draft) ? <span aria-label={t("common.unsaved_changes")} className="size-1.5 shrink-0 rounded-full bg-foreground/60" /> : undefined} />
       </ContextMenuTrigger>
       <ContextMenuContent><ContextMenuItem onClick={open}><Pencil />{t("common.edit")}</ContextMenuItem>{menuItems(true)}</ContextMenuContent>
@@ -183,30 +202,31 @@ export function WorkflowsView(props: WorkflowsViewProps) {
   const library = <section aria-label={t("skills.workflows_title")} className="@container/workflows flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-background">
     <IntegrationLibraryActions>
       <Button variant="outline" disabled={props.busy || !canEdit} onClick={() => setImportOpen(true)}><Download className="size-3.5" />{t("integrations.import_action")}</Button>
-      <IntegrationAddMenu size="default" disabled={props.busy || !canEdit} actions={[
+      <IntegrationAddMenu triggerRef={addTrigger} size="default" disabled={props.busy || !canEdit} actions={[
         { label: t("skills.new_workflow"), icon: Workflow, onClick: () => start("assistant") },
+        ...(props.reviewClient && props.reviewWorkspaceId ? [{ label: contentDiscoveryText("bundled"), icon: Download, onClick: () => setDiscovery("bundled") }] : []),
+        ...(props.firmDownloadView ? [{ label: contentDiscoveryText("team"), icon: Share2, onClick: () => setDiscovery("team") }] : []),
         ...(props.onGenerateFromTemplates ? [{ label: t("skills.generate_from_templates"), icon: Wand2, disabled: !props.canUseDesktopTools || templateRun?.status === "running", onClick: () => void generate() }] : []),
       ]} />
     </IntegrationLibraryActions>
     <IntegrationSearch toolbar value={query} onChange={value => { setQuery(value); setPage(0); }} label={t("workflows.search")} />
     {props.accessHint ? <p className="mb-4 text-xs text-muted-foreground">{props.accessHint}</p> : null}
-      <div ref={listRef} className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pb-4">
+      <div ref={listRef} data-library-rows="workflows" className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pb-4">
         {templateRun && source !== "team" ? <div className="mb-2"><TemplateGenerationRow status={templateRun.status} templatesDir={templateRun.templatesDir} error={templateRun.error} summary={templateRun.summary} onOpen={props.onOpenTemplateGenerationSession} onRetry={retryTemplateWorkflowImport} onDismiss={dismissTemplateWorkflowRun} /></div> : null}
         {visibleEntries.map(({ skill, draft }) => row(skill, draft))}
-        {!entries.length && (source === "personal" || !props.firmDownloadView) ? <IntegrationEmptyState icon={refreshing ? Loader2 : Workflow} title={refreshing ? t("skills.loading") : query ? t("workflows.no_matches") : source === "team" ? t("firm_hub.empty_workflows") : t("skills.no_workflows")}
-          action={!query && !refreshing && source !== "team" ? <Button variant="outline" size="sm" disabled={!canEdit} onClick={() => start("assistant")}><Plus />{t("skills.new_workflow")}</Button> : undefined} /> : null}
-        <IntegrationLibrarySearchContext.Provider value={{ query, hasOtherResults: entries.length > 0 || refreshing }}>{props.firmDownloadView}</IntegrationLibrarySearchContext.Provider>
-        {source === "all" && props.reviewClient && props.reviewWorkspaceId ? <LexorderContentCatalog client={props.reviewClient} workspaceId={props.reviewWorkspaceId} kind="workflow" scope={props.canUseDesktopTools ? "global" : "project"} query={query} busy={props.busy} canInstall={canEdit} nativeRevision={revision + allSkills.map(skill => skill.name).join("|")} onInstalled={() => extensions.refreshSkills({ force: true })} /> : null}
+        {!entries.length ? <IntegrationEmptyState icon={refreshing ? Loader2 : Workflow} title={refreshing ? t("skills.loading") : applicabilityFilter !== "all" ? contentApplicabilityEmptyText() : query ? t("workflows.no_matches") : source === "team" ? t("firm_hub.empty_workflows") : t("skills.no_workflows")}
+          action={!query && !refreshing && source !== "team" && applicabilityFilter === "all" ? <Button variant="outline" size="sm" disabled={!canEdit} onClick={() => start("assistant")}><Plus />{t("skills.new_workflow")}</Button> : undefined} /> : null}
       </div>
       <WorkflowPagination page={currentPage} total={entries.length} onPageChange={setPage} />
     {newType ? <NewWorkflowDialog key={`${workspaceId}-${newType}`} workspaceId={workspaceId} type={newType} busy={props.busy || !canEdit} onClose={() => setNewType(null)} onCreated={(draft) => {
       setNewType(null);
       setSource("all");
+      applicability?.setFilter("all");
       setQuery("");
       setPage(Math.floor((newDrafts.length + Math.max(0, extensions.skills().filter(isWorkflowCard).findIndex((skill) => skill.name === draft.name))) / WORKFLOWS_PER_PAGE));
       showWorkflow(draft);
     }} /> : null}
-    <ImportSkillsButton open={importOpen} onOpenChange={setImportOpen} onImportLegalQuants={() => setLegalQuantsOpen(true)} pluginImports={props.pluginImports} asWorkflow busy={props.busy} canUseDesktopTools={props.canUseDesktopTools} existingNames={installedNames} extensions={extensions} onImported={() => { setSource("all"); setQuery(""); setPage(0); refresh(); }} />
+    <ImportSkillsButton open={importOpen} onOpenChange={setImportOpen} onImportLegalQuants={() => setLegalQuantsOpen(true)} pluginImports={props.pluginImports} asWorkflow busy={props.busy} canUseDesktopTools={props.canUseDesktopTools} existingNames={installedNames} extensions={extensions} onImported={() => { setSource("all"); applicability?.setFilter("all"); setQuery(""); setPage(0); refresh(); }} />
     {firmWorkflow ? <FirmSkillDialog name={firmWorkflow.name} added={firmWorkflow.firm === "optional"} read={extensions.readFirmSkill} onClose={() => setFirmWorkflow(null)} /> : null}
     <LegalQuantsImportButton open={legalQuantsOpen} onOpenChange={setLegalQuantsOpen} busy={props.busy} existingNames={installedNames} extensions={extensions} className="hidden" />
     <ConfirmModal open={Boolean(removeTarget)} title={t("skills.uninstall_title")} message={t("skills.uninstall_warning").replace("{name}", removeTarget?.name ?? "")} confirmLabel={t("skills.uninstall")} cancelLabel={t("common.cancel")} confirmButtonVariant="destructive" onCancel={() => setRemoveTarget(null)} onConfirm={() => {
@@ -224,6 +244,7 @@ export function WorkflowsView(props: WorkflowsViewProps) {
   return <IntegrationLibraryLayoutContext.Provider value={{ actions: actionsTarget, search: searchTarget, source, revision, ownsMoreMenu: true, onRefresh: refresh }}>
     <WorkflowsWorkspace active={props.active} workspaceId={workspaceId} client={props.reviewClient}><IntegrationLibraryPage>
     <div className="@container/workflow-library flex min-h-0 w-full flex-1 flex-col gap-5 overflow-hidden">
+    <TaskWorkflowLibraryReturnBar client={props.reviewClient} />
     <header className="flex shrink-0 flex-wrap items-center justify-between gap-4">
       <SectionHeading size="page" title={t("skills.workflows_title")} />
       <div className="flex max-w-full flex-wrap items-center gap-2">
@@ -242,12 +263,14 @@ export function WorkflowsView(props: WorkflowsViewProps) {
         { id: "prompts", label: t("catalog.review_prompts"), icon: BookOpen },
         { id: "skills", label: t("skills.title"), icon: Blocks },
       ]} />
+      <LibraryApplicabilityControl />
       <div className="flex w-full min-w-0 items-center gap-2 @min-[720px]/workflow-library:w-auto">
         <div ref={setSearchTarget} className="h-9 min-w-0 flex-1 @min-[720px]/workflow-library:w-64 @min-[720px]/workflow-library:flex-none" />
         <IntegrationSourceFilter value={source} onChange={value => { setSource(value); setPage(0); }} />
       </div>
     </div>
-    {section === "workflows" ? library : section === "skills" ? <div className="min-h-0 flex-1 overflow-y-auto"><HubScopeContext.Provider value="local"><SkillsView {...props} kind="skills" showHeader={false} firmDownloadView={props.firmSkillsView} bundledCatalog={search => props.reviewClient && props.reviewWorkspaceId ? <LexorderContentCatalog client={props.reviewClient} workspaceId={props.reviewWorkspaceId} kind="skill" scope={props.canUseDesktopTools ? "global" : "project"} query={search} busy={props.busy} canInstall={canEdit} nativeRevision={revision + allSkills.map(skill => skill.name).join("|")} onInstalled={() => extensions.refreshSkills({ force: true })} /> : null} /></HubScopeContext.Provider></div> : props.reviewClient && props.reviewWorkspaceId ? <ReviewPromptLibrary key={props.reviewWorkspaceId} client={props.reviewClient} workspaceId={props.reviewWorkspaceId} teamLibrary={props.firmReviewSetsView} onStartCreate={() => setSource("all")} onShareSet={props.canShareWithFirm && props.onShareReviewSet ? entry => props.onShareReviewSet?.(entry.id) : undefined} /> : <p className="text-sm text-muted-foreground">{t("projects.connecting")}</p>}
+    {section === "workflows" ? library : section === "skills" ? <div className="min-h-0 flex-1 overflow-y-auto"><HubScopeContext.Provider value="local"><SkillsView {...props} kind="skills" showHeader={false} firmDownloadView={undefined} addTriggerRef={addTrigger} onBrowseBundled={props.reviewClient && props.reviewWorkspaceId ? () => setDiscovery("bundled") : undefined} onBrowseTeam={props.firmSkillsView ? () => setDiscovery("team") : undefined} /></HubScopeContext.Provider></div> : props.reviewClient && props.reviewWorkspaceId ? <ReviewPromptLibrary key={props.reviewWorkspaceId} client={props.reviewClient} workspaceId={props.reviewWorkspaceId} teamLibrary={props.firmReviewSetsView} onStartCreate={() => setSource("all")} onShareSet={props.canShareWithFirm && props.onShareReviewSet ? entry => props.onShareReviewSet?.(entry.id) : undefined} /> : <p className="text-sm text-muted-foreground">{t("projects.connecting")}</p>}
+    {discovery ? <ContentDiscoveryDialog title={contentDiscoveryText(discovery)} searchLabel={t(section === "skills" ? "integrations.search_skills" : "workflows.search")} returnFocus={addTrigger} onClose={() => setDiscovery(null)}>{search => discovery === "team" ? section === "skills" ? props.firmSkillsView : props.firmDownloadView : props.reviewClient && props.reviewWorkspaceId ? <LexorderContentCatalog client={props.reviewClient} workspaceId={props.reviewWorkspaceId} kind={section === "skills" ? "skill" : "workflow"} installed={allSkills} scope={props.canUseDesktopTools ? "global" : "project"} query={search} busy={props.busy} canInstall={canEdit} nativeRevision={revision + allSkills.map(skill => `${skill.name}:${skill.contentDigest}`).join("|")} onInstalled={() => extensions.refreshSkills({ force: true })} /> : null}</ContentDiscoveryDialog> : null}
     </div>
   </IntegrationLibraryPage></WorkflowsWorkspace></IntegrationLibraryLayoutContext.Provider>;
 }

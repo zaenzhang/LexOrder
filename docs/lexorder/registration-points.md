@@ -1,5 +1,16 @@
 # Lexorder 上游文件接入点
 
+## 体验版第一批 · 2026-12-08
+
+| 已有入口 | 律迹接入点 |
+| --- | --- |
+| 首页启动卡、项目工具、右侧文件栏 | 首页在原三张卡后追加本案动作。项目工具目录打开时间线与核引工作页，表格审阅复用原项目路由。文件关闭后恢复发起工具和所选条目。 |
+| 内容库与任务启动器 | 同一实际可用内容供普通列表和选择器使用。随包目录经原添加菜单发现，保存或选装后由服务端返回执行身份。 |
+| 项目任务、会话和文稿查看器 | 在已有任务和会话关联上记录逐次输入、派发状态及已关联产物。以本次运行和版本读取原件。 |
+| 表格审阅单元格详情、证据查询和报告 | 从格子的执行快照取法律范围、实际问题和题库版本。清单、报告数据包和 Word 引用同一组快照。 |
+
+入口实测、合成产物标识及验证边界见[本机验收账本](acceptance/ACCEPTANCE-20261207.md#trial-batch-one)。
+
 ## ABC · C 办案工具、核引版本与五步演练（2026-12-07）
 
 | 文件/位置 | 接入内容 |
@@ -625,7 +636,7 @@ trial.notice_title
 | `apps/app/src/react-app/domains/reviews/review-library-picker.tsx:2、3、24、60` | 库选择器实际内容语言及英文内置内容说明 |
 | `apps/app/src/react-app/domains/reviews/review-prompt-library.tsx:1、3、36、87、91` | 审阅包导入、实际内容语言及说明 |
 | `apps/app/src/react-app/domains/session/chat/session-page.tsx:214、1251` | 向案件首页传递 SMS 助手动作 |
-| `apps/app/src/react-app/domains/session/sidebar/main-action-rail.tsx:3、4、116、117、122` | 短信、台账、今日三个普通导航入口 |
+| `apps/app/src/react-app/domains/session/sidebar/main-action-rail.tsx`、`apps/app/src/react-app/domains/back-office/back-office-page.tsx` | 12 月 7 日复审后撤下三个左侧快捷入口与独立“今日”页面。台账位于“后台 → 更多 → 案件台账”，法院短信从案件首页进入。 |
 | `apps/app/src/react-app/domains/session/surface/session-surface.tsx:1、3、2019、2143、2150` | 普通项目会话头追加核引入口 |
 | `apps/app/src/react-app/domains/settings/pages/shell-view.tsx:4、5、23、24、25` | 自定义页追加研究来源、资料包及服务凭据设置 |
 | `apps/app/src/react-app/domains/wiki/use-research-wiki.ts:1、13` | 研究 Wiki 内容语言统一解析 |
@@ -635,7 +646,7 @@ trial.notice_title
 | `apps/app/src/react-app/domains/workspace/project-home.tsx:1、2、13、91、181` | 期限、文书、短信、送达和动态共用同一首页；保留证据和既有内容 |
 | `apps/app/src/react-app/domains/workspace/project-template-select.tsx:1、2、19、34` | 模板名称实际内容语言及英文内容说明 |
 | `apps/app/src/react-app/kernel/sync-events.ts:65、66` | 资料包/审阅库变化时刷新根查询 |
-| `apps/app/src/react-app/shell/session-route.tsx:1、2、2931、3233、3236` | 查询参数主视图与案件导航/SMS 助手会话入口统一 |
+| `apps/app/src/react-app/shell/session-route.tsx` | 台账和短信继续使用原有查询参数主视图；案件短信可带入本案助手会话。旧“今日”地址打开常规首页。 |
 | `apps/app/src/react-app/shell/settings-route.tsx:1、1855、2029、2565` | 仅实际 ShellCustomizationView 渲染处追加案件/连接状态参数 |
 | `apps/desktop/electron-builder.lexorder.yml:2、8、27、28、34` | 固定样例过滤，拒绝历史案件文件进入安装器；保留 Lexorder 标识 |
 | `apps/server/package.json:15、33` | 阶段资源随服务端分发；继续用 schema 叶 bundle 构建运行时校验器 |
@@ -1105,3 +1116,19 @@ OA 路由沿用 host/owner 设置权限，无助手凭据或全所自动同步�
 | `routes/calendar.ts`、`routes/assistant-search.ts`、`assistant-project-overview.ts` | 日历接口返回兼容的局部unavailable，界面接口用可见案件名，Assistant沿用案件ID；查询/概览不把部分结果当完整结果。 |
 | `apps/app/src/app/lib/legalwork-server.ts`、`react-app/domains/calendar/calendar-queries.ts` | 可选unavailable类型与既有提示接通，保留正常occurrences并合并去重局部错误；兼容未提供该字段的服务。 |
 | `docs/user-guide/calendar.md`、中文 `lw-calendar.md` 与同名帮助副本 | 明确局部不可用、法域恢复后刷新及导出/订阅错误行为；中文正副本逐字一致。 |
+
+## LW-FEEDBACK · 中文试用与法域内容分类（2026-12-08）
+
+本轮主代理整合，catalogs 执行工作流/Skills/共享分类，content 执行审阅，preferences 执行模板与图标；保留开工已有修改，在原 main 工作区按块叠加，源码大部分尚未提交，首页合并另已提交 `306bc808`，未推送。原 A→B→C 已交付记录保留，D 仍为下一轮。
+
+| 所属接点 | 本轮行为与边界 |
+| --- | --- |
+| `content-applicability.ts`、WorkflowsWorkspace、原 Workflows/ReviewPromptLibrary/Skills 列表与 StartWorkflowDialog | 三个标签右侧共用法域选择，保留原扁平列表，不按业务、语言或安装来源另分区域。全部法域分类保留并显示数量，空项为0。作者声明与已审原件正文指纹决定通用/具体法域，语言、关键词或名称不反推法域；未标注个人改稿保留。筛选不写本案、不安装、不执行模型。 |
+| server `content-applicability.ts`、三个原 runtime 消费者与 `scripts/content-applicability-node.test.mjs` | 沿既有 schema leaf 构建约定打包共享声明；原 types 内部相对 `.js` 约定保留。新增真实 Node 全服务端入口 smoke，防止仅 Bun/tsc 通过但 Electron 无法启动。 |
+| `reviews/legal-context.ts`、service/executor、report-data/review-export 与默认 Word report helper | 每轮只读本案范围，进入LLM用户输入/JEV state并逐结果保存；报告保留最近运行及实际结果的快照，默认Word正文追加原生范围。旧无记录不补当前值。标准results查询及格子详情仍缺快照投影，综合审查未结项见[交接](research/workflow-task-tools-review-handoff-20261208.md)。 |
+| `reviews/library.ts`、`lexorder/review-pack-catalog.ts`、原审阅库与选列器 | 六份中文只读草稿进入原列表，显式添加个人副本后使用返回 ID/版本。保留修改、删除、旧引用与独立新版；Agent 拒绝未安装随包原件。团队可选条目按真实 payload 分类，与已安装来源去重。 |
+| `app/legal-research-mcp.ts`、ConnectorBrowser、ResearchSourcesSection、首次上手与聊天工具选择 | 北大法宝法规/案例、威科综合、元典法规/案例五个官方 remote MCP。使用原生 Token/OAuth 管理链，失败不假报成功。按用户后续要求，四个所指法律库的网站登录入口从这些选择面移除；beck-online 未验证官方 MCP，不伪造预设；已有凭据不删除。 |
+| 项目模板共享字典、显示包装、创建表单/HTTP/Agent | 系统模板与字段支持中文，创建语言支持 `en/de/zh`。保留自定义名称/标签、选项原值、明确默认、删除及既有项目，不根据法域切换重写通用模板。 |
+| 原品牌资源与 `service-brand-icon.tsx` | 侧栏、应用操作、HTML/Office 图标恢复原蓝花，保留 Lexorder/律迹文字与自定义 logo。原界面控制显示为“本应用操作”。钉钉、飞书、企业微信使用官方站点原资源，来源登记在 nango-connectors.md。 |
+| OfficeAddinsView、`wps-addin-settings.tsx`、native `officeAddinWpsStatus` | Office / WPS 共用设置入口，未检测到 MS Office 仍显示 WPS。核对 WPS 原生入口及直接引用资源后显示部署状态，监听器单独展示；安装和当前文档始终留待 WPS 内核验，不安装证书或假报宿主可用。 |
+| AI 提供商三语说明、对应英中手册与 screen inventory | SystemOne 明确为结构化判定模型；EU/US 表示服务区域，默认不代表已连接。WPS 设置加入原屏幕映射；官方 MCP 与分类操作说明同步。验收证据见 ACCEPTANCE-20261207.md 的本轮追加条目。 |

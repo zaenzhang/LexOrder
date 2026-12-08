@@ -6,6 +6,7 @@ import { scheduleProjectSync } from "../../project-sync.js";
 import { addRoute, type RequestContext, type Route } from "../../routes/registry.js";
 import type { ServerConfig, TokenScope, WorkspaceInfo } from "../../types.js";
 import { exportChronologyWord } from "./export.js";
+import { verifyChronologyExport } from "./export-history.js";
 import { extractChronology, readChronology, reviewChronologyEvent } from "./store.js";
 import { ChronologyExportInputSchema, ChronologyExtractInputSchema, ChronologyReviewInputSchema } from "./schema.js";
 
@@ -46,6 +47,7 @@ export function registerChronologyRoutes(options: ChronologyRouteOptions): void 
     });
   };
   route("GET", "", (_ctx, workspace) => readChronology(workspace));
+  route("GET", "/exports/:exportId", (ctx, workspace) => verifyChronologyExport(workspace, ctx.params.exportId));
   route("POST", "/extract", async (ctx, workspace) => extractChronology(
     workspace, await input(ctx, ChronologyExtractInputSchema), options.preparation, ctx.request.signal,
   ));

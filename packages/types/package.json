@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./task-runs": "./src/task-runs.ts",
+    "./content-applicability": "./src/content-applicability.ts",
     "./lexorder-trial-practice": "./src/lexorder-trial-practice.ts",
     "./lexorder-watch": "./src/lexorder-watch.ts",
     "./lexorder-personal-preferences": "./src/lexorder-personal-preferences.ts",

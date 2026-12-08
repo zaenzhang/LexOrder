@@ -13,6 +13,7 @@ const task: LegalworkTask = {
   sync: { orgId: null, syncedAt: null, pending: false, error: null }, createdSession: null,
   sessions: [2, 1].map(number => ({ sessionId: `synthetic-run-${number}`, workspaceId: "case-a", kind: "workflow", workflowName: "cn-factual-chronology", startedAt: `2026-12-07T08:0${number}:00Z` })),
 };
+export { task as nativeTaskFixture };
 const workspace = { id: "case-a", name: "合成案件 A", path: "/synthetic/a", preset: "starter", workspaceType: "local", displayNameResolved: "合成案件 A" } satisfies import("../../src/react-app/shell/route-workspaces").RouteWorkspace;
 
 /** Native components with explicit synthetic records; no model is invoked. */

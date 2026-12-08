@@ -1,5 +1,8 @@
 import { z } from "zod";
 import { SystemOneAnswerSchema } from "./systemone.js";
+import { ContentApplicabilitySchema } from "./content-applicability.js";
+import { LegalContextSchema } from "./lexorder-legal-context.js";
+import { JurisdictionResourceSnapshotSchema } from "./lexorder-resource-catalog.js";
 import type { DocumentRegion, DocumentRelation, PageStructure } from "./document-structure.js";
 
 // Set in the create request, before the engine publishes session.created.
@@ -39,6 +42,7 @@ export const ReviewColumnSchema = z.strictObject({
   libraryId: z.string().max(100).optional(),
   libraryVersion: z.number().int().positive().optional(),
   libraryColumnKey: z.string().max(80).optional(),
+  applicability: z.union([ContentApplicabilitySchema, z.array(ContentApplicabilitySchema).min(1)]).optional(),
 }).superRefine((column, ctx) => {
   if ((column.kind === "classification" || column.kind === "multi_select") && (column.options.length < 2 || new Set(column.options).size !== column.options.length))
     ctx.addIssue({ code: "custom", message: "Classification requires 2–30 distinct, fixed answer options.", path: ["options"] });
@@ -52,6 +56,13 @@ export const ReviewCitationSchema = z.object({
   page: z.number().int().positive().nullable(), quote: z.string(),
   source: z.enum(["native", "ocr"]).optional(), regionIds: z.array(z.number().int().nonnegative()).optional(),
 });
+/** Values recorded by the matter, pinned once for a run; never inferred from document text. */
+export const ReviewLegalContextSnapshotSchema = LegalContextSchema.pick({ forum: true, forumDetails: true, governingLaw: true, comparative: true, asOf: true }).extend({
+  resourceScope: JurisdictionResourceSnapshotSchema.optional(),
+  version: z.literal(1), source: z.literal("case-legal-context"), workspaceId: z.string().min(1),
+  capturedAt: z.iso.datetime(), contextUpdatedAt: z.iso.datetime().nullable(),
+});
+export type ReviewLegalContextSnapshot = z.infer<typeof ReviewLegalContextSnapshotSchema>;
 export const ReviewResultSchema = z.object({
   value: z.string(), reason: z.string(), citations: z.array(ReviewCitationSchema),
   confidence: z.enum(["high", "medium", "low"]).nullable(),
@@ -60,6 +71,7 @@ export const ReviewResultSchema = z.object({
   decisionThreshold: z.number().min(0.5).max(1).optional(),
   backend: z.enum(["llm", "systemone"]), providerId: z.string(), model: z.string(), requestedModel: z.string(),
   sourceHash: z.string(), prompt: ReviewColumnSchema, completedAt: z.number(),
+  legalContext: ReviewLegalContextSnapshotSchema.optional(),
   preparationPath: z.string().optional(),
   chunks: z.array(z.object({ index: z.number(), pages: z.array(z.number().nullable()), relevance: z.number().optional() })).default([]),
   usage: z.object({ input_tokens: z.number(), output_tokens: z.number() }).optional(),
@@ -83,6 +95,7 @@ export const SavedReviewSchema = z.object({
   sessionCreatedForReview: z.boolean().optional(),
   revision: z.number().int().nonnegative(), createdAt: z.number(), updatedAt: z.number(),
   settings: ReviewSettingsSchema, columns: ReviewColumnsSchema,
+  legalContext: ReviewLegalContextSnapshotSchema.optional(),
   documents: z.array(ReviewDocumentSchema), cells: z.array(ReviewCellSchema),
   status: z.enum(["draft", "running", "complete", "needs_review", "cancelled", "interrupted"]),
   runId: z.string().uuid().nullable(), error: z.string().nullable().default(null),
@@ -154,12 +167,16 @@ export const ReviewLibraryEntrySchema = z.object({
   kind: ReviewLibraryKindSchema.optional(),
   id: z.string(), version: z.number().int().positive(), name: z.string().trim().min(1).max(180),
   description: z.string().max(1500).default(""), tags: z.array(z.string().max(60)).max(12).default([]),
-  language: z.enum(["en", "de"]), source: z.enum(["builtin", "firm", "personal"]),
+  language: z.enum(["en", "de"]), source: z.enum(["builtin", "firm", "personal", "bundled"]),
+  applicability: ContentApplicabilitySchema.optional(),
+  applicabilityStatement: z.string().max(2000).optional(),
+  /** Read-only catalog originals must be explicitly installed before use. */
+  bundledPack: z.object({ id: z.string(), version: z.string(), status: z.literal("draft"), contentLanguage: z.literal("zh-Hans") }).optional(),
   columns: ReviewColumnsSchema.refine(columns => columns.length > 0, "Include at least one column."), updatedAt: z.number(),
   /** A set installed from the firm's Team library: installing it again updates this copy. */
   hubItemId: z.string().max(100).optional(),
 });
-export const SaveReviewLibrarySchema = ReviewLibraryEntrySchema.pick({ name: true, description: true, tags: true, language: true, columns: true, kind: true }).extend({
+export const SaveReviewLibrarySchema = ReviewLibraryEntrySchema.pick({ name: true, description: true, tags: true, language: true, columns: true, kind: true, applicability: true, applicabilityStatement: true }).extend({
   id: z.string().uuid().optional(), version: z.number().int().positive().optional(),
 });
 export type ReviewMode = z.infer<typeof ReviewModeSchema>;

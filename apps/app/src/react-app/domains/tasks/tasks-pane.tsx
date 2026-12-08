@@ -21,6 +21,9 @@
  * Tasks page or embedded in Home. Project links do not duplicate task data.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import type { TaskRun } from "@legalwork/types/task-runs";
 import { projectViewTab } from "../session/panel/panel-tab-store";
 import { useRequestOpenTask, useRequestPanelTab } from "../session/panel/panel-tab-destination";
 import { ArtifactPanel } from "../session/artifacts/artifact-panel";
@@ -70,11 +73,14 @@ import {
   StartWorkflowDialog,
   type StartTaskMode,
   type StartWorkflowSelection,
+  type StartWorkflowPickerState,
 } from "./start-workflow-dialog";
 import { importViewerFile } from "@/react-app/domains/session/panel/import-viewer-file";
 import { storageFileDragToFile } from "@/app/lib/storage-file-drag";
 import { NewTaskDialog } from "./new-task-dialog";
-import { startTaskWorkflow } from "./start-workflow";
+import { resumeTaskRun, startTaskWorkflow } from "./start-workflow";
+import { rememberTaskWorkflowLibraryReturn } from "./task-workflow-library-return";
+import { taskRunFileTab } from "./task-run-file-tab";
 import { artifactDocumentKey, hasUnsavedSessionDocument } from "../session/artifacts/docx-document-state";
 import { createTaskAttachmentState } from "./task-attachment-state";
 import { TaskDetail } from "./task-detail";
@@ -83,7 +89,6 @@ import { LinkProjectTaskDialog } from "./link-project-task-dialog";
 import { TASK_STATUSES, taskMemberOptions, taskStatusLabel } from "./task-format";
 import { OptionText } from "./task-glyphs";
 import { TaskList, type TaskListGroup } from "./task-list";
-import { useTaskRunStore, type TaskLocalRun } from "./task-run-store";
 import { rememberTaskSessionReturn, useTaskSessionReturn } from "./task-session-return";
 import { resolveWorkspaceEndpoint } from "@/app/lib/workspace-endpoint";
 import {
@@ -146,6 +151,9 @@ export type TasksPaneProps = {
 };
 
 export function TasksPane(props: TasksPaneProps) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const queries = useQueryClient();
   const draftScope = taskDraftScope(props.client?.baseUrl ?? props.baseUrl, props.workspaceId, props.projectId, Boolean(props.embedded));
   const returnScope = `${props.client?.credentialScope ?? ""}/${draftScope}`;
   const returnSelection = useTaskSessionReturn(state => state.selection);
@@ -181,6 +189,9 @@ export function TasksPane(props: TasksPaneProps) {
   }), [attachments]);
   const attachmentTab = attachment?.taskId === selectedTaskId ? attachment.tab : null;
   const [startMode, setStartMode] = useState<StartTaskMode | null>(null);
+  const [pickerSelection, setPickerSelection] = useState<StartWorkflowPickerState | undefined>();
+  const consumedReturn = useRef(0);
+  const startingRef = useRef(false);
   const [starting, setStarting] = useState(false);
   const [creating, setCreating] = useState(false);
   const [linking, setLinking] = useState(false);
@@ -192,6 +203,11 @@ export function TasksPane(props: TasksPaneProps) {
     if (returnSelection?.paneScope !== returnScope) return;
     setView("tasks");
     setSelectedTaskId(returnSelection.taskId);
+    if (returnSelection.workflowPicker && consumedReturn.current !== returnSelection.at) {
+      consumedReturn.current = returnSelection.at;
+      setPickerSelection(returnSelection.workflowPicker);
+      setStartMode("workflow");
+    }
   }, [returnSelection, returnScope, setView, setSelectedTaskId]);
   useEffect(() => {
     if (!openTask) return;
@@ -247,7 +263,6 @@ export function TasksPane(props: TasksPaneProps) {
   };
   const members = membersQuery.data ?? [];
   const tags = tagsQuery.data ?? [];
-  const recordRun = useTaskRunStore((state) => state.recordRun);
 
   /** The server derives this list from every visible local task, independently
    * of the active facets, so choosing one address never hides the others. */
@@ -365,21 +380,23 @@ export function TasksPane(props: TasksPaneProps) {
     else attachments.open({ taskId: task.id, tab });
   };
 
-  const rememberReturn = (task: LegalworkTask, run: { workspaceId: string; sessionId: string; workflowName: string | null; linked: boolean; linkError?: string }) => {
+  const rememberReturn = (task: LegalworkTask, run: { workspaceId: string; sessionId: string; workflowName: string | null; linked: boolean; linkError?: string; runId?: string }) => {
     if (!props.client) return;
     const workspace = props.workspaces.find(value => value.id === run.workspaceId);
     const endpoint = workspace ? resolveWorkspaceEndpoint(workspace, { baseUrl: props.baseUrl, token: props.token, hostToken: props.hostToken }) : null;
     if (!endpoint) return;
     rememberTaskSessionReturn({ taskId: task.id, taskTitle: task.title, sessionId: run.sessionId, projectId: run.workspaceId,
       workflowName: run.workflowName, linked: run.linked, linkError: run.linkError, paneScope: returnScope,
+      runId: run.runId,
       panelWorkspaceId: detailMode === "panel" ? props.workspaceId : undefined,
-      href: window.location.pathname + window.location.search,
+      href: location.pathname + location.search + location.hash,
       relay: { serverUrl: props.client.baseUrl, credentialScope: props.client.credentialScope, workspaceId: props.workspaceId },
       target: { serverUrl: endpoint.client.baseUrl, credentialScope: endpoint.client.credentialScope, workspaceId: endpoint.workspaceId },
     }, props.client);
   };
-  const startRun = async (task: LegalworkTask, selection: StartWorkflowSelection) => {
-    if (!props.client) return;
+  const startRun = async (task: LegalworkTask, selection: StartWorkflowSelection, existing?: TaskRun) => {
+    if (!props.client || startingRef.current) return;
+    startingRef.current = true;
     setStarting(true);
     try {
       const result = await startTaskWorkflow({
@@ -390,20 +407,22 @@ export function TasksPane(props: TasksPaneProps) {
         token: props.token,
         hostToken: props.hostToken,
         workflowName: selection.workflowName,
-        model: props.defaultModel,
+        model: existing ? existing.model : props.defaultModel,
+        runId: existing?.id,
       });
-      const run: TaskLocalRun = {
+      const run = {
         workspaceId: result.workspaceId,
         sessionId: result.sessionId,
         startedAt: Date.now(),
         workflowName: selection.workflowName,
         taskTitle: task.title,
+        runId: result.runId,
       };
-      recordRun(task.id, run);
       rememberReturn(task, { ...run, linked: result.linked, linkError: result.linkError });
       setStartMode(null);
       void tasksQuery.refetch();
       void detailQuery.refetch();
+      void queries.invalidateQueries({ queryKey: ["task-runs"] });
       props.onOpenSession(run.workspaceId, run.sessionId);
     } catch (error) {
       toast.error(
@@ -412,6 +431,7 @@ export function TasksPane(props: TasksPaneProps) {
           : t(selection.workflowName ? "tasks.run_failed" : "tasks.session_failed"),
       );
     } finally {
+      startingRef.current = false;
       setStarting(false);
     }
   };
@@ -451,6 +471,24 @@ export function TasksPane(props: TasksPaneProps) {
       <div className={attachmentTab ? "hidden" : "flex min-h-0 flex-1 flex-col"}><TaskDetail
         key={selectedTask.id}
         client={props.client}
+        runWorkspaceId={props.workspaceId}
+        runScope={props.projectId ? "project" : "global"}
+        onOpenRunFile={async (run, file) => {
+          if (!props.client) return;
+          attachments.open({ taskId: selectedTask.id, tab: taskRunFileTab(props.client, run, file) });
+        }}
+        onRecoverRun={async run => {
+          if (!props.client) return;
+          if (run.sessionId) {
+            await resumeTaskRun(props.client, run.id, run.workspaceId);
+            rememberReturn(selectedTask, { ...run, workspaceId: run.workspaceId, sessionId: run.sessionId, linked: true, runId: run.id });
+            props.onOpenSession(run.workspaceId, run.sessionId);
+          } else {
+            const workspace = props.workspaces.find(value => value.id === run.workspaceId);
+            if (!workspace) throw new Error(t("tasks.run_workspace_unreachable"));
+            await startRun(selectedTask, { workspace, workflowName: run.workflowName }, run);
+          }
+        }}
         inDialog={detailMode === "modal"}
         inPanel={detailMode === "modal"}
         draft={selectedDraft}
@@ -717,6 +755,13 @@ export function TasksPane(props: TasksPaneProps) {
           linkedProjectId={selectedTask.projectId ?? undefined}
           baseUrl={props.baseUrl}
           token={props.token}
+          hostToken={props.hostToken}
+          initialSelection={pickerSelection}
+          onManageWorkflows={picker => {
+            if (!props.client) return;
+            rememberTaskWorkflowLibraryReturn({ relay: { serverUrl: props.client.baseUrl, credentialScope: props.client.credentialScope, workspaceId: props.workspaceId }, taskId: selectedTask.id, taskTitle: selectedTask.title, href: location.pathname + location.search + location.hash, paneScope: returnScope, panelWorkspaceId: detailMode === "panel" ? props.workspaceId : undefined, picker });
+            setPickerSelection(picker); setStartMode(null); navigate("/workflows");
+          }}
           busy={starting}
           onStart={(selection) => void startRun(selectedTask, selection)}
         />

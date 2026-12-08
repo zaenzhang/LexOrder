@@ -2,7 +2,6 @@ import type { NewMatterLegalContextChoice } from "@legalwork/types/lexorder-org-
 import { useNewMatterLegalContext } from "@/lexorder/new-matter-legal-context";
 import { MainlandProjectTemplateOption } from "@/lexorder/mainland-project-template-option";
 import { useLocale } from "@/i18n/use-locale";
-import { resolveContentLocale } from "@/lexorder/content-locale";
 
 import { RemoteFolderPicker, useRemoteFolderSources, type SelectedRemoteFolder } from "./remote-folder-picker";
 import { applyProjectTemplate, localizedTemplateFields, useProjectDefaultsStore } from "./project-defaults-store";
@@ -41,7 +40,7 @@ export type CreateProjectInput = {
   legalContext?: NewMatterLegalContextChoice;
   templateId?: string | null;
   projectFields?: ProjectField[];
-  templateLanguage: "en" | "de";
+  templateLanguage: "en" | "de" | "zh";
   matters?: ProjectRecordReference;
   remoteFolders?: RemoteFolderSelection[];
   initializeFromFolders?: boolean;
@@ -72,8 +71,7 @@ export function CreateProjectModal(props: {
   const [name, setName] = useState("");
   const legalContext = useNewMatterLegalContext();
   const forum = legalContext.forum;
-const interfaceLanguage = useLocale();
-const { contentLanguage: templateLanguage } = resolveContentLocale("project-template", { interfaceLanguage, jurisdiction: forum });
+  const templateLanguage = useLocale();
 
   const [editedFields, setEditedFields] = useState<ProjectField[] | null>(null);
   const [customizing, setCustomizing] = useState(false);

@@ -10,6 +10,8 @@ import { ReviewLibraryEntrySchema, SavedReviewSchema, reviewLibraryKind, reviewL
 import { columnBackend, validateReviewPolicy } from "./policy.js";
 import { BUILTIN_JEV_FALLBACKS } from "./builtin-library.js";
 import { builtinJevFallback, upgradeBuiltinReviewColumn } from "./builtin-fallback.js";
+import { closeEigenweltConnectionForTests } from "../eigenwelt-connection-store.js";
+import { closeRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
 
 test("personal prompt versions retain exact text and leave existing project snapshots unchanged", async () => {
   const root = await mkdtemp(join(tmpdir(), "review-library-"));
@@ -36,7 +38,7 @@ test("personal prompt versions retain exact text and leave existing project snap
       expect(found.name).toBe("My own title");
       expect(found.columns[0].question).toBe("Is assignment prohibited?");
     }
-  } finally { await rm(root, { recursive: true, force: true }); }
+  } finally { await closeEigenweltConnectionForTests(config); await closeRuntimeOpencodeConfig(config); Bun.gc(true); await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 30 }); }
 });
 
 test("curated sets have localized prompts and fixed classification choices", () => {
@@ -173,5 +175,5 @@ test("only prompt sets are shared with the firm, and a firm set is installed as 
     expect(updated).toMatchObject({ id: installed.id, version: 3, name: "Kaufvertrag v2" });
     expect((await colleague.list("de")).filter(entry => entry.hubItemId === "hub_1")).toHaveLength(1);
     await expect(colleague.installShared("hub_2", { set: { name: "Leer" } })).rejects.toMatchObject({ code: "invalid_review_set" });
-  } finally { await rm(root, { recursive: true, force: true }); }
+  } finally { for (const profile of [config, { ...config, configPath: join(root, "colleague", "server.json") }]) { await closeEigenweltConnectionForTests(profile); await closeRuntimeOpencodeConfig(profile); } Bun.gc(true); await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 30 }); }
 });

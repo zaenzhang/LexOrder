@@ -11,8 +11,10 @@ import { ProjectMetadata } from "../../workspace/project-metadata";
 import { projectFieldLabel, projectTemplateName, useProjectDefaultsStore, type ProjectMetadataTemplate } from "../../workspace/project-defaults-store";
 import { ProjectTemplateSelect } from "../../workspace/project-template-select";
 import { t } from "@/i18n";
+import { useLocale } from "@/i18n/use-locale";
 
 export function ProjectDefaultsSection({ client = null }: { client?: LegalworkServerClient | null }) {
+  useLocale();
   const catalog = useProjectTemplateCatalog(client);
   const [error, setError] = useState(false);
   const disabled = !catalog.ready || catalog.saving;

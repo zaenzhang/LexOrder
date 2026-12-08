@@ -1,13 +1,11 @@
 import type { MultiJurisdictionCiteCheckReport as CiteCheckReport } from "@legalwork/types/lexorder-multi-cite-check";
 import { JurisdictionCoverage } from "./jurisdiction-coverage";
-import { CiteCheckWorkbenchButton } from "./workbench";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, FileSearch, RefreshCw, X } from "lucide-react";
 import { LegalworkServerError } from "@/app/lib/legalwork-server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -23,7 +21,7 @@ import {
   type CiteCheckHostSource,
 } from "@legalwork/types/lexorder-cite-check";
 import {
-  downloadCiteCheckReport, getCiteCheckReport, submitCiteCheck, updateCiteCheckRow,
+  downloadCiteCheckReport, getCiteCheckInputSource, getCiteCheckReport, submitCiteCheck, updateCiteCheckRow,
   type CiteCheckInput, type CiteCheckScope,
 } from "./cite-check-client";
 import { CiteCheckReportHistory, CiteCheckReportSource, citeCheckHistoryKey } from "./report-source";
@@ -259,7 +257,10 @@ export type CiteCheckPanelProps = CiteCheckScope & {
   initialDocument?: { path: string; expectedSha256?: string };
   reportId?: string;
   onReportCreated?: (report: CiteCheckReport) => void;
-  onOpenSource?: (path: string) => void;
+  onReportSelect?: (reportId: string | undefined) => void;
+  onReportSaved?: (reportId: string) => void | Promise<void>;
+  onOpenWorkbench?: () => void;
+  onOpenSource?: (path: string, focusTargetId?: string) => void;
 };
 
 function reportKey(scope: CiteCheckScope, reportId?: string) {
@@ -267,12 +268,13 @@ function reportKey(scope: CiteCheckScope, reportId?: string) {
 }
 
 export function CiteCheckPanel(props: CiteCheckPanelProps) {
-  return <ScopedCiteCheckPanel key={JSON.stringify([...reportKey(props, props.reportId), props.initialDocument])} {...props} />;
+  return <ScopedCiteCheckPanel key={JSON.stringify([...reportKey(props), props.initialDocument])} {...props} />;
 }
 
-function ScopedCiteCheckPanel({ initialText = "", initialDocument, reportId: initialReportId, onReportCreated, onOpenSource, ...scope }: CiteCheckPanelProps) {
+function ScopedCiteCheckPanel({ initialText = "", initialDocument, reportId: initialReportId, onReportCreated, onReportSelect, onReportSaved, onOpenWorkbench, onOpenSource, ...scope }: CiteCheckPanelProps) {
   const queryClient = useQueryClient();
   const [selectedReportId, setSelectedReportId] = useState(initialReportId);
+  useEffect(() => setSelectedReportId(initialReportId), [initialReportId]);
   const queryKey = reportKey(scope, selectedReportId);
   const reportQuery = useQuery({
     queryKey,
@@ -283,6 +285,9 @@ function ScopedCiteCheckPanel({ initialText = "", initialDocument, reportId: ini
   const [text, setText] = useState(initialText);
   const [hostSource, setHostSource] = useState<CiteCheckHostSource>();
   const [hostReading, setHostReading] = useState(false);
+  const [openingInput, setOpeningInput] = useState(false);
+  const [inputError, setInputError] = useState<string>();
+  useEffect(() => setInputError(undefined), [selectedReportId]);
   const [hostError, setHostError] = useState<string>();
   const [hostVersionNotice, setHostVersionNotice] = useState<{ reportId: string; message: string }>();
   const [file, setFile] = useState<File | null>(null);
@@ -324,28 +329,24 @@ function ScopedCiteCheckPanel({ initialText = "", initialDocument, reportId: ini
   const submit = useMutation({
     mutationFn: (input: CiteCheckInput) => submitCiteCheck(scope, input),
     gcTime: 0,
-    onSuccess: async value => { await cacheReport(value, true); onReportCreated?.(value); },
+    onSuccess: async value => { await cacheReport(value, true); onReportCreated?.(value); if ("id" in value) { onReportSelect?.(value.id); await onReportSaved?.(value.id); } },
     onError: error => onActionError(error, "submit_error"),
   });
   const mark = useMutation({
     mutationFn: ({ reportId, row }: { reportId: string; row: CiteCheckRow }) => updateCiteCheckRow(scope, reportId, row.id, !row.misidentified),
-    onSuccess: value => cacheReport(value),
+    onSuccess: async value => { await cacheReport(value); if ("id" in value) await onReportSaved?.(value.id); },
     onError: error => onActionError(error, "mark_error"),
   });
   const download = useMutation({
     mutationFn: (reportId: string) => downloadCiteCheckReport(scope, reportId),
     onError: error => onActionError(error, "export_error"),
   });
-  const busy = submit.isPending || mark.isPending || download.isPending || hostReading;
+  const busy = submit.isPending || mark.isPending || download.isPending || hostReading || openingInput;
   const ready = kind === "text" ? Boolean(text.trim()) && !textTooLong : kind === "project_file" ? Boolean(initialDocument) : Boolean(file);
 
   return <div className="min-w-0 space-y-4">
     <div className="flex justify-end">
-      <CiteCheckWorkbenchButton
-        key={`${scope.client.baseUrl}:${scope.client.credentialScope}:${scope.workspaceId}:${scope.sessionId}`}
-        {...scope}
-        initialText={kind === "text" ? text : undefined}
-      />
+      {onOpenWorkbench && <Button type="button" variant="outline" size="sm" onClick={onOpenWorkbench}><FileSearch />逐条核引工作台</Button>}
     </div>
     <form className="space-y-3" onSubmit={event => {
       event.preventDefault();
@@ -426,8 +427,9 @@ function ScopedCiteCheckPanel({ initialText = "", initialDocument, reportId: ini
           <FileSearch />{label(submit.isPending ? "submitting" : "submit")}
         </Button>
       </div>
+      <p className="text-xs text-muted-foreground">本次输入会随报告保存在本案服务器，按原案件和会话权限读取；原稿后续修改不会改写留存原文。</p>
     </form>
-    <CiteCheckReportHistory scope={scope} reportId={selectedReportId} onSelect={setSelectedReportId} disabled={busy} />
+    <CiteCheckReportHistory scope={scope} reportId={selectedReportId} onSelect={id => { setSelectedReportId(id); onReportSelect?.(id); }} disabled={busy} />
     <div className="space-y-3 border-t border-border pt-4" aria-busy={busy || reportQuery.isFetching}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div aria-live="polite" className="space-y-1">
@@ -456,7 +458,19 @@ function ScopedCiteCheckPanel({ initialText = "", initialDocument, reportId: ini
         </div>
       </div>
       {completed && <JurisdictionCoverage coverage={completed.jurisdictionCoverage} />}
-      {completed && <CiteCheckReportSource report={completed} onOpenSource={onOpenSource} />}
+      {completed && <CiteCheckReportSource report={completed} />}
+      {completed && onOpenSource && <div className="space-y-2">
+        <Button id={textId + "-report-input"} type="button" size="sm" variant="outline" disabled={busy} onClick={async () => {
+          setOpeningInput(true); setInputError(undefined);
+          try {
+            const input = await getCiteCheckInputSource(scope, completed.id);
+            if (input.status === "available") onOpenSource(input.path, textId + "-report-input");
+            else setInputError(input.message);
+          } catch (failure) { setInputError(failure instanceof Error ? failure.message : "未能读取核对时原文，请重试。"); }
+          finally { setOpeningInput(false); }
+        }}>{openingInput ? "正在核对原文版本…" : "打开核对时原文"}</Button>
+        {inputError && <p role="status" className="text-xs text-muted-foreground">{inputError}</p>}
+      </div>}
       {completed?.inputSnapshot?.source.kind === "host_body" && completed.inputSnapshot.source.host === "word" && isWordDocumentHost() && <div className="space-y-1">
         <Button type="button" size="sm" variant="outline" disabled={busy} onClick={async () => {
           setHostReading(true);
@@ -479,23 +493,4 @@ function ScopedCiteCheckPanel({ initialText = "", initialDocument, reportId: ini
       }} />}
     </div>
   </div>;
-}
-
-export function CiteCheckButton({ label: triggerLabel, ...props }: CiteCheckPanelProps & { label?: string }) {
-  const [open, setOpen] = useState(false);
-  return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0">
-      <FileSearch />{triggerLabel ?? label("open")}
-    </Button>} />
-    <DialogContent lang="zh-CN" showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-6xl">
-      <DialogHeader className="pe-10">
-        <DialogTitle>{label("open")}</DialogTitle>
-        <DialogDescription>{label("description")}</DialogDescription>
-      </DialogHeader>
-      <DialogClose render={<Button type="button" variant="ghost" className="absolute end-4 top-4" size="icon-sm" aria-label={label("close")} />}>
-        <X />
-      </DialogClose>
-      {open && <CiteCheckPanel {...props} />}
-    </DialogContent>
-  </Dialog>;
 }

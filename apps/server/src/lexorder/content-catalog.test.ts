@@ -55,6 +55,37 @@ test("shipped Chinese originals are discoverable without installing skills or to
   expect(await readdir(globalSkillsDir()).catch(() => [])).toEqual([]);
 });
 
+test("a separately registered regional workflow is discoverable and installable without mainland directories", async () => {
+  const installed = Object.getOwnPropertyDescriptor(process, "resourcesPath");
+  const resources = join(root, "packaged", "lexorder");
+  const workflow = join(resources, "german-skills", "workflow-de-synthetic");
+  await mkdir(join(resources, "jurisdictions"), { recursive: true });
+  await mkdir(workflow, { recursive: true });
+  await writeFile(join(resources, "jurisdictions/index.json"), JSON.stringify({
+    schemaVersion: 1, version: "synthetic-1",
+    profiles: [{ jurisdiction: "DE", resources: { skills: "german-skills" } }],
+  }));
+  await writeFile(join(workflow, "SKILL.md"), [
+    "---", "name: workflow-de-synthetic", "kind: workflow", "description: Synthetische Prüfung",
+    "applicability:", "  kind: jurisdictions", "  codes: [DE]", "---",
+    "# Synthetische Prüfung", "Read only the supplied synthetic materials.",
+  ].join("\n"));
+  Object.defineProperty(process, "resourcesPath", { configurable: true, value: join(root, "packaged") });
+  try {
+    const catalog = await listLexorderSkillCatalog(config, workspace, "project");
+    expect(catalog.items).toHaveLength(1);
+    const item = catalog.items[0];
+    expect(item).toMatchObject({ name: "workflow-de-synthetic", applicability: { kind: "jurisdictions", codes: ["DE"] } });
+    const result = await installLexorderSkill(config, workspace, item.name, {
+      scope: "project", expectedVersion: item.version, expectedInstalledDigest: null,
+    });
+    expect(result.item.state).toBe("installed");
+  } finally {
+    if (installed) Object.defineProperty(process, "resourcesPath", installed);
+    else Reflect.deleteProperty(process, "resourcesPath");
+  }
+});
+
 test("explicit installation uses native workflow discovery and preserves subsequent edits", async () => {
   const item = await chronology();
   const result = await installLexorderSkill(config, workspace, item.name, { scope: "global", expectedVersion: item.version, expectedInstalledDigest: null });

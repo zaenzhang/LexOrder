@@ -20,6 +20,11 @@ function historyPath(root: string, sessionId: string, reportId: string) {
   return projectLexorderPath(root, "lexorder", "cite-check", "history", sessionKey(sessionId), reportId + ".json");
 }
 
+export function citeCheckInputReference(sessionId: string, reportId: string, kind: "text" | "docx") {
+  if (!reportIdSchema.safeParse(reportId).success) throw new ApiError(400, "lexorder_cite_check_report_id", "请选择有效的核对报告。");
+  return `.legalwork/lexorder/cite-check/inputs/${sessionKey(sessionId)}/${reportId}.${kind === "docx" ? "docx" : "txt"}`;
+}
+
 function assertScope(report: Report, workspace: CiteCheckWorkspace, key: string, id?: string): Report {
   if (report.status !== "unchecked") {
     if (id !== undefined && report.id !== id || report.inputSnapshot && (report.inputSnapshot.workspaceId !== workspace.id

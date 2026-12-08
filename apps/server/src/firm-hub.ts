@@ -1,5 +1,7 @@
 import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { resolveContentApplicability, skillContentFingerprintText } from "./content-applicability.js";
+import { parseFrontmatter } from "./frontmatter.js";
 import { basename, dirname, join } from "node:path";
 import { z } from "zod";
 import type { FirmHubAccess, FirmHubItem, FirmHubKind, FirmHubSkillFile, FirmHubView } from "@legalwork/types/firm-hub";
@@ -454,7 +456,18 @@ export async function firmHubSkills(config: ServerConfig): Promise<SkillItem[]> 
     if (item.kind !== "skill" && item.kind !== "workflow") continue;
     const marker = await readJson(join(skillsDir(config), item.name, MARKER), MarkerSchema);
     if (marker?.id !== item.id) continue;
+    let metadata: Pick<SkillItem, "title" | "applicability" | "contentDigest" | "tags"> = {};
+    try {
+      const { data, body } = parseFrontmatter(await readFile(join(skillsDir(config), item.name, "SKILL.md"), "utf8"));
+      metadata = {
+        title: body.match(/^#\s+(.+)$/m)?.[1]?.trim(),
+        ...(Array.isArray(data.tags) ? { tags: data.tags.filter((tag): tag is string => typeof tag === "string") } : {}),
+        ...(data.applicability !== undefined ? { applicability: resolveContentApplicability({ applicability: data.applicability }) } : {}),
+        contentDigest: createHash("sha256").update(skillContentFingerprintText(typeof data.description === "string" ? data.description : "", body)).digest("hex"),
+      };
+    } catch { /* An unreadable declaration does not acquire a jurisdiction from its title. */ }
     skills.push({
+      ...metadata,
       name: item.name,
       path: join(skillsDir(config), item.name, "SKILL.md"),
       description: item.description,

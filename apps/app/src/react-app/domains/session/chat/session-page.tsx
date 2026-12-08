@@ -15,7 +15,7 @@ import { ProjectFileProvider } from "../../workspace/project-file-context";
 import { isSessionListed, useSessionListRevision } from "../sidebar/session-list-visibility";
 import { ProjectFilesPage } from "../../workspace/project-files-page";
 import { ProjectSessionsPage } from "../../workspace/project-sessions-page";
-import { workspaceViewRoute } from "../../../shell/workspace-routes";
+import { caseToolWorkspaceFromPath, workspaceViewRoute } from "../../../shell/workspace-routes";
 import { PanelTabDestinationProvider } from "../panel/panel-tab-destination";
 import { WorkspaceViewMenu } from "../panel/workspace-view-menu";
 import { openWorkspaceWindow, restoreWorkspaceWindow } from "../panel/workspace-window";
@@ -28,9 +28,10 @@ import { ProjectReviews } from "../../reviews/project-reviews";
 import { ProjectsPage } from "../../workspace/projects-page";
 import { ProjectHome } from "../../workspace/project-home";
 import { CaseToolsPage } from "@/lexorder/case-tools-page";
+import { BillingPage } from "@/lexorder/billing/billing-page";
 import { CaseToolReturnBar } from "@/lexorder/case-tools-controller";
 import { TaskSessionReturnBar } from "../../tasks/task-session-return";
-import { sameCaseToolScope, useCaseTools } from "@/lexorder/case-tools";
+import { restoreCaseToolFocus, sameCaseToolScope, useCaseTools } from "@/lexorder/case-tools";
 import { ProjectPersonalisationProvider } from "../../workspace/project-personalisation-modal";
 import { EngineProjectRecovery } from "../../workspace/engine-project-approval";
 /** @jsxImportSource react */
@@ -401,6 +402,9 @@ export function SessionPage(props: SessionPageProps) {
   };
   const [wikiPickerPane, setWikiPickerPane] = useState<string | null>(null);
   const hasMainView = Boolean(props.mainView || props.projectsPage || props.projectPage);
+  const routedCaseTool = caseToolWorkspaceFromPath(location.pathname);
+  const toolWorkspaceActive = Boolean(routedCaseTool);
+  const materialWorkspace = toolWorkspaceActive || props.projectPage === "reviews";
   const { config: shellConfig } = useShellConfig();
   const queryClient = useQueryClient();
   const sidebarOpen = useUiStateStore((state) => state.sidebarOpen);
@@ -410,6 +414,7 @@ export function SessionPage(props: SessionPageProps) {
   const chatSidebarOpen = sidebarOpen && !topLevelPage && !assistantActive;
   // A project window owns one layout, independently of the currently focused chat.
   const panelStateSessionId = props.sidebar.activeNav === "evals" ? EVALS_PANEL_SESSION_ID : workspacePanelKey(props.selectedWorkspaceId);
+  const pagePanels = materialWorkspace || panelStateSessionId === EVALS_PANEL_SESSION_ID;
   const workspaceScope = workspacePanelKey(props.selectedWorkspaceId);
   const timeWorkspaceActive = props.sidebar.activeNav === "time" && props.selectedWorkspaceId === props.timeWorkspaceId;
   const assistantWorkspace = props.sidebar.assistantWorkspaceId === props.selectedWorkspaceId || Boolean(props.sidebar.assistantActive);
@@ -457,6 +462,11 @@ export function SessionPage(props: SessionPageProps) {
   ));
   const voiceSidePanelOpen = useUiStateStore((state) => state.sidePanelState[GLOBAL_VOICE_SIDE_PANEL_KEY] === "voice");
   const setSidePanelState = useUiStateStore((state) => state.setSidePanelState);
+  useEffect(() => {
+    // A previous file viewer must not hide a newly opened tool on narrow screens.
+    if (materialWorkspace) setSidePanelState(panelStateSessionId, null);
+  }, [routedCaseTool, props.projectPage, materialWorkspace, panelStateSessionId, setSidePanelState]);
+  const caseToolFileFocus = useRef<{ element: HTMLElement; path?: string; tabId?: string; opened: boolean } | null>(null);
   const toggleSidePanelState = useUiStateStore((state) => state.toggleSidePanelState);
   const storedFileSidebar = useUiStateStore((state) => state.fileSidebarState[panelStateSessionId] ?? null);
   const fileSidebar = storedFileSidebar === "wiki" ? null : storedFileSidebar;
@@ -489,8 +499,8 @@ export function SessionPage(props: SessionPageProps) {
   // Ignore a previously persisted settings pane; settings now live at the cog.
   const activeSidePanel = sessionSidePanel === "extensions" ? null : sessionSidePanel;
   const driveOpen = fileSidebar === "memory";
-  const sidePanelOpen = hasMainView && panelStateSessionId === EVALS_PANEL_SESSION_ID && activeSidePanel === "panel";
-  const workflowFocusMode = workflowsPage && mobile && sidePanelOpen;
+  const sidePanelOpen = hasMainView && pagePanels && activeSidePanel === "panel";
+  const workflowFocusMode = (workflowsPage || materialWorkspace) && mobile && sidePanelOpen;
   const panelRailActive = activeSidePanel === "panel";
   const filesRailActive = fileSidebar === "files";
   const openAiProviderConnected = props.providerConnectedIds.includes("openai");
@@ -538,10 +548,10 @@ export function SessionPage(props: SessionPageProps) {
     // including drafts parked by other chats, so hiding chrome cannot discard them.
     if (sidePanelOpen && panel !== "panel" && !confirmDiscardSessionDocuments(panelStateSessionId, usePanelTabStore.getState().sessions[panelStateSessionId]?.tabs.map(tab => tab.id) ?? [], undefined, false, () => setPanel(panel))) return;
     setSidePanelState(panelStateSessionId, panel);
-    if (panel === "panel" && hasMainView && !timeWorkspaceActive && panelStateSessionId !== EVALS_PANEL_SESSION_ID) {
+    if (panel === "panel" && hasMainView && !timeWorkspaceActive && !pagePanels) {
       navigate(workspaceSessionRoute(props.selectedWorkspaceId, props.selectedSessionId) + (props.selectedSessionId ? "" : "?view=workspace"));
     }
-  }, [sidePanelOpen, panelStateSessionId, setSidePanelState, setFileSidebarState, hasMainView, timeWorkspaceActive, navigate, props.selectedWorkspaceId, props.selectedSessionId]);
+  }, [sidePanelOpen, panelStateSessionId, setSidePanelState, setFileSidebarState, hasMainView, timeWorkspaceActive, pagePanels, navigate, props.selectedWorkspaceId, props.selectedSessionId]);
 
   // A mainView (the Tasks pane) hands the page a file to show in the panel.
   useEffect(() => {
@@ -559,12 +569,16 @@ export function SessionPage(props: SessionPageProps) {
         navigate(workspaceSessionRoute(destination.workspaceId) + "?view=workspace");
       }
       if (scope !== panelStateSessionId) return;
+      const origin = tab.returnFocusId ? document.getElementById(tab.returnFocusId) : document.activeElement;
+      if (props.projectPage === "reviews" && tab.type === "artifact" && origin instanceof HTMLElement) {
+        caseToolFileFocus.current = { element: origin, tabId: tab.id, opened: false };
+      }
       preserveSidePanelOnPanelOpenRef.current = true;
       setCurrentSidePanel("panel");
     };
     window.addEventListener(PANEL_OPEN_TAB_EVENT, handleOpenTab);
     return () => window.removeEventListener(PANEL_OPEN_TAB_EVENT, handleOpenTab);
-  }, [openTab, panelStateSessionId, setCurrentSidePanel, hasMainView, timeWorkspaceActive, workspaceScope, navigate, props.sidebar.activeNav, props.selectedWorkspaceId, props.selectedSessionId]);
+  }, [openTab, panelStateSessionId, setCurrentSidePanel, hasMainView, timeWorkspaceActive, workspaceScope, navigate, props.sidebar.activeNav, props.selectedWorkspaceId, props.selectedSessionId, props.projectPage]);
 
   const closeFileSidebar = useCallback(() => {
     setFileSidebarState(panelStateSessionId, null);
@@ -783,8 +797,22 @@ export function SessionPage(props: SessionPageProps) {
     if (!caseToolFile || !sameCaseToolScope(caseToolFile.scope, { projectId: props.selectedWorkspaceId, workspaceId: props.runtimeWorkspaceId, client: props.legalworkServerClient })) return;
     if (useCaseTools.getState().file?.id !== caseToolFile.id) return;
     useCaseTools.setState({ file: null });
+    const trigger = caseToolFile.focusTargetId ? document.getElementById(caseToolFile.focusTargetId) : document.activeElement;
+    if (materialWorkspace && trigger instanceof HTMLElement) caseToolFileFocus.current = { element: trigger, path: caseToolFile.entry.path, opened: false };
     openWorkspaceFileEntry(caseToolFile.entry, true);
-  }, [caseToolFile, props.selectedWorkspaceId, props.runtimeWorkspaceId, props.legalworkServerClient, openWorkspaceFileEntry]);
+  }, [caseToolFile, props.selectedWorkspaceId, props.runtimeWorkspaceId, props.legalworkServerClient, openWorkspaceFileEntry, materialWorkspace]);
+  useEffect(() => {
+    const source = caseToolFileFocus.current;
+    if (!source) return;
+    if (sidePanelOpen && workspacePanel.tabs.some(tab => source.tabId ? tab.id === source.tabId : tab.type === "artifact" && tab.value === source.path)) { source.opened = true; return; }
+    if (!source.opened) return;
+    if (materialWorkspace && sidePanelOpen) setSidePanelState(panelStateSessionId, null);
+    if (materialWorkspace && source.element.isConnected) {
+      if (source.element.id) restoreCaseToolFocus({ href: location.pathname + location.search, triggerId: source.element.id });
+      else requestAnimationFrame(() => { if (source.element.isConnected && !source.element.closest("[inert]")) source.element.focus(); });
+    }
+    caseToolFileFocus.current = null;
+  }, [sidePanelOpen, workspacePanel.tabs, materialWorkspace, location.pathname, location.search, panelStateSessionId, setSidePanelState]);
   const searchTarget = useSearchNavigation(state => state.target);
   useEffect(() => {
     if (searchTarget?.kind !== "files" || !searchTarget.path || searchTarget.workspaceId !== props.selectedWorkspaceId || !props.projectPage) return;
@@ -1037,9 +1065,9 @@ export function SessionPage(props: SessionPageProps) {
     });
   }, [props.sidebar.workspaceSessionGroups]);
 
-  const openProjectWindow = useCallback((workspaceId: string, page: "home" | "calendar" | "reviews" | "tasks" | "files") => {
+  const openProjectWindow = useCallback((workspaceId: string, page: "home" | "billing" | "calendar" | "reviews" | "tasks" | "files") => {
     if (!isElectronRuntime()) return;
-    const title = t(page === "calendar" ? "calendar.title" : page === "reviews" ? "projects.tab_review" : page === "tasks" ? "projects.tasks" : page === "files" ? "projects.files" : "projects.home");
+    const title = t(page === "billing" ? "lexorder.billing.title" : page === "calendar" ? "calendar.title" : page === "reviews" ? "projects.tab_review" : page === "tasks" ? "projects.tasks" : page === "files" ? "projects.files" : "projects.home");
     void desktopBridge.openProjectWindow({ workspaceId, page, title }).catch(() => {
       toast.error(t("projects.open_in_new_window_failed"));
     });
@@ -1120,7 +1148,9 @@ export function SessionPage(props: SessionPageProps) {
     ...group, sessions: group.sessions.filter(session => isSessionListed(session.id)),
   })), [props.sidebar.workspaceSessionGroups, sessionListRevision]);
 
-  const renderChat = (sessionId: string, active: boolean, timekeeping?: SessionSurfaceProps["timekeeping"]) => props.surface && props.legalworkServerClient && props.runtimeWorkspaceId && reactSessionBaseUrl && reactSessionToken ? <WorkspaceChat
+  const renderChat = (sessionId: string, active: boolean, timekeeping?: SessionSurfaceProps["timekeeping"]) => props.surface && props.legalworkServerClient && props.runtimeWorkspaceId && reactSessionBaseUrl && reactSessionToken ? <div className="flex h-full min-h-0 min-w-0 flex-col" data-task-chat-content={sessionId}>
+            <TaskSessionReturnBar client={props.legalworkServerClient} workspaceId={props.runtimeWorkspaceId} sessionId={sessionId} relayClient={props.environmentClient} />
+            <div className="min-h-0 min-w-0 flex-1"><WorkspaceChat
               {...props.surface!}
               timekeeping={timekeeping}
               assistantDate={!timekeeping && isAssistantChat(sessionId) ? props.sidebar.assistantDay?.date : undefined}
@@ -1140,7 +1170,7 @@ export function SessionPage(props: SessionPageProps) {
               realtimeVoiceSupported={active && realtimeVoiceSupported}
               realtimeVoiceActive={active && voiceSidePanelOpen}
               onRealtimeVoiceActiveChange={active => active ? setCurrentSidePanel("voice") : closeVoicePanel()}
-            /> : <DisconnectedChat workspaceId={props.runtimeWorkspaceId ?? props.selectedWorkspaceId} sessionId={sessionId} />;
+            /></div></div> : <DisconnectedChat workspaceId={props.runtimeWorkspaceId ?? props.selectedWorkspaceId} sessionId={sessionId} />;
   const renderWorkspacePanel = (pages: PageCatalog | undefined, visible: boolean, daySessionId?: string) => (
     <SidePanel
             renderWikiTab={renderWikiTab}
@@ -1234,7 +1264,9 @@ export function SessionPage(props: SessionPageProps) {
       workspaceId={props.runtimeWorkspaceId}
       projectName={props.selectedWorkspaceDisplay.displayName || props.selectedWorkspaceDisplay.name || props.selectedWorkspaceId}
     /> : <p className="lw-project-page-content lw-project-page-top text-muted-foreground">{t("projects.connecting")}</p>
-  ) : view === "files" ? <ProjectFilesPage
+  ) : view === "billing" ? props.legalworkServerClient && props.runtimeWorkspaceId ? <BillingPage
+    key={props.selectedWorkspaceId} client={props.legalworkServerClient} workspaceId={props.runtimeWorkspaceId}
+  /> : <p className="p-6">{t("projects.connecting")}</p> : view === "files" ? <ProjectFilesPage
     local={{ client: props.legalworkServerClient, workspaceId: props.runtimeWorkspaceId, workspaceRoot: contentRoot, projectName: props.selectedWorkspaceDisplay.displayName || props.selectedWorkspaceDisplay.name, isRemoteWorkspace: false, active, onOpenFile: openWorkspaceFileEntry }}
     connected={{ client: props.legalworkServerClient, workspaceId: props.runtimeWorkspaceId, onOpenFile: openLegalMemoryFile, onOpenStorageFile: openStorageFile, onConnectStorage: props.sidebar.onShowFileStorage }}
   /> : view === "sessions" ? <ProjectSessionsPage
@@ -1248,7 +1280,7 @@ export function SessionPage(props: SessionPageProps) {
     onDelete={props.onDeleteSession ? id => { setSessionActionId(id); setDeleteOpen(true); } : undefined}
     onArchive={props.onArchiveSession}
   /> : view === "tools" ? props.legalworkServerClient && props.runtimeWorkspaceId ? <CaseToolsPage
-    key={props.selectedWorkspaceId} client={props.legalworkServerClient} workspaceId={props.runtimeWorkspaceId} projectId={props.selectedWorkspaceId} onOpenFile={openWorkspaceFileEntry}
+    key={props.selectedWorkspaceId} client={props.legalworkServerClient} workspaceId={props.runtimeWorkspaceId} projectId={props.selectedWorkspaceId} onOpenFile={openWorkspaceFileEntry} active={active}
   /> : <p className="p-6">{t("projects.connecting")}</p> : view === "calendar" ? props.projectCalendarView : view === "tasks" ? renderProjectTasks(false, inWorkspace) : view === "home" ? (
     props.legalworkServerClient && props.runtimeWorkspaceId ? <ProjectHome
       key={props.selectedWorkspaceId}
@@ -1261,7 +1293,6 @@ export function SessionPage(props: SessionPageProps) {
       active={active}
       name={props.selectedWorkspaceDisplay.displayName || props.selectedWorkspaceDisplay.name || props.selectedWorkspaceId}
       onOpenFile={openWorkspaceFileEntry}
-      onAskSmsAssistant={props.onAskSmsAssistant}
       onBeforeDeleteNote={(entry) => {
         const tabs = usePanelTabStore.getState().sessions[panelStateSessionId]?.tabs ?? [];
         for (const tab of tabs) {
@@ -1345,8 +1376,6 @@ export function SessionPage(props: SessionPageProps) {
     <ProjectFileProvider groups={props.fileWorkspaceGroups ?? listedSessionGroups} client={props.environmentClient ?? null} createChat={props.sidebar.onCreateChatInWorkspace}>
     <ProjectPersonalisationProvider groups={listedSessionGroups} client={props.environmentClient ?? null}>
     <div className="lw-window-frame flex h-full min-h-0 flex-col text-dls-text">
-      <CaseToolReturnBar />
-      <TaskSessionReturnBar client={props.legalworkServerClient ?? null} workspaceId={props.runtimeWorkspaceId ?? null} sessionId={props.selectedSessionId} relayClient={props.environmentClient} />
       <SidebarProvider
         open={chatSidebarOpen}
         onOpenChange={assistantActive ? undefined : setSidebarOpen}
@@ -1359,7 +1388,7 @@ export function SessionPage(props: SessionPageProps) {
         style={sidebarProviderStyle}
         data-sidebar-visible={sidebarVisible}
       >
-        <header data-panel-rail={shellConfig.panelRail && (!hasMainView || panelStateSessionId === EVALS_PANEL_SESSION_ID)} className="lw-window-topbar absolute inset-x-0 top-0 z-30 flex items-center electron:titlebar-drag">
+        <header data-panel-rail={shellConfig.panelRail && (!hasMainView || pagePanels)} className="lw-window-topbar absolute inset-x-0 top-0 z-30 flex items-center electron:titlebar-drag">
           <div className="flex h-full min-w-0 flex-1 items-center gap-2 pr-2">
             <div className="lw-window-navigation flex h-6 shrink-0 items-center gap-1 border-r border-border/60 px-3" style={{ width: sidebarVisible ? "var(--sidebar-width)" : undefined }}>
               <Button variant="ghost" size="icon-sm" className="titlebar-no-drag text-muted-foreground" aria-label={t("sidebar.go_back")} title={t("sidebar.go_back")} onClick={() => navigate(-1)}><ArrowLeft className="size-4" /></Button>
@@ -1402,8 +1431,8 @@ export function SessionPage(props: SessionPageProps) {
             </div>
           </div>
           {!mobile && sidePanelOpen && <div ref={setViewerHeaderTarget} data-panel-header="viewer" className="lw-window-panel-header" style={{ width: viewerHeaderWidth }} />}
-          {!mobile && fileSidebar && (!hasMainView || panelStateSessionId === EVALS_PANEL_SESSION_ID) && <div ref={setFilesHeaderTarget} data-panel-header="files" className="lw-window-panel-header" style={{ width: filesHeaderWidth }} />}
-          {!mobile && (!hasMainView || panelStateSessionId === EVALS_PANEL_SESSION_ID) && (sidePanelOpen || fileSidebar) && <div aria-hidden className="shrink-0" style={{ width: "var(--lw-window-panel-rail-width)" }} />}
+          {!mobile && fileSidebar && (!hasMainView || pagePanels) && <div ref={setFilesHeaderTarget} data-panel-header="files" className="lw-window-panel-header" style={{ width: filesHeaderWidth }} />}
+          {!mobile && (!hasMainView || pagePanels) && (sidePanelOpen || fileSidebar) && <div aria-hidden className="shrink-0" style={{ width: "var(--lw-window-panel-rail-width)" }} />}
         </header>
         <AppSidebar
           accountClient={props.environmentClient ?? props.legalworkServerClient ?? null}
@@ -1477,8 +1506,9 @@ export function SessionPage(props: SessionPageProps) {
           <SidebarInset className="lw-session-workspace min-h-0 overflow-hidden">
             <div className="flex min-h-0 flex-1">
             <ResizablePanelGroup orientation="horizontal" className={cn("lw-workspace-surface min-h-0 flex-1", workflowFocusMode && "!grid !grid-cols-1")}>
-              <ResizablePanel id="session-content" minSize={workflowFocusMode ? "0px" : workflowsPage ? "280px" : "360px"} className={cn("min-w-0", workflowFocusMode && "hidden")}>
+              <ResizablePanel id="session-content" minSize={workflowFocusMode || (materialWorkspace && mobile) ? "0px" : workflowsPage ? "280px" : "360px"} className={cn("min-w-0", workflowFocusMode && "hidden")}>
             <main className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
+              <CaseToolReturnBar />
               {reconnectNotice}
               {workspaceErrorNotice}
               {props.legalworkServerClient && props.runtimeWorkspaceId ? <EngineProjectRecovery client={props.legalworkServerClient} workspaceId={props.runtimeWorkspaceId} /> : null}
@@ -1496,7 +1526,7 @@ export function SessionPage(props: SessionPageProps) {
                     onResize={size => setViewerHeaderWidth(size.inPixels)}
                     className="flex min-h-0 flex-col overflow-hidden"
                   >
-                    {workflowFocusMode ? <div className="shrink-0 border-b border-border px-3 py-2"><Button variant="ghost" size="sm" onClick={() => setSidePanelState(panelStateSessionId, null)}>{t("workflows.back_to_library")}</Button></div> : null}
+                    {workflowFocusMode ? <div className="shrink-0 border-b border-border px-3 py-2"><Button variant="ghost" size="sm" onClick={() => setSidePanelState(panelStateSessionId, null)}>{materialWorkspace ? props.projectPage === "reviews" ? t("projects.tab_review") : "返回办案工具" : t("workflows.back_to_library")}</Button></div> : null}
                     <div className="min-h-0 flex-1"><SidePanel
                       headerTarget={!mobile ? viewerHeaderTarget : null}
                       sessionId={panelStateSessionId}
@@ -1512,15 +1542,15 @@ export function SessionPage(props: SessionPageProps) {
                   </ResizablePanel>
                 </>
               ) : null}
-              {panelStateSessionId === EVALS_PANEL_SESSION_ID && fileSidebars}
+              {pagePanels && fileSidebars}
             </ResizablePanelGroup>
             {/* Same right icon rail as the session view. */}
-            {shellConfig.panelRail && panelStateSessionId === EVALS_PANEL_SESSION_ID && <aside aria-label={t("session.workspace_tools")} className="lw-session-rail flex w-[var(--lw-window-right-rail-width)] shrink-0 flex-col items-center gap-1.5 px-1 py-2 text-muted-foreground mac:titlebar-no-drag">
+            {shellConfig.panelRail && pagePanels && <aside aria-label={t("session.workspace_tools")} className="lw-session-rail flex w-[var(--lw-window-right-rail-width)] shrink-0 flex-col items-center gap-1.5 px-1 py-2 text-muted-foreground mac:titlebar-no-drag">
               <Button
                 variant="ghost"
                 size="icon-sm"
                 className={cn("lw-session-rail-button hover:bg-muted hover:text-foreground", panelRailActive && "text-foreground")}
-                onClick={() => panelStateSessionId === EVALS_PANEL_SESSION_ID ? toggleCurrentSidePanel("panel") : setCurrentSidePanel("panel")}
+                onClick={() => toggleCurrentSidePanel("panel")}
                 title={t("session.viewer")}
                 aria-label={t("session.viewer")}
                 aria-pressed={panelRailActive}
@@ -1560,6 +1590,7 @@ export function SessionPage(props: SessionPageProps) {
             </> : null}
             <ResizablePanel id="session-content" minSize="360px" className="min-w-0">
               <main className="flex h-full min-w-0 flex-col overflow-hidden border-r border-border">
+                <CaseToolReturnBar />
                 {!canRenderWorkspace && reconnectNotice}
                 {props.legalworkServerClient && props.runtimeWorkspaceId ? <EngineProjectRecovery client={props.legalworkServerClient} workspaceId={props.runtimeWorkspaceId} /> : null}
 

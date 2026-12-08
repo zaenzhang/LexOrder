@@ -68,6 +68,7 @@ const StorageFilePanel = lazy(() => import("../panel/storage-file-panel").then((
 const SearchSourcePanel = lazy(() => import("../../../shell/search-source-panel").then(module => ({ default: module.SearchSourcePanel })));
 const ReviewSourcePanel = lazy(() => import("../../reviews/review-source-panel").then(module => ({ default: module.ReviewSourcePanel })));
 const ReviewRecognitionPanel = lazy(() => import("../../reviews/review-recognition-panel").then(module => ({ default: module.ReviewRecognitionPanel })));
+const TaskRunFilePanel = lazy(() => import("../../tasks/task-run-file-panel").then(module => ({ default: module.TaskRunFilePanel })));
 
 export type ArtifactPanelProps = {
   sessionId: string;
@@ -121,7 +122,7 @@ function isTextContent(target: OpenTarget): boolean {
 
 export function ArtifactPanel(input: ArtifactPanelProps) {
   const props = input.tab.source ? { ...input, workspaceId: input.tab.source.workspaceId, workspaceRoot: input.tab.source.workspaceRoot, isRemoteWorkspace: false } : input;
-  if (props.tab.wikiSource || props.tab.pendingImportId || props.tab.sourceProject || props.tab.searchSources || props.tab.reviewCitation || props.tab.reviewRecognition || !props.client || !props.workspaceId) return <ArtifactPanelContent {...props} />;
+  if (props.tab.taskRunSource || props.tab.wikiSource || props.tab.pendingImportId || props.tab.sourceProject || props.tab.searchSources || props.tab.reviewCitation || props.tab.reviewRecognition || !props.client || !props.workspaceId) return <ArtifactPanelContent {...props} />;
   return <PersistentArtifactPanel {...props} />;
 }
 
@@ -145,6 +146,14 @@ export function ArtifactPanelContent({ sessionId, tab, client, workspaceId, work
     updatedAt: tab.updatedAt,
   } satisfies OpenTarget : null);
 
+  if (tab.taskRunSource && target && client) {
+    const source = tab.taskRunSource;
+    if (source.serverUrl !== client.baseUrl) return <PreviewError message={t("project_files.source_unavailable")} />;
+    // Credential identities are process-local. A restored tab must read again
+    // with the current credentials, never reuse the previous connection's cache.
+    const identity = `${tab.id}:${client.credentialScope}`;
+    return <OfficeEditorBoundary key={identity}><Suspense fallback={<PreviewLoading />}><TaskRunFilePanel source={source} target={{ ...target, id: identity }} sessionId={sessionId} client={client} onClose={onClose} /></Suspense></OfficeEditorBoundary>;
+  }
   const workspaceRoot = workspaceFileRoot({ path: project?.localRoot || suppliedRoot, contentPath: project?.root || contentRoot }, target?.value || "");
 
   if (tab.wikiSource && target && client) {

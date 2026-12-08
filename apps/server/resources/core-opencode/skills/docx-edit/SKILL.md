@@ -13,10 +13,17 @@ description: >-
 
 # Word (.docx) reading + editing
 
+For substantive legal review or legal drafting, read the current matter's legal-context reminder and facts. Refresh missing or stale context with `lexorder_legal_forum({})` and `lexorder_matter_facts({})` without an update. Distinguish forum/procedure, governing law, comparison jurisdictions and the `asOf` date. Language, keywords, document headings and template origin do not establish applicable law. Use the native review run's pinned context for saved review findings.
+
+Record the actual legal scope, review date, source versions and unresolved assumptions in the requested review document's existing scope, qualifications or review notes. Preserve the document's requested structure; do not insert internal advice into a client document without a review/drafting request. Do not invent missing legal context or put dynamic matter values into reusable instructions or a fixed system prompt. Reading, formatting, filling known fields or applying specified mechanical edits does not require a separate law-selection questionnaire.
+
 For a **due diligence report using the bundled Due Diligence template**, call
 `legalwork_review_report_prepare` with the saved review IDs and original evidence
-indexes. Read its bounded class files, write legal prose directly into the draft
-JSON, and run `assets/report-from-reviews.py --project <project> --packet
+indexes when corpus jobs were used. A small native review with saved PDF/OCR page
+citations needs no corpus job: omit `evidenceIndexes` and let the server verify
+the saved quotations and source SHA values. Read its bounded class files, write
+legal prose directly into the draft JSON, and run
+`assets/report-from-reviews.py --project <projectRoot> --support-root <supportRoot> --packet
 <packet.json> --data <draft.json> --template <template.docx> --out
 <reports/report.docx>`. The helper expands source references, verifies quotations,
 builds the report tables and preserves the template in one operation. Findings use
@@ -27,6 +34,9 @@ open. Follow the workflow's report instructions and field map. For a different
 firm template, use the generic template population helper below. Do not generate
 assembly scripts, read all source documents again, inspect
 the template repeatedly, or turn routine report drafting into a second full review.
+Use the preparation tool's returned `projectRoot` and `supportRoot`. Project files
+and reports can live outside the shell's engine working directory; frozen
+`.legalwork/tasks` originals remain under `supportRoot` and are checked there.
 
 For **creating a new report from a supplied template**, use the deterministic
 `assets/populate-template.py` helper instead of generating a Word-building script.

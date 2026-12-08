@@ -1,5 +1,8 @@
 import { registerLexorderEngineRoutes } from "../lexorder/engine/routes.js";
 import { registerLexorderResourceCatalogRoutes } from "../lexorder/resource-catalog-routes.js";
+import { jurisdictionProvider } from "../lexorder/jurisdiction-provider.js";
+import { readRegionalResourceCatalog } from "../lexorder/resource-catalog.js";
+import { JurisdictionPurposeSchema } from "../lexorder/resource-catalog-schema.js";
 import { registerLexorderSkillCatalogRoutes } from "../lexorder/skill-catalog-routes.js";
 import { registerWatchAuthorizationRoutes } from "../lexorder/watch/authorization-routes.js";
 import { registerTrialCaseRoutes } from "../lexorder/trial-case-routes.js";
@@ -61,6 +64,7 @@ import { isInternalSession } from "../native-shared-values.js";
 import { createEngineClient, getWorkspaceEngineSession, workspaceEngineLocation } from "../engine-client.js";
 
 import { exportCiteCheck, listCiteCheckHistory, markCiteCheckRow, readCiteCheck, runCiteCheck } from "../lexorder/cite-check/service.js";
+import { readCiteCheckInputSource } from "../lexorder/cite-check/input-archive.js";
 import {
   CITE_WORKBENCH_MAX_REQUEST_BYTES, CiteCheckLawyerMarkInputSchema,
   CiteWorkbenchExportQuerySchema, CiteWorkbenchInputSchema,
@@ -329,11 +333,17 @@ export function registerLexorderRoutes(options: RouteOptions) {
     if (!parsed.success) throw new ApiError(400, "lexorder_input", parsed.error.issues[0]?.message ?? "Check the form inputs.", { issues: parsed.error.issues });
     return parsed.data;
   };
-  const workspaceRoute = (method: "GET" | "PUT" | "POST", path: string, action: (ctx: RequestContext, workspace: WorkspaceInfo) => Promise<unknown>) => {
+  const workspaceRoute = (
+    method: "GET" | "PUT" | "POST", path: string,
+    action: (ctx: RequestContext, workspace: WorkspaceInfo) => Promise<unknown>,
+    flags: { readOnly?: boolean } = {},
+  ) => {
     addRoute(routes, method, "/lexorder/workspaces/:id/" + path, "client", async ctx => {
-      requireClientScope(ctx, method === "GET" ? "viewer" : "collaborator");
-      if (method !== "GET") ensureWritable(config);
+      requireClientScope(ctx, method === "GET" || flags.readOnly ? "viewer" : "collaborator");
+      if (method !== "GET" && !flags.readOnly) ensureWritable(config);
       const workspace = await resolveWorkspace(config, ctx.params.id);
+      if (ctx.agentAccess && ctx.agentAccess.workspace?.id !== workspace.id)
+        throw new ApiError(403, "lexorder_workspace_scope", "请在当前案件会话中使用工具。");
       const response = jsonResponse(await action(ctx, workspace));
       response.headers.set("Cache-Control", "no-store");
       return response;
@@ -426,6 +436,15 @@ export function registerLexorderRoutes(options: RouteOptions) {
     return legalContextView(config, workspace, context, false);
   });
   workspaceRoute("GET", "case-card", async (_ctx, workspace) => readCaseCard(workspace));
+  workspaceRoute("GET", "jurisdiction-resources", async (ctx, workspace) => {
+    const purpose = JurisdictionPurposeSchema.safeParse(ctx.url.searchParams.get("purpose") ?? "reference");
+    if (!purpose.success) throw new ApiError(400, "lexorder_jurisdiction_purpose", "请选择有效的法域资料用途。");
+    return jurisdictionProvider.snapshot(await jurisdictionProvider.forWorkspace(workspace, purpose.data));
+  });
+  workspaceRoute("GET", "resource-catalog", async (_ctx, workspace) => {
+    const scope = await jurisdictionProvider.forWorkspace(workspace, "reference");
+    return readRegionalResourceCatalog({ jurisdictions: scope.jurisdictions }, scope);
+  });
   workspaceRoute("GET", "legal-context", async (ctx, workspace) => legalContextView(
     config, workspace, await readLegalContext(workspace.path), ctx.url.searchParams.get("include") === "calculations",
   ));
@@ -472,6 +491,24 @@ export function registerLexorderRoutes(options: RouteOptions) {
     jsonResponse(await lookupStatute(config, await input(ctx, StatuteLookupSchema))));
   addRoute(routes, "POST", "/lexorder/statutes/verify", "client", async ctx =>
     jsonResponse(await verifyStatuteQuote(config, await input(ctx, StatuteVerifySchema))));
+  workspaceRoute("POST", "statutes/get", async (ctx, workspace) =>
+    lookupStatute(config, await input(ctx, StatuteLookupSchema),
+      await jurisdictionProvider.forWorkspace(workspace, "governing-law")), { readOnly: true });
+  workspaceRoute("POST", "statutes/verify", async (ctx, workspace) =>
+    verifyStatuteQuote(config, await input(ctx, StatuteVerifySchema),
+      await jurisdictionProvider.forWorkspace(workspace, "governing-law")), { readOnly: true });
+  workspaceRoute("GET", "research-sources", async (ctx, workspace) => {
+    const filter = ResearchSourcesFilterSchema.parse(Object.fromEntries(ctx.url.searchParams));
+    const scope = await jurisdictionProvider.forWorkspace(workspace, "reference");
+    const catalog = await readRegionalResourceCatalog({ jurisdictions: scope.jurisdictions }, scope);
+    const query = filter.query?.toLowerCase();
+    return { ...catalog, sources: catalog.sources.filter(source =>
+      (!query || `${source.name} ${source.id}`.toLowerCase().includes(query))
+      && (!filter.region || source.region === filter.region)
+      && (!filter.scope || ("scope" in source && source.scope === filter.scope))
+      && (!filter.kind || (filter.kind === "commercial-database" ? source.category === "commercial"
+        : "kind" in source && source.kind === filter.kind))) };
+  });
 
   workspaceRoute("GET", "document-templates", async (ctx, workspace) => listDocumentTemplates(workspace, {
     templateId: ctx.url.searchParams.get("template") || undefined,
@@ -483,7 +520,7 @@ export function registerLexorderRoutes(options: RouteOptions) {
     generateMarkdownDraft(workspace, await input(ctx, markdownDraftSchema)));
   workspaceRoute("POST", "document-restyle", async (ctx, workspace) =>
     restyleDocument(workspace, await input(ctx, documentRestyleSchema)));
-  workspaceRoute("GET", "drafting-lookups", async () => readDraftingLookups());
+  workspaceRoute("GET", "drafting-lookups", async (_ctx, workspace) => readDraftingLookups(workspace));
 
 workspaceRoute("GET", "review-packs", async () => listReviewPacks(config));
 workspaceRoute("GET", "review-packs/:packId", async ctx => readReviewPack(ctx.params.packId ?? ""));
@@ -622,6 +659,11 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
   };
   citeCheckRoute("GET", "", (ctx, workspace, sessionId) => readCiteCheck(workspace, sessionId, ctx.url.searchParams.get("reportId") ?? undefined));
   citeCheckRoute("GET", "/history", (_ctx, workspace, sessionId) => listCiteCheckHistory(workspace, sessionId));
+  citeCheckRoute("GET", "/input", (ctx, workspace, sessionId) => {
+    const reportId = ctx.url.searchParams.get("reportId");
+    if (!reportId) throw new ApiError(400, "lexorder_cite_check_report_id", "请选择需要查看原文的核对报告。");
+    return readCiteCheckInputSource(workspace, sessionId, reportId);
+  });
   citeCheckRoute("POST", "", async (ctx, workspace, sessionId) => runCiteCheck(
     workspace, sessionId, await input(ctx, CiteCheckInputSchema, CITE_CHECK_MAX_REQUEST_BYTES), ctx.request.signal,
   ));

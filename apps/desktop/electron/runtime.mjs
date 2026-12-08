@@ -1,4 +1,5 @@
 import { desktopAppName } from "./lexorder-brand.mjs";
+import { readWpsAddinStatus } from "./wps-addin-status.mjs";
 import { prepareLexorderVaultKey } from "./lexorder-vault-key.mjs";
 import { randomUUID } from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
@@ -2361,6 +2362,7 @@ export function createRuntimeManager({ app, desktopRoot, listLocalWorkspacePaths
     credentialVault,
     legalworkServerRestart: (options) => withRuntimeLifecycle(() => legalworkServerRestart(options)),
     officeAddinStatus: () => officeAddinManager.status(),
+    officeAddinWpsStatus: () => readWpsAddinStatus(locatePaneDistDir(), officeAddinManager.status()),
     officeAddinInstall: (appId) => officeAddinManager.install(appId),
     officeAddinUninstall: (appId) => officeAddinManager.uninstall(appId),
     officeAddinOpenApp: (appId) => officeAddinManager.openApp(appId),

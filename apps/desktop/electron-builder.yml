@@ -17,6 +17,12 @@ files:
   # Build downloads are not runtime files; the installed engine ships below.
   - "!node_modules/@legalwork/opencode-release/generated/archive-cache{,/**/*}"
 extraResources:
+  # Shared server services resolve their versioned jurisdiction registry here.
+  - from: ../server/resources/lexorder
+    to: lexorder
+    filter:
+      - "**/*"
+      - "!samples{,/**/*}"
   # Cloud dictation detects silence locally before opening a paid session.
   - from: node_modules/@ricky0123/vad-web/dist/silero_vad_legacy.onnx
     to: speech/silero_vad_legacy.onnx

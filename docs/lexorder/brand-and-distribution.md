@@ -4,7 +4,9 @@
 
 ## 获取与核验
 
-当前仓库没有配置公开的 Lexorder 安装包地址。请使用项目维护者通过既有渠道提供的本发行安装包；私有源码仓库不作为公开下载源。不要用上游 LegalWork 的安装包、校验和或签名声明替代本发行的产物。
+LexOrder 源码仓库现已公开：<https://github.com/zaenzhang/LexOrder>。中文使用手册发布在 <https://zaenzhang.github.io/LexOrder/>，随文档变更自动更新；发布配置见 [文档站说明](../../docs-site/README.md)。旧版源码保留在独立的 `zaenzhang/LexOrder-legacy` 仓库。
+
+当前仓库仍没有配置公开的 Lexorder 安装包下载源。请使用项目维护者通过既有渠道提供的本发行安装包。不要用上游 LegalWork 的安装包、校验和或签名声明替代本发行的产物。
 
 本地打包入口见 [桌面版隔离](isolation.md)，命令为 `pnpm --filter @legalwork/desktop package:lexorder`，生成本地未签名安装包。每次发行都应以实际分发的文件为准核对 SHA256 和系统显示的证书主体；本次品牌修改没有运行打包、签名或公证，也未验证任何发行产物。核验方法见 [下载核验](../verify-downloads.md)。
 
@@ -12,7 +14,7 @@
 
 ## 支持与诊断
 
-本发行没有预设公开的客服邮箱或工单服务。产品帮助优先使用应用内帮助和中文 `lexorder-help`；启动失败或排错时，可使用已有日志导出功能将诊断保存到本地。通过取得安装包的既有私下渠道联系项目维护者，并自行核对分享内容。
+产品帮助优先使用应用内帮助和中文 `lexorder-help`。缺陷与建议可提交到 [LexOrder Issues](https://github.com/zaenzhang/LexOrder/issues)，使用合成材料说明复现步骤；不要公开案件材料、账号或密钥。启动失败或排错时，可使用已有日志导出功能将诊断保存到本地，再核对需要分享的内容。本发行没有预设客服邮箱。
 
 使用真实第三方 Eigenwelt 服务时，该服务的账户、OAuth 名称、联系方式及服务条款仍归属于该提供者，不改称律迹自有服务。订阅及使用遥测默认关闭。
 

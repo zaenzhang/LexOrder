@@ -34,8 +34,17 @@ def project_file(project, path):
     return result
 
 
-def verify(project, index_path, register_path):
+def source_file(project, support_root, value):
+    # Match the app's document/support-root rule; never fall back to another
+    # same-named file when a frozen source is missing or has changed.
+    parts = Path(value.replace("\\", "/")).parts
+    root = support_root if parts and parts[0] in [".legalwork", ".opencode"] else project
+    return project_file(root, value)
+
+
+def verify(project, index_path, register_path, support_root=None):
     project = Path(project).resolve()
+    support_root = Path(support_root).resolve() if support_root is not None else project
     index = json.loads(project_file(project, index_path).read_text())
     sources = {}
     for item in index["documents"]:
@@ -46,7 +55,7 @@ def verify(project, index_path, register_path):
                 raise ValueError("Evidence file identity does not match the index.")
             for passage in data["passages"]:
                 pages.setdefault(passage["page"], []).append(passage["text"])
-        source = project_file(project, item["document"])
+        source = source_file(project, support_root, item["document"])
         with source.open("rb") as stream:
             actual_hash = hashlib.file_digest(stream, "sha256").hexdigest()
         if actual_hash != item["sourceHash"]:
@@ -93,11 +102,12 @@ def verify(project, index_path, register_path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--project", default=".")
+    parser.add_argument("--support-root", help="Project engine directory containing .legalwork/.opencode frozen sources; use report_prepare's supportRoot.")
     parser.add_argument("--index", required=True)
     parser.add_argument("--register", required=True)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
-    result = verify(args.project, args.index, args.register)
+    result = verify(args.project, args.index, args.register, args.support_root)
     output = project_file(Path(args.project).resolve(), args.out)
     if output in [project_file(Path(args.project).resolve(), path) for path in [args.index, args.register]]:
         parser.error("Write diagnostics to a separate output file.")

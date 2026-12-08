@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
-import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { LegalworkServerError, type LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { listDraftingTemplates, type DocumentDraftResult } from "@/lexorder/drafting/drafting-client";
+import { draftingCatalogKey, listDraftingTemplates, type DocumentDraftResult } from "@/lexorder/drafting/drafting-client";
 
 export function usePanelLifetime() {
   const alive = useRef(true);
@@ -21,12 +21,21 @@ export function panelError(error: unknown, fallback: string): string {
 
 export function useDraftingCatalog(client: LegalworkServerClient, workspaceId: string) {
   return useQuery({
-    queryKey: ["lexorder-drafting-catalog", client.baseUrl, client.credentialScope, workspaceId],
+    queryKey: draftingCatalogKey(client, workspaceId),
     queryFn: ({ signal }) => listDraftingTemplates(client, workspaceId, signal),
     enabled: Boolean(workspaceId),
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
+}
+
+export function useRefreshChangedCatalog(client: LegalworkServerClient, workspaceId: string) {
+  const cache = useQueryClient();
+  return (error: unknown) => {
+    if (error instanceof LegalworkServerError && error.code === "lexorder_drafting_scope_changed") {
+      void cache.invalidateQueries({ queryKey: draftingCatalogKey(client, workspaceId) });
+    }
+  };
 }
 
 export function ChoiceField({ label, value, options, placeholder, disabled, onChange }: {

@@ -4,6 +4,14 @@ For a saved matter `.docx`, `.txt`, `.md` or `.markdown` file, choose **核对�
 
 ## Find and open a file
 
+In a matter, open **Files > Import materials**. Choose **Chat records and screenshots** for TXT, supported JSON/XML exports, or PNG/JPEG screenshots; choose **Email and attachments** for EML or a configured mailbox. **Connected apps** shows applications that can read authorized messages. Ordinary document and image files can also be added using **Add files** or drag and drop.
+
+For screenshots, enter the material's OCR language codes, such as `zh-CN`, `en` or `de`; the configured OCR must support them. Importing keeps the original images even when recognition is unavailable. After configuring OCR, choose **Recognize pending images** in the import result. It adds a transcription version referencing the same originals, keeps earlier drafts and checked text, and does not add the original images again. Open a result or its source directly from the receipt; both also remain in the matter's files.
+
+The recorded sender and timestamp come from the supplied source. An explicit timezone is retained; a missing timezone stays unconfirmed. Selecting a matter's region does not establish a chat message's timezone.
+
+After reopening the app, use **Import materials > Chat records and screenshots > View saved imports** to reopen a previous receipt and retry pending images. The history belongs to the selected matter.
+
 Use **Memory Drive** to browse workspace files and configured storage roots. Open a file into the side panel, or attach it to the composer so the assistant has a concrete target. File links in chat also open supported artifacts. Tabs allow documents to stay beside the conversation. Available context-menu actions depend on the file and runtime, including opening externally, revealing the file, downloading or saving a copy.
 
 In a project chat, type **@** followed by part of a filename or folder path to find a file in the project's document folder, including its subfolders. Select it, or drag it from the project's file sidebar into the message box. Wait for the file badge, then send your request. Both methods link to the original project file without making an attachment copy. Later reads use its current saved contents, and edits apply to that file. Keep the file in place so the chat can reopen it. Files uploaded from your computer or brought in from another project are saved as separate chat copies.

@@ -2,12 +2,23 @@ import type { SavedReview } from "@legalwork/types/reviews";
 import { usableAnswer } from "./result-query.js";
 import { z } from "zod";
 import { createHash } from "node:crypto";
+import { reviewContextText, reviewExecutionContexts, reviewPromptScopeText } from "./legal-context.js";
+import { indexResultPrompts } from "./prompt-snapshots.js";
 
 export const ReportEvidenceIndexSchema = z.object({ documents: z.array(z.object({
   document: z.string(), title: z.string(), sourceHash: z.string(), evidenceFiles: z.array(z.string()),
 })) });
 export const ReportEvidenceSchema = z.object({ document: z.string(), sourceHash: z.string(),
   passages: z.array(z.object({ page: z.number().int().positive(), text: z.string() })) });
+export const ReportEvidenceRequestSchema = z.strictObject({ reviews: z.array(z.strictObject({
+  id: z.string().uuid(), revision: z.number().int().nonnegative(),
+})).min(1).max(100).refine(items => new Set(items.map(item => item.id)).size === items.length, "Review IDs must be distinct.") });
+export const SavedReportEvidenceSchema = z.object({ documents: z.array(ReportEvidenceSchema.extend({
+  title: z.string(), verifiedCitations: z.array(z.object({
+    reviewId: z.string().uuid(), revision: z.number().int().nonnegative(), documentId: z.string(), columnKey: z.string(),
+    completedAt: z.number(), citationIndex: z.number().int().nonnegative(), page: z.number().int().positive(), quote: z.string(),
+  })),
+})) });
 export const ReportTemplateFieldsSchema = z.object({
   tokens: z.array(z.string()), repeat_tables: z.record(z.string(), z.array(z.string())),
   count_bindings: z.record(z.string(), z.object({ metric: z.enum(["documents", "openDocuments", "cells", "openCells"]), reviewName: z.string().optional() })).default({}),
@@ -23,6 +34,9 @@ export function reviewReportData(reviews: SavedReview[], sources: Source[], libr
       throw new Error(`Wait for a nonempty processed review before preparing its report: ${review.name}`);
     const documents = new Map(review.documents.map(doc => [doc.id, doc]));
     const columns = new Map(review.columns.map(column => [column.key, column]));
+    const executionContexts = reviewExecutionContexts(review);
+    const promptIndex = indexResultPrompts();
+    const contextIndexes = new Map(executionContexts.map((context, index) => [JSON.stringify(context), index]));
     const cells = new Map<string, SavedReview["cells"][number]>();
     for (const cell of review.cells) {
       const key = `${cell.documentId}\0${cell.columnKey}`;
@@ -46,23 +60,32 @@ export function reviewReportData(reviews: SavedReview[], sources: Source[], libr
           const current = Boolean(doc.sourceHash && cell?.result?.sourceHash === doc.sourceHash);
           const accepted = Boolean(cell && current && usableAnswer(cell));
           return { column: column.key, label: column.label, value: cell?.result?.value ?? null,
+            promptIndex: promptIndex.indexOf(cell?.result?.prompt),
+            contextIndex: cell?.result ? contextIndexes.get(JSON.stringify(cell.result.legalContext ?? null)) : null,
             status: cell?.status ?? "pending", accepted, sourceVersionMatches: current,
             error: cell?.error ?? null, citations: accepted ? cell?.result?.citations ?? [] : [] };
         }) };
     });
-    const distribution = review.columns.map(column => {
-      const values = new Map<string, { value: string; documents: number; examples: string[] }>();
-      let open = 0;
+    const distribution = review.columns.flatMap(column => {
+      type ValueCount = { value: string; documents: number; examples: string[] };
+      const groups = new Map<number | null, { values: Map<string, ValueCount>; open: number }>();
       for (const row of rows) {
         const answer = row.answers.find(answer => answer.column === column.key);
-        if (!answer?.accepted || answer.value === null) { open++; continue; }
-        const value = values.get(answer.value) ?? { value: answer.value, documents: 0, examples: [] };
+        if (!answer) continue;
+        const group = groups.get(answer.promptIndex) ?? { values: new Map<string, ValueCount>(), open: 0 };
+        groups.set(answer.promptIndex, group);
+        if (!answer.accepted || answer.value === null) { group.open++; continue; }
+        const value = group.values.get(answer.value) ?? { value: answer.value, documents: 0, examples: [] };
         value.documents++;
         if (value.examples.length < 3) value.examples.push(row.sourceRef);
-        values.set(answer.value, value);
+        group.values.set(answer.value, value);
       }
-      return { key: column.key, label: column.label, question: column.question, hint: column.hint,
-        open, values: [...values.values()].sort((a,b) => a.value.localeCompare(b.value)) };
+      return [...groups].map(([index, group]) => {
+        const used = index === null ? column : promptIndex.prompts[index];
+        return { key: column.key, label: used.label, question: used.question, hint: used.hint, applicability: used.applicability ?? null,
+          promptIndex: index, libraryId: used.libraryId ?? null, libraryVersion: used.libraryVersion ?? null,
+          open: group.open, values: [...group.values.values()].sort((a,b) => a.value.localeCompare(b.value)) };
+      });
     });
     const openCells = rows.flatMap(row => row.answers.filter(answer => !answer.accepted).map(answer => ({
       reviewId: review.id, revision: review.revision, sourceRef: row.sourceRef,
@@ -72,6 +95,8 @@ export function reviewReportData(reviews: SavedReview[], sources: Source[], libr
     const libraryId = libraryIds.size === 1 ? review.columns[0]?.libraryId : undefined;
     return { reviewId: review.id, name: review.name, libraryId, libraryName: libraryId ? libraryNames.get(libraryId) : undefined,
       revision: review.revision, status: review.status,
+      legalContext: review.legalContext ?? null, executionContexts, resultPrompts: promptIndex.prompts,
+      legalContextText: reviewContextText(review.legalContext), executionContextText: executionContexts.map(context => reviewContextText(context ?? undefined)),
       documents: rows.length, columns: review.columns.length, cells: rows.length * review.columns.length,
       openCells: openCells.length, openDocuments: rows.filter(row => row.answers.some(answer => !answer.accepted)).length,
       distribution, rows, unresolved: openCells };
@@ -113,7 +138,8 @@ export function reportPacketFiles(packet: ReviewReportData, measuredFields: Reco
     return paths;
   };
   const sourceFiles = partition(packet.sources, "sources");
-  const reviews = packet.reviews.map((review, i) => ({ ...review, rows: [], unresolved: [], distribution: [],
+  const reviews = packet.reviews.map((review, i) => ({ ...review, rows: [], unresolved: [], distribution: [], resultPrompts: [],
+    promptFiles: partition(review.resultPrompts, `class-${i + 1}-prompts`),
     rowFiles: partition(review.rows, `class-${i + 1}-rows`),
     unresolvedFiles: partition(review.unresolved, `class-${i + 1}-unresolved`),
     distributionFiles: partition(review.distribution, `class-${i + 1}-distribution`),
@@ -152,8 +178,13 @@ export function reportDraftData(packet: ReviewReportData, layout: z.infer<typeof
 const line = (value: string) => value.replace(/[\r\n]+/g, " ");
 export function reportClassText(review: ReviewReportData["reviews"][number]) {
   return [review.name, `Review ID: ${review.reviewId}.`, `Reviewed documents: ${review.documents}. Documents with open questions: ${review.openDocuments}.`,
+    "Latest run / 最近运行：", review.legalContextText,
+    "Actual answer execution contexts / 实际结果所用法域快照（历史结果可能不同）：",
+    ...(review.executionContextText.length ? review.executionContextText.flatMap((context, index) => [`Context ${index}:`, context]) : ["No saved answer context / 尚无结果快照"]),
     "Counts include the entire class. Examples are illustrative; full source memberships and unresolved decisions remain in packet.json.",
-    ...review.distribution.flatMap(column => ["", `${column.label} [column: ${column.key}]: ${line(column.question)}`,
+    ...review.distribution.flatMap(column => ["", `${column.label} [column: ${column.key}, promptIndex: ${column.promptIndex ?? "not run"}]: ${line(column.question)}`,
+      ...(column.libraryId || column.libraryVersion ? [`Library: ${column.libraryId ?? "not recorded"}; version: ${column.libraryVersion ?? "not recorded"}`] : []),
+      `Prompt source scope / 问题来源范围：${reviewPromptScopeText(column.applicability)}。来源可与本案不同，不据此擅自应用其法律或阻止原文提取。`,
       ...(column.hint ? [`Interpretation context: ${line(column.hint)}`] : []),
       ...column.values.slice(0, 30).map(value => `${line(value.value).slice(0, 300)}: ${value.documents} documents. Example sources: ${value.examples.join(", ")}.`),
       ...(column.values.length > 30 ? [`Showing 30 of ${column.values.length} distinct answers; all distributions are retained in the packet's distribution files.`] : []),

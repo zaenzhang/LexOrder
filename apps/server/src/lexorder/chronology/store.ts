@@ -8,6 +8,7 @@ import { withFileWriteLock } from "../../file-write-lock.js";
 import { resolveWorkspaceFile, type WorkspaceRoots } from "../../project-storage-paths.js";
 import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
 import { extractChronologyCandidates } from "./extract.js";
+import { readChronologyExports } from "./export-history.js";
 import {
   ChronologyExtractInputSchema, ChronologyRecordSchema, ChronologyReviewInputSchema,
   sortChronologyEvents, type ChronologyDocument, type ChronologyEvent, type ChronologyExtractInput,
@@ -81,7 +82,8 @@ async function sourceStates(workspace: WorkspaceRoots, record: ChronologyRecord)
 }
 
 async function viewFor(workspace: WorkspaceRoots, record: ChronologyRecord): Promise<ChronologyView> {
-  return { record, sources: await sourceStates(workspace, record) };
+  const [sources, exports] = await Promise.all([sourceStates(workspace, record), readChronologyExports(workspace)]);
+  return { record, sources, exports };
 }
 
 export async function readChronology(workspace: WorkspaceRoots): Promise<ChronologyView> {

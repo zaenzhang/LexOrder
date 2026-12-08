@@ -2,17 +2,15 @@ import { createHash, randomUUID } from "node:crypto";
 import type { CiteCheckCitation, CiteCheckRow } from "@legalwork/types/lexorder-cite-check";
 import { ApiError } from "../../errors.js";
 import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
-import { readLegalContext } from "../legal-context-store.js";
-import { caseJurisdictions } from "../multi-jurisdiction-schema.js";
 import { CITE_CHECK_XLSX_MIME } from "../schema.js";
 import { exportCiteCheckWord, exportCiteCheckWorkbook } from "./export.js";
-import { CiteCheckExtractError, extractCitations } from "./extract.js";
+import { CiteCheckExtractError, extractCitations, type CitationGrammar } from "./extract.js";
 import { withCiteCheckMarks, type CiteCheckMarksAccess } from "./marks.js";
 import {
-  extractMultiJurisdictionCitations, loadCitationProfiles, verifyJurisdictionCitation,
+  extractMultiJurisdictionCitations, loadMatterCitationResources, verifyJurisdictionCitation,
   type CitationParagraph,
 } from "./multi-jurisdiction.js";
-import { loadCiteCheckLibrary, type CiteCheckLibrary } from "./verify.js";
+import type { CiteCheckLibrary } from "./verify.js";
 import { readCiteWorkbenchDocument } from "./workbench-document.js";
 import {
   CITE_WORKBENCH_DOCX_MIME, CiteCheckLawyerMarkInputSchema, CiteWorkbenchExportQuerySchema,
@@ -63,7 +61,7 @@ function locatedCitation(citation: CiteCheckCitation, paragraphs: readonly Citat
 }
 
 /** Read the selected version's entire article, even when no quotation was supplied. */
-async function originalArticle(row: CiteCheckRow, library: CiteCheckLibrary): Promise<string | undefined> {
+async function originalArticle(row: CiteCheckRow, library: CiteCheckLibrary, grammar: CitationGrammar): Promise<string | undefined> {
   const { citation, verification } = row;
   if (citation.kind !== "statute" || !citation.law || citation.article === undefined
     || verification.articleStatus !== "found" || !verification.version) return undefined;
@@ -74,7 +72,7 @@ async function originalArticle(row: CiteCheckRow, library: CiteCheckLibrary): Pr
   const candidates = version.articles.filter(article => article.number === citation.article);
   // Reuse the citation grammar for Chinese/Arabic article suffixes; do not invent
   // another legal-number normalizer or borrow a different version's text.
-  const matches = candidates.filter(article => extractCitations({ text: `《${version.title}》${article.label}` }, library.lawNames)
+  const matches = candidates.filter(article => extractCitations({ text: `《${version.title}》${article.label}` }, library.lawNames, grammar)
     .some(item => item.kind === "statute" && item.article === citation.article && item.articleSuffix === citation.articleSuffix));
   if (matches.length !== 1) throw new ApiError(500, "lexorder_cite_workbench_original", "库内条文与核对结果不一致，请检查随包法规库。");
   return matches[0].text;
@@ -92,13 +90,13 @@ export async function runCiteWorkbench(
     if ((previous?.report.id ?? null) !== input.expectedReportId) {
       throw new ApiError(409, "lexorder_cite_workbench_changed", "工作屏已有新的核对结果，请重新读取后再核对；输入内容仍可保留。");
     }
-    const [library, context, profiles, source] = await Promise.all([
-      loadCiteCheckLibrary(), readLegalContext(root), loadCitationProfiles(), readCiteWorkbenchDocument(input, signal),
+    const [{ library, grammar, context, profiles }, source] = await Promise.all([
+      loadMatterCitationResources({ path: root }), readCiteWorkbenchDocument(input, signal),
     ]);
     let mainland: CiteCheckCitation[];
     try {
-      mainland = caseJurisdictions(context).includes("cn-mainland")
-        ? extractCitations(source.extractionInput, library.lawNames)
+      mainland = grammar
+        ? extractCitations(source.extractionInput, library.lawNames, grammar)
           .map(citation => locatedCitation(citation, source.paragraphs, input.kind === "pdf")) : [];
     } catch (error) {
       if (!(error instanceof CiteCheckExtractError)) throw error;
@@ -118,7 +116,7 @@ export async function runCiteWorkbench(
       const citation = locatedCitation(extracted.citation, source.paragraphs, input.kind === "pdf");
       const verification = await verifyJurisdictionCitation({ ...extracted, citation }, library, asOf, today);
       const row = { id: String(rows.length + 1), citation, verification, misidentified: false };
-      const original = await originalArticle(row, library);
+      const original = grammar ? await originalArticle(row, library, grammar) : undefined;
       if (original !== undefined) originals[row.id] = original;
       rows.push(row);
     }

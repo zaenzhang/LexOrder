@@ -11,9 +11,10 @@ import { readJson } from "../json-store.js";
 import { readMatterFacts } from "../matter/store.js";
 import { lexorderResources } from "../resources.js";
 import { readChronology, requireChronologyRevision } from "./store.js";
+import { saveChronologyExportReceipt } from "./export-history.js";
 import {
-  chronologyDateLabel, chronologySourceLabel, ChronologyExportInputSchema, ChronologyExportResultSchema,
-  sortChronologyEvents, type ChronologyEvent, type ChronologyExportInput, type ChronologyExportResult,
+  chronologyDateLabel, chronologySourceLabel, ChronologyExportInputSchema, ChronologyExportReceiptSchema,
+  sortChronologyEvents, type ChronologyEvent, type ChronologyExportInput, type ChronologyExportReceipt,
 } from "./schema.js";
 
 const declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
@@ -75,7 +76,7 @@ function wordPackage(matter: MatterFacts, events: ChronologyEvent[], revision: n
 }
 
 /** Freeze the saved selection before formatting. Missing/changed sources remain visible warnings. */
-export async function exportChronologyWord(workspace: WorkspaceRoots, input: ChronologyExportInput): Promise<ChronologyExportResult> {
+export async function exportChronologyWord(workspace: WorkspaceRoots, input: ChronologyExportInput): Promise<ChronologyExportReceipt> {
   const parsed = ChronologyExportInputSchema.safeParse(input);
   if (!parsed.success) throw new ApiError(400, "lexorder_chronology_export_input", "请使用当前大事记修订号并选择导出范围。");
   const view = await readChronology(workspace);
@@ -129,9 +130,14 @@ export async function exportChronologyWord(workspace: WorkspaceRoots, input: Chr
       catch { /* Leave an inaccessible temporary file for recovery; preserve the original error. */ }
     }
   }
-  return ChronologyExportResultSchema.parse({
+  const receipt = ChronologyExportReceiptSchema.parse({
+    id: exportId, eventIds: events.map(event => event.id),
+    sources: [...new Map(events.map(event => [`${event.source.path}\0${event.source.sha256}`, { path: event.source.path, sha256: event.source.sha256 }])).values()],
     relativePath: target.reference, sha256: createHash("sha256").update(labeled.bytes).digest("hex"),
     revision: view.record.revision, createdAt, eventCount: events.length, selection: parsed.data.selection,
     labelStatus: labeled.labelStatus, contentId, warnings,
   });
+  try { await saveChronologyExportReceipt(workspace, receipt); }
+  catch { throw new ApiError(503, "lexorder_chronology_export_receipt", `Word 已保存至 ${target.reference}，但导出回执未能保存。请先从本案文件打开已有文书，再检查案件文件夹权限与空间。`, { receipt }); }
+  return receipt;
 }

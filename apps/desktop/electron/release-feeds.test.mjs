@@ -2,12 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { compareVersions, createReleaseFeedResolver, releaseIdentity, selectReleaseFeed } from "./release-feeds.mjs";
 
+const configuration = { repository: "synthetic/lexorder-release-fixture", assetPrefix: "lexorder" };
 export function release(tag, { prerelease = false, draft = false, platform = "win32", arch = "x64" } = {}) {
   const manifest = platform === "darwin" ? "latest-mac.yml" : platform === "linux" ? `latest-linux${arch === "arm64" ? "-arm64" : ""}.yml` : `latest${arch === "arm64" ? "-arm64" : ""}.yml`;
-  const asset = platform === "darwin" ? `legalwork-mac-${arch}-1.zip` : platform === "linux" ? `legalwork-linux-${arch === "x64" ? "x86_64" : arch}-1.AppImage` : `legalwork-win-${arch}-1.exe`;
+  const asset = platform === "darwin" ? `lexorder-mac-${arch}-1.zip` : platform === "linux" ? `lexorder-linux-${arch === "x64" ? "x86_64" : arch}-1.AppImage` : `lexorder-win-${arch}-1.exe`;
   return { id: tag, tag_name: tag, prerelease, draft, published_at: draft ? null : "2026-10-22T10:00:00Z", assets: [manifest, asset].map((name) => ({ name, state: "uploaded", size: 10 })) };
 }
-const select = (releases, channel) => selectReleaseFeed(releases, channel, "win32", "x64");
+const select = (releases, channel) => selectReleaseFeed(releases, channel, "win32", "x64", configuration);
 
 test("pre-release users advance from v3 pre-release to v4 regular release despite stale labels/order", () => {
   const releases = [release("v3.0.0", { prerelease: true }), release("v4.0.0")];
@@ -46,14 +47,14 @@ test("drafts, partial uploads, and the wrong architecture are excluded", () => {
   noManifest.assets.shift();
   const releases = [release("v9.0.0", { draft: true }), partial, noManifest, release("v6.0.0", { arch: "arm64" }), release("v5.0.0")];
   assert.equal(select(releases, "alpha").version, "5.0.0");
-  assert.equal(selectReleaseFeed(releases, "alpha", "win32", "arm64").version, "6.0.0");
-  assert.equal(selectReleaseFeed(releases, "alpha", "darwin", "arm64"), null);
+  assert.equal(selectReleaseFeed(releases, "alpha", "win32", "arm64", configuration).version, "6.0.0");
+  assert.equal(selectReleaseFeed(releases, "alpha", "darwin", "arm64", configuration), null);
 });
 
 test("each supported platform resolves its own exact manifest and pinned release", () => {
   for (const platform of ["darwin", "win32", "linux"]) for (const arch of ["arm64", "x64"]) {
-    const chosen = selectReleaseFeed([release("v3.0.0", { platform, arch, prerelease: true })], "prerelease", platform, arch);
-    assert.equal(chosen.feedUrl, "https://github.com/eigenweltlabs/legalwork/releases/download/v3.0.0");
+    const chosen = selectReleaseFeed([release("v3.0.0", { platform, arch, prerelease: true })], "prerelease", platform, arch, configuration);
+    assert.equal(chosen.feedUrl, `https://github.com/${configuration.repository}/releases/download/v3.0.0`);
     assert.ok(chosen.assetNames.includes(chosen.manifest));
   }
 });
@@ -67,9 +68,10 @@ test("invalid versions cannot bypass upgrade-only checks", () => {
 
 test("resolver paginates, shares a short cache, and observes manual label changes after expiry", async () => {
   let clock = 0, requests = 0, promoted = false;
-  const resolve = createReleaseFeedResolver({ now: () => clock, fetchImpl: async (url) => {
+  const resolve = createReleaseFeedResolver({ ...configuration, now: () => clock, fetchImpl: async (url) => {
     requests++;
-    return new Response(JSON.stringify(url.includes("page=2") ? [release("v4.0.0")] : [release("v5.0.0", { prerelease: !promoted })]), { headers: url.includes("page=2") ? {} : { link: '<https://api.github.com/repositories/1278160330/releases?per_page=100&page=2>; rel="next"' } });
+    assert.equal(new URL(url).pathname, `/repos/${configuration.repository}/releases`);
+    return new Response(JSON.stringify(url.includes("page=2") ? [release("v4.0.0")] : [release("v5.0.0", { prerelease: !promoted })]), { headers: url.includes("page=2") ? {} : { link: '<https://api.github.com/repositories/1234/releases?per_page=100&page=2>; rel="next"' } });
   } });
   assert.equal((await resolve("stable", "win32", "x64")).version, "4.0.0");
   assert.equal((await resolve("prerelease", "win32", "x64")).version, "5.0.0");
@@ -82,13 +84,41 @@ test("resolver paginates, shares a short cache, and observes manual label change
 
 test("API failures never cache partial pagination or follow a different host", async () => {
   let requests = 0;
-  const resolve = createReleaseFeedResolver({ fetchImpl: async () => {
+  const resolve = createReleaseFeedResolver({ ...configuration, fetchImpl: async () => {
     requests++;
     return new Response("[]", { headers: { link: '<https://attacker.invalid/releases?page=2>; rel="next"' } });
   } });
   await assert.rejects(resolve("stable"), /Invalid release pagination/);
   await assert.rejects(resolve("stable"), /Invalid release pagination/);
   assert.equal(requests, 2);
-  const limited = createReleaseFeedResolver({ fetchImpl: async () => new Response("", { status: 403 }) });
+  const limited = createReleaseFeedResolver({ ...configuration, fetchImpl: async () => new Response("", { status: 403 }) });
   await assert.rejects(limited("prerelease"), /metadata unavailable \(403\)/);
+});
+
+test("an unconfigured distribution resolves no release and makes no network requests", async () => {
+  let requests = 0;
+  const resolve = createReleaseFeedResolver({ repository: "", fetchImpl: async () => { requests++; throw new Error("No release endpoint is configured"); } });
+  for (const channel of ["stable", "prerelease", "alpha"]) assert.equal(await resolve(channel, "win32", "x64"), null);
+  assert.equal(requests, 0);
+  assert.equal(selectReleaseFeed([release("v4.0.0")], "stable", "win32", "x64", { repository: "" }), null);
+});
+
+test("a different product's assets cannot satisfy this distribution's release", () => {
+  const other = release("v5.0.0");
+  other.assets[1].name = "legalwork-win-x64-5.0.0.exe";
+  assert.equal(select([other], "stable"), null);
+});
+
+test("invalid pagination is rejected before a second request or a stale partial cache", async () => {
+  for (const next of ["https://api.github.com/repos/other/product/releases?page=2", "http://api.github.com/repositories/1234/releases?page=2", "https://user:password@api.github.com/repositories/1234/releases?page=2"]) {
+    let requests = 0;
+    const resolve = createReleaseFeedResolver({ ...configuration, fetchImpl: async () => {
+      requests++;
+      return new Response(JSON.stringify([release("v4.0.0")]), { headers: { link: `<${next}>; rel="next"` } });
+    } });
+    await assert.rejects(resolve("stable"), /Invalid release pagination/);
+    assert.equal(requests, 1);
+    await assert.rejects(resolve("stable"), /Invalid release pagination/);
+    assert.equal(requests, 2);
+  }
 });

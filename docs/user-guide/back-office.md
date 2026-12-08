@@ -8,6 +8,8 @@ Record identity colors, including matters and tasks, use a stable chromatic pale
 
 In a project workspace, choose **+ > Back Office** to open the full directory in a new tab. Repeat to keep several tables or saved views open. Each tab shows the current table name and remembers its own view. Drag tabs into separate panes to see them side by side. You can also ask the assistant to open a Back Office table or saved view there. The tabs use your existing directory and permissions.
 
+Open **More > Case ledger** to filter projects by stage or lawyer, import a CSV or Excel file, or export the filtered ledger.
+
 Open **More → 律所 OA 案件同步** for firm OA operations: select a matter to push, pull OA records, associate unmatched entries, resolve field conflicts and inspect recent sync records. Configure the address, credentials, mapping and schedule in **Settings → Integrations → 案件同步 → 律所 OA**. Its **在后台处理案件关联与同步记录** button opens the same operations page. **返回原位置** returns to the original connection or Back Office list with its filters retained. See [OA setup and sync](../user-guide-zh/21-oa.md).
 
 Open **More > Tasks** or **More > Deadlines** for the same records used by Tasks and Calendar. Open **Tasks** in the sidebar for the task list, sessions, files and workflow actions. In **Calendar**, choose **Deadlines** to switch to the table. Project tables show that project's records.

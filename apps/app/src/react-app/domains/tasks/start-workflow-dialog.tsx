@@ -14,7 +14,7 @@
  * folder lists from its own server, because that is where it would run.
  */
 import { useEffect, useId, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown, Inbox, Loader2, Play, RefreshCw, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -47,17 +47,21 @@ import { resolveWorkspaceEndpoint } from "@/app/lib/workspace-endpoint";
 import { isDesktopRuntime } from "@/app/utils";
 import { t } from "@/i18n";
 import { WorkspaceIcon } from "@/react-app/design-system/workspace-icon";
-import {
-  isWorkflowCard,
-  workflowDisplayName,
-} from "@/react-app/domains/settings/pages/skills-view";
+import { isWorkflowCard } from "@/react-app/domains/settings/state/workflow-document";
 import { workspaceLabel } from "@/react-app/domains/session/sidebar/utils";
 import type { RouteWorkspace } from "@/react-app/shell/route-workspaces";
+import { matchesContentApplicability, skillContentApplicability, type ContentApplicability, type ContentJurisdictionFilter } from "@legalwork/types/content-applicability";
+import { ContentApplicabilityFilter, ContentApplicabilityNote, contentApplicabilityEmptyText } from "@/lexorder/library-applicability";
+import { localizedBundledContent } from "@/lexorder/content-catalog-labels";
+import { availableLibrarySkills, workflowLibraryLabel } from "@/lexorder/content-library";
+import { useLocale } from "@/i18n/use-locale";
+import { onSyncPoke } from "@/react-app/kernel/sync-events";
 
 export type StartTaskMode = "workflow" | "session";
 
 /** `workflowName` is null for a plain session. */
 export type StartWorkflowSelection = { workspace: RouteWorkspace; workflowName: string | null };
+export type StartWorkflowPickerState = { workspaceId: string; workflowName: string; applicabilityFilter: ContentJurisdictionFilter };
 
 export type StartWorkflowDialogProps = {
   /** Null keeps the dialog closed. */
@@ -70,30 +74,41 @@ export type StartWorkflowDialogProps = {
   linkedProjectId?: string;
   baseUrl: string;
   token: string;
+  hostToken?: string;
+  initialSelection?: StartWorkflowPickerState;
+  onManageWorkflows?: (selection: StartWorkflowPickerState) => void;
   busy: boolean;
   onStart: (selection: StartWorkflowSelection) => void;
 };
 
-type WorkflowOption = { value: string; label: string };
+type WorkflowOption = { value: string; label: string; description: string; applicability: ContentApplicability };
 
-function toWorkflowOptions(entries: ReadonlyArray<{ name: string; kind?: string }>): WorkflowOption[] {
-  return entries
+function toWorkflowOptions(entries: ReadonlyArray<{ name: string; title?: string; kind?: string; description?: string; applicability?: unknown; contentDigest?: string }>): WorkflowOption[] {
+  return availableLibrarySkills(entries)
     .filter(isWorkflowCard)
-    .map((entry) => ({ value: entry.name, label: workflowDisplayName(entry.name) }))
+    .map((entry) => ({ value: entry.name, label: workflowLibraryLabel(entry), description: localizedBundledContent(entry)?.description ?? entry.description ?? "", applicability: skillContentApplicability(entry) }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 
 export function StartWorkflowDialog(props: StartWorkflowDialogProps) {
+  const locale = useLocale();
+  const cache = useQueryClient();
   const open = props.mode !== null;
   const withWorkflow = props.mode === "workflow";
   const folderId = useId();
   const workflowId = useId();
-  const [workspaceId, setWorkspaceId] = useState(props.defaultWorkspaceId);
-  const [workflowName, setWorkflowName] = useState("");
+  const [workspaceId, setWorkspaceId] = useState(props.initialSelection?.workspaceId ?? props.defaultWorkspaceId);
+  const [workflowName, setWorkflowName] = useState(props.initialSelection?.workflowName ?? "");
+  const [applicabilityFilter, setApplicabilityFilter] = useState<ContentJurisdictionFilter>(props.initialSelection?.applicabilityFilter ?? "all");
 
   useEffect(() => {
-    if (open) setWorkspaceId(props.defaultWorkspaceId);
-  }, [open, props.defaultWorkspaceId]);
+    if (!open) return;
+    setWorkspaceId(props.initialSelection?.workspaceId ?? props.defaultWorkspaceId);
+    if (props.initialSelection) {
+      setWorkflowName(props.initialSelection.workflowName);
+      setApplicabilityFilter(props.initialSelection.applicabilityFilter);
+    }
+  }, [open, props.defaultWorkspaceId, props.initialSelection]);
 
   const workspace = useMemo(
     () => props.linkedProjectId
@@ -105,32 +120,35 @@ export function StartWorkflowDialog(props: StartWorkflowDialogProps) {
 
   const endpoint = useMemo(
     () =>
-      workspace && !globalLibrary
-        ? resolveWorkspaceEndpoint(workspace, { baseUrl: props.baseUrl, token: props.token })
+      workspace
+        ? resolveWorkspaceEndpoint(workspace, { baseUrl: props.baseUrl, token: props.token, hostToken: props.hostToken })
         : null,
-    [globalLibrary, props.baseUrl, props.token, workspace],
+    [props.baseUrl, props.token, props.hostToken, workspace],
   );
 
   const workflowsQuery = useQuery({
-    queryKey: ["intake-workflow-library", globalLibrary ? "global" : (endpoint?.workspaceId ?? "")],
+    queryKey: ["intake-workflow-library", endpoint?.client.baseUrl, endpoint?.client.credentialScope, endpoint?.workspaceId, globalLibrary],
     enabled: withWorkflow && (globalLibrary || Boolean(endpoint)),
-    queryFn: async (): Promise<WorkflowOption[]> => {
+    queryFn: async () => {
       if (globalLibrary) {
         const { items: local } = await listLocalSkills("");
-        return toWorkflowOptions(
-          local.map((entry) => ({ name: entry.name, kind: (entry as { kind?: string }).kind })),
-        );
+        const firm = endpoint ? (await endpoint.client.firmHubSkills()).items : [];
+        return [...local, ...firm];
       }
       if (!endpoint) return [];
       const response = await endpoint.client.listSkills(endpoint.workspaceId, { includeGlobal: true });
-      return toWorkflowOptions(response.items);
+      return response.items;
     },
   });
 
-  const workflows = useMemo(() => workflowsQuery.data ?? [], [workflowsQuery.data]);
+  useEffect(() => onSyncPoke(poke => { if (poke.hub || poke.reload || poke.resync) void cache.invalidateQueries({ queryKey: ["intake-workflow-library"] }); }), [cache]);
+  const allWorkflows = useMemo(() => toWorkflowOptions(workflowsQuery.data ?? []), [workflowsQuery.data, locale]);
+  const workflows = allWorkflows.filter(item => matchesContentApplicability(item.applicability, applicabilityFilter));
+  const selectedWorkflow = workflows.find(item => item.value === workflowName);
 
   // Keep the selection valid as the library loads or changes.
   useEffect(() => {
+    if (workflowsQuery.isPending || workflowsQuery.isFetching) return;
     if (!workflows.length) {
       setWorkflowName("");
       return;
@@ -138,9 +156,9 @@ export function StartWorkflowDialog(props: StartWorkflowDialogProps) {
     setWorkflowName((current) =>
       workflows.some((item) => item.value === current) ? current : workflows[0].value,
     );
-  }, [workflows]);
+  }, [workflowsQuery.data, workflowsQuery.isPending, workflowsQuery.isFetching, applicabilityFilter, workflowName]);
 
-  const canStart = Boolean(workspace && (!withWorkflow || workflowName)) && !props.busy;
+  const canStart = Boolean(workspace && (!withWorkflow || selectedWorkflow)) && !props.busy;
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : props.onClose())}>
@@ -199,6 +217,7 @@ export function StartWorkflowDialog(props: StartWorkflowDialogProps) {
                 <Label htmlFor={workflowId} className="text-xs">
                   {t("tasks.run_workflow_label")}
                 </Label>
+                <ContentApplicabilityFilter value={applicabilityFilter} onChange={setApplicabilityFilter} items={allWorkflows.map(item => item.applicability)} />
                 {workflowsQuery.isLoading ? (
                   <Skeleton
                     role="status"
@@ -242,15 +261,17 @@ export function StartWorkflowDialog(props: StartWorkflowDialogProps) {
                   </Select>
                 ) : (
                   <p className="rounded-lg bg-muted/40 px-3 py-3 text-sm leading-relaxed text-muted-foreground">
-                    {t("tasks.run_no_workflows")}
+                    {applicabilityFilter === "all" ? t("tasks.run_no_workflows") : contentApplicabilityEmptyText()}
                   </p>
                 )}
+                {selectedWorkflow ? <><p className="text-xs leading-relaxed text-muted-foreground">{selectedWorkflow.description}</p><ContentApplicabilityNote value={selectedWorkflow.applicability} /></> : null}
               </div>
             ) : null}
           </div>
 
         </div>
         <DialogFooter className="mx-0 mb-0 shrink-0">
+          {withWorkflow && props.onManageWorkflows ? <Button variant="outline" disabled={props.busy} onClick={() => props.onManageWorkflows?.({ workspaceId, workflowName, applicabilityFilter })}>{{ zh: "管理工作流", en: "Manage workflows", de: "Workflows verwalten" }[locale]}</Button> : null}
           <Button variant="ghost" onClick={props.onClose} disabled={props.busy}>
             {t("common.cancel")}
           </Button>
