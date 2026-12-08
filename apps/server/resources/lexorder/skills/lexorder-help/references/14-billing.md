@@ -161,7 +161,7 @@ status: draft
 - **无法生成中文账单**：检查律所收款账户、选中应收的委托人与币种是否一致，以及应收是否已更正。
 - **本地页面没有入口**：检查使用的版本是否包含本章入口；旧版需要更新。**收费与发票** 位于案件首页内容中，**收费台账** 位于 **后台** 顶部。
 
-法律来源核对日期为2026-12-06；完整条号、官方链接、地方资料可访问范围与待核说明见项目中的 [P8-SOURCES.md](https://github.com/zaenzhang/Lexorder-lw/blob/main/docs/lexorder/integration/P8-SOURCES.md)。
+法律来源核对日期为2026-12-06；完整条号、官方链接、地方资料可访问范围与待核说明见项目中的 [P8-SOURCES.md](https://github.com/zaenzhang/LexOrder/blob/main/docs/lexorder/integration/P8-SOURCES.md)。
 
 <!-- manual-navigation -->
 
