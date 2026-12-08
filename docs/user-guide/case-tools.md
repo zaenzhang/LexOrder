@@ -1,6 +1,6 @@
 # Matter tools and returning to work
 
-On Home, the six matter cards appear in one row below the prompt and project picker. Use the previous/next buttons or scroll the row. The original suggestions remain under **通用任务** and still fill the prompt for you to edit and send.
+On Home, **Start here** combines the six matter tools and the three original task suggestions in one row below the prompt and project picker. The row shows three cards at a time, or one in a narrow pane. Use **上一组任务** / **下一组任务** or scroll the row. Matter tools open their existing panels; **Start tabular review**, **Redline a contract** and **Summarize documents** still fill the prompt for you to edit and send. When no model is connected, the connection entry appears below this row.
 
 Open a project's **办案工具** entry for the same six actions, grouped vertically as **事实与证据**, **起草与核对** and **送达与期限**. The directory also holds the matter's jurisdiction, institution, case information, case card, mail and WeChat actions. Empty project chats show the same cards; existing chats expose them in the bottom tool menu. Each action keeps the selected matter, server connection, conversation and any selected source.
 

@@ -1,12 +1,13 @@
-import { useId, useRef } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TaskSuggestionCard } from "@/components/chat/task-suggestion-card";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/react-app/design-system/surface";
+import { t } from "@/i18n";
 import { caseTools, caseToolOrigin, requestCaseTool, type CaseTool, type CaseToolContext } from "./case-tools";
 import "./case-tool-cards.css";
 
-export function CaseToolCards({ context, directory = false }: { context: CaseToolContext; directory?: boolean }) {
+export function CaseToolCards({ context, directory = false, children }: { context: CaseToolContext; directory?: boolean; children?: ReactNode }) {
   const id = `case-tools-${encodeURIComponent(JSON.stringify([directory ? "directory" : context.sessionId ? "session" : "home", context.projectId ?? context.workspaceId ?? "choose", context.sessionId ?? ""]))}`;
   const list = useRef<HTMLDivElement>(null);
   const render = (tool: typeof caseTools[number]) => <TaskSuggestionCard key={tool.id} id={`${id}-${tool.id}`}
@@ -22,18 +23,18 @@ export function CaseToolCards({ context, directory = false }: { context: CaseToo
       <div className="case-tool-grid">{caseTools.filter(tool => group.ids.includes(tool.id)).map(render)}</div>
     </section>)}
   </div>;
-  return <section className="@container min-w-0 space-y-3" aria-label="常用办案工具">
+  return <section className="@container min-w-0 space-y-3" aria-label={t("task_suggestions.label")}>
     <div className="flex items-center justify-between gap-2">
-      <p className="lw-task-suggestions-label">从这里开始</p>
+      <p className="lw-task-suggestions-label">{t("task_suggestions.label")}</p>
       <div className="flex gap-1">
         {[-1, 1].map(direction => <Button key={direction} type="button" variant="ghost" size="icon-sm"
-          aria-label={direction < 0 ? "上一组办案工具" : "下一组办案工具"} aria-controls={id}
+          aria-label={direction < 0 ? "上一组任务" : "下一组任务"} aria-controls={id}
           onClick={() => list.current?.scrollBy({ left: direction * list.current.clientWidth, behavior: "smooth" })}>
           {direction < 0 ? <ChevronLeft /> : <ChevronRight />}
         </Button>)}
       </div>
     </div>
-    <div ref={list} id={id} className="case-tool-carousel">{caseTools.map(render)}</div>
+    <div ref={list} id={id} className="case-tool-carousel">{caseTools.map(render)}{children}</div>
   </section>;
 }
 
