@@ -14,7 +14,7 @@
 
 ## 一、安装与启用
 
-本版由维护者部署加载项资源和安装入口。维护者应先按 [WPS 加载项集成说明](https://github.com/zaenzhang/Lexorder-lw/blob/main/docs/lexorder/integration/INTEGRATION-P9BW.md) 构建加载项，将加载项发布在本机律迹服务的 `/word-addin/wps/` 下，并提供与当前 WPS 版本匹配的安装页面。
+本版由维护者部署加载项资源和安装入口。维护者应先按 [WPS 加载项集成说明](https://github.com/zaenzhang/LexOrder/blob/main/docs/lexorder/integration/INTEGRATION-P9BW.md) 构建加载项，将加载项发布在本机律迹服务的 `/word-addin/wps/` 下，并提供与当前 WPS 版本匹配的安装页面。
 
 普通用户按以下步骤启用：
 
@@ -162,7 +162,7 @@ WPS 当前官方推荐 publish 安装方式。`jsplugins.xml` 方案用于已有
 - [WPS 官方发布与业务系统集成说明](https://open.wps.cn/documents/app-integration-dev/wps365/client/wpsoffice/wps-integration-mode/wps-addin-development/wps-addin-integration-business-system-development)
 - [WPS 任务窗格说明](https://open.wps.cn/documents/app-integration-dev/wps365/client/wpsoffice/jsapi/addin-api/TaskPane/task-pane-overview)
 
-维护者的具体部署步骤见 [LW-P9B-W 集成说明](https://github.com/zaenzhang/Lexorder-lw/blob/main/docs/lexorder/integration/INTEGRATION-P9BW.md) 和 [加载项清单发布说明](https://github.com/zaenzhang/Lexorder-lw/blob/main/apps/app/src/lexorder/wps-addin/manifest/README.md)。真实 WPS 客户端的安装、字体显示和下载行为需在目标环境核验；源码接入与类型检查不代表已经完成宿主验收。
+维护者的具体部署步骤见 [LW-P9B-W 集成说明](https://github.com/zaenzhang/LexOrder/blob/main/docs/lexorder/integration/INTEGRATION-P9BW.md) 和 [加载项清单发布说明](https://github.com/zaenzhang/LexOrder/blob/main/apps/app/src/lexorder/wps-addin/manifest/README.md)。真实 WPS 客户端的安装、字体显示和下载行为需在目标环境核验；源码接入与类型检查不代表已经完成宿主验收。
 
 <!-- manual-navigation -->
 
