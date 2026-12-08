@@ -1,10 +1,7 @@
 <a id="readme-top"></a>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-hero-dark.svg">
-    <img src=".github/assets/readme-hero-light.svg" alt="LexOrder · 律迹" width="100%">
-  </picture>
+  <img src="media/luji-app-icon.png" alt="Lexorder / 律迹 logo" width="88" height="88">
 </p>
 
 <h1 align="center">An open-source AI workspace for legal work</h1>
