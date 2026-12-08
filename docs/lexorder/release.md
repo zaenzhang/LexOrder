@@ -6,6 +6,8 @@ Windows x64 使用 `node scripts/lexorder/package-trial.mjs --version 0.1.0-tria
 
 打包后按实际文件更新下表，保存当前分支、提交、工作树与合并状态，不要求存在未完成的合并。源码快照和构建记录位于同级 `source-review/`。随包合成案固定 12 个文件，包含五份证据原件和独立送达练习的判决书、回证。通用法域资源从基础 Electron 配置继承，样例由 Lexorder 白名单单独加入。
 
+安装器的 Electron 和服务端运行目录排除 `*.test.*`，源码测试仍保留在仓库。封包检查另外列出并拒绝任何混入这些目录的测试文件，同时继续核对运行模块和共享类型引用；不能通过忽略测试中的开发期引用来放行安装器。
+
 出包只证明本次类型检查、构建和封包检查通过。运行 `node apps/desktop/scripts/packaged-startup-regression.mjs <本次win-unpacked/Lexorder.exe的绝对路径>` 可在新建临时用户配置中启动实际应用、界面和内嵌引擎，并核对自动更新仍关闭。五步业务路径可在构建服务端后运行 `node scripts/lexorder/accept-practice.mjs --out <新的绝对输出目录>`；它使用合成材料和真实本机 HTTP、Node 工作线程，不调用模型、Office、Rust 或外部服务。界面逐项操作、实际安装和升级、Word/WPS 宿主、OCR 与商业 MCP 分别按实际结果签收。持续验收见 [本机验收账本](acceptance/ACCEPTANCE-20261207.md)。
 
 ## 已登记产物
@@ -14,14 +16,14 @@ Windows x64 使用 `node scripts/lexorder/package-trial.mjs --version 0.1.0-tria
 
 | 本次产物 | 实际记录 |
 | --- | --- |
-| 版本 | 0.1.0-trial.2；Windows x64 NSIS；未签名 |
-| 安装器 | lexorder-win-x64-0.1.0-trial.2.exe |
-| 大小 | 721,959,827 字节 |
-| SHA-256 | `6b77ae79324f66f8fd6abc81c0bf7af0def810c0fba9e7b1219df248a41d6cda` |
-| 交付目录 | `apps/desktop/dist-electron/lexorder-trial-0.1.0-trial.2/delivery/` |
+| 版本 | 0.1.0-trial.3；Windows x64 NSIS；未签名 |
+| 安装器 | lexorder-win-x64-0.1.0-trial.3.exe |
+| 大小 | 732,211,665 字节 |
+| SHA-256 | `d1b5aa5ffe935403c83cc9b7ca550cae0ab1567c88c981c76c09af5de99cee5b` |
+| 交付目录 | `apps/desktop/dist-electron/lexorder-trial-0.1.0-trial.3/delivery/` |
 | 三端 typecheck | app、server、desktop 均退出 0；记录 source-review/typecheck-results.json 和对应日志 |
-| 封包检查 | 静态通过；20 个助手工具、阶段服务和固定 10 文件样例齐全；未执行应用 |
-| 源码状态 | main@98f3f7cdd5a8754e907f9452ad94fcd537579408 + 待提交合并 f71573a40c1279b72009c072c55edc28c3287366 + 工作区修改；未 commit/push |
+| 封包检查 | 静态通过；40 个助手工具、阶段服务和固定 12 文件样例齐全；未执行应用 |
+| 源码状态 | codex/finish-local-20261208@1b2593d7baf59a1ed22b5eccc612634be86698f3；worktree-changes；此命令不提交或推送 |
 
 <!-- trial-artifact:end -->
 
@@ -46,3 +48,7 @@ Windows x64 使用 `node scripts/lexorder/package-trial.mjs --version 0.1.0-tria
 本次使用上游 `eigenweltlabs/legalwork@6169cb9949920ed8fbe9d441b90af26270720027` 的 [生产构建记录](https://github.com/eigenweltlabs/legalwork/actions/runs/47365656867/job/145154946333)。独立日志固定完整十二目标 manifest 的 SHA-256 为 `02a4f181bce257dbb77fa3692841fe1c6643d9de73b70ff6c4673825b6b27072`。本机只接收其中 `windows-x64-baseline` 的归档，并保留完整 manifest 身份和实际接收的单目标范围。
 
 当前仓库 `0ca10ced` 仅修复了本地构建时的 Windows 目录符号链接，导致本地 `build/candidate.mjs` 摘要与上游生产者不同。`build/production-handoff.json` 显式固定上述 manifest、生产者提交及双方包装脚本摘要；只有当前已审阅消费端脚本和这个精确生产包对应时，才核对其生产者脚本。其他输入和任意其他包仍按当前构建源核对，消费端脚本再变时也会要求重新核对。该声明纳入本地准备身份。没有修改 manifest、回退生产模式或取消来源、归档成员、二进制和签名校验。
+
+## trial.3 隔离配置启动验证
+
+完整打包及静态检查通过后，使用本版本 `win-unpacked/Lexorder.exe` 运行 `packaged-startup-regression.mjs`，退出 0。实际渲染器与所选生产 OpenCode 引擎启动，自动更新关闭，案件元数据无引擎凭据。日志和检查范围在同级 `source-review/packaged-startup.log` 与 `packaged-startup.json`。此项覆盖解包后的新配置启动；安装、升级及真实业务界面按验收账本继续签收。
