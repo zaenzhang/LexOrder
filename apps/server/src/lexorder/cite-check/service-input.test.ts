@@ -51,6 +51,7 @@ test("the actual saved input version survives file edits, another report and reo
   expect(summary).toContain(first.id);
   expect(summary).toContain(digest(body));
   expect(summary).toContain("合成文书.md");
+  expect(summary).not.toContain("未记录输入版本");
   expect(summary).not.toContain(second.id);
   expect(exported.fileName).toContain(first.id.slice(0, 8));
   expect((await listCiteCheckReports(workspace)).length).toBe(2);
@@ -109,7 +110,7 @@ test("legacy reports remain readable and archived without invented input provena
   await writeJson(await citeCheckLatestPath(workspace.path, sessionId), legacy);
   expect(await readCiteCheck(workspace, sessionId, legacy.id)).toEqual(legacy);
   const exported = await exportCiteCheck(workspace, sessionId, legacy.id);
-  expect(strFromU8(unzipSync(Buffer.from(exported.base64, "base64"))["xl/worksheets/sheet1.xml"])).toContain("旧报告未记录输入版本");
+  expect(strFromU8(unzipSync(Buffer.from(exported.base64, "base64"))["xl/worksheets/sheet1.xml"])).toContain("未记录输入版本，不能据此认定当前文书已经核对。");
   await runCiteCheck(workspace, sessionId, { kind: "text", text: body + "新版" });
   expect(await readCiteCheck(workspace, sessionId, legacy.id)).toEqual(legacy);
   expect((await listCiteCheckReports(workspace)).some(report => report.status !== "unchecked" && report.id === legacy.id)).toBe(false);

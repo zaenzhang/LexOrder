@@ -10,6 +10,8 @@ For screenshots, enter the material's OCR language codes, such as `zh-CN`, `en` 
 
 The recorded sender and timestamp come from the supplied source. An explicit timezone is retained; a missing timezone stays unconfirmed. Selecting a matter's region does not establish a chat message's timezone.
 
+In an import result, choose **加入时间线待核** to add the saved communication records to the matter's timeline, then **打开事实时间线** to review them. They describe statements or emails: a message timestamp does not establish when a delivery or another event mentioned in its text happened. Records without a timezone stay unconfirmed; images without transcription do not create events. You can also select the batch's **整理稿（草稿）.md** from **Matter tools > Fact chronology**. Both paths use the same saved candidates and original source locations, rather than scanning the draft's generation date. Repeating the action preserves existing decisions. If the transcript or its original source has changed or is missing, check the reported source problem before importing the current version; earlier events and exports remain available.
+
 After reopening the app, use **Import materials > Chat records and screenshots > View saved imports** to reopen a previous receipt and retry pending images. The history belongs to the selected matter.
 
 Use **Memory Drive** to browse workspace files and configured storage roots. Open a file into the side panel, or attach it to the composer so the assistant has a concrete target. File links in chat also open supported artifacts. Tabs allow documents to stay beside the conversation. Available context-menu actions depend on the file and runtime, including opening externally, revealing the file, downloading or saving a copy.

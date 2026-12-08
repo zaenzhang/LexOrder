@@ -6,6 +6,8 @@
 
 执行者：本对话主代理整合、WPS、路由、帮助与最终回归；`files_billing` 负责材料与收费；`settings_integrations` 负责单事项同步及 Windows 存储；`release_onboarding` 负责本地发行与旧版来源核对。基线为 `306bc808` 上既有工作树，新工作分支 `codex/finish-local-20261208`。开工前已在本机私有目录备份全部 450 项改动，未覆盖原稿。原 `main` 与远端文档分支各有六项提交；已保存本地整合提交 `b4004f47`，并将 `origin/main@acfcf575` 的文档站和双语首页更改合入当前分支。七篇手册的冲突按当前功能入口逐块处理，保留周围远端链接与发布配置；文档站 `pnpm build` 通过。未发布、未推送、未真实外发，未改 Rust 或 D 的 CRM 联动。
 
+本轮收束：按用户纠正改为直接操作 dev Electron，对照旧项目及 Gallery 原稿，实际核对出件和版本。下方 GQA 条目区分已修、当前最小能力和仍未迁入的设计，**不签收 Gallery 全量迁移完成**。本轮新增修复已在开发源码和正式窗口复验；此前 trial.3 安装包未重打。
+
 ### 修复与已执行检查
 
 | 现象、首次分歧 | 处理与证据 | 当前状态 |
@@ -19,9 +21,9 @@
 
 集中回归：App 32 文件 **214 通过／1 条原生引擎条件跳过／0 失败**，1579 断言；Server 85 文件 **835 通过／1 条原生引擎条件跳过／0 失败**，15449 断言。App、Server、WPS 类型检查通过；开发启动器完成正式 Server 构建并启动 Electron 43.8.8 与 Vite。桌面服务端依赖镜像检查通过。`pnpm docs:generate`、`pnpm docs:check` 覆盖 131 项资源；全树 `git diff --check` 通过。Node 发行源、架构及更新回归按显式合成配置核对，54 通过、1 条仅 macOS 条件跳过；另外修复分页链接须先核对原 host/path 再规范化的问题。桌面类型检查通过，自动更新与发布保持关闭。
 
-随后用完整摘要验证的 OpenCode `2.1.4-legalwork.http-policy.7` 显式执行前述条件项：可选时间线／核引的真实安装、选择、任务及原生会话合同 **1 项通过**，模型为本机受控合成响应；原生审阅 worker **1 项通过／77 断言**。这些是真实引擎和 API 证据，仍不替代下表的鼠标交互或真实模型业务验收。
+随后用完整摘要验证的 OpenCode `2.1.4-legalwork.http-policy.7` 显式执行前述条件项：可选时间线／核引的真实安装、选择、任务及原生会话合同 **1 项通过**，模型为本机受控合成响应；原生审阅 worker **1 项通过／77 断言**。这些是真实引擎和 API 证据，仍不替代下表的正式 Electron 交互或真实模型业务验收。
 
-本地最终产物为 **0.1.0-trial.3 / Windows x64 / 未签名**，安装器 `732,211,665` 字节，SHA-256 `d1b5aa5ffe935403c83cc9b7ca550cae0ab1567c88c981c76c09af5de99cee5b`。完整构建退出 0，静态检查实际得到 `packagedTests=[]`、`sharedTypesRuntimeImports=[]`、40 个工具无缺项、12 份样例摘要一致。旧 Office 产物的来源记录不满足复用条件时，检查如实拒绝；随后走完整构建，没有改写或放宽缓存身份。
+此前本地封包产物为 **0.1.0-trial.3 / Windows x64 / 未签名**，安装器 `732,211,665` 字节，SHA-256 `d1b5aa5ffe935403c83cc9b7ca550cae0ab1567c88c981c76c09af5de99cee5b`。完整构建退出 0，静态检查实际得到 `packagedTests=[]`、`sharedTypesRuntimeImports=[]`、40 个工具无缺项、12 份样例摘要一致。旧 Office 产物的来源记录不满足复用条件时，检查如实拒绝；随后走完整构建，没有改写或放宽缓存身份。此安装器早于下方 GQA 交互修复，不能宣称包含本轮最新改动。
 
 `node apps/desktop/scripts/packaged-startup-regression.mjs <本次win-unpacked/Lexorder.exe>` 退出 0：实际包、渲染器和 `2.1.4-legalwork.http-policy.7` 引擎启动，自动更新关闭，案件元数据没有引擎凭据，测试自己的进程和配置清理通过。日志与 `packaged-startup.json` 在本版本 `source-review/`。该项覆盖解包后的隔离新配置启动；操作系统安装、升级及下表业务鼠标走查仍分别待验。交付目录为 `apps/desktop/dist-electron/lexorder-trial-0.1.0-trial.3/delivery/`，旧 trial.2 保留。
 
@@ -31,15 +33,57 @@
 
 | 律师动作／状态 | 原始依据与当前归属 | 本次实际观察与状态 |
 | --- | --- | --- |
-| 首次打开可写演练，明确稍后配置模型与 Office | `onboarding/setup-steps.tsx`、`welcome-route.tsx`、`26-trial-practice.md` | 从空白配置真实点击 **Set up and open practice → Set up later → Keep current setting and continue → Continue**；创建一份可写合成演练。到 **Decide what needs your approval** 后，权限与沙箱由用户手动选择，代理未操作该页；后续交互待此步骤完成 |
-| 证据排序、同批 Word／Excel／PDF 及历史 | 当前 v3 451–489；旧目录流程未证明完整出件见 v3:498。当前 `apps/server/src/lexorder/evidence/bundle.ts:122`、`bundle-map.ts:23`、`catalog-export.ts:40` 共用页码映射 | 待实际点击。固定五材料首轮八页，移第五份到第二位后核对新映射，保留原输出；来源变化如实提示 |
-| 时间线日期精度、逐条取舍、旧导出重开 | 旧归档 `archive/codex/electron-vault-extraction-20261126` 的 `src/lib/evidence/event-date.ts:6`；旧 `crates/lexorder-chronology/src/export_write.rs:25`；当前 `apps/server/src/lexorder/chronology/extract.ts:40`、`store.ts:94`／`:168`、`export-history.ts:35` | 待实际点击。月／年／未锚定相对时间不伪造精确日期；采用与排除在再提取后保留；两版回执重开 |
-| 同一保存稿的核引版本与历史 | 旧 `lexorder/workbench/features/casework/cite-engine/new-check.tsx:89` 与 `crates/lexorder-core/src/citation_sources.rs:1` 的版本绑定；当前 `apps/server/src/lexorder/cite-check/input.ts:22`／`:73`、`input-archive.ts:37`、`service.ts:38` | 待实际点击。修改保存稿后新核对，旧报告和原输入保留；不把宿主缓冲区称为已核对保存文件 |
-| 短信事实、登记去重与双案时区 | 旧 `crates/lexorder-procedure/src/calculation.rs:251` 缺失起算事实边界；当前 `apps/server/src/lexorder/deadlines/candidates.ts:184`／`:216`、`matter-service.ts:61` | 待实际点击。缺送达日不伪精确；同候选重试一条日历；改事实后明确复核，个人默认不改变原案 |
-| 收费、退款与跨案返回 | 旧归档 `src/lib/finance/invoice-reconciliation.ts:14`、`contracts.ts:25`；当前 `apps/server/src/lexorder/billing/reconciliation.ts:61`、`ledger/finance.ts:30`／`:73` 与客户端 `ledger/finance-navigation.ts:5` | 待实际点击。按合同币种分别汇总，退款不伪造回款；台账原筛选／行可返回。单据导出不触发收款或开票 |
-| 文件、聊天与截图导入／恢复 | 未在所查旧版范围发现可证明同等能力的微信导入；采用本轮计划⑤与 `apps/server/src/lexorder/wechat/import.ts:45`、`parse.ts:13`、`mail/materials.ts:198`／`:327` 的明确契约 | 待实际点击。两种合成截图及结构化记录保留原件，缺 OCR 显示待处理；返回历史重开，不猜时区 |
+| 首次打开可写演练，明确稍后配置模型与 Office | `onboarding/setup-steps.tsx`、`welcome-route.tsx`、`26-trial-practice.md` | 用户完成权限步骤后继续，沿用同一可写演练。帮助 → 打开五步演练 → 打开演练再次进入同案，显示真实已保存批次。权限与沙箱选择由用户完成，代理只操作继续导航 |
+| 证据排序、同批 Word／Excel／PDF 及历史 | 当前 v3 451–489；旧目录流程未证明完整出件见 v3:498。当前 `apps/server/src/lexorder/evidence/bundle.ts:122`、`bundle-map.ts:23`、`catalog-export.ts:40` 共用页码映射 | 已实操编辑标题、保存重开、第五份移到第二位并再出件。修订 2 页段 1–2／3–5／6／7／8；修订 3 为 1–2／3／4–6／7／8，三格式与实际八页图像一致，旧批次四份文件摘要未变。Word 实际整页及 PDF 第 1、3 页已看；八页源图像由独立代理逐页像素比对。演练入口开 Word 的关闭竞态已复现、修复并通过真实 Electron 重演。来源替换、隔页和主张关系尚未用本轮 UI 签收 |
+| 时间线日期精度、逐条取舍、旧导出重开 | 旧归档 `archive/codex/electron-vault-extraction-20261126` 的 `src/lib/evidence/event-date.ts:6`；旧 `crates/lexorder-chronology/src/export_write.rs:25`；当前 `apps/server/src/lexorder/chronology/extract.ts:40`、`store.ts:94`／`:168`、`export-history.ts:35` | 正式 UI 导入合成文本提取 6 条，月份保持 2026-10、未锚定“次日”保持时间待核；改写并排除计划项、采用签收项后再次提取 0 新增，保留 1 已采用／1 已排除／4 待取舍。两份 r4 Word 及回执为已采用 1 条／草稿 5 条，独立读取实际文件核对。发现整句按多个日期重复、无计划／发生结构，不能据此签收 Gallery 完整事件质量；另发现横向页 XML 误标 portrait，见下方 |
+| 同一保存稿的核引版本与历史 | 旧 `lexorder/workbench/features/casework/cite-engine/new-check.tsx:89` 与 `crates/lexorder-core/src/citation_sources.rs:1` 的版本绑定；当前 `apps/server/src/lexorder/cite-check/input.ts:22`／`:73`、`input-archive.ts:37`、`service.ts:38` | 正式 UI 新建本案真实会话，无模型调用。工作台对故意错引 509 和不存在的 9999 条分别提示引文不同／条文未找到；人工“需修改”和备注保存，1 已判断／1 剩余。普通保存稿 v1 报告 ce9b5a05-42a0-4ba4-9b40-da848cebe281 为 1 条，SHA-256 652c21e95c9af4a9043ba5993fd5d0d97c170743608d7dc1c7d14f231ae45a65。外部保存 v2 后旧摘要核对被拦；重新选择生成 f76d546d-07e3-41e8-8593-04b9738c1d5d，为 2 条，摘要 047ddc2a6737330e139fc7e8f025d51c53e97d1f279fb5b13c88e9ce2ffe73ef。历史选择重开 v1，显示旧摘要；打开核对时原文实际是 v1，编辑器只读。未把外部写测试文件记为内嵌编辑器保存验收 |
+| 短信事实、登记去重与双案时区 | 旧 `crates/lexorder-procedure/src/calculation.rs:251` 缺失起算事实边界；当前 `apps/server/src/lexorder/deadlines/candidates.ts:184`／`:216`、`matter-service.ts:61` | 正式 UI 粘贴合成开庭及答辩短信、确认归案；2026-12-20 09:30 开庭能登记，缺实际送达日的两条文书期限保持 Date needed、登记按钮禁用。真实日历项 d927816a-c617-8ff8-8c7e-b7ba7313e8f0，保存日期 2026-12-20T09:30:00+08:00。登记后缺原项入口见 GQA-10；去重、双案时区及事实修改的本轮完整 UI 签收仍单列 |
+| 收费、退款与跨案返回 | 旧归档 `src/lib/finance/invoice-reconciliation.ts:14`、`contracts.ts:25`；当前 `apps/server/src/lexorder/billing/reconciliation.ts:61`、`ledger/finance.ts:30`／`:73` 与客户端 `ledger/finance-navigation.ts:5` | 正式 UI 保存 CNY 1000／EUR 100 两份约定并登记各自应收；相同累计值重试明确拒绝新增，仍只有两条应收。CNY 收款 600 并分配，原收款退款 200 并冲回，实际净收 400、未收 600；EUR 未收 100 独立汇总，无到期日不伪称逾期。后台收费台账按“合成”／EUR／2026-12-08 筛选下钻原案，返回恢复全部条件且焦点在原 EUR 行。开票／红票、完整账户下的中文账单出件和只读账号本轮未重做，不以算术通过代替 |
+| 文件、聊天与截图导入／恢复 | 未在所查旧版范围发现可证明同等能力的微信导入；采用本轮计划⑤与 `apps/server/src/lexorder/wechat/import.ts:45`、`parse.ts:13`、`mail/materials.ts:198`／`:327` 的明确契约 | 正式 UI 导入 JSON 加两份无文字 PNG，显示 3 原件／4 记录／2 大事记候选。+02:00 原样保留，无时区记录保持原值待核，两张图保留且转录待补。原断点为只从整理稿提取 4 条技术时间。修后从既有导入点击加入时间线待核，实际加入两条发言、重复点击不增加，打开事实时间线进入原案；来源保留原文件第 1／2 条、原件摘要、批次／记录和整理稿摘要。旧四条错误候选保留，由本轮 UI 逐条排除；旧导出未覆盖。没有把消息时间当作交付事实日期 |
 
 实际测试输入保留在本机私有 `qa-materials` 与 `inputs` 目录，含虚构通信、无身份的空白 PNG、原始 EML 和文稿。图片、录屏和真实内容均未加入仓库。商业授权、专业法律内容签收、真实 Word/WPS/OCR 服务、全新机器安装升级继续单列，不将本地类型检查或合成适配器记为已签收。
+
+### 本轮测试方式与设计对照（用户纠正后）
+
+用户明确要求直接操控开发 Electron，并重点核对旧项目、Gallery 原设计及实际产物。本轮后半改用应用已有 `LEGALWORK_ELECTRON_REMOTE_DEBUG_PORT=9823`，通过 CDP 直接操作正式渲染器的 DOM、表单、文件输入、原生键盘事件和导出按钮；保持真实 Electron 桥、Node 服务、引擎会话及持久化。没有另开浏览器冒充桌面，没有调用业务写入 API 来替代界面动作。测试文件从应用文件输入导入；仅保存稿 v2 边界显式在测试目录修改合成原稿，模拟外部编辑保存。只读读取实际导出响应及磁盘文件核对结果；本机调试接口只监听回环地址。鼠标点通不再作为设计兑现的判据。
+
+参考为 `D:/Projects/Lexorder/research/claude-artifacts-2026-11-19/gallery-native-html/` 原始 HTML、伴随说明和配置，以及旧桌面 R10 交互流与 `D:/Projects/Lexorder-Gallery-QA/README.md` 的四案产物索引。`settings_integrations` 本次另起隔离隐藏 Electron，将原时间线与核引分别按 1440×960、1920×1080 重新渲染并检查；内嵌虚构样例正常，不依赖外部请求或模型。四张参考图及当前开发截图仅存本机私有 `design-audit/`，不加入仓库或共享。当前画面与参考的输入量不同，视觉结构与操作关系可对照，不据此宣称逐像素或全部样例等价。
+
+本段实际分工：主代理控制正式开发窗口、核对版本及逐页检查最终 Word，并整合原账本；`release_onboarding` 负责通信候选来源链和窄屏事件表；`settings_integrations` 负责原稿对照渲染、会话标题及短信日历交接；`files_billing` 负责跨格式实件核对、Word 分页、收费保存及未配置模型状态。独立只读整合审查未发现新增来源身份或版式整合缺陷。定向工作流和产物审计不等于已逐行审完全部 Gallery HTML／脚本，也不把尚未迁移的所有原稿扩成这轮已完成范围。
+
+| 问题／设计要求 | 原始依据、当前证据与影响 | 处理状态 |
+| --- | --- | --- |
+| GQA-01 · 候选不等于独立事实 | 原时间线 `support/fact-chronology/notes-for-claude.txt:49–52` 要求计划／发生、多来源及日期分歧。当前 `chronology/extract.ts` 按日期命中复制整句，schema 单一 source。正式 UI 的 1 月 10 日签约与 2 月 1 日付款计划显示同一句，争议金额未结构化。原稿泳道、人物筛选、多来源比较和决定历史也未承接 | v3 最小摘录流程成立；与 Gallery 全量能力有差距，尚未迁移部分按原计划后续处理，不标全量设计已实现 |
+| GQA-02 · 打开原件没有定位出处 | 旧 R10 `chronology.md:35` 要求引语定位。当前面板只传 path/name；文本源打开后为 Ln 1, Col 1，未携带第 5 段／引文范围。固定摘录及源摘要可查，但并非旧版原件归档 | 待完善来源定位；不能把“可开文件”写成“已定位原文” |
+| GQA-03 · 通信整理稿产生技术时间事件 | 计划⑤要求进入时间线后回正本／对应版本。实际 batch `wechat-cb2631606cea9d519c66a671148f5e429d1e2bf5cc41dbf5b279538f3f3c0d82` 的整理稿提取新增生成时间、原文时间及解析时间，共 4 条；正文发言没有进入本案事件。来源全绑定生成稿，缺原件及记录定位 | 已修并经正式 Electron 重启复验；索引识别自身整理稿后消费逐条记录，原件及整理稿分别校验摘要；失败不回退扫描技术字段。实际两条发言加入待核，重复保留取舍；12 条总记录最终为 6 待核／1 采用／5 排除。修复不清除旧数据，旧错误行经 UI 明确排除 |
+| GQA-04 · 工作台清单缺输入版本身份 | 正式工作台报告 `ae0bfe02-7828-4ee9-b9e2-0e61a1a74327` 导出 Word／Excel；实际 Word 有标题和错引，没有输入 SHA，也没有“未记录输入版本”提示。普通保存稿报告已有字节归档，二者不可混称同版历史 | 已修提示并实际重导两格式，均含“未记录输入版本，不能据此认定当前文书已经核对。”及原律师备注；报告和标记身份未变。没有伪造字节摘要，也未冒称完整工作台归档已实现 |
+| GQA-05 · 大事记方向及跨页归属 | 实际 r4 Word 横向宽高误标 portrait，首次分歧为 `drafting/apply-style.ts:452` 固定方向。修后 r11 实际五页又发现长备注跨页成为其它列空白的续行，元数据被正文两端对齐拉散 | 已修方向、表格行 cantSplit，以及仅大事记出件的 body 左对齐，保留共享字体和行距。正式重导 r11-d9eded0d-4a0c-4cff-94fa-a3f17e365cd1.docx，SHA-256 e3bb0597e29af96c6373cd2e5eb726e4c9ff397fb430bfb45496e20b09894d5d；应用内全部五页实际检查：行不再失属、无截断，全文及来源身份保留。旧 r4 和原 r11 摘要未变；外部 Word/WPS 宿主仍单列 |
+| GQA-06 · 演练出件被旧弹窗关闭回调取消 | 演练 → 证据目录 → 打开 Word 后仍留原窗，Escape 回首页。旧关闭回调只校验 action ID，会在文件交接后清掉队列并返回 | 已加当前 open 状态校验，25 项／163 断言通过；正式 CDP 重演成功开 Word，显示返回证据目录／返回五步演练 |
+| GQA-07 · 核引界面保留了人工边界，但原设计研究能力没有迁入 | 原稿为实际 PDF、Findings／Sources、问题类别与决定；当前为提取文字、规则结果、三种律师标记。实测能定位引注、提示错引和不存在条文，并明确论点支持待律师判断。工作台每会话当前结果与普通历史为两条存储 | 确定性最小能力可用；不宣称原 PDF 版式、真实法源研究、实质支持核验或完整工作台历史已实现 |
+| GQA-08 · 有效复核空间和双语标签 | 真实核引首屏说明和覆盖文字占据结果上方，文稿／引文对照从下半屏才开始；原导入结果在长表单下方。正式切换中英德及明暗主题，德语壳层的工具页、覆盖、导入及收费表单多处仍中文。Electron 视口模拟 1440／736／390／320：页面宽度没有明显溢出，但原 390 日期列按字符换行、320 首屏看不到任何事件 | 导入成功／历史结果已移到表单前。时间线表格已修并实测四种宽度：最小 768px、窄屏日期列约 160px，不再逐字符折行；Tab 可聚焦事件区，实际 CDP 方向键使 scrollLeft 增至约 25px，横向滚动可查来源和取舍。复验图明确为已滚到事件区，未冒充首屏；头部说明密度及三语漏项仍未达标，不把页面无溢出当作全面可用性通过 |
+| GQA-09 · 证据编辑与原件核对脱节 | 当前证据目录为长条目表单；条目仅列路径，无就近打开原件按钮。未知原件状态默认 false 后输出“否”；本轮固定合成副本没有暴露未知边界。v3:468 还承诺阶段 4 后套用版式，当前 XML 固定排版、无入口 | 来源入口／未知状态／版式承诺单列未完成，不以本轮页码正确替代 |
+| GQA-10 · 短信登记后的原项跳转 | 设计 `jurisdiction-switch-20261207.md:200、380` 要求登记后打开本案日历项。原回调丢弃 calendarItemId，客户端类型也漏字段。正式 UI 登记后只有状态，没有打开动作；首次修复后真实返回又发现 Base UI 默认焦点覆盖原候选定位 | 已修并实际往返原项：原案日历打开 d927816a-c617-8ff8-8c7e-b7ba7313e8f0，日期 2026-12-20、标题和来源正确，时间属性保留；返回展开同条历史，两条缺日期候选仍禁用。焦点改由 DialogContent.initialFocus 交给库自身打开阶段：独立真实 Electron 修前 TEXTAREA／修后 LI；主代理正式窗口也实际确认 activeElement 是同一候选 LI。没有固定延时补丁、审批门禁或外发 |
+| GQA-11 · 收费不是 Gallery 账单审查的等价替代 | 旧 Outside counsel spend 原稿审核外部账单、费率／预算及减记；当前收费页登记本律所约定、应收、票款。旧合同版本／终止冲减、开票后减免闭环及缺收款账户的就近设置返回未完整承接；主体表单还硬编码中文 | 基本收费模型与本轮四页签按当前计划验；外部账单审阅和旧合同版本能力未迁移，不冒称旧功能通过 |
+| GQA-12 · 既有核引会话选项为空 | 正式会话列表只有原生 id，实际响应没有 title；SDK 允许缺省，映射投影为空字符串。选择器直接显示 session.title，而侧栏已有统一的默认标题处理 | 已复用 getDisplaySessionTitle，两处显示一致；中英德真实 Select 组件回归先失败后通过。正式 Electron 重新展开看到 New session，选择后仍为原 native 会话，没有另建报告会话 |
+| GQA-13 · 收费保存后跳回空白新建记录 | 计划③／⑤明确“保存后留在原页签和记录”。正式 UI 保存首笔合成按件约定 CNY 1000 后字段清空、选择器回新建，底部只提示可继续下一份；首次分歧在 saved 回调保留空 id 并增加 generation | 已修并经冻结源码后的新 Electron 实测：新建 EUR 100 后仍显示本条和金额 100.00，再次保存只把同 ID 9bb08cbd-309e-4c6d-9f1f-ef8fbeffb1ac 更新为修订 2，没有新增第三条。显式新建才清空；正常及后续读取失败的组件回归均通过 |
+| GQA-14 · 未选模型却持续请求无效目的地 | 正式原生会话无模型，界面显示“目的地读取失败”。实际请求含 providerId=&modelId=&variantId=，服务端返回 400 lexorder_destinations_query。首次分歧在 destinationsQuery 和 Chip 只判断 model 对象存在，空 ID 占位也被当成已选择 | 已修并正式重载验证：标签为“尚未选择模型”，未自动请求；打开完整详情只带 workspaceId、实际返回 200、无错误提示。共用完整模型判断，空占位／缺 ID／空白均不携带模型或变体参数；服务端校验未放宽，不发推理或借其它通道冒充当前目的地 |
+
+本轮明确承诺的 Gallery 工作关系是时间线、核引、上游表格审阅；逐项答复台账仍在迁移清单，旧目录其余九项也不是已运行事实。保持 `TRIAL-UX-REPAIR-20261208.md:129` 的后续范围，不把全部 32 个原稿一并扩为本轮必须开发，也不以五步演练通过替代已纳入工作页的设计验收。
+
+### 本轮冻结源码后的检查
+
+App **59 项／342 断言／8 文件通过**，Server **50 项／459 断言／7 文件通过**。复现命令（仓库根目录）：
+
+```powershell
+node scripts/ci/run-tests.mjs app tests/sms-assignment-interactions.test.tsx tests/case-tool-workspaces.test.tsx tests/case-tools.test.tsx tests/fee-arrangement-save.test.tsx tests/files-billing-navigation.test.tsx tests/correspondence-chronology.test.tsx tests/trial-practice.test.tsx tests/destinations-selection.test.tsx
+node scripts/ci/run-tests.mjs server src/content-applicability.test.ts src/lexorder/chronology/correspondence.test.ts src/lexorder/chronology/export-history.test.ts src/lexorder/cite-check/tests-b-workbench.test.ts src/lexorder/cite-check/service-input.test.ts src/lexorder/drafting/page-orientation.test.ts src/lexorder/drafting/closing-pagination.test.ts
+```
+
+真实弹窗焦点另外由 `settings_integrations` 执行 `node apps/app/tests/sms-dialog-focus.electron.mjs`：独立隐藏 Electron、隔离用户配置、仅合成响应且外网关闭。修前实际焦点 TEXTAREA，修后目标 LI 且历史展开；主代理另在正式服务窗口完成原日历项往返复验。该脚本不替代正式界面证据。
+
+`pnpm --filter @legalwork/app typecheck`、`pnpm --filter legalwork-server typecheck` 均通过；最后一次服务重启完成正式 Server 构建。`pnpm docs:generate`、`pnpm docs:check` 核对 131 项资源，通过；中文自定义帮助引用与源稿同步。`git diff --check` 通过。当前可写演练的上游表审已通过 UI 建立两份 PDF／一道带来源问题的草稿，未配置模型时正确报告所选模型不可用，本轮没有据此产生或签收模型答案。
+
+正式窗口保留中文、浅色、1440×960 的时间线页，服务仍运行；本轮截图、原始导出和核对摘要只在本机私有任务目录，没有把媒体加入仓库。真实模型、外部 Word/WPS、OCR、开票服务及新机器安装升级继续沿原条目单列。
 
 
 <a id="trial-batch-one"></a>

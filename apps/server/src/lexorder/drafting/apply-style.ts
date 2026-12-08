@@ -449,7 +449,7 @@ function isEnabled(node: Element | undefined): boolean {
 
 function applyPageGeometry(section: Element, paper: DocxStyle["paper"]) {
   const size = ensureChild(section, "pgSz", sectionOrder);
-  setAttributes(size, { w: mm(paper.widthMm), h: mm(paper.heightMm), orient: "portrait" });
+  setAttributes(size, { w: mm(paper.widthMm), h: mm(paper.heightMm), orient: paper.widthMm > paper.heightMm ? "landscape" : "portrait" });
   const margins = ensureChild(section, "pgMar", sectionOrder);
   setAttributes(margins, {
     top: mm(paper.topMm), bottom: mm(paper.bottomMm), left: mm(paper.leftMm), right: mm(paper.rightMm),

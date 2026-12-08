@@ -1,8 +1,10 @@
 import { lazy, Suspense, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import type { CorrespondenceCaseProps } from "./import-result";
+import { workspaceCaseToolRoute } from "@/react-app/shell/workspace-routes";
 
 const ChatImportPanel = lazy(() => import("../wechat/wechat-import-ui3b").then(module => ({ default: module.WechatImportPanel })));
 const MailImportPanel = lazy(() => import("../mail/mail-import-dialog").then(module => ({ default: module.MailImportPanel })));
@@ -10,13 +12,14 @@ const ConnectedAppsPanel = lazy(() => import("../notify/apps-section-fixui3a").t
 type MaterialSource = "chat" | "mail" | "apps";
 
 export function MaterialsImportDialog(props: CorrespondenceCaseProps) {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [source, setSource] = useState<MaterialSource>("chat");
   const [visited, setVisited] = useState<MaterialSource[]>(["chat"]);
   const panelProps = { ...props, onOpenFile: (entry: Parameters<CorrespondenceCaseProps["onOpenFile"]>[0]) => {
     setOpen(false);
     props.onOpenFile(entry);
-  } };
+  }, onOpenChronology: () => { setOpen(false); navigate(workspaceCaseToolRoute(props.workspaceId, "chronology")); } };
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger render={<Button type="button" size="sm" variant="outline">{t("lexorder.materials.title")}</Button>} />
     <DialogContent className="max-h-[calc(100dvh-3rem)] min-w-0 overflow-y-auto sm:max-w-3xl">

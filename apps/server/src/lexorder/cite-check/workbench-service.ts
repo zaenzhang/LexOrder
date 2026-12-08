@@ -165,7 +165,7 @@ export async function exportCiteWorkbench(
     assertIdentity(result, input);
     const snapshot = await marks.read(result.document.id, result.report.id);
     const options = { marks: snapshot.marks, originals: result.originals, documentTitle: result.document.title,
-      inputKind: result.document.kind, source: result.source };
+      inputKind: result.document.kind, source: result.source, includeInputVersion: true };
     const bytes = input.format === "docx" ? exportCiteCheckWord(result.report, options) : exportCiteCheckWorkbook(result.report, options);
     const title = result.document.title.replace(/\.[^.]+$/u, "").replace(/[\\/:*?"<>|\u0000-\u001f]/gu, "_").slice(0, 80).trim() || "文书";
     return { fileName: `${title}-核引清单-${result.report.asOf}.${input.format}`,

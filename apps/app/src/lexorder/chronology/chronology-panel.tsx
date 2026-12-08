@@ -100,6 +100,7 @@ function EventEditor({ event, revision, draft, changeDraft, changedSource, busy,
 }
 
 function ChronologyWorkspace({ client, workspaceId, onOpenFile, onExported, active }: Props & { active: boolean }) {
+  const tableHintId = useId();
   const scope = { client, workspaceId };
   const queryKey = chronologyQueryKey(scope);
   const queries = useQueryClient();
@@ -242,8 +243,10 @@ function ChronologyWorkspace({ client, workspaceId, onOpenFile, onExported, acti
       <Button type="button" size="sm" variant="choice" aria-pressed={grouping === "date"} onClick={() => setGrouping("date")}>按日期排列</Button>
       <Button type="button" size="sm" variant="choice" aria-pressed={grouping === "source"} onClick={() => setGrouping("source")}>按来源材料分组</Button>
     </div>
-    {record && <div tabIndex={0} role="region" aria-label="大事记事件列表" className="max-h-80 min-w-0 overflow-auto rounded-[var(--lw-radius-lg)] border border-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
-      {visible.length ? <table className="min-w-[32rem] w-full text-left text-sm">
+    {record && visible.length > 0 && <p id={tableHintId} className="text-xs text-muted-foreground">窄窗可左右滚动查看完整表格；键盘可先按 Tab 聚焦事件列表，再用左右方向键滚动。</p>}
+    {record && <div tabIndex={0} role="region" aria-label="大事记事件列表" aria-describedby={visible.length ? tableHintId : undefined} className="max-h-80 min-w-0 max-w-full overflow-x-auto overflow-y-auto rounded-[var(--lw-radius-lg)] border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+      {visible.length ? <table className="w-full min-w-[48rem] table-fixed text-left text-sm">
+        <colgroup><col className="w-40" /><col className="w-64" /><col className="w-64" /><col className="w-24" /></colgroup>
         <thead className="sticky top-0 bg-background"><tr>{["日期", "事件", "出处", "取舍"].map(label => <th key={label} scope="col" className="p-3 font-medium">{label}</th>)}</tr></thead>
         <tbody>{groups.map(group => <Fragment key={group.label}>
           {group.label && <tr className="border-t border-border bg-muted/40"><th scope="rowgroup" colSpan={4} className="break-all p-3 font-medium">{group.label}</th></tr>}

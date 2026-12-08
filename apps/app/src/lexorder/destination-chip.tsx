@@ -3,14 +3,15 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DestinationsSection, type DestinationsSectionProps } from "./destinations-section";
-import { destinationsQuery } from "./destinations-client";
+import { destinationsQuery, selectedDestinationModel } from "./destinations-client";
 
 /** Informational only: no permissions, interception or changes to the send action. */
 export function DestinationChip(props: DestinationsSectionProps) {
   const [open, setOpen] = useState(false);
-  const query = useQuery(destinationsQuery(props.client, props));
+  const model = selectedDestinationModel(props.model);
+  const query = useQuery({ ...destinationsQuery(props.client, props), enabled: Boolean(model) });
   const destination = query.isError ? null : query.data?.currentModel;
-  const label = !props.model ? "尚未选择模型" : query.isPending ? "正在读取目的地…"
+  const label = !model ? "尚未选择模型" : query.isPending ? "正在读取目的地…"
     : query.isError ? "目的地读取失败" : destination?.locality === "local" ? "服务设备本机"
     : destination?.domain ? "发送至 " + destination.domain : "模型目的地待核";
   return <Dialog open={open} onOpenChange={setOpen}>

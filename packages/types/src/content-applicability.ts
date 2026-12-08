@@ -108,6 +108,7 @@ const bundledDeclarations: readonly { id: string; digest: string; applicability:
   { id: "workflow-assistant-due-diligence", digest: "3f4f0400427e1d72fb3d2edd3975d2ae641b4cd8a77e2122f8d2eb1af2c9b583", applicability: { kind: "general", codes: [] } },
   { id: "workflow-cn-cite-check", digest: "8683ff92ea0507e38b3748e01df93d39a9ce9e6ef87c47c97e168e5b5e9c3ff0", applicability: { kind: "general", codes: [] } },
   { id: "cn-evidence-catalog", digest: "7c53d0786ed6681cab6723e7c2b42c84058f4071be523b6e9209803152257110", applicability: { kind: "general", codes: [] } },
+  { id: "cn-evidence-catalog", digest: "af7bbce58d47e0f54c7b9d981f8cc2b6e65271cdbf5d1cb2ecdb9c465b44cbb5", applicability: { kind: "general", codes: [] } },
   { id: "manual-full-text-import", digest: "02838d942ec2fc14d95d064a4892e2215b5e60653466ecb4b7c7a51a72c3af85", applicability: { kind: "general", codes: [] } },
   { id: "legalwork-help", digest: "5b58723e5d2b362129602fff0ecafeb145eb283060864f54fa095709d6a3f69d", applicability: { kind: "general", codes: [] } },
   // Reviewed native small-matter report preparation and separate content/support roots.
@@ -116,6 +117,7 @@ const bundledDeclarations: readonly { id: string; digest: string; applicability:
   { id: "docx-edit", digest: "caa5120a1c8ba99a9ebbb7e25c63ec05afca31f183ee9f847ac48c1bea0f6c2b", applicability: { kind: "general", codes: [] } },
   // Current help routers describe navigation and usage, not applicable matter law.
   { id: "legalwork-help", digest: "9f9000adc505722c6b87e0d140f26716f869d681d54c153239c5254f7c186760", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-help", digest: "8e9702ca259e4db4245c60d318200a901638b02ce21bb2eb1f4562a631ab7e97", applicability: { kind: "general", codes: [] } },
   { id: "lexorder-help", digest: "8b5cf44a70a0afc89546e79f9342cb73d52dc9112d2654dcae269e71d98bca86", applicability: { kind: "general", codes: [] } },
 ];
 const byDigest = new Map(bundledDeclarations.map(entry => [entry.digest, entry]));

@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { desktopBridge } from "@/app/lib/desktop";
 import type { LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
+import { getDisplaySessionTitle } from "@/app/lib/session-title";
 import { resolveWorkspaceEndpoint } from "@/app/lib/workspace-endpoint";
 import type { RouteWorkspace } from "@/react-app/shell/route-workspaces";
 import { workspaceViewRoute } from "@/react-app/shell/workspace-routes";
@@ -103,9 +104,9 @@ function Preparation({ request, ...props }: Props & { request: CaseToolRequest }
       {mismatched && <p role="alert" className="text-sm text-destructive">原案件或连接已变化。文件、报告和事项仍属于原案，请返回原位置重新发起。</p>}
       {request.tool === "cite" && endpoint && !mismatched && <>
         <Label htmlFor="case-tool-session">本案会话</Label>
-        <Select value={sessionId} items={(sessions.data?.items ?? []).map(session => ({ value: session.id, label: session.title }))} onValueChange={value => setSessionId(value ?? "")} disabled={busy || sessions.isFetching || reportBound}>
+        <Select value={sessionId} items={(sessions.data?.items ?? []).map(session => ({ value: session.id, label: getDisplaySessionTitle(session.title) }))} onValueChange={value => setSessionId(value ?? "")} disabled={busy || sessions.isFetching || reportBound}>
           <SelectTrigger id="case-tool-session"><SelectValue placeholder="选择保存报告的会话" /></SelectTrigger>
-          <SelectContent>{sessions.data?.items.map(session => <SelectItem key={session.id} value={session.id}>{session.title}</SelectItem>)}</SelectContent>
+          <SelectContent>{sessions.data?.items.map(session => <SelectItem key={session.id} value={session.id}>{getDisplaySessionTitle(session.title)}</SelectItem>)}</SelectContent>
         </Select>
         {sessions.isError && <p role="alert" className="text-sm text-destructive">无法读取本案会话。<Button variant="link" onClick={() => void sessions.refetch()}>重试</Button></p>}
         {reportBound && sessions.isSuccess && !sessions.data.items.some(session => session.id === request.context.sessionId) && <p role="alert" className="text-sm text-destructive">原报告所属会话当前不可用，请返回原记录核对。</p>}
@@ -143,7 +144,12 @@ export function CaseToolsController(props: Props) {
       restoreCaseToolFocus(active.origin);
     }
   }, [active, location.pathname, location.search]);
-  const close = (open: boolean) => { if (!open && active?.id === useCaseTools.getState().active?.id) finishCaseTool(navigate); };
+  const close = (open: boolean) => {
+    const current = useCaseTools.getState().active;
+    // Opening a file already closes this modal. A delayed dismissal from its
+    // outgoing popup must not finish the action and discard the queued file.
+    if (!open && current?.id === active?.id && current?.open) finishCaseTool(navigate);
+  };
   const openFile = (entry: LegalworkWorkspaceDirectoryEntry) => {
     if (!active) return;
     if (!requestCaseToolFile(active.scope, entry, active.id)) return;
@@ -157,6 +163,12 @@ export function CaseToolsController(props: Props) {
       {active.tool === "draft" && <DraftingTemplatePicker {...shared} onGenerated={result => useCaseTools.setState(state => state.active?.id === active.id && !state.active.blocked ? ({ active: { ...state.active, scope: { ...state.active.scope, document: { path: result.relativePath, expectedSha256: result.sha256 } } } }) : state)} />}
       {active.tool === "redaction" && <RedactionButton {...shared} sessionId={active.scope.sessionId} />}
       {active.tool === "sms" && <SmsInboxButton {...shared} initialSmsId={active.scope.smsId} initialCandidateId={active.scope.candidateId} initialText={active.scope.smsText} showServiceRecords
+        onOpenCalendar={input => {
+          const current = useCaseTools.getState().active;
+          if (current?.id !== active.id || current.blocked || current.scope.workspaceId !== input.workspaceId) return;
+          useCaseTools.setState({ active: { ...current, open: false, scope: { ...current.scope, smsId: input.smsId, candidateId: input.candidateId, calendar: { itemId: input.itemId, day: input.day } } } });
+          navigate(`${workspaceViewRoute(current.scope.projectId, "calendar")}?item=${encodeURIComponent(input.itemId)}&day=${encodeURIComponent(input.day)}`);
+        }}
         onAskAssistant={input => {
           const current = useCaseTools.getState().active;
           if (current?.id !== active.id || current.blocked) return;

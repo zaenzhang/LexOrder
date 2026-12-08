@@ -146,6 +146,8 @@ To support gradual updates, the updater creates a random installation ID at the 
 
 ## Privacy and data flow
 
+Open **Settings > Privacy > 数据去向** to inspect configured services and save locations. Before choosing a model, the chat label reads **尚未选择模型**; opening it still shows the existing configuration. After choosing a model, the label reads that model's destination.
+
 Workspace files and local processing remain on the selected worker, but provider requests and connector actions can transmit task data to the chosen service. Local transcription runs on-device; cloud transcription and Voice Mode transmit audio to their selected services. Shared projects, wiki sharing and published calendar feeds also copy the chosen data to the firm's service. Ordinary connected storage is not automatically ingested into a knowledge index.
 
 Usage analytics are disabled in Lexorder. Builds with telemetry enabled show a consent choice on the welcome screen and in **Settings > Privacy**. **Settings > Privacy** also controls online model-catalog updates, which refresh provider/model metadata and do not download a local transcription model. The current default online catalogue is supplied by the third-party Eigenwelt service; disabling telemetry or subscriptions does not disable that independent catalogue setting. These settings are separate from network access needed for a provider or connector. App-hiding controls live under Recorder > Meetings. They affect visibility, not provider data handling.

@@ -95,7 +95,7 @@ test("opening chat-material import keeps email and enterprise-account requests l
   const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const host = document.createElement("div"); document.body.append(host); const root = createRoot(host);
   cleanups.push(async () => { await act(async () => root.unmount()); queries.clear(); host.remove(); });
-  await act(async () => root.render(<QueryClientProvider client={queries}><MaterialsImportDialog client={client} workspaceId="synthetic-case" onOpenFile={() => undefined} /></QueryClientProvider>));
+  await act(async () => root.render(<QueryClientProvider client={queries}><MemoryRouter><MaterialsImportDialog client={client} workspaceId="synthetic-case" onOpenFile={() => undefined} /></MemoryRouter></QueryClientProvider>));
   await click("导入材料");
   expect(document.body.textContent).toContain("聊天记录与截图");
   expect(document.body.textContent).toContain("材料语言（OCR）");

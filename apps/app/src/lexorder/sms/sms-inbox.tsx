@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarPlus, ClipboardList } from "lucide-react";
+import { CalendarDays, CalendarPlus, ClipboardList } from "lucide-react";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,12 +10,14 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { currentLocale, t } from "@/i18n";
+import { calendarValueDay } from "@/react-app/domains/calendar/calendar-format";
 import { formatP6Date, P6Error, P6Loading, P6Notes, p6QueryKey, P6SourceLink, P6Sources, p6Text } from "../p6-ui";
 import { assignSms, getSmsInbox, parseSms, registerSms, reviewSms, type ParsedCourtSms, type SmsCandidate, type SmsMessage } from "./client";
 import { ServiceRecordsPanel } from "./service-records-panel";
 
 type RequestAssistant = (input: { sourceId: string; rawText: string; workspaceId: string }) => void;
-type SmsInboxProps = { client: LegalworkServerClient; workspaceId?: string; onAskAssistant?: RequestAssistant; initialSmsId?: string; initialCandidateId?: string; initialText?: string };
+type OpenCalendar = (input: { workspaceId: string; itemId: string; day: string; smsId: string; candidateId: string }) => void;
+type SmsInboxProps = { client: LegalworkServerClient; workspaceId?: string; onAskAssistant?: RequestAssistant; onOpenCalendar?: OpenCalendar; initialSmsId?: string; initialCandidateId?: string; initialText?: string };
 
 const platformLabels: Record<ParsedCourtSms["platform"], string> = {
   "12368": "12368",
@@ -31,6 +33,7 @@ const assignmentCopy = {
     assigned: "原短信及候选已归入此案。如需调整归属，请先返回原记录核查，历史记录和已登记日历不会搬到其他案件。",
     loadFailed: "无法读取可选案件", confirmFailed: "归案结果未确认，请重新读取短信后重试。",
     review: "按本案资料重新核算", reviewing: "正在重新核算…", reviewFailed: "重新核算未完成", stale: "本案资料已变化，登记前需重新核算。",
+    openCalendar: "打开日历项",
   },
   en: {
     title: "Confirm the SMS matter", description: "Create a chat in the selected matter and fill in the original SMS. You still choose when to send it.",
@@ -38,6 +41,7 @@ const assignmentCopy = {
     assigned: "The original SMS and candidates belong to this matter. Check the original record before correcting ownership; history and registered calendar items will not move to another matter.",
     loadFailed: "Could not read the available matters", confirmFailed: "The assignment was not confirmed. Reload the SMS and try again.",
     review: "Recalculate from this matter", reviewing: "Recalculating…", reviewFailed: "Could not recalculate", stale: "Matter details changed. Recalculate before registering.",
+    openCalendar: "Open calendar item",
   },
   de: {
     title: "Zugehörige Akte bestätigen", description: "In der gewählten Akte einen Chat erstellen und die ursprüngliche SMS einfügen. Sie entscheiden weiterhin, wann sie gesendet wird.",
@@ -45,6 +49,7 @@ const assignmentCopy = {
     assigned: "SMS und Vorschläge gehören bereits zu dieser Akte. Vor einer Korrektur den ursprünglichen Eintrag prüfen; Verlauf und registrierte Kalendereinträge werden nicht verschoben.",
     loadFailed: "Verfügbare Akten konnten nicht gelesen werden", confirmFailed: "Die Zuordnung wurde nicht bestätigt. SMS neu laden und erneut versuchen.",
     review: "Mit dieser Akte neu berechnen", reviewing: "Wird neu berechnet…", reviewFailed: "Neuberechnung fehlgeschlagen", stale: "Aktenangaben wurden geändert. Vor der Registrierung neu berechnen.",
+    openCalendar: "Kalendereintrag öffnen",
   },
 };
 
@@ -58,8 +63,8 @@ function SmsRegisterButton({ client, candidateId, workspaceId, disabled, onRegis
   const queryClient = useQueryClient();
   const register = useMutation({
     mutationFn: () => registerSms(client, candidateId, workspaceId),
-    onSuccess: ({ candidate }) => {
-      onRegistered(candidate);
+    onSuccess: ({ candidate, calendarItemId }) => {
+      onRegistered({ ...candidate, calendarItemId });
       void queryClient.invalidateQueries({ queryKey: p6QueryKey(client) });
       void queryClient.invalidateQueries({ queryKey: ["calendar"] });
     },
@@ -125,13 +130,20 @@ function CaseSelection({ client, message, onAssigned, onConfirmed }: {
   </div>;
 }
 
-function CandidateCard({ client, candidate, onRegistered }: {
+function CandidateCard({ client, candidate, smsId, onRegistered, onOpenCalendar }: {
   client: LegalworkServerClient;
   candidate: SmsCandidate;
+  smsId: string;
   onRegistered: (candidate: SmsCandidate) => void;
+  onOpenCalendar?: OpenCalendar;
 }) {
   const c = assignmentCopy[currentLocale()];
   const cache = useQueryClient();
+  const day = calendarValueDay(candidate.date);
+  const itemId = candidate.calendarItemId;
+  const openCalendar = onOpenCalendar && itemId && day ? () => onOpenCalendar({
+    workspaceId: candidate.workspaceId, itemId, day, smsId, candidateId: candidate.id,
+  }) : undefined;
   const review = useMutation({
     mutationFn: () => reviewSms(client, candidate.id, candidate.workspaceId),
     onSuccess: ({ candidate: updated }) => { onRegistered(updated); void cache.invalidateQueries({ queryKey: p6QueryKey(client) }); },
@@ -164,16 +176,20 @@ function CandidateCard({ client, candidate, onRegistered }: {
     <P6Sources basis={candidate.basis} links={candidate.sourceLinks} />
     {candidate.state !== "registered" && <SmsRegisterButton client={client} candidateId={candidate.id}
       workspaceId={candidate.workspaceId} disabled={!candidate.date || candidate.reviewRequired || review.isPending} onRegistered={onRegistered} />}
+    {candidate.state === "registered" && openCalendar && <Button type="button" size="sm" variant="outline" onClick={openCalendar}>
+      <CalendarDays />{c.openCalendar}
+    </Button>}
   </li>;
 }
 
-function SmsMessageCard({ client, message, currentWorkspaceId, onAssigned, onRegistered, onAskAssistant }: {
+function SmsMessageCard({ client, message, currentWorkspaceId, onAssigned, onRegistered, onAskAssistant, onOpenCalendar }: {
   client: LegalworkServerClient;
   message: SmsMessage;
   currentWorkspaceId?: string;
   onAssigned: (messages: SmsMessage[]) => void;
   onRegistered: (candidate: SmsCandidate) => void;
   onAskAssistant?: RequestAssistant;
+  onOpenCalendar?: OpenCalendar;
 }) {
   const { sms } = message;
   const c = assignmentCopy[currentLocale()];
@@ -223,7 +239,7 @@ function SmsMessageCard({ client, message, currentWorkspaceId, onAssigned, onReg
         </p>
         : <CaseSelection client={client} message={message} onAssigned={onAssigned} />}
       {message.candidates.length > 0 && <ul className="space-y-2">
-        {message.candidates.map(candidate => <CandidateCard client={client} candidate={candidate} key={candidate.id} onRegistered={onRegistered} />)}
+        {message.candidates.map(candidate => <CandidateCard client={client} candidate={candidate} smsId={sms.sourceId} key={candidate.id} onRegistered={onRegistered} onOpenCalendar={onOpenCalendar} />)}
       </ul>}
       <P6Sources basis={sms.basis} links={sms.sourceLinks} />
       <details className="space-y-2">
@@ -263,7 +279,17 @@ function uniqueCandidates(messages: SmsMessage[]) {
   }));
 }
 
-export function SmsInbox({ client, workspaceId, onAskAssistant, initialSmsId, initialCandidateId, initialText }: SmsInboxProps) {
+function smsFocusTarget(container: HTMLElement | null, smsId?: string, candidateId?: string) {
+  if (!smsId && !candidateId) return null;
+  const target = Array.from(container?.querySelectorAll<HTMLElement>("[data-sms-record], [data-sms-candidate]") ?? [])
+    .find(element => candidateId ? element.dataset.smsCandidate === candidateId : element.dataset.smsRecord === smsId);
+  const history = target?.closest("details");
+  if (history) history.open = true;
+  target?.scrollIntoView({ block: "nearest" });
+  return target;
+}
+
+export function SmsInbox({ client, workspaceId, onAskAssistant, onOpenCalendar, initialSmsId, initialCandidateId, initialText, visible = true }: SmsInboxProps & { visible?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
   const [text, setText] = useState(initialText ?? "");
@@ -302,15 +328,12 @@ export function SmsInbox({ client, workspaceId, onAskAssistant, initialSmsId, in
       current && { messages: current.messages.map(update) });
   };
   useEffect(() => {
-    if (!inbox.data || (!initialSmsId && !initialCandidateId)) return;
-    const target = Array.from(root.current?.querySelectorAll<HTMLElement>("[data-sms-record], [data-sms-candidate]") ?? [])
-      .find(element => initialCandidateId ? element.dataset.smsCandidate === initialCandidateId : element.dataset.smsRecord === initialSmsId);
-    target?.scrollIntoView({ block: "nearest" });
-    target?.focus({ preventScroll: true });
-  }, [inbox.data, initialSmsId, initialCandidateId]);
+    if (!visible || !inbox.data || (!initialSmsId && !initialCandidateId)) return;
+    smsFocusTarget(root.current, initialSmsId, initialCandidateId)?.focus({ preventScroll: true });
+  }, [visible, inbox.data, initialSmsId, initialCandidateId]);
   const renderMessage = (message: SmsMessage) => <div key={message.sms.sourceId} data-sms-record={message.sms.sourceId} tabIndex={-1}>
     <SmsMessageCard client={client} message={message} currentWorkspaceId={workspaceId}
-      onAssigned={onAssigned} onRegistered={onRegistered} onAskAssistant={onAskAssistant} />
+      onAssigned={onAssigned} onRegistered={onRegistered} onAskAssistant={onAskAssistant} onOpenCalendar={onOpenCalendar} />
   </div>;
   return <div ref={root} className="space-y-4">
     <form className="space-y-3" onSubmit={event => {
@@ -341,22 +364,26 @@ export function SmsInbox({ client, workspaceId, onAskAssistant, initialSmsId, in
   </div>;
 }
 
-export function SmsInboxButton({ client, workspaceId, onAskAssistant, initialSmsId, initialCandidateId, initialText, showServiceRecords, children, open: controlledOpen, onOpenChange }: SmsInboxProps & { open?: boolean; onOpenChange?: (open: boolean) => void; showServiceRecords?: boolean; children?: ReactNode }) {
+export function SmsInboxButton({ client, workspaceId, onAskAssistant, onOpenCalendar, initialSmsId, initialCandidateId, initialText, showServiceRecords, children, open: controlledOpen, onOpenChange }: SmsInboxProps & { open?: boolean; onOpenChange?: (open: boolean) => void; showServiceRecords?: boolean; children?: ReactNode }) {
   const [localOpen, setLocalOpen] = useState(false);
+  const content = useRef<HTMLDivElement>(null);
   const open = controlledOpen ?? localOpen;
   const setOpen = onOpenChange ?? setLocalOpen;
   return <Dialog open={open} onOpenChange={setOpen}>
     {controlledOpen === undefined && <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0">
       <ClipboardList />{p6Text("lexorder.p6.sms.title")}
     </Button>} />}
-    <DialogContent keepMounted={controlledOpen !== undefined} finalFocus={controlledOpen !== undefined ? false : undefined} className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl">
+    <DialogContent ref={content} keepMounted={controlledOpen !== undefined} finalFocus={controlledOpen !== undefined ? false : undefined}
+      initialFocus={initialSmsId || initialCandidateId ? () => smsFocusTarget(content.current, initialSmsId, initialCandidateId) ?? content.current : undefined}
+      className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl">
       <DialogHeader className="pe-8">
         <DialogTitle>{p6Text("lexorder.p6.sms.title")}</DialogTitle>
         <DialogDescription>{p6Text("lexorder.p6.sms.description")}</DialogDescription>
       </DialogHeader>
       {(open || controlledOpen !== undefined) && <SmsInbox key={client.baseUrl + "/" + client.credentialScope + "/" + (workspaceId ?? "")}
-        client={client} workspaceId={workspaceId}
+        client={client} workspaceId={workspaceId} visible={open}
         initialSmsId={initialSmsId} initialCandidateId={initialCandidateId} initialText={initialText}
+        onOpenCalendar={onOpenCalendar && (input => { if (controlledOpen === undefined) setOpen(false); onOpenCalendar(input); })}
         onAskAssistant={onAskAssistant && (input => { if (controlledOpen === undefined) setOpen(false); onAskAssistant(input); })} />}
       {showServiceRecords && workspaceId && <details className="space-y-3 rounded-lg border border-border p-3">
         <summary className="cursor-pointer text-sm font-medium">核实送达记录</summary>

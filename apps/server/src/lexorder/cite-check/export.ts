@@ -141,7 +141,7 @@ function reportSummary(report: CiteCheckReport, options: CiteCheckExportOptions)
         summary.push(["宿主文档标识（客户端提供）", source.documentKey]);
         if (source.documentPath) summary.push(["宿主文档地址（未验证保存版）", source.documentPath]);
       }
-    } else if (options.includeInputVersion) summary.push(["输入版本", "旧报告未记录输入版本，不能据此认定当前文书已经核对。"]);
+    } else if (options.includeInputVersion) summary.push(["输入版本", "未记录输入版本，不能据此认定当前文书已经核对。"]);
   }
   if (options.documentTitle) summary.push(["文书", options.documentTitle]);
   if (options.source) summary.push(["核对实现", options.source === "engine" ? "引擎" : "TypeScript 确定性核对"]);

@@ -36,7 +36,7 @@ function useFilesChanged(workspaceId: string) {
   };
 }
 
-function MailboxPanel({ client, workspaceId, onOpenFile, account }: AccountCaseProps) {
+function MailboxPanel({ client, workspaceId, onOpenFile, onOpenChronology, account }: AccountCaseProps) {
   const mailboxList = useId();
   const [mailbox, setMailbox] = useState("INBOX");
   const [text, setText] = useState("");
@@ -117,11 +117,11 @@ function MailboxPanel({ client, workspaceId, onOpenFile, account }: AccountCaseP
         {save.isPending ? "正在保存原信与附件…" : save.isSuccess ? "已存入案件" : "原信与全部附件存入案件"}
       </Button>
     </article>}
-    {save.data && <CorrespondenceImportResultView key={save.data.importId} client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} result={save.data} />}
+    {save.data && <CorrespondenceImportResultView key={save.data.importId} client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} onOpenChronology={onOpenChronology} result={save.data} />}
   </section>;
 }
 
-function SavedMailPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProps) {
+function SavedMailPanel({ client, workspaceId, onOpenFile, onOpenChronology }: CorrespondenceCaseProps) {
   const savedMailId = useId();
   const [history, setHistory] = useState<Awaited<ReturnType<typeof listSavedMail>> | null>(null);
   const [selected, setSelected] = useState("");
@@ -164,11 +164,11 @@ function SavedMailPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseP
       </Button>
     </>}
     <ImportError error={load.error || extract.error} />
-    {extract.data && <CorrespondenceImportResultView key={extract.data.importId} client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} result={extract.data} />}
+    {extract.data && <CorrespondenceImportResultView key={extract.data.importId} client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} onOpenChronology={onOpenChronology} result={extract.data} />}
   </section>;
 }
 
-function EmlPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProps) {
+function EmlPanel({ client, workspaceId, onOpenFile, onOpenChronology }: CorrespondenceCaseProps) {
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<Error | null>(null);
   const filesChanged = useFilesChanged(workspaceId);
@@ -188,8 +188,8 @@ function EmlPanel({ client, workspaceId, onOpenFile }: CorrespondenceCaseProps) 
     }} /></label>
     <Button type="button" disabled={!file || save.isPending || save.isSuccess} onClick={() => save.mutate()}>{save.isPending ? "正在导入…" : save.isSuccess ? "已存入案件" : "导入邮件文件"}</Button>
     <ImportError error={fileError || save.error} />
-    {save.data && <CorrespondenceImportResultView key={save.data.importId} client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} result={save.data} />}
-    <SavedMailPanel client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} />
+    {save.data && <CorrespondenceImportResultView key={save.data.importId} client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} onOpenChronology={onOpenChronology} result={save.data} />}
+    <SavedMailPanel client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} onOpenChronology={onOpenChronology} />
   </section>;
 }
 

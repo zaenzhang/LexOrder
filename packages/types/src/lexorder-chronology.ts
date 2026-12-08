@@ -38,7 +38,7 @@ export function chronologyDateLabel(value: ChronologyDate): string {
 export const ChronologyDecisionSchema = z.enum(["pending", "included", "excluded"]);
 export type ChronologyDecision = z.infer<typeof ChronologyDecisionSchema>;
 
-export const ChronologySourceSchema = z.strictObject({
+const TextSourceSchema = z.strictObject({
   path: file,
   sha256: digest,
   page: z.int().positive().nullable(),
@@ -53,6 +53,20 @@ export const ChronologySourceSchema = z.strictObject({
 }).refine(value => value.end > value.start && value.quote.length === value.end - value.start, {
   message: "出处文本与位置不一致。",
 });
+/** Communication excerpts are decoded records, not offsets into an original page's text. */
+const CorrespondenceSourceSchema = z.strictObject({
+  kind: z.literal("correspondence"),
+  path: file, sha256: digest, page: z.int().positive().nullable(),
+  importId: z.string().regex(/^(?:mail|wechat)-[a-f0-9]{64}$/),
+  recordId: z.string().min(1),
+  transcript: z.strictObject({ path: file, sha256: digest }),
+  lineStart: z.int().positive().optional(), lineEnd: z.int().positive().optional(),
+  entryIndex: z.int().nonnegative().optional(), imageBundlePage: z.int().positive().optional(),
+  quote: z.string().min(1).max(6000),
+  extraction: z.enum(["mail", "text", "structured", "ocr", "user-transcription"]),
+  complete: z.boolean(),
+});
+export const ChronologySourceSchema = z.union([TextSourceSchema, CorrespondenceSourceSchema]);
 export type ChronologySource = z.infer<typeof ChronologySourceSchema>;
 
 export const ChronologyEventSchema = z.strictObject({
@@ -73,12 +87,25 @@ export function sortChronologyEvents(events: readonly ChronologyEvent[]): Chrono
     const left = a.date.start === null ? "~" : partialDateOrder(a.date.start, false);
     const right = b.date.start === null ? "~" : partialDateOrder(b.date.start, false);
     return (left < right ? -1 : left > right ? 1 : 0) || a.source.path.localeCompare(b.source.path, "zh-CN")
-      || (a.source.page ?? 0) - (b.source.page ?? 0) || a.source.section - b.source.section
-      || a.source.start - b.source.start || a.id.localeCompare(b.id);
+      || (a.source.page ?? 0) - (b.source.page ?? 0)
+      || ("kind" in a.source ? a.source.entryIndex ?? a.source.lineStart ?? 0 : a.source.section)
+        - ("kind" in b.source ? b.source.entryIndex ?? b.source.lineStart ?? 0 : b.source.section)
+      || ("kind" in a.source ? 0 : a.source.start) - ("kind" in b.source ? 0 : b.source.start) || a.id.localeCompare(b.id);
   });
 }
 
 export function chronologySourceLabel(source: ChronologySource): string {
+  if ("kind" in source) {
+    const lineKind = source.extraction === "ocr" || source.extraction === "user-transcription" ? "转录" : "原文";
+    const place = [
+      ...(source.page === null ? [] : [`原件第 ${source.page} 页`]),
+      ...(source.entryIndex === undefined ? [] : [`原文件第 ${source.entryIndex + 1} 条`]),
+      ...(source.lineStart === undefined ? [] : [`${lineKind}第 ${source.lineStart}${source.lineEnd && source.lineEnd !== source.lineStart ? "–" + source.lineEnd : ""} 行`]),
+      ...(source.imageBundlePage === undefined ? [] : [`原图合订第 ${source.imageBundlePage} 页`]),
+    ];
+    const method = source.extraction === "ocr" ? "OCR 转录" : source.extraction === "user-transcription" ? "用户转写" : "通信记录";
+    return `${source.path} · ${place.join("，") || "无固定页码"} · ${method}`;
+  }
   const place = source.page === null
     ? `${source.sectionLabel ? source.sectionLabel + "，" : ""}文本段 ${source.paragraph}（无固定页码）`
     : `原件第 ${source.page} 页，文本段 ${source.paragraph}`;

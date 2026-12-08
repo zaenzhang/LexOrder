@@ -6,11 +6,13 @@ import { Button } from "@/components/ui/button";
 import type { CorrespondenceImportResult } from "../../../../../packages/types/src/lexorder-correspondence";
 import { evidenceQueryKey, getEvidence } from "../evidence/evidence-client";
 import { addCorrespondenceEvidence } from "./client";
+import { chronologyQueryKey, extractChronology, getChronology } from "../chronology/chronology-client";
 
 export type CorrespondenceCaseProps = {
   client: LegalworkServerClient;
   workspaceId: string;
   onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry) => void;
+  onOpenChronology?: () => void;
 };
 
 export function importError(error: unknown): string {
@@ -36,11 +38,23 @@ export function ImportNotes({ notes }: { notes: readonly string[] }) {
   </ul> : null;
 }
 
-export function CorrespondenceImportResultView({ client, workspaceId, onOpenFile, result }: CorrespondenceCaseProps & {
+export function CorrespondenceImportResultView({ client, workspaceId, onOpenFile, onOpenChronology, result }: CorrespondenceCaseProps & {
   result: CorrespondenceImportResult;
 }) {
   const queries = useQueryClient();
   const [shown, setShown] = useState(50);
+  const chronologyScope = { client, workspaceId };
+  const chronology = useMutation({
+    retry: false,
+    mutationFn: async () => {
+      const current = await getChronology(chronologyScope);
+      const next = await extractChronology(chronologyScope, { revision: current.record.revision, paths: [result.transcriptPath] });
+      const document = next.record.documents.find(item => item.path === result.transcriptPath);
+      if (!document || document.status === "unreadable") throw new Error(document?.notes.join(" ") || "未能核对这次通信来源，请检查来源清单后重试。");
+      return { next, count: document.eventCount };
+    },
+    onSuccess: ({ next }) => { queries.setQueryData(chronologyQueryKey(chronologyScope), next); },
+  });
   const append = useMutation({
     retry: false,
     mutationFn: async () => {
@@ -61,9 +75,20 @@ export function CorrespondenceImportResultView({ client, workspaceId, onOpenFile
     <div className="space-y-1">
       <h3 className="font-medium">{result.title} · 整理草稿</h3>
       <p role="status" className="text-sm text-[var(--lw-text-secondary)]">
-        已保存 {result.originals.length} 个原始文件、{result.records.length} 条记录和 {result.chronologyCandidates.length} 条大事记候选。
+        已保存 {result.originals.length} 个原始文件、{result.records.length} 条记录，并整理出 {result.chronologyCandidates.length} 条待核通信候选。
       </p>
       <p className="break-all text-xs text-[var(--lw-text-secondary)]">保存位置：{result.folder}</p>
+    </div>
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="secondary" disabled={chronology.isPending || !result.chronologyCandidates.length} onClick={() => chronology.mutate()}>
+          {chronology.isPending ? "正在加入时间线…" : "加入时间线待核"}
+        </Button>
+        {onOpenChronology && <Button type="button" variant="outline" disabled={chronology.isPending} onClick={onOpenChronology}>打开事实时间线</Button>}
+      </div>
+      {chronology.isSuccess && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">已读取 {chronology.data.count} 条通信记录并加入本案时间线；重复记录沿用已有取舍。请逐条核对后采用或排除。</p>}
+      <p className="text-sm text-[var(--lw-text-secondary)]">消息时间仅表示发言或邮件时间，不证明内容所述事实的发生日期。缺少时区的时间仍待核；未识别原图不会生成事件。</p>
+      <ImportError error={chronology.error} />
     </div>
     <div className="flex flex-wrap gap-2">{outputs.map(output => <Button key={output.path} type="button" size="sm" variant="outline"
       onClick={() => open(output.path)}>{output.name}</Button>)}</div>
@@ -100,6 +125,6 @@ export function CorrespondenceImportResultView({ client, workspaceId, onOpenFile
       </li>)}</ol>
       {shown < result.records.length && <Button type="button" variant="outline" size="sm" onClick={() => setShown(value => value + 100)}>再显示 100 条</Button>}
     </details>
-    <p className="text-sm text-[var(--lw-text-secondary)]">大事记候选和来源标记随来源清单保存。发言人、时间和证明目的仍需结合原件核对。</p>
+    <p className="text-sm text-[var(--lw-text-secondary)]">通信候选和来源标记随来源清单保存；加入后可从「办案工具 → 事实时间线」继续核对。发言人、时间和证明目的仍需结合原件核对。</p>
   </section>;
 }

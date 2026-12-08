@@ -18,18 +18,25 @@ export type DestinationFolderHost = {
   open: (path: string) => Promise<void>;
 };
 
+export function selectedDestinationModel(model: DestinationSelection["model"]) {
+  const providerID = model?.providerID.trim();
+  const modelID = model?.modelID.trim();
+  return providerID && modelID ? { providerID, modelID } : undefined;
+}
+
 export function destinationsQuery(client: DestinationsClient, selection: DestinationSelection = {}) {
+  const model = selectedDestinationModel(selection.model);
   const search = new URLSearchParams();
   if (selection.workspaceId) search.set("workspaceId", selection.workspaceId);
-  if (selection.model) {
-    search.set("providerId", selection.model.providerID);
-    search.set("modelId", selection.model.modelID);
+  if (model) {
+    search.set("providerId", model.providerID);
+    search.set("modelId", model.modelID);
     if (selection.modelVariant !== undefined) search.set("variantId", selection.modelVariant ?? "");
   }
   const suffix = search.size ? "?" + search.toString() : "";
   return {
     queryKey: ["lexorder-destinations", client.baseUrl, client.credentialScope,
-      selection.workspaceId, selection.model?.providerID, selection.model?.modelID, selection.modelVariant],
+      selection.workspaceId, model?.providerID, model?.modelID, model ? selection.modelVariant : undefined],
     queryFn: ({ signal }: { signal: AbortSignal }) => client.lexorder<DestinationsView>("/destinations" + suffix, { signal }),
     staleTime: 0,
     refetchOnWindowFocus: true,

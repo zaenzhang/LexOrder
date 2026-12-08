@@ -80,7 +80,7 @@ async function setup(input = message(), initialHistory: SmsMessage[] = []) {
   });
   const register = spyOn(smsApi, "registerSms").mockImplementation(async () => {
     const candidate = { ...staleCandidate(), date: "2026-12-25", state: "registered", reviewRequired: false, reviewReason: null } satisfies SmsCandidate;
-    saved = [message(true, matterA.id, [candidate])];
+    saved = [message(true, matterA.id, [{ ...candidate, calendarItemId: "synthetic-calendar-item" }])];
     return { candidate, calendarItemId: "synthetic-calendar-item" };
   });
   const client = { ...createLegalworkServerClient({ baseUrl: "http://synthetic-sms.invalid" }), listWorkspaces: async () => ({ items: [matterA, matterB] }) };
@@ -88,11 +88,12 @@ async function setup(input = message(), initialHistory: SmsMessage[] = []) {
   const host = document.createElement("div"); document.body.append(host);
   const root = createRoot(host);
   const requests: { sourceId: string; rawText: string; workspaceId: string }[] = [];
-  await act(async () => { root.render(<QueryClientProvider client={cache}><SmsInbox client={client} workspaceId={matterA.id} onAskAssistant={request => requests.push(request)} /></QueryClientProvider>); await settle(); });
+  const calendarRequests: { workspaceId: string; itemId: string; day: string; smsId: string; candidateId: string }[] = [];
+  await act(async () => { root.render(<QueryClientProvider client={cache}><SmsInbox client={client} workspaceId={matterA.id} onAskAssistant={request => requests.push(request)} onOpenCalendar={request => calendarRequests.push(request)} /></QueryClientProvider>); await settle(); });
   await act(async () => { await settle(); });
   cleanup.push(async () => { await act(async () => { root.unmount(); await settle(); }); cache.clear(); for (const mock of [parse, inbox, assign, review, register]) mock.mockRestore(); host.remove(); });
   const api = {
-    parse, assign, review, register, requests, host,
+    parse, inbox, assign, review, register, requests, calendarRequests, host,
     async click(text: string, parent: ParentNode = document) { await act(async () => { button(text, parent).click(); await settle(); }); },
     async parseText() {
       const field = host.querySelector("textarea");
@@ -218,4 +219,35 @@ test("missing facts keep registration blocked and a failed review can be retried
   expect(button("登记到日历", api.host).disabled).toBe(false);
   expect(api.review).toHaveBeenCalledTimes(2);
   expect(api.register).not.toHaveBeenCalled();
+});
+
+test("successful registration offers the returned calendar id before the inbox refresh finishes", async () => {
+  const pending = { ...staleCandidate(), reviewRequired: false, reviewReason: null };
+  const api = await setup(message(), [message(true, matterA.id, [pending])]);
+  let release!: (response: { messages: SmsMessage[] }) => void;
+  api.inbox.mockImplementation(() => new Promise(resolve => { release = resolve; }));
+  await api.click("登记到日历");
+  expect(api.register).toHaveBeenCalledTimes(1);
+  await api.click("打开日历项");
+  expect(api.calendarRequests).toEqual([{ workspaceId: matterA.id, itemId: "synthetic-calendar-item", day: "2026-12-25", smsId: sourceId, candidateId: pending.id }]);
+  await act(async () => { release({ messages: [message(true, matterA.id, [{ ...pending, state: "registered", calendarItemId: "synthetic-calendar-item" }])] }); await settle(); });
+});
+
+test("reopened registered SMS uses its persisted calendar id and preserves the hearing's local day", async () => {
+  const registered: SmsCandidate = { ...staleCandidate(), kind: "hearing", date: "2026-12-20T09:30:00+08:00", state: "registered", calendarItemId: "synthetic-original-item", reviewRequired: false, reviewReason: null };
+  const api = await setup(message(), [message(true, matterA.id, [registered])]);
+  await api.click("打开日历项");
+  expect(api.calendarRequests).toEqual([{ workspaceId: matterA.id, itemId: registered.calendarItemId, day: "2026-12-20", smsId: sourceId, candidateId: registered.id }]);
+  expect(api.register).not.toHaveBeenCalled();
+});
+
+test("two undated deadline candidates remain disabled and cannot open or create calendar items", async () => {
+  const candidates = ["one", "two"].map(id => ({ ...staleCandidate(), id, dedupeKey: id, date: null, reviewRequired: false, reviewReason: null }));
+  const api = await setup(message(), [message(true, matterA.id, candidates)]);
+  const registration = [...api.host.querySelectorAll<HTMLButtonElement>("button")].filter(item => item.textContent?.trim() === "登记到日历");
+  expect(registration).toHaveLength(2);
+  expect(registration.every(item => item.disabled)).toBe(true);
+  await act(async () => registration.forEach(item => item.click()));
+  expect(api.register).not.toHaveBeenCalled();
+  expect(api.calendarRequests).toEqual([]);
 });
