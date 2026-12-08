@@ -22,7 +22,7 @@ export async function readProjectTemplates(config: Pick<ServerConfig, "configPat
   }
 }
 
-export function localizeProjectTemplates(catalog: ProjectTemplateCatalog, language: "en" | "de") {
+export function localizeProjectTemplates(catalog: ProjectTemplateCatalog, language: "en" | "de" | "zh") {
   return { ...catalog, templates: catalog.templates.map((template) => ({
     ...template, name: projectTemplateName(template, language), fields: localizedTemplateFields(template.fields, language),
   })) };
@@ -54,12 +54,12 @@ export function saveProjectTemplates(config: Pick<ServerConfig, "configPath">, i
 }
 
 export async function projectFieldsFromTemplate(config: Pick<ServerConfig, "configPath">, input: Record<string, unknown>) {
-  if (input.templateLanguage !== undefined && input.templateLanguage !== "en" && input.templateLanguage !== "de")
-    throw new ApiError(400, "invalid_project_template", "Template language must be en or de.");
+  if (input.templateLanguage !== undefined && input.templateLanguage !== "en" && input.templateLanguage !== "de" && input.templateLanguage !== "zh")
+    throw new ApiError(400, "invalid_project_template", "Template language must be en, de or zh.");
   const catalog = await readProjectTemplates(config);
   const id = input.templateId === undefined ? catalog.defaultTemplateId : input.templateId;
   if (id === null) return [];
   const template = catalog.templates.find((entry) => entry.id === id);
   if (!template) throw new ApiError(400, "invalid_project_template", "Choose an existing project template.");
-  return localizedTemplateFields(template.fields, input.templateLanguage === "de" ? "de" : "en");
+  return localizedTemplateFields(template.fields, input.templateLanguage === "de" || input.templateLanguage === "zh" ? input.templateLanguage : "en");
 }

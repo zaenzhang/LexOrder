@@ -1,6 +1,6 @@
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import {
-  ChronologyExportResultSchema, ChronologyViewSchema, type ChronologyExportInput,
+  ChronologyExportReceiptSchema, ChronologyViewSchema, type ChronologyExportInput,
   type ChronologyExtractInput, type ChronologyReviewInput,
 } from "@legalwork/types/lexorder-chronology";
 
@@ -27,5 +27,9 @@ export async function reviewChronology(scope: ChronologyScope, eventId: string, 
 }
 
 export async function exportChronology(scope: ChronologyScope, body: ChronologyExportInput) {
-  return ChronologyExportResultSchema.parse(await scope.client.lexorder(chronologyPath(scope) + "/export", { method: "POST", body }));
+  return ChronologyExportReceiptSchema.parse(await scope.client.lexorder(chronologyPath(scope) + "/export", { method: "POST", body }));
+}
+
+export async function verifyChronologyExport(scope: ChronologyScope, exportId: string) {
+  return ChronologyExportReceiptSchema.parse(await scope.client.lexorder(chronologyPath(scope) + "/exports/" + encodeURIComponent(exportId)));
 }

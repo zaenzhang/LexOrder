@@ -1,5 +1,9 @@
 /** @jsxImportSource react */
 import { lexorderFlags } from "@legalwork/types/lexorder-flags";
+import { matchesContentApplicability, resolveContentApplicability, type ContentApplicability } from "@legalwork/types/content-applicability";
+import { hubContentMetadata } from "@/lexorder/library-file-metadata";
+import { ContentApplicabilityNote } from "@/lexorder/library-applicability";
+import { useContentApplicabilityItems, useContentLibraryApplicability } from "@/lexorder/library-applicability-context";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FirmHubItem, FirmHubSkillFile } from "@legalwork/types/firm-hub";
@@ -176,6 +180,21 @@ export function HubDownloadSection({
   const firmHub = useFirmHub(active && followsHub ? legalworkClient : null);
   const firmItems = new Map((firmHub.data?.items ?? []).map((item) => [item.id, item]));
   const rawItems = listQuery.data ?? [];
+  const sharedScope = useContentLibraryApplicability();
+  const applicabilityFilter = librarySearch.applicabilityFilter ?? sharedScope?.filter ?? "all";
+  const metadataQuery = useQuery({
+    queryKey: ["hub-content-applicability", legalworkClient?.baseUrl, legalworkClient?.credentialScope, workspaceId, rawItems.map(item => `${item.id}:${item.version}`).join("|")],
+    enabled: active && library && rawItems.length > 0,
+    staleTime: 300_000,
+    queryFn: async () => {
+      if (!legalworkClient || !workspaceId) return new Map<string, ReturnType<typeof hubContentMetadata>>();
+      const entries = await Promise.all(rawItems.map(async item => {
+        try { return { id: item.id, metadata: hubContentMetadata((await legalworkClient.hubGet(workspaceId, item.id)).payload) }; }
+        catch { return { id: item.id, metadata: hubContentMetadata(null) }; }
+      }));
+      return new Map(entries.map(entry => [entry.id, entry.metadata]));
+    },
+  });
   // "Filter by team member" — distinct sharers present in the shared list.
   const [memberFilter, setMemberFilter] = useState<string | null>(null);
   const members = useMemo(() => {
@@ -183,9 +202,21 @@ export function HubDownloadSection({
     for (const it of rawItems) map.set(it.createdByUserId, sharedBy(it));
     return [...map.entries()].map(([id, label]) => ({ id, label }));
   }, [rawItems]);
-  const items = sortHubItems(
+  const searchedItems = sortHubItems(
     memberFilter ? rawItems.filter((it) => it.createdByUserId === memberFilter) : rawItems,
   ).filter(item => !library || !search || `${item.name} ${prettifyName(item.name)} ${item.description}`.toLowerCase().includes(search));
+  const searchedScopes = active && library ? searchedItems.map(item => metadataQuery.data?.get(item.id)?.applicability ?? resolveContentApplicability({})) : [];
+  useContentApplicabilityItems(librarySearch.onApplicabilityItems || librarySearch.onReviewCatalogItems ? [] : searchedScopes);
+  const serializedScopes = JSON.stringify(searchedScopes);
+  useEffect(() => { librarySearch.onApplicabilityItems?.(searchedScopes); }, [librarySearch.onApplicabilityItems, serializedScopes]);
+  const reviewCatalog = active && library && kind === "review_set" ? (memberFilter ? rawItems.filter(item => item.createdByUserId === memberFilter) : rawItems).map(item => ({ id: item.id, name: item.name, description: item.description, ...(metadataQuery.data?.get(item.id) ?? hubContentMetadata(null)) })) : [];
+  const serializedCatalog = JSON.stringify(reviewCatalog);
+  useEffect(() => { librarySearch.onReviewCatalogItems?.(reviewCatalog); }, [librarySearch.onReviewCatalogItems, serializedCatalog]);
+  const items = searchedItems.filter(item => {
+    if (!library) return true;
+    const metadata = metadataQuery.data?.get(item.id) ?? hubContentMetadata(null);
+    return matchesContentApplicability(metadata.applicability, applicabilityFilter);
+  });
   if (library) items.sort((a, b) => {
     const installed = (item: EigenweltHubItem) => { const firm = firmItems.get(item.id); return firm?.installation === "automatic" || firm?.added ? 1 : 0; };
     return installed(b) - installed(a);
@@ -318,7 +349,7 @@ export function HubDownloadSection({
       {library ? <>
         {listQuery.isLoading ? <p role="status" className="text-sm text-muted-foreground">{t("firm_hub.loading")}</p> : null}
         {listQuery.error ? <p role="alert" className="text-sm text-destructive">{listQuery.error.message}</p> : null}
-        {items.length ? <TeamLibraryRows items={kind === "workflow" ? visibleItems : items} firmItems={firmItems} busyId={busyId} read={readSkill} onAdd={item => { if (kind === "review_set") void setAdded(item, true); else setPendingInstall({ item, wasInstalled: false }); }} onRemove={item => void setAdded(item, false)} />
+        {items.length ? <TeamLibraryRows items={kind === "workflow" ? visibleItems : items} applicability={item => metadataQuery.data?.get(item.id)?.applicability ?? resolveContentApplicability({})} firmItems={firmItems} busyId={busyId} read={readSkill} onAdd={item => { if (kind === "review_set") void setAdded(item, true); else setPendingInstall({ item, wasInstalled: false }); }} onRemove={item => void setAdded(item, false)} />
           : !librarySearch.hasOtherResults && !listQuery.isLoading && !listQuery.error ? libraryEmpty : null}
         {kind === "workflow" ? <WorkflowPagination page={currentPage} total={items.length} onPageChange={setPage} /> : null}
       </> : <>
@@ -423,6 +454,7 @@ export function HubDownloadSection({
 /** The full team catalogue uses the same rows as personal skills, including optional items. */
 function TeamLibraryRows(props: {
   items: EigenweltHubItem[];
+  applicability: (item: EigenweltHubItem) => ContentApplicability;
   firmItems: Map<string, FirmHubItem>;
   busyId: string | null;
   read?: (name: string, path?: string) => Promise<FirmHubSkillFile>;
@@ -436,7 +468,7 @@ function TeamLibraryRows(props: {
     {props.items.map(item => {
       const firm = props.firmItems.get(item.id);
       const Icon = item.kind === "workflow" ? Workflow : item.kind === "review_set" ? BookOpen : Blocks;
-      return <IntegrationLibraryRow key={item.id} name={item.kind === "workflow" ? workflowDisplayName(item.name) : prettifyName(item.name, item.kind)} description={item.description} source={t("firm_hub.scope_team")} busy={props.busyId === item.id}
+      return <IntegrationLibraryRow key={item.id} name={item.kind === "workflow" ? workflowDisplayName(item.name) : prettifyName(item.name, item.kind)} description={item.description} note={<ContentApplicabilityNote value={props.applicability(item)} />} source={t("firm_hub.scope_team")} busy={props.busyId === item.id}
         icon={<span className="grid size-9 shrink-0 place-items-center rounded-xl border border-border"><Icon className="size-4 text-muted-foreground" /></span>}
         onOpen={() => setSelected(item)}
         onRemove={firm?.installation === "optional" && firm.added ? () => props.onRemove(item) : undefined}

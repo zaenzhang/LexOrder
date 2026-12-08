@@ -11,11 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
 import { t } from "@/i18n";
-import { useResourceCatalog } from "../resource-catalog-client";
-import { resourceCatalogCopy } from "../resource-catalog-copy";
-import { ResourceScopeSelect } from "../resource-scope-select";
+import { contentJurisdictionLabel } from "../library-applicability";
 import {
-  createDocumentDraft, listDraftingTemplates, type DocumentDraftInput, type DocumentDraftResult, type DraftingCatalog,
+  createDocumentDraft, draftingCatalogKey, listDraftingTemplates, type DocumentDraftInput, type DocumentDraftResult, type DraftingCatalog,
   type DraftingField, type DraftingValues,
 } from "./drafting-client";
 
@@ -146,44 +144,31 @@ function DraftFieldEditor({ field, value, onChange }: {
   </Field>;
 }
 
-function DraftingForm({ client, workspaceId, catalog, pending, error, onSubmit, onCancel }: {
-  client: LegalworkServerClient; workspaceId: string;
+function DraftingForm({ catalog, pending, error, onSubmit, onCancel, onReload }: {
   catalog: DraftingCatalog; pending: boolean; error?: string;
-  onSubmit: (input: DocumentDraftInput) => void; onCancel: () => void;
+  onSubmit: (input: DocumentDraftInput) => void; onCancel: () => void; onReload?: () => void;
 }) {
   const [templateId, setTemplateId] = useState<string | null>(null);
-  const [selection, setSelection] = useState("recommended");
-  const copy = resourceCatalogCopy();
-  const { query: resources, recommended, scopeError, refresh } = useResourceCatalog(client, workspaceId, selection);
-  const templates = catalog.templates.filter(template => resources.data?.templates.some(item => item.id === template.id));
-  const styles = catalog.styles.filter(style => resources.data?.styles.some(item => item.id === style.id));
+  const { templates, styles } = catalog;
   const [styleId, setStyleId] = useState(catalog.styles.find(style => style.id === "court-common")?.id ?? catalog.styles[0]?.id ?? null);
   const [forms, setForms] = useState(() => Object.fromEntries(
-    catalog.templates.map(template => [template.id, initialValues(template.fields, template.prefill)]),
+    catalog.templates.map(template => [template.version ?? template.id, initialValues(template.fields, template.prefill)]),
   ));
   const attempt = useRef<{ fingerprint: string; draftId: string } | null>(null);
   const template = templates.find(item => item.id === templateId);
   const style = styles.find(item => item.id === styleId);
-  const values = template ? forms[template.id] : {};
+  const values = template ? forms[template.version ?? template.id] ?? initialValues(template.fields, template.prefill) : {};
   const missing = template ? missingFields(template.fields, values) : [];
 
   return <form className="space-y-5" noValidate onSubmit={event => {
     event.preventDefault();
     if (pending || !template || !style || missing.length) return;
-    const draft = { templateId: template.id, styleId: style.id, fields: serializeValues(values) };
+    const draft = { templateId: template.id, templateVersion: template.version, styleId: style.id, styleVersion: style.version,
+      fields: serializeValues(values), resourceVersion: catalog.resourceVersion };
     const fingerprint = JSON.stringify(draft);
     if (attempt.current?.fingerprint !== fingerprint) attempt.current = { fingerprint, draftId: newDraftingId() };
     onSubmit({ ...draft, draftId: attempt.current.draftId });
   }}>
-    <ResourceScopeSelect value={selection} recommended={recommended} workspaceId={workspaceId}
-      disabled={pending} onChange={next => { setSelection(next); setTemplateId(null); }} />
-    {(resources.isError || scopeError) && <div className="flex flex-wrap items-center gap-2">
-      <p role="alert" className="text-sm text-destructive">{copy.loadError}</p>
-      <Button type="button" size="sm" variant="outline" onClick={() => void refresh()}>{t("lexorder.drafting.retry")}</Button>
-    </div>}
-    {resources.isPending && !scopeError && <p role="status" className="text-sm text-muted-foreground">{t("lexorder.drafting.loading")}</p>}
-    {resources.data && !templates.length && <p role="status" className="text-sm text-muted-foreground">{copy.noTemplates}</p>}
-    {templates.length > 0 && <p className="text-xs text-muted-foreground">{copy.mainlandDocuments}</p>}
     <fieldset className="grid min-w-0 gap-4" disabled={pending}>
       <div className="grid gap-4 sm:grid-cols-2">
         <ChoiceField label={t("lexorder.drafting.template")} value={templateId}
@@ -195,11 +180,12 @@ function DraftingForm({ client, workspaceId, catalog, pending, error, onSubmit, 
       </div>
       {template?.description && <FieldDescription>{template.description}</FieldDescription>}
       {missing.length > 0 && <p className="break-words text-sm text-destructive">{t("lexorder.drafting.missing", { fields: missing.join("、") })}</p>}
-      {template && <DraftFields key={template.id} fields={template.fields} values={values}
-        onChange={next => setForms(current => ({ ...current, [template.id]: next }))} />}
+      {template && <DraftFields key={template.version ?? template.id} fields={template.fields} values={values}
+        onChange={next => setForms(current => ({ ...current, [template.version ?? template.id]: next }))} />}
     </fieldset>
     <p role="status" className="sr-only">{pending ? t("lexorder.drafting.generating") : ""}</p>
     {error && <p role="alert" className="break-all text-sm text-destructive">{error}</p>}
+    {onReload && <Button type="button" variant="outline" size="sm" onClick={onReload}>{t("common.refresh")}</Button>}
     <DialogFooter>
       <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>{t("lexorder.drafting.cancel")}</Button>
       <Button type="submit" disabled={!template || !style || missing.length > 0 || pending}>
@@ -222,7 +208,7 @@ export function DraftingTemplatePicker({ client, workspaceId, onOpenFile, open: 
   const setOpen = onOpenChange ?? setLocalOpen;
   const cache = useQueryClient();
   const catalog = useQuery({
-    queryKey: ["lexorder-drafting-catalog", client.baseUrl, client.credentialScope, workspaceId],
+    queryKey: draftingCatalogKey(client, workspaceId),
     queryFn: ({ signal }) => listDraftingTemplates(client, workspaceId, signal),
     enabled: open,
     refetchOnWindowFocus: false,
@@ -259,11 +245,17 @@ export function DraftingTemplatePicker({ client, workspaceId, onOpenFile, open: 
       <p role="alert" className="text-destructive">{t("lexorder.drafting.load_failed")}</p>
       <Button type="button" variant="outline" onClick={() => void catalog.refetch()} disabled={catalog.isFetching}>{t("lexorder.drafting.retry")}</Button>
     </div>;
-  } else if (data && !catalog.isFetching) {
-    content = data.templates.length && data.styles.length
-      ? <DraftingForm key={client.credentialScope + "/" + workspaceId} client={client} workspaceId={workspaceId} catalog={data}
-          pending={generate.isPending} error={error} onSubmit={generate.mutate} onCancel={() => setOpen(false)} />
-      : <p role="status" className="text-muted-foreground">{t("lexorder.drafting.empty")}</p>;
+  } else if (data) {
+    const stale = generate.error instanceof LegalworkServerError && generate.error.code === "lexorder_drafting_scope_changed";
+    content = <>
+      {data.jurisdictions && <p className="text-xs text-muted-foreground">{t("lexorder.common_region.forum")} · {data.jurisdictions.length
+        ? data.jurisdictions.map(contentJurisdictionLabel).join(", ") : t("lexorder.jurisdiction_unset")}</p>}
+      {data.templates.length && data.styles.length
+        ? <DraftingForm key={JSON.stringify([client.baseUrl, client.credentialScope, workspaceId, data.resourceVersion])} catalog={data}
+            pending={generate.isPending || catalog.isFetching} error={error} onSubmit={generate.mutate} onCancel={() => setOpen(false)}
+            onReload={stale ? () => { generate.reset(); void catalog.refetch(); } : undefined} />
+        : <p role="status" className="text-muted-foreground">{t("lexorder.drafting.empty")}</p>}
+    </>;
   }
 
   return <Dialog open={open} onOpenChange={next => {

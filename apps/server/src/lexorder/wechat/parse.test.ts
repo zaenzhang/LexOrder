@@ -9,15 +9,15 @@ function expectApiError(action: () => unknown, status: number, code: string) {
   expect(caught).toMatchObject({ status, code });
 }
 
-test("text headers preserve source lines, multiline content and the stated timezone assumption", () => {
+test("text headers preserve source lines and leave an unstated timezone unresolved", () => {
   const records = parseWechatText([
     "合成甲 2026-12-07 08:00: 首行", "  第二行保留空格  ",
     "2026-12-07 09:00 +00:00 合成乙: 回复",
   ].join("\r\n"));
   expect(records).toHaveLength(2);
-  expect(records[0]).toMatchObject({ speaker: "合成甲", sentAt: "2026-12-07T08:00:00+08:00",
+  expect(records[0]).toMatchObject({ speaker: "合成甲", sentAt: null,
     sentAtText: "2026-12-07 08:00", text: "首行\n  第二行保留空格  ", lineStart: 1, lineEnd: 2 });
-  expect(records[0]?.notes.some(note => note.includes("UTC+08:00"))).toBe(true);
+  expect(records[0]?.notes.some(note => note.includes("未注明时区"))).toBe(true);
   expect(records[1]).toMatchObject({ speaker: "合成乙", sentAt: "2026-12-07T09:00:00+00:00",
     text: "回复", lineStart: 3, lineEnd: 3 });
   expect(records[1]?.notes.some(note => note.includes("未注明时区"))).toBe(false);
@@ -49,6 +49,15 @@ test("JSON aliases and numeric Unix units retain original timestamps without gue
   expect(records[2]).toMatchObject({ speaker: null, sentAt: null, entryIndex: 2 });
   expect(records[2]?.text).toContain("非文字消息");
   expect(records[2]?.notes.some(note => note.includes("外部媒体地址没有下载"))).toBe(true);
+});
+
+test("JSON and XML preserve explicit offsets and leave a missing timezone unconfirmed", () => {
+  const json = parseWechatJson('[{"time":"2026-12-07 08:00","text":"unknown zone"},{"time":"2026-12-07T08:00:00-05:00","text":"stated zone"}]');
+  expect(json.map(record => record.sentAt)).toEqual([null, "2026-12-07T08:00:00-05:00"]);
+  expect(json[0]?.sentAtText).toBe("2026-12-07 08:00");
+  const xml = parseWechatXml('<record><message><time>2026-12-07 08:00</time><text>unknown zone</text></message></record>');
+  expect(xml[0]?.sentAt).toBeNull();
+  expect(xml[0]?.sentAtText).toBe("2026-12-07 08:00");
 });
 
 test.each(["2026-02-30 12:00", "2026-12-07 25:00", "昨天 08:00"])(

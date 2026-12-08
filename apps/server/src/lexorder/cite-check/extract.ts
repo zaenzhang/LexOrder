@@ -1,11 +1,11 @@
-import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DOMParser, type Element } from "@xmldom/xmldom";
 import { unzipSync } from "fflate";
 import { parse as parseToml } from "smol-toml";
 import { z } from "zod";
 import type { CiteCheckCitation } from "@legalwork/types/lexorder-cite-check";
-import { lexorderResources } from "../resources.js";
+import { jurisdictionProvider } from "../jurisdiction-provider.js";
 
 const MAX_DOCX_XML_BYTES = 16 * 1024 * 1024;
 const MAX_DOCX_TEXT = 2_000_000;
@@ -38,16 +38,19 @@ function jsPattern(pattern: string): string {
     .replaceAll("[\\p{Han}&&[^号]]", "(?:(?!号)\\p{Script=Han})");
 }
 
-function readGrammar() {
-  const directory = join(lexorderResources(), "jurisdictions", "cn-mainland");
+export async function loadCitationGrammar(directory?: string) {
+  const root = directory ?? jurisdictionProvider.resourcePath(await jurisdictionProvider.forSelection(["cn-mainland"]), "profile");
+  const [citationText, docketText] = await Promise.all([
+    readFile(join(root, "citation.toml"), "utf8"), readFile(join(root, "case-number.toml"), "utf8"),
+  ]);
   const citation = z.object({ rules: z.array(citationRule), extract: z.object({ statute: z.object({
     legacy_rule_id: z.string(), quote_pattern: z.string(), bare_titles: z.array(z.string()), reference_pattern: z.string(),
-  }) }) }).parse(parseToml(readFileSync(join(directory, "citation.toml"), "utf8")));
+  }) }) }).parse(parseToml(citationText));
   const docket = z.object({
     legacy_rule_id: z.string(), candidate_pattern: z.string(), brackets: z.array(z.tuple([z.string(), z.string()])),
     legacy_input_template: z.string(), serial_marker: z.string(), allow_serial_leading_zeros: z.boolean(),
     suffix_prefix: z.string(), suffix_labels: z.array(z.string()), suffix_exceptions: z.array(z.string()),
-  }).parse(parseToml(readFileSync(join(directory, "case-number.toml"), "utf8")));
+  }).parse(parseToml(docketText));
   const statute = citation.extract.statute;
   const byId = new Map(citation.rules.map(rule => [rule.id, rule]));
   const statuteRule = byId.get(statute.legacy_rule_id);
@@ -70,7 +73,7 @@ function readGrammar() {
   };
 }
 
-let cachedGrammar: ReturnType<typeof readGrammar> | undefined;
+export type CitationGrammar = Awaited<ReturnType<typeof loadCitationGrammar>>;
 
 export class CiteCheckExtractError extends Error {
   constructor(message: string, options?: ErrorOptions) {
@@ -368,7 +371,7 @@ function edition(text: string): string | undefined {
   return yearEdition.exec(normalized)?.groups?.year;
 }
 
-function lawPatterns(lawNames: readonly string[], grammar: ReturnType<typeof readGrammar>) {
+function lawPatterns(lawNames: readonly string[], grammar: CitationGrammar) {
   const known = new Set([...grammar.bareTitles, ...BARE_LAWS, ...SHORT_LAWS.keys(),
     ...lawNames.map(name => name.trim().replace(/^[《〈]([\s\S]+)[》〉]$/u, "$1"))]);
   const escaped = [...known].filter(Boolean).sort((a, b) => b.length - a.length)
@@ -445,7 +448,7 @@ const casePattern = new RegExp(String.raw`[（(]\s*(?<year>[${DIGITS}]{4})\s*[�
 const guidingExtension = /指导(?:性)?案例\s*第?\s*(?<number>[0-9０-９]+)\s*号/gu;
 const suffixNumber = new RegExp(String.raw`\s*${NUMBER}`, "yu");
 
-function caseCitations(paragraph: Paragraph, grammar: ReturnType<typeof readGrammar>): CiteCheckCitation[] {
+function caseCitations(paragraph: Paragraph, grammar: CitationGrammar): CiteCheckCitation[] {
   const { text } = paragraph;
   const rows = new Map<number, CiteCheckCitation>();
   const { docket, guiding } = grammar;
@@ -515,10 +518,9 @@ export function readCitationParagraphs(input: { text: string } | { docx: Uint8Ar
 }
 
 export function extractCitations(
-  input: { text: string } | { docx: Uint8Array }, lawNames: readonly string[] = [],
+  input: { text: string } | { docx: Uint8Array }, lawNames: readonly string[], grammar: CitationGrammar,
   paragraphs: Paragraph[] = readCitationParagraphs(input),
 ): CiteCheckCitation[] {
-  const grammar = cachedGrammar ??= readGrammar();
   const { known, prefix } = lawPatterns(lawNames, grammar);
   const citations: CiteCheckCitation[] = [];
   let last: StatuteCitation | undefined;

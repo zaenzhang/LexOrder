@@ -6,10 +6,11 @@ export { LEXORDER_APP_NAME, LEXORDER_DEV_APP_NAME } from "./lexorder-brand.mjs";
 export const LEXORDER_APP_ID = "com.lexorder.app";
 export const LEXORDER_DEV_APP_ID = "com.lexorder.app.dev";
 export const LEXORDER_PROTOCOL = "lexorder";
+export const LEXORDER_SOURCE_REPOSITORY = "zaenzhang/LexOrder";
 export const LEXORDER_UPDATE_FEED_URL = process.env.LEXORDER_UPDATE_FEED_URL?.trim().replace(/\/+$/, "") ?? "";
 export const LEXORDER_RELEASE_REPOSITORY = process.env.LEXORDER_RELEASE_REPOSITORY?.trim() ?? "";
 
-// Empty configuration is deliberate: this private source repository is not an installer feed.
+// Source ownership does not imply a published installer feed.
 export const LEXORDER_RELEASE_CONFIG = Object.freeze({
   feedUrl: LEXORDER_UPDATE_FEED_URL,
   repository: LEXORDER_RELEASE_REPOSITORY,

@@ -22,9 +22,9 @@ export function lexorderHtmlBranding(): Plugin {
           .replace(/<title>[^<]*<\/title>/, "<title>" + LEXORDER_APP_NAME + suffix + "</title>")
           .replace(/\s*<link\b[^>]*\brel="(?:icon|apple-touch-icon)"[^>]*>/g, "")
           .replace("</head>", [
-            '    <link rel="icon" type="image/svg+xml" href="/lexorder-mark.svg" />',
-            '    <link rel="icon" type="image/png" sizes="32x32" href="/lexorder-icon-32.png" />',
-            '    <link rel="apple-touch-icon" sizes="180x180" href="/lexorder-icon-180.png" />',
+            '    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />',
+            '    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />',
+            '    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />',
             "  </head>",
           ].join("\n"));
       },

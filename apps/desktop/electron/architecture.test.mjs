@@ -23,7 +23,7 @@ test("native builds and macOS Rosetta resolve their system architecture", () => 
 const feeds = ["https://primary.example/stable", "https://fallback.example/latest/download"];
 test("an x64-only release never offers an x64 installer to an ARM64 machine", async () => {
   const result = await findArchitectureDownload({ platform: "win32", arch: "arm64", feeds,
-    fetchImpl: async () => new Response("files:\n  - url: legalwork-win-x64-0.2.4.exe\n") });
+    fetchImpl: async () => new Response("files:\n  - url: lexorder-win-x64-0.2.4.exe\n") });
   assert.deepEqual(result, { status: "unavailable", downloadUrl: null });
 });
 
@@ -32,10 +32,10 @@ test("uses a real architecture-matching installer from a fallback feed", async (
   const result = await findArchitectureDownload({ platform: "win32", arch: "arm64", feeds,
     fetchImpl: async (url) => {
       requested.push(url);
-      return requested.length === 1 ? new Response("missing", { status: 404 }) : new Response("files:\n  - url: legalwork-win-x64-1.exe\n  - url: legalwork-win-arm64-1.exe.blockmap\n  - url: 'legalwork-win-arm64-1.exe'\n");
+      return requested.length === 1 ? new Response("missing", { status: 404 }) : new Response("files:\n  - url: lexorder-win-x64-1.exe\n  - url: lexorder-win-arm64-1.exe.blockmap\n  - url: 'lexorder-win-arm64-1.exe'\n");
     } });
   assert.equal(requested.length, 2);
-  assert.deepEqual(result, { status: "available", downloadUrl: `${feeds[1]}/legalwork-win-arm64-1.exe` });
+  assert.deepEqual(result, { status: "available", downloadUrl: `${feeds[1]}/lexorder-win-arm64-1.exe` });
 });
 
 test("offline requests are bounded and leave the current app usable", async () => {
@@ -48,4 +48,12 @@ test("offline requests are bounded and leave the current app usable", async () =
     assert.equal(aborted, 2);
     assert.deepEqual(result, { status: "error", downloadUrl: null });
   } finally { clearInterval(keepAlive); }
+});
+
+test("an unconfigured architecture download makes no requests or upstream fallback", async () => {
+  let requests = 0;
+  const result = await findArchitectureDownload({ platform: "win32", arch: "arm64", feeds: ["", "  "],
+    fetchImpl: async () => { requests++; throw new Error("No installer feed is configured"); } });
+  assert.equal(requests, 0);
+  assert.deepEqual(result, { status: "unavailable", downloadUrl: null });
 });

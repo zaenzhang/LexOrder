@@ -27,6 +27,17 @@ test("new sidebars enable pinned projects beside pinned chats", () => {
   expect(config?.chatSectionOrder).toEqual(["navNewChat", "sectionPinned", "sectionPinnedProjects", "sectionSharedProjects", "sectionProjects", "sectionRecent"]);
 });
 
+test("project billing opens below Home while saved project choices are retained", () => {
+  expect(readConfig(null)?.projectNavOrder.slice(0, 2)).toEqual(["projectHome", "projectBilling"]);
+  const saved = ["projectFiles", "projectHome", "projectCalendar", "projectReviews", "projectTasks", "projectTools", "projectSessions"];
+  const updated = readConfig({ projectNavOrder: saved, projectCalendar: false });
+  expect(updated?.projectNavOrder).toEqual(["projectFiles", "projectHome", "projectBilling", ...saved.slice(2)]);
+  expect(updated?.projectCalendar).toBe(false);
+  const custom = ["projectBilling", ...saved];
+  expect(readConfig({ projectNavOrder: custom, projectBilling: false })?.projectNavOrder).toEqual(custom);
+  expect(readConfig({ projectNavOrder: custom, projectBilling: false })?.projectBilling).toBe(false);
+});
+
 test("Assistant is placed below Home in new and existing navigation orders", () => {
   expect(readConfig(null)?.navAssistant).toBe(true);
   expect(readConfig(null)?.navOrder.slice(0, 2)).toEqual(["navHome", "navAssistant"]);

@@ -10,6 +10,16 @@ A **skill** supplies instructions or a specialized capability the assistant can 
 
 Open **Workflows** in the main sidebar. Use its **Workflows**, **Review prompts** and **Skills** tabs. Skills retain their search, import, creation, editing and team-sharing controls. Connections are managed under **Settings > Integrations**. Older links to Integrations > Skills open the Skills tab in Workflows.
 
+## Filter by applicable jurisdiction
+
+Open **Workflows**. Use **Applicable jurisdiction** beside the **Workflows / Review prompts / Skills** tabs. Search and filter your available entries by source and jurisdiction. All supported scopes remain selectable, including those with zero entries. Your selection stays in place when switching tabs.
+
+To find additional content, open the add menu on the corresponding tab and choose **Bundled catalog** or the available team catalog. Adding one entry makes it available in your library. A new task can use an installed workflow immediately. In a clean library the four initial workflows cover due diligence, firm knowledge, invoice setup and timesheet suggestions. Use **Project > Matter tools** to open the interactive chronology or citation checker directly.
+
+Unchanged bundled workflows have localized names and descriptions. Your edited instructions remain intact. Mainland citation text verification and foreign citation-format recognition remain distinct in **Check document citations**; choosing a foreign jurisdiction does not add a foreign full-text database. When using **Tasks > Start workflow**, you can filter the installed workflow picker by the same scope labels, inspect the selected description, then select **Start**.
+
+**General** describes a reusable method, not permission to draw legal conclusions without the matter's law and date. For substantive review, check the forum and procedure, governing law, comparison purpose and review date in the matter context. The review document or report should state the actual scope, source versions and unresolved assumptions. Mechanical extraction, formatting and evidence bundling do not require a separate law-selection questionnaire. Evidence catalogs currently use Chinese output templates; inspect the receiving court's actual filing requirements.
+
 ## Create and edit
 
 1. Open **Workflows**, choose the local library and create a workflow.
@@ -35,6 +45,8 @@ When creating a skill, an invalid or already-used name shows a red hint below **
 Select a workflow and the documents/folder to use, or start it from a task's **Start workflow** action. Explain the intended result and any matter-specific constraints. Templates and instructions are inputs, so the assistant still needs the actual matter information. A skill that tells an agent how to do something does not itself grant credentials or access to folders.
 
 For a first run, name the workflow and attach a concrete input: "Use our NDA review workflow on this agreement and save the issues list in this project." Check the requested input, completed output and source evidence before reusing the procedure widely. Editing a workflow changes its reusable instructions; it does not retroactively rewrite previous outputs.
+
+From **Project > Tasks > task details > Start workflow**, describe the matter-specific purpose and attach the materials, then select an available workflow and choose **Start**. The run preserves the selected instructions, corrections, templates and actual input attachments. In **Runs and deliverables**, open the exact input or output for a run and use **Open run** to return to its conversation. **Return to original task** leads back to the task. Saved run files open read only; **Save an editable copy** requires write access and a new project path. For interrupted launches, use **Verify and recover this run** before starting another run. See [task runs and recovery](tasks-intake.md#start-work-on-a-task).
 
 For document-by-document tables, read [Tabular Review](reviews.md). The native page supports saved questions, model settings, progress and cited cells. Use `start-tabular-review` for native reviews and `author-review-prompts` for reusable question sets. Check missing, unreadable and uncertain evidence.
 

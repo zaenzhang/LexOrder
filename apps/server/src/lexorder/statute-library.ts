@@ -3,9 +3,9 @@ import { z } from "zod";
 import type { ServerConfig } from "../types.js";
 import { ApiError } from "../errors.js";
 import { withFileWriteLock } from "../file-write-lock.js";
-import { lexorderResources } from "./resources.js";
 import { readJson, writeJson } from "./json-store.js";
 import { lexorderSettingsPath } from "./settings-path.js";
+import { jurisdictionProvider, type JurisdictionResolution } from "./jurisdiction-provider.js";
 
 const metadata = z.object({
   id: z.string().min(1),
@@ -97,8 +97,9 @@ async function readIndex(directory: string, external: boolean) {
 }
 
 /** Discovery reads the bundled index without altering the user's external query library. */
-export function readBundledStatuteIndex() {
-  return readIndex(join(lexorderResources(), "statutes"), false);
+export async function readBundledStatuteIndex(directory?: string) {
+  const path = directory ?? jurisdictionProvider.resourcePath(await jurisdictionProvider.forSelection(["cn-mainland"]), "statutes");
+  return readIndex(path, false);
 }
 
 function nameKey(title: string): string {
@@ -123,14 +124,23 @@ async function findStatute(directory: string, external: boolean, name: string) {
 }
 
 type LookupResult =
+  | { status: "unavailable"; message: string; law: string; jurisdictions: string[] }
   | { status: "law_not_found"; message: string; law: string }
   | { status: "article_not_found"; message: string; law: string; article: string | number }
   | { status: "found"; statute: z.infer<typeof metadata>; article: z.infer<typeof statuteArticle>; citation: string };
 
-export async function lookupStatute(config: ServerConfig, { law, article }: z.infer<typeof StatuteLookupSchema>): Promise<LookupResult> {
+export async function lookupStatute(
+  config: ServerConfig, { law, article }: z.infer<typeof StatuteLookupSchema>, scope?: JurisdictionResolution,
+): Promise<LookupResult> {
+  const resolved = scope ?? await jurisdictionProvider.forSelection(["cn-mainland"]);
+  const libraries = jurisdictionProvider.resources(resolved, "statutes");
+  if (!libraries.length) return { status: "unavailable", law, jurisdictions: resolved.jurisdictions,
+    message: "当前法域尚无已安装的法规原文库，请选择已授权的检索来源核对。" };
   const { directory } = await readStatuteSettings(config);
-  const external = directory ? await findStatute(directory, true, law) : null;
-  const statute = external ?? await findStatute(join(lexorderResources(), "statutes"), false, law);
+  const external = directory && libraries.some(item => item.jurisdiction === "cn-mainland")
+    ? await findStatute(directory, true, law) : null;
+  const bundled = external ? [] : await Promise.all(libraries.map(item => findStatute(item.path, false, law)));
+  const statute = external ?? bundled.find(item => item !== null);
   if (!statute) return { status: "law_not_found", message: "法规库未收录", law };
 
   const reference = String(article).normalize("NFKC").replace(/\s/gu, "");
@@ -153,8 +163,10 @@ function quoteKey(text: string): string {
   return text.normalize("NFKC").replace(/\s/gu, "");
 }
 
-export async function verifyStatuteQuote(config: ServerConfig, { quote, ...reference }: z.infer<typeof StatuteVerifySchema>) {
-  const result = await lookupStatute(config, reference);
+export async function verifyStatuteQuote(
+  config: ServerConfig, { quote, ...reference }: z.infer<typeof StatuteVerifySchema>, scope?: JurisdictionResolution,
+) {
+  const result = await lookupStatute(config, reference, scope);
   if (result.status !== "found") return result;
   const normalized = quoteKey(quote);
   const matches = /[\p{Letter}\p{Number}]/u.test(normalized) && quoteKey(result.article.text).includes(normalized);

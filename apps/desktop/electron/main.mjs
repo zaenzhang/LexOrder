@@ -82,7 +82,7 @@ import { copyFilesIntoProject, resolveProjectFolder, dashboardFileImporter } fro
 import { convertLexorderOfficeToPdf } from "./lexorder-office-convert.mjs";
 import { exportSkillFolder, readSkillArchive } from "./workspace-archive.mjs";
 import { extractDescription } from "./skill-description.mjs";
-import { parseSkillFrontmatter } from "./skill-frontmatter.mjs";
+import { parseSkillFrontmatter, skillContentDigest } from "./skill-frontmatter.mjs";
 import { normalizeImportedSkill } from "./skill-import.mjs";
 import { migrateInstalledWorkflows } from "./skill-migration.mjs";
 
@@ -1659,6 +1659,10 @@ async function listLocalSkills(projectDir) {
       const skillPath = path.join(skillDir, "SKILL.md");
       let raw = "";
       let description = "";
+      let applicability;
+      let contentDigest;
+      let title;
+      let tags;
       try {
         raw = await readFile(skillPath, "utf8");
         if (!/^---\r?\n[\s\S]*?\r?\n---/.test(raw)) throw new Error("Missing YAML frontmatter");
@@ -1671,6 +1675,10 @@ async function listLocalSkills(projectDir) {
           throw new Error("Skill name must be kebab-case (1-200 chars)");
         }
         if (!description || description.length > 1024) throw new Error("Description must be 1-1024 characters");
+        applicability = data.applicability;
+        tags = data.tags;
+        contentDigest = skillContentDigest(description, parsed.content);
+        title = parsed.content.match(/^#\s+(.+)$/m)?.[1]?.trim();
       } catch (error) {
         const reason = error instanceof Error ? error.message.split("\n")[0] : "Could not read or parse SKILL.md";
         console.warn("[skills] Skipped unreadable or malformed skill:", skillPath, error);
@@ -1682,6 +1690,10 @@ async function listLocalSkills(projectDir) {
         name,
         path: skillDir,
         description,
+        applicability,
+        contentDigest,
+        title,
+        tags,
         trigger: extractTrigger(raw) ?? undefined,
         // Saved corrections belong in Workflows, including older unprefixed packages.
         kind: await pathExists(path.join(skillDir, "legalwork-extension.json")) ? "workflow" : extractFrontmatterValue(raw, ["kind"]) ?? undefined,
@@ -1790,7 +1802,7 @@ async function openDetachedSessionWindow(event, input = {}) {
 async function openDetachedProjectWindow(event, input) {
   const workspaceId = String(input?.workspaceId ?? "").trim();
   const page = input?.page;
-  if (!workspaceId || !["home", "calendar", "reviews", "tasks", "files", "workspace"].includes(page)) {
+  if (!workspaceId || !["home", "billing", "calendar", "reviews", "tasks", "files", "workspace"].includes(page)) {
     throw new Error("A workspace and valid project page are required to open a new window.");
   }
   const path = page === "workspace" ? "session" : page === "home" || page === "files" ? "project" : page;
@@ -2162,6 +2174,9 @@ const desktopCommandHandlers = {
   },
   "officeAddinStatus": async () => {
       return runtimeManager.officeAddinStatus();
+  },
+  "officeAddinWpsStatus": async () => {
+      return runtimeManager.officeAddinWpsStatus();
   },
   "officeAddinInstall": async (event, ...args) => {
       return runtimeManager.officeAddinInstall(args[0]);

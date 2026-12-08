@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { SavedReviewSchema } from "@legalwork/types/reviews";
+import { SavedReviewSchema, ReviewLegalContextSnapshotSchema } from "@legalwork/types/reviews";
+import { reviewExportData } from "../opencode-plugins/review-export.js";
+import { ReviewResultQueries } from "./result-query-pages.js";
+import { readReviewResults } from "./results.js";
 import { ReportTemplateFieldsSchema, reportClassText, reportDraftData, reportPacketFiles, reportSourceText, reviewReportData } from "./report-data.js";
 
 function fixture(count = 3) {
@@ -13,6 +16,71 @@ function fixture(count = 3) {
         prompt: { key: "consent", label: "Consent", kind: "classification", question: "Consent required?", options: ["Yes", "No"] }, completedAt: 1 } })),
   });
 }
+
+test("report text and export retain actual per-result scopes, unknown legacy provenance and a distinct legal as-of date", () => {
+  const review = fixture(3);
+  const previous = ReviewLegalContextSnapshotSchema.parse({ version: 1, source: "case-legal-context", workspaceId: "synthetic", capturedAt: "2026-12-07T10:00:00.000Z", contextUpdatedAt: null,
+    forum: "DE", forumDetails: { kind: "arbitration-institution", institutionName: "Synthetic tribunal", rulesId: "synthetic-rules", rulesVersion: "synthetic-2026" }, governingLaw: ["DE"], comparative: ["cn-mainland"], asOf: null });
+  const current = { ...previous, capturedAt: "2026-12-07T11:00:00.000Z", forum: "cn-mainland", governingLaw: ["cn-mainland"], comparative: [], asOf: "2026-11-30" };
+  review.legalContext = ReviewLegalContextSnapshotSchema.parse(current);
+  review.cells[0].result!.legalContext = previous;
+  review.cells[1].result!.legalContext = review.legalContext;
+  review.columns[0].applicability = [{ kind: "jurisdictions", codes: ["cn-mainland"] }, { kind: "jurisdictions", codes: ["DE"] }];
+  const packet = reviewReportData([review], []), data = packet.reviews[0], text = reportClassText(data);
+  expect(data.executionContexts).toEqual([previous, review.legalContext, null]);
+  expect(data.legalContextText).toContain("As of / 法律基准日：2026-11-30");
+  expect(data.executionContextText[2]).toContain("Not recorded / 未记录");
+  expect(data.rows.map(row => row.answers[0].contextIndex)).toEqual([0, 1, 2]);
+  expect(data.distribution[0].applicability).toBeNull(); // The current column declaration was added after the saved answers.
+  expect(text).toContain("As of / 法律基准日：2026-11-30");
+  expect(text).toContain("As of / 法律基准日：Pending confirmation / 待确认");
+  expect(text).toContain("德国 (DE)");
+  expect(text).toContain("仲裁机构；名称：Synthetic tribunal；规则：synthetic-rules；规则版本：synthetic-2026");
+  expect(text).not.toContain('"kind":"arbitration-institution"');
+  expect(text).not.toContain("case-legal-context"); expect(text).not.toContain("version=1");
+  expect(text).toContain("Not recorded / 未记录");
+  expect(text).toContain("Captured at / 快照时间：2026-12-07T10:00:00.000Z");
+  const manifest = JSON.parse(reviewExportData(review).manifest);
+  expect(manifest.executionContexts).toEqual([previous, review.legalContext, null]);
+  expect(manifest.cellContextReferenceColumns).toEqual(["documentId", "columnKey", "contextIndex", "promptIndex"]);
+  expect(manifest.cellContextReferences.map((cell: [string, string, number]) => cell[2])).toEqual([0, 1, 2]);
+  expect(manifest.legalContext.asOf).toBe("2026-11-30");
+  expect(manifest.legalContextText).toContain("不据此推断本案法域或效力");
+  const legacy = fixture();
+  expect(reviewReportData([legacy], []).reviews[0].executionContexts).toEqual([null]);
+  expect(JSON.parse(reviewExportData(legacy).manifest).legalContext).toBeNull();
+});
+
+test("a partial rerun exposes each cell's saved question version and matter through lookup, report and export", async () => {
+  const review = fixture(4);
+  const before = ReviewLegalContextSnapshotSchema.parse({ version: 1, source: "case-legal-context", workspaceId: "demo",
+    capturedAt: "2026-12-01T10:00:00.000Z", contextUpdatedAt: null, forum: "DE", governingLaw: ["DE"], comparative: [], asOf: null });
+  const after = ReviewLegalContextSnapshotSchema.parse({ ...before, forum: "cn-mainland", governingLaw: ["cn-mainland"] });
+  review.legalContext = after;
+  review.columns[0] = { ...review.columns[0], libraryId: "saved-set", libraryVersion: 2, question: "Was the delivery complete?" };
+  for (const [i, cell] of review.cells.entries()) {
+    if (i === 3) { cell.status = "pending"; cell.result = null; continue; }
+    const result = cell.result!;
+    result.prompt = { ...review.columns[0], ...(i === 0 ? { libraryVersion: 1, question: "Was the delivery signed?" } : {}) };
+    result.legalContext = [before, after][i];
+  }
+  const manifest = JSON.parse(reviewExportData(review).manifest);
+  const report = reviewReportData([review], []).reviews[0];
+  expect(manifest.resultPrompts.map((prompt: { libraryVersion: number }) => prompt.libraryVersion)).toEqual([1, 2]);
+  expect(manifest.cellContextReferences.map((row: unknown[]) => row[3])).toEqual([0, 1, 1, null]);
+  expect(report.resultPrompts).toEqual(manifest.resultPrompts);
+  expect(report.rows.map(row => row.answers[0].promptIndex)).toEqual([0, 1, 1, null]);
+  expect(report.distribution.map(group => group.promptIndex)).toEqual([0, 1, null]);
+  const simple = readReviewResults(review, {});
+  expect(simple.cells.map(cell => cell.result?.questionUsed.libraryVersion ?? null)).toEqual([1, 2, 2, null]);
+  const page = await new ReviewResultQueries().read("demo", review.id, { view: "evidence" }, async () => review);
+  const evidence = page.items.filter(row => row && typeof row === "object" && "type" in row && row.type === "provenance");
+  expect(evidence).toMatchObject([
+    { libraryVersion: 1, legalContext: { forum: "DE" } },
+    { libraryVersion: 2, legalContext: { forum: "cn-mainland" } },
+    { libraryVersion: 2, legalContext: null },
+  ]);
+});
 
 test("5,000 source rows retain every decision while drafting context stays bounded", () => {
   const packet = reviewReportData([fixture(5000)], []);

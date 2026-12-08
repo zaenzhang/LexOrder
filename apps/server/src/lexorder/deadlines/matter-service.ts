@@ -3,9 +3,20 @@ import { DEADLINE_RULE_VERSION, DEADLINE_SKILLS, DeadlineInputSchema } from "../
 import { calculateWithSkill, reviewedDeadlineCodeHash } from "../../calendar/skills.js";
 import type { CalendarStore } from "../../calendar/store.js";
 import { ApiError } from "../../errors.js";
+import { jurisdictionProvider } from "../jurisdiction-provider.js";
 import { assertDeadlineMatterApplies, assertDeadlineProcedure, assertCnDeadlineProcedure, assertDeadlineSnapshotCurrent, assertSmsDeadlineFacts,
   readDeadlineMatterSnapshot, deadlineMatterSnapshotReader, withDeadlineMatter, type DeadlineMatter, type DeadlineMatterSource } from "./matter-context.js";
 import { calculateCnDeadline, CnDeadlineRequestSchema, listCnDeadlineRules, type CnDeadlineInput } from "./service.js";
+
+async function selectedDeadlineSkill(forum: string) {
+  const scope = await jurisdictionProvider.forSelection([forum]);
+  return scope.profiles[0]?.deadlineSkill;
+}
+
+async function requireSelectedDeadlineSkill(forum: string, skill: string) {
+  if (await selectedDeadlineSkill(forum) !== skill)
+    throw new ApiError(422, "lexorder_deadline_skill_unavailable", "本案程序法域档案未启用所选期限规则，请核对可用规则。");
+}
 
 export async function calculateMatterCnDeadline(
   workspace: DeadlineMatter, raw: Omit<CnDeadlineInput, "workspaceId">, store: CalendarStore, source: DeadlineMatterSource = {},
@@ -14,6 +25,7 @@ export async function calculateMatterCnDeadline(
   return withDeadlineMatter(workspace, async () => {
     const snapshot = await readDeadlineMatterSnapshot(workspace, source);
     assertDeadlineMatterApplies(snapshot, "cn-mainland");
+    await requireSelectedDeadlineSkill(snapshot.forum, "cn-civil-deadlines");
     assertSmsDeadlineFacts(snapshot, input.ruleId);
     const record = snapshot.serviceRecord;
     const confirmed = record ? { ...input,
@@ -39,6 +51,7 @@ export async function calculateMatterSkillDeadline(workspace: DeadlineMatter, sk
     const snapshot = await readDeadlineMatterSnapshot(workspace);
     assertDeadlineMatterApplies(snapshot, skill.jurisdiction);
     assertDeadlineProcedure(snapshot);
+    await requireSelectedDeadlineSkill(snapshot.forum, skill.name);
     const result = await calculateWithSkill(workspace, skillName, input);
     return store.recordCalculation(workspace.id, { ...result, matterSnapshot: snapshot }, result.codeHash);
   });
@@ -47,8 +60,11 @@ export async function calculateMatterSkillDeadline(workspace: DeadlineMatter, sk
 /** Call while holding withDeadlineMatter until the actual calendar mutation has finished. */
 export function matterDeadlineReceiptReviewer(workspace: DeadlineMatter, readSnapshot = deadlineMatterSnapshotReader(workspace)) {
   let cnResources: ReturnType<typeof listCnDeadlineRules> | undefined;
+  let declaredSkill: ReturnType<typeof selectedDeadlineSkill> | undefined;
   return async (receipt: DeadlineCalculation): Promise<void> => {
     await assertDeadlineSnapshotCurrent(workspace, receipt.matterSnapshot, readSnapshot);
+    if (receipt.matterSnapshot && await (declaredSkill ??= selectedDeadlineSkill(receipt.matterSnapshot.forum)) !== receipt.skill)
+      throw new ApiError(409, "lexorder_deadline_review_required", "本案程序法域档案的期限规则已变化，请核对后重新计算。");
     if (receipt.skill === "cn-civil-deadlines") {
       const resources = await (cnResources ??= listCnDeadlineRules());
       if (receipt.input.ruleVersion !== resources.version || receipt.input.profileVersion !== resources.profileVersion) {

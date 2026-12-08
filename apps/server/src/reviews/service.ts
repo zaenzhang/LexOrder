@@ -20,6 +20,9 @@ import { ReviewResultQueries } from "./result-query-pages.js";
 import { ReviewUpdates } from "./updates.js";
 import { queryCells } from "./result-query.js";
 import { QueryReviewResultsSchema, WaitReviewsSchema } from "./schema.js";
+import { captureReviewLegalContext } from "./legal-context.js";
+import { savedReportEvidence } from "./report-evidence.js";
+import { ReportEvidenceRequestSchema } from "./report-data.js";
 
 function cellsFor(documents: ReviewDocument[], review: Pick<SavedReview, "columns" | "cells">): ReviewCell[] {
   const existing = new Map(review.cells.map(cell => [`${cell.documentId}\0${cell.columnKey}`, cell]));
@@ -264,6 +267,7 @@ export class ReviewService {
         throw new ApiError(400, "review_selection", "The selected cells do not belong to this review.");
       const blocked = validateAvailableModels(await this.capabilities(workspace, id), review.settings,
         review.columns.filter(column => !input.columnKeys || input.columnKeys.includes(column.key)));
+      const legalContext = await captureReviewLegalContext(workspace);
       await store.archive(review);
       const controller = new AbortController(); this.active.set(key, controller); runningHere.add(key);
       // Every bounded document/cell job subscribes to this run's cancellation.
@@ -273,6 +277,7 @@ export class ReviewService {
         started = await store.update(id, current => {
           if (!current.sessionId && input.sessionId) { current.sessionId = input.sessionId; current.sessionCreatedForReview = false; }
           current.runId = randomUUID(); current.status = "running"; current.error = null; current.runner = null;
+          current.legalContext = legalContext;
           for (const cell of current.cells) {
             const selected = (!input.columnKeys || input.columnKeys.includes(cell.columnKey)) && (!input.documentIds || input.documentIds.includes(cell.documentId));
             if (selected && (input.retryFailed ? cell.status === "error" : input.rerun || input.reprocess || !["complete", "needs_review"].includes(cell.status))) {
@@ -352,7 +357,7 @@ export class ReviewService {
               if (!queuedColumns.has(column.key)) return;
               await store.update(snapshot.id, review => { review.cells.find(predicate)!.status = "running"; });
               try {
-                const result = await this.executor.execute(workspace, snapshot, column, evidence, AbortSignal.any([signal, AbortSignal.timeout(30 * 60_000)]), actor);
+                const result = { ...await this.executor.execute(workspace, snapshot, column, evidence, AbortSignal.any([signal, AbortSignal.timeout(30 * 60_000)]), actor), legalContext: snapshot.legalContext };
                 signal.throwIfAborted();
                 if ((await sourceHash(workspaceFileRoot(workspace, document.path), document.path)).hash !== evidence.hash) throw new Error("The source changed during review. Run this document again.");
                 await store.update(snapshot.id, review => { const cell = review.cells.find(predicate)!; cell.result = result; cell.error = null; cell.status = result.evidence === "uncertain" ? "needs_review" : "complete"; });
@@ -403,6 +408,15 @@ export class ReviewService {
       throw new ApiError(409, "review_source_changed", "The source has changed since this review. Rerun it before using the old evidence.");
     }
     return { path: document.path, sourceHash: hash };
+  }
+  async reportEvidence(workspace: WorkspaceInfo, raw: unknown, signal: AbortSignal) {
+    const input = ReportEvidenceRequestSchema.parse(raw);
+    const reviews = await Promise.all(input.reviews.map(async item => {
+      const review = await this.get(workspace, item.id);
+      if (review.revision !== item.revision) throw new ApiError(409, "review_conflict", "A review changed during report preparation. Prepare the saved report again.");
+      return review;
+    }));
+    return savedReportEvidence(workspace, reviews, signal);
   }
   async citationPage(workspace: WorkspaceInfo, id: string, documentId: string, columnKey: string, citationIndex: number, completedAt: number, signal: AbortSignal, page?: number) {
     const review = await this.get(workspace, id);

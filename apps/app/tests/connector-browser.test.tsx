@@ -2,6 +2,7 @@ import "./fixtures/browser-dom";
 import { connectorCategory, popularConnector } from "../src/react-app/domains/settings/pages/connector-categories";
 import { expect, test } from "bun:test";
 import { MCP_QUICK_CONNECT } from "../src/app/constants";
+import { officialLegalResearchMcpEntries } from "../src/app/legal-research-mcp";
 import { githubMcpOAuth } from "@legalwork/types/connector-config";
 import type { ImportedPlugin } from "../src/app/lib/extension-imports";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -22,7 +23,7 @@ const props: ExtensionsViewProps = {
   canEditPlugins: true, canUseGlobalScope: true, suggestedPlugins: [], onRefresh: noop,
   extensions: { pluginScope: "global", setPluginScope: noop, refreshPlugins: noop, pluginConfigPath: () => null, pluginConfig: () => null, pluginList: () => [], pluginInput: () => "", setPluginInput: noop, pluginStatus: () => null, addPlugin: noop, removePlugin: noop, isPluginInstalledByName: () => false, activePluginGuide: () => null, setActivePluginGuide: noop },
   skillTools: { importedPackages: async () => [], removeImportedPackage: async () => {}, revealSkillsFolder: noop },
-  mcpView: <McpView busy={false} selectedWorkspaceRoot="/test" isRemoteWorkspace={false} mcpServers={[]} mcpStatus={null} mcpStatuses={{}} mcpConnectingName={null} selectedMcp={null} setSelectedMcp={noop} quickConnect={[]} connectMcp={noop} authorizeMcp={noop} logoutMcpAuth={noop} removeMcp={noop} />,
+  mcpView: <McpView busy={false} selectedWorkspaceRoot="/test" isRemoteWorkspace={false} mcpServers={[]} mcpStatus={null} mcpStatuses={{}} mcpConnectingName={null} selectedMcp={null} setSelectedMcp={noop} quickConnect={officialLegalResearchMcpEntries} connectMcp={noop} authorizeMcp={noop} logoutMcpAuth={noop} removeMcp={noop} />,
 };
 function render(connection?: string, overrides: Partial<ExtensionsViewProps> = {}, packages: ImportedPlugin[] = [], firm = false) {
   const cache = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
@@ -30,7 +31,10 @@ function render(connection?: string, overrides: Partial<ExtensionsViewProps> = {
   const storage = { ...storageInputSchema.parse({ name: "Matter documents", config: { kind: "webdav", endpoint: "https://example.invalid/files" } }), id: "first", updatedAt: 1, configuredSecrets: [], ...(firm ? { team: { orgId: "firm", version: 1, installed: true } } : {}) };
   cache.setQueryData(["storage-connections", "test"], { connections: [storage, { ...storage, id: "second", name: "Archive documents" }] });
   cache.setQueryData(["storage-oauth-providers", "test"], { providers: [{ id: "dropbox", name: "Dropbox", rootHint: "Folder path" }] });
-  cache.setQueryData(["browser-passwords", client.baseUrl, client.credentialScope], { items: [{ id: "beck-personal", label: "Beck personal", origin: "https://beck-online.beck.de", username: "test", websites: [{ providerId: "beck-online", url: "https://beck-online.beck.de/Home", name: "beck-online" }] }] });
+  cache.setQueryData(["browser-passwords", client.baseUrl, client.credentialScope], { items: [
+    { id: "juris-personal", label: "Juris personal", origin: "https://www.juris.de", username: "test", websites: [{ providerId: "juris", url: "https://www.juris.de/jportal/", name: "juris" }] },
+    { id: "beck-personal", label: "Retired browser entry", origin: "https://beck-online.beck.de", username: "test", websites: [{ providerId: "beck-online", url: "https://beck-online.beck.de/Home", name: "beck-online" }] },
+  ] });
   cache.setQueryData(["integration-packages", client.baseUrl, "test"], packages);
   cache.setQueryData(["firm-hub"], { items: [] });
   const html = renderToStaticMarkup(<MemoryRouter initialEntries={[`/settings/extensions${connection ? `?connection=${encodeURIComponent(connection)}` : ""}`]}><QueryClientProvider client={cache}><PlatformProvider value={createDefaultPlatform()}><ExtensionsView {...props} {...overrides} /></PlatformProvider></QueryClientProvider></MemoryRouter>);
@@ -40,7 +44,7 @@ function render(connection?: string, overrides: Partial<ExtensionsViewProps> = {
 test("catalogue presents user categories and a unified installed sidebar", () => {
   const html = render();
   const sidebar = html.slice(html.indexOf("<aside"), html.indexOf("</aside>"));
-  for (const name of ["Gmail", "Matter documents", "Archive documents", "Beck personal"]) expect(sidebar).toContain(name);
+  for (const name of ["Gmail", "Matter documents", "Archive documents", "Juris personal"]) expect(sidebar).toContain(name);
   for (const name of ["Popular", "Communication", "Files &amp; storage", "Legal databases", "Practice management", "Research &amp; productivity"]) expect(html).toContain(name);
   expect(html).not.toContain('role="tab"');
   expect(html).not.toContain(">Plugins<");
@@ -64,7 +68,7 @@ test("browse categories show providers and counts while named connections stay i
   const html = render(undefined, { initialSection: "storage" });
   const sidebar = html.slice(html.indexOf("<aside"), html.indexOf("</aside>"));
   const catalog = html.slice(html.indexOf("<section"));
-  for (const name of ["Matter documents", "Archive documents", "Beck personal"]) {
+  for (const name of ["Matter documents", "Archive documents", "Juris personal"]) {
     expect(sidebar).toContain(name);
     expect(catalog).not.toContain(name);
   }
@@ -74,17 +78,32 @@ test("browse categories show providers and counts while named connections stay i
 });
 
 test("legal database details expose saved accounts without showing credentials", () => {
-  const html = render("research:beck-online");
+  const html = render("research:juris");
   expect(html).toContain("Your saved logins");
-  expect(html).toContain("Beck personal");
+  expect(html).toContain("Juris personal");
   expect(html).toContain("Visit website");
   expect(html).not.toContain('type="password"');
   expect(html).toContain("Saved browser login");
-  expect(render("saved-research:beck-personal")).not.toContain("Your saved logins");
+  expect(render("saved-research:juris-personal")).not.toContain("Your saved logins");
 });
 
 test("an expired native account remains installed and shows its sign-in state", () => {
   expect(render("native:gmail")).toContain("Sign in to use it");
+});
+
+test("the four research providers have no browser-login entry while verified official MCPs remain discoverable", () => {
+  const html = render();
+  expect(html).not.toContain("Retired browser entry");
+  for (const id of ["pkulaw", "wolters-kluwer", "yuandian", "beck-online"]) {
+    expect(render(`research:${id}`)).toContain("This connection is no longer available");
+  }
+  expect(render("saved-research:beck-personal")).toContain("This connection is no longer available");
+  for (const entry of officialLegalResearchMcpEntries) {
+    expect(html).toContain(entry.name);
+    const detail = render(`service:${entry.id}`);
+    expect(detail).toContain(entry.name); expect(detail).toContain("MCP");
+    expect(detail).not.toContain("Your saved logins");
+  }
 });
 
 test("removed connection links offer recovery and skills links target Workflows", () => {
@@ -138,10 +157,10 @@ test("imported connections display both methods from their installed components"
 
 test("catalogue and detail pages show saved connection counts without claiming a verified website sign-in", () => {
   expect(render()).toContain("2 connections");
-  const connected = render("research:beck-online");
+  const connected = render("research:juris");
   expect(connected).toContain("1 saved login");
   expect(connected).not.toContain("No saved logins yet");
-  expect(render("research:juris")).toContain("No saved logins yet");
+  expect(render("research:libra")).toContain("No saved logins yet");
   expect(render("native:gmail")).toContain("1 connection");
 });
 
@@ -189,10 +208,11 @@ test("GitHub is a built-in connector using its official endpoint and registered 
 
 test("catalog categories place storage and Eigenwelt tools correctly and omit the retired Google bundle", () => {
   for (const name of ["box", "egnyte", "dropbox", "sharepoint"]) expect(connectorCategory(name, name)).toBe("files");
-  for (const name of ["legalmemory", "open-computer-use", "legalwork-ui"]) expect(connectorCategory(name, name)).toBe("eigenwelt");
+  for (const name of ["legalmemory", "open-computer-use"]) expect(connectorCategory(name, name)).toBe("eigenwelt");
+  expect(connectorCategory("legalwork-ui", "This app actions")).toBe("productivity");
   for (const name of ["beck-online", "juris", "legalmemory"]) expect(popularConnector(name)).toBe(false);
   expect(MCP_QUICK_CONNECT.some(item => item.id === "google-workspace")).toBe(false);
   const ui = MCP_QUICK_CONNECT.find(item => item.serverName === "legalwork-ui");
-  expect(ui?.iconSrc).toContain("lexorder-mark.svg");
+  expect(ui?.iconSrc).toContain("legalwork-mark-dark.svg");
   expect(render()).toContain("Eigenwelt Extensions");
 });

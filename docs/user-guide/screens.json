@@ -4,6 +4,11 @@
   "note": "Source-defined routes and visible settings for the build that bundles this file. Runtime, platform, account and permissions can restrict them.",
   "dialogs": [
     {
+      "id": "task-run-file-copy",
+      "guide": "tasks-intake.md",
+      "source": "apps/app/src/react-app/domains/tasks/task-run-file-panel.tsx"
+    },
+    {
       "id": "lexorder-trial-practice",
       "guide": "26-trial-practice.md",
       "source": "apps/app/src/lexorder/practice/trial-practice.tsx"
@@ -22,6 +27,16 @@
       "id": "lexorder-single-matter-sync",
       "guide": "24-im-apps-connected.md",
       "source": "apps/app/src/lexorder/notify/single-sync-dialog.tsx"
+    },
+    {
+      "id": "lexorder-calendar-item-sync",
+      "guide": "integrations.md",
+      "source": "apps/app/src/lexorder/notify/calendar-item-sync.tsx"
+    },
+    {
+      "id": "lexorder-material-import",
+      "guide": "files-documents.md",
+      "source": "apps/app/src/lexorder/correspondence/materials-import-dialog.tsx"
     },
     {
       "id": "lexorder-content-original",
@@ -151,6 +166,16 @@
   ],
   "panels": [
     {
+      "id": "task-run-history",
+      "guide": "tasks-intake.md",
+      "source": "apps/app/src/react-app/domains/tasks/task-run-history.tsx"
+    },
+    {
+      "id": "task-session-return",
+      "guide": "tasks-intake.md",
+      "source": "apps/app/src/react-app/domains/tasks/task-session-return.tsx"
+    },
+    {
       "id": "lexorder-case-tools",
       "guide": "case-tools.md",
       "source": "apps/app/src/lexorder/case-tools-page.tsx"
@@ -191,14 +216,9 @@
       "source": "apps/app/src/lexorder/mail/mail-settings.tsx"
     },
     {
-      "id": "lexorder-today",
-      "guide": "lexorder-mainland.md",
-      "source": "apps/app/src/lexorder/watch/today-page.tsx"
-    },
-    {
       "id": "lexorder-billing",
       "guide": "lexorder-mainland.md",
-      "source": "apps/app/src/lexorder/billing/billing-panel.tsx"
+      "source": "apps/app/src/lexorder/billing/billing-page.tsx"
     },
     {
       "id": "lexorder-finance",
@@ -371,6 +391,11 @@
       "source": "apps/app/src/lexorder/notify/apps-section-fixui3a.tsx"
     },
     {
+      "id": "lexorder-wps-addin-settings",
+      "guide": "20-wps-addin.md",
+      "source": "apps/app/src/lexorder/wps-addin-settings.tsx"
+    },
+    {
       "id": "lexorder-wps-addin",
       "guide": "20-wps-addin.md",
       "source": "apps/app/src/lexorder/wps-addin/wps-addin-root.tsx"
@@ -473,6 +498,11 @@
       "source": "apps/app/src/react-app/shell/app-root.tsx"
     },
     {
+      "path": "/workspace/:workspaceId/billing",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/react-app/shell/app-root.tsx"
+    },
+    {
       "path": "/workspace/:workspaceId/calendar",
       "guide": "calendar.md",
       "source": "apps/app/src/react-app/shell/app-root.tsx"
@@ -529,6 +559,16 @@
     },
     {
       "path": "/workspace/:workspaceId/tools",
+      "guide": "case-tools.md",
+      "source": "apps/app/src/react-app/shell/app-root.tsx"
+    },
+    {
+      "path": "/workspace/:workspaceId/tools/chronology",
+      "guide": "case-tools.md",
+      "source": "apps/app/src/react-app/shell/app-root.tsx"
+    },
+    {
+      "path": "/workspace/:workspaceId/tools/cite",
       "guide": "case-tools.md",
       "source": "apps/app/src/react-app/shell/app-root.tsx"
     }

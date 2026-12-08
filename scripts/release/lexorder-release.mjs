@@ -11,7 +11,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { LEXORDER_APP_NAME, LEXORDER_RELEASE_CONFIG } from "../../apps/desktop/electron/lexorder-distribution.mjs";
+import { LEXORDER_APP_NAME, LEXORDER_RELEASE_CONFIG, LEXORDER_SOURCE_REPOSITORY } from "../../apps/desktop/electron/lexorder-distribution.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 // Use the desktop workspace's existing YAML dependency, including with pnpm isolation.
@@ -135,6 +135,7 @@ const body = [
   "",
   "Use the attached installer for your platform. SHA256SUMS covers the attached packages and update manifests.",
   "The Lexorder packaging overlay is used. Signing status must be established from the actual package; no upstream signing identity is implied.",
+  `Source repository: https://github.com/${LEXORDER_SOURCE_REPOSITORY}`,
   "",
   ...listedFiles.map((name) => downloadBase ? `- [${name}](${downloadBase}/${encodeURIComponent(name)})` : `- ${name}`),
   "",
@@ -149,6 +150,7 @@ await writeFile(path.join(assetsDir, "lexorder-release.json"), JSON.stringify({
   name: `${LEXORDER_APP_NAME} ${tag}`,
   body,
   repository: LEXORDER_RELEASE_CONFIG.repository || null,
+  sourceRepository: LEXORDER_SOURCE_REPOSITORY,
   feedUrl: LEXORDER_RELEASE_CONFIG.feedUrl || null,
   assetPrefix: LEXORDER_RELEASE_CONFIG.assetPrefix,
   files: listedFiles,

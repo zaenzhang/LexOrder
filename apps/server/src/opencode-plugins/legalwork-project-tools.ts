@@ -43,11 +43,11 @@ async function serverRequest(route: string, body?: unknown) {
   }
 }
 
-const templateArgs = z.object({ language: z.enum(["en", "de"]).optional().describe("Language for built-in template names and fields. Custom names stay unchanged.") });
+const templateArgs = z.object({ language: z.enum(["en", "de", "zh"]).optional().describe("Language for built-in template names and fields. Custom names stay unchanged.") });
 const createArgs = z.object({
   name: z.string().trim().min(1).max(120),
   templateId: z.string().min(1).max(100).nullable().optional().describe("Exact ID from legalwork_project_templates. Omit to use the default; null creates no metadata fields. Do not combine with projectFields."),
-  templateLanguage: z.enum(["en", "de"]).optional().describe("Language for the selected template's suggested fields. Use de for German."),
+  templateLanguage: z.enum(["en", "de", "zh"]).optional().describe("Language for the selected template's suggested fields: en, de or zh. It does not choose a jurisdiction."),
   projectFields: projectFieldsSchema.optional().describe("Create your own metadata fields instead of a template. Each field has a unique id, label, type (text/number/date/select/backoffice), value (null if unknown), and options for select. Back Office fields also need objectId and multiple; values are {directoryId, recordIds}, using the exact directoryId and record IDs from legalwork_back_office_discover. Never match or invent a record from a name. Dates use YYYY-MM-DD. Supply only known values. An empty array creates no fields. Omit templateId when providing this."),
 }).refine((input) => input.templateId === undefined || input.projectFields === undefined, "Choose either a template or your own fields.");
 

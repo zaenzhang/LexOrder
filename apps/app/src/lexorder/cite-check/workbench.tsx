@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Download, FileSearch, RefreshCw, X } from "lucide-react";
 import { LegalworkServerError } from "@/app/lib/legalwork-server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -28,9 +27,8 @@ type MarkDraft = { value: CiteCheckMarkValue; expectedRevision: number; version:
 type SaveFailure = { message: string; stale: boolean };
 type DetachedDraft = { key: string; documentTitle: string; reference: string; value: CiteCheckMarkValue };
 type Operation = "run" | "export" | "reload";
-type BeforeClose = () => Promise<boolean>;
-export type CiteCheckWorkbenchProps = CiteCheckScope & { initialText?: string };
-type InternalProps = CiteCheckWorkbenchProps & { active?: boolean; registerBeforeClose?: (callback: BeforeClose | null) => void };
+export type CiteCheckWorkbenchProps = CiteCheckScope & { initialText?: string; onReportSaved?: (reportId: string) => void | Promise<void> };
+type InternalProps = CiteCheckWorkbenchProps & { active?: boolean };
 const emptyMark: CiteCheckMarkValue = { status: null, note: "" };
 const rowsPerPage = 25;
 const filters: Array<"all" | "unmarked" | CiteCheckMarkStatus> = ["all", "unmarked", "confirmed", "needs_change", "uncertain"];
@@ -48,7 +46,7 @@ export function CiteCheckWorkbench(props: InternalProps) {
   return <ScopedWorkbench key={scopeKey(props)} {...props} />;
 }
 
-function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose, ...scope }: InternalProps) {
+function ScopedWorkbench({ initialText = "", active = true, onReportSaved, ...scope }: InternalProps) {
   const [view, setView] = useState<CiteWorkbenchView | null>(null);
   const currentView = useRef<CiteWorkbenchView | null>(null);
   const [loading, setLoading] = useState(true);
@@ -136,6 +134,7 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
     if (savePromise.current) return savePromise.current;
     savePromise.current = Promise.resolve().then(async () => {
       let success = true;
+      let written = false;
       while (pending.current.size) {
         const rowId = pending.current.values().next().value;
         if (rowId === undefined) break;
@@ -156,6 +155,7 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
             expectedRevision: draft.expectedRevision, ...draft.value,
           });
           acceptMarks(next);
+          written = true;
           const stored = next.marks.find(mark => mark.rowId === rowId);
           if (!stored) throw new Error("服务器未返回保存后的标记。");
           changeDrafts(current => {
@@ -175,6 +175,7 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
           failure(rowId, { stale, message: stale ? text("stale") : errorMessage(error, text("mark_error")) });
         }
       }
+      if (written && success && currentView.current?.result) await onReportSaved?.(currentView.current.result.report.id);
       return success;
     }).finally(() => {
       savePromise.current = null;
@@ -267,23 +268,21 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
   }, [scope.client.baseUrl, scope.client.credentialScope, scope.workspaceId, scope.sessionId]);
 
   useEffect(() => {
-    registerBeforeClose?.(async () => !currentOperation.current && await flushDrafts());
-    return () => registerBeforeClose?.(null);
-  }, [registerBeforeClose]);
-
-  useEffect(() => {
-    // The dialog keeps drafts mounted while closed; refresh its server snapshot on reopening.
+    // Both workspace tabs retain local drafts; refresh the saved snapshot on returning.
     if (active && !loading && currentView.current && !currentOperation.current) void reload();
   }, [active]);
 
   async function reload() {
     if (!begin("reload")) return;
+    const abort = new AbortController(); controller.current = abort;
     try {
       await flushDrafts();
-      const next = await getCiteWorkbench(scope);
+      if (abort.signal.aborted) return;
+      const next = await getCiteWorkbench(scope, abort.signal);
+      if (abort.signal.aborted) return;
       replaceResult(next); setLoadError(null);
-    } catch (error) { setActionError(errorMessage(error, text("load_error"))); }
-    finally { finish(); }
+    } catch (error) { if (!abort.signal.aborted) setActionError(errorMessage(error, text("load_error"))); }
+    finally { if (controller.current === abort) controller.current = null; finish(); }
   }
   async function run() {
     if (!begin("run")) return;
@@ -296,6 +295,7 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
       if (!input) return;
       const next = await runCiteWorkbench(scope, input, abort.signal);
       if (mounted.current && !abort.signal.aborted) replaceResult(next);
+      if (next.result && !abort.signal.aborted) await onReportSaved?.(next.result.report.id);
     } catch (error) { if (!abort.signal.aborted) setActionError(errorMessage(error, text("run_error"))); }
     finally { finish(); }
   }
@@ -304,16 +304,22 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
     try {
       if (!await flushDrafts()) return;
       const result = currentView.current?.result;
-      if (result) await downloadCiteWorkbench(scope, { format, documentId: result.document.id, reportId: result.report.id });
+      if (result) {
+        await downloadCiteWorkbench(scope, { format, documentId: result.document.id, reportId: result.report.id });
+        await onReportSaved?.(result.report.id);
+      }
     } catch (error) { setActionError(errorMessage(error, text("export_error"))); }
     finally { finish(); }
   }
   async function retry(rowId: string) {
     const previousFailure = currentFailures.current[rowId];
     if (!begin("reload")) return;
+    const abort = new AbortController(); controller.current = abort;
     try {
       await flushDrafts(rowId);
-      const latest = await getCiteWorkbench(scope);
+      if (abort.signal.aborted) return;
+      const latest = await getCiteWorkbench(scope, abort.signal);
+      if (abort.signal.aborted) return;
       const current = currentView.current?.result;
       if (!current || !latest.result || latest.result.report.id !== current.report.id || latest.result.document.id !== current.document.id || !latest.marks) {
         replaceResult(latest);
@@ -329,8 +335,8 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
       }
       changeDrafts(values => ({ ...values, [rowId]: { ...draft, expectedRevision: saved?.revision ?? 0 } }));
       await queueSave(rowId);
-    } catch (error) { failure(rowId, { stale: previousFailure?.stale ?? false, message: errorMessage(error, text("mark_error")) }); }
-    finally { finish(); }
+    } catch (error) { if (!abort.signal.aborted) failure(rowId, { stale: previousFailure?.stale ?? false, message: errorMessage(error, text("mark_error")) }); }
+    finally { if (controller.current === abort) controller.current = null; finish(); }
   }
 
   const result = view?.result;
@@ -480,21 +486,4 @@ function ScopedWorkbench({ initialText = "", active = true, registerBeforeClose,
       </div>
     </>}
   </div>;
-}
-
-export function CiteCheckWorkbenchButton({ label, ...props }: CiteCheckWorkbenchProps & { label?: string }) {
-  const [open, setOpen] = useState(false);
-  const [hasOpened, setHasOpened] = useState(false);
-  const beforeClose = useRef<BeforeClose | null>(null);
-  const registerBeforeClose = useCallback((callback: BeforeClose | null) => { beforeClose.current = callback; }, []);
-  // Keep failed or superseded drafts in this mounted screen when the dialog is closed.
-  const close = () => { void beforeClose.current?.(); setOpen(false); };
-  return <Dialog open={open} onOpenChange={next => { if (next) { setHasOpened(true); setOpen(true); } else close(); }}>
-    <DialogTrigger render={<Button type="button" variant="outline" size="sm"><FileSearch />{label ?? text("open")}</Button>} />
-    <DialogContent keepMounted lang="zh-CN" showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[calc(100vw-2rem)] xl:max-w-7xl">
-      <DialogHeader className="pe-10"><DialogTitle>{text("title")}</DialogTitle><DialogDescription>{text("description")}</DialogDescription></DialogHeader>
-      <Button type="button" variant="ghost" size="icon-sm" className="absolute end-4 top-4" aria-label={text("close")} onClick={close}><X /></Button>
-      {hasOpened && <CiteCheckWorkbench {...props} active={open} registerBeforeClose={registerBeforeClose} />}
-    </DialogContent>
-  </Dialog>;
 }

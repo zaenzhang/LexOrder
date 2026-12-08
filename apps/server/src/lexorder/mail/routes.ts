@@ -3,15 +3,15 @@ import { ApiError } from "../../errors.js";
 import { addRoute, type RequestContext, type Route } from "../../routes/registry.js";
 import type { ServerConfig, TokenScope, WorkspaceInfo } from "../../types.js";
 import { importMail, reextractMail } from "./import.js";
-import { addCorrespondenceEvidence, listMailImports, readCorrespondenceImport } from "./materials.js";
+import { addCorrespondenceEvidence, listMailImports, listWechatImports, readCorrespondenceImport } from "./materials.js";
 import { correspondenceRendering, createMailService, mailApiError } from "./service.js";
 import { mailMcpAvailability } from "./runtime-config.js";
 import { MailAccountInputSchema, MailOperationSchema, type MailOperation } from "./runtime.js";
 import {
   CORRESPONDENCE_MAX_REQUEST_BYTES, CorrespondenceEvidenceInputSchema, CorrespondenceImportIdSchema,
-  MailImportInputSchema, WechatImportInputSchema,
+  MailImportInputSchema, WechatImportInputSchema, WechatReextractInputSchema,
 } from "./schema.js";
-import { importWechat, type WechatImportOptions } from "../wechat/import.js";
+import { importWechat, reextractWechat, type WechatImportOptions } from "../wechat/import.js";
 
 type Options = {
   routes: Route[];
@@ -109,6 +109,15 @@ export function registerCorrespondenceRoutes(options: Options) {
   });
   caseRoute("POST", "wechat/import", async (ctx, selected) => {
     const result = await importWechat(selected, await input(ctx, WechatImportInputSchema, CORRESPONDENCE_MAX_REQUEST_BYTES), {
+      ...correspondenceRendering(config, ctx.request.signal), ocr: options.ocr,
+      ocrEngineId: options.ocrEngineId, signal: ctx.request.signal,
+    });
+    options.onMaterialChange();
+    return result;
+  });
+  caseRoute("GET", "wechat/imports", (ctx, selected) => listWechatImports(selected, ctx.url.searchParams.get("cursor")));
+  caseRoute("POST", "wechat/reextract", async (ctx, selected) => {
+    const result = await reextractWechat(selected, await input(ctx, WechatReextractInputSchema), {
       ...correspondenceRendering(config, ctx.request.signal), ocr: options.ocr,
       ocrEngineId: options.ocrEngineId, signal: ctx.request.signal,
     });

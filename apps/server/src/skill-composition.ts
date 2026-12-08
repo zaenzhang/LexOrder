@@ -17,9 +17,11 @@ export async function extensionAt(path: string) {
   try { return SkillExtensionSchema.parse(JSON.parse(await readFile(join(dirname(path), "legalwork-extension.json"), "utf8"))); }
   catch (error) { if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") return null; throw error; }
 }
-export async function composedSkill(workspace: SkillWorkspace, name: string, includeExtensions = true, coreRoot?: string) {
+type PackageSnapshot = Awaited<ReturnType<typeof inspectSkillPackage>> & { contents?: Array<{ path: string; bytes: Uint8Array }> };
+export async function composedSkill(workspace: SkillWorkspace, name: string, includeExtensions = true, coreRoot?: string,
+  readPackage: (path: string) => Promise<PackageSnapshot> = inspectSkillPackage) {
   const installed = await listSkills(workspace, true, undefined, coreRoot);
-  const chain: Array<{ name: string; hash: string; scope: string; content: string; directory: string; files: Array<{ path: string; size: number }> }> = [];
+  const chain: Array<PackageSnapshot & { name: string; scope: string; content: string }> = [];
   const visiting = new Set<string>();
   async function visit(current: string) {
     if (visiting.has(current)) throw new ApiError(422, "skill_cycle", "Skill dependencies contain a cycle.");
@@ -32,7 +34,9 @@ export async function composedSkill(workspace: SkillWorkspace, name: string, inc
       await visit(extension.base);
       if (chain.find(item => item.name === extension.base)?.hash !== extension.baseHash) throw new ApiError(409, "skill_base_changed", `The base of ${current} changed. Review and rebase its correction before using it.`);
     }
-    chain.push({ name: skill.name, ...await inspectSkillPackage(skill.path), scope: skill.scope, content: await readFile(skill.path, "utf8") });
+    const snapshot = await readPackage(skill.path);
+    const instructions = snapshot.contents?.find(file => file.path === "SKILL.md");
+    chain.push({ name: skill.name, ...snapshot, scope: skill.scope, content: instructions ? new TextDecoder().decode(instructions.bytes) : await readFile(skill.path, "utf8") });
     visiting.delete(current);
   }
   await visit(name);

@@ -1,4 +1,6 @@
 import { composedSkill, SkillLessonInputSchema } from "./skill-composition.js";
+import { createHash } from "node:crypto";
+import { resolveContentApplicability, skillContentFingerprintText } from "./content-applicability.js";
 import { cp, lstat, readdir, readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import type { Dirent } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -105,10 +107,14 @@ async function parseSkillEntry(
   }
   return {
     name,
+    title: body.match(/^#\s+(.+)$/m)?.[1]?.trim(),
     description,
     path: skillPath,
     scope,
     trigger: trigger.trim() || undefined,
+    ...(Array.isArray(data.tags) ? { tags: data.tags.filter((tag): tag is string => typeof tag === "string") } : {}),
+    ...(data.applicability !== undefined ? { applicability: resolveContentApplicability({ applicability: data.applicability }) } : {}),
+    contentDigest: createHash("sha256").update(skillContentFingerprintText(description, body)).digest("hex"),
     ...(kind ? { kind } : {}),
     ...(workflowType ? { workflowType } : {}),
   };

@@ -4,6 +4,8 @@ import { requireAssistantWorkspaceSubscription } from "../assistant-subscription
 import { readSessionCosts } from "../session-costs.js";
 import { sessionDispatchSchema } from "../session-queue-schema.js";
 import { dispatchQueueAction } from "../session-dispatch.js";
+import { taskStore, taskStoreAvailable } from "../task-store.js";
+import { taskRunMessageId } from "../task-run-schema.js";
 import { announceSyncChange } from "../app-sync-events.js";
 import type { SessionViewPreview } from "@legalwork/types/views";
 import { beginSessionDeletion, withSessionExecution, withSessionDispatch } from "../session-execution-gate.js";
@@ -131,6 +133,11 @@ export function registerSessionRoutes(options: RegisterSessionRoutesOptions): vo
     const parsed = sessionDispatchSchema.safeParse(await readJsonBody(ctx.request));
     if (!parsed.success) throw new ApiError(400, "invalid_session_dispatch", "Valid native message or command input is required.", { issues: parsed.error.issues });
     const input = parsed.data;
+    const recordTaskDispatch = async () => {
+      if (input.kind !== "prompt" || !taskStoreAvailable(config)) return;
+      const store = await taskStore(config), run = store.runForSession(workspace.id, sessionID);
+      if (run && (!run.workflowName || input.id === taskRunMessageId(run.id))) store.updateRun(run.id, { dispatchStatus: "sent", error: null });
+    };
     if (input.kind === "synthetic") {
       const { kind, waitForCompletion, ...payload } = input;
       const admitted = await withSessionDispatch(config, sessionID, () => client.session.synthetic({ sessionID, ...payload }));
@@ -157,6 +164,7 @@ export function registerSessionRoutes(options: RegisterSessionRoutesOptions): vo
         return (await client.session.prompt({ sessionID, ...prompt })).id;
       });
       await observe?.(messageID ?? crypto.randomUUID()).catch(() => undefined);
+      await recordTaskDispatch();
       if (input.waitForCompletion && !(input.kind === "prompt" && input.resume === false)) await client.session.wait({ sessionID }, { signal: ctx.request.signal });
       return jsonResponse({ accepted: true, messageID, staged: false });
     }
@@ -165,6 +173,7 @@ export function registerSessionRoutes(options: RegisterSessionRoutesOptions): vo
     const entry = state.entries.find(entry => entry.id === action.id);
     if (entry?.status === "failed") throw new ApiError(409, "queue_preparation_failed", entry.error ?? "Could not prepare message delivery.", { entryId: action.id });
     await observe?.(action.execution.kind === "prompt" ? action.execution.id ?? action.id : action.id).catch(() => undefined);
+    await recordTaskDispatch();
     if (input.waitForCompletion) await messageQueue.waitForEntry(workspace.id, sessionID, action.id, ctx.request.signal);
     return jsonResponse({ accepted: true, ...(action.execution.kind === "prompt" ? { messageID: action.execution.id } : {}), staged: true });
   });

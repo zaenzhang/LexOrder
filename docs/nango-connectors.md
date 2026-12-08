@@ -164,6 +164,20 @@ Gmail, Google Calendar, Google Drive, Outlook and SharePoint SVGs are vendored f
 
 The earlier live Gmail test retrieved a token, made a direct Gmail request, forced a refresh and repeated the direct request successfully. Outlook needs a real Microsoft account test. Unit and HTTP tests exercise both adapters and the broker without sending email or creating real drafts.
 
+### Mainland messaging service brand assets
+
+The integration catalogue, group-bot and enterprise-application settings, and selected-platform controls share `apps/app/src/react-app/design-system/service-brand-icon.tsx`. Their three assets are stored under `apps/app/src/assets/brands/` and are bundled by Vite. Displaying an icon makes no request to a provider. The service IDs, permissions and connection behavior are unchanged.
+
+| Asset | Official source checked 2026-12-08 | Original size |
+| --- | --- | --- |
+| `dingtalk.png` | [DingTalk homepage](https://www.dingtalk.com/) declares this [favicon](https://gw.alicdn.com/imgextra/i3/O1CN014ZbI6ZTEhdC0ttN2_!!6000000003783-2-tps-444-444.png). | 444 × 444 PNG |
+| `feishu.svg` | [Feishu Open Platform](https://open.feishu.cn/) declares this [favicon logo](https://lf-package-cn.feishucdn.com/obj/feishu-static/lark/open/website/favicon-logo.svg). | SVG, 16 × 16 viewBox |
+| `wecom.png` | [WeCom homepage](https://work.weixin.qq.com/) declares this [share logo](https://wwcdn.weixin.qq.com/node/ww/wwmng/style/images/index_share_logo$13c64306.png). | 120 × 120 PNG |
+
+These are byte-for-byte copies of the official-site resources, without redrawing, cropping, recoloring or AI generation. They retain their original backgrounds, proportions and colors in light and dark modes, rendered with `object-contain` at 16–24 px. Adjacent platform text names the service; its repeated icon is decorative. Standalone use of `ServiceBrandIcon` sets `decorative={false}` to expose the brand name to assistive technology.
+
+The marks identify the third-party service being configured; they are not LegalWork application icons, a partnership badge, or a claim of endorsement. The source pages do not provide a separate open-source license for these brand images. Brand and trademark rights remain with their respective owners; the existing Nango icon license does not apply to these files. See also DingTalk's [official legal statement](https://terms.alicdn.com/legal-agreement/terms/suit_bu1_dingtalk/suit_bu1_dingtalk202010200940_52441.html). A public asset URL establishes provenance, not additional brand authorization.
+
 For a read-only live check of the new Gmail adapter, run `pnpm --filter legalwork-server exec bun scripts/nango-gmail-smoke.ts /path/to/private/credential-key-file /path/to/private/known-connection.json`. The private JSON must contain `connectionId` and `integrationId`; the script never enumerates connections. It requests only the Gmail profile, before and after refresh, and prints statuses without identifiers or tokens. For the browser fixture, run `pnpm --filter legalwork-server exec bun scripts/connector-preview.ts` and the app's Vite server, then visit `/connectors-preview.html`. The fixture uses simulated accounts and the real LegalWork API routes and settings component.
 
 Nango's shared Gmail app grants fixed full-mail permissions; LegalWork exposes reading, reviewed draft creation and explicit sending. Nango automatically reads Gmail profile metadata during connection setup. Email bodies and attachments are not sent to Nango by this implementation. Shared OAuth apps may be revoked or restricted independently of LegalWork; reconnecting and replacing the integration configuration handle that operational dependency. A successful test establishes current behavior, not permanent provider availability.

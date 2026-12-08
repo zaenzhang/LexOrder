@@ -5,6 +5,10 @@ description: Start, resume or discuss a saved Lexorder tabular review of project
 
 # Start a tabular review
 
+For substantive legal questions, read the current matter's legal-context reminder and facts; use `lexorder_legal_forum({})` and `lexorder_matter_facts({})` without an update when the required values are absent or stale. Distinguish forum/procedure, governing law, comparison jurisdictions and `asOf`. Do not infer law from language, keywords or the prompt set's country of origin. Keep factual extraction distinct from enforceability or legal-compliance analysis. Missing law or date remains an explicit qualification, not an assumed jurisdiction or a new approval step.
+
+Carry this scope into the run's legal-review instructions. Interpret saved answers against the native run's pinned context and record the actual scope/date and source limitations in any resulting review explanation or report. Do not write dynamic case values into a reusable prompt or fixed system message. Pure extraction or mechanical document handling does not require an additional jurisdiction questionnaire.
+
 Use the native saved-review tools. The review runs independently of chat; its card shows progress and opens the table.
 
 1. Read `legalwork_review_settings` before selecting columns. Use the user's mandatory mode and models; never change settings or pass model overrides.

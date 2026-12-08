@@ -15,6 +15,7 @@ import { applicationSandbox } from "./agent-sandbox/settings.js";
 import { engineStorageDir } from "./engine-storage.js";
 import { syncDesktopProfile } from "./time-capture/desktop-activity.js";
 import { workspaceContentPath, workspaceFileRoot } from "./project-storage.js";
+import { resolveWorkspaceFile } from "./project-storage-paths.js";
 import { signOutBackOffice } from "./back-office/sync.js";
 import { withSignOutSync } from "./signout-sync.js";
 import { scheduleBackOfficeSync, cancelScheduledBackOfficeSync } from "./back-office/sync.js";
@@ -214,6 +215,8 @@ import { registerFileRoutes } from "./routes/files.js";
 import { registerOperationRoutes } from "./routes/operations.js";
 import { addRoute, matchRoute, type AuthMode, type RequestContext, type Route } from "./routes/registry.js";
 import { registerSessionRoutes } from "./routes/sessions.js";
+import { registerTaskRunRoutes } from "./routes/task-runs.js";
+import { snapshotTaskWorkflow } from "./task-run-workflow.js";
 import { registerEngineCredentialRoutes, engineCredentialMetadata, disconnectEngineCredential } from "./routes/engine-credentials.js";
 import { registerNativeCommandDefinitionRoutes } from "./routes/native-command-definitions.js";
 import { registerEngineProjectRoutes } from "./routes/engine-project.js";
@@ -4206,6 +4209,31 @@ function createRoutes(
     return localTaskConnection();
   };
 
+  registerTaskRunRoutes({ routes, config, jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, resolveWorkspace,
+    connection: localTaskConnection,
+    authorizeWorkspaceRead: async (ctx, workspaceId) => {
+      if (!(await visibleTimekeepingProjects(config, ctx.actor)).some(workspace => workspace.id === workspaceId)) throw new ApiError(404, "workspace_not_found", "Workspace not found.");
+      const wiki = (await wikiStore.list()).find(item => item.workspaceId === workspaceId);
+      assertWikiWorkspaceAccess(ctx.actor, wiki);
+      if (wiki) await wikiSync.ensureReadable(wiki, ownsWikis(ctx.actor));
+    },
+    readWorkflow: async (workspaceId, workflowName) => {
+      const workspace = await resolveWorkspace(config, workspaceId);
+      const skills = [...await listSkills(workspace, true, undefined, managedCoreLibraryRoot(config)), ...await firmHubSkills(config)];
+      const skill = skills.find(item => item.name === workflowName && item.kind === "workflow");
+      if (!skill) throw new ApiError(404, "task_run_workflow_unavailable", "This workflow is no longer available. Return to the task and select an available workflow.");
+      return snapshotTaskWorkflow(workspace, skill, managedCoreLibraryRoot(config));
+    },
+    cacheAttachment: async (taskId, attachmentId) => {
+      const store = await taskStore(config);
+      if (await store.readAttachment(taskId, attachmentId)) return;
+      const { connection, orgId } = await remoteTaskConnection();
+      if (!orgId) throw new ApiError(409, "task_attachment_offline", "Sign in with Eigenwelt to fetch this input before starting the run.");
+      const download = await intakeDownloadAttachment(requireIntakeClient(connection), taskId, attachmentId);
+      await store.cacheAttachment(taskId, attachmentId, new Uint8Array(download.bytes));
+    },
+  });
+
   const projectContentSources = async (workspaceId: string): Promise<ProjectContentSources> => {
     const workspace = await resolveWorkspace(config, workspaceId);
     const { orgId } = await localTaskConnection();
@@ -4318,7 +4346,15 @@ function createRoutes(
   addRoute(routes, "GET", "/workspace/:id/tasks/:taskId", "client", async (ctx) => {
     await resolveWorkspace(config, ctx.params.id);
     const store = await taskStore(config);
-    return jsonResponse(store.getDetail(ctx.params.taskId));
+    const detail = store.getDetail(ctx.params.taskId);
+    const sessionId = ctx.url.searchParams.get("sessionId");
+    const run = sessionId ? store.runForSession(ctx.params.id, sessionId) : null;
+    if (run && run.taskId === detail.task.id) {
+      const { orgId } = await localTaskConnection();
+      if (detail.task.origin === "intake" && run.orgId !== orgId) throw new ApiError(403, "task_run_account", "Reconnect the account authorized to read this run.");
+      return jsonResponse({ ...detail, task: { ...detail.task, ...run.task, attachments: run.inputs.filter(file => file.attachmentId !== null).map(file => ({ id: file.id, filename: file.filename, contentType: file.contentType, size: file.size, cached: true })) }, run });
+    }
+    return jsonResponse(detail);
   });
 
   addRoute(routes, "PATCH", "/workspace/:id/tasks/:taskId", "client", async (ctx) => {
@@ -4396,7 +4432,7 @@ function createRoutes(
   addRoute(routes, "POST", "/workspace/:id/tasks/:taskId/attachments", "client", async (ctx) => {
     ensureWritable(config);
     requireClientScope(ctx, "collaborator");
-    await resolveWorkspace(config, ctx.params.id);
+    const workspace = await resolveWorkspace(config, ctx.params.id);
     const store = await taskStore(config);
     const contentType = ctx.request.headers.get("content-type") ?? "";
     if (!contentType.toLowerCase().includes("multipart/form-data")) {
@@ -4420,13 +4456,28 @@ function createRoutes(
     }
     let task = store.getTask(ctx.params.taskId);
     if (!task) throw new ApiError(404, "task_not_found", "That task does not exist.");
+    const runSessionId = form.get("runSessionId");
+    const run = typeof runSessionId === "string" ? store.runForSession(ctx.params.id, runSessionId) : null;
+    if (run && run.taskId !== task.id) throw new ApiError(409, "task_run_task_conflict", "The current run belongs to another task.");
+    if (run && task.origin === "intake" && run.orgId !== (await localTaskConnection()).orgId) throw new ApiError(403, "task_run_account", "Reconnect the account authorized to write this run.");
+    const sourceField = form.get("runSourcePaths");
+    const sourcePaths = typeof sourceField === "string" ? z.array(z.string()).parse(JSON.parse(sourceField)) : [];
     const capture = await beginTaskObservation(config, ctx, (await localTaskConnection()).actor.userId);
-    for (const file of files) {
-      task = await store.addAttachment(ctx.params.taskId, {
+    for (const [index, file] of files.entries()) {
+      const input = {
         filename: file.name || "attachment",
         contentType: file.type || "application/octet-stream",
         bytes: new Uint8Array(await file.arrayBuffer()),
-      });
+      };
+      let sourcePath: string | null = null;
+      if (run && sourcePaths[index]) {
+        try {
+          const source = resolveWorkspaceFile(workspace, sourcePaths[index]);
+          const current = await readFile(source.path);
+          if (current.equals(Buffer.from(input.bytes))) sourcePath = resolveWorkspaceFile(workspace, await realpath(source.path)).reference;
+        } catch { /* The upload remains a selected byte version; an unverified path is not claimed. */ }
+      }
+      task = run ? await store.addRunAttachment(run.id, { ...input, path: sourcePath }) : await store.addAttachment(ctx.params.taskId, input);
       await capture?.({ ...task, id: task.id + ":" + file.name, title: task.title + " · " + file.name }, "Attached file");
     }
     tasksChanged();
@@ -4461,6 +4512,14 @@ function createRoutes(
       await resolveWorkspace(config, ctx.params.id);
       const store = await taskStore(config);
       const { taskId, attachmentId } = ctx.params;
+      const sessionId = ctx.url.searchParams.get("sessionId");
+      const run = sessionId ? store.runForSession(ctx.params.id, sessionId) : null;
+      if (run?.taskId === taskId && run.inputs.some(file => file.id === attachmentId)) {
+        const { orgId } = await localTaskConnection();
+        if (store.getTask(taskId)?.origin === "intake" && run.orgId !== orgId) throw new ApiError(403, "task_run_account", "Reconnect the account authorized to read this run.");
+        const { file, bytes } = await store.readRunFile(run, attachmentId);
+        return new Response(new Uint8Array(bytes), { headers: { "Content-Type": file.contentType, "X-Content-SHA256": file.sha256 } });
+      }
       const attachment = store.getAttachment(taskId, attachmentId);
       if (!attachment) throw new ApiError(404, "task_attachment_not_found", "That attachment does not exist.");
       let bytes = await store.readAttachment(taskId, attachmentId);

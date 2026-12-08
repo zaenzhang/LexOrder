@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { legalResearchProviders } from "@legalwork/types/legal-research";
+import { isMcpOnlyResearchProvider, officialLegalResearchMcpEntries } from "@/app/legal-research-mcp";
 import type { RegionalResearchSource } from "@legalwork/types/lexorder-resource-catalog";
 import { jurisdictionLabel } from "@legalwork/types/lexorder-multi-jurisdiction";
 import { ExternalLink } from "lucide-react";
@@ -105,7 +106,8 @@ export function ResearchSourcesSection({ client, workspaceId }: { client: Legalw
           const connections = passwords.data?.items.filter(connection => connection.websites.some(site =>
             Boolean(provider && site.providerId === provider.id) || site.url === source.url || site.url === provider?.researchUrl,
           )) ?? [];
-          const connectPath = provider ? "/settings/extensions?connection=" + encodeURIComponent("research:" + provider.id)
+          const mcpEntries = officialLegalResearchMcpEntries.filter(entry => entry.researchProviderId === provider?.id);
+          const connectPath = provider && !isMcpOnlyResearchProvider(provider.id) ? "/settings/extensions?connection=" + encodeURIComponent("research:" + provider.id)
             + "&returnTo=" + encodeURIComponent(location.pathname + location.search) : undefined;
           return <LayoutSectionItem key={source.id}>
           <LayoutSectionItemHeader>
@@ -119,6 +121,10 @@ export function ResearchSourcesSection({ client, workspaceId }: { client: Legalw
               <span>{t("lexorder.research_sources_checked_on", { date: source.verifiedOn })}</span>
             </LayoutSectionItemDescription>
             <LayoutSectionItemHeaderActions>
+              {mcpEntries.map(entry => <Button key={entry.id} type="button" variant="outline" size="sm" nativeButton={false}
+                render={<Link to={"/settings/extensions?connection=" + encodeURIComponent("service:" + entry.id) + "&returnTo=" + encodeURIComponent(location.pathname + location.search)} />}>
+                {entry.name}
+              </Button>)}
               {connectPath && <Button type="button" variant="outline" size="sm" nativeButton={false}
                 aria-label={source.name + "：" + (connections.length ? copy.loginManage : copy.loginSetup)}
                 disabled={!client.canApprove} render={<Link to={connectPath} />}>

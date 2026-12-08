@@ -1,10 +1,15 @@
 import { createHash } from "node:crypto";
+import { spyOn } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 import { z } from "zod";
 import type { WikiTeamRecord } from "@legalwork/types/wiki";
-import { writeEigenweltConnection } from "../eigenwelt-connection-store.js";
+import { closeEigenweltConnectionForTests, writeEigenweltConnection } from "../eigenwelt-connection-store.js";
+import * as runtimeDb from "../runtime-db.js";
+import type { SqliteHandle } from "../runtime-db.js";
+import { closeRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
+import { resetOrgPolicyRuntimeForTests } from "../org-policy.js";
 import type { ServerConfig } from "../types.js";
 import { WIKI_CHUNK_BYTES } from "./team-client.js";
 
@@ -22,6 +27,20 @@ export async function wikiTeamFixture() {
   const previousPlatform = process.env.EIGENWELT_PLATFORM_URL;
   const previousRuntime = process.env.LEGALWORK_RUNTIME_DB;
   delete process.env.LEGALWORK_RUNTIME_DB;
+  const configs: ServerConfig[] = [];
+  const handles = new Set<SqliteHandle>(), openSqlite = runtimeDb.openSqlite;
+  const sqlite = spyOn(runtimeDb, "openSqlite").mockImplementation(async path => {
+    const database = await openSqlite(path);
+    const localPath = relative(root, path);
+    if (localPath === ".." || localPath.startsWith(`..${sep}`) || localPath === path) return database;
+    let closed = false;
+    const handle: SqliteHandle = { ...database, close: () => {
+      if (closed) return;
+      database.close(); closed = true; handles.delete(handle);
+    } };
+    handles.add(handle);
+    return handle;
+  });
   const wikis = new Map<string, Remote>(), blobs = new Map<string, Blob>();
   const identities = new Map<string, { userId: string; orgId: string }>();
   const revoked = new Set<string>();
@@ -127,10 +146,28 @@ export async function wikiTeamFixture() {
     const config: ServerConfig = { host: "127.0.0.1", port: 0, token: "client", hostToken: "host", configPath: join(directory, "server.json"), approval: { mode: "auto", timeoutMs: 1000 }, corsOrigins: ["*"], workspaces: [], authorizedRoots: [], readOnly: false, startedAt: Date.now(), tokenSource: "cli", hostTokenSource: "cli", logFormat: "pretty", logRequests: false };
     const token = `token-${copyIndex}`;
     identities.set(token, { userId, orgId });
+    configs.push(config);
     await writeEigenweltConnection(config, { account: { userId, userName: userId, userEmail: `${userId}@example.test`, orgId, orgName: orgId }, platformToken: token, platformURL: server.url.origin, dataAccess: { url: server.url.origin, token, expiresAt: Date.now() + 3_600_000 } });
     return { directory, config, token, userId, orgId };
   }
   return { root, wikis, blobs, identities, revoked, requests, control, account, origin: server.url.origin,
-    async close() { server.stop(true); if (previousPlatform === undefined) delete process.env.EIGENWELT_PLATFORM_URL; else process.env.EIGENWELT_PLATFORM_URL = previousPlatform; if (previousRuntime === undefined) delete process.env.LEGALWORK_RUNTIME_DB; else process.env.LEGALWORK_RUNTIME_DB = previousRuntime; await rm(root, { recursive: true, force: true }); },
+    async close() {
+      try {
+        await server.stop(true);
+        for (const config of configs) {
+          await closeRuntimeOpencodeConfig(config);
+          await resetOrgPolicyRuntimeForTests(config);
+          await closeEigenweltConnectionForTests(config);
+        }
+        for (const handle of handles) handle.close();
+      } finally {
+        sqlite.mockRestore(); sqlite.mockClear();
+        if (previousPlatform === undefined) delete process.env.EIGENWELT_PLATFORM_URL; else process.env.EIGENWELT_PLATFORM_URL = previousPlatform;
+        if (previousRuntime === undefined) delete process.env.LEGALWORK_RUNTIME_DB; else process.env.LEGALWORK_RUNTIME_DB = previousRuntime;
+      }
+      // Bun close_v2 releases retained cached statements when collected.
+      Bun.gc(true);
+      await rm(root, { recursive: true, force: true });
+    },
   };
 }

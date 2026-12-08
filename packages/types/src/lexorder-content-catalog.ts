@@ -1,7 +1,11 @@
 import { z } from "zod";
+import { ContentApplicabilitySchema } from "./content-applicability.js";
 
 export const LexorderContentScopeSchema = z.enum(["global", "project"]);
 export const LexorderSkillCatalogEntrySchema = z.object({
+  tags: z.array(z.string()).optional(),
+  applicability: ContentApplicabilitySchema.optional(),
+  contentDigest: z.string().optional(),
   name: z.string(), title: z.string(), description: z.string(),
   kind: z.enum(["skill", "workflow"]), version: z.string(),
   state: z.enum(["available", "installed", "update-available", "modified", "legacy"]),

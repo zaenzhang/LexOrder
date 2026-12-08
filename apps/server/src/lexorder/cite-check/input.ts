@@ -11,6 +11,7 @@ import {
 
 export type CiteCheckWorkspace = WorkspaceRoots & { id: string };
 export type PreparedCiteCheckInput = {
+  bytes: Uint8Array;
   kind: "text" | "docx";
   extraction: { text: string } | { docx: Uint8Array };
   snapshot: CiteCheckInputSnapshot;
@@ -75,5 +76,5 @@ export async function prepareCiteCheckInput(
   const snapshot: CiteCheckInputSnapshot = {
     schemaVersion: 1, workspaceId: workspace.id, sessionId, kind, sha256, byteLength: bytes.byteLength, source,
   };
-  return { kind, extraction: text === undefined ? { docx: bytes } : { text }, snapshot };
+  return { kind, bytes, extraction: text === undefined ? { docx: bytes } : { text }, snapshot };
 }

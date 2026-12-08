@@ -26,7 +26,28 @@ Removing a connection can take a moment. **Removing…** and a spinner remain vi
 
 ## Mainland matter services
 
-The existing catalogue includes **Communication → 邮箱账号** for IMAP/SMTP accounts and **飞书 / 钉钉 / 企业微信 → 群提醒 / 企业应用** for group Webhooks and enterprise-app credentials. **Legal databases → 北大法宝 / 威科先行 / 元典智库** uses the same saved login record as **Wiki → 法律资料**. Returning from the source action preserves its scope and filters; saved credentials do not verify full-text access.
+The existing catalogue includes **Communication → 邮箱账号** for IMAP/SMTP accounts and **飞书 / 钉钉 / 企业微信 → 群提醒 / 企业应用** for group Webhooks and enterprise-app credentials. These services use their original provider icons. **Legal databases** offers official MCP connections for 北大法宝, 威科先行 and 元典. Their website-login entries, and the beck-online website-login entry, are removed from the catalogue and onboarding. **Wiki → 法律资料** links directly to the corresponding MCP entry and preserves the resource scope and filters on return.
+
+### Sync one saved item or import group messages
+
+1. Open a matter's **Calendar** and open the saved deadline or hearing you want to send. Save any calendar edits before continuing.
+2. Choose **Sync this item** (**同步这一项**) and select **Feishu**, **DingTalk** or **WeCom**. If setup is needed, choose **Configure enterprise app**, complete the same form used under **Settings > Integrations > Communication > provider > Enterprise app**, then choose **Return to sync and refresh settings**. Saving configuration sends no calendar item.
+3. Choose **Preview this item**. Lexorder reloads the settings and checks the original saved item version. If the item changed, close and reopen it in Calendar before continuing. The preview is restricted to that item; it cannot switch to another matter's item.
+4. Check the recipient, operator or calendar, date, time zone and destination domain. Choose **确认同步这一项** to send the selected operation, or **返回** to return without sending. The result appears beside the original calendar item. For an uncertain result, check the platform record before linking its ID or retrying.
+
+Only saved, active deadlines and supported hearings within the next 30 days are eligible. Feishu and DingTalk support their configured task and calendar operations; WeCom supports calendar operations. Previewing never writes to the platform. Calendar synchronization does not recalculate legal deadlines or upload case files.
+
+For Feishu group messages, open **Files > Import materials > Connected apps** (**文件 → 导入材料 → 已连接的应用**). Only configured apps with supported message-reading capability appear. Read and review a page before choosing **将当前页存入案件材料**; then use **打开文字记录** or **打开来源文件** to inspect the saved files. Changing pages does not save the previous page. DingTalk and WeCom do not provide group-history reading through the currently connected enterprise-app adapters. This import screen contains no task, calendar or message-send action.
+
+### Official Chinese legal research MCP services
+
+1. Open **Settings > Integrations > Legal databases** and select **北大法宝 · 法规检索 MCP**, **北大法宝 · 案例检索 MCP**, **威科先行 · 综合法律 MCP**, **元典 · 法律法规 MCP** or **元典 · 案例文书 MCP**.
+2. Choose **Connect**. PKULaw and YuanDian require the provider's MCP access token or API key. Enter it in **API token**. Wolters Kluwer uses its official OAuth sign-in through the existing MCP connection flow.
+3. Check the resulting connection status before asking the assistant to use the service. If connection fails, the setup dialog remains open for correction or cancellation. Use **Open setup guide** for the provider's current credential and entitlement requirements.
+
+Website subscriptions and saved browser passwords do not authorize an MCP connection. MCP tools, query quotas and full-text access depend on the provider and your account. Queries are sent to the connected provider when its tools are used; switching the content-library jurisdiction does not sign in or make a query. Existing saved credentials are not deleted by removing these catalogue entries. No official beck-online MCP preset is offered without a verified provider source.
+
+Provider setup: [PKULaw](https://mcp.pkulaw.com/docs?doc=mcp-integration), [Wolters Kluwer](https://mcp.wkinfo.com.cn/docs), [YuanDian](https://open.chineselaw.com/mcp-config/).
 
 **快递查询 → 快递鸟 / 快递 100** and **涉诉查询 → 元典开放平台** save and clear each vendor's credentials independently. Saving a key does not grant automatic queries: choose matters under **允许自动查询的案件** and use **保存本服务的案件授权** for 快递鸟 or 元典. 快递 100 supports manual queries only. **案件同步 → 律所 OA** holds connection settings; associations, conflicts and sync records are handled in Back Office. See [delivery tracking](../user-guide-zh/08-sms-service.md), [matter monitoring](../user-guide-zh/09-ledger-watch.md) and [OA](../user-guide-zh/21-oa.md).
 
@@ -70,13 +91,13 @@ Results include original RIS source links, retrieval times and version informati
 
 ## Research databases
 
-The **Save logins for the in-app browser** welcome screen lets you save your own accounts for common legal research websites, including beck-online, juris, Lexis and Westlaw. Use these logins to stay signed in in the in-app browser. The Saved browser login entries are shortcuts for your saved browser logins. Country suggestions cover the EU, UK and US. They are a starting list, not a guarantee that your subscription covers a particular matter or jurisdiction.
+The **Save logins for the in-app browser** welcome screen lets you save your own accounts for the remaining legal research websites, including juris, Lexis and Westlaw. Use these logins to stay signed in in the in-app browser. The Saved browser login entries are shortcuts for your saved browser logins. Country suggestions cover the EU, UK and US. They are a starting list, not a guarantee that your subscription covers a particular matter or jurisdiction.
 
-1. Open **Settings > Integrations > Legal databases**. Search for your provider, including **beck-online**, **juris**, **Libra**, **Lexis** or **Westlaw**.
+1. Open **Settings > Integrations > Legal databases**. Search for your provider, including **juris**, **Libra**, **Lexis** or **Westlaw**.
 2. Select the website and choose **Save login**. Give the login a name, enter your username and password, then choose **Save login**. If the provider has no preset sign-in address, enter its current sign-in website.
 3. For any other website, choose **Add > Saved browser login** and enter its website and sign-in URL as well as your account details. Give each login a name so you can distinguish multiple accounts.
 4. Find the saved login under **Installed**. Open it and choose **Manage** to rename it, change credentials or add websites. Leave the password blank to keep the saved password. **Save another login** saves a separate named account. The website detail page lists these under **Your saved logins**. Removing a saved login also removes all website destinations linked to that login.
-5. Ask, for example, “Open beck-online so I can research my legal question.” Complete any MFA, CAPTCHA or institutional sign-in in the visible browser when requested. Saving a login does not verify your subscription or sign-in.
+5. Ask, for example, “Open juris so I can research my legal question.” Complete any MFA, CAPTCHA or institutional sign-in in the visible browser when requested. Saving a login does not verify your subscription or sign-in.
 
 The welcome screen offers country suggestions and lets you save logins for several websites. All these paths use the same saved logins across projects.
 
@@ -129,6 +150,8 @@ For a new Microsoft connection, open **Settings > Integrations**, use **Communic
 Connecting a calendar service lets the assistant use that service's available tools. It does not automatically import those events into Lexorder's project Calendar. Connecting a drive does not establish mail access. Check the individual connector's status and granted permissions.
 
 ## Browser and Computer Use
+
+**This app actions** (中文：**本应用操作**) lets the assistant inspect and operate this Lexorder app, including opening settings, switching chats and entering text. Find it under **Research & productivity**. It uses the original blue flower brand icon; its internal connection identity remains unchanged.
 
 You can browse websites while a connected project drive is unavailable. Reconnect that drive before downloading into its project folder. For local projects, the browser can also open files in the connected document folder and local project support folder. A separately connected server does not grant access to files on your computer.
 

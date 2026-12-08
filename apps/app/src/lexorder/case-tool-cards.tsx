@@ -4,11 +4,11 @@ import { TaskSuggestionCard } from "@/components/chat/task-suggestion-card";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/react-app/design-system/surface";
 import { t } from "@/i18n";
-import { caseTools, caseToolOrigin, requestCaseTool, type CaseTool, type CaseToolContext } from "./case-tools";
+import { caseTools, caseToolCardsId, caseToolOrigin, requestCaseTool, type CaseTool, type CaseToolContext } from "./case-tools";
 import "./case-tool-cards.css";
 
 export function CaseToolCards({ context, directory = false, children }: { context: CaseToolContext; directory?: boolean; children?: ReactNode }) {
-  const id = `case-tools-${encodeURIComponent(JSON.stringify([directory ? "directory" : context.sessionId ? "session" : "home", context.projectId ?? context.workspaceId ?? "choose", context.sessionId ?? ""]))}`;
+  const id = caseToolCardsId(context, directory);
   const list = useRef<HTMLDivElement>(null);
   const render = (tool: typeof caseTools[number]) => <TaskSuggestionCard key={tool.id} id={`${id}-${tool.id}`}
     title={tool.title} description={tool.description} kind={tool.kind}
@@ -20,7 +20,9 @@ export function CaseToolCards({ context, directory = false, children }: { contex
       { title: "送达与期限", ids: ["sms"] },
     ].map(group => <section key={group.title} className="space-y-3">
       <SectionHeading title={group.title} />
-      <div className="case-tool-grid">{caseTools.filter(tool => group.ids.includes(tool.id)).map(render)}</div>
+      <div className="case-tool-grid">{group.title === "起草与核对" && <TaskSuggestionCard id={`${id}-review`} title={t("task_suggestions.grid_title")}
+        description={t("task_suggestions.grid_desc")} kind="grid" onClick={() => requestCaseTool("review", context, caseToolOrigin(`${id}-review`))} />}
+        {caseTools.filter(tool => group.ids.includes(tool.id)).map(render)}</div>
     </section>)}
   </div>;
   return <section className="@container min-w-0 space-y-3" aria-label={t("task_suggestions.label")}>
@@ -34,7 +36,7 @@ export function CaseToolCards({ context, directory = false, children }: { contex
         </Button>)}
       </div>
     </div>
-    <div ref={list} id={id} className="case-tool-carousel">{caseTools.map(render)}{children}</div>
+    <div ref={list} id={id} className="case-tool-carousel">{children}{caseTools.map(render)}</div>
   </section>;
 }
 

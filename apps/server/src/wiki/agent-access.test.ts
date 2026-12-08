@@ -283,15 +283,21 @@ test("evidence job polling and Markdown drafts retain the originating case", asy
   config.workspaces.push({ id: "other", name: "Other", path: other, preset: "starter", workspaceType: "local" });
   await grantWikiAgentSession(config, { sessionId: "session-1", directory: root, scope: "collaborator" });
   for (const [route, method] of [["evidence/export", "POST"], ["evidence/export", "GET"],
-    ["evidence/export/job-1", "GET"], ["document-markdown", "POST"]]) {
+    ["evidence/export/job-1", "GET"], ["document-markdown", "POST"],
+    ["jurisdiction-resources", "GET"], ["resource-catalog", "GET"], ["research-sources", "GET"], ["statutes/get", "POST"], ["statutes/verify", "POST"]]) {
     const make = (workspaceId: string) => request(`/lexorder/workspaces/${workspaceId}/${route}`, { method });
     expect(await authenticateWikiAgentRequest(config, make("project"))).toMatchObject({
       sessionId: "session-1", actor: { scope: "collaborator" },
     });
     await expect(authenticateWikiAgentRequest(config, make("other"))).rejects.toMatchObject({ code: "wiki_agent_workspace_denied" });
   }
-  for (const [route, method] of [["evidence/export/job-1", "POST"], ["document-markdown", "GET"]]) {
+  for (const [route, method] of [["evidence/export/job-1", "POST"], ["document-markdown", "GET"],
+    ["research-sources", "POST"], ["jurisdiction-resources", "PUT"], ["statutes/get", "GET"], ["statutes/verify", "PUT"]]) {
     await expect(authenticateWikiAgentRequest(config, request(`/lexorder/workspaces/project/${route}`, { method })))
+      .rejects.toMatchObject({ code: "wiki_agent_endpoint_denied" });
+  }
+  for (const [path, method] of [["/lexorder/research-sources", "GET"], ["/lexorder/statutes/get", "POST"], ["/lexorder/statutes/verify", "POST"]]) {
+    await expect(authenticateWikiAgentRequest(config, request(path, { method })))
       .rejects.toMatchObject({ code: "wiki_agent_endpoint_denied" });
   }
 });

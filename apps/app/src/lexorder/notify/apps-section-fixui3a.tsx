@@ -4,6 +4,7 @@ import type { NotifyPlatform } from "@legalwork/types/lexorder-notify";
 import type { AppChannelView, AppSyncItemResult, AppItemSyncInput } from "@legalwork/types/lexorder-im-apps";
 import type { LegalworkServerClient, LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
+import { ServiceBrandIcon } from "@/react-app/design-system/service-brand-icon";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -16,6 +17,7 @@ import {
 } from "./apps-client";
 import { appMessageDisplayText, appMessageTypeName, useMatterAppState, type MatterAppState } from "./apps-state-fixui3a";
 import { SingleMatterSyncDialog } from "./single-sync-dialog";
+import { calendarSyncCopy } from "./calendar-sync-copy";
 
 // The existing settings form has no affected lifecycle; reuse it unchanged.
 export { NotifyAppsSection } from "./apps-section";
@@ -50,7 +52,7 @@ function formattedTime(value: string | null): string {
   return Number.isFinite(date.getTime()) ? `${displayTime.format(date)}（北京时间）` : "时间未提供";
 }
 
-function SyncResultRow({ item, busy, onResolve }: {
+export function SyncResultRow({ item, busy, onResolve }: {
   item: AppSyncItemResult; busy: boolean; onResolve: (item: AppSyncItemResult, remoteId: string | null) => Promise<void>;
 }) {
   const id = useId();
@@ -87,9 +89,10 @@ type MatterAppsProps = {
   client: LegalworkServerClient;
   workspaceId: string;
   onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry) => void;
+  mode?: "messages";
 };
 
-function MatterAppChannel({ client, workspaceId, channel, revision, onRefresh, onOpenFile }: MatterAppsProps & {
+function MatterAppChannel({ client, workspaceId, channel, revision, onRefresh, onOpenFile, mode }: MatterAppsProps & {
   channel: AppChannelView; revision: number; onRefresh: () => Promise<void>;
 }) {
   const id = useId();
@@ -181,7 +184,7 @@ function MatterAppChannel({ client, workspaceId, channel, revision, onRefresh, o
   const openFile = (path: string) => onOpenFile({ kind: "file", name: path.split("/").at(-1) ?? path, path });
 
   return <LayoutSection>
-    <LayoutSectionItem className="min-w-0 wrap-anywhere">
+    {mode !== "messages" && <LayoutSectionItem className="min-w-0 wrap-anywhere">
       <LayoutSectionItemHeader>
         <LayoutSectionItemTitle>{notifyAppsText("lexorder.im_apps.matter_sync_title", { platform: platformNames[channel.platform] })}</LayoutSectionItemTitle>
         <LayoutSectionItemDescription>同步今天至未来 30 天内已登记的期限和开庭。仅有日期的期限按原记录时区当天零时至次日零时建立日程，未提供时区时使用北京时间；不会重新计算法律期限。</LayoutSectionItemDescription>
@@ -211,7 +214,7 @@ function MatterAppChannel({ client, workspaceId, channel, revision, onRefresh, o
         {syncResult.items.map(item => <SyncResultRow key={`${item.sourceId}:${item.operation}`} item={item} busy={request.busy} onResolve={resolve} />)}
         {syncResult.notes.map((note, index) => <p key={index} className="text-sm text-[var(--lw-text-secondary)]">{note}</p>)}
       </div>}
-    </LayoutSectionItem>
+    </LayoutSectionItem>}
     {channel.capabilities.readGroupMessages.supported && <LayoutSectionItem className="min-w-0 wrap-anywhere">
       <LayoutSectionItemHeader>
         <LayoutSectionItemTitle>{notifyAppsText("lexorder.im_apps.read_title")}</LayoutSectionItemTitle>
@@ -280,23 +283,27 @@ function MatterAppChannel({ client, workspaceId, channel, revision, onRefresh, o
   </LayoutSection>;
 }
 
-function MatterApps({ client, workspaceId, onOpenFile }: MatterAppsProps) {
+function MatterApps({ client, workspaceId, onOpenFile, mode }: MatterAppsProps) {
+  const copy = calendarSyncCopy();
   const id = useId();
   const [platform, setPlatform] = useState<NotifyPlatform>("feishu");
   const query = useQuery({ queryKey: notifyAppsSettingsKey(client), queryFn: ({ signal }) => getNotifyAppsSettings(client, signal) });
   const view = query.data;
+  const channels = view?.channels.filter(channel => mode !== "messages" || channel.configured && channel.capabilities.readGroupMessages.supported) ?? [];
+  const selectedPlatform = channels.some(channel => channel.platform === platform) ? platform : channels[0]?.platform;
   return <LayoutSection>
-    <LayoutSectionHeader><LayoutSectionTitle>{notifyAppsText("lexorder.im_apps.matter_title")}</LayoutSectionTitle>
-      <LayoutSectionDescription>选择已配置的平台，在本案中手动同步或将可读取的群消息存入材料。</LayoutSectionDescription></LayoutSectionHeader>
+    <LayoutSectionHeader><LayoutSectionTitle>{mode === "messages" ? copy.messagesTitle : notifyAppsText("lexorder.im_apps.matter_title")}</LayoutSectionTitle>
+      <LayoutSectionDescription>{mode === "messages" ? copy.messagesDescription : "选择已配置的平台，在本案中手动同步或将可读取的群消息存入材料。"}</LayoutSectionDescription></LayoutSectionHeader>
     <div className="flex flex-wrap gap-2" role="group" aria-label="选择自建应用平台">
-      {platforms.map(item => <Button key={item} type="button" variant="choice" aria-pressed={platform === item}
-        aria-controls={`${id}-${item}`} onClick={() => setPlatform(item)}>{platformNames[item]}</Button>)}
+      {platforms.filter(item => mode !== "messages" || channels.some(channel => channel.platform === item)).map(item => <Button key={item} type="button" variant="choice" aria-pressed={selectedPlatform === item}
+        aria-controls={`${id}-${item}`} onClick={() => setPlatform(item)}><ServiceBrandIcon service={item} className="size-4" />{platformNames[item]}</Button>)}
     </div>
     {query.isPending && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在读取应用设置…</p>}
     {query.isError && <div className="space-y-2"><p role="alert" className="wrap-anywhere text-sm text-destructive">{notifyAppsRequestError(query.error)}</p>
       <Button type="button" variant="outline" onClick={() => void query.refetch()}>{notifyAppsText("lexorder.im_apps.reload")}</Button></div>}
-    {view?.channels.map(channel => <div key={channel.platform} id={`${id}-${channel.platform}`} hidden={platform !== channel.platform}>
-      <MatterAppChannel client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} channel={channel}
+    {view && !channels.length && <p role="status" className="text-sm text-muted-foreground">{copy.noMessageSources}</p>}
+    {view && channels.map(channel => <div key={channel.platform} id={`${id}-${channel.platform}`} hidden={selectedPlatform !== channel.platform}>
+      <MatterAppChannel client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} channel={channel} mode={mode}
         revision={view.revision} onRefresh={async () => { await query.refetch(); }} />
     </div>)}
   </LayoutSection>;

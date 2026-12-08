@@ -19,6 +19,7 @@ import type { StorageFileSource } from "./storage-file-tab";
 import { wikiPanelTab, type WikiPanelTab } from "../../wiki/wiki-tabs";
 import { isLoopbackLegalworkServerUrl } from "@/app/lib/legalwork-server";
 import { storageFileSourceSchema, storageFileTab } from "./storage-file-tab";
+import { TaskRunFileSourceSchema, type TaskRunFileSource } from "@legalwork/types/task-runs";
 import { MAX_DOCUMENT_PANES, legacyLayout, legacyLayoutSizes, layoutLeaves, findLayoutNode, pruneLayout, reconcileLayoutSizes, restoreLayout, splitLayout, type DocumentDropEdge, type DocumentLayoutNode } from "./document-layout";
 
 import { automaticTabDestination, DEFAULT_WORKSPACE_OPENING, MIN_AUTO_SPLIT_WIDTH, restoreWorkspaceOpening, type WorkspaceOpening } from "./workspace-opening";
@@ -66,6 +67,7 @@ export type ArtifactPanelTab = {
   preview: OpenTargetPreview;
   sourceSessionId?: string;
   wikiSource?: WikiSuggestionSource;
+  taskRunSource?: TaskRunFileSource;
   wikiSuggestion?: { workspaceId: string; id: string };
   sourceProject?: ProjectFileSource;
   // Workspace-relative path for tabs opened directly from the workspace file
@@ -136,6 +138,10 @@ function restoredTab(value: unknown): PanelTab | null {
   if (value.type === "artifact" && value.wikiSource && typeof value.label === "string" && typeof value.value === "string") {
     const source = WikiSuggestionSourceSchema.safeParse(value.wikiSource);
     return source.success ? { id: value.id, type: "artifact", label: value.label, value: value.value, preview: classifyOpenTarget(value.label, "file"), wikiSource: source.data } : null;
+  }
+  if (value.type === "artifact" && value.taskRunSource && typeof value.label === "string" && typeof value.value === "string") {
+    const source = TaskRunFileSourceSchema.safeParse(value.taskRunSource);
+    return source.success ? { id: value.id, type: "artifact", label: value.label, value: value.value, preview: classifyOpenTarget(value.label, "file"), taskRunSource: source.data } : null;
   }
   if (value.type === "artifact" && value.sourceProject) {
     const source = projectFileSourceSchema.safeParse(value.sourceProject);
@@ -278,8 +284,8 @@ export function samePanelTab(scope: string, tab: PanelTab, other: PanelTab) {
   const projectId = scope.startsWith("workspace:") ? scope.slice(10) : undefined;
   const identity = (entry: ArtifactPanelTab) => ({
     project: entry.sourceProject?.projectId ?? projectId,
-    workspace: entry.sourceProject?.workspaceId ?? entry.storage?.workspaceId,
-    connection: entry.sourceProject?.connectionId ?? entry.storage?.root.id,
+    workspace: entry.taskRunSource?.workspaceId ?? entry.sourceProject?.workspaceId ?? entry.storage?.workspaceId,
+    connection: entry.taskRunSource?.credentialScope ?? entry.sourceProject?.connectionId ?? entry.storage?.root.id,
     path: entry.sourceProject?.path ?? entry.storage?.file.path ?? entry.value,
   });
   const a = identity(tab), b = identity(other);
@@ -870,7 +876,7 @@ export const createPanelTabStore = (storage?: () => StateStorage) => create<Pane
                 // Restore original workspace files, not downloaded credentials,
                 // cached storage working copies or ephemeral evidence viewers.
                 if (tab.type === "artifact" && tab.value && !tab.storage && !tab.searchSources && !tab.reviewCitation && !tab.reviewRecognition)
-                  return [{ id: tab.id, type: tab.type, label: tab.label, value: tab.value, ...(tab.wikiSuggestion ? { wikiSuggestion: tab.wikiSuggestion } : {}), ...(tab.wikiSource ? { wikiSource: tab.wikiSource } : {}) }];
+                  return [{ id: tab.id, type: tab.type, label: tab.label, value: tab.value, ...(tab.wikiSuggestion ? { wikiSuggestion: tab.wikiSuggestion } : {}), ...(tab.wikiSource ? { wikiSource: tab.wikiSource } : {}), ...(tab.taskRunSource ? { taskRunSource: tab.taskRunSource } : {}) }];
                 return [];
               });
 

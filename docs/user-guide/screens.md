@@ -34,10 +34,12 @@ Use this map when you know what you want to do but not where to start. The assis
 | Project Home > deadlines, delivery and matter feed; 办案工具 > drafting and SMS | Calculate and confirm candidates, create saved drafts, review messages and inspect recorded changes | [Mainland matter tools](lexorder-mainland.md), [Matter tools](case-tools.md) |
 | 办案工具 / chat tool menu > 核对文书引文; Review library > Import pack | Verify session citations and import reusable review prompts | [Mainland matter tools](lexorder-mainland.md) |
 | 办案工具 / chat tool menu > 核对文书引文 > Open citation workbench | Compare saved document text, record lawyer assessments and notes, and export Word or Excel checklists | [Citation workbench](16-engine-workbench.md) |
-| Navigation rail > SMS inbox / matter ledger / Today | Review message imports, matter fields and current deadlines or changes | [Mainland matter tools](lexorder-mainland.md) |
+| Back Office > More > Case ledger | Browse and filter project records, import CSV or Excel, and export the filtered ledger | [Mainland matter tools](lexorder-mainland.md) |
 | Create project > Template | Choose which quick actions and project details are available | [Projects](projects-sharing.md) |
 | Project Home / Create project > Customize fields | Edit field names, types, quick actions and record selection rules | [Projects](projects-sharing.md) |
 | Project Files | Local files and linked storage, with import and document panels | [Files](files-documents.md), [Storage](connected-storage.md) |
+| Project > Fees and invoices | Review fee arrangements, receivables, invoice records and payments; return to the original finance-ledger filters | [Matter billing](lexorder-mainland.md) |
+| Project Files > Import materials | Preserve chat records, screenshots, email and permitted connected-app messages in this matter | [Files](files-documents.md) |
 | Project Chats | Conversations belonging to one project | [Chats](workspaces-chats.md) |
 | Tasks / Inbox and Project Tasks | Work with an owner, status, due date and attachments | [Tasks](tasks-intake.md) |
 | Calendar and Project Calendar | See tasks, deadlines and connected events; scroll through weeks and read event details | [Calendar](calendar.md) |
@@ -80,7 +82,7 @@ Opening a project or changing a filter can reveal items hidden in an aggregate l
 | AI Providers → 下载与离线导入; Privacy → 数据去向; Billing settings → Firm billing and payment account | Select model file sources, inspect destinations and manage firm billing details | [Settings](settings-privacy.md) |
 | Integrations → 案件同步 → 律所 OA; Back Office → More → 律所 OA 案件同步 | Configure the connection in Integrations; associate matters, sync, resolve conflicts and inspect records in Back Office; 返回原位置 restores the original page | [OA](../user-guide-zh/21-oa.md) |
 | Integrations → Communication → 飞书 / 钉钉 / 企业微信 → 企业应用 | Save the platform's supported settings and test its token connection | [IM custom apps](../user-guide-zh/22-im-apps.md) |
-| Project Home → 企业自建应用 → 选择事项同步 | Select one registered item, write type and target, then 确认同步这一项; inspect results or import a selected page of group messages | [First sync and recovery](../user-guide-zh/24-im-apps-connected.md) |
+| Calendar > registered item > Sync this item | Configure the connected app, review the current item and target, then explicitly confirm this one sync | [First sync and recovery](../user-guide-zh/24-im-apps-connected.md) |
 | Secrets → Lexorder engine; Advanced → Enable Lexorder engine | Inspect installation, configuration, connection and query status; control manual enable/disable in Advanced | [Engine](../user-guide-zh/16-engine-workbench.md) |
 | Integrations → 快递查询 → 快递鸟 / 快递 100; 涉诉查询 → 元典开放平台 | Manage each vendor independently; separately save matter grants for automatic 快递鸟 or 元典 queries; 快递 100 is manual only | [Tracking](../user-guide-zh/08-sms-service.md), [Monitoring](../user-guide-zh/09-ledger-watch.md) |
 | Secrets | How do I save browser passwords, use automatic filling and apply environment changes? | [Settings](settings-privacy.md) |

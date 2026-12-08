@@ -6,7 +6,7 @@ import {
 } from "@/lexorder/drafting/drafting-client";
 import { DraftFields, initialFormValues, missingFieldLabels, newDraftId, serializeFormValues, type FormValues } from "./draft-fields";
 import {
-  CatalogError, ChoiceField, DocumentResultSummary, panelError, useDraftingCatalog, usePanelLifetime,
+  CatalogError, ChoiceField, DocumentResultSummary, panelError, useDraftingCatalog, usePanelLifetime, useRefreshChangedCatalog,
 } from "./panel-shared";
 
 export type TemplatePanelProps = {
@@ -31,16 +31,17 @@ function TemplatePanelScope(props: TemplatePanelProps) {
       </Button>
     </div>;
   }
-  return <TemplateForm {...props} catalog={catalog.data} />;
+  return <TemplateForm key={catalog.data.resourceVersion} {...props} catalog={catalog.data} />;
 }
 
 function TemplateForm({ client, workspaceId, onOpenDocument, catalog }: TemplatePanelProps & { catalog: DraftingCatalog }) {
   const alive = usePanelLifetime();
+  const refreshChangedCatalog = useRefreshChangedCatalog(client, workspaceId);
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [styleId, setStyleId] = useState(catalog.styles.find(style => style.id === "court-common")?.id ?? catalog.styles[0]?.id ?? null);
   const [forms, setForms] = useState<Record<string, FormValues>>(() => {
     const initial: Record<string, FormValues> = {};
-    for (const template of catalog.templates) initial[template.id] = initialFormValues(template.fields, template.prefill);
+    for (const template of catalog.templates) initial[template.version ?? template.id] = initialFormValues(template.fields, template.prefill);
     return initial;
   });
   const [operation, setOperation] = useState<"generating" | "opening" | null>(null);
@@ -51,10 +52,11 @@ function TemplateForm({ client, workspaceId, onOpenDocument, catalog }: Template
   const [openError, setOpenError] = useState<string | null>(null);
   const template = catalog.templates.find(item => item.id === templateId);
   const style = catalog.styles.find(item => item.id === styleId);
-  const values = template ? forms[template.id] ?? {} : {};
+  const values = template ? forms[template.version ?? template.id] ?? initialFormValues(template.fields, template.prefill) : {};
   const missing = template ? missingFieldLabels(template.fields, values) : [];
   const draft = template && style
-    ? { templateId: template.id, styleId: style.id, fields: serializeFormValues(values) }
+    ? { templateId: template.id, templateVersion: template.version, styleId: style.id, styleVersion: style.version,
+      fields: serializeFormValues(values), resourceVersion: catalog.resourceVersion }
     : null;
   const fingerprint = draft ? JSON.stringify(draft) : null;
   const alreadyGenerated = generated !== null && generated.fingerprint === fingerprint;
@@ -90,6 +92,7 @@ function TemplateForm({ client, workspaceId, onOpenDocument, catalog }: Template
     } catch (failure) {
       // A transport retry keeps its ID. A reported input/file conflict needs a new attempt.
       if (failure instanceof LegalworkServerError && failure.status === 409) attempt.current = null;
+      refreshChangedCatalog(failure);
       if (alive.current) setError(panelError(failure, "生成失败，请检查本地服务连接后重试。"));
     } finally {
       busy.current = false;
@@ -112,8 +115,8 @@ function TemplateForm({ client, workspaceId, onOpenDocument, catalog }: Template
           options={catalog.styles.map(item => ({ value: item.id, label: item.name }))}
           disabled={operation !== null} onChange={setStyleId} />
         {template?.description && <p className="text-sm text-muted-foreground">{template.description}</p>}
-        {template && <DraftFields fields={template.fields} values={values}
-          onChange={next => setForms(current => ({ ...current, [template.id]: next }))} />}
+        {template && <DraftFields key={template.version ?? template.id} fields={template.fields} values={values}
+          onChange={next => setForms(current => ({ ...current, [template.version ?? template.id]: next }))} />}
         {missing.length > 0 && <p className="text-sm text-muted-foreground">还需填写：{missing.join("、")}</p>}
       </fieldset>
       {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}

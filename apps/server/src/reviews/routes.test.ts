@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
@@ -7,15 +7,37 @@ import { z } from "zod";
 import { startServer } from "../server.js";
 import type { ServerConfig } from "../types.js";
 import { CorpusStore } from "../corpus/storage.js";
+import * as runtimeDb from "../runtime-db.js";
+import type { SqliteHandle } from "../runtime-db.js";
+import { closeRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
+import { resetOrgPolicyRuntimeForTests } from "../org-policy.js";
+import { closeEigenweltConnectionForTests } from "../eigenwelt-connection-store.js";
 
 test("review HTTP routes enforce scope, user settings, workspace boundaries and read-only mode", async () => {
   const root = await mkdtemp(join(tmpdir(), "review-routes-")), workspace = join(root, "workspace");
   await mkdir(workspace); await writeFile(join(workspace, "contract.md"), "Assignment needs consent.");
-  const previousDb = process.env.LEGALWORK_RUNTIME_DB; process.env.LEGALWORK_RUNTIME_DB = join(root, "runtime.sqlite");
+  const previousDb = process.env.LEGALWORK_RUNTIME_DB, databasePath = join(root, "runtime.sqlite");
+  process.env.LEGALWORK_RUNTIME_DB = databasePath;
+  // Process-lived assistant stores outlive server.stop(). This fixture owns
+  // this exact database; preserve real queries and release its remaining handles.
+  const handles = new Set<SqliteHandle>(), openSqlite = runtimeDb.openSqlite;
+  const sqlite = spyOn(runtimeDb, "openSqlite").mockImplementation(async path => {
+    const database = await openSqlite(path);
+    if (path !== databasePath) return database;
+    let closed = false;
+    const handle: SqliteHandle = { ...database, close: () => {
+      if (closed) return;
+      database.close(); closed = true; handles.delete(handle);
+    } };
+    handles.add(handle);
+    return handle;
+  });
   const config: ServerConfig = { host: "127.0.0.1", port: 0, token: "test", hostToken: "host", configPath: join(root, "server.json"), approval: { mode: "auto", timeoutMs: 1000 }, corsOrigins: [], workspaces: [{ id: "test", name: "Test", path: workspace, preset: "starter", workspaceType: "local" }], authorizedRoots: [workspace], readOnly: false, startedAt: 0, tokenSource: "cli", hostTokenSource: "cli", logFormat: "pretty", logRequests: false };
-  const server = await startServer(config), base = `http://127.0.0.1:${server.port}`;
-  const call = (path: string, method = "GET", body?: unknown, token = config.token) => fetch(`${base}/workspace/test/reviews${path}`, { method, headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+  let server: Awaited<ReturnType<typeof startServer>> | undefined;
   try {
+    server = await startServer(config);
+    const base = `http://127.0.0.1:${server.port}`;
+    const call = (path: string, method = "GET", body?: unknown, token = config.token) => fetch(`${base}/workspace/test/reviews${path}`, { method, headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
     expect((await call("", "GET", undefined, "wrong")).status).toBe(401);
     const clientToken = config.token;
     expect((await call("", "GET", undefined, "owt_retired_viewer")).status).toBe(401);
@@ -68,6 +90,11 @@ test("review HTTP routes enforce scope, user settings, workspace boundaries and 
     expect(await (await call("/settings")).json()).toMatchObject({ settings: { mode: "llm" } });
     expect(await (await call(`/${request.requestId}`)).json()).toMatchObject({ settings });
     config.readOnly = true;
+    expect((await call("/report-evidence", "POST", { reviews: [{ id: request.requestId, revision: 0 }] }, "wrong")).status).toBe(401);
+    expect((await call("/report-evidence", "POST", { reviews: [] }, clientToken)).status).toBe(400);
+    const reportEvidence = await call("/report-evidence", "POST", { reviews: [{ id: request.requestId, revision: 0 }] }, clientToken);
+    expect(reportEvidence.status).toBe(409); // Read-only access is allowed; this fixture is still an unprocessed draft.
+    expect(await reportEvidence.json()).toMatchObject({ code: "review_not_settled" });
     const wait = await call("/wait", "POST", { reviewIds: [request.requestId], waitSeconds: 0 }, clientToken);
     expect(wait.status).toBe(200); expect(await wait.json()).toMatchObject({ settled: true, reviews: [{ id: request.requestId, status: "draft" }] });
     expect((await call("/wait", "POST", { reviewIds: [request.requestId], waitSeconds: 0, mode: "llm" }, clientToken)).status).toBe(400);
@@ -104,8 +131,21 @@ test("review HTTP routes enforce scope, user settings, workspace boundaries and 
     expect(await (await call(`/${draftId}/rows/query`, "POST", { statuses: ["complete"] }, clientToken)).json()).toMatchObject({ documentIds: [] });
     expect(await (await call(`/${draftId}/rows/query`, "POST", { query: "contract", searchIn: ["answer"] }, clientToken)).json()).toMatchObject({ documentIds: [] });
   } finally {
-    await server.stop();
-    if (previousDb === undefined) delete process.env.LEGALWORK_RUNTIME_DB; else process.env.LEGALWORK_RUNTIME_DB = previousDb;
+    try {
+      await server?.stop();
+      server = undefined;
+      await closeRuntimeOpencodeConfig(config);
+      await resetOrgPolicyRuntimeForTests(config);
+      await closeEigenweltConnectionForTests(config);
+      for (const handle of handles) handle.close();
+      expect(handles.size).toBe(0);
+    } finally {
+      sqlite.mockRestore();
+      sqlite.mockClear();
+      if (previousDb === undefined) delete process.env.LEGALWORK_RUNTIME_DB; else process.env.LEGALWORK_RUNTIME_DB = previousDb;
+    }
+    // Bun's close_v2 connections release retained cached statements on collection.
+    Bun.gc(true);
     await rm(root, { recursive: true, force: true });
   }
 }, 20_000);
