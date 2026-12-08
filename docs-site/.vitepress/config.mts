@@ -4,6 +4,7 @@ import { dirname } from "node:path";
 import { defineConfig } from "vitepress";
 
 const vueDir = dirname(createRequire(import.meta.url).resolve("vue/package.json"));
+const base = process.env.DOCS_BASE ?? "/";
 
 const manualNavigation = JSON.parse(
   readFileSync(new URL("../../docs/user-guide-zh/navigation.json", import.meta.url), "utf8"),
@@ -17,7 +18,8 @@ export default defineConfig({
   srcDir: "../docs/user-guide-zh",
   rewrites: { "README.md": "index.md" },
   cleanUrls: true,
-  base: process.env.DOCS_BASE ?? "/",
+  base,
+  head: [["link", { rel: "icon", type: "image/svg+xml", href: `${base}favicon.svg` }]],
   // Pages live outside this folder, so resolve Vue from here and allow serving the sibling docs folder.
   vite: { resolve: { alias: [
     { find: /^vue\/server-renderer$/, replacement: `${vueDir}/server-renderer` },
