@@ -64,9 +64,19 @@ export function TaskSuggestionCards({ className, providerConnectedCount, onConne
   onSelect: (prompt: string) => void
 }) {
   const workspace = useContext(ChatWorkspaceContext)
+  const promptCards = suggestions(variant ?? workspace).map((suggestion) => {
+    const SupportIcon = variant === "support" ? supportIcons[suggestion.kind] : null;
+    return <motion.div key={suggestion.kind} variants={entrance} className="min-w-0">
+      <TaskSuggestionCard {...suggestion} onClick={() => onSelect(suggestion.prompt)} art={SupportIcon ? (
+        <span className="flex size-full items-center justify-center bg-muted/70">
+          <SupportIcon className="size-7 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+        </span>
+      ) : undefined} />
+    </motion.div>;
+  });
   return (
     <div className={cn("lw-task-suggestions @container", className)}>
-      {caseContext && <CaseToolCards context={caseContext} />}
+      {caseContext && <CaseToolCards context={caseContext}>{promptCards}</CaseToolCards>}
       {providerConnectedCount === 0 ? (
         <motion.div variants={entrance}>
           <Button
@@ -83,21 +93,10 @@ export function TaskSuggestionCards({ className, providerConnectedCount, onConne
           </Button>
         </motion.div>
       ) : null}
-      <motion.p variants={entrance} className="lw-task-suggestions-label">{caseContext ? "通用任务" : t(variant === "support" ? "support.starter_label" : "task_suggestions.label")}</motion.p>
-      <div className="grid min-w-0 grid-cols-1 gap-3 @xl:grid-cols-3">
-        {suggestions(variant ?? workspace).map((suggestion) => {
-          const SupportIcon = variant === "support" ? supportIcons[suggestion.kind] : null;
-          return (
-            <motion.div key={suggestion.kind} variants={entrance} className="min-w-0">
-              <TaskSuggestionCard {...suggestion} onClick={() => onSelect(suggestion.prompt)} art={SupportIcon ? (
-                    <span className="flex size-full items-center justify-center bg-muted/70">
-                      <SupportIcon className="size-7 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-                    </span>
-                  ) : undefined} />
-            </motion.div>
-          );
-        })}
-      </div>
+      {!caseContext && <>
+        <motion.p variants={entrance} className="lw-task-suggestions-label">{t(variant === "support" ? "support.starter_label" : "task_suggestions.label")}</motion.p>
+        <div className="grid min-w-0 grid-cols-1 gap-3 @xl:grid-cols-3">{promptCards}</div>
+      </>}
     </div>
   )
 }

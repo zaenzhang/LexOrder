@@ -2,10 +2,9 @@
 .case-tool-carousel > * { min-width:0; scroll-snap-align:start; }
 .case-tool-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--lw-space-3); }
 @container (min-width:560px) {
-  .case-tool-carousel { grid-auto-columns:calc((100% - var(--lw-space-3)) / 2); }
+  .case-tool-carousel { grid-auto-columns:calc((100% - var(--lw-space-3) * 2) / 3); }
   .case-tool-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @container (min-width:800px) {
-  .case-tool-carousel { grid-auto-columns:calc((100% - var(--lw-space-3) * 2) / 3); }
   .case-tool-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
