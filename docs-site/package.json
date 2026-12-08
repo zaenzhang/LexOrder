@@ -2,6 +2,7 @@
   "name": "lexorder-docs-site",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@11.4.0",
   "scripts": {
     "dev": "vitepress dev",
     "build": "vitepress build",

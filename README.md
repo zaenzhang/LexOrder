@@ -1,8 +1,8 @@
 # LexOrder · 律迹
 
-**本地优先的法律 AI 工作台 / A local-first AI workspace for legal work.**
+**开源、本地优先的法律 AI 工作台 / An open-source, local-first AI workspace for legal work.**
 
-[中文](#中文) · [English](#english) · [中文手册](docs/user-guide-zh/README.md) · [English guide](docs/user-guide/index.md)
+[中文](#中文) · [English](#english) · [在线中文手册](https://zaenzhang.github.io/LexOrder/) · [English guide](docs/user-guide/index.md)
 
 ## 中文
 

@@ -1,2 +1,4 @@
 # Standalone docs site, kept out of the app workspace.
 packages: []
+allowBuilds:
+  esbuild: true
