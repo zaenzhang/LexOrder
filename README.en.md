@@ -40,13 +40,9 @@ Built on [LegalWork](https://github.com/eigenweltlabs/legalwork) and OpenCode, i
 
 ## Follow the work through a case
 
-~~~mermaid
-flowchart LR
-    A["Case files"] --> B["Evidence"]
-    B --> C["Review & draft"]
-    C --> D["Citation checks"]
-    D --> E["Export & retain"]
-~~~
+<p align="center">
+  <strong>Case files</strong> → <strong>Evidence</strong> → <strong>Review &amp; draft</strong> → <strong>Citation checks</strong> → <strong>Export &amp; retain</strong>
+</p>
 
 Start with the step your case needs. The [guided practice matter](https://zaenzhang.github.io/LexOrder/26-trial-practice) walks through actual files, review reports, and registration receipts; its instructions are currently in Chinese.
 

@@ -40,13 +40,9 @@
 
 ## 围绕一个案件完成工作
 
-~~~mermaid
-flowchart LR
-    A["案件材料<br/>Case files"] --> B["证据整理<br/>Evidence"]
-    B --> C["审阅与起草<br/>Review & draft"]
-    C --> D["引文核对<br/>Citations"]
-    D --> E["导出与留档<br/>Work products"]
-~~~
+<p align="center">
+  <strong>案件材料</strong> → <strong>证据整理</strong> → <strong>审阅与起草</strong> → <strong>引文核对</strong> → <strong>导出留档</strong>
+</p>
 
 从其中任何一步开始，按案件需要继续。使用[五步演练](https://zaenzhang.github.io/LexOrder/26-trial-practice)时，可以逐项查看真实生成的文件、核对报告和登记回执。
 
