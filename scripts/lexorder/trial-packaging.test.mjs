@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
@@ -11,9 +11,31 @@ import { trialOptions } from "./trial-options.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const yaml = createRequire(new URL("../../apps/server/package.json", import.meta.url))("yaml");
+const desktopRequire = createRequire(new URL("../../apps/desktop/package.json", import.meta.url));
+const builderRequire = createRequire(desktopRequire.resolve("electron-builder"));
+const { FileMatcher } = builderRequire("app-builder-lib/out/fileMatcher.js");
 
 test("the actual trial overlay inherits one versioned resource tree and its fixed sample", async () => {
   await verifyTrialResourceConfig(root);
+});
+
+test("the actual electron-builder filter ships runtime entries and excludes nested server and Electron tests", async t => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "lexorder-runtime-filter-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const config = yaml.parse(await readFile(path.join(root, "apps/desktop/electron-builder.yml"), "utf8"));
+  const filter = new FileMatcher(directory, directory + "-output", value => value, config.files).createFilter();
+  for (const [file, included] of [
+    ["package.json", true], ["electron/main.mjs", true], ["electron/lexorder-distribution.mjs", true],
+    ["server/dist/lexorder/deadlines/service.js", true], ["server/dist/lexorder/evidence/bundle.js", true],
+    ["electron/runtime.test.mjs", false], ["electron/nested/startup.test.mjs", false],
+    ["server/dist/lexorder/deadlines/contentb.test.js", false], ["server/dist/lexorder/deadlines/service-tests-b.test.js", false],
+    ["server/dist/lexorder/evidence/export-budget.test.js", false], ["server/dist/reviews/service.test.js.map", false],
+  ]) {
+    const target = path.join(directory, file);
+    await mkdir(path.dirname(target), { recursive: true });
+    await writeFile(target, "synthetic package entry\n");
+    assert.equal(filter(target, await stat(target)), included, file);
+  }
 });
 
 test("trial verification rejects a missing, duplicated or unbounded inherited resource tree", async t => {

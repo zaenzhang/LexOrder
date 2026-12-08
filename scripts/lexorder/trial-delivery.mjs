@@ -96,6 +96,7 @@ async function inspectPackage(repository, output, version, samples, engine) {
   const resources = path.join(output, "win-unpacked/resources");
   const archive = path.join(resources, "app.asar");
   const entries = new Set(asar.listPackage(archive).map(file => file.replaceAll("\\", "/").replace(/^\//, "")));
+  const packagedTests = [...entries].filter(file => /^(?:electron|server)\/.*\.test\.[^/]+$/.test(file)).sort();
   const extract = file => asar.extractFile(archive, file.split("/").join(path.sep)).toString("utf8");
   const modules = ["schema", "evidence/store", "evidence/sources", "evidence/bundle", "evidence/catalog-export",
     "deadlines/service", "drafting/service", "review-packs", "cite-check/service", "sms/parser", "ledger/matters", "watch/daily-check"];
@@ -132,14 +133,14 @@ async function inspectPackage(repository, output, version, samples, engine) {
   const routes = extract("server/dist/routes/lexorder.js");
   const sourceModules = modules.map(name => ({ path: `server/dist/lexorder/${name}.js`, present: entries.has(`server/dist/lexorder/${name}.js`) }));
   const result = { kind: "static-package-content-inspection", executedApplication: false, version: packageVersion,
-    packagedModules: sourceModules, sharedTypesRuntimeImports, toolCount: toolNames.length, missingTools,
+    packagedModules: sourceModules, packagedTests, sharedTypesRuntimeImports, toolCount: toolNames.length, missingTools,
     routeMarkers: ["evidence/export", "document-draft", "review-packs/import", "cite-check", "sms/parse", "ledger", "watch/settings", "deadline/"].map(name => ({ name, present: routes.includes(name) })),
     identity: { appId: "com.lexorder.app", productName: "Lexorder", protocol: "lexorder",
       runtimeConstantsPresent: runtime.includes('"com.lexorder.app"') && runtime.includes('"lexorder"'),
       updaterUsesLexorderSwitch: updater.includes("lexorderUpdateEnabled") },
     samples: samples.map(file => ({ ...file, packagedSha256: packagedSampleDigests[file.path] })),
     resources: requiredResources, engineMode: engine.mode, manifestSha256: engine.manifestSha256, engineTargets };
-  if (packageVersion !== version || sharedTypesRuntimeImports.length || missingTools.length
+  if (packageVersion !== version || packagedTests.length || sharedTypesRuntimeImports.length || missingTools.length
     || sourceModules.some(file => !file.present) || result.routeMarkers.some(item => !item.present)
     || !result.identity.runtimeConstantsPresent || !result.identity.updaterUsesLexorderSwitch) {
     throw new Error(`Static package inspection failed: ${json(result)}`);

@@ -12,6 +12,8 @@ directories:
 files:
   - electron/**/*
   - server/**/*
+  - "!electron/**/*.test.*"
+  - "!server/**/*.test.*"
   - "!server/dist/opencode-plugins/**"
   - package.json
   # Build downloads are not runtime files; the installed engine ships below.
