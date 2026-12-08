@@ -1,12 +1,12 @@
-# Contributing to LegalWork
+# Contributing to LexOrder
 
-Submit focused pull requests against `dev`. Explain the change and include the
+Submit focused pull requests against `main`. Explain the change and include the
 commands and results of relevant tests. See [AGENTS.md](AGENTS.md) for project
 conventions and the pull request template for verification details.
 
 ## Contribution rights: Developer Certificate of Origin
 
-LegalWork is [MIT-licensed](LICENSE). Contributions are submitted under that
+LexOrder is [MIT-licensed](LICENSE). Contributions are submitted under that
 licence; you retain your copyright. We use the
 [Developer Certificate of Origin, version 1.1](https://developercertificate.org/)
 (DCO) to record that you have the right to contribute the work. We do not require
@@ -37,10 +37,10 @@ After rewriting a branch already on GitHub, update your PR branch with
 `git push --force-with-lease`. GitHub's web editor also supports a sign-off when
 that repository setting is enabled; otherwise use Git locally.
 
-## Maintainer rollout
+## Maintainer verification
 
-After merging the workflow, test unsigned and signed commits from a fork and
-require the **DCO** check in branch rules for `dev`, preserving the existing `prod` ruleset and its other protections.
+Before requiring **DCO** in branch rules for `main`, test unsigned and signed
+commits from a fork and verify the check results.
 The workflow executes only trusted action code and reads PR commit metadata;
 it has no write permissions and no contributor exemptions. These sign-offs
 apply prospectively, not as proof of rights in existing contributions.

@@ -1,101 +1,180 @@
-# LexOrder · 律迹
+<a id="readme-top"></a>
 
-**开源、本地优先的法律 AI 工作台 / An open-source, local-first AI workspace for legal work.**
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-hero-dark.svg">
+    <img src=".github/assets/readme-hero-light.svg" alt="LexOrder · 律迹" width="100%">
+  </picture>
+</p>
 
-[中文](#中文) · [English](#english) · [在线中文手册](https://zaenzhang.github.io/LexOrder/) · [English guide](docs/user-guide/index.md)
+<h1 align="center">开源法律 AI 工作台</h1>
 
-## 中文
+<p align="center">
+  <strong>围绕案件，把材料变成可复核的工作成果。</strong><br>
+  本地优先 · 自选模型 · 案件工作流 · 技能与 MCP
+</p>
 
-律迹围绕一个案件组织材料、对话和工作成果，帮助法律工作者整理证据、审阅与起草文书、核对引文、管理期限。你可以选择自己的模型提供商，在本机运行桌面应用，也可以按需连接自托管的服务端。
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-173C47?style=flat-square&labelColor=263238" alt="MIT License"></a>
+  <a href="https://github.com/zaenzhang/LexOrder/actions/workflows/docs-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/zaenzhang/LexOrder/docs-pages.yml?branch=main&style=flat-square&label=docs&labelColor=263238" alt="Documentation deployment status"></a>
+  <a href="#开始使用"><img src="https://img.shields.io/badge/status-developer_preview-BA894A?style=flat-square&labelColor=263238" alt="Developer preview"></a>
+  <a href="https://zaenzhang.github.io/LexOrder/lw-skills-workflows"><img src="https://img.shields.io/badge/extend-skills_%2B_MCP-497E78?style=flat-square&labelColor=263238" alt="Skills and MCP extensions"></a>
+</p>
 
-### 可以做什么
+<p align="center">
+  <strong>简体中文</strong> · <a href="README.en.md">English</a>
+</p>
 
-| 工作 | 使用方式 |
+<p align="center">
+  <a href="https://zaenzhang.github.io/LexOrder/"><strong>使用手册</strong></a> ·
+  <a href="https://zaenzhang.github.io/LexOrder/00-quick-start">快速上手</a> ·
+  <a href="#本地开发">从源码运行</a> ·
+  <a href="https://github.com/zaenzhang/LexOrder/issues">反馈与建议</a>
+</p>
+
+---
+
+**LexOrder（律迹）** 是面向法律工作者的桌面工作台。把案件材料、对话、证据、文书和办理记录放进同一个项目，在需要时调用你选择的模型与工具，并回到原始材料检查结果。
+
+它基于 [LegalWork](https://github.com/eigenweltlabs/legalwork) 与 OpenCode 的能力构建，提供面向中文办案场景的工作入口，也支持通过技能、工作流、插件和 MCP 连接器扩展。
+
+## 围绕一个案件完成工作
+
+~~~mermaid
+flowchart LR
+    A["案件材料<br/>Case files"] --> B["证据整理<br/>Evidence"]
+    B --> C["审阅与起草<br/>Review & draft"]
+    C --> D["引文核对<br/>Citations"]
+    D --> E["导出与留档<br/>Work products"]
+~~~
+
+从其中任何一步开始，按案件需要继续。使用[五步演练](https://zaenzhang.github.io/LexOrder/26-trial-practice)时，可以逐项查看真实生成的文件、核对报告和登记回执。
+
+## 为日常办案准备的能力
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>01 · 案卷与证据</h3>
+      <p>在项目中组织文件、案件信息和法域；制作证据目录，整理主张与证据关系、大事记及 PDF 合订本。</p>
+      <a href="https://zaenzhang.github.io/LexOrder/04-evidence">查看证据整理 →</a>
+    </td>
+    <td width="50%" valign="top">
+      <h3>02 · 起草与审阅</h3>
+      <p>从模板起草法律文书，用表格审阅提取多份材料的要点，再回到文档编辑器检查与修订。</p>
+      <a href="https://zaenzhang.github.io/LexOrder/05-drafting">查看文书工作流 →</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>03 · 法律资料与引文</h3>
+      <p>结合案件法域使用资料与检索来源，核对法规、条号和文书引文，保留来源定位与待核事项。</p>
+      <a href="https://zaenzhang.github.io/LexOrder/07-cite-check">查看引文核对 →</a>
+    </td>
+    <td width="50%" valign="top">
+      <h3>04 · 期限与案件管理</h3>
+      <p>辅助计算和登记案件期限，整理法院短信、送达记录与案件台账；在确认具体事项后继续办理。</p>
+      <a href="https://zaenzhang.github.io/LexOrder/03-deadlines">查看期限与费用 →</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>05 · 你的模型与数据</h3>
+      <p>自行选择模型提供商与兼容接口，按需要配置本地或远程 OCR、转写等服务，并了解材料的数据去向。</p>
+      <a href="https://zaenzhang.github.io/LexOrder/02-models">配置模型与服务 →</a>
+    </td>
+    <td width="50%" valign="top">
+      <h3>06 · 可组合的工作方式</h3>
+      <p>用技能、工作流、插件和 MCP 连接器补充能力，按接入条件连接 Office、存储、邮件与协作服务。</p>
+      <a href="https://zaenzhang.github.io/LexOrder/lw-skills-workflows">了解技能与工作流 →</a>
+    </td>
+  </tr>
+</table>
+
+### 从工作成果出发
+
+| 想完成的工作 | 可以查看和复核的结果 |
 | --- | --- |
-| 案件与材料 | 以项目文件夹组织案件，结合案件信息、法域、文件和会话开展工作。 |
-| 证据整理 | 编制证据目录，生成 Word、Excel 和 PDF 合订本等成果。 |
-| 文书起草与审阅 | 使用模板起草文书，进行表格审阅，并在文档编辑器中检查与修订结果。 |
-| 引文核对与法律资料 | 对照文书原文核对法规、条号和引文，查看来源与待核事项。 |
-| 期限与日常办案 | 计算和登记期限，整理法院短信、送达记录与案件台账。 |
-| 模型与扩展 | 自选模型，通过技能、工作流、插件和 MCP 连接器扩展工作方式。 |
+| 整理一批案件材料 | 证据目录、主张与证据关系、大事记、Word / Excel 导出与 PDF 合订本 |
+| 起草或审阅文书 | 模板草稿、带来源的审阅表、可继续编辑和修订的文档 |
+| 检查文书引文 | 核对报告、原文定位、法规版本信息与待核清单 |
+| 处理期限与送达事项 | 计算依据、候选期限、确认后的登记记录与办理回执 |
 
-功能入口与适用条件见[中文手册](docs/user-guide-zh/README.md)和[功能可用性](docs/user-guide-zh/lw-feature-availability.md)。本项目持续开发中；手册会注明平台限制、配置前提和待接入部分。生成的文书、候选期限和待核引用需要结合原始材料复核。
+具体入口、平台限制和配置条件见[功能可用性](https://zaenzhang.github.io/LexOrder/lw-feature-availability)与[界面覆盖表](https://zaenzhang.github.io/LexOrder/lw-screens)。文书、候选期限和核引结果需要结合原始材料复核。
 
-### 开始使用
+## 本地优先，自选模型
 
-1. 获取项目维护者提供的 LexOrder 安装包，按[下载核验说明](docs/verify-downloads.md)检查对应文件。
-2. 按[快速上手](docs/user-guide-zh/00-quick-start.md)连接模型、创建案件并导入材料。
-3. 使用[按问题查阅的总索引](docs/user-guide-zh/00-index.md)查找操作步骤，遇到问题查看[常见问题](docs/user-guide-zh/23-faq.md)。
+- **以案件为中心。** 在可访问的项目文件夹中组织材料、对话和成果。
+- **模型由你选择。** 连接自己的提供商、兼容接口或本地模型服务，按任务选择合适的模型。
+- **部署方式可选。** 在本机运行桌面应用及服务端，或通过服务器 URL 和令牌连接自托管服务端。
+- **数据去向可查。** 使用云模型、远程 OCR、云转写、检索或连接器时，相应内容按配置发送到该服务；详见[数据去向](https://zaenzhang.github.io/LexOrder/10-destinations)。
+- **默认发行关闭使用遥测和订阅功能。** 对应开关位于 [lexorder-flags.ts](packages/types/src/lexorder-flags.ts)。
 
-安装包的获取、签名与支持状态见[发行说明](docs/lexorder/brand-and-distribution.md)。需要自行打包时，参阅[桌面开发与打包](docs/lexorder/isolation.md)。
+## 开始使用
 
-### 数据与部署
+> [!NOTE]
+> 当前处于开发预览阶段。功能随版本、平台和已配置的服务而变化；安装包的获取与签名状态见[发行说明](docs/lexorder/brand-and-distribution.md)。
 
-律迹采用本地优先的工作方式。调用云端模型、OCR、转写或外部集成时，相应内容会按你的配置发送到该服务；具体保存位置和发送范围见[数据去向](docs/user-guide-zh/10-destinations.md)。录音与转写方式取决于所选服务，语音模式需要联网。
+| 你是…… | 从这里开始 |
+| --- | --- |
+| 第一次使用的法律工作者 | [快速上手](https://zaenzhang.github.io/LexOrder/00-quick-start) → [五步演练](https://zaenzhang.github.io/LexOrder/26-trial-practice) |
+| 正在查找某个功能 | [按问题找正文](https://zaenzhang.github.io/LexOrder/00-index) · [常见问题](https://zaenzhang.github.io/LexOrder/23-faq) |
+| 准备配置模型或外部服务 | [模型设置](https://zaenzhang.github.io/LexOrder/02-models) · [集成说明](https://zaenzhang.github.io/LexOrder/lw-integrations) |
+| 希望运行、构建或参与开发 | [本地开发](#本地开发) · [贡献指南](CONTRIBUTING.md) |
 
-默认发行关闭使用遥测和订阅功能，开关见 [lexorder-flags.ts](packages/types/src/lexorder-flags.ts)。连接自托管服务端时，使用应用提供的服务器 URL 和令牌设置。
+## 本地开发
 
-### 本地开发
+准备 Node.js（版本见 [.nvmrc](.nvmrc)）、pnpm（版本见 [package.json](package.json)）与 Bun。当前 CI 使用 Bun 1.4.4。桌面运行时和平台依赖的准备方式见[开发与打包](docs/lexorder/isolation.md)及[受保护执行环境](docs/security/agent-sandbox.md#build-and-verify)。
 
-需要 Node.js（版本见 [.nvmrc](.nvmrc)）、pnpm（版本见 [package.json](package.json)）和 Bun 1.4.2+。桌面运行时与平台依赖按[开发说明](docs/lexorder/isolation.md)及[受保护执行环境构建说明](docs/security/agent-sandbox.md#build-and-verify)准备。
-
-```bash
+~~~bash
 git clone https://github.com/zaenzhang/LexOrder.git
 cd LexOrder
 pnpm install
 pnpm dev
-```
+~~~
 
-仅启动网页界面：`pnpm dev:ui`。修改前请阅读 [AGENTS.md](AGENTS.md) 和 [CONTRIBUTING.md](CONTRIBUTING.md)，并按改动范围运行相关检查。
+`pnpm dev` 启动 Electron 开发版；仅启动网页界面使用 `pnpm dev:ui`。
 
-## English
+<details>
+<summary><strong>给开发者：目录结构与常用检查</strong></summary>
 
-LexOrder brings case files, conversations, and work products into one workspace for legal professionals. Organize evidence, review and draft documents, check citations, and manage deadlines with a model provider of your choice. Run the desktop app locally or connect it to a self-hosted server.
-
-### What you can do
-
-| Work | How LexOrder helps |
+| 目录 | 职责 |
 | --- | --- |
-| Cases and materials | Organize each matter in a project folder with its case details, jurisdiction, files, and conversations. |
-| Evidence | Prepare evidence catalogs and export work products such as Word documents, spreadsheets, and PDF bundles. |
-| Drafting and review | Draft from templates, review documents in a sourced table, and inspect and revise results in the document editor. |
-| Citations and legal sources | Check statutes, article numbers, and quotations against the document, with sources and unresolved items available for review. |
-| Deadlines and case administration | Calculate and register deadlines, organize court messages and service records, and maintain case registers. |
-| Models and extensions | Choose your model providers and extend workflows with skills, plugins, and MCP connectors. |
+| `apps/app` | 案件、会话与设置等前端界面 |
+| `apps/desktop` | Electron 桌面集成与打包 |
+| `apps/server` | 服务端、工作流、文档处理与工具 API |
+| `packages/types` | 共享类型与契约 |
+| `docs/user-guide-zh` / `docs/user-guide` | 中文与英文使用手册 |
+| `docs-site` | 中文文档站的构建与发布配置 |
 
-Read the [English guide](docs/user-guide/index.md) for shared app features and the [Chinese manual](docs/user-guide-zh/README.md) for mainland China workflows. LexOrder is under active development; platform requirements, configuration steps, and availability are documented in the guides. Review generated documents, proposed deadlines, and citation results against the original materials.
+按改动范围运行相关检查：
 
-### Get started
+~~~bash
+pnpm typecheck
+pnpm docs:generate
+pnpm docs:check
+~~~
 
-1. Obtain the LexOrder installer from the project maintainer and follow [download verification](docs/verify-downloads.md).
-2. Connect a model provider, create a project, and add your materials using the [getting started guide](docs/user-guide/getting-started.md).
-3. Browse the [user guide](docs/user-guide/index.md) or [troubleshooting](docs/user-guide/troubleshooting.md) when you need help.
+桌面构建与服务端测试按对应包的脚本和 [AGENTS.md](AGENTS.md) 执行。更新文档站时，在 `docs-site` 中运行 `pnpm install --frozen-lockfile` 和 `pnpm build`。
 
-See [distribution and signing status](docs/lexorder/brand-and-distribution.md) for installer and support details, or the [desktop development guide](docs/lexorder/isolation.md) to build your own package.
+</details>
 
-### Data and deployment
+## 一起完善 LexOrder
 
-LexOrder follows a local-first approach. When you use cloud models, OCR, transcription, or external integrations, the relevant content is sent to the services you configure. See [data destinations](docs/user-guide-zh/10-destinations.md) for storage locations and transfer details. Recording and transcription depend on the selected service; voice mode requires a network connection.
+欢迎提交缺陷、改进办案工作流、补充文档与法域资料。
 
-Usage telemetry and subscription features are disabled in the default distribution; see [lexorder-flags.ts](packages/types/src/lexorder-flags.ts). To connect to a self-hosted server, use the app's server URL and token settings.
+- 在 [Issues](https://github.com/zaenzhang/LexOrder/issues) 中说明使用场景、版本和可复现步骤。
+- 开发前阅读 [AGENTS.md](AGENTS.md) 与[贡献指南](CONTRIBUTING.md)，将聚焦的 Pull Request 提交到 `main`。
+- 分享测试与演示时使用合成材料，并按仓库约定处理截图、录屏和隐私内容。
 
-### Develop locally
+## 许可与致谢
 
-Use the Node.js version in [.nvmrc](.nvmrc), the pnpm version in [package.json](package.json), and Bun 1.4.2+. Prepare the desktop runtime and platform dependencies using the [development guide](docs/lexorder/isolation.md) and [protected execution build instructions](docs/security/agent-sandbox.md#build-and-verify).
+LexOrder 基于 [LegalWork by Eigenwelt Labs](https://github.com/eigenweltlabs/legalwork)，并感谢 Different AI 与 OpenCode 的相关工作。
 
-```bash
-git clone https://github.com/zaenzhang/LexOrder.git
-cd LexOrder
-pnpm install
-pnpm dev
-```
+本项目采用 [MIT License](LICENSE)。上游版权及第三方许可保留在 [LICENSE](LICENSE) 和 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES/) 中。
 
-Run `pnpm dev:ui` for the web interface alone. Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before making changes, and run checks appropriate to the change.
-
-## License & acknowledgements
-
-MIT — see [LICENSE](LICENSE).
-
-律迹基于 [LegalWork by Eigenwelt Labs](https://github.com/eigenweltlabs/legalwork)，并感谢 Different AI 与 OpenCode 的相关工作。上游版权及第三方许可保留在 [LICENSE](LICENSE) 和 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES/) 中。
-
-LexOrder is based on [LegalWork by Eigenwelt Labs](https://github.com/eigenweltlabs/legalwork), with thanks to Different AI and OpenCode. Upstream copyright and third-party notices are preserved in [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES/).
+<p align="center">
+  <a href="https://zaenzhang.github.io/LexOrder/">阅读使用手册</a> ·
+  <a href="README.en.md">Read in English</a> ·
+  <a href="#readme-top">返回顶部 ↑</a>
+</p>
