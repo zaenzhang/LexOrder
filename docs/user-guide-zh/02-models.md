@@ -19,9 +19,15 @@
 | 腾讯混元 | `tokenhub.tencentmaas.com` | `hy3` | 256K | 支持 | 中国大陆（广州） | [接口与地域](https://cloud.tencent.com/document/product/1823/130078) · [模型参数](https://cloud.tencent.com/document/product/1823/130051) |
 | 硅基流动 | `api.siliconflow.cn` | `deepseek-ai/DeepSeek-V4.1-Flash` | 待核 | 支持 | 待核 | [接口](https://docs.siliconflow.cn/docs/userguide/capabilities/text-generation) · [工具调用](https://docs.siliconflow.cn/docs/usercases/use-siliconcloud-in-edadesk) · [模型版本](https://docs.siliconflow.cn/docs/release-notes/overview?release=model-upgrade-deepseek-v41-flash-upgraded-to-deepseek-v41-flash-1017) |
 
+## 结构化判定模型（SystemOne）
+
+**设置 → AI 提供商 → 结构化判定模型（SystemOne）** 用于回答“是否包含某条款”、多项选择或评分问题，并返回概率，可辅助材料分类和初筛。它与聊天模型分开配置；例如合同审阅中判断是否写有保密条款后，仍需查看原文和证据，由律师判断。
+
+**EU / US** 是服务区域，不是案件法域；**默认** 标记也不表示已连接。使用 Eigenwelt 提供的模型需对应订阅和权限，自定义提供商需自己的地址、密钥和模型。普通聊天、中文工作流和五步练习无需先启用它。表格式审阅的具体模型选择见该审阅的设置。
+
 ## 选择下载源
 
-打开 **设置 → 自定义 → 模型下载源**，选择来源并点击 **保存**。设置用于之后的模型文件传输。
+打开 **设置 → AI 提供商 → 下载与离线导入**，在 **模型下载源** 中选择来源并点击 **保存**。设置用于之后的模型文件传输。
 
 - **官方**使用模型发布方的原始下载地址。
 - **镜像**默认填入 `https://hf-mirror.com`。可以输入其他镜像域名或地址。Hugging Face 模型文件改走镜像，精细版 OCR 所需的 llama.cpp 运行时仍从其 GitHub 发布页获取。
