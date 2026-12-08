@@ -4,6 +4,7 @@ import { dirname } from "node:path";
 import { defineConfig } from "vitepress";
 
 const vueDir = dirname(createRequire(import.meta.url).resolve("vue/package.json"));
+const base = process.env.DOCS_BASE ?? "/";
 
 const manualNavigation = JSON.parse(
   readFileSync(new URL("../../docs/user-guide-zh/navigation.json", import.meta.url), "utf8"),
@@ -12,20 +13,20 @@ const manualNavigation = JSON.parse(
 export default defineConfig({
   lang: "zh-CN",
   title: "律迹使用说明",
-  description: "律迹（Lexorder）中文使用说明",
+  description: "律迹（LexOrder）中文使用手册：案件材料、证据目录、文书起草、引文核对、期限与协作。",
   // The Markdown sources stay in docs/user-guide-zh; this folder only holds the site setup.
   srcDir: "../docs/user-guide-zh",
   rewrites: { "README.md": "index.md" },
   cleanUrls: true,
-  // Some pages link to repository files (JSON inventories, source data) that are not part of the site.
-  ignoreDeadLinks: true,
-  base: process.env.DOCS_BASE ?? "/",
+  base,
+  head: [["link", { rel: "icon", type: "image/svg+xml", href: `${base}favicon.svg` }]],
   // Pages live outside this folder, so resolve Vue from here and allow serving the sibling docs folder.
   vite: { resolve: { alias: [
     { find: /^vue\/server-renderer$/, replacement: `${vueDir}/server-renderer` },
     { find: /^vue$/, replacement: vueDir },
   ] }, server: { fs: { allow: [".."] } } },
   themeConfig: {
+    siteTitle: "LexOrder · 律迹手册",
     nav: manualNavigation.nav,
     sidebar: manualNavigation.sidebar,
     search: {
@@ -42,5 +43,9 @@ export default defineConfig({
     darkModeSwitchLabel: "外观",
     sidebarMenuLabel: "目录",
     returnToTopLabel: "回到顶部",
+    footer: {
+      message: "面向当前开发版。功能入口、平台条件与待接入部分请参阅各章说明。",
+      copyright: "基于 LegalWork · MIT License · Copyright © 2026 Eigenwelt Labs",
+    },
   },
 });
