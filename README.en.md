@@ -1,7 +1,10 @@
 <a id="readme-top"></a>
 
 <p align="center">
-  <img src="media/luji-app-icon.png" alt="Lexorder / 律迹 logo" width="88" height="88">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-hero-dark.svg">
+    <img src=".github/assets/readme-hero-light.svg" alt="LexOrder · 律迹" width="100%">
+  </picture>
 </p>
 
 <h1 align="center">An open-source AI workspace for legal work</h1>
@@ -37,9 +40,13 @@ Built on [LegalWork](https://github.com/eigenweltlabs/legalwork) and OpenCode, i
 
 ## Follow the work through a case
 
-<p align="center">
-  <strong>Case files</strong> → <strong>Evidence</strong> → <strong>Review &amp; draft</strong> → <strong>Citation checks</strong> → <strong>Export &amp; retain</strong>
-</p>
+~~~mermaid
+flowchart LR
+    A["Case files"] --> B["Evidence"]
+    B --> C["Review & draft"]
+    C --> D["Citation checks"]
+    D --> E["Export & retain"]
+~~~
 
 Start with the step your case needs. The [guided practice matter](https://zaenzhang.github.io/LexOrder/26-trial-practice) walks through actual files, review reports, and registration receipts; its instructions are currently in Chinese.
 
