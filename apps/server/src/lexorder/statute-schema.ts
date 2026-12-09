@@ -16,6 +16,13 @@ export const metadata = z.object({
   versionId: z.string().min(1),
   effectiveTo: z.iso.date().optional(),
   validity: z.enum(["current", "historical", "not_yet_effective"]).optional(),
+  /** The source's own label: 已修改 and 已废止 versions are no longer the current text. */
+  officialValidity: z.enum(["有效", "已修改", "已废止", "尚未生效"]).optional(),
+  /** Level such as 法律 or 地方性法规, and the province of a local regulation. */
+  level: z.string().optional(),
+  region: z.string().optional(),
+  /** "unnumbered" documents (批复、决定…) have no article numbers; their text is in `paragraphs`. */
+  structure: z.enum(["articles", "unnumbered"]).optional(),
   sourceId: z.string().optional(),
   sourceCommit: z.string().nullable().optional(),
   sourcePath: z.string().optional(),
@@ -61,4 +68,5 @@ export const statuteArticle = z.object({
 export const statuteFile = metadata.extend({
   schemaVersion: z.literal(1),
   articles: z.array(statuteArticle),
+  paragraphs: z.array(z.string()).optional(),
 });

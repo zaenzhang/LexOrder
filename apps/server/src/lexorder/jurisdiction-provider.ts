@@ -15,6 +15,8 @@ import type { LegalContext } from "./schema.js";
 import type { ServerConfig } from "../types.js";
 import { lexorderSettingsPath } from "./settings-path.js";
 import { statuteSources } from "./statute-sources/registry.js";
+import { installedLawData } from "./law-data/packs.js";
+import { MAINLAND_JURISDICTION } from "./mainland.js";
 
 const resourceKindSchema = z.enum([
   "profile", "statutes", "templates", "styles", "reviewPacks", "skills", "researchSources",
@@ -114,7 +116,10 @@ export class JurisdictionProvider {
         throw error;
       }
     }));
-    return { ...scope, userStatutes: userStatutes.flat() };
+    // Release packs (national, then provinces) come before older JSON imports, so their versions win duplicates.
+    const packs = scope.jurisdictions.includes(MAINLAND_JURISDICTION) ? (await installedLawData(config, "statutes"))
+      .map(pack => ({ jurisdiction: MAINLAND_JURISDICTION, path: pack.path, sourceId: pack.id })) : [];
+    return { ...scope, userStatutes: [...packs, ...userStatutes.flat()] };
   }
 
   async forSelection(jurisdictions: readonly string[], all = false, config?: Pick<ServerConfig, "configPath">): Promise<JurisdictionResolution> {

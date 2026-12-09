@@ -14,6 +14,7 @@
     "./lexorder-statute-sources": "./src/lexorder-statute-sources.ts",
     "./lexorder-jurisdiction-profile": "./src/lexorder-jurisdiction-profile.ts",
     "./lexorder-case-library": "./src/lexorder-case-library.ts",
+    "./lexorder-law-data": "./src/lexorder-law-data.ts",
     "./lexorder-org-defaults": "./src/lexorder-org-defaults.ts",
     ".": {
       "types": "./src/index.ts",

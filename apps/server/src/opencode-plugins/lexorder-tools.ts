@@ -232,7 +232,7 @@ export default Plugin.define({
       }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_statute_get",
-        description: "Retrieve statute text and source versions from the libraries available for this matter's governing law. Unavailable coverage is reported explicitly.",
+        description: "Retrieve statute text and source versions from the libraries available for this matter's governing law. Documents without article numbers return their whole text. Unavailable coverage is reported explicitly.",
         schema: StatuteLookupSchema,
         permission: "domain",
         execute: (input, context) => toolResult(async () => request("POST", await casePath(context) + "/statutes/get", input, context)),
@@ -246,7 +246,7 @@ export default Plugin.define({
       }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_case_search",
-        description: "Search the downloaded mainland Chinese case library (reference and guiding cases) by keywords over titles, holdings, keywords, case numbers and courts, or by a cited statute article. Returns summaries with holdings; read the full text with lexorder_case_read. Reports when the library is not downloaded.",
+        description: "Search the downloaded mainland Chinese case library (reference, guiding, gazette and typical cases) by keywords over the full text, or by a cited statute article. Returns summaries with holdings; read the full text with lexorder_case_read. Reports when the library is not downloaded.",
         schema: caseSearchInput,
         permission: "domain",
         execute: (input, context) => toolResult(async () => {

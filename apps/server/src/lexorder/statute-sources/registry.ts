@@ -6,10 +6,7 @@ export type StatuteSource = {
   repository: string;
   repositoryApi: string;
   branch: string;
-  /** A tar.gz or ZIP archive, or a release catalog.json listing one package per kind. */
   downloadUrl: string;
-  /** Earlier defaults; a saved status with one of these moves to downloadUrl. */
-  legacyDownloadUrls?: readonly string[];
   jurisdiction: string;
   categories: readonly string[];
   /** markdown is parsed from LawRefBook files; prebuilt-json is already in the app's statute format. */
@@ -23,8 +20,7 @@ export const statuteSources: readonly StatuteSource[] = [{
   repository: "https://github.com/zaenzhang/lexorder-law-data",
   repositoryApi: "https://api.github.com/repos/zaenzhang/lexorder-law-data",
   branch: "main",
-  downloadUrl: "https://github.com/zaenzhang/lexorder-law-data/releases/latest/download/catalog.json",
-  legacyDownloadUrls: ["https://codeload.github.com/zaenzhang/lexorder-law-data/tar.gz/refs/heads/main"],
+  downloadUrl: "https://codeload.github.com/zaenzhang/lexorder-law-data/tar.gz/refs/heads/main",
   jurisdiction: MAINLAND_JURISDICTION,
   categories: [],
   format: "prebuilt-json",

@@ -15,10 +15,11 @@ import { StatuteSourceBadge } from "./statute-source-badge";
 type Filters = { q: string; category: string; kind: string; court: string; year: string; law: string; article: string };
 const emptyFilters: Filters = { q: "", category: "", kind: "", court: "", year: "", law: "", article: "" };
 const pageSize = 20;
-const kinds = ["指导性案例", "参考案例"] as const;
+const kinds = ["指导性案例", "参考案例", "公报案例", "典型案例"] as const;
 type Status = { hasLibrary: boolean; count: number; version: string | null };
 type StatuteResult = { status: string; message?: string; citation?: string; sourceKind?: "bundled" | "community" | "verified";
-  statute?: { title: string; effectiveFromBasis?: "stated" | "publication" }; article?: { label: string; text: string }; notes?: string[] };
+  statute?: { title: string; effectiveFromBasis?: "stated" | "publication"; officialValidity?: "有效" | "已修改" | "已废止" | "尚未生效" };
+  article?: { label: string; text: string }; paragraphs?: string[]; notes?: string[] };
 
 function searchPath(filters: Filters, offset: number, limit = pageSize) {
   const query = new URLSearchParams({ offset: String(offset), limit: String(limit) });
@@ -153,9 +154,11 @@ export function StatuteView({ client, law, article, onCases }: {
         <DialogDescription>{result?.statute?.title ?? law}</DialogDescription></DialogHeader>
       {statute.isPending && <p role="status" className="text-sm">{t("common.loading")}</p>}
       {statute.isError && <p role="alert" className="text-sm text-destructive">{statute.error.message}</p>}
-      {result && (result.status === "found" && result.article ? <div className="space-y-2 text-sm">
-        <p className="whitespace-pre-wrap leading-relaxed">{result.article.text}</p>
-        <p><StatuteSourceBadge kind={result.sourceKind} effectiveFromBasis={result.statute?.effectiveFromBasis} /></p>
+      {result && ((result.status === "found" && result.article) || (result.status === "document" && result.paragraphs) ? <div className="space-y-2 text-sm">
+        {result.article ? <p className="whitespace-pre-wrap leading-relaxed">{result.article.text}</p>
+          : result.paragraphs?.map((paragraph, index) => <p key={index} className="whitespace-pre-wrap leading-relaxed">{paragraph}</p>)}
+        <p><StatuteSourceBadge kind={result.sourceKind} effectiveFromBasis={result.statute?.effectiveFromBasis}
+          officialValidity={result.statute?.officialValidity} /></p>
         {result.notes?.map((note, index) => <p key={index} className="text-xs text-muted-foreground">{note}</p>)}
       </div> : <p className="text-sm text-muted-foreground">{result.message}</p>)}
       {onCases && related.data && related.data.total > 0 && <Button type="button" variant="link" className="px-0"

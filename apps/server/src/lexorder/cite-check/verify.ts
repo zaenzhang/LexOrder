@@ -41,7 +41,8 @@ export async function loadCiteCheckLibrary(directory?: string | readonly string[
     for (const name of [entry.id, entry.title, entry.shortName, entry.citationTitle, ...(entry.aliases ?? []), ...(statuteAliases[entry.id] ?? [])]) {
       const key = lawKey(name);
       if (!key) continue;
-      if (name !== entry.id) names.add(name);
+      // Local regulations are cited with 《》 anyway; keeping their 25,000 titles out keeps the extraction pattern small.
+      if (name !== entry.id && !entry.region) names.add(name);
       const versions = byName.get(key) ?? [];
       if (!versions.includes(entry)) versions.push(entry);
       byName.set(key, versions);
@@ -396,12 +397,14 @@ export async function verifyCitation(
 
   const version = await library.readVersion(selected);
   let entry = selected;
-  let article = findArticle(version, citation);
+  const unnumbered = version.structure === "unnumbered";
+  let article = unnumbered ? undefined : findArticle(version, citation);
   let scopeNotes: string[] = [];
-  const scope = article ? articleScope(article, citation, scopeNotes) : undefined;
+  const scope = unnumbered ? version.paragraphs?.join(" ") : article ? articleScope(article, citation, scopeNotes) : undefined;
   result.quote = quoteResult(quoted, scope);
+  if (unnumbered) scopeNotes.push("该文件没有条号（如批复、决定、通知），已按全文核对引文。");
 
-  if (!citation.edition && quoted && /[\p{Letter}\p{Number}]/u.test(quoted.characters.join(""))
+  if (!unnumbered && !citation.edition && quoted && /[\p{Letter}\p{Number}]/u.test(quoted.characters.join(""))
     && citation.article !== undefined && result.quote.status !== "matches") {
     const otherMatches = [];
     for (const candidate of entries) {
@@ -441,9 +444,11 @@ export async function verifyCitation(
     draft: entry.status === "draft",
     sourceKind: entry.status === "verified" ? "verified" : entry.sourceId || entry.status === "community" ? "community" : "bundled",
     sourceCommit: entry.sourceCommit ?? undefined,
+    officialValidity: entry.officialValidity,
   };
   result.notes.push(...scopeNotes);
   if (entry.effectiveFromBasis === "publication") result.notes.push(unstatedEffectiveNote);
-  if (citation.article !== undefined) result.articleStatus = article ? "found" : "article_not_found";
+  if (unnumbered) result.articleStatus = "not_applicable";
+  else if (citation.article !== undefined) result.articleStatus = article ? "found" : "article_not_found";
   return result;
 }

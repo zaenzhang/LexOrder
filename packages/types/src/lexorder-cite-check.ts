@@ -96,6 +96,8 @@ const verification = z.object({
     draft: z.boolean().optional(),
     sourceKind: z.enum(["bundled", "community", "verified"]).optional(),
     sourceCommit: z.string().optional(),
+    /** The source's own label; 已修改 and 已废止 are shown prominently. */
+    officialValidity: z.enum(["有效", "已修改", "已废止", "尚未生效"]).optional(),
   }).optional(),
   relevance: z.literal("待律师判断"),
   notes: z.array(z.string()),

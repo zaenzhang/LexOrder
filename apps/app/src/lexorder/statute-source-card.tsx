@@ -2,7 +2,6 @@ import { useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { t } from "@/i18n";
@@ -15,7 +14,7 @@ type SourceStatus = {
   failures: { path: string; reason: string }[]; skipped: { path: string; reason: string }[]; error: string | null;
   version?: string | null; importedCases?: number;
 };
-/** Sources in display order; each installs to its own folder, so both can stay installed. */
+/** Older formats imported from local files; each installs to its own folder, so both can stay installed. Release packs come first. */
 const statuteSources = ["lexorder-law-data", "lawrefbook"] as const;
 type DataKind = "statutes" | "cases";
 
@@ -43,15 +42,12 @@ function DataSourceCard({ client, kind, source, selector }: {
   const queryKey = ["lexorder-data-source", client.baseUrl, kind, source];
   const query = useQuery({ queryKey, queryFn: ({ signal }) => client.lexorder<SourceStatus>(path, { signal }),
     refetchInterval: query => ["downloading", "importing"].includes(query.state.data?.phase ?? "") ? 700 : false });
-  const [url, setUrl] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
   const action = useMutation({
-    mutationFn: async (operation: "download" | "cancel" | "delete" | File[]) => {
+    mutationFn: async (operation: "cancel" | "delete" | File[]) => {
       if (Array.isArray(operation)) await client.importStatuteFiles(operation, path);
-      else await client.lexorder(operation === "delete" ? path : `${path}/${operation}`, {
-        method: operation === "delete" ? "DELETE" : "POST", body: operation === "download" ? { downloadUrl: (url ?? query.data?.downloadUrl)?.trim() } : {},
-      });
+      else await client.lexorder(operation === "delete" ? path : `${path}/${operation}`, { method: operation === "delete" ? "DELETE" : "POST", body: {} });
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey });
@@ -81,16 +77,9 @@ function DataSourceCard({ client, kind, source, selector }: {
         <p className="text-sm">{t("lexorder.statutes_source_progress", { count: status.processed, total: status.total })}</p>
         <Button type="button" variant="secondary" disabled={action.isPending} onClick={() => action.mutate("cancel")}>{t("common.cancel")}</Button>
       </div> : <div className="flex flex-wrap gap-2">
-        <Button type="button" disabled={pending} onClick={() => action.mutate("download")}>
-          {t(status.hasLibrary ? `${label}_update` : `${label}_download`)}</Button>
         <Button type="button" variant="secondary" disabled={pending} onClick={() => fileInput.current?.click()}>{t("lexorder.statutes_source_import")}</Button>
         {status.hasLibrary && <Button type="button" variant="outline" disabled={pending} onClick={() => action.mutate("delete")}>{t("common.delete")}</Button>}
       </div>}
-      <details className="space-y-2 text-sm">
-        <summary className="cursor-pointer">{t("lexorder.statutes_source_address")}</summary>
-        <Input aria-label={t("lexorder.statutes_source_address")} value={url ?? status.downloadUrl}
-          onChange={event => setUrl(event.target.value)} disabled={busy} />
-      </details>
       {!busy && !prebuilt && <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => folderInput.current?.click()}>{t("lexorder.statutes_source_folder")}</Button>}
       <FileList label="lexorder.statutes_source_skipped" files={status.skipped} />
       <FileList label="lexorder.statutes_source_failures" files={status.failures} />

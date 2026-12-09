@@ -15,7 +15,8 @@ import { loadCiteCheckLibrary } from "./cite-check/verify.js";
 export const StatuteLookupSchema = z.strictObject({
   law: z.string().trim().min(1).max(500).describe("Use a full title or a short name such as 民法典 or 民诉法解释."),
   asOf: z.iso.date().optional(),
-  article: z.union([z.int().positive(), z.string().trim().min(1).max(32)]).describe("For example, 577 or 第五百七十七条."),
+  article: z.union([z.int().positive(), z.string().trim().min(1).max(32)]).optional()
+    .describe("For example, 577 or 第五百七十七条. Leave it out for a document without article numbers, such as a 批复 or 决定."),
 });
 export const StatuteVerifySchema = StatuteLookupSchema.extend({ quote: z.string().trim().min(1).max(64_000) });
 export const StatuteSettingsSchema = z.strictObject({
@@ -55,7 +56,17 @@ type LookupResult =
   | { status: "unavailable"; message: string; law: string; jurisdictions: string[] }
   | { status: "law_not_found"; message: string; law: string }
   | { status: "article_not_found"; message: string; law: string; article: string | number }
-  | { status: "found"; statute: z.infer<typeof metadata>; article: z.infer<typeof statuteArticle>; citation: string; sourceKind: "bundled" | "community" | "verified"; notes: string[] };
+  | { status: "found"; statute: z.infer<typeof metadata>; article: z.infer<typeof statuteArticle>; citation: string; sourceKind: SourceKind; notes: string[] }
+  | { status: "document"; statute: z.infer<typeof metadata>; paragraphs: string[]; citation: string; sourceKind: SourceKind; notes: string[] };
+type SourceKind = "bundled" | "community" | "verified";
+
+/** Notes that make a superseded or not yet effective version obvious to the reader. */
+function versionNotes(statute: Pick<z.infer<typeof metadata>, "officialValidity" | "effectiveFromBasis">): string[] {
+  return [
+    ...statute.officialValidity && statute.officialValidity !== "有效" ? [`数据源标注该版本“${statute.officialValidity}”，请确认是否仍应引用。`] : [],
+    ...statute.effectiveFromBasis === "publication" ? [unstatedEffectiveNote] : [],
+  ];
+}
 
 export async function lookupStatute(
   config: ServerConfig, { law, article, asOf }: z.infer<typeof StatuteLookupSchema>, scope?: JurisdictionResolution,
@@ -73,6 +84,14 @@ export async function lookupStatute(
   const selected = [...versions].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom) || b.publishedOn.localeCompare(a.publishedOn))[0];
   if (!selected) return { status: "law_not_found", message: "法规库未收录该日期的版本", law };
   const statute = await library.readVersion(selected);
+  const sourceKind: SourceKind = statute.status === "verified" ? "verified" : statute.sourceId || statute.status === "community" ? "community" : "bundled";
+  const dates = statute.effectiveFromBasis === "publication"
+    ? statute.publishedOn + " 公布，施行日期未在数据源标明" : statute.effectiveFrom + " 施行";
+  if (statute.structure === "unnumbered") {
+    return { status: "document", statute: metadata.parse(statute), paragraphs: statute.paragraphs ?? [], sourceKind,
+      citation: `${statute.citationTitle}（${dates}；无条号文件）`, notes: versionNotes(statute) };
+  }
+  if (article === undefined) return { status: "article_not_found", message: "该法规按条编排，请提供条号", law: statute.title, article: "" };
 
   const reference = String(article).normalize("NFKC").replace(/\s/gu, "");
   const arabic = /^(?:第)?(\d+)(?:条)?$/.exec(reference);
@@ -81,16 +100,10 @@ export async function lookupStatute(
     return { status: "article_not_found", message: "条号不存在", law: statute.title, article };
   }
 
-  const unstated = statute.effectiveFromBasis === "publication";
   return {
-    status: "found",
-    statute: metadata.parse(statute),
-    sourceKind: statute.status === "verified" ? "verified" : statute.sourceId || statute.status === "community" ? "community" : "bundled",
-    article: entry,
-    citation: statute.citationTitle + entry.label + (unstated
-      ? "（" + statute.publishedOn + " 公布，施行日期未在数据源标明；条文版本 " + entry.versionId + "）"
-      : "（" + statute.effectiveFrom + " 施行；条文版本 " + entry.versionId + "）"),
-    notes: unstated ? [unstatedEffectiveNote] : [],
+    status: "found", statute: metadata.parse(statute), sourceKind, article: entry,
+    citation: `${statute.citationTitle}${entry.label}（${dates}；条文版本 ${entry.versionId}）`,
+    notes: versionNotes(statute),
   };
 }
 
@@ -102,8 +115,9 @@ export async function verifyStatuteQuote(
   config: ServerConfig, { quote, ...reference }: z.infer<typeof StatuteVerifySchema>, scope?: JurisdictionResolution,
 ) {
   const result = await lookupStatute(config, reference, scope);
-  if (result.status !== "found") return result;
+  if (result.status !== "found" && result.status !== "document") return result;
   const normalized = quoteKey(quote);
-  const matches = /[\p{Letter}\p{Number}]/u.test(normalized) && quoteKey(result.article.text).includes(normalized);
+  const text = result.status === "found" ? result.article.text : result.paragraphs.join("");
+  const matches = /[\p{Letter}\p{Number}]/u.test(normalized) && quoteKey(text).includes(normalized);
   return { ...result, matches, message: matches ? "引文与所收录条文一致" : "该条原文中找不到这段引文" };
 }

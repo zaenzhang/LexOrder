@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ApiError } from "../errors.js";
 import { readJson } from "./json-store.js";
 import { statuteIndex, statuteFile } from "./statute-schema.js";
+import { packStatutes, readPackStatute } from "./law-data/statutes.js";
 
 const catalogEntry = statuteIndex.shape.statutes.element.partial({ publisher: true, profileVersion: true });
 const catalogIndex = statuteIndex.extend({ statutes: z.array(catalogEntry) });
@@ -19,13 +20,15 @@ export function statuteNameKey(title: string): string {
   return title.normalize("NFKC").replace(/[\s《》〈〉]/gu, "").replace(/^中华人民共和国/u, "");
 }
 
-/** Bundled directories come first, so an identical law/publication keeps its bundled text. */
+/** Bundled directories come first, so an identical law/publication keeps its bundled text. A root may also be an installed .sqlite pack. */
 export async function loadStatuteCatalog(directories: readonly string[]) {
   const entries: StatuteIndexEntry[] = [];
   const locations = new Map<StatuteIndexEntry, string>();
   const seen = new Map<string, string>();
   for (const directory of new Set(directories)) {
-    const index = catalogIndex.parse(await readJson(join(directory, "index.json")));
+    // A release pack (.sqlite) lists its versions directly; its rows were checked when the pack was installed.
+    const index = directory.endsWith(".sqlite") ? { statutes: (await packStatutes(directory)).map(entry => ({ ...entry })) }
+      : catalogIndex.parse(await readJson(join(directory, "index.json")));
     const ids = new Set<string>();
     for (const entry of index.statutes) {
       if (ids.has(entry.id) || (entry.effectiveTo && entry.effectiveTo <= entry.effectiveFrom)) {
@@ -63,6 +66,7 @@ export async function loadStatuteCatalog(directories: readonly string[]) {
       const reading = (async () => {
         const directory = locations.get(entry);
         if (!directory) throw new ApiError(500, "lexorder_statute_file", "法规版本未登记。");
+        if (directory.endsWith(".sqlite")) return { ...await readPackStatute(directory, entry), effectiveTo: entry.effectiveTo };
         const value = catalogFile.parse(await readJson(join(directory, entry.file)));
         if (value.id !== entry.id || value.title !== entry.title || value.versionId !== entry.versionId || value.publishedOn !== entry.publishedOn
           || value.effectiveFrom !== entry.effectiveFrom || (value.effectiveTo && value.effectiveTo !== entry.effectiveTo)
