@@ -58,7 +58,7 @@ Opening a project or changing a filter can reveal items hidden in an aggregate l
 
 ## Settings
 
-**Customization → Common practice region** controls resource recommendations outside a matter; new-matter forum and governing law require their own choices. **Workflows / Skills → optional Chinese originals** opens a read-only preview and installs only by explicit selection. See [Mainland matter tools](lexorder-mainland.md).
+**Customization → Common practice region** controls resource recommendations outside a matter; new matters preselect the personal or organization forum, which can be changed or cleared; governing law is selected independently. **Workflows / Skills → optional Chinese originals** opens a read-only preview and installs only by explicit selection. See [Mainland matter tools](lexorder-mainland.md).
 
 | Screen | Questions it answers | Guide |
 | --- | --- | --- |

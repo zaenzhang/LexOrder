@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { readOrgPolicyView, type OrgPolicyView } from "../org-policy.js";
-import type { ServerConfig } from "../types.js";
+import type { Actor, ServerConfig } from "../types.js";
+import { readPersonalLegalPreference } from "./personal-preferences.js";
 import { initializeLegalContext, readLegalContext } from "./legal-context-store.js";
 import { normalizeJurisdictionCode } from "./multi-jurisdiction-schema.js";
 import {
@@ -68,8 +69,11 @@ export async function initializeMatterLegalContext(
   config: ServerConfig,
   metadataRoot: string,
   options: Omit<NewMatterDefaultsOptions, "organization"> = {},
+  actor?: Actor,
 ) {
   if (config.readOnly) return readLegalContext(metadataRoot);
   const organization = await readLexorderOrgDefaults(config);
-  return initializeLegalContext(metadataRoot, resolveNewMatterLegalContext({ ...options, organization: organization.context }));
+  const preference = await readPersonalLegalPreference(config, actor, organization.context);
+  const member = options.member ?? (preference.hasOwnForum ? { forum: preference.forum } : undefined);
+  return initializeLegalContext(metadataRoot, resolveNewMatterLegalContext({ ...options, member, organization: organization.context }));
 }

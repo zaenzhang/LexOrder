@@ -426,7 +426,7 @@ export function registerLexorderRoutes(options: RouteOptions) {
   registerPersonalLegalPreferenceRoutes({ ...options, readOrganizationDefaults: () => readLexorderOrgDefaults(config) });
   workspaceRoute("POST", "legal-context/initialize", async (ctx, workspace) => {
     const defaults = await input(ctx, NewMatterLegalContextInitializationSchema);
-    const context = await initializeMatterLegalContext(config, workspace.path, defaults);
+    const context = await initializeMatterLegalContext(config, workspace.path, defaults, ctx.actor);
     announceSyncChange(config, "projects");
     scheduleProjectSync(config, 500);
     return legalContextView(config, workspace, context, false);

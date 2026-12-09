@@ -365,7 +365,7 @@ export function registerWorkspaceRoutes(options: RegisterWorkspaceRoutesOptions)
     }
 
     const { workspace, persisted } = await registerLocalProject(config, { folderPath, id: newProjectId, name, preset, projectFields });
-    if (newProjectOnly) await initializeMatterLegalContext(config, workspace.path);
+    if (newProjectOnly) await initializeMatterLegalContext(config, workspace.path, {}, ctx.actor);
     if (preparedFolders?.length || initializeFromFolders)
       await options.projectFolders?.attach(workspace, preparedFolders ?? [], initializeFromFolders);
     onWorkspacesChanged();
