@@ -1,5 +1,33 @@
 # LW-ACCEPT-LOCAL · 本机修复与用户测试准备
 
+<a id="dedicated-tool-workspaces-20261209"></a>
+
+## 2026-12-09 · 七项办案工具独立工作区
+
+用户明确选择 Dedicated workspaces。主代理负责路由、同案工作区生命周期、整合及正式 dev Electron 复验；files_billing 负责证据／脱敏内容复用、作用域与返回回归及说明；settings_integrations 负责起草／短信内容复用、核引隐藏门户和独立 Electron 脚本；release_onboarding 负责工作区身份边界和时间线隐藏门户。基线为 `codex/finish-local-20261208@8c5c2fe4`，不改前轮已验的业务规则、原版出件与存储。
+
+### 入口与保留范围
+
+七张原卡片分别进入独立页面：证据目录、事实时间线、材料脱敏、法律文书、文书核引、法院短信采用本案工具路由；表格审阅沿用现有原生审阅工作区。六个工具页复用现有 PanelHeader，页头固定、正文独立滚动，原件与产物仍使用旁边的原生文件查看器。直接组合原有 EvidenceEditor、Redaction、DraftingPanel、SmsWorkspaceContent、Tauri 时间线／核引，不重新实现业务表单。
+
+首次分歧在工具容器：原实现四项仍用模态弹层，独立页按当前工具／动作键卸载，单一 active 记录也无法恢复原组件实例。现按同案、服务与凭据、会话及明确文件／报告／短信目标保留实例；目录往返、工具切换和浏览器后退不重建同一目标。草稿留在原组件，未复制进 URL 或持久化存储；刷新、关闭窗口或离开案件前仍需保存。生成稿的固定页头保留“核对此份草稿”，核对准确产物，返回同一起草结果。
+
+隐藏工作区不保留可交互的门户，不抢焦点或响应其他页的 Escape。时间线和核引的抽屉、编辑器、材料阅读器、来源绑定、批量核引及内部替换确认在隐藏期间保留状态；原有必要的替换确认仍生效。已发起的写入可完成并留在原范围，隐藏页不自动跳转、打开文件或外发。案件／连接变化、过期动作和不同原件版本仍拒绝串用。短信候选返回曾在宿主重新挂接前尝试聚焦，已把 active 绑定到实际宿主就绪，修前失败／修后原候选通过；显式不同短信文本复用错误身份也由边界测试定位并修复。
+
+### dev Electron 实际交互
+
+主代理仅操控隔离合成案件的真实 Electron renderer（DOM/CDP 与原生键盘输入），没有用浏览器副本或系统鼠标。六个工具路由均实际进入，无主模态遮罩；表格审阅进入原 `/reviews`，显示已有两份文档的合成审阅。1626×869 下六页页头顶端均约 44.63 CSS px、页头约 48 px；证据正文滚动约 499.68 px 后页头位置不变。
+
+冻结源码后在真实受控输入中录入未保存证据名，切至短信及原生表审再返回，仍是同一输入 DOM、原值及 dirty 状态；短信文本跨证据页往返也保留同一 textarea，且确认期间未重载。原件入口实际打开合同 PDF，显示来源版本已核对；关闭“关闭预览面板”后焦点准确回到原证据的“打开原件”。测试输入随后恢复，未保存清单、解析短信、重新登记或生成新业务产物。正式窗口无业务错误或 Vite 错误遮罩；原开发 CSP／stream 警告沿用前轮记录。
+
+正式窗口的 `Page.captureScreenshot` 本轮超时，未交付图片；以上采用真实 DOM、几何及焦点证据，不声称本轮新增截图视检。私有 JSON 仅在本机临时任务目录，未纳入仓库或共享媒体。
+
+### 最终检查
+
+- `node scripts/ci/run-tests.mjs app tests/case-tools.test.tsx tests/case-tool-workspaces.test.tsx tests/case-tool-entries.test.ts tests/file-source-location.test.ts tests/watch-feed-sources.test.tsx tests/sms-project-home.test.ts tests/file-source-ui.test.tsx tests/redaction-workspace.test.tsx tests/fixed-tool-panels.test.tsx tests/deadline-review-interactions.test.tsx tests/sms-assignment-interactions.test.tsx tests/chronology-tauri.test.tsx tests/hidden-case-tool-portals.test.tsx tests/cite-hidden-workspace.test.tsx tests/lexorder-tests-b-workbench-interactions.test.tsx`：**129 pass / 0 fail，1008 assertions，15 files**。
+- `node apps/app/tests/sms-dialog-focus.electron.mjs`：settings_integrations 使用独立、隔离且断网的真实 Electron，三轮原日历项往返均保留同一候选 DOM、未保存短信、展开状态与准确焦点；隐藏页 Escape 不抢日历焦点。旧模态脚本已迁为实际 SmsWorkspaceContent／DocumentPane 验证。
+- `pnpm --filter @legalwork/app typecheck`、`pnpm docs:generate`、`pnpm docs:check`、`git diff --check`：全部 exit 0，帮助资源 131 份。没有服务端运行时改动，复用前轮真实产物证据，没有重复出件或调用真实模型／OCR／外部服务。
+
 <a id="direct-port-dev-20261209"></a>
 
 ## 2026-12-09 · 原版移植、界面修复与真实产物复验
@@ -134,6 +162,7 @@ Windows SyncRoot 已定位为先枚举了其他用户不可读注册项，修复
 | GQA-20 · 分类颜色与后期 Goose 不同 | 当前色值确为早期 Tauri/Gallery，后期 Graphite 已改为另一套语义颜色 | 已按原 laneColor 与明暗 tokens 逐项映射，履行恢复青绿；类别未记录状态不改为猜测类别，实际元素与九类 CSS 配色核对通过。 |
 | GQA-21 · 概览条缺少后期控制行为 | 原44px条带内嵌日期、灰柱和始终出现的框，只能重居中；缺拖选、手柄和双击复位 | 已直接移植原 Minimap 手势及直方图，统一 domain 并保留当前日期契约；真实拖选／平移／两侧缩放／键盘／双击通过，取消拖选不改范围，36px轨道计数7符合七条日期事件。 |
 | GQA-22 · 历史暴露内部字段 | 用户截图含 r17、原始 ISO、client / owner 和两份完整 SHA | 已移除这些可见字段，历史保留可读时间和前后变化，出处为简短可点击标题；真实准确打开历史来源并返回原按钮，固定版本仍由内部定位校验。 |
+| GQA-23 · 七项工具缺少一致独立工作区，切换丢失草稿 | 用户明确选择独立工作区。原四项为模态弹层，工具／动作变化卸载内容，单一 active 不能恢复组件；短信返回还早于宿主重新挂接 | 已复用原组件接入六个独立工具页及既有原生表审。固定页头、独立滚动、同案同目标实例保留、隐藏门户及过期范围保护通过 129 项／1008 断言；正式 Electron 六页及表审均实际进入，证据／短信未保存输入跨工具保留同一 DOM，PDF 原件关闭准确回焦，见本页七项工作区验收。 |
 
 本轮明确承诺的 Gallery 工作关系是时间线、核引、上游表格审阅；逐项答复台账仍在迁移清单，旧目录其余九项也不是已运行事实。保持 `TRIAL-UX-REPAIR-20261208.md:129` 的后续范围，不把全部 32 个原稿一并扩为本轮必须开发，也不以五步演练通过替代已纳入工作页的设计验收。
 

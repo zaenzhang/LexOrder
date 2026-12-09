@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, CalendarPlus, ClipboardList } from "lucide-react";
+import { CalendarDays, CalendarPlus } from "lucide-react";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -182,7 +182,7 @@ function CandidateCard({ client, candidate, smsId, onRegistered, onOpenCalendar 
   </li>;
 }
 
-function SmsMessageCard({ client, message, currentWorkspaceId, onAssigned, onRegistered, onAskAssistant, onOpenCalendar }: {
+function SmsMessageCard({ client, message, currentWorkspaceId, onAssigned, onRegistered, onAskAssistant, onOpenCalendar, visible }: {
   client: LegalworkServerClient;
   message: SmsMessage;
   currentWorkspaceId?: string;
@@ -190,15 +190,22 @@ function SmsMessageCard({ client, message, currentWorkspaceId, onAssigned, onReg
   onRegistered: (candidate: SmsCandidate) => void;
   onAskAssistant?: RequestAssistant;
   onOpenCalendar?: OpenCalendar;
+  visible: boolean;
 }) {
   const { sms } = message;
   const c = assignmentCopy[currentLocale()];
   const [assistantOpen, setAssistantOpen] = useState(false);
   const assistantGeneration = useRef(0);
   const generation = assistantGeneration.current;
+  const visibility = useRef(visible);
+  visibility.current = visible;
+  useEffect(() => {
+    if (!visible) { assistantGeneration.current++; setAssistantOpen(false); }
+    return () => { assistantGeneration.current++; };
+  }, [visible]);
   const changeAssistantOpen = (open: boolean) => { assistantGeneration.current++; setAssistantOpen(open); };
   const openAssistant = (confirmed: SmsMessage) => {
-    if (!confirmed.workspaceId) return;
+    if (!confirmed.workspaceId || !visibility.current) return;
     onAskAssistant?.({ sourceId: confirmed.sms.sourceId, rawText: confirmed.sms.rawText, workspaceId: confirmed.workspaceId });
   };
   const cases = sms.caseNumbers.length ? sms.caseNumbers.join("、") : sms.caseNumber;
@@ -248,16 +255,16 @@ function SmsMessageCard({ client, message, currentWorkspaceId, onAssigned, onReg
       </details>
       {sms.needsAssistant && onAskAssistant && (message.workspaceId && message.workspaceId === currentWorkspaceId
         ? <Button type="button" size="sm" variant="outline" onClick={() => openAssistant(message)}>{p6Text("lexorder.p6.sms.open_assistant")}</Button>
-        : <Dialog open={assistantOpen} onOpenChange={changeAssistantOpen}>
+        : <Dialog open={visible && assistantOpen} onOpenChange={changeAssistantOpen}>
           <DialogTrigger render={<Button type="button" size="sm" variant="outline">{p6Text("lexorder.p6.sms.open_assistant")}</Button>} />
-          <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-lg">
+          <DialogContent finalFocus={visible ? undefined : false} className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-lg">
             <DialogHeader><DialogTitle>{c.title}</DialogTitle><DialogDescription>{c.description}</DialogDescription></DialogHeader>
             {message.workspaceId ? <div className="space-y-3">
               <p className="font-medium">{p6Text("lexorder.p6.sms.chosen_case")} · {assignedCase?.name ?? message.workspaceId}</p>
               <p className="text-sm text-muted-foreground">{c.assigned}</p>
               <Button onClick={() => { changeAssistantOpen(false); openAssistant(message); }}>{c.confirm}</Button>
             </div> : <CaseSelection key={sms.sourceId + "/assistant/" + generation} client={client} message={message} onAssigned={onAssigned} onConfirmed={confirmed => {
-              if (generation !== assistantGeneration.current) return;
+              if (!visibility.current || generation !== assistantGeneration.current) return;
               changeAssistantOpen(false); openAssistant(confirmed);
             }} />}
             <DialogFooter><Button variant="outline" onClick={() => changeAssistantOpen(false)}>{t("common.cancel")}</Button></DialogFooter>
@@ -297,6 +304,7 @@ export function SmsInbox({ client, workspaceId, onAskAssistant, onOpenCalendar, 
   const inbox = useQuery({
     queryKey: p6QueryKey(client, "sms", workspaceId ?? "all"),
     queryFn: ({ signal }) => getSmsInbox(client, workspaceId, signal),
+    enabled: visible,
     retry: false,
   });
   const refresh = () => { void queryClient.invalidateQueries({ queryKey: p6QueryKey(client) }); };
@@ -333,7 +341,7 @@ export function SmsInbox({ client, workspaceId, onAskAssistant, onOpenCalendar, 
   }, [visible, inbox.data, initialSmsId, initialCandidateId]);
   const renderMessage = (message: SmsMessage) => <div key={message.sms.sourceId} data-sms-record={message.sms.sourceId} tabIndex={-1}>
     <SmsMessageCard client={client} message={message} currentWorkspaceId={workspaceId}
-      onAssigned={onAssigned} onRegistered={onRegistered} onAskAssistant={onAskAssistant} onOpenCalendar={onOpenCalendar} />
+      onAssigned={onAssigned} onRegistered={onRegistered} onAskAssistant={onAskAssistant} onOpenCalendar={onOpenCalendar} visible={visible} />
   </div>;
   return <div ref={root} className="space-y-4">
     <form className="space-y-3" onSubmit={event => {
@@ -364,33 +372,17 @@ export function SmsInbox({ client, workspaceId, onAskAssistant, onOpenCalendar, 
   </div>;
 }
 
-export function SmsInboxButton({ client, workspaceId, onAskAssistant, onOpenCalendar, initialSmsId, initialCandidateId, initialText, showServiceRecords, children, open: controlledOpen, onOpenChange }: SmsInboxProps & { open?: boolean; onOpenChange?: (open: boolean) => void; showServiceRecords?: boolean; children?: ReactNode }) {
-  const [localOpen, setLocalOpen] = useState(false);
-  const content = useRef<HTMLDivElement>(null);
-  const open = controlledOpen ?? localOpen;
-  const setOpen = onOpenChange ?? setLocalOpen;
-  return <Dialog open={open} onOpenChange={setOpen}>
-    {controlledOpen === undefined && <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0">
-      <ClipboardList />{p6Text("lexorder.p6.sms.title")}
-    </Button>} />}
-    <DialogContent ref={content} keepMounted={controlledOpen !== undefined} finalFocus={controlledOpen !== undefined ? false : undefined}
-      initialFocus={initialSmsId || initialCandidateId ? () => smsFocusTarget(content.current, initialSmsId, initialCandidateId) ?? content.current : undefined}
-      className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl">
-      <DialogHeader className="pe-8">
-        <DialogTitle>{p6Text("lexorder.p6.sms.title")}</DialogTitle>
-        <DialogDescription>{p6Text("lexorder.p6.sms.description")}</DialogDescription>
-      </DialogHeader>
-      {(open || controlledOpen !== undefined) && <SmsInbox key={client.baseUrl + "/" + client.credentialScope + "/" + (workspaceId ?? "")}
-        client={client} workspaceId={workspaceId} visible={open}
+export function SmsWorkspaceContent({ client, workspaceId, onAskAssistant, onOpenCalendar, initialSmsId, initialCandidateId, initialText, showServiceRecords, children, active = true }: SmsInboxProps & { active?: boolean; showServiceRecords?: boolean; children?: ReactNode }) {
+  return <section aria-label={p6Text("lexorder.p6.sms.title")} className="min-w-0 space-y-4">
+      <SmsInbox key={JSON.stringify([client.baseUrl, client.credentialScope, workspaceId])}
+        client={client} workspaceId={workspaceId} visible={active}
         initialSmsId={initialSmsId} initialCandidateId={initialCandidateId} initialText={initialText}
-        onOpenCalendar={onOpenCalendar && (input => { if (controlledOpen === undefined) setOpen(false); onOpenCalendar(input); })}
-        onAskAssistant={onAskAssistant && (input => { if (controlledOpen === undefined) setOpen(false); onAskAssistant(input); })} />}
+        onOpenCalendar={onOpenCalendar} onAskAssistant={onAskAssistant} />
       {showServiceRecords && workspaceId && <details className="space-y-3 rounded-lg border border-border p-3">
         <summary className="cursor-pointer text-sm font-medium">核实送达记录</summary>
         <p className="text-sm text-muted-foreground">对照本案送达材料保存已核实日期，再回到原短信候选点击“按本案资料重新核算”。</p>
-        <ServiceRecordsPanel client={client} workspaceId={workspaceId} />
+        <ServiceRecordsPanel client={client} workspaceId={workspaceId} active={active} />
       </details>}
       {children}
-    </DialogContent>
-  </Dialog>;
+  </section>;
 }

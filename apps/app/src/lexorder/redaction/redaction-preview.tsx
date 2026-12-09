@@ -1,7 +1,6 @@
-import { t } from "@/i18n";
-import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, FileText, Folder, LocateFixed, RefreshCw, ShieldCheck } from "lucide-react";
+import { ArrowLeft, FileText, Folder, LocateFixed, RefreshCw } from "lucide-react";
 import type { LegalworkServerClient, LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
 import type {
   RedactionCandidate,
@@ -15,7 +14,6 @@ import type {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -25,7 +23,9 @@ type Props = {
   client: LegalworkServerClient;
   workspaceId: string;
   sessionId?: string;
-  onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry) => void;
+  onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => void;
+  active?: boolean;
+  initialFocusId?: string;
 };
 type CandidateGroup = { mappingId: string; kind: RedactionKind; candidates: RedactionCandidate[] };
 type Work = "preview" | "apply" | "restore";
@@ -77,8 +77,8 @@ function Destination({ destination, purpose }: { destination: RedactionDestinati
   </p>;
 }
 
-function RedactionFiles({ client, workspaceId, paths, disabled, onChange }: {
-  client: LegalworkServerClient; workspaceId: string; paths: string[]; disabled: boolean; onChange: (paths: string[]) => void;
+function RedactionFiles({ client, workspaceId, paths, disabled, onChange, active }: {
+  client: LegalworkServerClient; workspaceId: string; paths: string[]; disabled: boolean; onChange: (paths: string[]) => void; active: boolean;
 }) {
   const [directory, setDirectory] = useState("");
   const [search, setSearch] = useState("");
@@ -86,6 +86,7 @@ function RedactionFiles({ client, workspaceId, paths, disabled, onChange }: {
   const listing = useQuery({
     queryKey: [...redactionQueryKey(client, workspaceId), "files", directory],
     queryFn: () => client.listWorkspaceDirectory(workspaceId, directory),
+    enabled: active,
   });
   const entries = (listing.data?.entries ?? []).filter(entry => !entry.name.startsWith(".")
     && (entry.kind === "dir" || /\.(txt|md|markdown|docx|pdf)$/i.test(entry.name))
@@ -172,18 +173,21 @@ function TextSegment({ segment, candidates, selected, replacements, redacted, pd
   </section>;
 }
 
-function ResultFiles({ result, restored, onOpenFile }: { result: RedactionResult; restored: boolean; onOpenFile: Props["onOpenFile"] }) {
+function ResultFiles({ result, restored, onOpenFile, workspaceId, active }: { result: RedactionResult; restored: boolean; onOpenFile: Props["onOpenFile"]; workspaceId: string; active: boolean }) {
   return <section className="shrink-0 space-y-3 rounded-[var(--lw-radius-lg)] border p-4" aria-live="polite">
     <h3 className="font-medium">{restored ? "已另存还原副本" : "已生成脱敏副本"}：{result.files.length} 份</h3>
-    <ul className="space-y-2">{result.files.map(file => <li key={file.path} className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
+    <ul className="space-y-2">{result.files.map(file => {
+      const focusTargetId = `redaction-result-${encodeURIComponent(workspaceId + "/" + result.batchId + "/" + file.path)}`;
+      return <li key={file.path} className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
       <div className="min-w-0 flex-1"><p className="break-all">{file.path}</p><p className="break-all text-xs text-[var(--lw-text-secondary)]">原件：{file.sourcePath}</p></div>
-      <Button type="button" variant="outline" size="sm" onClick={() => onOpenFile({ kind: "file", path: file.path, name: file.path.split("/").at(-1) ?? file.path })}>打开副本</Button>
-    </li>)}</ul>
+      <Button id={focusTargetId} type="button" variant="outline" size="sm" disabled={!active}
+        onClick={() => { if (active) onOpenFile({ kind: "file", path: file.path, name: file.path.split("/").at(-1) ?? file.path }, focusTargetId); }}>打开副本</Button>
+    </li>; })}</ul>
     <Notes notes={result.warnings} />
   </section>;
 }
 
-function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) {
+function RedactionEditor({ client, workspaceId, sessionId, onOpenFile, active, initialFocusId }: Props & { active: boolean }) {
   const id = useId();
   const [paths, setPaths] = useState<string[]>([]);
   const [filesOpen, setFilesOpen] = useState(true);
@@ -201,32 +205,48 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ value: RedactionResult; restored: boolean } | null>(null);
   const [restoreBatchId, setRestoreBatchId] = useState("");
-  const request = useRef<{ sequence: number; controller: AbortController | null }>({ sequence: 0, controller: null });
+  const request = useRef<{ sequence: number; controller: AbortController | null; kind: Work | null }>({ sequence: 0, controller: null, kind: null });
   const busy = useRef(false);
   const mounted = useRef(true);
+  const root = useRef<HTMLElement>(null), available = useRef(active), returned = useRef<string | undefined>(undefined);
   const candidateNodes = useRef(new Map<string, HTMLDivElement>());
   const textNodes = useRef(new Map<string, HTMLButtonElement>());
   const options = useQuery({
     queryKey: redactionQueryKey(client, workspaceId, sessionId),
     queryFn: ({ signal }) => getRedactionOptions(client, workspaceId, sessionId, signal),
+    enabled: active,
     refetchOnWindowFocus: false,
   });
+  useLayoutEffect(() => {
+    available.current = active;
+    if (!active && request.current.kind === "preview") {
+      request.current.sequence += 1; request.current.controller?.abort();
+      request.current.controller = null; request.current.kind = null; busy.current = false; setWork(null);
+    }
+    return () => { available.current = false; };
+  }, [active]);
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; request.current.sequence += 1; request.current.controller?.abort(); };
   }, []);
   useEffect(() => {
-    if (!focusedId) return;
+    if (!active || !focusedId) return;
     candidateNodes.current.get(focusedId)?.scrollIntoView({ block: "nearest" });
     textNodes.current.get(focusedId)?.scrollIntoView({ block: "nearest" });
-  }, [focusedId, activeDocumentId, candidatePage, candidateFilter]);
+  }, [active, focusedId, activeDocumentId, candidatePage, candidateFilter]);
   useEffect(() => {
-    if (!focusRequest) return;
+    if (!active || !focusRequest) return;
     const node = focusRequest.target === "text" ? textNodes.current.get(focusRequest.candidateId)
       : candidateNodes.current.get(focusRequest.candidateId)?.querySelector<HTMLElement>('[role="checkbox"]');
     node?.focus();
     setFocusRequest(null);
-  }, [focusRequest]);
+  }, [active, focusRequest]);
+  useEffect(() => {
+    if (!active || !initialFocusId) { returned.current = undefined; return; }
+    if (returned.current === initialFocusId) return;
+    const target = document.getElementById(initialFocusId);
+    if (target && root.current?.contains(target)) { target.focus(); returned.current = initialFocusId; }
+  }, [active, initialFocusId, result]);
 
   const candidatesBySegment = useMemo(() => {
     const bySegment = new Map<string, RedactionCandidate[]>();
@@ -271,11 +291,11 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
     setCandidatePage(index < 0 ? 0 : Math.floor(index / candidatePageSize));
   }
   async function run<T>(kind: Work, operation: (signal: AbortSignal) => Promise<T>, apply: (value: T) => void) {
-    if (busy.current) return;
+    if (!available.current || busy.current) return;
     busy.current = true;
     const controller = new AbortController();
     const sequence = request.current.sequence + 1;
-    request.current = { sequence, controller };
+    request.current = { sequence, controller, kind };
     setWork(kind); setError(null);
     try {
       const value = await operation(controller.signal);
@@ -283,11 +303,11 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
     } catch (failure) {
       if (mounted.current && request.current.sequence === sequence && !controller.signal.aborted) setError(errorText(failure));
     } finally {
-      if (mounted.current && request.current.sequence === sequence) { busy.current = false; setWork(null); request.current.controller = null; }
+      if (mounted.current && request.current.sequence === sequence) { busy.current = false; setWork(null); request.current.controller = null; request.current.kind = null; }
     }
   }
   function identify() {
-    if (!paths.length || !options.data || work) return;
+    if (!active || !paths.length || !options.data || work) return;
     setResult(null);
     void run("preview", signal => previewRedaction(client, workspaceId, {
       paths, ...(nameModelId ? { nameModelId } : {}), ...(effectiveOcrId ? { ocrEngineId: effectiveOcrId } : {}), ...(sessionId ? { sessionId } : {}),
@@ -299,7 +319,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
     });
   }
   function generate() {
-    if (!preview || work || missingReplacement) return;
+    if (!active || !preview || work || missingReplacement) return;
     const selectedMappings = new Set(preview.candidates.filter(candidate => selected[candidate.id] === true).map(candidate => candidate.mappingId));
     void run("apply", signal => applyRedaction(client, workspaceId, {
       previewId: preview.previewId, mapRevision: preview.mapRevision,
@@ -309,21 +329,21 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
       setResult({ value, restored: false }); setRestoreBatchId(value.batchId);
       // The persisted mapping has advanced. A subsequent copy requires a fresh preview.
       setPreview(null); setSelected({}); setReplacements({}); setFocusedId(null);
-      void options.refetch();
+      if (available.current) void options.refetch();
     });
   }
   function restore() {
-    if (!restoreBatchId || work) return;
+    if (!active || !restoreBatchId || work) return;
     void run("restore", signal => restoreRedaction(client, workspaceId, { batchId: restoreBatchId }, signal), value => {
-      setResult({ value, restored: true }); void options.refetch();
+      setResult({ value, restored: true }); if (available.current) void options.refetch();
     });
   }
 
-  return <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto wrap-anywhere" aria-label="材料脱敏工作台" aria-busy={work !== null}>
+  return <section ref={root} className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto wrap-anywhere" aria-label="材料脱敏工作台" aria-busy={work !== null}>
     <div className="shrink-0 space-y-4">
       <details open={filesOpen} onToggle={event => setFilesOpen(event.currentTarget.open)} className="space-y-3">
         <summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring text-sm font-medium">选择材料 · 已选 {paths.length} 份</summary>
-        <RedactionFiles client={client} workspaceId={workspaceId} paths={paths} disabled={work !== null}
+        <RedactionFiles client={client} workspaceId={workspaceId} paths={paths} active={active} disabled={!active || work !== null}
           onChange={next => { invalidatePreview(); setPaths(next); }} />
       </details>
       {options.isPending ? <p role="status" className="text-sm">正在读取识别方式…</p>
@@ -425,7 +445,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
       </div>
     </section>}
 
-    {result && <ResultFiles result={result.value} restored={result.restored} onOpenFile={onOpenFile} />}
+    {result && <ResultFiles result={result.value} restored={result.restored} onOpenFile={onOpenFile} workspaceId={workspaceId} active={active} />}
     <div className="shrink-0 space-y-3 border-t pt-3">
       <p className="text-sm text-[var(--lw-text-secondary)]">保留映射表和恢复材料的脱敏副本仍可还原。请分别保管，只分享已核对的副本。</p>
       <details className="space-y-3">
@@ -444,23 +464,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile }: Props) 
   </section>;
 }
 
-export function RedactionPreview(props: Props) {
+export function RedactionWorkspaceContent({ active = true, ...props }: Props) {
   const scope = JSON.stringify([props.client.baseUrl, props.client.credentialScope, props.workspaceId, props.sessionId ?? ""]);
-  return <RedactionEditor key={scope} {...props} />;
-}
-
-export function RedactionButton(props: Props & { open?: boolean; onOpenChange?: (open: boolean) => void }) {
-  const [localOpen, setLocalOpen] = useState(false);
-  const open = props.open ?? localOpen;
-  const setOpen = props.onOpenChange ?? setLocalOpen;
-  return <Dialog open={open} onOpenChange={setOpen}>
-    {props.open === undefined && <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0"><ShieldCheck />{t("lexorder.redaction.open")}</Button>} />}
-    <DialogContent keepMounted={props.open !== undefined} finalFocus={props.open !== undefined ? false : undefined} className="flex h-[90dvh] flex-col sm:max-w-7xl">
-      <DialogHeader className="shrink-0 pe-9">
-        <DialogTitle>{t("lexorder.redaction.open")}</DialogTitle>
-        <DialogDescription>核对识别到的信息，统一代称并生成副本。同一批材料使用同一份映射表。</DialogDescription>
-      </DialogHeader>
-      {(open || props.open !== undefined) && <RedactionPreview {...props} onOpenFile={entry => { props.onOpenFile(entry); if (props.open === undefined) setOpen(false); }} />}
-    </DialogContent>
-  </Dialog>;
+  return <RedactionEditor key={scope} {...props} active={active} />;
 }

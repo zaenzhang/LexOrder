@@ -1,7 +1,7 @@
 import { ct } from "./copy";
 // Directly ported from archive/codex/tauri-archive-20261126 desktop/Lexorder-Goose-Desktop/lexorder/workbench/features/casework/cite-check-editor.tsx; host imports adapted.
 import { useLeaveGuard } from "./workbench-leave"
-import { useCaseRequests } from "./case-scope"
+import { useCaseRequests, useCiteWorkspaceActive } from "./case-scope"
 import { useRef, useState, type FormEvent } from "react"
 import { GalleryButton } from "@/lexorder/tauri-workbench/gallery-button"
 import { GallerySelect } from "@/lexorder/tauri-workbench/gallery-select"
@@ -76,6 +76,7 @@ export function CiteCheckEditor({ matterId, materials, detail, bindingDocumentId
   matterId: string; materials: Material[]; detail?: CitationDetail; bindingDocumentId?: string | null;
   canConfirm: boolean; onClose(): void; onSaved(id: string): Promise<void>
 }) {
+  const active = useCiteWorkspaceActive()
   const { writeCase } = useCaseRequests()
   const [id] = useState(() => detail?.id ?? crypto.randomUUID())
   const changingBinding = bindingDocumentId !== undefined
@@ -144,8 +145,8 @@ export function CiteCheckEditor({ matterId, materials, detail, bindingDocumentId
   const locator: CitationLocator = savedLocator && (savedLocator.kind === "SECTION" || savedLocator.kind === "INHERITED" || fields.claimedPin === detail?.entry.claimedPin)
     ? savedLocator : { kind: "RECORDED", written: "", inherited: "", section: "", recorded: fields.claimedPin }
   const field = locatorField(locator)
-  return <Dialog open onOpenChange={open => { if (!open && !busy && !saved.current) onClose() }}>
-    <UnderstudyDialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[min(65rem,calc(100vw-2rem))]">
+  return <Dialog open={active} onOpenChange={open => { if (active && !open && !busy && !saved.current) onClose() }}>
+    <UnderstudyDialogContent keepMounted finalFocus={active ? undefined : false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[min(65rem,calc(100vw-2rem))]">
       <DialogTitle>{title}</DialogTitle>
       <DialogDescription>{ct("固定文书和法源片段后，分别保存原文核对及人工决定。")}</DialogDescription>
       <form onSubmit={save} className="grid gap-4">

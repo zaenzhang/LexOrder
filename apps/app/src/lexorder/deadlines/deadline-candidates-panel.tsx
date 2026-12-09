@@ -17,10 +17,11 @@ import { useCalendarRefresh } from "@/react-app/domains/calendar/calendar-querie
 import { SectionHeading, Surface } from "@/react-app/design-system/surface";
 import { getLegalContext } from "../legal-context-client";
 import { MatterFactsButton } from "../matter/matter-facts-form";
-import { SmsInboxButton } from "../sms/sms-inbox";
+import { p6Text } from "../p6-ui";
 import { caseDeadlineQuery, deadlineLegalContextKey, getDeadlineRules, recalculateDeadlineCandidate, registerDeadlineCandidate } from "./deadline-client";
 
 type CaseProps = { client: LegalworkServerClient; workspaceId: string };
+type OpenSms = (input: { workspaceId: string; smsId: string }) => void;
 
 function needsReview(calculatedAt: string | null | undefined, switchedAt: string | undefined) {
   return Boolean(calculatedAt && switchedAt && Date.parse(calculatedAt) <= Date.parse(switchedAt));
@@ -36,7 +37,7 @@ const reviewCopy = {
   de: { recalculate: "Prüfen und neu berechnen", trigger: "Bestätigtes auslösendes Datum", rule: "Anwendbare Fristenregel", submit: "Für diese Akte neu berechnen", busy: "Wird neu berechnet…", legacy: "Diesem Vorschlag fehlt der Stand der Aktenangaben. Auslösendes Datum und Regel vor der Neuberechnung prüfen.", missing: "Angaben fehlen", failed: "Neuberechnung fehlgeschlagen", sms: "Dieser Vorschlag stammt aus einer Gerichts-SMS. Zustellungsangaben in den SMS-Einträgen dieser Akte prüfen und dort neu berechnen.", rulesFailed: "Fristenregeln konnten nicht gelesen werden", facts: "Fehlende Angaben in den Akteninformationen ergänzen. Gerichtsstand und Institution in den Einstellungen dieser Akte korrigieren." },
 };
 
-function RecalculateCandidate({ client, workspaceId, candidate }: CaseProps & { candidate: DateCandidate }) {
+function RecalculateCandidate({ client, workspaceId, candidate, onOpenSms }: CaseProps & { candidate: DateCandidate; onOpenSms?: OpenSms }) {
   const c = reviewCopy[currentLocale()];
   const id = useId();
   const cache = useQueryClient();
@@ -53,7 +54,7 @@ function RecalculateCandidate({ client, workspaceId, candidate }: CaseProps & { 
   });
   if (candidate.sourceKind === "sms") return <div className="space-y-2">
     <p className="text-xs text-muted-foreground">{c.sms}</p>
-    <SmsInboxButton client={client} workspaceId={workspaceId} />
+    {onOpenSms && <Button type="button" size="sm" variant="outline" onClick={() => onOpenSms({ workspaceId, smsId: candidate.sourceId })}>{p6Text("lexorder.p6.sms.title")}</Button>}
   </div>;
   const choices = rules.data?.rules.map(rule => ({ value: rule.id, label: rule.name })) ?? [];
   const knownRule = choices.some(choice => choice.value === ruleId);
@@ -174,7 +175,7 @@ function DeadlineRow({ title, due, candidate, calculation, review, action, child
   </li>;
 }
 
-export function DeadlineCandidatesPanel({ client, workspaceId, active }: CaseProps & { active: boolean }) {
+export function DeadlineCandidatesPanel({ client, workspaceId, active, onOpenSms }: CaseProps & { active: boolean; onOpenSms?: OpenSms }) {
   const queryClient = useQueryClient();
   const refreshCalendar = useCalendarRefresh();
   const contextKey = deadlineLegalContextKey(client, workspaceId);
@@ -223,7 +224,7 @@ export function DeadlineCandidatesPanel({ client, workspaceId, active }: CasePro
                   {t(register.isPending && register.variables === candidate.id ? "lexorder.deadline.registering" : "lexorder.deadline.register")}
                 </Button>}
               >
-                {candidateNeedsReview(candidate) && <div className="space-y-2 pt-2"><p role="status" className="text-xs text-muted-foreground">{candidate.reviewReason || reviewCopy[currentLocale()].legacy}</p><RecalculateCandidate client={client} workspaceId={workspaceId} candidate={candidate} /></div>}
+                {candidateNeedsReview(candidate) && <div className="space-y-2 pt-2"><p role="status" className="text-xs text-muted-foreground">{candidate.reviewReason || reviewCopy[currentLocale()].legacy}</p><RecalculateCandidate client={client} workspaceId={workspaceId} candidate={candidate} onOpenSms={onOpenSms} /></div>}
                 {register.isError && register.variables === candidate.id && <p role="alert" className="text-xs text-destructive">{register.error.message}</p>}
               </DeadlineRow>)}</ul>}
         </div>

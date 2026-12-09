@@ -1,7 +1,7 @@
 import { ct } from "./copy";
 // Directly ported from archive/codex/tauri-archive-20261126 desktop/Lexorder-Goose-Desktop/lexorder/workbench/features/casework/cite-goose-batch.tsx; host imports adapted.
 import { useLeaveGuard } from "./workbench-leave"
-import { useCaseRequests } from "./case-scope"
+import { useCaseRequests, useCiteWorkspaceActive } from "./case-scope"
 import { useRef, useState } from "react"
 import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { GalleryButton } from "@/lexorder/tauri-workbench/gallery-button"
@@ -23,6 +23,7 @@ const maxBatchItems = 500
 export function CiteGooseBatch({ matterId, manuscript, rows, onClose, onOpen, onUpdated }: {
   matterId: string; manuscript: Material; rows: BatchRow[]; onClose(): void; onOpen?(id: string): void; onUpdated(): void | Promise<void>
 }) {
+  const active = useCiteWorkspaceActive()
   const { writeCase, readCase } = useCaseRequests()
   const [selection, setSelection] = useState(() => new Set(rows.map(row => row.id)))
   const [scope, setScope] = useState<Scope>()
@@ -76,8 +77,8 @@ export function CiteGooseBatch({ matterId, manuscript, rows, onClose, onOpen, on
     finally { setBusy(false) }
   }
   function clearScope() { setScope(undefined); setOutcome(undefined); setHistory(undefined); setError(""); batch.current = undefined }
-  return <Dialog open onOpenChange={open => { if (!open) void leave?.request(onClose) }}>
-    <UnderstudyDialogContent className="grid max-h-[88dvh] gap-3 overflow-y-auto sm:max-w-2xl">
+  return <Dialog open={active} onOpenChange={open => { if (active && !open) void leave?.request(onClose) }}>
+    <UnderstudyDialogContent keepMounted finalFocus={active ? undefined : false} className="grid max-h-[88dvh] gap-3 overflow-y-auto sm:max-w-2xl">
       <DialogTitle>{ct("Goose 核引")}</DialogTitle>
       <DialogDescription>{manuscript.name} · V{manuscript.version}{" " + ct("· 已选") + " "}{selection.size} / {rows.length}{" " + ct("处引用")}</DialogDescription>
       <details className="cite-record-disclosure"><summary>{ct("选择核查范围")}</summary><fieldset disabled={busy} className="grid max-h-52 gap-1 overflow-y-auto border p-2">

@@ -1,5 +1,6 @@
 // Run with: node apps/app/tests/sms-dialog-focus.electron.mjs
-// Uses the installed Electron and synthetic responses; no running app or server.
+// Uses an isolated installed Electron and the inline workspace with synthetic
+// responses; no running app, server, or remote-debugging connection.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -17,23 +18,51 @@ const browserTest = `(async () => {
   const waitFor = predicate => new Promise((resolve, reject) => {
     if (predicate()) { resolve(); return; }
     const observer = new MutationObserver(() => { if (predicate()) { observer.disconnect(); clearTimeout(limit); resolve(); } });
-    const limit = setTimeout(() => { observer.disconnect(); reject(new Error('Synthetic popup did not settle')); }, 10000);
+    const limit = setTimeout(() => { observer.disconnect(); reject(new Error('Synthetic inline workspace did not settle')); }, 10000);
     observer.observe(document.body, {subtree: true, childList: true, attributes: true});
   });
   const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const check = (value, message) => { if (!value) throw new Error(message); };
   await waitFor(() => document.querySelector('[data-sms-candidate]'));
   await frame();
-  const open = [...document.querySelectorAll('button')].find(button => button.textContent.trim() === '打开日历项');
-  if (!open) throw new Error('Registered SMS item button missing');
-  open.focus(); open.click();
-  await waitFor(() => document.querySelector('[role=dialog]')?.hidden === true);
-  const back = document.querySelector('[data-return]');
-  back.focus(); back.click();
-  await waitFor(() => document.querySelector('[role=dialog]')?.hidden === false);
-  await frame(); await frame();
-  return {activeTag: document.activeElement?.tagName,
-    candidate: document.activeElement?.getAttribute('data-sms-candidate'),
-    historyOpen: document.querySelector('[data-sms-candidate]')?.closest('details')?.open};
+  const candidate = document.querySelector('[data-sms-candidate]');
+  const draft = document.querySelector('textarea');
+  check(candidate && draft, 'Inline SMS content missing');
+  const draftText = '合成短信草稿：尚未提交。';
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(draft, draftText);
+  draft.dispatchEvent(new Event('input', {bubbles: true}));
+  const rounds = [];
+  for (let round = 1; round <= 3; round++) {
+    const open = [...document.querySelectorAll('button')].find(button => button.textContent.trim() === '打开日历项');
+    check(open, 'Registered SMS item button missing');
+    check(!document.querySelector('[role=dialog]'), 'SMS workspace unexpectedly uses a dialog');
+    open.focus(); open.click();
+    await waitFor(() => document.querySelector('[data-calendar]'));
+    check(!candidate.isConnected, 'Inactive SMS pane was not detached');
+    const calendar = document.querySelector('[data-calendar]');
+    check(calendar.dataset.workspaceId === 'synthetic-focus-case', 'Calendar handoff changed the original matter');
+    check(calendar.dataset.itemId === 'synthetic-calendar-item', 'Calendar handoff did not use the registered original item');
+    check(calendar.dataset.day === '2026-12-20', 'Calendar handoff changed the hearing local day');
+    check(calendar.dataset.smsId === 'a'.repeat(64) && calendar.dataset.candidateId === 'synthetic-focus-candidate', 'Calendar return lost the SMS source or candidate');
+    const back = document.querySelector('[data-return]');
+    check(back, 'Calendar return action missing');
+    back.focus();
+    document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+    await frame();
+    check(document.activeElement === back && !candidate.isConnected, 'Inactive SMS content consumed Escape or stole focus');
+    back.click();
+    await waitFor(() => document.querySelector('[data-sms-candidate]') && !document.querySelector('[data-calendar]'));
+    await frame(); await frame();
+    const result = {round, activeTag: document.activeElement?.tagName,
+      candidate: document.activeElement?.getAttribute('data-sms-candidate'),
+      historyOpen: candidate.closest('details')?.open,
+      sameCandidate: document.querySelector('[data-sms-candidate]') === candidate,
+      draftPreserved: document.querySelector('textarea') === draft && draft.value === draftText};
+    check(result.candidate === 'synthetic-focus-candidate', 'Return did not focus the original candidate');
+    check(result.historyOpen && result.sameCandidate && result.draftPreserved, 'Inline return recreated or lost SMS content');
+    rounds.push(result);
+  }
+  return {inline: true, rounds};
 })()`;
 
 try {
@@ -41,7 +70,8 @@ try {
 import React from ${modulePath(fileURLToPath(import.meta.resolve("react")))};
 import {createRoot} from ${modulePath(fileURLToPath(import.meta.resolve("react-dom/client")))};
 import {QueryClient, QueryClientProvider} from ${modulePath(fileURLToPath(import.meta.resolve("@tanstack/react-query")))};
-import {SmsInboxButton} from ${modulePath(join(appRoot, "src/lexorder/sms/sms-inbox.tsx"))};
+import {SmsWorkspaceContent} from ${modulePath(join(appRoot, "src/lexorder/sms/sms-inbox.tsx"))};
+import {DocumentPane} from ${modulePath(join(appRoot, "src/react-app/domains/session/panel/document-pane.tsx"))};
 import {createLegalworkServerClient} from ${modulePath(join(appRoot, "src/app/lib/legalwork-server.ts"))};
 import {setLocale} from ${modulePath(join(appRoot, "src/i18n/index.ts"))};
 setLocale('zh');
@@ -60,11 +90,20 @@ window.fetch = async input => {
 };
 const client = createLegalworkServerClient({baseUrl: 'https://synthetic-focus.invalid'});
 function Scene() {
-  const [open, setOpen] = React.useState(true);
+  const [active, setActive] = React.useState(true);
+  const [destination, setDestination] = React.useState(null);
+  const [calendar, setCalendar] = React.useState(null);
   return React.createElement(React.Fragment, null,
-    React.createElement('button', {'data-return': true, onClick: () => setOpen(true)}, '从日历返回短信'),
-    React.createElement(SmsInboxButton, {client, workspaceId: 'synthetic-focus-case', open, onOpenChange: setOpen,
-      initialSmsId: sourceId, initialCandidateId: candidateId, onOpenCalendar: () => setOpen(false)}));
+    !active && calendar && React.createElement('section', {'data-calendar': true,
+      'data-workspace-id': calendar.workspaceId, 'data-item-id': calendar.itemId, 'data-day': calendar.day,
+      'data-sms-id': calendar.smsId, 'data-candidate-id': calendar.candidateId},
+      React.createElement('h1', null, '合成原日历项'),
+      React.createElement('button', {'data-return': true, onClick: () => setActive(true)}, '从日历返回短信')),
+    React.createElement('section', {ref: setDestination, hidden: !active, 'aria-label': '整理法院短信'}),
+    React.createElement(DocumentPane, {destination: active ? destination : null},
+      React.createElement(SmsWorkspaceContent, {client, workspaceId: 'synthetic-focus-case', active,
+        initialSmsId: sourceId, initialCandidateId: candidateId,
+        onOpenCalendar: input => {setCalendar(input); setActive(false);}})));
 }
 const cache = new QueryClient({defaultOptions: {queries: {retry: false, staleTime: Infinity}}});
 createRoot(document.getElementById('root')).render(React.createElement(QueryClientProvider, {client: cache}, React.createElement(Scene)));
@@ -84,7 +123,7 @@ app.whenReady().then(async () => {
   await win.loadFile(${JSON.stringify(join(directory, "index.html"))});
   const result = await win.webContents.executeJavaScript(${JSON.stringify(browserTest)}, true);
   process.stdout.write(JSON.stringify(result) + '\\n');
-  win.destroy(); app.exit(result.candidate === 'synthetic-focus-candidate' && result.historyOpen ? 0 : 1);
+  win.destroy(); app.exit(result.inline && result.rounds.length === 3 ? 0 : 1);
 }).catch(error => {process.stderr.write(error.stack + '\\n'); app.exit(2);});
 `);
   const environment = {...process.env};

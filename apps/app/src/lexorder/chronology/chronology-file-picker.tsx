@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cc, chronologyLocale } from "./copy";
 
-export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSelect, close, title, description, maxSelection = 50, extensions = /\.(pdf|docx|txt|md|markdown|png|jpe?g|webp)$/iu }: {
+export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSelect, close, title, description, active = true, maxSelection = 50, extensions = /\.(pdf|docx|txt|md|markdown|png|jpe?g|webp)$/iu }: {
   client: LegalworkServerClient;
   workspaceId: string;
   selectedPaths: string[];
@@ -17,6 +17,7 @@ export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSel
   close: () => void;
   title?: string;
   description?: string;
+  active?: boolean;
   maxSelection?: number;
   extensions?: RegExp;
 }) {
@@ -27,13 +28,14 @@ export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSel
   const listing = useQuery({
     queryKey: ["lexorder-chronology-files", client.baseUrl, client.credentialScope, workspaceId, path],
     queryFn: () => client.listWorkspaceDirectory(workspaceId, path),
+    enabled: active,
   });
   const entries = (listing.data?.entries ?? []).filter(entry => !entry.name.startsWith(".")
     && (entry.kind === "dir" || extensions.test(entry.name))
     && entry.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => Number(b.kind === "dir") - Number(a.kind === "dir") || a.name.localeCompare(b.name, chronologyLocale()));
-  return <Dialog open onOpenChange={open => { if (!open) close(); }}>
-    <DialogContent className="max-h-[calc(100dvh-3rem)] min-w-0 gap-4 overflow-y-auto sm:max-w-xl">
+  return <Dialog open={active} onOpenChange={open => { if (active && !open) close(); }}>
+    <DialogContent keepMounted finalFocus={active ? undefined : false} className="max-h-[calc(100dvh-3rem)] min-w-0 gap-4 overflow-y-auto sm:max-w-xl">
       <DialogHeader className="pe-9">
         <DialogTitle>{title ?? cc("picker")}</DialogTitle>
         <DialogDescription>{description ?? cc("pickerHelp", { max: maxSelection })}</DialogDescription>
