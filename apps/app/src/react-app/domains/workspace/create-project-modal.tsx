@@ -69,7 +69,7 @@ export function CreateProjectModal(props: {
   const [initializeFromFolders, setInitializeFromFolders] = useState(false);
   const [remotePicker, setRemotePicker] = useState(false);
   const [name, setName] = useState("");
-  const legalContext = useNewMatterLegalContext();
+  const legalContext = useNewMatterLegalContext(props.open ? props.client : null);
   const forum = legalContext.forum;
   const templateLanguage = useLocale();
 
