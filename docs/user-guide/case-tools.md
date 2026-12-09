@@ -32,7 +32,7 @@ For **Build factual chronology**, the manager first shows the whole-case fact ba
 
 In a narrow pane, scroll the event table horizontally to see its date, event, source and decision columns. For keyboard access, press Tab to focus **大事记事件列表**, then use the Left and Right arrow keys to scroll.
 
-For **核对文书引文**, select a conversation in this matter or choose **新建本案会话**. **返回** cancels the selector. The independent page has two tabs:
+For **核对文书引文**, the page opens **Choose document (选择文书)**. Drop a PDF, DOCX or text file, or choose a saved matter document. Checking creates a conversation in the background named after the document. Expand **Continue a previous citation check (继续之前的核引)** to reopen an existing conversation. Existing reports retain their original conversation. After selection, the independent page has two tabs:
 
 The mode tabs stay available while their content first loads. **Choose a saved matter draft** shows progress in its button until the file picker opens, keeping the current report in place.
 

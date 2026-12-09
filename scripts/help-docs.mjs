@@ -132,6 +132,7 @@ export function generateHelpScreens(root = repoRoot) {
 {"id": "lexorder-mail", "guide": "16-mail-wechat.md", "source": "apps/app/src/lexorder/mail/mail-import-dialog.tsx"},
 {"id": "lexorder-wechat", "guide": "16-mail-wechat.md", "source": "apps/app/src/lexorder/wechat/wechat-import.tsx"},
 {"id":"lexorder-drafting","guide":"lexorder-mainland.md","source":"apps/app/src/lexorder/drafting/template-picker.tsx"}, {"id":"lexorder-cite-check","guide":"lexorder-mainland.md","source":"apps/app/src/lexorder/cite-check/cite-check-panel.tsx"},
+{ id: "lexorder-cite-document-entry", guide: "case-tools.md", source: "apps/app/src/lexorder/cite-check/document-entry.tsx" },
 { id: "lexorder-cite-workbench", guide: "lexorder-mainland.md", source: "apps/app/src/lexorder/cite-check/workbench.tsx" }, {"id":"lexorder-sms-import","guide":"lexorder-mainland.md","source":"apps/app/src/lexorder/sms/sms-inbox.tsx"}, { id: "lexorder-evidence", guide: "evidence-catalog.md", source: "apps/app/src/lexorder/evidence/evidence-panel.tsx" },
 { id: "lexorder-redaction", guide: "13-redaction.md", source: "apps/app/src/lexorder/redaction/redaction-preview.tsx" },
 { id: "lexorder-destinations", guide: "10-destinations.md", source: "apps/app/src/lexorder/destinations-section.tsx" },

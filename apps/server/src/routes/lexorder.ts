@@ -1,3 +1,4 @@
+import { CitationDocumentSessionInputSchema, createCitationDocumentSession } from "../lexorder/cite-check/document-session.js";
 import { registerStatuteSourceRoutes } from "../lexorder/statute-sources/routes.js";
 import { registerLexorderEngineRoutes } from "../lexorder/engine/routes.js";
 import { registerLexorderResourceCatalogRoutes } from "../lexorder/resource-catalog-routes.js";
@@ -488,6 +489,12 @@ export function registerLexorderRoutes(options: RouteOptions) {
     jsonResponse(await lookupStatute(config, await input(ctx, StatuteLookupSchema))));
   addRoute(routes, "POST", "/lexorder/statutes/verify", "client", async ctx =>
     jsonResponse(await verifyStatuteQuote(config, await input(ctx, StatuteVerifySchema))));
+  workspaceRoute("POST", "cite-check/session", async (ctx, workspace) => {
+    const { title } = await input(ctx, CitationDocumentSessionInputSchema);
+    const result = await createCitationDocumentSession(config, workspace, title);
+    announceSyncChange(config, "projects");
+    return result;
+  });
   workspaceRoute("POST", "statutes/get", async (ctx, workspace) =>
     lookupStatute(config, await input(ctx, StatuteLookupSchema),
       await jurisdictionProvider.forWorkspace(workspace, "governing-law")), { readOnly: true });
