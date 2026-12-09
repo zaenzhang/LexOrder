@@ -87,7 +87,7 @@ export function ResearchSourcesSection({ client, workspaceId }: { client: Legalw
     </div>}
     {query.data && <section aria-label={copy.gaps} className="space-y-2 text-xs text-muted-foreground">
       <p>{copy.statutes}：{query.data.statutes.length}；{copy.templates}：{query.data.templates.length}；{copy.styles}：{query.data.styles.length}。</p>
-      {query.data.citations.map(profile => <p key={profile.jurisdiction}>{jurisdictionLabel(profile.jurisdiction)}：{profile.level === "original-text" ? copy.original : profile.level === "format-only" ? copy.format : copy.unavailable}{profile.version ? `（${profile.version}）` : ""}</p>)}
+      {query.data.citations.map(profile => <p key={profile.jurisdiction}>{jurisdictionLabel(profile.jurisdiction)}：{profile.level === "original-text" ? copy.original : profile.level === "format-only" ? copy.format : copy.unavailable}{profile.version ? `（${profile.version === "bundled" ? copy.bundled : profile.version}）` : ""}</p>)}
       {query.data.gaps.map(note => <p key={note}>{note}</p>)}
       <p>{copy.connectedHint}</p>
     </section>}
