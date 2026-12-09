@@ -38,7 +38,7 @@ type WelcomePageProps = {
 
 export function WelcomePage(props: WelcomePageProps) {
   const id = useId();
-  const legalContext = useNewMatterLegalContext();
+  const legalContext = useNewMatterLegalContext(props.client ?? null);
   const catalog = useProjectTemplateCatalog(props.client ?? null);
   const defaultTemplateId = useProjectDefaultsStore((state) => state.defaultTemplateId);
   const [selection, setTemplateId] = useState<string | null | undefined>();
