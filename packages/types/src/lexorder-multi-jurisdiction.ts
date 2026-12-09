@@ -4,7 +4,7 @@ import { LEGAL_JURISDICTION_CODES, type LegalJurisdiction } from "./lexorder-jur
 
 // Labels are presentation only; available identifiers and their order come from the registry.
 const jurisdictionLabels: Record<LegalJurisdiction, string> = {
-  "cn-mainland": "中国内地", "cn-hk": "中国香港（占位）", DE: "德国",
+  "cn-mainland": "中国内地", "cn-hk": "中国香港（资料待补）", DE: "德国",
   "GB-EW": "英格兰和威尔士", "GB-SCT": "苏格兰", "GB-NIR": "北爱尔兰", GB: "英国（未细分）",
   EU: "欧盟", FR: "法国", JP: "日本", SG: "新加坡", US: "美国（未细分）",
   "US-FED": "美国联邦", "US-CA": "美国加利福尼亚州", "US-NY": "美国纽约州", "US-DE": "美国特拉华州",

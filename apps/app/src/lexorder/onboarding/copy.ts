@@ -28,6 +28,7 @@ const copy = {
   region: ["常用办案地区", "Usual practice region", "Übliche Tätigkeitsregion"],
   regionHint: ["用于无案时的资料推荐。已有案件保持自己的法院地和准据法，内地练习案也不会改变你的个人选择。", "Used for resource suggestions outside a matter. Existing matters keep their own forum and governing law; the mainland practice matter does not change your personal choice.", "Dient Ressourcenempfehlungen außerhalb eines Falls. Bestehende Fälle behalten Gerichtsort und anwendbares Recht; der chinesische Übungsfall ändert Ihre Auswahl nicht."],
   saveRegion: ["保存并继续", "Save and continue", "Speichern und weiter"],
+  discardRegion: ["放弃更改，继续", "Discard the change and continue", "Änderung verwerfen und weiter"],
   keepRegion: ["保留当前设置，继续", "Keep current setting and continue", "Aktuelle Einstellung behalten und weiter"],
   office: ["选择 WPS 或 Word", "Choose WPS or Word", "WPS oder Word wählen"],
   officeHint: ["选择只记录本机的编辑器偏好。安装加载项和连接文档需要分别完成；没有编辑器也能进入练习案件。", "This choice saves a preference on this device. Add-in installation and document connection are separate steps. You can enter the practice matter without an editor.", "Die Auswahl speichert eine Gerätepräferenz. Add-in-Installation und Dokumentverbindung sind separate Schritte. Der Übungsfall ist auch ohne Editor verfügbar."],

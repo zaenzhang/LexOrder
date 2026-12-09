@@ -2,6 +2,7 @@ import type { JurisdictionActivationView, JurisdictionPractice } from "@legalwor
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
+import { jurisdictionProfileItemLabel } from "./jurisdiction-profile-labels";
 import { useJurisdictionActivation, useJurisdictionProfile, useSetJurisdictionActivation } from "./jurisdiction-profile-client";
 
 /** Kinds the profile only filters; skills and review packs are listed from their real state below. */
@@ -18,7 +19,7 @@ function PracticeList({ practice }: { practice: JurisdictionPractice }) {
   return rows.length ? <dl className="space-y-1 text-xs">
     {rows.map(row => <div key={row.kind}>
       <dt className="text-muted-foreground">{t("lexorder.jurisdiction_profile.kind." + row.kind)}</dt>
-      <dd className="break-words font-mono">{row.items.join(", ")}</dd>
+      <dd className="break-words">{row.items.map(jurisdictionProfileItemLabel).join("、")}</dd>
     </div>)}
   </dl> : null;
 }
@@ -34,7 +35,7 @@ function ActivationList({ title, items, writable, pending, onToggle }: {
       {items.map(item => <li key={item.kind + ":" + item.id} className="flex items-center justify-between gap-2">
         <span className="min-w-0 break-words">
           <span className="text-muted-foreground">{t("lexorder.jurisdiction_profile.kind." + item.kind)} · </span>
-          <span className="font-mono">{item.id}</span>
+          <span title={item.id}>{jurisdictionProfileItemLabel(item.id)}</span>
           {item.state && <span className="text-muted-foreground"> · {t("lexorder.jurisdiction_profile.origin." + item.state.split("-")[0])}</span>}
         </span>
         <Button type="button" variant="outline" size="sm" disabled={!writable || pending} onClick={() => onToggle(item)}>

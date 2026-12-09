@@ -76,7 +76,7 @@ export function LexorderRegionStep(props: { client: LegalworkServerClient | null
     try { await save.mutateAsync({ forum: draft ? draft.forum : view.forum, hasOwnForum: true, expectedRevision: draft ? draft.expectedRevision : view.revision }); props.onNext(); }
     catch { /* The same form remains available for refresh and retry. */ }
   };
-  return <OnboardingCover footerLeft={<div className="flex items-center gap-2"><CoverBackButton label={setupText("back")} disabled={save.isPending} onClick={props.onBack} /><CancelSetup onCancel={props.onCancel} disabled={save.isPending} /></div>} footerRight={<CoverSkipButton label={setupText("keepRegion")} disabled={save.isPending} onClick={props.onNext} />}>
+  return <OnboardingCover footerLeft={<div className="flex items-center gap-2"><CoverBackButton label={setupText("back")} disabled={save.isPending} onClick={props.onBack} /><CancelSetup onCancel={props.onCancel} disabled={save.isPending} /></div>} footerRight={<CoverSkipButton label={setupText(draft && view && draft.forum !== view.forum ? "discardRegion" : "keepRegion")} disabled={save.isPending} onClick={props.onNext} />}>
     <StepDots step={2} total={3} />
     <h1 className="text-[32px] font-medium leading-tight tracking-tight">{setupText("region")}</h1>
     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{setupText("regionHint")}</p>

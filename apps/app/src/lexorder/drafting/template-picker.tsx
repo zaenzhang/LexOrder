@@ -285,7 +285,7 @@ export function DraftingPanel({ client, workspaceId, active = true, onOpenFile, 
         <p role="alert" className="text-destructive">{t("lexorder.drafting.load_failed")}</p>
         <Button type="button" variant="outline" onClick={() => void catalog.refetch()} disabled={catalog.isFetching || generate.isPending}>{t("lexorder.drafting.retry")}</Button>
       </div>}
-      {isUnprocessable(generate.error) && <MissingForumNotice client={client} workspaceId={workspaceId} onFilled={() => { generate.reset(); void catalog.refetch(); }} />}
+      {(isUnprocessable(generate.error) || data.jurisdictions?.length === 0) && <MissingForumNotice client={client} workspaceId={workspaceId} onFilled={() => { generate.reset(); void catalog.refetch(); }} />}
       {data.jurisdictions && <p className="text-xs text-muted-foreground">{t("lexorder.common_region.forum")} · {data.jurisdictions.length
         ? data.jurisdictions.map(contentJurisdictionLabel).join(", ") : t("lexorder.jurisdiction_unset")}</p>}
       {data.templates.length && data.styles.length
