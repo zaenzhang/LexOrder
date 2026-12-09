@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "@/components/ui/sonner";
 import { t } from "@/i18n";
 import { MatterFactsButton } from "../matter/matter-facts-form";
+import { isUnprocessable, MissingForumNotice } from "../missing-forum-notice";
 import {
   calculateDeadlineCandidate, caseDeadlineQuery, deadlineServiceMethodSchema, getDeadlineRules,
   type DeadlineServiceMethod,
@@ -98,6 +99,7 @@ export function ManualDeadlineForm({ client, workspaceId, active, id, onClose }:
     </div>}
     {calculation.isError && <div role="alert" className="space-y-2 text-sm text-destructive">
       <p>{t("lexorder.deadline.manual_failed")} · {calculation.error.message}</p>
+      {isUnprocessable(calculation.error) && <MissingForumNotice client={client} workspaceId={workspaceId} onFilled={() => calculation.reset()} />}
       <MatterFactsButton client={client} workspaceId={workspaceId} active={active} />
     </div>}
     <div className="flex flex-wrap gap-2">

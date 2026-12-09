@@ -14,6 +14,7 @@ import { jurisdictionLabel } from "@legalwork/types/lexorder-multi-jurisdiction"
 import { DeadlineJurisdictionReview } from "./deadlines/deadline-candidates-panel";
 import { deadlineLegalContextKey } from "./deadlines/deadline-client";
 import { getLegalContext } from "./legal-context-client";
+import { MissingForumNotice } from "./missing-forum-notice";
 import { MultiJurisdictionEditor } from "./multi-jurisdiction-editor";
 
 type CaseProps = { client: LegalworkServerClient; workspaceId: string };
@@ -57,6 +58,7 @@ function ScopedLegalContextBadge({ client, workspaceId }: CaseProps) {
         <DeadlineJurisdictionReview client={client} workspaceId={workspaceId} view={query.data} />
       </DropdownMenuContent>
     </DropdownMenu>
+    <MissingForumNotice client={client} workspaceId={workspaceId} />
     <Dialog open={editing !== null} onOpenChange={open => { if (!open) setEditing(null); }}>
       <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>

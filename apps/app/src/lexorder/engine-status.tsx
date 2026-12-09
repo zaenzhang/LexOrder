@@ -13,6 +13,7 @@ import {
 import {
   engineStatusQueryKey, engineStatusQueryPrefix, getEngineStatus, rebuildEngineCase, saveEngineSettings,
 } from "./engine-client";
+import { isUnprocessable, MissingForumNotice } from "./missing-forum-notice";
 
 const phaseLabels: Record<LexorderEnginePhase, string> = {
   "not-installed": "未安装",
@@ -75,6 +76,7 @@ export function EngineStatusSection({ client, workspaceId, controls = false }: {
       {rebuild.isPending && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在重建引擎案卷…</p>}
       {rebuild.isSuccess && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">引擎案卷已重建。</p>}
       {rebuild.isError && <p role="alert" className="text-sm text-destructive">重建引擎案卷未完成，请刷新状态后重试。</p>}
+      {isUnprocessable(rebuild.error) && <MissingForumNotice client={client} workspaceId={workspaceId} onFilled={() => rebuild.reset()} />}
       {status && <div className="min-w-0 space-y-3 [overflow-wrap:anywhere]" aria-live="polite">
         {observedAt && <p className="text-xs text-[var(--lw-text-secondary)]">{t("lexorder.engine.observed_at", { time: displayTime(observedAt) })}</p>}
         {status.busy && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">{t("lexorder.engine.busy")}</p>}

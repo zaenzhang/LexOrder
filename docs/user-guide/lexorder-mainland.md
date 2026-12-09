@@ -1,6 +1,6 @@
 # Lexorder mainland matter tools
 
-Select the intended project before using matter tools. The project's forum and governing-law settings are independent of the interface language. Mainland templates and legal sources remain Chinese even when the interface is English; a content-language note identifies this.
+Select the intended project before using matter tools. The project's forum and governing-law settings are independent of the interface language. Older matters may have no forum. Next to the jurisdiction badge in **Case tools (办案工具)**, **This matter has no forum yet (这个案件还没有设置法院地)** appears with **Set to {your practice region} (设为…)**; it fills the forum and, when empty, the governing law. Deadline calculation, engine case rebuilds and template drafting show the same notice when they stop for a missing forum. Mainland templates and legal sources remain Chinese even when the interface is English; a content-language note identifies this.
 
 First launch offers **Connect a model → Usual practice region → Choose WPS or Word**, with model and Office setup available later. **Help > Open practice matter** reopens the same writable synthetic copy without changing a saved personal region. **Help > Initial setup** reviews the three steps; region changes require **Save and continue**. Actual tool permissions and host connections remain separate. See [first setup and practice](getting-started.md).
 
