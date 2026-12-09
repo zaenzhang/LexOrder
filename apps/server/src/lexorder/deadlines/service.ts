@@ -1,3 +1,4 @@
+import { MAINLAND_JURISDICTION } from "../mainland.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -16,7 +17,6 @@ import {
   type InstitutionPeriodTrace,
 } from "./arbitration-periods.js";
 
-const JURISDICTION = "cn-mainland";
 const SKILL = "cn-civil-deadlines";
 const ENGINE_VERSION = "cn-periods-v2";
 const CALENDAR_YEARS = [2025, 2026, 2027];
@@ -45,14 +45,14 @@ const RuleSchema = z.object({
   }).optional(),
 });
 const RuleTableSchema = z.object({
-  jurisdiction: z.literal(JURISDICTION), version: z.string().min(1), status: z.literal("draft"),
+  jurisdiction: z.literal(MAINLAND_JURISDICTION), version: z.string().min(1), status: z.literal("draft"),
   notes: z.array(z.string()).default([]), rules: z.array(RuleSchema).min(1),
 }).refine(table => new Set(table.rules.map(rule => rule.id)).size === table.rules.length, "期限规则编号必须唯一");
 type Rule = z.infer<typeof RuleSchema>;
 
 const CalendarDateSchema = z.object({ date: z.iso.date(), name: z.string().min(1) });
 const CalendarSchema = z.object({
-  jurisdiction: z.literal(JURISDICTION), year: z.number().int(), status: z.literal("draft"),
+  jurisdiction: z.literal(MAINLAND_JURISDICTION), year: z.number().int(), status: z.literal("draft"),
   source: z.object({ title: z.string().min(1), url: z.url(), publishedAt: z.iso.date() }),
   holidays: z.array(CalendarDateSchema).min(1), workdays: z.array(CalendarDateSchema),
 }).refine(calendar => {
@@ -70,7 +70,7 @@ export const CnDeadlineRequestSchema = z.strictObject({
     serviceMethod: z.enum(["electronic", "personal", "mail", "public-notice", "other"]).optional(),
     electronicServiceConfirmed: z.boolean().optional().describe("电子送达的 triggerDate 已按适用规定或送达凭证确认为法定送达日。"),
     makeupWorkdayCounts: z.boolean().optional().describe("公历期间核对末日时，补班周末是否计作工作日，缺省为是。按工作日累计的规则计入公布的补班日。"),
-    arbitrationServicePlace: z.enum(["cn-mainland", "other", "unknown"]).optional()
+    arbitrationServicePlace: z.enum([MAINLAND_JURISDICTION, "other", "unknown"]).optional()
       .describe("机构期限的送达地日历：cn-mainland 表示已知适用中国内地日历；other/unknown 或未提供时仅返回未作当地休假调整的名义候选，不阻断计算。不是提交地、机构地址或案件法域。"),
   }).optional(),
 });
@@ -79,7 +79,7 @@ export type CnDeadlineInput = z.infer<typeof CnDeadlineRequestSchema> & { worksp
 type CalculationStore = Pick<CalendarStore, "recordCalculation">;
 
 type DeadlineMetadata = {
-  jurisdiction: typeof JURISDICTION;
+  jurisdiction: typeof MAINLAND_JURISDICTION;
   timeZone: typeof CN_DEADLINE_TIME_ZONE;
   ruleStatus: "draft";
   ruleVersion: string | null;
@@ -115,7 +115,7 @@ async function readResource(path: string, parse: (content: string) => unknown): 
 
 async function loadCalendars(root: string): Promise<CnCalendar[]> {
   const calendars = await Promise.all(CALENDAR_YEARS.map(async year => {
-    const raw = await readResource(join(root, `${JURISDICTION}-${year}.json`), JSON.parse);
+    const raw = await readResource(join(root, `${MAINLAND_JURISDICTION}-${year}.json`), JSON.parse);
     const calendar = CalendarSchema.safeParse(raw);
     return calendar.success && calendar.data.year === year ? calendar.data : null;
   }));
@@ -123,7 +123,7 @@ async function loadCalendars(root: string): Promise<CnCalendar[]> {
 }
 
 async function loadDeadlineResources() {
-  const scope = await jurisdictionProvider.forSelection([JURISDICTION]);
+  const scope = await jurisdictionProvider.forSelection([MAINLAND_JURISDICTION]);
   const rulesDirectory = jurisdictionProvider.resourcePath(scope, "deadlineRules");
   const [rawTable, rawContentbTable, rawProfile, calendars] = await Promise.all([
     readResource(join(rulesDirectory, "cn-rules.json"), JSON.parse),
@@ -133,7 +133,7 @@ async function loadDeadlineResources() {
   ]);
   const table = RuleTableSchema.safeParse(rawTable);
   const contentbTable = RuleTableSchema.safeParse(rawContentbTable);
-  const profile = z.object({ id: z.literal(JURISDICTION), version: z.string().min(1) }).safeParse(rawProfile);
+  const profile = z.object({ id: z.literal(MAINLAND_JURISDICTION), version: z.string().min(1) }).safeParse(rawProfile);
   const baseRules = table.success ? table.data.rules : [];
   const baseIds = new Set(baseRules.map(rule => rule.id));
   const supplementRules = contentbTable.success ? contentbTable.data.rules : [];
@@ -156,7 +156,7 @@ async function loadDeadlineResources() {
     ])]
     : [];
   return {
-    jurisdiction: JURISDICTION,
+    jurisdiction: MAINLAND_JURISDICTION,
     status: "draft" as const,
     version,
     profileVersion: profile.success ? profile.data.version : null,
@@ -185,7 +185,7 @@ export function createCnDeadlineService(store: CalculationStore) {
 export async function calculateCnDeadline(input: CnDeadlineInput, store: CalculationStore, matterSnapshot?: DeadlineMatterSnapshot): Promise<CnDeadlineResult> {
   const resources = await loadDeadlineResources();
   const common: DeadlineMetadata = {
-    jurisdiction: JURISDICTION, timeZone: CN_DEADLINE_TIME_ZONE, ruleStatus: "draft",
+    jurisdiction: MAINLAND_JURISDICTION, timeZone: CN_DEADLINE_TIME_ZONE, ruleStatus: "draft",
     ruleVersion: resources.version, profileVersion: resources.profileVersion, coveredYears: resources.coveredYears,
   };
   const unavailable = (status: "needs_information" | "rule_not_found" | "resources_unavailable", message: string, missingFacts: string[]): CnDeadlineResult =>
@@ -216,7 +216,7 @@ export async function calculateCnDeadline(input: CnDeadlineInput, store: Calcula
   const rule = resources.rules.find(item => item.id === selectedRuleId);
   if (!rule) return unavailable("rule_not_found", "规则表缺少对应裁决日期的撤销仲裁裁决规则。", ["适用版本的规则"]);
   if (matterSnapshot) {
-    assertDeadlineMatterApplies(matterSnapshot, JURISDICTION);
+    assertDeadlineMatterApplies(matterSnapshot, MAINLAND_JURISDICTION);
     assertCnDeadlineProcedure(matterSnapshot, rule.id, rule.parameters?.institutionalCalendar !== undefined);
   }
   if (arbitration && triggerDate < validityDate) {
@@ -255,7 +255,7 @@ export async function calculateCnDeadline(input: CnDeadlineInput, store: Calcula
   }
   const warnings = [...period.warnings];
   if (!period.covered && warnings.length === 0) warnings.push(COVERAGE_WARNING);
-  if (period.institutionPeriod && period.institutionPeriod.servicePlace !== "cn-mainland") {
+  if (period.institutionPeriod && period.institutionPeriod.servicePlace !== MAINLAND_JURISDICTION) {
     warnings.push("系统按 Asia/Shanghai 保存全天候选，+08:00 截止时刻不表示已认定送达地的法定截止时刻；当地日期、时区及提交时刻仍需核对。");
   }
   if (arbitration && validityDate < ARBITRATION_CHANGE && triggerDate >= ARBITRATION_CHANGE) {

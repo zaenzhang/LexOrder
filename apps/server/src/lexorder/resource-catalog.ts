@@ -1,3 +1,4 @@
+import { MAINLAND_JURISDICTION } from "./mainland.js";
 import { loadRegisteredCitationProfiles } from "./cite-check/multi-jurisdiction.js";
 import { listDocumentTemplateResources } from "./drafting/resources.js";
 import { jurisdictionProvider, type JurisdictionResolution } from "./jurisdiction-provider.js";
@@ -59,9 +60,10 @@ export async function readRegionalResourceCatalog(
   const sources = [...mainlandSources, ...providerSources].filter(source => includes(source.jurisdictions))
     .sort((left, right) => sourceRank(left) - sourceRank(right));
   const citations: RegionalResourceCatalog["citations"] = scope.jurisdictions.map(jurisdiction => {
-    if (scope.profiles.some(item => item.jurisdiction === jurisdiction && item.citationAdapter === "cn-statutes")
+    const original = scope.profiles.find(item => item.jurisdiction === jurisdiction && item.citationAdapter === "cn-statutes");
+    if (original
       && statuteIndexes.some(item => item.jurisdiction === jurisdiction)) return {
-      jurisdiction, level: "original-text", profileId: "cn-mainland", version: "bundled", ruleCount: 0,
+      jurisdiction, level: "original-text", profileId: original.jurisdiction, version: "bundled", ruleCount: 0,
     };
     const profile = profiles.find(value => normalizeJurisdictionCode(value.jurisdiction) === jurisdiction);
     return profile
@@ -79,7 +81,7 @@ export async function readRegionalResourceCatalog(
   }
   return {
     selection: { jurisdictions, all },
-    versions: { mainlandSources: registries.find(item => item.jurisdiction === "cn-mainland")?.version ?? "unselected",
+    versions: { mainlandSources: registries.find(item => item.jurisdiction === MAINLAND_JURISDICTION)?.version ?? "unselected",
       researchProvidersCheckedAt: researchCatalogCheckedAt },
     sources,
     statutes: statuteIndexes.flatMap(({ jurisdiction, index }) => index.statutes.map(entry => ({

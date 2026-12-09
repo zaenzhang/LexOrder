@@ -130,7 +130,7 @@ export async function listDocumentTemplates(workspace: WorkspaceRoots, options?:
 
 export async function readDraftingLookups(workspace?: WorkspaceRoots) {
   const scope = workspace ? await jurisdictionProvider.forWorkspace(workspace, "procedure")
-    : await jurisdictionProvider.forSelection(["cn-mainland"]);
+    : await jurisdictionProvider.forSelection([], true);
   async function lookup(kind: "courts" | "causes" | "regions") {
     const [resource] = jurisdictionProvider.resources(scope, kind);
     if (!resource) return { [kind]: [] };

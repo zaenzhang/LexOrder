@@ -17,7 +17,8 @@ import { ReviewDialog as Dialog, ReviewDialogContent as DialogContent, ReviewDro
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { contentLocale, t } from "@/i18n";
+import { t } from "@/i18n";
+import { resolveContentLocale } from "@/lexorder/content-locale";
 import { cn } from "@/lib/utils";
 import { ReviewError } from "./review-ui";
 import { validReviewOptions } from "./review-options";
@@ -31,7 +32,8 @@ export function ReviewLibraryEditor({ client, workspaceId, entry, kind: requeste
   const id = useId();
   const kind = entry ? reviewLibraryKind(entry) : requestedKind;
   const isSet = kind === "set", personal = entry?.source === "personal";
-  const language = entry?.language ?? contentLocale();
+  const requestedLanguage = resolveContentLocale("builtin-review").contentLanguage;
+  const language = entry?.language ?? requestedLanguage;
   const [name, setName] = useState(entry?.name ?? "");
   const [description, setDescription] = useState(entry?.description ?? "");
   const [tags, setTags] = useState(entry?.tags.join(", ") ?? "");
@@ -52,7 +54,7 @@ export function ReviewLibraryEditor({ client, workspaceId, entry, kind: requeste
   };
   const input = { ...(personal ? { id: entry.id, version: entry.version } : {}), kind, language, name, description, applicability, applicabilityStatement, tags: tags.split(",").map(tag => tag.trim()).filter(Boolean), columns: columns.map(column => ({ ...column, options: column.kind === "classification" || column.kind === "multi_select" ? column.options : [] })) };
   const queryClient = useQueryClient();
-  const library = useQuery({ queryKey: ["review-library", client.baseUrl, client.credentialScope, workspaceId, contentLocale()], queryFn: () => client.reviewLibrary(workspaceId, contentLocale()), enabled: isSet && picking });
+  const library = useQuery({ queryKey: ["review-library", client.baseUrl, client.credentialScope, workspaceId, requestedLanguage], queryFn: () => client.reviewLibrary(workspaceId, requestedLanguage), enabled: isSet && picking });
   const classified = classifyReviewLibrary(library.data?.entries ?? [], search, libraryScope);
   const available = classified.prompts;
   const save = useMutation({ mutationFn: () => client.saveReviewLibrary(workspaceId, SaveReviewLibrarySchema.parse(input)), onSuccess: async () => {

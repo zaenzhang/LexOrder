@@ -1,5 +1,6 @@
+import { MAINLAND_JURISDICTION } from "../mainland.js";
 export type CnCalendar = {
-  jurisdiction: "cn-mainland";
+  jurisdiction: typeof MAINLAND_JURISDICTION;
   year: number;
   status: "draft";
   source: {

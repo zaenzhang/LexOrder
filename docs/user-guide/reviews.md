@@ -64,3 +64,5 @@ In the original's preview, choose **Add to prompt library**. The personal copy t
 When editing a personal prompt or set, expand **Description and tags (optional)** to declare **Scope type**, select one or more jurisdictions when needed, and explain its purpose and limits. Leaving a legacy entry **Unspecified** keeps it available. A declaration does not approve the contents, translate them or change the project's law. In a review's library dialog the jurisdiction filter starts with the page's selection and can be changed for that selection alone.
 
 Related: [Workflows](skills-workflows.md), [Models and OCR](models-fusion.md), [Files](files-documents.md).
+
+A Chinese interface requests Chinese library content. The six shipped mainland prompt sets are labeled with their actual Chinese language. Originals available only in English or German remain in the catalog with that actual language; an English fallback is identified per entry.

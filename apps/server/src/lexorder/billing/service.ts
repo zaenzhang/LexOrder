@@ -1,3 +1,4 @@
+import { MAINLAND_JURISDICTION } from "../mainland.js";
 import { z } from "zod";
 import { ApiError } from "../../errors.js";
 import type { ServerConfig, WorkspaceInfo } from "../../types.js";
@@ -20,7 +21,7 @@ export const BillingInvoiceExportSchema = z.strictObject({
 export async function readBillingCaseView(config: Pick<ServerConfig, "configPath">, workspace: WorkspaceInfo): Promise<BillingCaseView> {
   const [state, settings, legal] = await Promise.all([readBillingState(workspace.path), readBillingSettings(config), readLegalContext(workspace.path)]);
   const guidance = billingGuidance(settings.provinceCode);
-  if (legal.forum !== "cn-mainland") guidance.national.notes.push(legal.forum
+  if (legal.forum !== MAINLAND_JURISDICTION) guidance.national.notes.push(legal.forum
     ? "本案法域不是中国内地；这里展示内地收费参考，具体适用性请另行核对。"
     : "本案尚未设置法域；这里展示内地收费参考，不能由界面语言推断适用法。");
   return { state, settings, guidance, reconciliation: billingReconciliation(state) };

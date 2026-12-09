@@ -9,24 +9,22 @@ const interfaceLanguages = {
   zh: { contentLanguage: "zh-Hans", showEnglishFallback: true },
 } satisfies Record<Language, { contentLanguage: ContentLanguage; showEnglishFallback: boolean }>;
 
-// Review sets and wiki starters still accept en and de; metadata templates also support Chinese.
-type UpstreamContentLanguage = "en" | "de";
-const upstreamContentLanguages: Record<ContentLanguage, UpstreamContentLanguage> = {
-  en: "en",
-  de: "de",
-  "zh-Hans": "en",
+// Request the preferred language. The owning catalog selects an available
+// original and returns its actual language, including individual English fallbacks.
+const preferredContentLanguages: Record<ContentLanguage, ContentLanguage> = {
+  en: "en", de: "de", "zh-Hans": "zh-Hans",
 };
 type SurfaceContentLanguages = {
   "project-template": ContentLanguage;
-  "builtin-review": UpstreamContentLanguage;
-  "research-wiki": UpstreamContentLanguage;
+  "builtin-review": ContentLanguage;
+  "research-wiki": ContentLanguage;
   "lexorder-review-pack": "zh-Hans";
 };
 type ContentSurface = keyof SurfaceContentLanguages;
 const contentLanguages: { [Surface in ContentSurface]: Record<ContentLanguage, SurfaceContentLanguages[Surface]> } = {
   "project-template": { en: "en", de: "de", "zh-Hans": "zh-Hans" },
-  "builtin-review": upstreamContentLanguages,
-  "research-wiki": upstreamContentLanguages,
+  "builtin-review": preferredContentLanguages,
+  "research-wiki": preferredContentLanguages,
   "lexorder-review-pack": { en: "zh-Hans", de: "zh-Hans", "zh-Hans": "zh-Hans" },
 };
 

@@ -1,10 +1,19 @@
 import { legalResearchCaptureGuidance } from "../legal-research-guidance.js";
 import { legalResearchCountries, researchLawAreas, researchJurisdictionLabel } from "../native-shared-values.js";
 import type { ResearchLanguage } from "@legalwork/types/legal-research-wiki";
+import type { WikiCreateInput } from "@legalwork/types/wiki";
+
+/** These are the actual shipped starters; missing translations use English. */
+const templateLanguages: readonly ResearchLanguage[] = ["en", "de"];
+export function researchWikiTemplateLanguage(requested: WikiCreateInput["language"]): ResearchLanguage {
+  return templateLanguages.find(language => language === requested) ?? "en";
+}
 
 /** This wiki starts empty of substantive knowledge. Control instructions are
  * deliberately separate from the generic firm/process wiki templates. */
-export function legalResearchWikiFiles(language: ResearchLanguage, country?: string, name = language === "de" ? "Rechtliche Recherche" : "Legal Research") {
+export function legalResearchWikiFiles(requestedLanguage: WikiCreateInput["language"], country?: string, suppliedName?: string) {
+  const language = researchWikiTemplateLanguage(requestedLanguage);
+  const name = suppliedName ?? (language === "de" ? "Rechtliche Recherche" : "Legal Research");
   const home = language === "de"
     ? "Eine Wissensbasis für belegte rechtliche Erkenntnisse: Rechtsfragen, gesetzliche Regelungen, Rechtsprechung und juristische Einordnung.\n\nGespeichert werden auf Wunsch dauerhafte Recherchen oder wiederverwendbare Website-Erkenntnisse, die künftige Recherche deutlich verkürzen. Gewöhnliche API-Abfragen bleiben im Chat. In den Wiki-Einstellungen legen Sie fest, ob vor dem Speichern eine menschliche Freigabe erforderlich ist."
     : "A knowledge base for source-backed legal findings: legal questions, legislation, case law and legal analysis.\n\nSave research when explicitly requested, or preserve reusable website findings that materially speed up future research. Ordinary API lookups remain in chat. Wiki settings control whether human approval is required before saving.";

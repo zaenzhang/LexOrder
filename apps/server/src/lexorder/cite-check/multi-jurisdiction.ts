@@ -1,3 +1,4 @@
+import { MAINLAND_JURISDICTION } from "../mainland.js";
 import { z } from "zod";
 import type { ServerConfig } from "../../types.js";
 import type { CiteCheckCitation, CiteCheckVerification } from "@legalwork/types/lexorder-cite-check";
@@ -57,7 +58,7 @@ async function readCitationProfileFile(path: string): Promise<CitationProfile[]>
     const seen = new Set<string>();
     for (const profile of registry.profiles) {
       const code = normalizeJurisdictionCode(profile.jurisdiction);
-      if (code === "cn-hk" || code === "cn-mainland" || seen.has(code)) {
+      if (code === "cn-hk" || code === MAINLAND_JURISDICTION || seen.has(code)) {
         throw new Error("占位档案、重复档案或大陆专用规则不能覆盖现有实现。");
       }
       seen.add(code);
@@ -101,9 +102,10 @@ export async function loadRegisteredCitationProfiles(refs: readonly { jurisdicti
 /** Resolve the source of each check once. Format-only references have no mainland original to load. */
 export async function loadMatterCitationResources(workspace: { path: string; id?: string }, config?: ServerConfig) {
   const scope = await jurisdictionProvider.forWorkspace(workspace, "citation", config);
-  const originals = jurisdictionProvider.resources(scope, "statutes").filter(resource => resource.jurisdiction === "cn-mainland");
-  const grammarRoot = jurisdictionProvider.resources(scope, "profile").find(resource => resource.jurisdiction === "cn-mainland");
-  if (scope.jurisdictions.includes("cn-mainland") && (!originals.length || !grammarRoot)) {
+  const adapter = scope.profiles.find(profile => profile.citationAdapter === "cn-statutes");
+  const originals = jurisdictionProvider.resources(scope, "statutes").filter(resource => resource.jurisdiction === adapter?.jurisdiction);
+  const grammarRoot = jurisdictionProvider.resources(scope, "profile").find(resource => resource.jurisdiction === adapter?.jurisdiction);
+  if (adapter && (!originals.length || !grammarRoot)) {
     throw new ApiError(422, "lexorder_jurisdiction_resource_unavailable", "本次内地核引缺少原文库或引注规则。");
   }
   const foreign = jurisdictionProvider.resources(scope, "citationProfiles");
@@ -129,14 +131,14 @@ function selectedProfiles(context: LegalContext, profiles: readonly CitationProf
 
 export function citationCoverage(context: LegalContext, profiles: readonly CitationProfile[]): JurisdictionCitationCoverage {
   const { selected, active } = selectedProfiles(context, profiles);
-  const supported = new Set(["cn-mainland", ...active.map(profile => normalizeJurisdictionCode(profile.jurisdiction))]);
+  const supported = new Set([MAINLAND_JURISDICTION, ...active.map(profile => normalizeJurisdictionCode(profile.jurisdiction))]);
   const unsupported = selected.filter(code => code !== "cn-hk" && !supported.has(code));
   const placeholders = selected.filter(code => code === "cn-hk");
   return {
     status: "draft", selected,
     context: { forum: context.forum, governingLaw: [...context.governingLaw], comparative: [...context.comparative], asOf: context.asOf },
     profiles: [
-      ...(selected.includes("cn-mainland") ? [{ jurisdiction: "cn-mainland", profileId: "cn-mainland", version: "bundled" }] : []),
+      ...(selected.includes(MAINLAND_JURISDICTION) ? [{ jurisdiction: MAINLAND_JURISDICTION, profileId: MAINLAND_JURISDICTION, version: "bundled" }] : []),
       ...active.map(({ jurisdiction, profileId, version }) => ({ jurisdiction, profileId, version })),
     ],
     unsupported, placeholders,
@@ -192,8 +194,8 @@ export function extractMultiJurisdictionCitations(
   mainlandCitations: readonly CiteCheckCitation[], profiles: readonly CitationProfile[],
 ): MultiJurisdictionExtraction {
   const { selected, active } = selectedProfiles(context, profiles);
-  const candidates: LocatedMatch[] = selected.includes("cn-mainland") ? mainlandCitations.map(citation => ({
-    citation, profile: { jurisdiction: "cn-mainland", profileId: "cn-mainland", ruleId: "existing-extractor",
+  const candidates: LocatedMatch[] = selected.includes(MAINLAND_JURISDICTION) ? mainlandCitations.map(citation => ({
+    citation, profile: { jurisdiction: MAINLAND_JURISDICTION, profileId: MAINLAND_JURISDICTION, ruleId: "existing-extractor",
       normalized: citation.raw, notes: [] },
   })) : [];
   for (const paragraph of paragraphs) {
@@ -238,7 +240,7 @@ export async function verifyJurisdictionCitation(
   result: JurisdictionCitation, library: CiteCheckLibrary, asOf: string, today: string,
 ): Promise<CiteCheckVerification> {
   const jurisdictions = [...new Set(result.matches.map(match => match.jurisdiction))];
-  if (result.status === "identified" && jurisdictions.length === 1 && jurisdictions[0] === "cn-mainland") {
+  if (result.status === "identified" && jurisdictions.length === 1 && jurisdictions[0] === MAINLAND_JURISDICTION) {
     return verifyCitation(result.citation, library, asOf, today);
   }
   return {

@@ -1,3 +1,4 @@
+import { MAINLAND_JURISDICTION } from "../mainland.js";
 import {
   computeCnPeriod,
   isCnDate,
@@ -9,7 +10,7 @@ import {
 
 export const ARBITRATION_PERIOD_ADAPTER_VERSION = "arbitration-start-v1";
 export type InstitutionalCalendar = "next-day" | "next-working-day";
-export type ArbitrationServicePlace = "cn-mainland" | "other" | "unknown";
+export type ArbitrationServicePlace = typeof MAINLAND_JURISDICTION | "other" | "unknown";
 
 export type InstitutionPeriodTrace = {
   originalTriggerDate: string;
@@ -84,7 +85,7 @@ export function computeArbitrationAwareCnPeriod(input: ArbitrationPeriodInput): 
     };
   };
 
-  if (servicePlace !== "cn-mainland") {
+  if (servicePlace !== MAINLAND_JURISDICTION) {
     return nominal("送达地未确定或不在中国内地，尚无适用的送达地日历；显示公历名义候选，未作起算或末日休假调整，请按机构规则及通知核对。");
   }
 

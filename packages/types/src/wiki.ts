@@ -115,7 +115,7 @@ export type WikiCreateInput = {
   root?: string;
   template?: WikiStarterTemplate;
   /** Language and initial jurisdiction for the legal research starter. */
-  language?: "en" | "de";
+  language?: "en" | "de" | "zh-Hans";
   country?: string;
   /** Attach an existing folder without seeding local starter content. */
   attach?: boolean;

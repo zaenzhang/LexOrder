@@ -1,3 +1,4 @@
+import { MAINLAND_JURISDICTION } from "./mainland.js";
 import { z } from "zod";
 
 export const metadata = z.object({
@@ -27,7 +28,7 @@ export const metadata = z.object({
 });
 export const statuteIndex = z.object({
   schemaVersion: z.literal(1),
-  jurisdiction: z.literal("cn-mainland"),
+  jurisdiction: z.literal(MAINLAND_JURISDICTION),
   statutes: z.array(metadata.extend({
     file: z.string().regex(/^[^\\/:*?"<>|]+\.json$/),
     articleCount: z.int().positive(),

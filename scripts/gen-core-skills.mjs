@@ -6,6 +6,7 @@
 // Run from the repo root:  node scripts/gen-core-skills.mjs
 // Re-run after editing any source file below so the seeded copy stays in sync.
 
+import "./gen-jurisdiction-codes.mjs";
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

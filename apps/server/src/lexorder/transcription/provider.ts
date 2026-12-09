@@ -1,3 +1,4 @@
+import { MAINLAND_JURISDICTION } from "../mainland.js";
 import type { CnTranscriptionChunk, CnTranscriptionProviderId, CnTranscriptionResult, CnTranscriptionService,
   CnTranscriptionStatus } from "@legalwork/types/lexorder-transcription";
 import { providerBaseURL, readStoredProviderApiKey } from "../../custom-provider-model-refresh.js";
@@ -40,7 +41,7 @@ async function savedDashscope(config: ServerConfig, reader: CnTranscriptionSetti
 
 /** Local configuration only: no upstream status request and no audio sent. */
 export async function readCnTranscriptionDestination(config: ServerConfig, reader: CnTranscriptionSettingsReader = {}): Promise<{
-  providerId: string; endpoint: string | null; domain: string | null; region: "cn-mainland" | "unknown"; configured: boolean;
+  providerId: string; endpoint: string | null; domain: string | null; region: typeof MAINLAND_JURISDICTION | "unknown"; configured: boolean;
 }> {
   const saved = await savedDashscope(config, reader);
   if (!saved) return { providerId: PROVIDER_ID, endpoint: null, domain: null, region: "unknown", configured: false };

@@ -1,8 +1,10 @@
+import { MAINLAND_JURISDICTION } from "../mainland.js";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse as parseToml } from "smol-toml";
 import { z } from "zod";
 import { lexorderResources } from "../resources.js";
+import { jurisdictionProvider } from "../jurisdiction-provider.js";
 
 const basisSchema = z.object({ instrument: z.string().min(1), articles: z.array(z.string()).min(1), url: z.url() });
 const institutionKind = z.enum(["commercial", "labor-personnel"]);
@@ -15,7 +17,7 @@ const institutionRuleSchema = z.object({
 });
 
 export const ArbitrationInstitutionCatalogSchema = z.object({
-  schemaVersion: z.literal(1), status: z.literal("draft"), jurisdiction: z.literal("cn-mainland"),
+  schemaVersion: z.literal(1), status: z.literal("draft"), jurisdiction: z.literal(MAINLAND_JURISDICTION),
   checkedOn: z.iso.date(), notes: z.array(z.string()),
   institutions: z.array(z.object({
     id: z.string().min(1), name: z.string().min(1), aliases: z.array(z.string()), kind: institutionKind,
@@ -90,8 +92,9 @@ const glossarySchema = z.object({
 /** Apply append-only locator reviews while retaining the original source locator for traceability. */
 export async function readChineseLegalGlossary(filter: z.infer<typeof ReferenceQuerySchema> = {}) {
   const { query } = ReferenceQuerySchema.parse(filter);
+  const scope = await jurisdictionProvider.forSelection([MAINLAND_JURISDICTION]);
   const glossary = glossarySchema.parse(parseToml(await readFile(
-    join(lexorderResources(), "jurisdictions", "cn-mainland", "glossary.toml"), "utf8",
+    join(jurisdictionProvider.resourcePath(scope, "profile"), "glossary.toml"), "utf8",
   )));
   const reviews = new Map(glossary.term_reviews.map(review => [review.term_id, review]));
   const terms = glossary.terms.map(term => {

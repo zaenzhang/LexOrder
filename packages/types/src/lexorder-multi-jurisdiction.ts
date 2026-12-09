@@ -1,25 +1,19 @@
 import { z } from "zod";
 import { LegalContextInputSchema, LegalContextSchema, type LegalContext } from "./lexorder-legal-context.js";
+import { LEGAL_JURISDICTION_CODES, type LegalJurisdiction } from "./lexorder-jurisdictions.generated.js";
 
-/** Display choices are identifiers, not a statement that substantive law is bundled. */
-export const JURISDICTION_OPTIONS: readonly { value: string; label: string }[] = [
-  { value: "cn-mainland", label: "中国内地" },
-  { value: "cn-hk", label: "中国香港（占位）" },
-  { value: "GB-EW", label: "英格兰和威尔士" },
-  { value: "GB-SCT", label: "苏格兰" },
-  { value: "GB-NIR", label: "北爱尔兰" },
-  { value: "GB", label: "英国（未细分）" },
-  { value: "DE", label: "德国" },
-  { value: "EU", label: "欧盟" },
-  { value: "FR", label: "法国" },
-  { value: "JP", label: "日本" },
-  { value: "SG", label: "新加坡" },
-  { value: "US", label: "美国（未细分）" },
-  { value: "US-FED", label: "美国联邦" },
-  { value: "US-CA", label: "美国加利福尼亚州" },
-  { value: "US-NY", label: "美国纽约州" },
-  { value: "US-DE", label: "美国特拉华州" },
-];
+// Labels are presentation only; available identifiers and their order come from the registry.
+const jurisdictionLabels: Record<LegalJurisdiction, string> = {
+  "cn-mainland": "中国内地", "cn-hk": "中国香港（占位）", DE: "德国",
+  "GB-EW": "英格兰和威尔士", "GB-SCT": "苏格兰", "GB-NIR": "北爱尔兰", GB: "英国（未细分）",
+  EU: "欧盟", FR: "法国", JP: "日本", SG: "新加坡", US: "美国（未细分）",
+  "US-FED": "美国联邦", "US-CA": "美国加利福尼亚州", "US-NY": "美国纽约州", "US-DE": "美国特拉华州",
+  AT: "奥地利", INT: "国际法", "INT-ECHR": "欧洲人权公约",
+};
+/** Display choices do not state that substantive law is bundled. */
+export const JURISDICTION_OPTIONS: readonly { value: string; label: string }[] = LEGAL_JURISDICTION_CODES
+  .map(value => ({ value, label: jurisdictionLabels[value] }));
+const registeredCodes: ReadonlySet<string> = new Set(LEGAL_JURISDICTION_CODES);
 
 const aliases = new Map<string, string>([
   ...JURISDICTION_OPTIONS.map(({ value }): [string, string] => [value.toUpperCase(), value]),
@@ -100,7 +94,7 @@ export function jurisdictionCodesFromTags(tags: readonly string[]): string[] {
   return [...new Set(tags.flatMap(tag => {
     const explicit = /^(?:jurisdiction|法域)[:=](.+)$/u.exec(tag);
     if (explicit) return [normalizeJurisdictionCode(explicit[1])];
-    if (tag === "cn-mainland" || tag === "cn-hk" || tag === "uk-ew"
+    if (registeredCodes.has(tag) || tag === "uk-ew"
       || /^[A-Z]{2}(?:-[A-Z0-9]+)*$/u.test(tag)) return [normalizeJurisdictionCode(tag)];
     return [];
   }))];
