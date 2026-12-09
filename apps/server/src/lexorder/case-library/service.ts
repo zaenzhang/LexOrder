@@ -7,6 +7,7 @@ import type { z } from "zod";
 import { ApiError } from "../../errors.js";
 import type { ServerConfig } from "../../types.js";
 import { statuteNameKey } from "../statute-catalog.js";
+import { searchCaseText } from "./search-index.js";
 import { lawDataSource } from "../statute-sources/registry.js";
 import { getStatuteSourceStatus, installedSourcePath } from "../statute-sources/service.js";
 
@@ -64,13 +65,14 @@ function summary(item: CaseIndexEntry) {
 
 const missing = () => new ApiError(404, "lexorder_case_library_missing", "案例库尚未下载。请在设置的“案例库”中下载。");
 
-// TODO: full-text search over paragraphs needs an on-disk index; search covers titles, holdings, keywords, case numbers and courts.
 export async function searchCases(config: Config, query: z.output<typeof CaseSearchQuerySchema>): Promise<CaseSearchResult> {
   const data = await library(config);
   if (!data) throw missing();
   const terms = (query.q ?? "").normalize("NFKC").toLowerCase().split(/\s+/u).filter(Boolean);
   const law = query.law ? lawKey(query.law) : undefined;
   const article = query.article ? articleKey(query.article) : undefined;
+  // Full paragraph text when the library has its index; older imports search the in-memory summary text.
+  const fullText = terms.length ? await searchCaseText(installedSourcePath(config, lawDataSource, "cases"), terms) : null;
   const base = data.cases.filter(item =>
     (!query.subCategory || item.subCategory === query.subCategory)
     && (!query.kind || item.kind === query.kind)
@@ -79,7 +81,7 @@ export async function searchCases(config: Config, query: z.output<typeof CaseSea
     && (!query.year || (item.judgeDate ?? "").startsWith(String(query.year)))
     && (!law || item.relatedStatutes.some(statute => lawKey(statute.law).includes(law)
       && (!article || statute.articles.some(value => articleKey(value) === article))))
-    && terms.every(term => data.text.get(item)?.includes(term)));
+    && (fullText ? fullText.has(item.id) : terms.every(term => data.text.get(item)?.includes(term))));
   const counts = new Map<string, number>();
   for (const item of base) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
   const matches = query.category ? base.filter(item => item.category === query.category) : base;
