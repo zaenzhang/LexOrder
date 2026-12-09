@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { basename, join } from "node:path";
 import { z } from "zod";
 import { announceSyncChange } from "../app-sync-events.js";
@@ -28,14 +29,24 @@ export function isLocalPreferenceOwner(actor: Actor | undefined): boolean {
   return actor?.type === "host" && actor.scope === "owner";
 }
 
-/** Distinct configuration files in one directory must not share a personal setting. */
-export function personalLegalPreferencePath(config: Pick<ServerConfig, "configPath">): string {
-  return join(lexorderSettingsPath(config, "personal-preferences"), basename(config.configPath || "default"), "local-owner.json");
+/**
+ * Whose preference a request reads. The host owner keeps "local-owner"; a remote member is keyed by the
+ * self-declared x-legalwork-client-id. That key is a convenience for a region preference, not a security boundary.
+ */
+export function preferenceKey(actor: Actor | undefined): string | null {
+  if (isLocalPreferenceOwner(actor)) return "local-owner";
+  const clientId = actor?.type === "remote" ? actor.clientId?.trim() : undefined;
+  return clientId ? "member-" + createHash("sha256").update(clientId).digest("hex").slice(0, 32) : null;
 }
 
-async function readStoredPreference(config: Pick<ServerConfig, "configPath">): Promise<StoredPreference> {
+/** Distinct configuration files in one directory must not share a personal setting. */
+export function personalLegalPreferencePath(config: Pick<ServerConfig, "configPath">, key = "local-owner"): string {
+  return join(lexorderSettingsPath(config, "personal-preferences"), basename(config.configPath || "default"), key + ".json");
+}
+
+async function readStoredPreference(config: Pick<ServerConfig, "configPath">, key: string): Promise<StoredPreference> {
   try {
-    const stored = await readJson(personalLegalPreferencePath(config));
+    const stored = await readJson(personalLegalPreferencePath(config, key));
     return stored === undefined ? emptyPreference : StoredPreferenceSchema.parse(stored);
   } catch {
     throw new ApiError(503, "lexorder_personal_preferences_unavailable", "无法读取常用办案地区，请检查服务器设置存储后重试。");
@@ -46,7 +57,7 @@ function preferenceView(
   config: Pick<ServerConfig, "readOnly">, actor: Actor | undefined,
   organization: LexorderOrgDefaults | null, stored: StoredPreference,
 ): PersonalLegalPreferenceView {
-  const personal = isLocalPreferenceOwner(actor);
+  const personal = preferenceKey(actor) !== null;
   const own = personal && stored.hasOwnForum;
   const organizationForum = organization?.forum;
   return PersonalLegalPreferenceViewSchema.parse({
@@ -64,8 +75,9 @@ function preferenceView(
 export async function readPersonalLegalPreference(
   config: ServerConfig, actor: Actor | undefined, organization: LexorderOrgDefaults | null,
 ): Promise<PersonalLegalPreferenceView> {
-  // Remote shared-token clients cannot read the host owner's personal preference.
-  const stored = isLocalPreferenceOwner(actor) ? await readStoredPreference(config) : emptyPreference;
+  // Each member reads only its own key; requests without one use the firm or product default.
+  const key = preferenceKey(actor);
+  const stored = key ? await readStoredPreference(config, key) : emptyPreference;
   return preferenceView(config, actor, organization, stored);
 }
 
@@ -73,18 +85,19 @@ export async function writePersonalLegalPreference(
   config: ServerConfig, actor: Actor | undefined, input: PersonalLegalPreferenceUpdate,
   organization: LexorderOrgDefaults | null,
 ): Promise<PersonalLegalPreferenceView> {
-  if (!isLocalPreferenceOwner(actor)) throw new ApiError(403, "lexorder_personal_identity_required",
+  const key = preferenceKey(actor);
+  if (!key) throw new ApiError(403, "lexorder_personal_identity_required",
     "当前连接未提供可验证的个人身份，无法保存个人常用办案地区。请在本机桌面中设置。");
   if (config.readOnly) throw new ApiError(403, "read_only", "当前服务器为只读，无法保存常用办案地区。");
   const choice = PersonalLegalPreferenceUpdateSchema.parse(input);
-  return withFileWriteLock(personalLegalPreferencePath(config), async () => {
-    const current = await readStoredPreference(config);
+  return withFileWriteLock(personalLegalPreferencePath(config, key), async () => {
+    const current = await readStoredPreference(config, key);
     if (choice.expectedRevision !== current.revision) throw new ApiError(409, "lexorder_personal_preferences_conflict",
       "常用办案地区已在另一窗口更新，请刷新后再保存。", { revision: current.revision });
     const forum = choice.hasOwnForum ? choice.forum : null;
     if (current.hasOwnForum === choice.hasOwnForum && current.forum === forum) return preferenceView(config, actor, organization, current);
     const saved = StoredPreferenceSchema.parse({ version: 1, forum, hasOwnForum: choice.hasOwnForum, revision: current.revision + 1 });
-    try { await writeJson(personalLegalPreferencePath(config), saved); }
+    try { await writeJson(personalLegalPreferencePath(config, key), saved); }
     catch { throw new ApiError(503, "lexorder_personal_preferences_save_failed", "常用办案地区未保存，请检查服务器设置存储后重试。"); }
     announceSyncChange(config, "policy");
     return preferenceView(config, actor, organization, saved);

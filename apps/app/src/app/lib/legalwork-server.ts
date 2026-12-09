@@ -79,6 +79,7 @@ import type {
 } from "./benchmark-types";
 import { t } from "@/i18n";
 import { statuteMarkdownPath } from "@legalwork/types/lexorder-statute-sources";
+import { memberClientId } from "@/lexorder/member-client-id";
 
 export * from "./benchmark-types";
 
@@ -1381,6 +1382,8 @@ function buildHeaders(
   }
   if (hostToken) {
     headers["X-LegalWork-Host-Token"] = hostToken;
+  } else if (token) {
+    headers["X-LegalWork-Client-Id"] = memberClientId();
   }
   if (extra) {
     Object.assign(headers, extra);
@@ -1395,6 +1398,8 @@ function buildAuthHeaders(token?: string, hostToken?: string, extra?: Record<str
   }
   if (hostToken) {
     headers["X-LegalWork-Host-Token"] = hostToken;
+  } else if (token) {
+    headers["X-LegalWork-Client-Id"] = memberClientId();
   }
   if (extra) {
     Object.assign(headers, extra);

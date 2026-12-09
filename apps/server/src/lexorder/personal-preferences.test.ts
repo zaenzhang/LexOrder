@@ -82,19 +82,26 @@ test("explicit unset, restoring inheritance, reconnecting and rotating credentia
   expect(await readPersonalLegalPreference(config, owner, { forum: "DE" })).toMatchObject({ forum: "DE", source: "organization", revision: 3 });
 });
 
-test("two servers in one directory and two remote callers cannot read or overwrite the host's preference", async () => {
+test("two servers in one directory and remote members keep separate preferences from the host", async () => {
   const { config, root } = await fixture();
   const other = { ...config, configPath: join(root, "other-server.json") };
   await writePersonalLegalPreference(config, owner, { forum: "DE", hasOwnForum: true, expectedRevision: 0 }, null);
   expect(personalLegalPreferencePath(config)).not.toBe(personalLegalPreferencePath(other));
   expect(await readPersonalLegalPreference(other, owner, null)).toMatchObject({ forum: "cn-mainland", hasOwnForum: false, revision: 0 });
-  const callers: Actor[] = [
-    { type: "remote", scope: "owner", clientId: "user-a", tokenHash: "shared-token" },
-    { type: "remote", scope: "owner", clientId: "user-b", tokenHash: "shared-token" },
-    { type: "remote", scope: "collaborator", clientId: "local-owner", tokenHash: owner.tokenHash },
-    { type: "host", scope: "viewer" },
-  ];
-  for (const caller of callers) {
+  const userA: Actor = { type: "remote", scope: "owner", clientId: "user-a", tokenHash: "shared-token" };
+  const userB: Actor = { type: "remote", scope: "owner", clientId: "user-b", tokenHash: "shared-token" };
+  const ownerName: Actor = { type: "remote", scope: "collaborator", clientId: "local-owner", tokenHash: owner.tokenHash };
+  // Members with a client ID each keep their own preference; the key is self-declared, not a security boundary.
+  for (const member of [userA, userB, ownerName]) {
+    expect(await readPersonalLegalPreference(config, member, null)).toMatchObject({ forum: "cn-mainland", source: "product", hasOwnForum: false, revision: 0, writable: true });
+  }
+  expect(await writePersonalLegalPreference(config, userA, { forum: "GB-EW", hasOwnForum: true, expectedRevision: 0 }, null))
+    .toMatchObject({ forum: "GB-EW", source: "personal", revision: 1 });
+  expect(await readPersonalLegalPreference(config, userB, { forum: "US-FED" })).toMatchObject({ forum: "US-FED", source: "organization", revision: 0 });
+  expect(await writePersonalLegalPreference(config, ownerName, { forum: "cn-hk", hasOwnForum: true, expectedRevision: 0 }, null))
+    .toMatchObject({ forum: "cn-hk", revision: 1 });
+  const anonymous: Actor[] = [{ type: "remote", scope: "owner", tokenHash: "shared-token" }, { type: "host", scope: "viewer" }];
+  for (const caller of anonymous) {
     expect(await readPersonalLegalPreference(config, caller, null)).toMatchObject({ forum: "cn-mainland", source: "product", hasOwnForum: false, revision: 0, writable: false });
     await expect(writePersonalLegalPreference(config, caller, { forum: null, hasOwnForum: true, expectedRevision: 0 }, null))
       .rejects.toMatchObject({ status: 403, code: "lexorder_personal_identity_required" });
