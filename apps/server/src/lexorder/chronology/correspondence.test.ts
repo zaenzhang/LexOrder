@@ -54,7 +54,8 @@ test("the actual mixed-zone chat import contributes two pending statements, neve
     source: { kind: "correspondence", path: batch.originals[0].path, sha256: batch.originals[0].sha256, entryIndex: 0, page: null, recordId: batch.records[0].id,
       transcript: { path: batch.transcriptPath }, quote: batch.records[0].text, extraction: "structured" } });
   expect(first.note).toContain("消息时间不证明");
-  expect(unknown.date).toEqual({ precision: "unknown", start: null, end: null, text: "2026-10-17 09:30" });
+  expect(unknown.date).toEqual({ precision: "day", start: "2026-10-17", end: null, text: "2026-10-17 09:30" });
+  expect(unknown.note).toContain("未作时区换算");
   expect(unknown.note).toContain("未注明时区");
   expect(result.record.events.every(event => !/生成时间|解析时间|原文时间：/u.test(event.event))).toBe(true);
   expect(result.record.documents[0]).toMatchObject({ status: "partial", eventCount: 2 });
