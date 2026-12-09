@@ -13,7 +13,7 @@ import { WatchCredentialsPatchSchema, readP6Settings, p6ExpressOptions, patchWat
 export { readP6Settings, p6ExpressOptions } from "../lexorder/watch/settings.js";
 import { registerPersonalLegalPreferenceRoutes } from "../lexorder/personal-preferences-routes.js";
 import { readLexorderOrgDefaults, initializeMatterLegalContext } from "../lexorder/org-defaults.js";
-import { effectiveJurisdictionProfile, jurisdictionProfileView } from "../lexorder/effective-jurisdiction.js";
+import { effectiveJurisdiction, effectiveJurisdictionProfile, jurisdictionProfileView } from "../lexorder/effective-jurisdiction.js";
 import { NewMatterLegalContextInitializationSchema } from "../lexorder/org-defaults-schema.js";
 import { readCaseCard } from "../lexorder/matter/case-card.js";
 import { registerLexorderImAppRoutes } from "../lexorder/notify/apps/routes.js";
@@ -496,10 +496,13 @@ export function registerLexorderRoutes(options: RouteOptions) {
     ensureWritable(config);
     return jsonResponse(await writeStatuteSettings(config, await input(ctx, StatuteSettingsSchema)));
   });
+  // Outside a matter, statutes follow the member's effective jurisdiction.
+  const practiceScope = async (ctx: RequestContext) =>
+    jurisdictionProvider.forSelection([(await effectiveJurisdiction(config, ctx.actor)).jurisdiction], false, config);
   addRoute(routes, "POST", "/lexorder/statutes/get", "client", async ctx =>
-    jsonResponse(await lookupStatute(config, await input(ctx, StatuteLookupSchema))));
+    jsonResponse(await lookupStatute(config, await input(ctx, StatuteLookupSchema), await practiceScope(ctx))));
   addRoute(routes, "POST", "/lexorder/statutes/verify", "client", async ctx =>
-    jsonResponse(await verifyStatuteQuote(config, await input(ctx, StatuteVerifySchema))));
+    jsonResponse(await verifyStatuteQuote(config, await input(ctx, StatuteVerifySchema), await practiceScope(ctx))));
   workspaceRoute("POST", "cite-check/session", async (ctx, workspace) => {
     const { title } = await input(ctx, CitationDocumentSessionInputSchema);
     const result = await createCitationDocumentSession(config, workspace, title);

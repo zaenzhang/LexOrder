@@ -67,7 +67,8 @@ export async function lookupStatute(
   const { directory } = await readStatuteSettings(config);
   const paths = [...libraries.map(item => item.path), ...(directory ? [directory] : [])];
   const library = await loadCiteCheckLibrary(paths);
-  const date = asOf ?? resolved.context?.asOf ?? new Date().toISOString().slice(0, 10);
+  const timeZone = resolved.profiles.find(profile => profile.timeZone)?.timeZone;
+  const date = asOf ?? resolved.context?.asOf ?? new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
   const versions = library.versionsFor(law).filter(entry => entry.effectiveFrom <= date && (!entry.effectiveTo || date < entry.effectiveTo));
   const selected = [...versions].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom) || b.publishedOn.localeCompare(a.publishedOn))[0];
   if (!selected) return { status: "law_not_found", message: "法规库未收录该日期的版本", law };
