@@ -10,6 +10,7 @@ import {
 import { readLegacyLegalPreference, discardLegacyLegalPreference } from "./default-legal-context-store";
 import { usePersonalLegalPreference, useSavePersonalLegalPreference } from "./personal-preferences-client";
 import { JurisdictionSelect } from "./jurisdiction-select";
+import { JurisdictionProfileSummary } from "./jurisdiction-profile-summary";
 
 function PreferenceSection({ client }: { client: LegalworkServerClient | null }) {
   const query = usePersonalLegalPreference(client);
@@ -53,6 +54,7 @@ function PreferenceSection({ client }: { client: LegalworkServerClient | null })
             {query.isError && <Button type="button" variant="outline" size="sm" onClick={() => void query.refetch()}>{t("lexorder.common_region.retry")}</Button>}
             {save.isError && <p role="alert" className="text-xs text-destructive">{save.error.message} <Button type="button" variant="link" size="sm" onClick={() => void query.refetch()}>{t("common.refresh")}</Button></p>}
             {save.isSuccess && <p role="status" className="text-xs text-muted-foreground">{t("lexorder.common_region.saved")}</p>}
+            <JurisdictionProfileSummary client={client} />
           </div>
         </LayoutSectionItemHeaderActions>
       </LayoutSectionItemHeader>

@@ -34,6 +34,7 @@ export function useSavePersonalLegalPreference(client: LegalworkServerClient | n
       queries.setQueryData(personalLegalPreferenceKey(client), data);
       void queries.invalidateQueries({ queryKey: personalLegalPreferenceKey(client) });
       void queries.invalidateQueries({ queryKey: ["lexorder-resource-catalog", client?.baseUrl, client?.credentialScope] });
+      void queries.invalidateQueries({ queryKey: ["lexorder-jurisdiction-profile", client?.baseUrl, client?.credentialScope] });
     },
   });
 }
