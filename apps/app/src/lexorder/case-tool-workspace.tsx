@@ -179,7 +179,7 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
           const current = currentAction(); if (!current || input.workspaceId !== workspaceId) return;
           setActiveCaseTool({ ...current, open: false, scope: { ...current.scope, smsId: input.smsId, candidateId: input.candidateId, calendar: { itemId: input.itemId, day: input.day } } });
           navigate(`${workspaceViewRoute(current.scope.projectId, "calendar")}?item=${encodeURIComponent(input.itemId)}&day=${encodeURIComponent(input.day)}`);
-        }}><DeadlineCandidatesPanel client={client} workspaceId={workspaceId} active={active} onOpenSms={openSms} /></SmsWorkspaceContent>}
+        }}>{tabActive => <DeadlineCandidatesPanel client={client} workspaceId={workspaceId} active={tabActive} onOpenSms={openSms} />}</SmsWorkspaceContent>}
       </CaseToolWorkspaceMotion>
     </Suspense>
     {artifacts.status}

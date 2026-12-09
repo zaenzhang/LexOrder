@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { currentLocale, t } from "@/i18n";
 import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion";
@@ -379,17 +380,31 @@ export function SmsInbox({ client, workspaceId, onAskAssistant, onOpenCalendar, 
   </div>;
 }
 
-export function SmsWorkspaceContent({ client, workspaceId, onAskAssistant, onOpenCalendar, initialSmsId, initialCandidateId, initialText, showServiceRecords, children, active = true }: SmsInboxProps & { active?: boolean; showServiceRecords?: boolean; children?: ReactNode }) {
+export function SmsWorkspaceContent({ client, workspaceId, onAskAssistant, onOpenCalendar, initialSmsId, initialCandidateId, initialText, showServiceRecords, children, active = true }: SmsInboxProps & { active?: boolean; showServiceRecords?: boolean; children?: (active: boolean) => ReactNode }) {
+  const [tab, setTab] = useState("sms");
+  const [visited, setVisited] = useState<string[]>(["sms"]);
+  useEffect(() => { if (initialSmsId || initialCandidateId) setTab("sms"); }, [initialSmsId, initialCandidateId]);
   return <section aria-label={p6Text("lexorder.p6.sms.title")} className="min-w-0 space-y-4">
-      <SmsInbox key={JSON.stringify([client.baseUrl, client.credentialScope, workspaceId])}
-        client={client} workspaceId={workspaceId} visible={active}
-        initialSmsId={initialSmsId} initialCandidateId={initialCandidateId} initialText={initialText}
-        onOpenCalendar={onOpenCalendar} onAskAssistant={onAskAssistant} />
-      {showServiceRecords && workspaceId && <details className="space-y-3 rounded-lg border border-border p-3">
-        <summary className="cursor-pointer text-sm font-medium">核实送达记录</summary>
-        <p className="text-sm text-muted-foreground">对照本案送达材料保存已核实日期，再回到原短信候选点击“按本案资料重新核算”。</p>
-        <ServiceRecordsPanel client={client} workspaceId={workspaceId} active={active} />
-      </details>}
-      {children}
+    <Tabs value={tab} onValueChange={value => {
+      if (typeof value !== "string") return;
+      setTab(value); setVisited(current => current.includes(value) ? current : [...current, value]);
+    }}>
+      <TabsList className="max-w-full flex-wrap group-data-horizontal/tabs:h-auto" aria-label={t("lexorder.sms.tabs")}>
+        <TabsTrigger value="sms">{t("lexorder.sms.tab_sms")}</TabsTrigger>
+        {showServiceRecords && workspaceId && <TabsTrigger value="service">{t("lexorder.sms.tab_services")}</TabsTrigger>}
+        {children && <TabsTrigger value="deadlines">{t("lexorder.sms.tab_deadlines")}</TabsTrigger>}
+      </TabsList>
+      <TabsContent value="sms" keepMounted>
+        <SmsInbox key={JSON.stringify([client.baseUrl, client.credentialScope, workspaceId])}
+          client={client} workspaceId={workspaceId} visible={active && tab === "sms"}
+          initialSmsId={initialSmsId} initialCandidateId={initialCandidateId} initialText={initialText}
+          onOpenCalendar={onOpenCalendar} onAskAssistant={onAskAssistant} />
+      </TabsContent>
+      {showServiceRecords && workspaceId && <TabsContent value="service" keepMounted className="space-y-3">
+        {visited.includes("service") && <><p className="text-sm text-muted-foreground">{t("lexorder.sms.service_hint")}</p>
+          <ServiceRecordsPanel client={client} workspaceId={workspaceId} active={active && tab === "service"} /></>}
+      </TabsContent>}
+      {children && <TabsContent value="deadlines" keepMounted>{visited.includes("deadlines") && children(active && tab === "deadlines")}</TabsContent>}
+    </Tabs>
   </section>;
 }
