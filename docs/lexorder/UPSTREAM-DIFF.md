@@ -308,6 +308,8 @@ GitHub compare 返回的文件数组在本次只有前 300 项，且后部统计
 
 6. **即将到来的期限纳入短信开庭（2026-12-09）。** `apps/app/src/react-app/domains/calendar/upcoming-deadlines.tsx` 的筛选在 `kind === "deadline"` 之外，加入来源为 `court-sms:` 的手工日程。合并上游时保留这一行筛选条件即可。
 
+7. **启动与引擎准备的提示（2026-12-10）。** `apps/app/src/react-app/shell/desktop-runtime-boot.ts` 在服务未启动时附上服务端写给用户的中文原因；`packages/opencode-release/build/prepare.mjs` 在回执模式不符时说明现有模式和所需模式，并缩短引擎构建目录名以避开 Windows 260 字符路径上限。合并上游时保留这三处。
+
 ## 6. 维护约定与复核结果
 
 以后每次同步保存明确的基线、fork head 和上游 head，重新用完整树枚举，逐个核对本表；按业务／类型／生命周期重放最少接点，保留 fork 命名空间。若函数或文件移动，应更新实际宿主锚点和 registration 条目；不要把旧源码行号当作永久插入点。新增文件、上游修改文件和未改依赖接口分别统计。
