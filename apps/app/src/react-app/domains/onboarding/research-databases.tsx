@@ -1,5 +1,8 @@
 import { useJurisdictionOrder } from "@/lexorder/use-jurisdiction-order";
-import { useId, useRef, useState } from "react";
+import { useJurisdictionProfile } from "@/lexorder/jurisdiction-profile-client";
+import { prioritizeByJurisdiction } from "@legalwork/types/lexorder-multi-jurisdiction";
+import { LegalJurisdictionSchema } from "@legalwork/types/lexorder-legal-context";
+import { useEffect, useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, Check, Plus, Search } from "lucide-react";
 import { legalResearchCountries, legalResearchProviders, researchWebsite, type ResearchProvider } from "@legalwork/types/legal-research";
@@ -41,6 +44,13 @@ export function ResearchDatabasesStep(props: ResearchDatabasesProps) {
   const submitting = useRef(false);
   const { client, workspaceId } = props;
   const jurisdictions = useJurisdictionOrder(client, workspaceId);
+  // Without a matter, the practice region orders and preselects the databases its profile lists.
+  const region = useJurisdictionProfile(jurisdictions.context ? null : client).data;
+  const presetKey = region?.practice.researchSources?.join(",") ?? "";
+  useEffect(() => {
+    const preset = legalResearchProviders.filter(provider => region?.practice.researchSources?.includes(provider.id)).map(provider => provider.id);
+    if (preset.length) setSelected(current => current.length ? current : preset);
+  }, [presetKey]);
   const available = Boolean(client?.canApprove && workspaceId);
   const installed = useQuery({
     queryKey: ["browser-passwords", client?.baseUrl], enabled: available,
@@ -52,11 +62,15 @@ export function ResearchDatabasesStep(props: ResearchDatabasesProps) {
   const names = new Intl.DisplayNames([currentLocale()], { type: "region" });
   const countries = [...legalResearchCountries].sort((a, b) => (names.of(a) ?? a).localeCompare(names.of(b) ?? b, currentLocale()));
   const query = search.trim().toLocaleLowerCase();
-  const providers = jurisdictions.order(legalResearchProviders.filter(provider =>
+  const matching = legalResearchProviders.filter(provider =>
     !isMcpOnlyResearchProvider(provider.id) &&
     (!filterByCountry || provider.countries.includes(country)) &&
     (!query || [provider.name, ...provider.aliases].some(value => value.toLocaleLowerCase().includes(query))),
-  ), provider => provider.countries);
+  );
+  const regionForum = LegalJurisdictionSchema.safeParse(region?.jurisdiction).data;
+  const providers = !jurisdictions.context && regionForum
+    ? prioritizeByJurisdiction(matching, { forum: regionForum, governingLaw: [], comparative: [] }, provider => provider.countries)
+    : jurisdictions.order(matching, provider => provider.countries);
   const current = queue[index];
   const configured = (providerId: string) => Boolean(installed.data?.items.some(entry => entry.websites?.some(site => site.providerId === providerId || site.url === legalResearchProviders.find(item => item.id === providerId)?.researchUrl)));
   const begin = (items: Database[]) => { setQueue(items); setIndex(0); setError(""); setCustom(false); setLoginAddress(""); };
