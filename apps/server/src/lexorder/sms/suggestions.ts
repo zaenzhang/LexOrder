@@ -124,7 +124,9 @@ function mergeCandidate(inbox: Inbox, input: {
   const candidate: SavedCandidate = {
     id: previous?.id ?? stableId(dedupeKey), workspaceId: input.workspaceId, dedupeKey,
     sourceId: !previous || changed ? sms.sourceId : previous.sourceId, sourceIds, status: "draft", kind: input.kind,
-    title: input.title, date: input.date, location, basis, sourceLinks, notes: unique([...sms.notes, ...(input.notes ?? [])]),
+    title: input.title, date: input.date, location, basis, sourceLinks,
+    // Period notes belong to the SMS card and to their own drafts, not to every candidate.
+    notes: unique([...sms.notes.filter(note => !note.startsWith("短信载明期限")), ...(input.notes ?? [])]),
     updatedAt: now, history, version: (previous?.version ?? 0) + (!previous || changed ? 1 : 0),
     registeredVersion: previous?.registeredVersion, calendarItemId: previous?.calendarItemId,
     serviceRecordId: input.serviceRecordId, deadlineCandidate: input.deadlineCandidate ?? previous?.deadlineCandidate,
@@ -299,8 +301,8 @@ function applyPeriods(inbox: Inbox, sms: ParsedCourtSms, workspace: Case, now: s
     const discriminator = `${sms.sourceId}:period:${period.text}`;
     const dedupeKey = `court-sms:${workspace.id}:deadline:${stableId(discriminator)}`;
     mergeCandidate(inbox, {
-      workspaceId: workspace.id, kind: "deadline", discriminator, title: `核对期限 · ${period.days}日`, date: null,
-      notes: [`短信原文：${period.text}。请核对起算日后在本案期限中计算并登记。`],
+      workspaceId: workspace.id, kind: "deadline", discriminator, title: `核对期限 · ${period.text.length > 24 ? period.text.slice(0, 24) + "…" : period.text}`, date: null,
+      notes: [`短信载明${period.days}日期限，尚未计算到期日。请核对起算日后在“计算期限”中计算并登记。`],
     }, sms, now, inbox.candidates.find(candidate => candidate.dedupeKey === dedupeKey));
   }
 }
