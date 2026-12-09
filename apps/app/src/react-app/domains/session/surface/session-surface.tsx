@@ -1,4 +1,5 @@
 import { CaseToolChatContext } from "@/lexorder/case-tools";
+import { useJurisdictionProfile } from "@/lexorder/jurisdiction-profile-client";
 import { LEXORDER_APP_NAME } from "@/app/lexorder-brand";
 
 import { lexorderFlags } from "@legalwork/types/lexorder-flags";
@@ -2005,8 +2006,9 @@ export function SessionSurface(props: SessionSurfaceProps) {
   const inlinePasswordQuestion = props.activeQuestion?.form && browserPasswordRequest(props.activeQuestion.form.metadata) ? props.activeQuestion : null;
   const composerQuestion = inlinePasswordQuestion ? null : props.activeQuestion;
 
+  const starters = useJurisdictionProfile(props.client, { workspaceId: props.workspaceId }).data?.practice.homeStarters;
   return (
-    <CaseToolChatContext value={chatWorkspace === "project" && !props.assistantDate && !props.timekeeping && snapshot?.session.metadata?.legalworkSupport !== true ? { serverUrl: props.client.baseUrl, credentialScope: props.client.credentialScope, workspaceId: props.workspaceId, sessionId: props.sessionId } : null}>
+    <CaseToolChatContext value={chatWorkspace === "project" && !props.assistantDate && !props.timekeeping && snapshot?.session.metadata?.legalworkSupport !== true ? { serverUrl: props.client.baseUrl, credentialScope: props.client.credentialScope, workspaceId: props.workspaceId, sessionId: props.sessionId, starters } : null}>
     <DevProfiler id="SessionSurface">
     <SessionCostProvider client={props.client} workspaceId={props.workspaceId} sessionId={props.sessionId} busy={chatStreaming}>
     <div className="lw-session-typography relative flex h-full min-h-0 flex-col" data-assistant-chat={props.assistantDate ? "" : undefined}>

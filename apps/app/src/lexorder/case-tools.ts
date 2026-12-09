@@ -16,6 +16,8 @@ export const caseTools = caseToolDefinitions.map(tool => ({
   get description() { return caseToolCopy(tool.id).description; },
 }));
 export type CaseToolContext = {
+  /** Home starter cards from the matter's jurisdiction profile; omitted shows every tool. */
+  starters?: readonly string[];
   projectId?: string;
   serverUrl?: string;
   credentialScope?: string;
