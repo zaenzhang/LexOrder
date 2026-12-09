@@ -15,6 +15,7 @@ import { DeadlineJurisdictionReview } from "./deadlines/deadline-candidates-pane
 import { deadlineLegalContextKey } from "./deadlines/deadline-client";
 import { getLegalContext } from "./legal-context-client";
 import { MissingForumNotice } from "./missing-forum-notice";
+import { PracticeRegionNotice } from "./practice-region-notice";
 import { MultiJurisdictionEditor } from "./multi-jurisdiction-editor";
 
 type CaseProps = { client: LegalworkServerClient; workspaceId: string };
@@ -59,6 +60,7 @@ function ScopedLegalContextBadge({ client, workspaceId }: CaseProps) {
       </DropdownMenuContent>
     </DropdownMenu>
     <MissingForumNotice client={client} workspaceId={workspaceId} />
+    <PracticeRegionNotice client={client} workspaceId={workspaceId} />
     <Dialog open={editing !== null} onOpenChange={open => { if (!open) setEditing(null); }}>
       <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>

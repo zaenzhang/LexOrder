@@ -180,6 +180,7 @@ export default {
   "lexorder.missing_forum.message": "这个案件还没有设置法院地",
   "lexorder.missing_forum.apply": "设为{region}",
   "lexorder.missing_forum.failed": "未能设置法院地，请重试。",
+  "lexorder.practice_region_notice": "常用办案地区已改为{region}，本案仍按{forum}办理。",
   "lexorder.jurisdiction_profile.description": "常用办案地区：{region}。切换后立即生效。其他地区的内容只隐藏、不删除，切回去即恢复。已有案件保持各自的法院地。",
   "lexorder.jurisdiction_profile.enabled": "本地区已启用",
   "lexorder.jurisdiction_profile.hidden": "已隐藏（其他地区）",
