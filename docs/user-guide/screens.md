@@ -29,7 +29,7 @@ Use this map when you know what you want to do but not where to start. The assis
 | Project > 办案工具 > 受理机关 / 案件信息 > 程序类型 | Record the institution and applicable rules; distinguish commercial arbitration from labor arbitration | [Arbitration guide (Chinese)](18-arbitration.md) |
 | Project > 办案工具 > 整理证据目录 | Save evidence order and export matching Word/Excel catalogs and a numbered PDF; download earlier catalogs from their saved map | [Evidence catalog](evidence-catalog.md) |
 | Evidence catalog > Claims and evidence / Word/WPS to PDF | View one relationship table by claim or evidence; convert local Word files to a separate PDF on Windows | [Evidence catalog](evidence-catalog.md) |
-| Project > Matter tools > Build factual chronology | Compare source assertions on the timeline, record or edit events, link/merge/split with history, and reopen fixed Word/CSV outputs | [Evidence catalog](evidence-catalog.md) |
+| Project > Matter tools > Build factual chronology | Select, move or resize the overview window; compare sources in collapsible event details; record, review or link/merge/split events; reopen fixed Word/CSV outputs | [Evidence catalog](evidence-catalog.md) |
 | 办案工具 / 会话工具菜单 > 材料脱敏 | 批量选择材料，左右核对，逐处勾选并统一代称，生成或还原副本 | [材料脱敏与还原](13-redaction.md) |
 | Project Home > deadlines, delivery and matter feed; 办案工具 > drafting and SMS | Calculate and confirm candidates, create saved drafts, review messages and inspect recorded changes | [Mainland matter tools](lexorder-mainland.md), [Matter tools](case-tools.md) |
 | 办案工具 / chat tool menu > 核对文书引文; Review library > Import pack | Verify session citations and import reusable review prompts | [Mainland matter tools](lexorder-mainland.md) |

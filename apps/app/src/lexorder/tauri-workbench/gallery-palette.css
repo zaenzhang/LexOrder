@@ -23,15 +23,17 @@
 }
 
 .gallery-palette {
-  --fact-communication: #2a78d6;
-  --fact-meeting: #1baf7a;
-  --fact-agreement: #4a3aa7;
-  --fact-payment: #eda100;
-  --fact-performance: #008300;
-  --fact-notice: #eb6834;
-  --fact-decision: #e87ba4;
-  --fact-filing: #e34948;
-  --fact-other: #898781;
+  /* Later Goose Graphite laneColor → Understudy chart tokens (70bc32b2). */
+  --fact-communication: #3f6fa3;
+  --fact-meeting: #2f7d4a;
+  --fact-agreement: #2e5c85;
+  --fact-payment: #a85a14;
+  --fact-performance: #277a7c;
+  --fact-notice: #7656ab;
+  --fact-decision: #b03a6c;
+  --fact-filing: #6c6c76;
+  --fact-other: #6c6c76;
+  --fact-overview-color: #2e5c85;
 }
 
 .gallery-tool-history-row {
@@ -234,13 +236,10 @@
 .gallery-chronology-drop[data-dragging] { border-color: var(--ring); background: var(--accent); }
 
 .dark .gallery-palette {
-  --fact-communication: #3987e5;
-  --fact-meeting: #199e70;
-  --fact-agreement: #9085e9;
-  --fact-payment: #c98500;
-  --fact-notice: #d95926;
-  --fact-decision: #d55181;
-  --fact-filing: #e66767;
+  --fact-agreement: #6aaae8;
+  --fact-filing: #adadad;
+  --fact-other: #adadad;
+  --fact-overview-color: #6aaae8;
 }
 
 .gallery-palette [data-fact-type="communication"] { color: var(--fact-communication); }

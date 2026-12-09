@@ -7,7 +7,7 @@ import { SheetClose, SheetDescription, SheetHeader, SheetTitle } from "@/compone
 
 export function FactDrawerHeader({ title, eyebrow, description, children, previous, next, locked }: {
   title: string
-  eyebrow: string
+  eyebrow: ReactNode
   description: string
   children: ReactNode
   previous?: () => void
@@ -34,4 +34,24 @@ export function FactDrawerHeader({ title, eyebrow, description, children, previo
       </SheetClose>
     </div>
   </SheetHeader>
+}
+
+// Later Goose EventDrawer/Group (4097b828), adapted to the current Sheet host.
+export function FactDrawerGroup({ id, title, meta, open, onToggle, children }: {
+  id: string
+  title: string
+  meta?: ReactNode
+  open: boolean
+  onToggle(id: string, open: boolean): void
+  children: ReactNode
+}) {
+  return <details open={open} data-group={id} className="fact-drawer-group"
+    onToggle={event => { if (event.currentTarget.open !== open) onToggle(id, event.currentTarget.open) }}>
+    <summary className="fact-drawer-group-heading">
+      <ChevronRightIcon aria-hidden />
+      <span>{title}</span>
+      <span className="fact-drawer-group-meta">{meta}</span>
+    </summary>
+    <div className="fact-drawer-group-content">{children}</div>
+  </details>
 }
