@@ -23,6 +23,7 @@ import { ensureWorkspaceFiles } from "./workspace-init.js";
 import { keepProjectStateDownloaded } from "./project-availability.js";
 import { globalSkillsDir } from "./workspace-files.js";
 import { ensureBundledWorkflows } from "./bundled-workflows.js";
+import { alignJurisdictionActivation } from "./lexorder/jurisdiction-activation.js";
 import { retireSharedLegacyReview } from "./reviews/retire-legacy.js";
 import {
   keepLegalworkRuntimeConfigFileFresh,
@@ -182,6 +183,8 @@ export async function startEmbeddedServer(options: EmbeddedServerOptions): Promi
   if (!config.readOnly) {
     await retireSharedLegacyReview(globalSkillsDir());
     await ensureBundledWorkflows();
+    // Failures are logged and shown in settings; they never stop the server.
+    void alignJurisdictionActivation(config);
     for (const workspace of config.workspaces) {
       // A disconnected cloud project must not prevent the shared server from
       // starting. Its requests retry initialization and return the real error.

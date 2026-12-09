@@ -15,6 +15,10 @@ export { readP6Settings, p6ExpressOptions } from "../lexorder/watch/settings.js"
 import { registerPersonalLegalPreferenceRoutes } from "../lexorder/personal-preferences-routes.js";
 import { readLexorderOrgDefaults, initializeMatterLegalContext } from "../lexorder/org-defaults.js";
 import { effectiveJurisdiction, effectiveJurisdictionProfile, jurisdictionProfileView } from "../lexorder/effective-jurisdiction.js";
+import {
+  alignJurisdictionActivation, readJurisdictionActivation, recordReviewPackImport, setJurisdictionActivation,
+} from "../lexorder/jurisdiction-activation.js";
+import { JurisdictionActivationToggleSchema } from "@legalwork/types/lexorder-jurisdiction-profile";
 import { NewMatterLegalContextInitializationSchema } from "../lexorder/org-defaults-schema.js";
 import { readCaseCard } from "../lexorder/matter/case-card.js";
 import { registerLexorderImAppRoutes } from "../lexorder/notify/apps/routes.js";
@@ -435,7 +439,22 @@ export function registerLexorderRoutes(options: RouteOptions) {
     response.headers.set("Cache-Control", "no-store");
     return response;
   });
-  registerPersonalLegalPreferenceRoutes({ ...options, readOrganizationDefaults: () => readLexorderOrgDefaults(config) });
+  registerPersonalLegalPreferenceRoutes({
+    ...options, readOrganizationDefaults: () => readLexorderOrgDefaults(config),
+    onOwnerPreferenceSaved: () => alignJurisdictionActivation(config),
+  });
+  addRoute(routes, "GET", "/lexorder/jurisdiction-activation", "client", async ctx => {
+    requireClientScope(ctx, "viewer");
+    const response = jsonResponse(await readJurisdictionActivation(config));
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  });
+  addRoute(routes, "PUT", "/lexorder/jurisdiction-activation", "client", async ctx => {
+    requireClientScope(ctx, "collaborator");
+    ensureWritable(config);
+    if (ctx.agentAccess || ctx.actor?.type !== "host") throw new ApiError(403, "host_required", "请从本机桌面显示或隐藏地区内容。");
+    return jsonResponse(await setJurisdictionActivation(config, await input(ctx, JurisdictionActivationToggleSchema, 4096)));
+  });
   workspaceRoute("POST", "legal-context/initialize", async (ctx, workspace) => {
     const defaults = await input(ctx, NewMatterLegalContextInitializationSchema);
     const context = await initializeMatterLegalContext(config, workspace.path, defaults, ctx.actor);
@@ -544,8 +563,12 @@ export function registerLexorderRoutes(options: RouteOptions) {
 
 workspaceRoute("GET", "review-packs", async () => listReviewPacks(config));
 workspaceRoute("GET", "review-packs/:packId", async ctx => readReviewPack(ctx.params.packId ?? ""));
-workspaceRoute("POST", "review-packs/import", async ctx =>
-  importReviewPacks(config, await input(ctx, LexorderReviewPackImportSchema)));
+workspaceRoute("POST", "review-packs/import", async ctx => {
+  const request = await input(ctx, LexorderReviewPackImportSchema);
+  const result = await importReviewPacks(config, request);
+  if (request.packId) await recordReviewPackImport(config, request.packId);
+  return result;
+});
 
 addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
   requireClientScope(ctx, "viewer");

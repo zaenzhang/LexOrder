@@ -10,6 +10,7 @@ import { ReviewSettingsSchema } from "../reviews/schema.js";
 import { reviewWorkerContract, submitReviewWorker } from "../reviews/worker-authority.js";
 import { authenticateWikiAgentRequest } from "../wiki/agent-access.js";
 import { reviewExecutionActor } from "../reviews/execution-actor.js";
+import { reviewLibraryEntryVisible } from "../lexorder/jurisdiction-activation.js";
 
 export function registerReviewRoutes(options: {
   routes: Route[]; config: ServerConfig; reviews: ReviewService; corpus?: CorpusService; reviewSessions: ReviewSessions;
@@ -71,8 +72,8 @@ export function registerReviewRoutes(options: {
     const query = (ctx.url.searchParams.get("query") ?? "").toLocaleLowerCase();
     const requestedLanguage = ctx.url.searchParams.get("language");
     const language = requestedLanguage === "de" || requestedLanguage === "zh-Hans" ? requestedLanguage : "en";
-    const entries = await library.list(language);
-    return { entries: entries.filter(entry => `${entry.name} ${entry.description} ${entry.tags.join(" ")} ${entry.columns.map(column => column.question).join(" ")}`.toLocaleLowerCase().includes(query)) };
+    const [entries, visible] = await Promise.all([library.list(language), reviewLibraryEntryVisible(options.config)]);
+    return { entries: entries.filter(entry => visible(entry) && `${entry.name} ${entry.description} ${entry.tags.join(" ")} ${entry.columns.map(column => column.question).join(" ")}`.toLocaleLowerCase().includes(query)) };
   });
   route("POST", "/library", async ctx => library.save(await body(ctx)));
   route("DELETE", "/library/:entry", async ctx => { await library.remove(ctx.params.entry); return { ok: true }; });
