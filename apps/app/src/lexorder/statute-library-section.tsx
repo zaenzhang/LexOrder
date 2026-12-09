@@ -1,4 +1,4 @@
-import { StatuteSourceCard } from "./statute-source-card";
+import { CaseSourceCard, StatuteSourceCard } from "./statute-source-card";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
@@ -32,6 +32,7 @@ export function StatuteLibrarySection({ client }: { client: LegalworkServerClien
   return <LayoutSection>
     <LayoutSectionHeader><LayoutSectionTitle>{t("lexorder.statutes_title")}</LayoutSectionTitle></LayoutSectionHeader>
     <StatuteSourceCard client={client} />
+    <CaseSourceCard client={client} />
     <LayoutSectionItem>
       <LayoutSectionItemHeader>
         <LayoutSectionItemTitle>{title}</LayoutSectionItemTitle>
