@@ -20,6 +20,7 @@ import { createServerLogger, startServer } from "./server.js";
 import { ensureWorkspaceFiles } from "./workspace-init.js";
 import { globalSkillsDir } from "./workspace-files.js";
 import { ensureBundledWorkflows } from "./bundled-workflows.js";
+import { alignJurisdictionActivation } from "./lexorder/jurisdiction-activation.js";
 import { retireSharedLegacyReview } from "./reviews/retire-legacy.js";
 import {
   keepLegalworkRuntimeConfigFileFresh,
@@ -82,6 +83,8 @@ if (storageMigrationPending) {
 if (!config.readOnly) {
   await retireSharedLegacyReview(globalSkillsDir());
   await ensureBundledWorkflows();
+  // Failures are logged and shown in settings; they never stop the server.
+  void alignJurisdictionActivation(config);
   for (const workspace of config.workspaces) {
     await ensureWorkspaceFiles(workspace.path, workspace.preset ?? "starter", { skipCloudPin: managedEngine && !workspace.contentPath });
   }
