@@ -310,6 +310,8 @@ GitHub compare 返回的文件数组在本次只有前 300 项，且后部统计
 
 7. **启动与引擎准备的提示（2026-12-10）。** `apps/app/src/react-app/shell/desktop-runtime-boot.ts` 在服务未启动时附上服务端写给用户的中文原因。合并上游时保留这一处。`packages/opencode-release/build/prepare.mjs` 没有改：它本身计入引擎源码指纹，改动会让已准备好的引擎失效。
 
+8. **期限条目的多个提醒（2026-12-10）。** `apps/app/src/react-app/domains/calendar/deadline-dialog.tsx` 原来只读写第一个提醒，现改为每个提醒一个选项、单独可改，并新增 `calendar.days_before` 文案。合并上游时保留提醒列表的读写。
+
 ## 6. 维护约定与复核结果
 
 以后每次同步保存明确的基线、fork head 和上游 head，重新用完整树枚举，逐个核对本表；按业务／类型／生命周期重放最少接点，保留 fork 命名空间。若函数或文件移动，应更新实际宿主锚点和 registration 条目；不要把旧源码行号当作永久插入点。新增文件、上游修改文件和未改依赖接口分别统计。
