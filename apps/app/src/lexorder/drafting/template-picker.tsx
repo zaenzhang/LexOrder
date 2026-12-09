@@ -17,9 +17,9 @@ import {
   type DraftingField, type DraftingValues,
 } from "./drafting-client";
 
-type FormValues = { [key: string]: FieldValue };
-type FieldValue = string | FormRow[];
-type FormRow = { id: string; values: FormValues };
+import { TemplateSelector } from "./template-selector";
+import { readDraft, writeDraft, removeDraft, readDraftSelection, writeDraftSelection, type DraftStorageScope, type FormValues, type FieldValue } from "./draft-storage";
+
 type Choice = { value: string; label: string };
 
 function newDraftingId(): string {
@@ -149,45 +149,66 @@ function DraftFieldEditor({ field, value, onChange, insideMotionItem }: {
   </Field>;
 }
 
-function DraftingForm({ catalog, pending, disabled, active, submitId, error, onSubmit, onCancel, onReload }: {
-  catalog: DraftingCatalog; pending: boolean; error?: string;
+function DraftingForm({ catalog, draftScope, pending, disabled, active, submitId, error, onSubmit, onCancel, onReload }: {
+  catalog: DraftingCatalog; draftScope: DraftStorageScope; pending: boolean; error?: string;
   disabled: boolean; active: boolean; submitId: string;
-  onSubmit: (input: DocumentDraftInput) => void; onCancel?: () => void; onReload?: () => void;
+  onSubmit: (input: DocumentDraftInput) => Promise<DocumentDraftResult>; onCancel?: () => void; onReload?: () => void;
 }) {
-  const [templateId, setTemplateId] = useState<string | null>(null);
   const { templates, styles } = catalog;
-  const [styleId, setStyleId] = useState(catalog.styles.find(style => style.id === "court-common")?.id ?? catalog.styles[0]?.id ?? null);
-  const [forms, setForms] = useState(() => Object.fromEntries(
-    catalog.templates.map(template => [template.version ?? template.id, initialValues(template.fields, template.prefill)]),
-  ));
-  const attempt = useRef<{ fingerprint: string; draftId: string } | null>(null);
+  const [savedSelection] = useState(() => readDraftSelection(draftScope));
+  const [savedDrafts] = useState(() => Object.fromEntries(templates.map(template => [template.id, readDraft(draftScope, template.id)])));
+  const selectedTemplateId = templates.find(template => template.id === savedSelection?.templateId)?.id ?? null;
+  const [templateId, setTemplateId] = useState<string | null>(selectedTemplateId);
+  const selectedStyleId = selectedTemplateId ? savedDrafts[selectedTemplateId]?.styleId : savedSelection?.styleId;
+  const [styleId, setStyleId] = useState(styles.find(style => style.id === selectedStyleId)?.id ?? styles.find(style => style.id === "court-common")?.id ?? styles[0]?.id ?? null);
+  const [forms, setForms] = useState(() => Object.fromEntries(templates.map(template => {
+    const saved = savedDrafts[template.id];
+    return [template.version ?? template.id, saved && saved.templateVersion === template.version ? saved.values : initialValues(template.fields, template.prefill)];
+  })));
+  const attempt = useRef(selectedTemplateId ? savedDrafts[selectedTemplateId]?.attempt ?? null : null);
   const template = templates.find(item => item.id === templateId);
   const style = styles.find(item => item.id === styleId);
   const values = template ? forms[template.version ?? template.id] ?? initialValues(template.fields, template.prefill) : {};
   const missing = template ? missingFields(template.fields, values) : [];
 
-  return <form className="space-y-5" noValidate onSubmit={event => {
+  const storageResult = (saved: boolean) => { if (!saved) toast.error(t("lexorder.drafting.draft_save_failed"), { id: "lexorder-drafting-storage" }); };
+  const saveSelection = (templateId: string | null, styleId: string | null) => storageResult(writeDraftSelection(draftScope, { templateId, styleId }));
+  const saveForm = (values: FormValues, styleId: string | null) => {
+    if (!template) return;
+    storageResult(writeDraft(draftScope, template.id, { values, styleId, templateVersion: template.version, ...(attempt.current ? { attempt: attempt.current } : {}) }));
+  };
+
+  return <form className="space-y-5" noValidate onSubmit={async event => {
     event.preventDefault();
     if (disabled || pending || !template || !style || missing.length) return;
     const draft = { templateId: template.id, templateVersion: template.version, styleId: style.id, styleVersion: style.version,
       fields: serializeValues(values), resourceVersion: catalog.resourceVersion };
     const fingerprint = JSON.stringify(draft);
     if (attempt.current?.fingerprint !== fingerprint) attempt.current = { fingerprint, draftId: newDraftingId() };
-    onSubmit({ ...draft, draftId: attempt.current.draftId });
+    saveForm(values, styleId);
+    try {
+      await onSubmit({ ...draft, draftId: attempt.current.draftId });
+      storageResult(removeDraft(draftScope, template.id));
+      setForms(current => ({ ...current, [template.version ?? template.id]: initialValues(template.fields, template.prefill) }));
+      attempt.current = null;
+    } catch { /* The mutation displays the error and retains this draft for retry. */ }
   }}>
     <fieldset className="grid min-w-0 gap-4" disabled={disabled || pending}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <ChoiceField active={active} label={t("lexorder.drafting.template")} value={templateId}
-          options={templates.map(item => ({ value: item.id, label: item.title }))}
-          placeholder={t("lexorder.drafting.choose_template")} onChange={setTemplateId} />
+        <TemplateSelector active={active} templates={templates} value={templateId} onChange={id => {
+          const saved = readDraft(draftScope, id);
+          const nextStyle = styles.find(style => style.id === saved?.styleId)?.id ?? styleId;
+          attempt.current = saved?.attempt ?? null;
+          setTemplateId(id); setStyleId(nextStyle); saveSelection(id, nextStyle);
+        }} />
         <ChoiceField active={active} label={t("lexorder.drafting.style")} value={styles.some(style => style.id === styleId) ? styleId : null}
           options={styles.map(item => ({ value: item.id, label: item.name }))}
-          onChange={setStyleId} />
+          onChange={id => { setStyleId(id); saveSelection(templateId, id); saveForm(values, id); }} />
       </div>
       {template?.description && <FieldDescription>{template.description}</FieldDescription>}
       {missing.length > 0 && <p className="break-words text-sm text-destructive">{t("lexorder.drafting.missing", { fields: missing.join("、") })}</p>}
       {template && <DraftFields key={template.version ?? template.id} fields={template.fields} values={values}
-        onChange={next => setForms(current => ({ ...current, [template.version ?? template.id]: next }))} />}
+        onChange={next => { setForms(current => ({ ...current, [template.version ?? template.id]: next })); saveForm(next, styleId); }} />}
     </fieldset>
     <p role="status" className="sr-only">{pending ? t("lexorder.drafting.generating") : ""}</p>
     {error && <p role="alert" className="break-all text-sm text-destructive">{error}</p>}
@@ -266,8 +287,8 @@ export function DraftingPanel({ client, workspaceId, active = true, onOpenFile, 
       {data.jurisdictions && <p className="text-xs text-muted-foreground">{t("lexorder.common_region.forum")} · {data.jurisdictions.length
         ? data.jurisdictions.map(contentJurisdictionLabel).join(", ") : t("lexorder.jurisdiction_unset")}</p>}
       {data.templates.length && data.styles.length
-        ? <DraftingForm key={JSON.stringify([client.baseUrl, client.credentialScope, workspaceId, data.resourceVersion])} catalog={data}
-            pending={generate.isPending || catalog.isFetching} disabled={!active || catalog.isError} active={active} submitId={submitId} error={error} onSubmit={generate.mutate} onCancel={onCancel}
+        ? <DraftingForm key={JSON.stringify([client.baseUrl, client.credentialScope, workspaceId, data.resourceVersion])} catalog={data} draftScope={{ serverUrl: client.baseUrl, credentialScope: client.credentialScope, workspaceId }}
+            pending={generate.isPending || catalog.isFetching} disabled={!active || catalog.isError} active={active} submitId={submitId} error={error} onSubmit={generate.mutateAsync} onCancel={onCancel}
             onReload={stale ? () => { generate.reset(); void catalog.refetch(); } : undefined} />
         : <p role="status" className="text-muted-foreground">{t("lexorder.drafting.empty")}</p>}
     </>;
