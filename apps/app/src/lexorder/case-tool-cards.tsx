@@ -5,22 +5,24 @@ import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/react-app/design-system/surface";
 import { t } from "@/i18n";
 import { caseTools, caseToolCardsId, caseToolOrigin, requestCaseTool, type CaseTool, type CaseToolContext } from "./case-tools";
+import { caseToolNavigationCopy } from "./case-tool-copy";
 import "./case-tool-cards.css";
 
 export function CaseToolCards({ context, directory = false, children }: { context: CaseToolContext; directory?: boolean; children?: ReactNode }) {
+  const copy = caseToolNavigationCopy();
+  const groups: { id: "facts" | "drafting" | "deadlines"; ids: CaseTool[] }[] = [
+    { id: "facts", ids: ["evidence", "chronology", "redaction"] },
+    { id: "drafting", ids: ["draft", "cite"] }, { id: "deadlines", ids: ["sms"] },
+  ];
   const id = caseToolCardsId(context, directory);
   const list = useRef<HTMLDivElement>(null);
   const render = (tool: typeof caseTools[number]) => <TaskSuggestionCard key={tool.id} id={`${id}-${tool.id}`}
     title={tool.title} description={tool.description} kind={tool.kind}
     onClick={() => requestCaseTool(tool.id, context, caseToolOrigin(`${id}-${tool.id}`))} />;
   if (directory) return <div className="@container min-w-0 space-y-8">
-    {[
-      { title: "事实与证据", ids: ["evidence", "chronology", "redaction"] },
-      { title: "起草与核对", ids: ["draft", "cite"] },
-      { title: "送达与期限", ids: ["sms"] },
-    ].map(group => <section key={group.title} className="space-y-3">
-      <SectionHeading title={group.title} />
-      <div className="case-tool-grid">{group.title === "起草与核对" && <TaskSuggestionCard id={`${id}-review`} title={t("task_suggestions.grid_title")}
+    {groups.map(group => <section key={group.id} className="space-y-3">
+      <SectionHeading title={copy[group.id]} />
+      <div className="case-tool-grid">{group.id === "drafting" && <TaskSuggestionCard id={`${id}-review`} title={t("task_suggestions.grid_title")}
         description={t("task_suggestions.grid_desc")} kind="grid" onClick={() => requestCaseTool("review", context, caseToolOrigin(`${id}-review`))} />}
         {caseTools.filter(tool => group.ids.includes(tool.id)).map(render)}</div>
     </section>)}
@@ -30,7 +32,7 @@ export function CaseToolCards({ context, directory = false, children }: { contex
       <p className="lw-task-suggestions-label">{t("task_suggestions.label")}</p>
       <div className="flex gap-1">
         {[-1, 1].map(direction => <Button key={direction} type="button" variant="ghost" size="icon-sm"
-          aria-label={direction < 0 ? "上一组任务" : "下一组任务"} aria-controls={id}
+          aria-label={direction < 0 ? copy.previous : copy.next} aria-controls={id}
           onClick={() => list.current?.scrollBy({ left: direction * list.current.clientWidth, behavior: "smooth" })}>
           {direction < 0 ? <ChevronLeft /> : <ChevronRight />}
         </Button>)}
@@ -47,7 +49,7 @@ export function CaseToolMenu({ context, onSelect }: { context: CaseToolContext; 
     onSelect?.();
   };
   return <div className="space-y-1 border-b border-border p-2">
-    <p className="px-2 py-1 text-xs font-medium text-muted-foreground">办案工具</p>
+    <p className="px-2 py-1 text-xs font-medium text-muted-foreground">{t("lexorder.case_tools.title")}</p>
     <div className="grid grid-cols-1 sm:grid-cols-2">{caseTools.map(tool => <Button key={tool.id} id={`${id}-${tool.id}`}
       type="button" variant="ghost" className="justify-start text-xs" onClick={() => choose(tool.id)}>{tool.title}</Button>)}</div>
   </div>;

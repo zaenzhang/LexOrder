@@ -23,6 +23,7 @@
       "default": "./src/den/inference.ts"
     },
     "./project-files": "./src/project-files.ts",
+    "./file-source": "./src/file-source.ts",
     "./workspace": {
       "types": "./src/workspace.ts",
       "development": "./src/workspace.ts",
@@ -108,6 +109,7 @@
     "./lexorder-review-pack": "./src/lexorder-review-pack.ts",
     "./lexorder-cite-check": "./src/lexorder-cite-check.ts",
     "./lexorder-cite-workbench": "./src/lexorder-cite-workbench.ts",
+    "./lexorder-cite-tauri": "./src/lexorder-cite-tauri.ts",
     "./lexorder-oa": "./src/lexorder-oa.ts",
     "./lexorder-engine": "./src/lexorder-engine.ts",
     "./lexorder-service": "./src/lexorder-service.ts",

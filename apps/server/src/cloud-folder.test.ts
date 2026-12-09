@@ -49,14 +49,14 @@ test("configured roots match boundaries, Windows case, drive roots and UNC paths
 
 test("Dropbox reads moved roots and both accounts without touching their documents", async () => {
   const root = await home();
-  const personal = join(root, "Renamed personal storage");
-  const business = join(root, "Firm storage");
+  const personal = "/Volumes/Renamed personal storage";
+  const business = "/Volumes/Firm storage";
   // Sync folders deliberately do not exist: detection only reads client config.
   await config(join(root, ".dropbox", "info.json"), JSON.stringify({ personal: { path: personal }, business: { path: business } }));
   const roots = await configuredCloudRoots("darwin", root, {});
   expect(roots.sort()).toEqual([personal, business].sort());
-  expect(isWithinCloudRoot(join(business, "Matters", "A"), roots, "darwin")).toBe(true);
-  expect(isWithinCloudRoot(join(root, "Dropbox"), roots, "darwin")).toBe(false);
+  expect(isWithinCloudRoot(business + "/Matters/A", roots, "darwin")).toBe(true);
+  expect(isWithinCloudRoot("/Volumes/Ordinary/Dropbox", roots, "darwin")).toBe(false);
 });
 
 test("Linux clients use XDG configuration and Dropbox's documented info file", async () => {
@@ -146,8 +146,8 @@ test("read errors in optional settings do not abort detection", async () => {
 test("learned cloud roots survive corrupt or missing settings and refresh after recovery", async () => {
   const root = await home();
   const path = join(root, ".dropbox", "info.json");
-  const first = join(root, "Moved Dropbox");
-  const second = join(root, "New Dropbox");
+  const first = "/Volumes/Moved Dropbox";
+  const second = "/Volumes/New Dropbox";
   await config(path, JSON.stringify({ personal: { path: first } }));
   expect(await configuredCloudRoots("darwin", root, {})).toEqual([first]);
   await writeFile(path, "{incomplete update");

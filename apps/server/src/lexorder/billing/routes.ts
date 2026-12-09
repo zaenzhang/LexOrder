@@ -16,6 +16,8 @@ import {
 import { BillingInvoiceExportSchema, exportBillingInvoice, readBillingCaseView } from "./service.js";
 import { configureBillingSettings, readBillingSettings, writeBillingSettings } from "./settings.js";
 import { VoidBillingReceivableSchema } from "./tools.js";
+import { creditBillingReceivable, terminateFeeArrangement, voidBillingReceivableCredit } from "./adjustments.js";
+import { CreditReceivableSchema, TerminateFeeArrangementSchema, VoidReceivableCreditSchema } from "./schema.js";
 
 type BillingRouteOptions = {
   routes: Route[]; config: ServerConfig;
@@ -71,6 +73,9 @@ export function registerP8BillingRoutes(options: BillingRouteOptions): void {
   register("GET", "/workspaces/:id/billing/finance-ledger", async ctx => listFinanceLedger([await currentCase(ctx)], filters(ctx)));
   register("GET", "/workspaces/:id/billing", async ctx => readBillingCaseView(config, await currentCase(ctx)));
   register("POST", "/workspaces/:id/billing/arrangements", async ctx => saveFeeArrangement((await currentCase(ctx)).path, await body(ctx, SaveFeeArrangementSchema)));
+  register("POST", "/workspaces/:id/billing/arrangements/terminate", async ctx => terminateFeeArrangement((await currentCase(ctx)).path, await body(ctx, TerminateFeeArrangementSchema)));
+  register("POST", "/workspaces/:id/billing/receivables/credit", async ctx => creditBillingReceivable((await currentCase(ctx)).path, await body(ctx, CreditReceivableSchema)));
+  register("POST", "/workspaces/:id/billing/receivables/credit/void", async ctx => voidBillingReceivableCredit((await currentCase(ctx)).path, await body(ctx, VoidReceivableCreditSchema)));
   register("POST", "/workspaces/:id/billing/quote", async ctx => previewFeeArrangement((await currentCase(ctx)).path, await body(ctx, FeeAssessmentInputSchema), (await readBillingSettings(config)).provinceCode), { readOnly: true });
   register("POST", "/workspaces/:id/billing/assess", async ctx => assessFeeArrangement((await currentCase(ctx)).path, await body(ctx, FeeAssessmentInputSchema), (await readBillingSettings(config)).provinceCode));
   register("POST", "/workspaces/:id/billing/contingency", async ctx => { await currentCase(ctx); return calculateContingency(await body(ctx, ContingencyCalculationInputSchema)); }, { readOnly: true });

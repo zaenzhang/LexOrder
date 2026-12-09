@@ -12,15 +12,17 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { t } from "@/i18n";
+import { readCaseToolDocument } from "../case-tools";
 import { downloadEvidenceCatalog, evidenceQueryKey, exportEvidence, getEvidence, getLatestEvidenceExport, putEvidence } from "./evidence-client";
 import { EvidenceFilePicker } from "./evidence-file-picker";
 import { ClaimEvidencePanel } from "./claim-evidence-panel";
 import { OfficeConvertButton, type OfficeConverter } from "./office-convert";
+import { EvidenceCatalogStyle } from "./evidence-catalog-style";
 
 type CaseProps = {
   client: LegalworkServerClient;
   workspaceId: string;
-  onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry) => void;
+  onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => void;
   convertOffice?: OfficeConverter;
 };
 type EditorState = {
@@ -59,7 +61,7 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
     includeSeparators: view.list.includeSeparators === true,
     latestBundle: view.latestBundle, sources: view.sources, sourcesVerified: true, externalRevision: null,
   }));
-  const [operation, setOperation] = useState<"saving" | "exporting" | "catalog" | null>(null);
+  const [operation, setOperation] = useState<"saving" | "exporting" | "catalog" | "source" | null>(null);
   const [section, setSection] = useState<"catalog" | "claims">("catalog");
   const [error, setError] = useState<string | null>(null), [notice, setNotice] = useState<string | null>(null);
   const [picker, setPicker] = useState(false), [draggedId, setDraggedId] = useState<string | null>(null);
@@ -141,7 +143,7 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
   const addFiles = (entries: LegalworkWorkspaceDirectoryEntry[]) => {
     setState(current => ({ ...current, items: [...current.items, ...entries.filter(entry => !current.items.some(item => item.path === entry.path))
       .map(entry => ({ id: crypto.randomUUID(), path: entry.path, name: entry.name.replace(/\.[^.]+$/, ""),
-        source: "", purpose: "", isOriginal: false, group: "", generatedByAi: false }))] }));
+        source: "", purpose: "", isOriginal: null, group: "", generatedByAi: false }))] }));
     setNotice(null);
   };
   const persist = async (): Promise<EvidenceList> => {
@@ -179,6 +181,17 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
     finally { setOperation(null); }
   };
   const openOutput = (path: string) => onOpenFile({ kind: "file", name: path.split("/").at(-1) ?? path, path });
+  const openSource = async (item: EvidenceItem, focusTargetId: string) => {
+    if (operation !== null) return;
+    setOperation("source"); setError(null);
+    try {
+      const saved = state.latestBundle?.entries.find(entry => entry.id === item.id && entry.path === item.path);
+      const expectedSha256 = saved?.sha256 ?? (await readCaseToolDocument(client, workspaceId, item.path)).expectedSha256;
+      onOpenFile({ kind: "file", path: item.path, name: item.path.split("/").at(-1) ?? item.name,
+        sourceLocator: { expectedSha256, page: 1 } }, focusTargetId);
+    } catch { setError(t("lexorder.source.unavailable")); }
+    finally { setOperation(null); }
+  };
   const bundle = state.latestBundle;
   const excelPath = bundle?.excelPath;
   const downloadCatalog = async (format: "docx" | "xlsx") => {
@@ -273,9 +286,18 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
                 <Label className="grid gap-2">{t("lexorder.evidence.source")}<Input maxLength={2000} value={item.source} onChange={event => updateItem(item.id, { source: event.target.value })} /></Label>
                 <Label className="grid gap-2 sm:col-span-2">{t("lexorder.evidence.purpose")}<Textarea maxLength={12000} value={item.purpose} onChange={event => updateItem(item.id, { purpose: event.target.value })} /></Label>
                 <Label className="grid gap-2">{t("lexorder.evidence.group")}<Input maxLength={500} value={item.group} onChange={event => updateItem(item.id, { group: event.target.value })} /></Label>
-                <Label className="flex items-center gap-2 self-end pb-2"><Checkbox checked={item.isOriginal} onCheckedChange={checked => updateItem(item.id, { isOriginal: checked })} />{t("lexorder.evidence.original")}</Label>
+                <Label className="grid gap-2">{t("lexorder.evidence.original")}
+                  <Select value={item.isOriginal === null ? "unknown" : item.isOriginal ? "original" : "copy"}
+                    items={[{ value: "unknown", label: t("lexorder.evidence.original_unknown") }, { value: "original", label: t("lexorder.evidence.original_document") }, { value: "copy", label: t("lexorder.evidence.original_copy") }]}
+                    onValueChange={value => { if (value === "unknown" || value === "original" || value === "copy") updateItem(item.id, { isOriginal: value === "unknown" ? null : value === "original" }); }}>
+                    <SelectTrigger aria-label={t("lexorder.evidence.original")}><SelectValue /></SelectTrigger>
+                    <SelectContent><SelectItem value="unknown">{t("lexorder.evidence.original_unknown")}</SelectItem><SelectItem value="original">{t("lexorder.evidence.original_document")}</SelectItem><SelectItem value="copy">{t("lexorder.evidence.original_copy")}</SelectItem></SelectContent>
+                  </Select>
+                </Label>
               </fieldset>
               <p className="mt-3 break-all text-xs text-muted-foreground">{item.path}</p>
+              <Button id={`evidence-source-${workspaceId}-${item.id}`} type="button" variant="outline" size="sm" disabled={operation !== null}
+                onClick={() => void openSource(item, `evidence-source-${workspaceId}-${item.id}`)}><FileText />{t("lexorder.evidence.open_source")}</Button>
               {source && (source.status === "changed" || source.status === "missing") && <p role="status" className="mt-2 text-xs text-muted-foreground">
                 {source.message ?? t(source.status === "changed" ? "lexorder.evidence.source_changed" : "lexorder.evidence.source_missing")}
               </p>}
@@ -312,12 +334,13 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
           {excelPath && <Button type="button" variant="outline" size="sm" onClick={() => openOutput(excelPath)}><FileSpreadsheet />打开 Excel 目录</Button>}
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void downloadCatalog("docx")}><Download />下载上次 Word 目录</Button>
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void downloadCatalog("xlsx")}><Download />下载上次 Excel 目录</Button>
+          <EvidenceCatalogStyle key={bundle.exportId} client={client} workspaceId={workspaceId} path={bundle.catalogPath} exportId={bundle.exportId} disabled={busy} onOpenFile={onOpenFile} />
         </div>
         <p className="break-all text-xs text-muted-foreground">{bundle.pdfPath.split("/").slice(0, -1).join("/")}</p>
       </section>}
       <div aria-live="polite" className="space-y-2">
         {dirty && <p className="text-xs text-muted-foreground">{t("lexorder.evidence.save_before_leaving")}</p>}
-        {operation && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{operation === "catalog" ? "正在按上次页码映射导出目录…" : t(operation === "saving" ? "lexorder.evidence.saving" : "lexorder.evidence.exporting")}</p>}
+        {operation && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{operation === "source" ? t("lexorder.source.checking") : operation === "catalog" ? "正在按上次页码映射导出目录…" : t(operation === "saving" ? "lexorder.evidence.saving" : "lexorder.evidence.exporting")}</p>}
         {exportJob?.status === "queued" && <p role="status" className="text-sm text-muted-foreground">{t("lexorder.evidence.export_queued")}</p>}
         {progress && <div className="space-y-2 text-sm text-muted-foreground">
           <p role="status">{t(`lexorder.evidence.export_${progress.stage}`)}
@@ -369,19 +392,19 @@ function EvidencePanel(props: CaseProps & { active: boolean }) {
   </>;
 }
 
-export function EvidenceButton(props: CaseProps & { open?: boolean; onOpenChange?: (open: boolean) => void }) {
+export function EvidenceButton(props: CaseProps & { open?: boolean; onOpenChange?: (open: boolean) => void; initialFocusId?: string }) {
   const [localOpen, setLocalOpen] = useState(false);
   const open = props.open ?? localOpen;
   const setOpen = props.onOpenChange ?? setLocalOpen;
   return <Dialog open={open} onOpenChange={setOpen}>
     {props.open === undefined && <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0"><Files />{t("lexorder.evidence.title")}</Button>} />}
-    <DialogContent keepMounted finalFocus={props.open !== undefined ? false : undefined} className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-3xl">
+    <DialogContent keepMounted initialFocus={props.initialFocusId ? () => document.getElementById(props.initialFocusId ?? "") : undefined} finalFocus={props.open !== undefined ? false : undefined} className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-3xl">
       <DialogHeader>
         <DialogTitle>{t("lexorder.evidence.title")} <span className="ml-2 text-xs font-normal text-muted-foreground">{t("lexorder.evidence.draft")}</span></DialogTitle>
         <DialogDescription>{t("lexorder.evidence.description")}</DialogDescription>
       </DialogHeader>
       <EvidencePanel key={props.client.baseUrl + "/" + props.client.credentialScope + "/" + props.workspaceId} {...props} active={open}
-        onOpenFile={entry => { props.onOpenFile(entry); if (props.open === undefined) setOpen(false); }} />
+        onOpenFile={(entry, focusTargetId) => { props.onOpenFile(entry, focusTargetId); if (props.open === undefined) setOpen(false); }} />
     </DialogContent>
   </Dialog>;
 }

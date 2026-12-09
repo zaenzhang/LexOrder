@@ -30,7 +30,7 @@ function paragraph(value: string, style = "Normal", heading = false) {
 }
 
 function row(values: string[], widths: number[], header = false) {
-  return `<w:tr>${header ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}${values.map((value, index) =>
+  return `<w:tr><w:trPr><w:cantSplit/>${header ? "<w:tblHeader/>" : ""}</w:trPr>${values.map((value, index) =>
     `<w:tc><w:tcPr><w:tcW w:w="${widths[index]}" w:type="dxa"/>${header ? '<w:shd w:val="clear" w:color="auto" w:fill="F2F2F2"/>' : ""}<w:vAlign w:val="center"/></w:tcPr>${paragraph(value, "TableText", header)}</w:tc>`,
   ).join("")}</w:tr>`;
 }
@@ -48,7 +48,7 @@ export function evidenceCatalogRows(map: EvidenceBundleMap): string[][] {
     String(index + 1), entry.group ? `${entry.name}\n分组：${entry.group}` : entry.name,
     entry.source, entry.purpose,
     entry.startPage === entry.endPage ? String(entry.startPage) : `${entry.startPage}—${entry.endPage}`,
-    String(entry.pageCount), entry.isOriginal ? "是" : "否",
+    String(entry.pageCount), entry.isOriginal === null ? "未核实" : entry.isOriginal ? "是" : "否",
   ]);
 }
 

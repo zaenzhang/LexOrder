@@ -4,7 +4,7 @@ import { ApiError } from "../../errors.js";
 import { resolveWorkspaceFile, type WorkspaceRoots } from "../../project-storage-paths.js";
 import { readCorrespondenceImport } from "../mail/materials.js";
 import type { CorrespondenceImportResult } from "../mail/schema.js";
-import type { ChronologyDocument, ChronologyEvent } from "./schema.js";
+import { chronologyDetails, type ChronologyDocument, type ChronologyEvent } from "./schema.js";
 
 const transcriptPath = /^(?:微信导入|邮件导入)\/((?:wechat|mail)-[a-f0-9]{64})\/整理稿（草稿）\.(?:md|html|pdf)$/u;
 const maxFileBytes = 64 * 1024 * 1024;
@@ -102,11 +102,15 @@ function correspondenceEvent(imported: CorrespondenceImportResult,
   const date: ChronologyEvent["date"] = candidate.occurredAt
     ? { precision: "day", start: messageDay(candidate.occurredAt, candidate.occurredAtText, imported.kind === "mail"), end: null, text: dateText }
     : { precision: "unknown", start: null, end: null, text: dateText };
-  return {
+  const event: ChronologyEvent = {
     id, date, event: `${imported.kind === "mail" ? "邮件记录" : "发言记录"}（${(candidate.speaker || "发言人待核").slice(0, 200)}）：${candidate.excerpt}`,
     source: { ...candidate.source, kind: "correspondence", page: candidate.source.page ?? null, importId: imported.importId,
       recordId: record.id, transcript: { path: transcript.path, sha256: transcript.sha256 },
       quote: candidate.excerpt, extraction: record.extraction, complete: record.text.length <= candidate.excerpt.length },
     decision: "pending", note: [timeWarning, ...candidate.notes].join("\n").slice(0, 4000), extractedAt, reviewedAt: null, generatedByAi: false,
   };
+  event.details = { ...chronologyDetails(event), nature: "statement", eventType: "communication",
+    actors: candidate.speaker?.trim() ? [candidate.speaker.trim().slice(0, 200)] : [],
+    assertions: [{ id, source: event.source, date, nature: "statement", basis: candidate.occurredAt ? "stated" : "unknown", note: timeWarning }] };
+  return event;
 }

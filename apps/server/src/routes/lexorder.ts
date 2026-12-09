@@ -23,6 +23,7 @@ import type { DocumentPreparation } from "../document-preparation/service.js";
 import { downloadEvidenceCatalog } from "../lexorder/evidence/catalog-download.js";
 import { registerClaimEvidenceRoutes } from "../lexorder/evidence/claims-routes.js";
 import { registerChronologyRoutes } from "../lexorder/chronology/routes.js";
+import { registerFileSourceRoutes } from "../lexorder/file-source-routes.js";
 import type { OcrManager } from "../ocr/manager.js";
 import { OcrError } from "../ocr/types.js";
 import { createRedactionNameModelCatalog } from "../lexorder/redaction/name-model.js";
@@ -65,13 +66,7 @@ import { createEngineClient, getWorkspaceEngineSession, workspaceEngineLocation 
 
 import { exportCiteCheck, listCiteCheckHistory, markCiteCheckRow, readCiteCheck, runCiteCheck } from "../lexorder/cite-check/service.js";
 import { readCiteCheckInputSource } from "../lexorder/cite-check/input-archive.js";
-import {
-  CITE_WORKBENCH_MAX_REQUEST_BYTES, CiteCheckLawyerMarkInputSchema,
-  CiteWorkbenchExportQuerySchema, CiteWorkbenchInputSchema,
-} from "../lexorder/cite-check/workbench-schema.js";
-import {
-  exportCiteWorkbench, markCiteWorkbenchRow, readCiteWorkbench, runCiteWorkbench,
-} from "../lexorder/cite-check/workbench-service.js";
+import { registerCiteWorkbenchRoutes } from "../lexorder/cite-check/workbench-routes.js";
 
 
 
@@ -674,32 +669,7 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
     workspace, sessionId, ctx.url.searchParams.get("reportId") ?? undefined,
   ));
 
-  citeCheckRoute("GET", "/workbench", (_ctx, workspace, sessionId) =>
-    readCiteWorkbench(workspace.path, sessionId));
-
-  citeCheckRoute("POST", "/workbench", async (ctx, workspace, sessionId) => {
-    const result = await runCiteWorkbench(workspace.path, sessionId,
-      await input(ctx, CiteWorkbenchInputSchema, CITE_WORKBENCH_MAX_REQUEST_BYTES), ctx.request.signal);
-    announceSyncChange(config, "projects");
-    scheduleProjectSync(config, 500);
-    return result;
-  });
-
-  citeCheckRoute("PUT", "/workbench/rows/:rowId", async (ctx, workspace, sessionId) => {
-    const result = await markCiteWorkbenchRow(workspace.path, sessionId, ctx.params.rowId,
-      await input(ctx, CiteCheckLawyerMarkInputSchema, 32 * 1024),
-      ctx.agentAccess ? "assistant" : "lawyer");
-    announceSyncChange(config, "projects");
-    scheduleProjectSync(config, 500);
-    return result;
-  });
-
-  citeCheckRoute("GET", "/workbench/export", (ctx, workspace, sessionId) => {
-    const query = CiteWorkbenchExportQuerySchema.safeParse(Object.fromEntries(ctx.url.searchParams));
-    if (!query.success) throw new ApiError(400, "lexorder_cite_workbench_export_input",
-      "请选择当前文书、核对结果和 Word 或 Excel 格式。", { issues: query.error.issues });
-    return exportCiteWorkbench(workspace.path, sessionId, query.data);
-  });
+  registerCiteWorkbenchRoutes({ route: citeCheckRoute, input, config });
 
   registerP6Routes(options);
   registerLexorderNotifyRoutes(options);
@@ -726,5 +696,6 @@ registerCorrespondenceRoutes({
   });
   registerClaimEvidenceRoutes(options);
   registerChronologyRoutes(options);
+  registerFileSourceRoutes(options);
   registerLexorderEngineRoutes(options);
 }

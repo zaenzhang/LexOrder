@@ -24,7 +24,7 @@ const finance: FinanceLedgerResponse = {
   totals: [],
 };
 const billing: BillingCaseView = {
-  state: { version: 1, revision: 0, arrangements: [], receivables: [], fapiao: [], payments: [] },
+  state: { version: 1, revision: 0, arrangements: [], arrangementHistory: [], terminations: [], credits: [], receivables: [], fapiao: [], payments: [] },
   reconciliation: { receivables: [], fapiao: [], unallocatedPayments: [] },
   settings: BillingSettingsSchema.parse({ defaultCurrency: "EUR" }),
   guidance: { status: "draft", checkedOn: "2026-12-08",

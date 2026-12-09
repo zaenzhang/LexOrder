@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { open, realpath } from "node:fs/promises";
+import { extname } from "node:path";
 import { DOMParser, type Element } from "@xmldom/xmldom";
 import { unzipSync } from "fflate";
 import type { CiteWorkbenchDocument, CiteWorkbenchInput } from "@legalwork/types/lexorder-cite-workbench";
@@ -7,6 +9,8 @@ import { ApiError } from "../../errors.js";
 import { CITE_CHECK_MAX_TEXT } from "../schema.js";
 import { CiteCheckExtractError } from "./extract.js";
 import type { CitationParagraph } from "./multi-jurisdiction.js";
+import { resolveWorkspaceFile } from "../../project-storage-paths.js";
+import type { CiteCheckWorkspace } from "./input.js";
 import { CITE_WORKBENCH_MAX_DOCUMENT_TEXT, CITE_WORKBENCH_MAX_FILE_BYTES } from "./workbench-schema.js";
 
 const MAX_DOCX_XML_BYTES = 16 * 1024 * 1024;
@@ -136,13 +140,14 @@ function docxParagraphs(bytes: Uint8Array): CitationParagraph[] {
 
 export type CiteWorkbenchDocumentRead = {
   document: CiteWorkbenchDocument;
+  bytes: Uint8Array;
   extractionInput: { text: string } | { docx: Uint8Array };
   paragraphs: CitationParagraph[];
 };
 
 /** Read an uploaded document without creating paths from its name or contents. */
 export async function readCiteWorkbenchDocument(
-  input: CiteWorkbenchInput,
+  input: Exclude<CiteWorkbenchInput, { kind: "project_file" }>,
   signal: AbortSignal = new AbortController().signal,
 ): Promise<CiteWorkbenchDocumentRead> {
   signal.throwIfAborted();
@@ -150,23 +155,22 @@ export async function readCiteWorkbenchDocument(
   let paragraphs: CitationParagraph[];
   let extractionInput: CiteWorkbenchDocumentRead["extractionInput"];
   let pageCount: number | undefined;
-  const hash = createHash("sha256").update(input.kind + "\0");
+  let bytes: Buffer;
   if (input.kind === "text") {
     if (input.text.length > CITE_CHECK_MAX_TEXT) {
       throw new ApiError(413, "lexorder_cite_workbench_text_size", "每次最多核对 20 万个文本字符。");
     }
     if (!input.text.trim()) throw new ApiError(400, "lexorder_cite_workbench_text_empty", "请输入要核对的文字。");
-    hash.update(input.text);
+    bytes = Buffer.from(input.text, "utf8");
     paragraphs = plainParagraphs(input.text);
     extractionInput = { text: input.text };
     if (input.text.includes("\f")) pageCount = paragraphs[paragraphs.length - 1]?.page;
   } else {
-    const bytes = Buffer.from(input.base64, "base64");
+    bytes = Buffer.from(input.base64, "base64");
     if (!bytes.length) throw new ApiError(400, "lexorder_cite_workbench_file_empty", "请选择有内容的文书。");
     if (bytes.length > CITE_WORKBENCH_MAX_FILE_BYTES) {
       throw new ApiError(413, "lexorder_cite_workbench_file_size", "Word 或 PDF 文件须在 8 MiB 以内。");
     }
-    hash.update(bytes);
     if (input.kind === "docx") {
       try { paragraphs = docxParagraphs(bytes); }
       catch (error) {
@@ -208,8 +212,9 @@ export async function readCiteWorkbenchDocument(
   }
   signal.throwIfAborted();
   return {
+    bytes,
     document: {
-      id: hash.digest("hex"),
+      id: createHash("sha256").update(bytes).digest("hex"),
       title: input.title,
       kind: input.kind,
       blocks: paragraphs.map(({ number, section, page, part, text }) => ({
@@ -221,4 +226,29 @@ export async function readCiteWorkbenchDocument(
     extractionInput,
     paragraphs,
   };
+}
+
+/** Read the selected saved version once; the document parser computes its digest. */
+export async function readCiteWorkbenchProjectFile(workspace: CiteCheckWorkspace, input: { path: string; expectedSha256: string; title: string }, signal?: AbortSignal): Promise<CiteWorkbenchDocumentRead> {
+  const support = (path: string) => path.replaceAll("\\", "/").toLowerCase().split("/").some(part => part === ".legalwork" || part === ".opencode");
+  const resolved = resolveWorkspaceFile(workspace, input.path);
+  if (support(input.path) || support(resolved.relativePath)) throw new ApiError(403, "lexorder_cite_source_scope", "归档原件须从所属案件、会话和报告的受控入口读取。");
+  const canonical = await realpath(resolved.path);
+  if (support(canonical)) throw new ApiError(403, "lexorder_cite_source_scope", "归档原件须从所属报告读取。");
+  const handle = await open(canonical, "r");
+  let bytes: Buffer;
+  try {
+    const before = await handle.stat();
+    if (!before.isFile() || !before.size || before.size > CITE_WORKBENCH_MAX_FILE_BYTES) throw new ApiError(413, "lexorder_cite_source_size", "请选择 8 MiB 以内的有效原件。");
+    bytes = await handle.readFile();
+    const after = await handle.stat();
+    if (before.size !== after.size || before.mtimeMs !== after.mtimeMs || before.ctimeMs !== after.ctimeMs) throw new ApiError(409, "lexorder_cite_source_changed", "文件读取时已变化，请重新选择。");
+  } finally { await handle.close(); }
+  signal?.throwIfAborted();
+  const extension = extname(input.path).toLowerCase();
+  const read = extension === ".pdf" || extension === ".docx" ? await readCiteWorkbenchDocument({ kind: extension === ".pdf" ? "pdf" : "docx", title: input.title, expectedReportId: null, base64: bytes.toString("base64") }, signal)
+    : [".txt", ".md", ".markdown"].includes(extension) ? await readCiteWorkbenchDocument({ kind: "text", title: input.title, expectedReportId: null, text: new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes) }, signal) : undefined;
+  if (!read) throw new ApiError(400, "lexorder_cite_source_kind", "请选择 PDF、DOCX、TXT 或 Markdown 原件。");
+  if (read.document.id !== input.expectedSha256) throw new ApiError(409, "lexorder_cite_source_changed", "所选保存版本已变化，请重新选择后核对。");
+  return read;
 }

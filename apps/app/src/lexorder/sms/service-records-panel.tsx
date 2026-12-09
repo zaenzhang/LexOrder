@@ -205,7 +205,7 @@ function RecordCard({ client, workspaceId, record, onEdit, editing }: CaseProps 
   </Card>;
 }
 
-function RecordsPanel({ client, workspaceId }: CaseProps) {
+function RecordsPanel({ client, workspaceId, initialRecordId }: CaseProps & { initialRecordId?: string }) {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<ServiceRecord | "new" | null>(null);
   const editTrigger = useRef<HTMLButtonElement | null>(null);
@@ -221,6 +221,12 @@ function RecordsPanel({ client, workspaceId }: CaseProps) {
     queryFn: ({ signal }) => getServiceRecords(client, workspaceId, signal),
     retry: false,
   });
+  const sourceRecord = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!initialRecordId || !records.data?.records.some(record => record.id === initialRecordId)) return;
+    sourceRecord.current?.focus(); sourceRecord.current?.scrollIntoView({ block: "nearest" });
+  }, [initialRecordId, records.data]);
+  const visible = records.data?.records.filter(record => !initialRecordId || record.id === initialRecordId) ?? [];
   return <Card variant="outline">
     <CardHeader>
       <CardTitle role="heading" aria-level={2}>{p6Text("lexorder.p6.service.title")}</CardTitle>
@@ -240,17 +246,21 @@ function RecordsPanel({ client, workspaceId }: CaseProps) {
         }} />}
       {records.isPending && <P6Loading>{p6Text("lexorder.p6.service.loading")}</P6Loading>}
       {records.isError && <P6Error title={p6Text("lexorder.p6.service.load_failed")} error={records.error} retry={() => void records.refetch()} />}
-      {records.isSuccess && (!records.data.records.length
+      {records.isSuccess && initialRecordId && !visible.length && <p role="status">{p6Text("lexorder.p6.service.source_missing")}</p>}
+      {records.isSuccess && (!records.data.records.length && !initialRecordId
         ? <p className="text-sm text-[var(--lw-text-secondary)]">{p6Text("lexorder.p6.service.empty")}</p>
-        : records.data.records.map(record => <RecordCard key={record.id} client={client} workspaceId={workspaceId} record={record}
+        : visible.map(record => <div key={record.id} ref={record.id === initialRecordId ? sourceRecord : undefined}
+          tabIndex={record.id === initialRecordId ? -1 : undefined} data-service-record-source={record.id === initialRecordId ? "true" : undefined}>
+          <RecordCard client={client} workspaceId={workspaceId} record={record}
           editing={editing !== null} onEdit={trigger => {
             editTrigger.current = trigger;
             setEditing(record);
-          }} />))}
+          }} /></div>))}
     </CardContent>
   </Card>;
 }
 
-export function ServiceRecordsPanel({ client, workspaceId }: CaseProps) {
-  return <RecordsPanel key={client.baseUrl + "/" + client.credentialScope + "/" + workspaceId} client={client} workspaceId={workspaceId} />;
+export function ServiceRecordsPanel({ client, workspaceId, initialRecordId }: CaseProps & { initialRecordId?: string }) {
+  return <RecordsPanel key={JSON.stringify([client.baseUrl, client.credentialScope, workspaceId, initialRecordId])}
+    client={client} workspaceId={workspaceId} initialRecordId={initialRecordId} />;
 }

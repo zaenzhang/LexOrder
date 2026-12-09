@@ -205,6 +205,23 @@ test("real suggestion cards retain general prompts and share six tools with the 
   expect(projectViewFromPath(workspaceViewRoute("case-a", "tools"))).toBe("tools");
 });
 
+for (const [locale, heading, title] of [
+  ["zh", "事实与证据", "整理证据目录"],
+  ["en", "Facts and evidence", "Prepare evidence catalog"],
+  ["de", "Sachverhalt und Beweise", "Beweisverzeichnis erstellen"],
+] satisfies ["zh" | "en" | "de", string, string][]) test(`localized ${locale} tool directory retains groups and routes the chosen action`, async () => {
+  const previous = currentLocale(); setLocale(locale);
+  const host = document.createElement("div"); document.body.append(host); const root = createRoot(host);
+  cleanups.push(async () => { await act(async () => root.unmount()); host.remove(); setLocale(previous); });
+  await act(async () => root.render(<CaseToolCards context={{ projectId: "synthetic-matter" }} directory />));
+  expect(host.textContent).toContain(heading);
+  expect([...host.querySelectorAll(".case-tool-grid")].map(grid => grid.children.length)).toEqual([3, 3, 1]);
+  const button = [...host.querySelectorAll<HTMLButtonElement>("button")].find(item => item.textContent?.includes(title));
+  if (!button) throw new Error("Missing localized evidence action");
+  await act(async () => button.click());
+  expect(useCaseTools.getState().request).toMatchObject({ tool: "evidence", context: { projectId: "synthetic-matter" } });
+});
+
 test("the native task detail opens both run histories and returns selection and focus to the same task", async () => {
   setLocale("zh");
   const host = document.createElement("div"); document.body.append(host);

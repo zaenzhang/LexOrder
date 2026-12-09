@@ -1,9 +1,11 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import type { CiteCheckCitation, CiteCheckRow } from "@legalwork/types/lexorder-cite-check";
 import { ApiError } from "../../errors.js";
-import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
+import type { CiteCheckWorkspace } from "./input.js";
 import { CITE_CHECK_XLSX_MIME } from "../schema.js";
-import { exportCiteCheckWord, exportCiteCheckWorkbook } from "./export.js";
+import { exportCiteCheckWorkbook } from "./export.js";
+import { readTauriExport, tauriCitationId } from "./tauri/service.js";
+import { writeCiteReport } from "./tauri/export.js";
 import { CiteCheckExtractError, extractCitations, type CitationGrammar } from "./extract.js";
 import { withCiteCheckMarks, type CiteCheckMarksAccess } from "./marks.js";
 import {
@@ -11,39 +13,29 @@ import {
   type CitationParagraph,
 } from "./multi-jurisdiction.js";
 import type { CiteCheckLibrary } from "./verify.js";
-import { readCiteWorkbenchDocument } from "./workbench-document.js";
+import { readCiteWorkbenchDocument, readCiteWorkbenchProjectFile } from "./workbench-document.js";
+import { commitWorkbenchReport, readWorkbenchHead, readWorkbenchReport, saveWorkbenchArchive, workbenchHeadPath } from "./workbench-store.js";
+import { readWorkbenchResearch, seedWorkbenchSources } from "./workbench-research.js";
 import {
   CITE_WORKBENCH_DOCX_MIME, CiteCheckLawyerMarkInputSchema, CiteWorkbenchExportQuerySchema,
   CiteWorkbenchInputSchema, CiteWorkbenchResultSchema,
-  type CiteCheckLawyerMarkInput, type CiteCheckMarkActor, type CiteCheckMarksSnapshot,
+  type CiteCheckLawyerMarkInput, type CiteCheckLawyerMark, type CiteCheckMarkActor, type CiteCheckMarksSnapshot,
   type CiteWorkbenchExport, type CiteWorkbenchExportQuery, type CiteWorkbenchInput,
   type CiteWorkbenchResult, type CiteWorkbenchView,
+  type CiteCheckActorIdentity,
 } from "./workbench-schema.js";
 
 const MAX_CITATIONS = 1500;
 const chinaDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" });
-
-async function workbenchPath(root: string, sessionId: string): Promise<string> {
-  const key = createHash("sha256").update(sessionId).digest("hex");
-  return projectLexorderPath(root, "lexorder", "cite-check-workbench", key + ".json");
-}
-
-async function readSavedResult(path: string): Promise<CiteWorkbenchResult | null> {
-  const value = await readJson(path);
-  if (value === undefined) return null;
-  const parsed = CiteWorkbenchResultSchema.safeParse(value);
-  if (!parsed.success) throw new ApiError(500, "lexorder_cite_workbench_record", "核引工作屏记录无法读取，请保留案件记录并检查文件。");
-  return parsed.data;
-}
 
 async function view(marks: CiteCheckMarksAccess, result: CiteWorkbenchResult | null): Promise<CiteWorkbenchView> {
   return { result, marks: result ? await marks.read(result.document.id, result.report.id) : null };
 }
 
 /** Reads the saved text snapshot and its marks, without rereading a changed source file. */
-export async function readCiteWorkbench(root: string, sessionId: string): Promise<CiteWorkbenchView> {
-  const path = await workbenchPath(root, sessionId);
-  return withCiteCheckMarks(root, [path], async marks => view(marks, await readSavedResult(path)));
+export async function readCiteWorkbench(workspace: CiteCheckWorkspace, sessionId: string, reportId?: string): Promise<CiteWorkbenchView> {
+  const path = await workbenchHeadPath(workspace.path, sessionId);
+  return withCiteCheckMarks(workspace.path, [path], async marks => view(marks, await readWorkbenchReport(workspace, sessionId, reportId)));
 }
 
 function locatedCitation(citation: CiteCheckCitation, paragraphs: readonly CitationParagraph[], pdf: boolean): CiteCheckCitation {
@@ -80,24 +72,24 @@ async function originalArticle(row: CiteCheckRow, library: CiteCheckLibrary, gra
 
 /** TS results only. The optional result.source field is the future engine adapter boundary. */
 export async function runCiteWorkbench(
-  root: string, sessionId: string, value: CiteWorkbenchInput, signal?: AbortSignal,
+  workspace: CiteCheckWorkspace, sessionId: string, value: CiteWorkbenchInput, signal?: AbortSignal, actor: CiteCheckMarkActor = "lawyer", actorIdentity?: CiteCheckActorIdentity,
 ): Promise<CiteWorkbenchView> {
   const input = CiteWorkbenchInputSchema.parse(value);
-  const path = await workbenchPath(root, sessionId);
-  return withCiteCheckMarks(root, [path], async marks => {
+  const path = await workbenchHeadPath(workspace.path, sessionId);
+  return withCiteCheckMarks(workspace.path, [path], async marks => {
     signal?.throwIfAborted();
-    const previous = await readSavedResult(path);
+    const previous = (await readWorkbenchHead(workspace, sessionId)).result;
     if ((previous?.report.id ?? null) !== input.expectedReportId) {
       throw new ApiError(409, "lexorder_cite_workbench_changed", "工作屏已有新的核对结果，请重新读取后再核对；输入内容仍可保留。");
     }
     const [{ library, grammar, context, profiles }, source] = await Promise.all([
-      loadMatterCitationResources({ path: root }), readCiteWorkbenchDocument(input, signal),
+      loadMatterCitationResources(workspace), input.kind === "project_file" ? readCiteWorkbenchProjectFile(workspace, input, signal) : readCiteWorkbenchDocument(input, signal),
     ]);
     let mainland: CiteCheckCitation[];
     try {
       mainland = grammar
         ? extractCitations(source.extractionInput, library.lawNames, grammar)
-          .map(citation => locatedCitation(citation, source.paragraphs, input.kind === "pdf")) : [];
+          .map(citation => locatedCitation(citation, source.paragraphs, source.document.kind === "pdf")) : [];
     } catch (error) {
       if (!(error instanceof CiteCheckExtractError)) throw error;
       throw new ApiError(400, "lexorder_cite_workbench_document", error.message);
@@ -113,17 +105,19 @@ export async function runCiteWorkbench(
     const originals: Record<string, string> = {};
     for (const extracted of extraction.citations) {
       signal?.throwIfAborted();
-      const citation = locatedCitation(extracted.citation, source.paragraphs, input.kind === "pdf");
+      const citation = locatedCitation(extracted.citation, source.paragraphs, source.document.kind === "pdf");
       const verification = await verifyJurisdictionCitation({ ...extracted, citation }, library, asOf, today);
       const row = { id: String(rows.length + 1), citation, verification, misidentified: false };
       const original = grammar ? await originalArticle(row, library, grammar) : undefined;
       if (original !== undefined) originals[row.id] = original;
       rows.push(row);
     }
+    const reportId = randomUUID();
     const result = CiteWorkbenchResultSchema.parse({
       source: "ts", document: source.document, originals,
-      report: { id: randomUUID(), checkedAt: now.toISOString(), asOf,
-        source: input.kind === "docx" ? "docx" : "text",
+      inputArchive: { ...await saveWorkbenchArchive(workspace, sessionId, reportId, reportId, source), source: input.kind === "project_file" ? { kind: "project_file", path: input.path, expectedSha256: input.expectedSha256 } : undefined },
+      report: { id: reportId, checkedAt: now.toISOString(), asOf,
+        source: source.document.kind === "docx" ? "docx" : "text",
         status: rows.length ? "checked" : "no_references", rows, jurisdictionCoverage: extraction.coverage },
     });
     signal?.throwIfAborted();
@@ -131,7 +125,9 @@ export async function runCiteWorkbench(
     // mark file must not turn a failed request into an unseen report replacement.
     const nextView = await view(marks, result);
     signal?.throwIfAborted();
-    await writeJson(path, result);
+    await seedWorkbenchSources(workspace, sessionId, result, actor, signal, actorIdentity);
+    signal?.throwIfAborted();
+    await commitWorkbenchReport(workspace, sessionId, result);
     return nextView;
   });
 }
@@ -144,32 +140,49 @@ function assertIdentity(result: CiteWorkbenchResult | null, input: { documentId:
 
 /** Use the same canonical path order as project metadata sync; never nest mark locks. */
 export async function markCiteWorkbenchRow(
-  root: string, sessionId: string, rowId: string, value: CiteCheckLawyerMarkInput, actor: CiteCheckMarkActor,
+  workspace: CiteCheckWorkspace, sessionId: string, rowId: string, value: CiteCheckLawyerMarkInput, actor: CiteCheckMarkActor,
+  actorIdentity?: CiteCheckActorIdentity,
 ): Promise<CiteCheckMarksSnapshot> {
   const input = CiteCheckLawyerMarkInputSchema.parse(value);
-  const path = await workbenchPath(root, sessionId);
-  return withCiteCheckMarks(root, [path], async marks => {
-    const result = await readSavedResult(path);
+  const path = await workbenchHeadPath(workspace.path, sessionId);
+  return withCiteCheckMarks(workspace.path, [path], async marks => {
+    const result = await readWorkbenchReport(workspace, sessionId, input.reportId);
     assertIdentity(result, input);
-    return marks.save(result.document.id, result.report, rowId, input, actor);
+    return marks.save(result.document.id, result.report, rowId, input, actor, actorIdentity);
   });
 }
 
 export async function exportCiteWorkbench(
-  root: string, sessionId: string, value: CiteWorkbenchExportQuery,
+  workspace: CiteCheckWorkspace, sessionId: string, value: CiteWorkbenchExportQuery,
 ): Promise<CiteWorkbenchExport> {
   const input = CiteWorkbenchExportQuerySchema.parse(value);
-  const path = await workbenchPath(root, sessionId);
-  return withCiteCheckMarks(root, [path], async marks => {
-    const result = await readSavedResult(path);
+  if (input.format === "docx") {
+    const saved = await readTauriExport(workspace, sessionId, input.reportId);
+    assertIdentity(saved.result, input);
+    const bytes = await writeCiteReport(saved.snapshot, "docx", saved);
+    const title = saved.result.document.title.replace(/\.[^.]+$/u, "").replace(/[\\/:*?"<>|\u0000-\u001f]/gu, "_").slice(0, 80).trim() || "文书";
+    return { fileName: `${title}-核引清单-${saved.result.report.asOf}.docx`, mimeType: CITE_WORKBENCH_DOCX_MIME, base64: Buffer.from(bytes).toString("base64") };
+  }
+  const path = await workbenchHeadPath(workspace.path, sessionId);
+  return withCiteCheckMarks(workspace.path, [path], async marks => {
+    const result = await readWorkbenchReport(workspace, sessionId, input.reportId);
     assertIdentity(result, input);
     const snapshot = await marks.read(result.document.id, result.report.id);
-    const options = { marks: snapshot.marks, originals: result.originals, documentTitle: result.document.title,
-      inputKind: result.document.kind, source: result.source, includeInputVersion: true };
-    const bytes = input.format === "docx" ? exportCiteCheckWord(result.report, options) : exportCiteCheckWorkbook(result.report, options);
+    const research = await readWorkbenchResearch(workspace, sessionId, result);
+    const projectedMarks: CiteCheckLawyerMark[] = [];
+    for (const row of result.report.rows) {
+      const current = snapshot.marks.find(mark => mark.rowId === row.id), entry = research.entries.filter(item => item.id === tauriCitationId(result.report.id, row.id)).at(-1);
+      if (!entry || (current?.revision ?? 0) > entry.baseMarkRevision) { if (current) projectedMarks.push(current); continue; }
+      projectedMarks.push({ rowId: row.id, status: entry.entry.decision.state === "KEEP" ? "confirmed" : entry.entry.decision.state === "CORRECT" ? "needs_change" : entry.entry.decision.state === "QUERY" ? "uncertain" : null,
+        note: entry.entry.decision.note, revision: entry.revision, updatedAt: entry.at, actor: entry.actor, actorIdentity: entry.actorIdentity });
+    }
+    const options = { marks: projectedMarks, originals: result.originals, documentTitle: result.document.title,
+      inputKind: result.document.kind, source: result.source, includeInputVersion: true,
+      inputArchive: result.inputArchive, research, markRevisions: snapshot.revisions };
+    const bytes = exportCiteCheckWorkbook(result.report, options);
     const title = result.document.title.replace(/\.[^.]+$/u, "").replace(/[\\/:*?"<>|\u0000-\u001f]/gu, "_").slice(0, 80).trim() || "文书";
     return { fileName: `${title}-核引清单-${result.report.asOf}.${input.format}`,
-      mimeType: input.format === "docx" ? CITE_WORKBENCH_DOCX_MIME : CITE_CHECK_XLSX_MIME,
+      mimeType: CITE_CHECK_XLSX_MIME,
       base64: Buffer.from(bytes).toString("base64") };
   });
 }

@@ -17,10 +17,13 @@ export async function saveFeeArrangement(root: string, input: unknown): Promise<
       const { revision: _revision, createdAt: _createdAt, updatedAt: _updatedAt, ...terms } = previous;
       if (JSON.stringify(terms) === JSON.stringify(request.arrangement)) return false;
     }
+    if (state.terminations.some(item => item.arrangementId === request.arrangement.id))
+      throw new ApiError(400, "fee_arrangement_terminated", "这份收费约定已记录终止，请保留历史并新建另一份约定。");
     if (previous && previous.currency !== request.arrangement.currency && state.receivables.some(item => item.arrangementId === previous.id))
       throw new ApiError(400, "fee_currency", "此约定已有应收记录，变更币种请新建收费约定。");
     const at = new Date().toISOString();
     const saved = { ...request.arrangement, revision: (previous?.revision ?? 0) + 1, createdAt: previous?.createdAt ?? at, updatedAt: at };
+    if (previous) state.arrangementHistory.push(previous);
     state.arrangements = previous ? state.arrangements.map(item => item.id === saved.id ? saved : item) : [...state.arrangements, saved];
     return true;
   });
@@ -29,6 +32,8 @@ export async function saveFeeArrangement(root: string, input: unknown): Promise<
 export function quoteFeeArrangement(state: BillingState, request: FeeAssessmentInput, provinceCode: string): FeeQuote {
   const agreement = state.arrangements.find(item => item.id === request.arrangementId);
   if (!agreement) throw new ApiError(404, "fee_arrangement_missing", "找不到收费约定，请刷新后选择。");
+  if (state.terminations.some(item => item.arrangementId === agreement.id))
+    throw new ApiError(400, "fee_arrangement_terminated", "这份约定已记录终止，不能再新增累计应收；已有应收、冲减和票款仍保留。");
   const lines: FeeSlice[] = [];
   const notes: string[] = [];
   let total = 0n;
@@ -104,6 +109,8 @@ export async function voidBillingReceivable(root: string, input: { expectedRevis
     const target = state.receivables.find(item => item.id === input.id);
     if (!target) throw new ApiError(404, "fee_receivable_missing", "找不到应收记录。");
     if (target.voidedAt) return false;
+    if (state.credits.some(item => item.receivableId === target.id && item.voidedOn === null))
+      throw new ApiError(400, "fee_receivable_credited", "这笔应收已有有效冲减，请保留原债务与冲减记录；误录冲减可先撤销。");
     if (state.payments.some(item => item.receivables.some(link => link.targetId === target.id)) ||
       state.fapiao.some(item => item.status !== "void" && item.request.receivables.some(link => link.targetId === target.id)))
       throw new ApiError(400, "fee_receivable_used", "该应收已经关联收款或开票，请先核对并解除相关分配，保留原始票款记录。");

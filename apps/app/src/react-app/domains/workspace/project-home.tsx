@@ -256,7 +256,7 @@ export function ProjectHome(props: {
           <UpcomingDeadlines onViewAll={props.onViewAllDeadlines} client={client} workspaceId={workspaceId} projectId={props.projectId} projectName={props.name} />
         </div>
 
-        <MatterFeedPanel client={client} workspaceId={workspaceId} />
+        <MatterFeedPanel client={client} workspaceId={workspaceId} projectId={props.projectId} projectName={props.name} />
 
         <ContextMenu>
         <ContextMenuTrigger render={<section aria-label={t("projects.notes")} />}>

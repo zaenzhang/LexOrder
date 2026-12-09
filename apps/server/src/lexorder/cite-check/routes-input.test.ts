@@ -12,6 +12,7 @@ import type { ServerConfig, WorkspaceInfo } from "../../types.js";
 import { writeLegalContext } from "../legal-context-store.js";
 import { MultiJurisdictionCiteCheckReportSchema } from "../multi-jurisdiction-schema.js";
 import { CiteCheckHistorySchema } from "../schema.js";
+import { CiteWorkbenchViewSchema } from "./workbench-schema.js";
 
 test("ordinary HTTP handlers retain native session ownership, report IDs, safe file input and write permissions", async () => {
   const root = await mkdtemp(join(tmpdir(), "lexorder-cite-routes-"));
@@ -61,6 +62,16 @@ test("ordinary HTTP handlers retain native session ownership, report IDs, safe f
     expect(await request("GET", a.id, "a-chat", `?reportId=${first.id}`)).toEqual(first);
     expect(await request("GET", a.id, "a-chat", `/input?reportId=${first.id}`, undefined, "viewer")).toMatchObject({ status: "available", source: "archive", path: first.inputSnapshot?.archivePath });
     expect(await request("GET", a.id, "a-chat")).toEqual(latest);
+    const workbench = CiteWorkbenchViewSchema.parse(await request("POST", a.id, "a-chat", "/workbench", { kind: "text", title: "Synthetic retained draft", text: "合成文书引用《中华人民共和国民法典》第五百零九条。", expectedReportId: null }));
+    if (!workbench.result) throw new Error("Missing retained workbench report");
+    const reportId = workbench.result.report.id;
+    expect(await request("GET", a.id, "a-chat", `/workbench/tauri?reportId=${reportId}`, undefined, "viewer")).toMatchObject({ canWrite: false, canConfirm: false });
+    expect(await request("GET", a.id, "a-chat", "/workbench/tauri/history", undefined, "viewer")).toMatchObject({ canWrite: false });
+    expect(await request("GET", a.id, "a-chat", `/workbench/archive?reportId=${reportId}`, undefined, "viewer")).toMatchObject({ sha256: workbench.result.inputArchive?.sha256, mimeType: "text/plain;charset=utf-8" });
+    await expect(request("GET", b.id, "b-chat", `/workbench/tauri?reportId=${reportId}`)).rejects.toMatchObject({ status: 404 });
+    await expect(request("GET", a.id, "a-chat", `/workbench/archive?reportId=${reportId}&path=.legalwork/private.txt`)).rejects.toMatchObject({ status: 400 });
+    await expect(request("POST", a.id, "a-chat", "/workbench/tauri/save", { reportId, value: {} })).rejects.toMatchObject({ status: 400 });
+    await expect(request("POST", a.id, "a-chat", "/workbench/tauri/save", { reportId, value: {} }, "viewer")).rejects.toMatchObject({ status: 403 });
     await request("PUT", a.id, "a-chat", "/rows/1", { reportId: first.id, misidentified: true });
     const marked = MultiJurisdictionCiteCheckReportSchema.parse(await request("GET", a.id, "a-chat", `?reportId=${first.id}`));
     expect(marked.rows[0].misidentified).toBe(true);

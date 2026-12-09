@@ -49,6 +49,27 @@ export type FeeArrangement = z.infer<typeof FeeArrangementSchema>;
 export const SaveFeeArrangementSchema = z.strictObject({ expectedRevision: revision, arrangement: FeeArrangementInputSchema });
 export type SaveFeeArrangement = z.infer<typeof SaveFeeArrangementSchema>;
 
+export const TerminateFeeArrangementSchema = z.strictObject({
+  id: z.uuid(), expectedRevision: revision, arrangementId: z.uuid(), occurredOn: date, reason: title,
+});
+export type TerminateFeeArrangement = z.infer<typeof TerminateFeeArrangementSchema>;
+export const FeeArrangementTerminationSchema = TerminateFeeArrangementSchema.omit({ expectedRevision: true }).extend({
+  arrangementRevision: revision, createdAt: z.iso.datetime(),
+});
+
+export const CreditReceivableSchema = z.strictObject({
+  id: z.uuid(), expectedRevision: revision, receivableId: z.uuid(), amount: BillingMoneySchema, occurredOn: date, reason: title,
+});
+export type CreditReceivable = z.infer<typeof CreditReceivableSchema>;
+export const BillingReceivableCreditSchema = CreditReceivableSchema.omit({ expectedRevision: true }).extend({
+  currency: BillingCurrencySchema, createdAt: z.iso.datetime(), voidedOn: date.nullable(), voidReason: text,
+});
+export type BillingReceivableCredit = z.infer<typeof BillingReceivableCreditSchema>;
+export const VoidReceivableCreditSchema = z.strictObject({
+  expectedRevision: revision, id: z.uuid(), occurredOn: date, reason: title,
+});
+export type VoidReceivableCredit = z.infer<typeof VoidReceivableCreditSchema>;
+
 export const ContingencyCalculationInputSchema = z.strictObject({
   terms: ContingencyTermsSchema, currency: BillingCurrencySchema,
   resultAmount: BillingMoneySchema, triggerMet: z.boolean(),
@@ -155,6 +176,9 @@ export const BillingStateSchema = z.strictObject({
   version: z.literal(1), revision,
   arrangements: z.array(FeeArrangementSchema).max(1000), receivables: z.array(BillingReceivableSchema).max(10000),
   fapiao: z.array(FapiaoRecordSchema).max(10000), payments: z.array(BillingPaymentSchema).max(10000),
+  arrangementHistory: z.array(FeeArrangementSchema).max(10000).default([]),
+  terminations: z.array(FeeArrangementTerminationSchema).max(1000).default([]),
+  credits: z.array(BillingReceivableCreditSchema).max(10000).default([]),
 });
 export type BillingState = z.infer<typeof BillingStateSchema>;
 export type BillingReconciliation = {

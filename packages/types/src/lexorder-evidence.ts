@@ -11,7 +11,7 @@ export const EvidenceItemSchema = z.strictObject({
   name: text.min(1, "请填写证据名称。").max(500),
   source: text.max(2000),
   purpose: text.max(12000),
-  isOriginal: z.boolean(),
+  isOriginal: z.boolean().nullable(),
   group: text.max(500),
   generatedByAi: z.boolean().optional(),
 });

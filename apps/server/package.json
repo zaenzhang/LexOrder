@@ -69,6 +69,7 @@
     "@opencode/schema": "2.1.4",
     "basic-ftp": "^6.2.1",
     "better-sqlite3": "^12.11.1",
+    "docx": "9.16.0",
     "drizzle-orm": "^0.45.1",
     "effect": "4.0.1",
     "@xmldom/xmldom": "0.9.12",

@@ -8,6 +8,7 @@ import {
 import { decimal, minor, nonnegative, positiveMoney, sumMoney } from "./money.js";
 import { changeBillingState, duplicateBillingId, sameBillingRequest } from "./store.js";
 import { effectiveFapiaoAmount } from "./fapiao.js";
+import { netReceivableValue, receivableCreditTotals } from "./receivable-amount.js";
 
 export { effectiveFapiaoAmount } from "./fapiao.js";
 
@@ -46,7 +47,7 @@ function targetCapacity(state: BillingState, axis: AllocationAxis, id: string): 
   if (axis === "receivables") {
     const target = state.receivables.find(item => item.id === id);
     if (!target) throw new ApiError(400, "billing_allocation_target", "应收项目不属于当前案件或已不存在。");
-    return target.voidedAt ? 0n : minor(target.amount);
+    return netReceivableValue(target, receivableCreditTotals(state.credits));
   }
   const target = state.fapiao.find(item => item.id === id);
   if (!target) throw new ApiError(400, "billing_allocation_target", "发票不属于当前案件或已不存在。");
@@ -198,6 +199,17 @@ function validateSnapshotLinks(state: BillingState): void {
   const payments = new Map(state.payments.map(item => [item.id, item]));
   if (receivables.size !== state.receivables.length || invoices.size !== state.fapiao.length || payments.size !== state.payments.length)
     throw new ApiError(409, "billing_records_inconsistent", "账务文件包含重复编号，不能据此汇总余额。");
+  const creditIds = new Set<string>();
+  for (const credit of state.credits) {
+    const target = receivables.get(credit.receivableId);
+    if (creditIds.has(credit.id) || !target || credit.currency !== target.currency || credit.occurredOn < target.issuedOn ||
+      credit.voidedOn !== null && credit.voidedOn < credit.occurredOn)
+      throw new ApiError(409, "billing_records_inconsistent", "应收冲减的编号、关联、币种或业务日期无效。");
+    positiveMoney(credit.amount);
+    creditIds.add(credit.id);
+  }
+  const credits = receivableCreditTotals(state.credits);
+  for (const target of receivables.values()) netReceivableValue(target, credits);
   const refundFamilies = new Map<string, BillingPayment[]>();
   for (const payment of state.payments) {
     validatePayment(state, payment, { receivables, invoices });
@@ -233,13 +245,16 @@ export function billingSnapshotAt(state: BillingState, asOf: string): BillingSta
     history: item.history.filter(event => event.occurredOn <= asOf),
   }));
   const receivableIds = new Set(receivables.map(item => item.id));
+  const credits = state.credits.filter(item => item.occurredOn <= asOf).map(item => ({
+    ...item, voidedOn: item.voidedOn && item.voidedOn <= asOf ? item.voidedOn : null,
+  }));
   const fapiaoIds = new Set(fapiao.filter(item => item.issuedOn !== null).map(item => item.id));
   const payments = state.payments.filter(item => item.receivedOn <= asOf).map(item => ({
     ...item,
     receivables: item.receivables.filter(allocation => receivableIds.has(allocation.targetId)),
     fapiao: item.fapiao.filter(allocation => fapiaoIds.has(allocation.targetId)),
   }));
-  return { ...state, receivables, fapiao, payments };
+  return { ...state, receivables, fapiao, payments, credits };
 }
 
 export function billingReconciliation(state: BillingState, asOf?: string): BillingReconciliation {
@@ -247,6 +262,7 @@ export function billingReconciliation(state: BillingState, asOf?: string): Billi
   const snapshot = billingSnapshotAt(state, day);
   const receivableAllocations = allocationTotals(snapshot.payments, "receivables");
   const fapiaoAllocations = allocationTotals(snapshot.payments, "fapiao");
+  const credits = receivableCreditTotals(snapshot.credits);
   const refundFamilies = new Map<string, BillingPayment[]>();
   for (const payment of snapshot.payments) if (payment.direction === "refund" && payment.refundOf) {
     const family = refundFamilies.get(payment.refundOf) ?? [];
@@ -255,7 +271,7 @@ export function billingReconciliation(state: BillingState, asOf?: string): Billi
   }
   return {
     receivables: snapshot.receivables.map(item => {
-      const amount = item.voidedAt ? 0n : minor(item.amount);
+      const amount = netReceivableValue(item, credits);
       const allocated = receivableAllocations.get(item.id) ?? 0n;
       const outstanding = nonnegative(amount - allocated);
       const overdueDays = item.dueOn === null ? null : outstanding === 0n ? 0

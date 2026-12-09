@@ -5,8 +5,9 @@ import { readLegalContext } from "../legal-context-store.js";
 import { readMatterFacts } from "../matter/store.js";
 import { billingGuidance } from "./guidance.js";
 import { renderChineseInvoice } from "./invoice-template.js";
-import { decimal, sumMoney } from "./money.js";
-import { billingReconciliation } from "./reconciliation.js";
+import { decimal } from "./money.js";
+import { billingReconciliation, billingSnapshotAt } from "./reconciliation.js";
+import { netReceivableValue, receivableCreditTotals } from "./receivable-amount.js";
 import type { BillingCaseView, BillingFileDownload } from "./schema.js";
 import { readBillingSettings } from "./settings.js";
 import { readBillingState } from "./store.js";
@@ -41,12 +42,21 @@ export async function exportBillingInvoice(config: Pick<ServerConfig, "configPat
     throw new ApiError(400, "billing_invoice_client", "一张账单请只选择同一委托人的应收，并使用收费约定中的委托人抬头。");
   if (!settings.firmName || !settings.accountName || !settings.bankName || !settings.bankAccount)
     throw new ApiError(400, "billing_invoice_settings", "请先在计费设置中填写律所抬头和收款账户。");
+  const creditTotals = receivableCreditTotals(billingSnapshotAt(state, request.date).credits);
+  if (selected.some(item => item.issuedOn > request.date))
+    throw new ApiError(400, "billing_invoice_date", "账单日期不能早于所选应收登记日期。");
+  const lines = selected.map(item => {
+    const credit = creditTotals.get(item.id) ?? 0n;
+    return { date: item.issuedOn, description: credit > 0n
+      ? `${item.description}（原应收 ${item.amount}；已冲减 ${decimal(credit)}）` : item.description,
+      amount: decimal(netReceivableValue(item, creditTotals)) };
+  });
   const bytes = await renderChineseInvoice({
     number: request.number, date: request.date, firmName: settings.firmName, clientName: request.clientName,
     clientAddress: request.clientAddress, caseName: [workspace.displayName || workspace.name, facts.caseNumber].filter(Boolean).join(" · "),
     currency, accountName: settings.accountName, bankName: settings.bankName, bankAccount: settings.bankAccount,
-    lines: selected.map(item => ({ date: item.issuedOn, description: item.description, amount: item.amount })),
-    totalAmount: decimal(sumMoney(selected.map(item => item.amount))),
+    lines,
+    totalAmount: decimal(selected.reduce((sum, item) => sum + netReceivableValue(item, creditTotals), 0n)),
   });
   return { filename: `法律服务账单-${request.date}.docx`, contentType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", base64: bytes.toString("base64") };
 }

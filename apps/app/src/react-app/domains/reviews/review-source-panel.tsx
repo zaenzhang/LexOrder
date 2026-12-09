@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FileText, X } from "lucide-react";
 import type { ReviewSourceReference } from "@legalwork/types/reviews";
+import type { SourceLocator, SourceScope } from "@legalwork/types/file-source";
+import { assertSourceScope, readPinnedSourcePage } from "@/lexorder/file-source";
+import { SourceLocationNotice } from "@/lexorder/source-location-notice";
 import type { DocumentRegion, DocumentTable, PageStructure } from "@legalwork/types/document-structure";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
@@ -52,9 +55,36 @@ export function TableCells({ table }: { table: DocumentTable }) {
   </div>;
 }
 
-export function ReviewSourcePanel({ client, workspaceId, citation, name, onClose }: {
+type CitationSourceProps = {
   client: LegalworkServerClient; workspaceId: string; citation: ReviewSourceReference; name: string; onClose: () => void;
-}) {
+};
+type LocatedSourceProps = {
+  client: LegalworkServerClient; workspaceId: string; path: string; locator: SourceLocator; sourceScope: SourceScope | undefined; name: string; onClose: () => void;
+};
+/** Ordinary pinned sources share the same native page viewer as review citations. */
+export function ReviewSourcePanel(props: CitationSourceProps | LocatedSourceProps) {
+  return "locator" in props ? <LocatedSourcePanel {...props} /> : <CitationSourcePanel {...props} />;
+}
+function LocatedSourcePanel({ client, workspaceId, path, locator, sourceScope, name, onClose }: LocatedSourceProps) {
+  const first = locator.page ?? 1;
+  const [page, setPage] = useState(first);
+  const query = useQuery({ queryKey: ["pinned-source-page", client.baseUrl, client.credentialScope, workspaceId, path, locator, page],
+    queryFn: () => { assertSourceScope(client, workspaceId, sourceScope); return readPinnedSourcePage(client, workspaceId, path, locator, page); }, retry: false, gcTime: 0 });
+  const source = query.data;
+  return <ArtifactFrame title={name} icon={<FileText className="size-4" />} expandable meta={source ? t("review.page", { page: source.page }) : undefined}
+    actions={<Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={t("review.close")}><X className="size-4" /></Button>}>
+    <SourceLocationNotice locator={locator} loading={query.isPending} error={query.error} located={locator.quote && page === first && source ? source.located : null} />
+    {source && <div className="flex shrink-0 items-center gap-2 border-b px-4 py-2">
+      <Button variant="outline" size="sm" disabled={page <= 1} aria-label={t("review.page", { page: page - 1 })} onClick={() => setPage(page - 1)}>‹</Button>
+      <span className="text-xs tabular-nums">{page} / {source.pageCount}</span>
+      <Button variant="outline" size="sm" disabled={page >= source.pageCount} aria-label={t("review.page", { page: page + 1 })} onClick={() => setPage(page + 1)}>›</Button>
+      {page !== first && <Button variant="outline" size="sm" onClick={() => setPage(first)}>{t("review.return_to_citation")}</Button>}
+    </div>}
+    {query.isPending ? <PreviewLoading /> : query.error ? <div className="p-4"><ReviewError error={query.error} /></div>
+      : source && <ImagePreview src={source.image} alt={`${name} · ${t("review.page", { page })}`} regions={source.regions} />}
+  </ArtifactFrame>;
+}
+function CitationSourcePanel({ client, workspaceId, citation, name, onClose }: CitationSourceProps) {
   const requestPanelTab = useRequestPanelTab();
   const [page, setPage] = useState<number>();
   const [layout, setLayout] = useState(false);

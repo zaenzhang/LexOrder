@@ -9,6 +9,7 @@ import { strFromU8, unzipSync } from "fflate";
 import { DocumentPreparation } from "../../document-preparation/service.js";
 import { OcrManager } from "../../ocr/manager.js";
 import { ApiError } from "../../errors.js";
+import { readAigcLabel } from "../aigc-label/readback.js";
 import { matchRoute, type RequestContext, type Route } from "../../routes/registry.js";
 import type { ServerConfig, WorkspaceInfo } from "../../types.js";
 import { projectLexorderPath, writeJson } from "../json-store.js";
@@ -16,7 +17,7 @@ import { exportChronologyWord } from "./export.js";
 import { readChronologyExports, saveChronologyExportReceipt, verifyChronologyExport } from "./export-history.js";
 import { registerChronologyRoutes } from "./routes.js";
 import { readChronology, reviewChronologyEvent } from "./store.js";
-import type { ChronologyEvent, ChronologyRecord } from "./schema.js";
+import { chronologyDetails, type ChronologyEvent, type ChronologyRecord } from "./schema.js";
 
 const roots: string[] = [];
 afterEach(async () => {
@@ -58,7 +59,7 @@ test("actual Word exports persist exact receipts, event/source versions and reop
   await expect(exportChronologyWord(f.workspace, { revision: 1, selection: "included" })).rejects.toMatchObject({ status: 409 });
 });
 
-test("Word review rows stay together and left-aligned metadata retains full notes, warnings and source identity", async () => {
+test("the original five-column report keeps review rows, fixed quotations, source identity and independent receipts", async () => {
   const f = await fixture();
   const original = await exportChronologyWord(f.workspace, { revision: 1, selection: "included" });
   const originalBytes = await readFile(join(f.workspace.path, original.relativePath));
@@ -71,12 +72,14 @@ test("Word review rows stay together and left-aligned metadata retains full note
   const receipt = await exportChronologyWord(f.workspace, { revision: 2, selection: "active" });
   const bytes = await readFile(join(f.workspace.path, receipt.relativePath));
   const word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
-  const document = new DOMParser().parseFromString(strFromU8(unzipSync(bytes)["word/document.xml"]), "application/xml");
+  const parts = unzipSync(bytes);
+  const document = new DOMParser().parseFromString(strFromU8(parts["word/document.xml"]), "application/xml");
   const rows = Array.from(document.getElementsByTagNameNS(word, "tr"));
   expect(rows).toHaveLength(2);
   for (const row of rows) expect(row.getElementsByTagNameNS(word, "cantSplit").length).toBe(1);
   expect(rows[0].getElementsByTagNameNS(word, "tblHeader").length).toBe(1);
   expect(rows[1].getElementsByTagNameNS(word, "tblHeader").length).toBe(0);
+  expect(rows[0].getElementsByTagNameNS(word, "tc").length).toBe(5);
   const paragraphs = Array.from(document.getElementsByTagNameNS(word, "p"));
   const text = paragraphs.map(paragraph => paragraph.textContent).join("\n");
   expect(text).toContain(note);
@@ -85,15 +88,131 @@ test("Word review rows stay together and left-aligned metadata retains full note
   expect(text).toContain(f.event.extractedAt);
   expect(receipt.warnings).toHaveLength(3);
   for (const warning of receipt.warnings) expect(text).toContain(warning);
-  const metadata = paragraphs.filter(paragraph => paragraph.textContent?.startsWith("材料版本摘要"));
+  const metadata = paragraphs.filter(paragraph => paragraph.textContent?.startsWith("来源身份:"));
   expect(metadata).toHaveLength(1);
   expect(metadata[0].getElementsByTagNameNS(word, "jc").item(0)?.getAttributeNS(word, "val")).toBe("left");
-  expect(metadata[0].getElementsByTagNameNS(word, "sz").item(0)?.getAttributeNS(word, "val")).toBe("28");
-  expect(metadata[0].getElementsByTagNameNS(word, "spacing").item(0)?.getAttributeNS(word, "line")).toBe("500");
-  expect(paragraphs[0].getElementsByTagNameNS(word, "jc").item(0)?.getAttributeNS(word, "val")).toBe("center");
+  const styles = new DOMParser().parseFromString(strFromU8(parts["word/styles.xml"]), "application/xml");
+  const defaults = styles.getElementsByTagNameNS(word, "docDefaults").item(0);
+  expect(defaults?.getElementsByTagNameNS(word, "sz").item(0)?.getAttributeNS(word, "val")).toBe("20");
+  expect(defaults?.getElementsByTagNameNS(word, "spacing").item(0)?.getAttributeNS(word, "line")).toBe("265");
+  expect(defaults?.getElementsByTagNameNS(word, "rFonts").item(0)?.getAttributeNS(word, "eastAsia")).toBe("Microsoft YaHei");
+  expect(paragraphs[0].getElementsByTagNameNS(word, "pStyle").item(0)?.getAttributeNS(word, "val")).toBe("Title");
+  const bookmarks = new Set(Array.from(document.getElementsByTagNameNS(word, "bookmarkStart")).map(node => node.getAttributeNS(word, "name")));
+  const targets = Array.from(document.getElementsByTagNameNS(word, "hyperlink")).map(node => node.getAttributeNS(word, "anchor"));
+  expect(targets.sort()).toEqual(["event_1", "passage_1"]);
+  for (const target of targets) expect(bookmarks.has(target)).toBe(true);
+  expect(rows[1].getElementsByTagNameNS(word, "tc").item(0)?.getElementsByTagNameNS(word, "bookmarkStart").item(0)?.getAttributeNS(word, "name")).toBe("event_1");
+  expect(document.getElementsByTagNameNS(word, "highlight").item(0)?.getAttributeNS(word, "val")).toBe("yellow");
+  expect(document.getElementsByTagNameNS(word, "pageBreakBefore").length).toBe(1);
+  const footer = strFromU8(parts["word/footer1.xml"]);
+  expect(footer).toContain("PAGE"); expect(footer).toContain("NUMPAGES");
   expect(hash(await readFile(join(f.workspace.path, original.relativePath)))).toBe(hash(originalBytes));
   expect(receipt.eventIds).toEqual([f.event.id]);
   expect(receipt.sources).toEqual(original.sources);
+});
+
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [], row: string[] = [];
+  let cell = "", quoted = false;
+  for (let index = text.charCodeAt(0) === 0xfeff ? 1 : 0; index < text.length; index++) {
+    const character = text[index];
+    if (character === '"') {
+      if (quoted && text[index + 1] === '"') { cell += '"'; index++; }
+      else quoted = !quoted;
+    } else if (character === "," && !quoted) { row.push(cell); cell = ""; }
+    else if ((character === "\r" || character === "\n") && !quoted) {
+      if (character === "\r" && text[index + 1] === "\n") index++;
+      row.push(cell); rows.push([...row]); row.length = 0; cell = "";
+    } else cell += character;
+  }
+  if (cell || row.length) { row.push(cell); rows.push([...row]); }
+  if (quoted) throw new Error("Unclosed CSV field");
+  return rows;
+}
+
+test("the original CSV stays one fact per row; Word links every fixed quote and exports only the selected history lineage", async () => {
+  const f = await fixture(), transcript = "合成整理稿第1版。", original = '{"timestamp":"2026-10-16","content":"合成人物甲表示：计划交付23台。"}';
+  await writeFile(join(f.workspace.path, "合成通信.json"), original);
+  await writeFile(join(f.workspace.path, "合成整理稿.md"), transcript);
+  const source = { kind: "correspondence", path: "合成通信.json", sha256: hash(original), page: null,
+    importId: "wechat-" + "d".repeat(64), recordId: "synthetic-record-a", entryIndex: 0,
+    transcript: { path: "合成整理稿.md", sha256: hash(transcript) }, lineStart: 1, lineEnd: 1,
+    quote: "合成人物甲表示：计划交付23台。", extraction: "structured", complete: true } satisfies Extract<ChronologyEvent["source"], { kind: "correspondence" }>;
+  const before = { ...f.event, decision: "pending", note: "修改前的合成备注" } satisfies ChronologyEvent;
+  const event: ChronologyEvent = { ...f.event, event: "=1+2", generatedByAi: true,
+    details: { ...chronologyDetails(f.event), nature: "statement", eventType: "communication", actors: ["合成人物甲"], disputed: true,
+      issues: ["classification_pending", "交付日期仍待核"], assertions: [chronologyDetails(f.event).assertions[0],
+        { id: "e".repeat(64), source, date: { precision: "month", text: "2026年10月", start: "2026-10", end: null }, nature: "planned", basis: "stated", note: "发言时间不等于履行发生时间" }] } };
+  const unrelatedText = "UNSELECTED_SYNTHETIC_FACT_MUST_NOT_LEAK";
+  await writeFile(join(f.workspace.path, "未选事件.txt"), unrelatedText);
+  const unrelated: ChronologyEvent = { ...f.event, id: "f".repeat(64), event: unrelatedText, decision: "excluded",
+    source: { path: "未选事件.txt", sha256: hash(unrelatedText), page: null, section: 1, sectionLabel: "", paragraph: 1,
+      start: 0, end: unrelatedText.length, quote: unrelatedText, extraction: "native", complete: true } };
+  const actor = { kind: "client", role: "member", sessionId: null } satisfies NonNullable<ChronologyRecord["history"]>[number]["actor"];
+  const history: NonNullable<ChronologyRecord["history"]> = [
+    { revision: 1, at: before.extractedAt, action: "extract", actor, reason: "同批提取两个合成事件", before: [], after: [before, unrelated] },
+    { revision: 2, at: "2026-12-08T10:00:00Z", action: "review", actor, reason: "逐来源人工核对", before: [before], after: [event] },
+  ];
+  await writeJson(await projectLexorderPath(f.workspace.path, "lexorder", "chronology.json"), {
+    version: 1, status: "draft", revision: 2, updatedAt: "2026-12-08T10:00:00Z", documents: [], events: [event, unrelated], history,
+  });
+  const receipt = await exportChronologyWord(f.workspace, { revision: 2, selection: "included" });
+  const bytes = await readFile(join(f.workspace.path, receipt.relativePath)), parts = unzipSync(bytes);
+  const word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const doc = new DOMParser().parseFromString(strFromU8(parts["word/document.xml"]), "application/xml");
+  if (!doc.documentElement) throw new Error("Missing Word document root");
+  const text = doc.documentElement.textContent;
+  expect(text).toContain("修改前"); expect(text).toContain("修改后"); expect(text).toContain("陈述或发言");
+  expect(text).toContain("计划或约定"); expect(text).toContain(source.transcript.sha256); expect(text).toContain("性质、人物和类型尚待人工核对");
+  expect(text).toContain("发言时间不等于履行发生时间"); expect(text).not.toContain(unrelatedText); expect(text).not.toContain('{"stage":');
+  expect(doc.getElementsByTagNameNS(word, "hyperlink").length).toBe(4);
+  expect(doc.getElementsByTagNameNS(word, "pageBreakBefore").length).toBe(2);
+  expect(receipt.sources).toHaveLength(3); expect(receipt.sources.some(item => item.path === unrelated.source.path)).toBe(false);
+  expect(receipt.labelStatus).toBe("written"); expect(readAigcLabel(bytes)?.ProduceID).toBe(receipt.id);
+  expect(strFromU8(parts["docProps/core.xml"])).toContain("LexOrder");
+  const csv = await exportChronologyWord(f.workspace, { revision: 2, selection: "included", format: "csv" });
+  const csvBytes = await readFile(join(f.workspace.path, csv.relativePath)), rows = parseCsv(csvBytes.toString("utf8"));
+  expect(rows).toHaveLength(2); expect(rows[1]).toHaveLength(rows[0].length);
+  expect(rows[0].slice(0, 13)).toEqual(["日期", "事项", "性质", "内容", "固定出处", "核对状态", "关键事实", "复核备注", "事件分类", "记录时刻", "人物", "标签", "日期原文"]);
+  const cell = (name: string) => rows[1][rows[0].indexOf(name)];
+  expect(cell("事项")).toBe("'=1+2"); expect(cell("event_id")).toBe(event.id); expect(cell("generated_by_ai")).toBe("true");
+  expect(JSON.parse(cell("assertions"))).toEqual(event.details?.assertions);
+  expect(JSON.parse(cell("decision_history"))[0].after).toEqual([before]);
+  expect(csvBytes.toString("utf8")).not.toContain(unrelatedText); expect(csv.sha256).toBe(hash(csvBytes));
+  expect(await verifyChronologyExport(f.workspace, receipt.id)).toEqual(receipt);
+  const evidenceDirectory = process.env.LEXORDER_CHRONO_EVIDENCE_DIR;
+  if (evidenceDirectory) {
+    await mkdir(evidenceDirectory, { recursive: true });
+    await writeFile(join(evidenceDirectory, "tauri-chronology-synthetic.docx"), bytes);
+    await writeFile(join(evidenceDirectory, "tauri-chronology-synthetic.csv"), csvBytes);
+  }
+});
+
+test("Word rejects unrepresentable XML characters before publishing a file or receipt", async () => {
+  const f = await fixture(), event = { ...f.event, event: "合成\u0000无效字符" };
+  await writeJson(await projectLexorderPath(f.workspace.path, "lexorder", "chronology.json"), {
+    version: 1, status: "draft", revision: 1, updatedAt: event.extractedAt, documents: [], events: [event],
+  });
+  await expect(exportChronologyWord(f.workspace, { revision: 1, selection: "included" })).rejects.toMatchObject({ status: 422, code: "lexorder_chronology_word" });
+  expect(await readChronologyExports(f.workspace)).toEqual([]);
+});
+
+test("a human-revised record retains the AI label when its exported decision history still contains AI-generated text", async () => {
+  const f = await fixture(), before = { ...f.event, event: "合成助手旧文本", generatedByAi: true };
+  const history: NonNullable<ChronologyRecord["history"]> = [{ revision: 1, at: f.event.extractedAt,
+    action: "review", actor: { kind: "client", role: "member", sessionId: null }, reason: "人工改写后保留原决定史", before: [before], after: [f.event] }];
+  await writeJson(await projectLexorderPath(f.workspace.path, "lexorder", "chronology.json"), {
+    version: 1, status: "draft", revision: 1, updatedAt: f.event.extractedAt, documents: [], events: [f.event], history,
+  });
+  const receipt = await exportChronologyWord(f.workspace, { revision: 1, selection: "included" });
+  const bytes = await readFile(join(f.workspace.path, receipt.relativePath));
+  expect(f.event.generatedByAi).toBe(false); expect(receipt.labelStatus).toBe("written");
+  expect(readAigcLabel(bytes)?.ProduceID).toBe(receipt.id);
+  expect(strFromU8(unzipSync(bytes)["word/document.xml"])).toContain(before.event);
+  const csv = await exportChronologyWord(f.workspace, { revision: 1, selection: "included", format: "csv" });
+  const rows = parseCsv(await readFile(join(f.workspace.path, csv.relativePath), "utf8"));
+  expect(rows[1][rows[0].indexOf("generated_by_ai")]).toBe("false");
+  expect(rows[1][rows[0].indexOf("contains_ai_history")]).toBe("true");
 });
 
 test("concurrent repeated exports keep independent files and all receipts; registering the same receipt is idempotent", async () => {

@@ -1,0 +1,163 @@
+// The original casework/chronology-fact.tsx drawer, bound to the current
+// chronology record/CAS API instead of the archived evidence-items service.
+import { useEffect, useState } from "react";
+import { StarIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Sheet } from "@/components/ui/sheet";
+import { UnderstudySheetContent, UnderstudyStatus } from "@/lexorder/tauri-workbench/understudy";
+import { useWorkbenchLanguage } from "@/lexorder/tauri-workbench/workbench-language";
+import {
+  chronologyDateConflict, chronologyDateLabel, chronologyDetails, chronologySourceLabel, chronologyTerms,
+  ChronologyDateBasisSchema, ChronologyNatureSchema,
+  type ChronologyDecision, type ChronologyEvent, type ChronologyHistory, type ChronologyReviewInput, type ChronologySource, type ChronologyView,
+} from "@legalwork/types/lexorder-chronology";
+import { FactDrawerHeader } from "./fact-drawer";
+import { sourceVersionsMatch } from "./fact-chronology-data";
+import { DateFields, MetadataFields, Choice, dirtyDraft, eventDraft, type EventDraft } from "../event-fields";
+import { cc, chronologyLocale, issueText } from "../copy";
+
+export function FactDetail({ event, revision, draft, changeDraft, sourceHashes, history, busy, active,
+  onClose, onPrevious, onNext, onOpen, onReview, onOrganize, finalFocus, allEvents, onSelectRelated,
+}: {
+  event: ChronologyEvent; revision: number; draft: EventDraft;
+  changeDraft(update: (value: EventDraft) => EventDraft): void;
+  sourceHashes: ReadonlyMap<string, string | null>; history: ChronologyHistory[]; busy: boolean; active: boolean;
+  allEvents: ChronologyEvent[]; onSelectRelated(id: string): void;
+  onClose(): void; onPrevious?: () => void; onNext?: () => void; finalFocus(): HTMLElement | false;
+  onOpen(source: ChronologySource, focusTargetId: string): void;
+  onOrganize(): void;
+  onReview(eventId: string, input: ChronologyReviewInput): Promise<ChronologyView>;
+}) {
+  const { t } = useWorkbenchLanguage(), terms = chronologyTerms(chronologyLocale());
+  const [editing, setEditing] = useState(false), [showHistory, setShowHistory] = useState(false);
+  const details = chronologyDetails(event), dirty = dirtyDraft(draft);
+  useEffect(() => {
+    changeDraft(current => JSON.stringify(event) === JSON.stringify(current.original)
+      ? current.revision === revision ? current : { ...current, revision }
+      : dirtyDraft(current) ? current : eventDraft(event, revision));
+  }, [event, revision, changeDraft]);
+  const save = async (decision: ChronologyDecision, latestRevision?: number, metadata = draft.metadata) => {
+    if (busy || !draft.event.trim()) return;
+    try {
+      const next = await onReview(event.id, { revision: latestRevision ?? draft.revision,
+        decision, event: draft.event, note: draft.note, generatedByAi: false,
+        date: draft.date, metadata, assertions: draft.assertions });
+      const saved = next.record.events.find(item => item.id === event.id);
+      if (saved) { changeDraft(() => eventDraft(saved, next.record.revision)); setEditing(false); }
+    } catch { /* The owning page retains the error and this exact draft. */ }
+  };
+  return <Sheet open modal={false} disablePointerDismissal onOpenChange={open => { if (!open && !busy) onClose(); }}>
+    <UnderstudySheetContent className="lw-tauri-chronology gallery-palette fact-demo-theme fact-drawer" showCloseButton={false} showOverlay={false}
+      style={{ visibility: active ? undefined : "hidden" }} finalFocus={finalFocus}>
+      <FactDrawerHeader title={event.event.length > 180 ? event.event.slice(0, 177) + "…" : event.event} eyebrow={t("Event", "事实记录", "Ereignis")}
+        description={t("Review the event against its fixed sources.", "对照固定出处复核本条记录。", "Eintrag anhand seiner festen Quellen prüfen.")}
+        previous={onPrevious} next={onNext} locked={busy}>
+        <UnderstudyStatus>{terms.decision[event.decision]}</UnderstudyStatus>
+        <UnderstudyStatus>{terms.nature[details.nature]}</UnderstudyStatus>
+        {details.disputed && <UnderstudyStatus tone="warning">{cc("disputed")}</UnderstudyStatus>}
+      </FactDrawerHeader>
+      <div className="fact-drawer-body" data-slot="fact-drawer-body" aria-busy={busy} tabIndex={0}>
+        {editing ? <section className="grid gap-3" data-slot="fact-drawer-editor" aria-label={t("Edit event", "编辑事件", "Ereignis bearbeiten")}>
+          <Label className="grid gap-1">{cc("event")}<Textarea value={draft.event} maxLength={6000} disabled={busy}
+            onChange={change => changeDraft(current => ({ ...current, event: change.target.value }))} /></Label>
+          <DateFields value={draft.date} onChange={date => changeDraft(current => ({ ...current, date }))} disabled={busy} />
+          <MetadataFields value={draft.metadata} onChange={metadata => changeDraft(current => ({ ...current, metadata }))} disabled={busy} />
+        </section> : <>
+          <section className="fact-drawer-section"><h3 className="fact-drawer-label">{cc("date")}</h3>
+            <p className="fact-drawer-date">{chronologyDateLabel(event.date, chronologyLocale())}</p>
+            <p className="fact-drawer-derived">{event.date.text}</p>
+          </section>
+          {chronologyDateConflict(event) && <section className="fact-drawer-date-conflict"><h3>{cc("dateConflict")}</h3>
+            <ul>{details.assertions.map(assertion => <li key={assertion.id}><span>{chronologyDateLabel(assertion.date, chronologyLocale())}</span>
+              <span className="fact-drawer-citation">{chronologySourceLabel(assertion.source, chronologyLocale())}</span></li>)}</ul>
+          </section>}
+          <section className="fact-drawer-section"><h3 className="fact-drawer-label">{t("What is recorded", "记录内容", "Inhalt des Eintrags")}</h3><p className="whitespace-pre-wrap wrap-anywhere">{event.event}</p></section>
+          <section className="fact-drawer-section"><h3 className="fact-drawer-label">{t("Details", "事件细节", "Einzelheiten")}</h3>
+            <dl className="fact-drawer-details"><dt>{cc("nature")}</dt><dd>{terms.nature[details.nature]}</dd>
+              <dt>{cc("eventType")}</dt><dd>{terms.eventType[details.eventType]}</dd>
+              <dt>{cc("actor")}</dt><dd>{details.actors.join("; ") || "—"}</dd>
+              <dt>{cc("confidence")}</dt><dd>{terms.confidence[details.confidence]}</dd>
+              <dt>{cc("revision")}</dt><dd>r{revision}</dd>
+              {!!details.issues.length && <><dt>{cc("issues")}</dt><dd>{details.issues.map(issueText).join("; ")}</dd></>}
+            </dl>
+          </section>
+        </>}
+        <section className="fact-drawer-section" aria-label={cc("sourceCompare")}><h3 className="fact-drawer-label">{cc("sourceCompare")} · {details.assertions.length}</h3>
+          {details.assertions.map(original => {
+            const assertion = draft.assertions.find(item => item.id === original.id);
+            if (!assertion) return null;
+            const update = (patch: Partial<typeof assertion>) => changeDraft(current => ({ ...current,
+              assertions: current.assertions.map(item => item.id === assertion.id ? { ...item, ...patch } : item) }));
+            const focusId = "chronology-source-" + event.id + "-" + assertion.id;
+            return <div key={assertion.id} className="fact-drawer-source">
+              <button id={focusId} type="button" className="fact-drawer-citation text-start underline"
+                onClick={() => onOpen(original.source, focusId)}>{chronologySourceLabel(original.source, chronologyLocale())}</button>
+              <blockquote className="fact-drawer-quote whitespace-pre-wrap">{original.source.quote}</blockquote>
+              <p className="text-xs">{chronologyDateLabel(assertion.date, chronologyLocale())} · {terms.nature[assertion.nature]} · {terms.basis[assertion.basis]}</p>
+              <Button size="xs" variant="ghost" className="justify-self-start" onClick={() => onOpen(original.source, focusId)}>{cc("openOriginal")}</Button>
+              {!sourceVersionsMatch(original.source, sourceHashes) && <p role="status" className="text-xs text-muted-foreground">{cc("changed")}</p>}
+              {!original.source.complete && <p className="text-xs text-muted-foreground">{cc("incomplete")}</p>}
+              <details className="text-xs"><summary className="cursor-pointer">{cc("versions")}</summary><p className="break-all">SHA-256: {original.source.sha256}</p>
+                {"kind" in original.source && <p className="break-all">{original.source.transcript.path} · SHA-256: {original.source.transcript.sha256}</p>}
+              </details>
+              {editing && <details className="grid gap-3"><summary className="cursor-pointer text-sm">{t("Edit this source's interpretation", "编辑此来源的解读", "Einordnung dieser Quelle bearbeiten")}</summary>
+                <DateFields value={assertion.date} onChange={date => update({ date })} disabled={busy} />
+                <Choice label={cc("nature")} value={assertion.nature} options={ChronologyNatureSchema.options.map(value => ({ value, label: terms.nature[value] }))} onChange={value => update({ nature: ChronologyNatureSchema.parse(value) })} disabled={busy} />
+                <Choice label={cc("basis")} value={assertion.basis} options={ChronologyDateBasisSchema.options.map(value => ({ value, label: terms.basis[value] }))} onChange={value => update({ basis: ChronologyDateBasisSchema.parse(value) })} disabled={busy} />
+                <Label className="grid gap-1">{cc("note")}<Textarea value={assertion.note} maxLength={1000} disabled={busy} onChange={change => update({ note: change.target.value })} /></Label>
+              </details>}
+            </div>;
+          })}
+        </section>
+        <section className="fact-drawer-section" aria-label={cc("review")}><h3 className="fact-drawer-label">{t("Review", "人工取舍", "Prüfung")}</h3>
+          <div className="fact-drawer-review">
+            <Button size="sm" disabled={busy || !draft.event.trim()} onClick={() => void save("included")}>{cc("adopt")}</Button>
+            <Button size="sm" variant="outline" disabled={busy || !draft.event.trim()} onClick={() => void save("excluded")}>{cc("exclude")}</Button>
+            <Button size="sm" variant="ghost" disabled={busy || !draft.event.trim()} onClick={() => void save("pending")}>{cc("pending")}</Button>
+            <Button size="sm" data-review-key variant="secondary" disabled={busy} aria-pressed={draft.metadata.key}
+              onClick={() => void save(event.decision, undefined, { ...draft.metadata, key: !draft.metadata.key })}><StarIcon fill={draft.metadata.key ? "currentColor" : "none"} />{cc("key")}</Button>
+            <Button size="sm" data-review-planned variant="secondary" disabled={busy} aria-pressed={draft.metadata.nature === "planned"}
+              onClick={() => void save(event.decision, undefined, { ...draft.metadata, nature: draft.metadata.nature === "planned" ? "uncertain" : "planned" })}>{t("Only planned", "仅为计划", "Nur geplant")}</Button>
+          </div>
+          <Textarea className="fact-drawer-note" aria-label={cc("note")} placeholder={cc("note")} value={draft.note} maxLength={4000} disabled={busy}
+            onChange={change => changeDraft(current => ({ ...current, note: change.target.value }))} />
+          {dirty && <p role="status" className="text-xs text-muted-foreground">{cc("dirty")}</p>}
+          {dirty && draft.revision !== revision && <div role="status" className="grid gap-2 text-sm"><p>{cc("conflict")}</p>
+            <Button size="sm" variant="outline" disabled={busy} onClick={() => void save(event.decision, revision)}>{cc("saveLatest")}</Button>
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => changeDraft(() => eventDraft(event, revision))}>{cc("discard")}</Button>
+          </div>}
+          <Button size="sm" variant="ghost" className="justify-self-start" onClick={() => setShowHistory(current => !current)} aria-expanded={showHistory}>{cc("history")}</Button>
+        </section>
+        {showHistory && <section className="grid gap-2 text-sm" aria-label={cc("history")}>
+          {!history.some(entry => [...entry.before, ...entry.after].some(old => old.id === event.id)) && <p>{cc("noHistory")}</p>}
+          {history.filter(entry => [...entry.before, ...entry.after].some(old => old.id === event.id)).slice().reverse().map(entry => <details key={entry.revision} className="rounded-md border p-3">
+            <summary className="cursor-pointer">r{entry.revision} · {entry.at} · {cc(entry.action === "extract" ? "extractionHistory" : entry.action === "create" ? "createdHistory" : entry.action === "review" ? "reviewedHistory" : entry.action === "merge" ? "mergedHistory" : entry.action === "split" ? "splitHistory" : "linkedHistory")}</summary>
+            <p>{entry.reason}</p><p>{entry.actor.kind} / {entry.actor.role}</p>
+            {[{ label: cc("before"), values: entry.before }, { label: cc("after"), values: entry.after }].map(stage => <div key={stage.label}><h4 className="mt-2 font-medium">{stage.label}</h4>
+              {stage.values.filter(old => old.id === event.id).map(old => <div key={old.id} className="grid gap-1 border-s-2 ps-2"><p>{old.event}</p><p>{chronologyDateLabel(old.date, chronologyLocale())} · {terms.nature[chronologyDetails(old).nature]} · {terms.decision[old.decision]}</p><p>{old.note}</p>
+                {chronologyDetails(old).assertions.map(item => <p key={item.id} className="break-all text-xs">{chronologyDateLabel(item.date, chronologyLocale())} · {item.source.path} · SHA-256: {item.source.sha256}</p>)}
+              </div>)}
+            </div>)}
+          </details>)}
+        </section>}
+        {(details.originIds.length > 0 || details.replacementIds.length > 0 || details.relations.length > 0) && <section className="fact-drawer-section" aria-label={cc("relationships")}>
+          <h3 className="fact-drawer-label">{cc("relationships")}</h3>
+          {[{ label: cc("origins"), ids: details.originIds }, { label: cc("replacements"), ids: details.replacementIds }].filter(group => group.ids.length).map(group => <div key={group.label}><p className="text-xs text-muted-foreground">{group.label}</p>
+            {group.ids.map(id => <Button key={id} size="sm" variant="link" className="h-auto whitespace-normal px-0 text-start" onClick={() => onSelectRelated(id)}>{allEvents.find(item => item.id === id)?.event ?? id}</Button>)}
+          </div>)}
+          {details.relations.map(link => <div key={link.eventId} className="grid gap-1 border-t pt-2"><p className="text-xs text-muted-foreground">{cc(link.kind)} · {link.note}</p>
+            <Button size="sm" variant="link" className="h-auto whitespace-normal px-0 text-start" onClick={() => onSelectRelated(link.eventId)}>{allEvents.find(item => item.id === link.eventId)?.event ?? link.eventId}</Button>
+          </div>)}
+        </section>}
+      </div>
+      <div className="fact-drawer-footer" data-slot="fact-drawer-footer">
+        {editing ? <><Button size="sm" disabled={busy || !draft.event.trim()} onClick={() => void save(event.decision)}>{t("Save changes", "保存修改", "Änderungen speichern")}</Button>
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => setEditing(false)}>{t("Back to event", "返回事件", "Zurück zum Ereignis")}</Button></>
+          : <Button size="sm" variant="outline" disabled={busy} onClick={() => setEditing(true)}>{t("Edit event", "编辑事件", "Ereignis bearbeiten")}</Button>}
+        <Button size="sm" variant="ghost" disabled={busy} onClick={onOrganize}>{cc("relationships")}</Button>
+      </div>
+    </UnderstudySheetContent>
+  </Sheet>;
+}

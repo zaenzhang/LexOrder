@@ -446,6 +446,11 @@ function quoteResult(quoted: NormalizedText | undefined, scope: string | undefin
     : { status: "matches", expected: exact };
 }
 
+/** Use the same quotation rules for archived research sources and statute checks. */
+export function compareCiteSourceQuote(quotation: string | undefined, source: string | undefined): Quote {
+  return quoteResult(quotation ? normalize(quotation) : undefined, source);
+}
+
 export async function verifyCitation(
   citation: CiteCheckCitation,
   library: CiteCheckLibrary,

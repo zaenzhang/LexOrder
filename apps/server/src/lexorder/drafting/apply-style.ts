@@ -168,6 +168,7 @@ const mm = (value: number) => pt(value * 72 / 25.4);
 
 const paragraphOrder = "pStyle keepNext keepLines pageBreakBefore framePr widowControl numPr suppressLineNumbers pBdr shd tabs suppressAutoHyphens kinsoku wordWrap overflowPunct topLinePunct autoSpaceDE autoSpaceDN bidi adjustRightInd snapToGrid spacing ind contextualSpacing mirrorIndents suppressOverlap jc textDirection textAlignment textboxTightWrap outlineLvl divId cnfStyle rPr sectPr pPrChange".split(" ");
 const runOrder = "rStyle rFonts b bCs i iCs caps smallCaps strike dstrike outline shadow emboss imprint noProof snapToGrid vanish webHidden color spacing w kern position sz szCs highlight u effect bdr shd fitText vertAlign rtl cs em lang eastAsianLayout specVanish oMath rPrChange".split(" ");
+const rowOrder = "cnfStyle divId gridBefore gridAfter wBefore wAfter cantSplit trHeight tblHeader tblCellSpacing jc hidden ins del trPrChange".split(" ");
 const sectionOrder = "headerReference footerReference footnotePr endnotePr type pgSz pgMar paperSrc pgBorders lnNumType pgNumType cols formProt vAlign noEndnote titlePg textDirection bidi rtlGutter docGrid printerSettings sectPrChange".split(" ");
 const settingsAfterParity = "bookFoldRevPrinting bookFoldPrinting bookFoldPrintingSheets drawingGridHorizontalSpacing drawingGridVerticalSpacing displayHorizontalDrawingGridEvery displayVerticalDrawingGridEvery doNotUseMarginsForDrawingGridOrigin drawingGridHorizontalOrigin drawingGridVerticalOrigin doNotShadeFormData noPunctuationKerning characterSpacingControl printTwoOnOne strictFirstAndLastChars noLineBreaksAfter noLineBreaksBefore savePreviewPicture doNotValidateAgainstSchema saveInvalidXml ignoreMixedContent alwaysShowPlaceholderText doNotDemarcateInvalidXml saveXmlDataOnly useXSLTWhenSaving saveThroughXslt showXMLTags alwaysMergeEmptyNamespace updateFields hdrShapeDefaults footnotePr endnotePr compat docVars rsids mathPr uiCompat97To2003 attachedSchema themeFontLang clrSchemeMapping doNotIncludeSubdocsInStats doNotAutoCompressPictures forceUpgrade captions readModeInkLockDown smartTagType schemaLibrary shapeDefaults doNotEmbedSmartTags decimalSymbol listSeparator".split(" ");
 
@@ -603,7 +604,7 @@ function applyFooters(pkg: WordPackage, sections: Element[], style: DocxStyle, f
 export async function applyDocxStyle(
   bytes: Uint8Array,
   style: DocxStyle,
-  options: { availableFonts?: readonly string[] } = {},
+  options: { availableFonts?: readonly string[]; keepTableRowsTogether?: boolean } = {},
 ): Promise<{ bytes: Uint8Array; fonts: AppliedDocxFonts }> {
   const parts = unpackDocx(bytes);
   if (!parts["word/document.xml"] || !parts["[Content_Types].xml"]) throw new Error("文件缺少 Word 文档部件");
@@ -627,6 +628,11 @@ export async function applyDocxStyle(
   const settings = associatedPart(pkg, "settings", "settings");
   const definitions = prepareStyles(wordStyles.root, style, fonts);
   applyBodyStyles(body, definitions, style, fonts);
+  if (options.keepTableRowsTogether) {
+    for (const row of descendants(body, "tr")) {
+      setAttributes(ensureChild(ensureFirst(row, "trPr"), "cantSplit", rowOrder), { val: 1 });
+    }
+  }
   ensureChild(body, "sectPr");
   const sections = descendants(body, "sectPr").filter((section) => section.parentElement === body ||
     section.parentElement?.localName === "pPr" && section.parentElement.parentElement?.localName === "p");

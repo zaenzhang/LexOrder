@@ -11,6 +11,7 @@ import type { SearchSourceReference } from "@legalwork/types/search";
 import type { AssistantFileSource } from "@legalwork/types/main-assistant";
 import { create } from "zustand";
 import type { ReviewSourceReference } from "@legalwork/types/reviews";
+import type { SourceLocator } from "@legalwork/types/file-source";
 import { hasUnsavedSessionDocument, confirmDiscardSessionDocuments } from "../artifacts/docx-document-state";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 
@@ -80,6 +81,8 @@ export type ArtifactPanelTab = {
   /** A shared deliverable stays in its originating project, even in another chat's viewer. */
   source?: AssistantFileSource;
   sourcePage?: number;
+  sourceLocator?: SourceLocator;
+  sourceScope?: { workspaceId: string; serverUrl: string; credentialScope?: string };
   searchSources?: SearchSourceReference[];
   reviewCitation?: ReviewSourceReference;
   /** A review document's recognized pages; without a page, the first page that needs review. */
@@ -281,6 +284,7 @@ function neighbour(session: SessionPanelState, pane: DocumentPaneState, tabId: s
 
 export function samePanelTab(scope: string, tab: PanelTab, other: PanelTab) {
   if (tab.type !== "artifact" || other.type !== "artifact") return tab.id === other.id;
+  if (JSON.stringify(tab.sourceLocator) !== JSON.stringify(other.sourceLocator) || JSON.stringify(tab.sourceScope) !== JSON.stringify(other.sourceScope)) return false;
   const projectId = scope.startsWith("workspace:") ? scope.slice(10) : undefined;
   const identity = (entry: ArtifactPanelTab) => ({
     project: entry.sourceProject?.projectId ?? projectId,
@@ -875,7 +879,7 @@ export const createPanelTabStore = (storage?: () => StateStorage) => create<Pane
                 if (tab.type === "artifact" && tab.sourceProject) return [{ ...projectFileTab(tab.sourceProject), id: tab.id }];
                 // Restore original workspace files, not downloaded credentials,
                 // cached storage working copies or ephemeral evidence viewers.
-                if (tab.type === "artifact" && tab.value && !tab.storage && !tab.searchSources && !tab.reviewCitation && !tab.reviewRecognition)
+                if (tab.type === "artifact" && tab.value && !tab.storage && !tab.searchSources && !tab.reviewCitation && !tab.reviewRecognition && !tab.sourceLocator)
                   return [{ id: tab.id, type: tab.type, label: tab.label, value: tab.value, ...(tab.wikiSuggestion ? { wikiSuggestion: tab.wikiSuggestion } : {}), ...(tab.wikiSource ? { wikiSource: tab.wikiSource } : {}), ...(tab.taskRunSource ? { taskRunSource: tab.taskRunSource } : {}) }];
                 return [];
               });
