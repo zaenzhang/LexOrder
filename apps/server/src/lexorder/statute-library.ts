@@ -7,71 +7,19 @@ import { readJson, writeJson } from "./json-store.js";
 import { lexorderSettingsPath } from "./settings-path.js";
 import { jurisdictionProvider, type JurisdictionResolution } from "./jurisdiction-provider.js";
 
-const metadata = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1),
-  shortName: z.string().min(1),
-  citationTitle: z.string().min(1),
-  publisher: z.string(),
-  publishedOn: z.iso.date(),
-  effectiveFrom: z.iso.date(),
-  versionId: z.string().min(1),
-  profileVersion: z.string().min(1),
-  sourceUrl: z.url(),
-  status: z.literal("draft").optional(),
-  versionKind: z.literal("consolidated").optional(),
-  consolidatedAsOf: z.iso.date().optional(),
-  originalPublishedOn: z.iso.date().optional(),
-  originalEffectiveFrom: z.iso.date().optional(),
-  consolidationBasisPublishedOn: z.iso.date().optional(),
-  consolidationBasisSourceUrl: z.url({ protocol: /^https?$/ }).optional(),
-  notes: z.array(z.string()).optional(),
-});
-const statuteIndex = z.object({
-  schemaVersion: z.literal(1),
-  jurisdiction: z.literal("cn-mainland"),
-  statutes: z.array(metadata.extend({
-    file: z.string().regex(/^[^\\/:*?"<>|]+\.json$/),
-    articleCount: z.int().positive(),
-    aliases: z.array(z.string()).optional(),
-  })),
-});
-const statuteArticle = z.object({
-  number: z.int().positive(),
-  label: z.string().min(1),
-  text: z.string().min(1),
-  versionId: z.string().min(1),
-  status: z.literal("draft").optional(),
-  notes: z.array(z.string()).optional(),
-  paragraphMapping: z.array(z.object({
-    textParagraph: z.int().positive(),
-    originalParagraph: z.int().positive(),
-  })).nonempty().optional(),
-  repealedParagraphs: z.array(z.object({
-    number: z.int().positive(),
-    effectiveTo: z.iso.date(),
-    basis: z.string().min(1),
-    sourceUrl: z.url({ protocol: /^https?$/ }),
-  })).optional(),
-});
-const statuteFile = metadata.extend({
-  schemaVersion: z.literal(1),
-  articles: z.array(statuteArticle),
-});
+import { metadata, statuteIndex } from "./statute-schema.js";
+import type { statuteArticle } from "./statute-schema.js";
+import { loadCiteCheckLibrary } from "./cite-check/verify.js";
+
 export const StatuteLookupSchema = z.strictObject({
   law: z.string().trim().min(1).max(500).describe("Use a full title or a short name such as 民法典 or 民诉法解释."),
+  asOf: z.iso.date().optional(),
   article: z.union([z.int().positive(), z.string().trim().min(1).max(32)]).describe("For example, 577 or 第五百七十七条."),
 });
 export const StatuteVerifySchema = StatuteLookupSchema.extend({ quote: z.string().trim().min(1).max(64_000) });
 export const StatuteSettingsSchema = z.strictObject({
   directory: z.string().trim().min(1).refine(isAbsolute, "输入服务端上的完整目录路径。").nullable(),
 });
-
-const aliases: Record<string, string[]> = {
-  "cn-civil-procedure-law-2023": ["民诉法"],
-  "cn-civil-procedure-interpretation-2022": ["民事诉讼法解释", "民诉解释"],
-  "cn-civil-evidence-provisions-2019": ["民事证据规定", "民事诉讼证据规定"],
-};
 
 export async function readStatuteSettings(config: ServerConfig) {
   const saved = await readJson(lexorderSettingsPath(config, "statutes.json"));
@@ -98,54 +46,35 @@ async function readIndex(directory: string, external: boolean) {
 
 /** Discovery reads the bundled index without altering the user's external query library. */
 export async function readBundledStatuteIndex(directory?: string) {
-  const path = directory ?? jurisdictionProvider.resourcePath(await jurisdictionProvider.forSelection(["cn-mainland"]), "statutes");
+  const path = directory ?? jurisdictionProvider.resources(await jurisdictionProvider.forSelection(["cn-mainland"]), "statutes")[0].path;
   return readIndex(path, false);
-}
-
-function nameKey(title: string): string {
-  return title.normalize("NFKC").replace(/[\s《》〈〉]/gu, "");
-}
-
-async function findStatute(directory: string, external: boolean, name: string) {
-  const key = nameKey(name);
-  const match = (await readIndex(directory, external)).statutes.find(entry => {
-    const names = [entry.id, entry.title, entry.shortName, entry.citationTitle, ...(entry.aliases ?? []), ...(aliases[entry.id] ?? [])];
-    return names.some(title => nameKey(title) === key);
-  });
-  if (!match) return null;
-  try {
-    const result = statuteFile.parse(await readJson(join(directory, match.file)));
-    if (result.id === match.id && result.versionId === match.versionId && result.articles.length === match.articleCount)
-      return result;
-  } catch {
-    // Surface corrupt data separately from a missing law or article.
-  }
-  throw new ApiError(external ? 400 : 500, "lexorder_statute_file", "法规文件无法读取，或与索引记录不一致。");
 }
 
 type LookupResult =
   | { status: "unavailable"; message: string; law: string; jurisdictions: string[] }
   | { status: "law_not_found"; message: string; law: string }
   | { status: "article_not_found"; message: string; law: string; article: string | number }
-  | { status: "found"; statute: z.infer<typeof metadata>; article: z.infer<typeof statuteArticle>; citation: string };
+  | { status: "found"; statute: z.infer<typeof metadata>; article: z.infer<typeof statuteArticle>; citation: string; sourceKind: "bundled" | "community" | "verified" };
 
 export async function lookupStatute(
-  config: ServerConfig, { law, article }: z.infer<typeof StatuteLookupSchema>, scope?: JurisdictionResolution,
+  config: ServerConfig, { law, article, asOf }: z.infer<typeof StatuteLookupSchema>, scope?: JurisdictionResolution,
 ): Promise<LookupResult> {
-  const resolved = scope ?? await jurisdictionProvider.forSelection(["cn-mainland"]);
+  const resolved = scope ? await jurisdictionProvider.withUserStatutes(scope, config) : await jurisdictionProvider.forSelection(["cn-mainland"], false, config);
   const libraries = jurisdictionProvider.resources(resolved, "statutes");
   if (!libraries.length) return { status: "unavailable", law, jurisdictions: resolved.jurisdictions,
     message: "当前法域尚无已安装的法规原文库，请选择已授权的检索来源核对。" };
   const { directory } = await readStatuteSettings(config);
-  const external = directory && libraries.some(item => item.jurisdiction === "cn-mainland")
-    ? await findStatute(directory, true, law) : null;
-  const bundled = external ? [] : await Promise.all(libraries.map(item => findStatute(item.path, false, law)));
-  const statute = external ?? bundled.find(item => item !== null);
-  if (!statute) return { status: "law_not_found", message: "法规库未收录", law };
+  const paths = [...libraries.map(item => item.path), ...(directory ? [directory] : [])];
+  const library = await loadCiteCheckLibrary(paths);
+  const date = asOf ?? resolved.context?.asOf ?? new Date().toISOString().slice(0, 10);
+  const versions = library.versionsFor(law).filter(entry => entry.effectiveFrom <= date && (!entry.effectiveTo || date < entry.effectiveTo));
+  const selected = [...versions].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom) || b.publishedOn.localeCompare(a.publishedOn))[0];
+  if (!selected) return { status: "law_not_found", message: "法规库未收录该日期的版本", law };
+  const statute = await library.readVersion(selected);
 
   const reference = String(article).normalize("NFKC").replace(/\s/gu, "");
   const arabic = /^(?:第)?(\d+)(?:条)?$/.exec(reference);
-  const entry = statute.articles.find(item => arabic ? item.number === Number(arabic[1]) : item.label === reference);
+  const entry = statute.articles.find(item => arabic ? item.number === Number(arabic[1]) && !item.subNumber && !item.label.includes("条之") : item.label === reference);
   if (!entry) {
     return { status: "article_not_found", message: "条号不存在", law: statute.title, article };
   }
@@ -153,6 +82,7 @@ export async function lookupStatute(
   return {
     status: "found",
     statute: metadata.parse(statute),
+    sourceKind: statute.status === "verified" ? "verified" : statute.sourceId || statute.status === "community" ? "community" : "bundled",
     article: entry,
     citation: statute.citationTitle + entry.label +
       "（" + statute.effectiveFrom + " 施行；条文版本 " + entry.versionId + "）",

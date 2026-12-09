@@ -1,0 +1,11 @@
+# Statute library / 法规库
+
+Open **Settings → Statute library (法规库) → Open statute data (开源法规数据)**. The 75 bundled statutes remain available offline. Choose **Download full statute library (下载完整法规库)** to install [LawRefBook/Laws](https://github.com/LawRefBook/Laws) in your server's user data directory. Its README identifies the National Database of Laws and Regulations, the government regulation library and Wikisource as collection sources; each result links to its actual repository file. Imported text is labeled **Open source data (开源数据)**. This label does not mean it has been independently verified.
+
+Expand **Download URL (下载地址)** to enter a mirror's tar.gz URL before downloading. The progress bar shows processed files and the total. **Cancel (取消)** stops the job and keeps the previous installed library. If GitHub is unavailable, choose **Import local file (从本地文件导入)** and select a downloaded repository ZIP, or **Import local folder (从本地文件夹导入)** and select its extracted root folder. Preserve the category subfolders. Import covers laws, judicial interpretations, administrative regulations and departmental rules; case directories and the SQLite database are excluded.
+
+After import, the card shows statute/article counts, the repository commit when available, and the import date. **Check for updates (检查更新)** downloads the configured source again. Unknown commits in offline imports are shown explicitly. Expand **files could not be parsed (个文件未能解析)** to inspect filenames and reasons. Other files remain usable. **Delete (删除)** removes the downloaded source; bundled statutes remain.
+
+Statute lookup, short quotation verification and matter citation checks read installed and bundled versions. For the same law and publication date, bundled text takes precedence. The query's **asOf** date, or the matter's check date, selects historical versions. Result source labels are **Bundled (内置)**, **Open source data (开源数据)** and **Verified (已核验)**; they are informational and do not restrict use.
+
+The existing **External statute directory (外部法规目录)** accepts a server-side absolute directory containing the app's statute JSON files and `index.json`. It supplements individual lookups. Leave it empty to use bundled and downloaded data.

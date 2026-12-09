@@ -6,6 +6,7 @@ import {
   extractMultiJurisdictionCitations, loadMatterCitationResources, verifyJurisdictionCitation,
   type MultiJurisdictionExtraction,
 } from "./multi-jurisdiction.js";
+import type { ServerConfig } from "../../types.js";
 import { randomUUID } from "node:crypto";
 import {
   CITE_CHECK_XLSX_MIME,
@@ -40,12 +41,13 @@ export async function runCiteCheck(
   sessionId: string,
   input: CiteCheckInput,
   signal?: AbortSignal,
+  config?: ServerConfig,
 ): Promise<CiteCheckReport> {
   const prepared = await prepareCiteCheckInput(workspace, sessionId, input, signal);
   const source = prepared.extraction;
   return withCiteCheckSession(workspace, sessionId, async () => {
     signal?.throwIfAborted();
-    const { library, grammar, context, profiles } = await loadMatterCitationResources(workspace);
+    const { library, grammar, context, profiles } = await loadMatterCitationResources(workspace, config);
     let extraction: MultiJurisdictionExtraction;
     try {
       const paragraphs = readCitationParagraphs(source);

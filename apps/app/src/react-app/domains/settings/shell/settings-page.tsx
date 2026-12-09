@@ -81,6 +81,8 @@ function getSettingsTabIcon(tab: SettingsTab) {
       return Gauge;
     case "preferences":
       return ShieldCheck;
+    case "statutes":
+      return FileStack;
     case "shell":
       return Layout;
     case "permissions":
@@ -152,6 +154,8 @@ export function getSettingsTabLabel(tab: SettingsTab) {
       return t("settings.tab_benchmark");
     case "preferences":
       return t("settings.tab_preferences");
+    case "statutes":
+      return t("lexorder.statutes_title");
     case "shell":
       return t("settings.tab_shell");
     case "permissions":
@@ -215,6 +219,8 @@ export function getSettingsTabDescription(tab: SettingsTab) {
       return t("settings.tab_description_benchmark");
     case "preferences":
       return t("settings.tab_description_preferences");
+    case "statutes":
+      return t("lexorder.statutes_source_usage");
     case "shell":
       return t("settings.tab_description_shell");
     case "permissions":
@@ -271,7 +277,7 @@ export function getGlobalSettingsTabs(developerMode: boolean): SettingsTab[] {
   // "preferences" is the Privacy tab (usage-analytics opt-out toggle).
   // "benchmark" is not listed here: it lives on the Evals page in the main
   // app shell (embedded singleView surface), not in the settings sidebar.
-  const tabs: SettingsTab[] = ["ai", "assistant", "notifications", "tabular-review", "time-tracking", "billing", "extensions", "personalisation", "safety", "shell", "environment", "preferences", "updates"];
+  const tabs: SettingsTab[] = ["ai", "assistant", "notifications", "tabular-review", "time-tracking", "billing", "extensions", "personalisation", "safety", "shell", "statutes", "environment", "preferences", "updates"];
   // Office add-ins install into local desktop apps, so the tab is desktop-only.
   if (lexorderFlags.subscription) tabs.unshift("account");
   const desktopTabIndex = lexorderFlags.subscription ? 3 : 2;

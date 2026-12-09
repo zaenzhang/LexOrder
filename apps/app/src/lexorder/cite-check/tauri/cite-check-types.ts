@@ -70,6 +70,7 @@ export type CitationSummary = {
   id: string; revision: number; manuscript: Material; authority: string | null; needsRecheck: boolean;
   lookup: keyof typeof citeLookup | null; quote: keyof typeof citeQuote | null; pin: keyof typeof citePin | null; support: keyof typeof citeSupport | null;
   decision: keyof typeof citeDecision | null; source: Material | null; hasClaimedPin: boolean;
+  statuteSourceKind?: "bundled" | "community" | "verified";
   sourceKind: CiteIdentity["kind"] | null; sourceUrl: string | null; lookupNote: string | null;
   extraction?: CiteEntry["extraction"]; assignedSource?: CiteEntry["assignedSource"];
   formFindings?: { code: string; label: string }[];

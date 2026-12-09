@@ -1,3 +1,4 @@
+import { registerStatuteSourceRoutes } from "../lexorder/statute-sources/routes.js";
 import { registerLexorderEngineRoutes } from "../lexorder/engine/routes.js";
 import { registerLexorderResourceCatalogRoutes } from "../lexorder/resource-catalog-routes.js";
 import { jurisdictionProvider } from "../lexorder/jurisdiction-provider.js";
@@ -477,6 +478,7 @@ export function registerLexorderRoutes(options: RouteOptions) {
     ensureWritable(config);
     return jsonResponse(await writeModelSource(config, await input(ctx, ModelSourceSchema)));
   });
+  registerStatuteSourceRoutes(routes, config);
   addRoute(routes, "GET", "/lexorder/statutes/settings", "host", async () => jsonResponse(await readStatuteSettings(config)));
   addRoute(routes, "PUT", "/lexorder/statutes/settings", "host", async ctx => {
     ensureWritable(config);
@@ -660,7 +662,7 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
     return readCiteCheckInputSource(workspace, sessionId, reportId);
   });
   citeCheckRoute("POST", "", async (ctx, workspace, sessionId) => runCiteCheck(
-    workspace, sessionId, await input(ctx, CiteCheckInputSchema, CITE_CHECK_MAX_REQUEST_BYTES), ctx.request.signal,
+    workspace, sessionId, await input(ctx, CiteCheckInputSchema, CITE_CHECK_MAX_REQUEST_BYTES), ctx.request.signal, config,
   ));
   citeCheckRoute("PUT", "/rows/:rowId", async (ctx, workspace, sessionId) => markCiteCheckRow(
     workspace, sessionId, ctx.params.rowId, await input(ctx, CiteCheckMarkInputSchema, 4096),

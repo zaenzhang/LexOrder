@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ServerConfig } from "../../types.js";
 import type { CiteCheckCitation, CiteCheckVerification } from "@legalwork/types/lexorder-cite-check";
 import type { LegalContext } from "@legalwork/types/lexorder-legal-context";
 import { ApiError } from "../../errors.js";
@@ -98,16 +99,16 @@ export async function loadRegisteredCitationProfiles(refs: readonly { jurisdicti
 }
 
 /** Resolve the source of each check once. Format-only references have no mainland original to load. */
-export async function loadMatterCitationResources(workspace: { path: string; id?: string }) {
-  const scope = await jurisdictionProvider.forWorkspace(workspace, "citation");
-  const originals = jurisdictionProvider.resources(scope, "statutes").find(resource => resource.jurisdiction === "cn-mainland");
+export async function loadMatterCitationResources(workspace: { path: string; id?: string }, config?: ServerConfig) {
+  const scope = await jurisdictionProvider.forWorkspace(workspace, "citation", config);
+  const originals = jurisdictionProvider.resources(scope, "statutes").filter(resource => resource.jurisdiction === "cn-mainland");
   const grammarRoot = jurisdictionProvider.resources(scope, "profile").find(resource => resource.jurisdiction === "cn-mainland");
-  if (scope.jurisdictions.includes("cn-mainland") && (!originals || !grammarRoot)) {
+  if (scope.jurisdictions.includes("cn-mainland") && (!originals.length || !grammarRoot)) {
     throw new ApiError(422, "lexorder_jurisdiction_resource_unavailable", "本次内地核引缺少原文库或引注规则。");
   }
   const foreign = jurisdictionProvider.resources(scope, "citationProfiles");
   const [library, grammar, profiles] = await Promise.all([
-    originals ? loadCiteCheckLibrary(originals.path) : noOriginalTextLibrary,
+    originals.length ? loadCiteCheckLibrary(originals.map(item => item.path)) : noOriginalTextLibrary,
     grammarRoot ? loadCitationGrammar(grammarRoot.path) : null,
     loadRegisteredCitationProfiles(foreign),
   ]);

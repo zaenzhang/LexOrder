@@ -191,6 +191,11 @@
       "source": "apps/app/src/react-app/domains/onboarding/office-step.tsx"
     },
     {
+      "id": "lexorder-statute-library",
+      "guide": "statute-library.md",
+      "source": "apps/app/src/lexorder/statute-source-card.tsx"
+    },
+    {
       "id": "lexorder-common-region",
       "guide": "lexorder-mainland.md",
       "source": "apps/app/src/lexorder/default-legal-context-section.tsx"
@@ -685,6 +690,12 @@
       "id": "shell",
       "scope": "global",
       "guide": "settings-privacy.md",
+      "source": "apps/app/src/react-app/domains/settings/shell/settings-page.tsx"
+    },
+    {
+      "id": "statutes",
+      "scope": "global",
+      "guide": "statute-library.md",
       "source": "apps/app/src/react-app/domains/settings/shell/settings-page.tsx"
     },
     {

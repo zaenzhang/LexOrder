@@ -1,3 +1,4 @@
+import type { ServerConfig } from "../../types.js";
 import { randomUUID } from "node:crypto";
 import type { CiteCheckCitation, CiteCheckRow } from "@legalwork/types/lexorder-cite-check";
 import { ApiError } from "../../errors.js";
@@ -72,7 +73,7 @@ async function originalArticle(row: CiteCheckRow, library: CiteCheckLibrary, gra
 
 /** TS results only. The optional result.source field is the future engine adapter boundary. */
 export async function runCiteWorkbench(
-  workspace: CiteCheckWorkspace, sessionId: string, value: CiteWorkbenchInput, signal?: AbortSignal, actor: CiteCheckMarkActor = "lawyer", actorIdentity?: CiteCheckActorIdentity,
+  workspace: CiteCheckWorkspace, sessionId: string, value: CiteWorkbenchInput, signal?: AbortSignal, actor: CiteCheckMarkActor = "lawyer", actorIdentity?: CiteCheckActorIdentity, config?: ServerConfig,
 ): Promise<CiteWorkbenchView> {
   const input = CiteWorkbenchInputSchema.parse(value);
   const path = await workbenchHeadPath(workspace.path, sessionId);
@@ -83,7 +84,7 @@ export async function runCiteWorkbench(
       throw new ApiError(409, "lexorder_cite_workbench_changed", "工作屏已有新的核对结果，请重新读取后再核对；输入内容仍可保留。");
     }
     const [{ library, grammar, context, profiles }, source] = await Promise.all([
-      loadMatterCitationResources(workspace), input.kind === "project_file" ? readCiteWorkbenchProjectFile(workspace, input, signal) : readCiteWorkbenchDocument(input, signal),
+      loadMatterCitationResources(workspace, config), input.kind === "project_file" ? readCiteWorkbenchProjectFile(workspace, input, signal) : readCiteWorkbenchDocument(input, signal),
     ]);
     let mainland: CiteCheckCitation[];
     try {

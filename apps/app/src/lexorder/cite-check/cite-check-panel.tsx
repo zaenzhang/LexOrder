@@ -1,3 +1,4 @@
+import { StatuteSourceBadge } from "../statute-source-badge";
 import type { MultiJurisdictionCiteCheckReport as CiteCheckReport } from "@legalwork/types/lexorder-multi-cite-check";
 import { JurisdictionCoverage } from "./jurisdiction-coverage";
 import { useEffect, useId, useRef, useState } from "react";
@@ -177,7 +178,7 @@ function EditionResult({ version }: { version: CiteCheckRow["verification"]["ver
     {version.effectiveTo && <span className="text-xs text-muted-foreground">{label("effective_to", { date: version.effectiveTo })}</span>}
     {version.draft && <span className="text-xs text-muted-foreground">{label("draft")}</span>}
     {/^https?:\/\//i.test(version.sourceUrl) && <a className="w-fit text-xs underline underline-offset-2" href={version.sourceUrl} target="_blank" rel="noreferrer">
-      {label("version_source")}
+      {label("version_source")} <StatuteSourceBadge kind={version.sourceKind} />
     </a>}
   </div>;
 }

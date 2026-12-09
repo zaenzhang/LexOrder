@@ -31,7 +31,7 @@ Customization contains appearance, language, project metadata template, workspac
 
 | Action | Entry |
 | --- | --- |
-| Browse legal resources, change the scope for this action or inspect coverage | **Wiki → 法律资料**. The 法规库高级设置 section holds the external statute directory; it applies to individual statute lookups and short quotation checks. Matter cite checks keep the bundled version library. |
+| Browse legal resources, change the scope for this action or inspect coverage | **Wiki → 法律资料**. Open **Settings → Statute library** to download open statute data or import a local ZIP/folder. Lookups and matter citation checks use the installed versions. See [Statute library](statute-library.md). |
 | Save a mainland database login | **Integrations → Legal databases → 北大法宝 / 威科先行 / 元典智库**. The resource directory uses the same saved login record; 返回原事项 returns to its scope and filters. Saved credentials do not verify a subscription or full-text access. |
 | Inspect installed packages | **Integrations → Installed → package name**. Optional Chinese skills and workflows are previewed and installed explicitly in their existing libraries. |
 | Configure mail, group notifications or enterprise apps | **Integrations → Communication → 邮箱账号**, or **飞书 / 钉钉 / 企业微信 → 群提醒 / 企业应用**. Case actions remain in the selected matter. |

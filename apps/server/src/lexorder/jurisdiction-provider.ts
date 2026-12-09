@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, access } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { z } from "zod";
 import { ApiError } from "../errors.js";
@@ -11,6 +11,9 @@ import {
 } from "./resource-catalog-schema.js";
 import { lexorderResources } from "./resources.js";
 import type { LegalContext } from "./schema.js";
+import type { ServerConfig } from "../types.js";
+import { lexorderSettingsPath } from "./settings-path.js";
+import { statuteSources } from "./statute-sources/registry.js";
 
 const resourceKindSchema = z.enum([
   "profile", "statutes", "templates", "styles", "reviewPacks", "skills", "researchSources",
@@ -55,6 +58,7 @@ export type JurisdictionResolution = {
   registryVersion: string;
   registrySha256: string;
   revision: string;
+  userStatutes?: { jurisdiction: string; path: string; sourceId: string }[];
 };
 
 function digest(value: string) {
@@ -91,28 +95,45 @@ export class JurisdictionProvider {
       registryVersion: loaded.registry.version, registrySha256: loaded.registrySha256, revision };
   }
 
-  async forSelection(jurisdictions: readonly string[], all = false): Promise<JurisdictionResolution> {
+  async withUserStatutes<T extends JurisdictionResolution>(scope: T, config: Pick<ServerConfig, "configPath"> = {}): Promise<T> {
+    const root = lexorderSettingsPath(config, "statutes");
+    const userStatutes = await Promise.all(statuteSources.filter(source => scope.jurisdictions.includes(source.jurisdiction)).map(async source => {
+      const path = join(root, source.id);
+      try {
+        await access(join(path, "index.json"));
+        return [{ jurisdiction: source.jurisdiction, path, sourceId: source.id }];
+      } catch (error) {
+        if (error instanceof Error && "code" in error && error.code === "ENOENT") return [];
+        throw error;
+      }
+    }));
+    return { ...scope, userStatutes: userStatutes.flat() };
+  }
+
+  async forSelection(jurisdictions: readonly string[], all = false, config?: Pick<ServerConfig, "configPath">): Promise<JurisdictionResolution> {
     const loaded = await this.registry();
-    return this.resolve(loaded, all ? loaded.registry.profiles.map(profile => profile.jurisdiction) : jurisdictions,
-      "reference", null, null);
+    return this.withUserStatutes(this.resolve(loaded, all ? loaded.registry.profiles.map(profile => profile.jurisdiction) : jurisdictions,
+      "reference", null, null), config);
   }
 
   async forContext(
     context: LegalContext, purpose: JurisdictionPurpose = "reference", workspaceId: string | null = null,
+    config?: Pick<ServerConfig, "configPath">,
   ): Promise<JurisdictionResolution & { context: LegalContext }> {
     const jurisdictions = purpose === "procedure" ? context.forum ? [context.forum] : []
       : purpose === "governing-law" ? context.governingLaw : caseJurisdictions(context);
-    return { ...this.resolve(await this.registry(), jurisdictions, purpose, context, workspaceId), context };
+    return this.withUserStatutes({ ...this.resolve(await this.registry(), jurisdictions, purpose, context, workspaceId), context }, config);
   }
 
   async forWorkspace(
     workspace: { path: string; id?: string }, purpose: JurisdictionPurpose = "reference",
+    config?: Pick<ServerConfig, "configPath">,
   ): Promise<JurisdictionResolution & { context: LegalContext }> {
-    return this.forContext(await readLegalContext(workspace.path), purpose, workspace.id ?? null);
+    return this.forContext(await readLegalContext(workspace.path), purpose, workspace.id ?? null, config);
   }
 
   resources(scope: JurisdictionResolution, kind: JurisdictionResourceKind) {
-    return scope.profiles.flatMap(profile => {
+    const bundled = scope.profiles.flatMap(profile => {
       const location = profile.resources[kind];
       if (!location) return [];
       const path = resolve(scope.root, location), child = relative(scope.root, path);
@@ -121,6 +142,7 @@ export class JurisdictionProvider {
       }
       return [{ jurisdiction: profile.jurisdiction, path }];
     });
+    return [...bundled, ...(kind === "statutes" ? scope.userStatutes ?? [] : [])];
   }
 
   resourcePath(scope: JurisdictionResolution, kind: JurisdictionResourceKind): string {
