@@ -17,8 +17,9 @@ import { caseToolCardsId, isCaseToolWorkspace, requestCaseTool, sameCaseToolScop
 import { finishCaseTool } from "./case-tools-controller";
 import { useWorkbenchLanguage } from "./tauri-workbench/workbench-language";
 
-export function CaseToolsPage({ client, workspaceId, projectId, active = true, onAskSmsAssistant }: {
+export function CaseToolsPage({ client, workspaceId, projectId, projectName, active = true, onAskSmsAssistant }: {
   client: LegalworkServerClient; workspaceId: string; projectId: string;
+  projectName?: string;
   active?: boolean;
   onAskSmsAssistant?: (input: { sourceId: string; rawText: string; workspaceId?: string }) => void;
 }) {
@@ -33,7 +34,8 @@ export function CaseToolsPage({ client, workspaceId, projectId, active = true, o
   const context = caseToolRouteInput(location.search);
   const connected = entries.filter(entry => !entry.blocked && sameCaseToolScope(entry.scope, { projectId, workspaceId, client }));
   const stateEntryId = location.state !== null && typeof location.state === "object" && "caseToolEntryId" in location.state && typeof location.state.caseToolEntryId === "number" ? location.state.caseToolEntryId : undefined;
-  const targeted = Boolean(context.reportId || context.document || context.smsId || context.candidateId);
+  const targeted = tool === "chronology" || Boolean(context.reportId || context.document || context.smsId || context.candidateId
+    || context.chronologyViewId || context.chronologyShow || context.chronologyEventId);
   const historyEntry = connected.find(entry => entry.id === stateEntryId && entry.tool === tool && (!targeted || sameCaseToolTarget(entry.scope, context)));
   const selected = historyEntry ?? connected.find(entry => entry.id === current?.id && entry.tool === tool && sameCaseToolTarget(entry.scope, context))
     ?? connected.slice().reverse().find(entry => entry.tool === tool && sameCaseToolTarget(entry.scope, context));
@@ -62,7 +64,7 @@ export function CaseToolsPage({ client, workspaceId, projectId, active = true, o
   </div>}
   {connected.map(entry => isCaseToolWorkspace(entry.tool) && <DocumentPane key={entry.id} destination={active && selected?.id === entry.id && tool ? host : null}>
     <ControlActionScope active={active && host !== null && selected?.id === entry.id && Boolean(tool)}>
-      <CaseToolWorkspacePage action={entry} tool={entry.tool} active={active && host !== null && selected?.id === entry.id && Boolean(tool)} onAskSmsAssistant={onAskSmsAssistant} />
+      <CaseToolWorkspacePage action={entry} tool={entry.tool} caseTitle={projectName} active={active && host !== null && selected?.id === entry.id && Boolean(tool)} onAskSmsAssistant={onAskSmsAssistant} />
     </ControlActionScope>
   </DocumentPane>)}
   </div>;

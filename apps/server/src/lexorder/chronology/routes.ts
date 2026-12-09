@@ -10,6 +10,8 @@ import { verifyChronologyExport } from "./export-history.js";
 import { createChronologyEvent, structureChronology, readChronologyMaterial } from "./workbench.js";
 import { extractChronology, readChronology, reviewChronologyEvent } from "./store.js";
 import { ChronologyCreateInputSchema, ChronologyStructureInputSchema, ChronologyExportInputSchema, ChronologyExtractInputSchema, ChronologyReviewInputSchema, type ChronologyHistory } from "./schema.js";
+import { ChronologyManagerEventsInputSchema, ChronologyManagerTopicPutSchema, ChronologyManagerTopicDeleteSchema, ChronologyManagerScopeSchema, ChronologyManagerAckSchema, ChronologyManagerRegisterMaterialsSchema } from "./manager-schema.js";
+import { readChronologyManager, chronologyManagerEvents, putChronologyTopic, deleteChronologyTopic, scopeChronologyMaterials, acknowledgeChronologyReview, registerChronologyMaterials } from "./manager.js";
 
 export type ChronologyRouteOptions = {
   routes: Route[];
@@ -30,16 +32,17 @@ export function registerChronologyRoutes(options: ChronologyRouteOptions): void 
     return parsed.data;
   };
   const route = (method: "GET" | "POST" | "PUT", suffix: string,
-    action: (ctx: RequestContext, workspace: WorkspaceInfo) => Promise<unknown>) => {
+    action: (ctx: RequestContext, workspace: WorkspaceInfo) => Promise<unknown>, readOnly = false) => {
     addRoute(options.routes, method, "/lexorder/workspaces/:id/chronology" + suffix, "client", async ctx => {
-      options.requireClientScope(ctx, method === "GET" ? "viewer" : "collaborator");
-      if (method !== "GET") options.ensureWritable(options.config);
+      const writing = method !== "GET" && !readOnly;
+      options.requireClientScope(ctx, writing ? "collaborator" : "viewer");
+      if (writing) options.ensureWritable(options.config);
       if (ctx.agentAccess && ctx.agentAccess.workspace?.id !== ctx.params.id) {
         throw new ApiError(403, "lexorder_chronology_scope", "请在当前案件会话中操作大事记。");
       }
       const workspace = await options.resolveWorkspace(options.config, ctx.params.id);
       const result = await action(ctx, workspace);
-      if (method !== "GET") {
+      if (writing) {
         announceSyncChange(options.config, "projects");
         scheduleProjectSync(options.config, 500);
       }
@@ -49,6 +52,13 @@ export function registerChronologyRoutes(options: ChronologyRouteOptions): void 
     });
   };
   route("GET", "", (_ctx, workspace) => readChronology(workspace));
+  route("GET", "/manager", (ctx, workspace) => readChronologyManager(workspace, workspace.id, ctx.request.signal));
+  route("POST", "/manager/events", async (ctx, workspace) => chronologyManagerEvents(workspace, await input(ctx, ChronologyManagerEventsInputSchema)), true);
+  route("PUT", "/manager/topics/:viewId", async (ctx, workspace) => putChronologyTopic(workspace, workspace.id, ctx.params.viewId, await input(ctx, ChronologyManagerTopicPutSchema), actor(ctx)));
+  route("POST", "/manager/topics/:viewId/delete", async (ctx, workspace) => deleteChronologyTopic(workspace, workspace.id, ctx.params.viewId, await input(ctx, ChronologyManagerTopicDeleteSchema), actor(ctx)));
+  route("POST", "/manager/material-scope", async (ctx, workspace) => scopeChronologyMaterials(workspace, workspace.id, await input(ctx, ChronologyManagerScopeSchema), actor(ctx)));
+  route("POST", "/manager/materials", async (ctx, workspace) => registerChronologyMaterials(workspace, workspace.id, await input(ctx, ChronologyManagerRegisterMaterialsSchema), actor(ctx), ctx.request.signal));
+  route("POST", "/manager/ack", async (ctx, workspace) => acknowledgeChronologyReview(workspace, workspace.id, await input(ctx, ChronologyManagerAckSchema), actor(ctx)));
   route("GET", "/exports/:exportId", (ctx, workspace) => verifyChronologyExport(workspace, ctx.params.exportId));
   route("POST", "/extract", async (ctx, workspace) => extractChronology(
     workspace, await input(ctx, ChronologyExtractInputSchema), options.preparation, ctx.request.signal, actor(ctx),
