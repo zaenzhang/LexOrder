@@ -181,7 +181,7 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
     </section>}
     {selected && <FactDetail key={selected.id} event={selected} revision={record.revision} draft={drafts[selected.id] ?? eventDraft(selected, record.revision)}
       changeDraft={update => changeDraft(selected.id, update)} sourceHashes={sourceHashes} history={record.history ?? []} busy={busy} active={active}
-      allEvents={record.events} onSelectRelated={selectRelated}
+      allEvents={record.events} onSelectRelated={selectRelated} position={position} total={visible.length}
       onClose={() => { setTimelineSelection(selected.id); setFactId(undefined); }}
       onPrevious={position > 0 ? () => setFactId(visible[position - 1].id) : undefined}
       onNext={position >= 0 && position < visible.length - 1 ? () => setFactId(visible[position + 1].id) : undefined}

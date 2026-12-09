@@ -1,6 +1,6 @@
-/* Original Tauri drawer geometry, scoped to chronology and mapped to host theme. */
+/* Tauri Sheet host with later Goose drawer geometry and current theme tokens. */
 @scope (.lw-tauri-chronology) {
-/* Gallery drawer geometry with Understudy surfaces and state tokens. */
+/* Understudy surfaces and state tokens, scoped to the chronology. */
 :scope { --fact-source-width: min(46vw, 780px); }
 
 :scope.fact-drawer[data-slot="sheet-content"], :scope.fact-source-drawer[data-slot="sheet-content"] {
@@ -12,7 +12,7 @@
   box-shadow: none;
   transition: translate 300ms cubic-bezier(.32, .72, 0, 1);
 }
-:scope.fact-drawer[data-slot="sheet-content"] { width: min(520px, 100%); }
+:scope.fact-drawer[data-slot="sheet-content"] { width: min(480px, 100%); }
 :scope.fact-source-drawer[data-slot="sheet-content"] { width: 100%; z-index: 60; }
 :scope:is(.fact-drawer, .fact-source-drawer):is([data-starting-style], [data-ending-style]) {
   translate: 100% 0;
@@ -34,11 +34,12 @@
   align-items: flex-start;
   gap: 12px;
   border-bottom: 1px solid var(--border);
-  padding: 24px 24px 16px;
+  padding: 14px 16px 12px;
 }
 .fact-drawer-titles { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; gap: 4px; }
 .fact-drawer-eyebrow, .fact-drawer-label, .fact-drawer-review-by { color: var(--muted-foreground); font-size: 14px; line-height: 20px; }
-.fact-drawer-title { font: 580 15px/20px var(--font-sans); overflow-wrap: anywhere; }
+.fact-drawer-eyebrow { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 18px; }
+.fact-drawer-title { font: 500 14px/24px var(--font-sans); overflow-wrap: anywhere; }
 .fact-drawer-chips, .fact-drawer-nav { display: flex; gap: 6px; }
 .fact-drawer-chips { flex-wrap: wrap; }
 .fact-drawer-chips:empty { display: none; }
@@ -47,15 +48,26 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 28px;
+  gap: 0;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 24px;
+  padding: 0;
   font-size: 14px;
   line-height: 20px;
 }
 .fact-drawer-body > * { flex-shrink: 0; }
+/* Goose EventDrawer/Group, panels.tsx:188–316: compact collapsible sections. */
+.fact-drawer-group { border-top: 1px solid var(--border); }
+.fact-drawer-group:first-child { border-top: 0; }
+.fact-drawer-group-heading { display: flex; align-items: center; gap: 10px; min-height: 40px; padding-inline: 16px; list-style: none; cursor: pointer; font-size: 14px; font-weight: 600; }
+.fact-drawer-group-heading:hover, .fact-drawer-source-heading:hover { background: color-mix(in srgb, var(--muted) 50%, transparent); }
+:is(.fact-drawer-group-heading, .fact-drawer-source-heading):focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+:is(.fact-drawer-group-heading, .fact-drawer-source-heading)::-webkit-details-marker { display: none; }
+:is(.fact-drawer-group-heading, .fact-drawer-source-heading) > svg { width: 16px; height: 16px; flex: none; color: var(--muted-foreground); transition: transform 120ms ease-out; }
+:is(.fact-drawer-group, .fact-drawer-source)[open] > summary > svg { transform: rotate(90deg); }
+.fact-drawer-group-meta { display: flex; flex: 1; justify-content: flex-end; min-width: 0; color: var(--muted-foreground); font-size: 12px; font-weight: 400; }
+.fact-drawer-group-content { display: grid; gap: 12px; padding: 4px 16px 16px; }
 [data-slot="fact-drawer-editor"] :is(input, select, textarea) {
   width: 100%;
   min-width: 0;
@@ -80,8 +92,10 @@
 .fact-drawer-details { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; }
 .fact-drawer-details dt { color: var(--muted-foreground); }
 .fact-drawer-details dd { overflow-wrap: anywhere; }
-.fact-drawer-source { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-.fact-drawer-source:last-child { padding-bottom: 0; border-bottom: 0; }
+.fact-drawer-source { overflow: hidden; border: 1px solid var(--border); border-radius: 8px; }
+.fact-drawer-source-heading { display: flex; align-items: center; gap: 8px; padding: 8px 10px; list-style: none; cursor: pointer; font-size: 13px; }
+.fact-drawer-source-heading > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fact-drawer-source-body { display: grid; gap: 8px; padding: 0 10px 10px; }
 .fact-drawer-citation { color: var(--muted-foreground); font-size: 12px; line-height: 17px; text-underline-offset: 2px; overflow-wrap: anywhere; }
 .fact-drawer-quote { padding: 12px 16px; border-radius: 8px; background: var(--muted); color: var(--muted-foreground); font: 400 15px/23px var(--font-sans); overflow-wrap: anywhere; }
 .fact-drawer-quote[data-missing] { border-inline-start: 3px solid var(--danger); }
@@ -93,7 +107,7 @@
 .fact-drawer-review [data-review-planned][aria-pressed="true"] { background: var(--info-soft); color: var(--info); }
 .fact-drawer-note { height: 82px; min-height: 82px; width: 100%; field-sizing: fixed; resize: vertical; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--gallery-field, var(--bg-input)); font: 400 14px/22px var(--font-sans); }
 .fact-drawer-note::placeholder { color: var(--muted-foreground); }
-.fact-drawer-footer { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding: 16px 24px; }
+.fact-drawer-footer { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding: 12px 16px; }
 .fact-source-text { font: 400 15px/24px var(--font-sans); }
 .fact-source-drawer [data-slot="fact-source-passage"] { color: inherit; background: var(--gallery-highlight); outline: 1px solid #fab219; }
 .fact-source-drawer [data-pdf-quote="true"] { background: var(--gallery-highlight); border-bottom: 1px solid #fab219; }
@@ -119,20 +133,19 @@
 }
 [data-fact-mark]:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 
+/* Keep the hovered/focused event clear while its surrounding chart recedes.
+   Base UI's open state keeps the emphasis while the pointer visits its popup. */
+[data-fact-timeline]:has([data-fact-mark]:is(:hover, :focus-visible, [data-popup-open])) [data-fact-context] { opacity: .6; }
+[data-fact-timeline]:has([data-fact-mark]:is(:hover, :focus-visible, [data-popup-open])) [data-fact-mark]:not(:is(:hover, :focus-visible, [data-popup-open])) { opacity: .4; }
+
 /* Explicit host feedback for the existing lanes/overview; no chart geometry changes. */
+[data-fact-mark], [data-fact-context],
 [data-slot="fact-track-row"], [data-slot="fact-timeline-overview"],
 [data-slot="fact-viewport-window"], [data-slot="fact-density-bar"] {
-  transition: background-color 120ms cubic-bezier(.165,.84,.44,1), box-shadow 120ms cubic-bezier(.165,.84,.44,1);
+  transition: opacity 120ms cubic-bezier(.165,.84,.44,1), background-color 120ms cubic-bezier(.165,.84,.44,1), box-shadow 120ms cubic-bezier(.165,.84,.44,1);
 }
 [data-slot="fact-track-row"]:is(:hover, :focus-within) { background-color: color-mix(in srgb, var(--muted) 55%, transparent); }
 [data-slot="fact-timeline-overview"]:is(:hover, :focus-visible) { background-color: var(--muted); }
-[data-slot="fact-timeline-overview"]:is(:hover, :focus-visible) [data-slot="fact-viewport-window"] {
-  background-color: color-mix(in srgb, var(--ring) 18%, transparent);
-  box-shadow: inset 0 0 0 1.5px var(--ring);
-}
-[data-slot="fact-timeline-overview"]:is(:hover, :focus-visible) [data-slot="fact-density-bar"] {
-  background-color: color-mix(in srgb, var(--muted-foreground) 70%, transparent);
-}
 
 /* Gallery 07.css:271–274 card geometry, with only clickable titles and date/time. */
 :scope.fact-timeline-tooltip {
@@ -164,6 +177,8 @@
 .fact-tip-arrow[data-side="left"] { right: -5px; }
 .fact-tip-arrow[data-side="right"] { left: -5px; }
 @media (prefers-reduced-motion: reduce) {
+  :is(.fact-drawer-group-heading, .fact-drawer-source-heading) > svg,
+  [data-fact-mark], [data-fact-context],
   [data-fact-mark] > [data-slot="fact-mark-symbol"], [data-slot="fact-track-row"],
   [data-slot="fact-timeline-overview"], [data-slot="fact-viewport-window"], [data-slot="fact-density-bar"],
   :scope.fact-timeline-tooltip { transition: none; }
