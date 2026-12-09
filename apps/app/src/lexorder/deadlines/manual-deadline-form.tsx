@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,6 +25,7 @@ export function ManualDeadlineForm({ client, workspaceId, active, id, onClose }:
   const [ruleId, setRuleId] = useState("");
   const [triggerDate, setTriggerDate] = useState("");
   const [serviceMethod, setServiceMethod] = useState<DeadlineServiceMethod>("other");
+  const [electronicConfirmed, setElectronicConfirmed] = useState(false);
   const [ruleOpen, setRuleOpen] = useState(false);
   const [serviceOpen, setServiceOpen] = useState(false);
   useEffect(() => { if (!active) { setRuleOpen(false); setServiceOpen(false); } }, [active]);
@@ -35,7 +37,7 @@ export function ManualDeadlineForm({ client, workspaceId, active, id, onClose }:
   const calculation = useMutation({
     mutationFn: () => calculateDeadlineCandidate(client, workspaceId, {
       ruleId, triggerDate, options: { serviceMethod,
-        ...(serviceMethod === "electronic" && triggerDate ? { electronicServiceConfirmed: true } : {}),
+        ...(serviceMethod === "electronic" ? { electronicServiceConfirmed: electronicConfirmed } : {}),
       },
     }),
     onSuccess: result => {
@@ -79,6 +81,11 @@ export function ManualDeadlineForm({ client, workspaceId, active, id, onClose }:
           <SelectTrigger id={id + "-service"} className="w-full"><SelectValue /></SelectTrigger>
           <SelectContent finalFocus={active ? undefined : false}>{methods.map(method => <SelectItem key={method.value} value={method.value}>{method.label}</SelectItem>)}</SelectContent>
         </Select>
+        {serviceMethod === "electronic" && <Label className="text-xs font-normal">
+          <Checkbox checked={electronicConfirmed} disabled={calculation.isPending}
+            onCheckedChange={checked => { setElectronicConfirmed(checked === true); calculation.reset(); }} />
+          {t("lexorder.deadline.manual_electronic_consent")}
+        </Label>}
       </div>
     </div>
     {selectedRule?.trigger && <p className="text-xs text-muted-foreground">{selectedRule.trigger}</p>}

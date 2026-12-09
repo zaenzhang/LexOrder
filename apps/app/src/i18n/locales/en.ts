@@ -173,6 +173,7 @@ export default {
   "lexorder.deadline.manual_date": "Trigger date",
   "lexorder.deadline.manual_service": "Service method",
   "lexorder.deadline.manual_electronic_date": "Enter the effective service date established by the service receipt.",
+  "lexorder.deadline.manual_electronic_consent": "The party has agreed to electronic service",
   "lexorder.deadline.manual_busy": "Calculating…",
   "lexorder.deadline.manual_success": "Calculated and added to deadline candidates.",
   "lexorder.deadline.manual_failed": "Could not calculate the deadline",
