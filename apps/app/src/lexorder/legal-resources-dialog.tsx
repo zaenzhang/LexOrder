@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { CaseLibraryDialog } from "./case-library-dialog";
 import { ResearchSourcesSection } from "./research-sources-section";
 import { StatuteLibrarySection } from "./statute-library-section";
 import { lexorderSettingsCopy } from "./settings-copy";
@@ -30,6 +31,10 @@ export function LegalResourcesDialog({ client, entry, workspaceId }: {
         <DialogDescription>按当前资料地区浏览已有来源、法规、文书格式及核引覆盖。官方 MCP 从集成管理。</DialogDescription>
       </DialogHeader>
       {open && <div className="space-y-6">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border p-4">
+          <p className="me-auto text-sm">{t("lexorder.cases.entry")}</p>
+          <CaseLibraryDialog client={client} />
+        </div>
         <ResearchSourcesSection client={client} workspaceId={workspaceId} />
         <details className="space-y-4 rounded-lg border p-4">
           <summary className="cursor-pointer text-sm font-medium">法规库高级设置</summary>
