@@ -15,7 +15,7 @@ import { publishRegisteredEngineProjects } from "../project-engine-registration.
 import { workspaceIdForPath } from "../workspaces.js";
 import { markdownData, markdownWithData, parseWikiPage, resolveWikiLinks } from "./markdown.js";
 import { createWikiStarterFiles } from "./templates.js";
-import { legalResearchWikiFiles } from "./legal-research-template.js";
+import { legalResearchWikiFiles, researchWikiTemplateLanguage } from "./legal-research-template.js";
 import { wikiSuggestionContent } from "./suggestion-schema.js";
 import { WikiGraphIndex } from "./graph.js";
 import { patchWikiProperties, type WikiPropertiesPatch } from "./properties.js";
@@ -206,7 +206,8 @@ export class WikiStore {
   }
   /** Release migration, also used for first-run installs. A durable marker
    * preserves renames, local edits and deliberate removal across restarts. */
-  async ensureLegalResearch(language: "en" | "de", country?: string): Promise<{ wiki: WikiRegistration | null; created: boolean; updated?: boolean }> {
+  async ensureLegalResearch(requestedLanguage: WikiCreateInput["language"], country?: string): Promise<{ wiki: WikiRegistration | null; created: boolean; updated?: boolean }> {
+    const language = researchWikiTemplateLanguage(requestedLanguage);
     if (this.config.readOnly) throw new ApiError(403, "read_only", "This server is read-only.");
     return serial(`${this.path}:legal-research`, async () => {
       const items = await this.list(), deleted = await this.deleted(), db = await this.db();
@@ -314,7 +315,7 @@ export class WikiStore {
       }
       await this.saveRegistrations([...items, wiki]);
       if (!seed && purpose === "legal-research") {
-        db.run("INSERT OR REPLACE INTO wiki_research_structure(wiki,version,language,country) VALUES(?,3,?,?)", [wiki.id, input.language ?? "en", input.country && input.country !== "OTHER" ? input.country : null]);
+        db.run("INSERT OR REPLACE INTO wiki_research_structure(wiki,version,language,country) VALUES(?,3,?,?)", [wiki.id, researchWikiTemplateLanguage(input.language), input.country && input.country !== "OTHER" ? input.country : null]);
       }
       await this.registerWorkspace(wiki, true);
       await publishRegisteredEngineProjects(this.config);

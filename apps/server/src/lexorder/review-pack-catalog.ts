@@ -1,3 +1,4 @@
+import { MAINLAND_JURISDICTION } from "./mainland.js";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { valid } from "semver";
@@ -7,7 +8,7 @@ import { ApiError } from "../errors.js";
 import { jurisdictionProvider } from "./jurisdiction-provider.js";
 
 export async function loadReviewPacks(directory?: string): Promise<LexorderReviewPack[]> {
-  const root = directory ?? jurisdictionProvider.resourcePath(await jurisdictionProvider.forSelection(["cn-mainland"]), "reviewPacks");
+  const root = directory ?? jurisdictionProvider.resourcePath(await jurisdictionProvider.forSelection([MAINLAND_JURISDICTION]), "reviewPacks");
   const entries = await readdir(root, { withFileTypes: true });
   const files = entries.filter(entry => entry.isFile() && entry.name.endsWith(".json")).map(entry => entry.name).sort();
   if (!files.length) throw new ApiError(500, "lexorder_review_packs_empty", "找不到随附的 Lexorder 中文问题集。");
@@ -25,8 +26,7 @@ export function reviewPackLibraryInput(pack: LexorderReviewPack) {
   const latest = pack.reviewHistory.at(-1);
   return SaveReviewLibrarySchema.parse({
     kind: "set", name: pack.title, description: `${pack.description}\n草稿 · 法域档案 ${pack.jurisdictionVersion}`,
-    // Keep the native transport language; the original's actual language is a catalog field/tag.
-    language: "en", tags: [pack.language, pack.jurisdiction, "lexorder@" + pack.version],
+    language: pack.language, tags: [pack.language, pack.jurisdiction, "lexorder@" + pack.version],
     applicability: { kind: "jurisdictions", codes: [pack.jurisdiction] },
     applicabilityStatement: `随包原件 ${pack.id}@${pack.version} 声明 ${pack.jurisdiction}；法域档案 ${pack.jurisdictionVersion}；草稿，待专业复核。${latest ? ` ${latest.date}：${latest.notes}` : ""}`,
     columns: pack.columns.map(column => ({

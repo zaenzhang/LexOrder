@@ -1,11 +1,7 @@
 import { z } from "zod";
+import { LegalJurisdictionSchema, type LegalJurisdiction } from "./lexorder-jurisdictions.generated.js";
 
-// Recording a forum does not imply that a calculator or source collection covers it.
-export const LegalJurisdictionSchema = z.enum([
-  "cn-mainland", "cn-hk", "DE", "GB-EW", "GB-SCT", "GB-NIR", "GB", "EU",
-  "FR", "JP", "SG", "US", "US-FED", "US-CA", "US-NY", "US-DE",
-]);
-export type LegalJurisdiction = z.infer<typeof LegalJurisdictionSchema>;
+export { LegalJurisdictionSchema, LEGAL_JURISDICTION_CODES, type LegalJurisdiction } from "./lexorder-jurisdictions.generated.js";
 export const DEFAULT_LEGAL_JURISDICTION: LegalJurisdiction = "cn-mainland";
 
 // `forum` keeps its existing jurisdiction meaning; the institution is a separate selection.

@@ -1,3 +1,4 @@
+import { MAINLAND_JURISDICTION } from "./mainland.js";
 import { isAbsolute, join } from "node:path";
 import { z } from "zod";
 import type { ServerConfig } from "../types.js";
@@ -46,7 +47,7 @@ async function readIndex(directory: string, external: boolean) {
 
 /** Discovery reads the bundled index without altering the user's external query library. */
 export async function readBundledStatuteIndex(directory?: string) {
-  const path = directory ?? jurisdictionProvider.resources(await jurisdictionProvider.forSelection(["cn-mainland"]), "statutes")[0].path;
+  const path = directory ?? jurisdictionProvider.resources(await jurisdictionProvider.forSelection([MAINLAND_JURISDICTION]), "statutes")[0].path;
   return readIndex(path, false);
 }
 
@@ -59,7 +60,7 @@ type LookupResult =
 export async function lookupStatute(
   config: ServerConfig, { law, article, asOf }: z.infer<typeof StatuteLookupSchema>, scope?: JurisdictionResolution,
 ): Promise<LookupResult> {
-  const resolved = scope ? await jurisdictionProvider.withUserStatutes(scope, config) : await jurisdictionProvider.forSelection(["cn-mainland"], false, config);
+  const resolved = scope ? await jurisdictionProvider.withUserStatutes(scope, config) : await jurisdictionProvider.forSelection([], true, config);
   const libraries = jurisdictionProvider.resources(resolved, "statutes");
   if (!libraries.length) return { status: "unavailable", law, jurisdictions: resolved.jurisdictions,
     message: "当前法域尚无已安装的法规原文库，请选择已授权的检索来源核对。" };

@@ -1,3 +1,4 @@
+import { MAINLAND_JURISDICTION } from "../mainland.js";
 export type StatuteSource = {
   id: string;
   title: string;
@@ -16,7 +17,7 @@ export const statuteSources: readonly StatuteSource[] = [{
   repositoryApi: "https://api.github.com/repos/LawRefBook/Laws",
   branch: "master",
   downloadUrl: "https://codeload.github.com/LawRefBook/Laws/tar.gz/refs/heads/master",
-  jurisdiction: "cn-mainland",
+  jurisdiction: MAINLAND_JURISDICTION,
   categories: [
     "宪法", "宪法相关法", "民法典", "民法商法", "行政法", "经济法", "社会法", "刑法",
     "诉讼与非诉讼程序法", "行政法规", "部门规章", "司法解释", "法律解释", "生态环境法",

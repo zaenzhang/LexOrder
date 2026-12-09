@@ -403,3 +403,12 @@ A 核对七项上游设置的名称、顺序及操作。模型下载源、数据
 | 案件法域在预览后、候选登记前或任务等待期间被修改 | 已保存回执、草稿、报告和登记时区可追溯；过时的写入能识别版本变化并提示复核，同一重试不新增第二条日历或重复帮助样例。 |
 
 可从现有案件存储、多法域核引、Agent 日历、项目模板和 WPS 宿主测试补足上述场景，再用合成案件做安装包验收。只跑类型检查无法观察两个入口是否选择同一计算器，也无法确认旧回执及个人副本有没有被覆盖。[案件存储测试](../../../apps/server/src/lexorder/legal-context-store.test.ts) · [核引测试](../../../apps/server/src/lexorder/cite-check/multi-jurisdiction.test.ts) · [Agent 日历测试](../../../apps/server/src/opencode-plugins/legalwork-calendar-tools.test.ts) · [模板测试](../../../apps/server/src/project-templates.e2e.test.ts) · [WPS 宿主测试](../../../apps/app/tests/wps-addin-host.test.ts)
+
+
+## LW-REVIEW-7 · 2026-12-09 收敛
+
+法域代码以 `apps/server/resources/lexorder/jurisdictions/index.json` 为唯一来源，通过 `scripts/gen-jurisdiction-codes.mjs` 生成 `packages/types/src/lexorder-jurisdictions.generated.ts`；案件 schema、资料适用性和多法域选择共用 19 项。单独生成可运行 `node scripts/gen-jurisdiction-codes.mjs`；现有 `pnpm docs:generate` 和服务端 typecheck 的生成资源步骤也会生成或检查同步。新增 AT、INT、INT-ECHR 只补齐已有登记项的选择和显示，不声明有新增法规、文书或期限执行器。
+
+通用法规查询和无案参考资料从 Provider 枚举已登记资源；案件期限、核引、文书仍使用案件上下文。大陆专用条文格式、计算器、中文资源和境内转录目的地的固定标识统一在 `apps/server/src/lexorder/mainland.ts`。核引原文/语法资源和资源目录的档案标识改读注册档案。没有把其他法域改套大陆计算，也没有实施 LW-REVIEW-3 的 11 项默认联动。
+
+中文内容请求贯通客户端、共享类型和服务端：六份已有中文审查包保留真实 `zh-Hans`，没有中文原件的上游问题保留实际英文或德文；Wiki 起步模板目前没有中文原件，按实际可用模板回退英文并记录真实语言。没有新增实质中文资料或许可、确认限制。本项由主代理集成；子代理分别实施共享枚举生成和中文内容链路。依用户要求只运行 App/Server typecheck，未运行任何测试、构建或运行验收。后续审查与修复由 Claude 接手。

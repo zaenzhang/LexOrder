@@ -69,7 +69,9 @@ export function registerReviewRoutes(options: {
   route("DELETE", "/settings", (_ctx, workspace) => reviews.resetDefaults(workspace));
   route("GET", "/library", async ctx => {
     const query = (ctx.url.searchParams.get("query") ?? "").toLocaleLowerCase();
-    const entries = await library.list(ctx.url.searchParams.get("language") === "de" ? "de" : "en");
+    const requestedLanguage = ctx.url.searchParams.get("language");
+    const language = requestedLanguage === "de" || requestedLanguage === "zh-Hans" ? requestedLanguage : "en";
+    const entries = await library.list(language);
     return { entries: entries.filter(entry => `${entry.name} ${entry.description} ${entry.tags.join(" ")} ${entry.columns.map(column => column.question).join(" ")}`.toLocaleLowerCase().includes(query)) };
   });
   route("POST", "/library", async ctx => library.save(await body(ctx)));
