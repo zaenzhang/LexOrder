@@ -72,6 +72,8 @@ export type CitationSummary = {
   decision: keyof typeof citeDecision | null; source: Material | null; hasClaimedPin: boolean;
   statuteSourceKind?: "bundled" | "community" | "verified";
   statuteEffectiveFromBasis?: "stated" | "publication";
+  /** Resolved law title and article label, for the case library's cited-statute filter. */
+  statuteLaw?: string; statuteArticle?: string;
   sourceKind: CiteIdentity["kind"] | null; sourceUrl: string | null; lookupNote: string | null;
   extraction?: CiteEntry["extraction"]; assignedSource?: CiteEntry["assignedSource"];
   formFindings?: { code: string; label: string }[];

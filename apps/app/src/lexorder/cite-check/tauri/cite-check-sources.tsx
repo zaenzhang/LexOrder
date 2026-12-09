@@ -1,7 +1,8 @@
 import { StatuteSourceBadge } from "../../statute-source-badge";
+import { RelatedCasesLink } from "../../case-library-dialog";
 import { ct } from "./copy";
 // Directly ported from archive/codex/tauri-archive-20261126 desktop/Lexorder-Goose-Desktop/lexorder/workbench/features/casework/cite-check-sources.tsx; host imports adapted.
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { ArrowUpRightIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { GallerySelect } from "@/lexorder/tauri-workbench/gallery-select"
@@ -9,7 +10,7 @@ import { UnderstudyStatus } from "@/lexorder/tauri-workbench/understudy"
 import { citeLocation, citeLookup, readingLocation, type CitationSummary } from "./cite-check-types"
 import type { Material } from "./personal"
 import { useWorkbenchLanguage, type WorkbenchTranslate } from "./language"
-import { useCiteWorkspaceActive } from "./case-scope"
+import { CiteServerClientContext, useCiteWorkspaceActive } from "./case-scope"
 import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion"
 
 function sourceCaption(url: URL, t: WorkbenchTranslate) {
@@ -58,6 +59,7 @@ function SourceCard({ group, marks, materials, canEdit, targeted, onRead, onOpen
   motionIndex: number
 }) {
   const active = useCiteWorkspaceActive()
+  const client = useContext(CiteServerClientContext)
   const { t, language } = useWorkbenchLanguage()
   const [pendingFile, setPendingFile] = useState<string | null>()
   const [showAllPlaces, setShowAllPlaces] = useState(false)
@@ -112,6 +114,9 @@ function SourceCard({ group, marks, materials, canEdit, targeted, onRead, onOpen
     <h3>{group.label}</h3>
     {[...new Set(group.citations.flatMap(row => row.statuteSourceKind ? [row.statuteSourceKind] : []))].map(kind => <StatuteSourceBadge key={kind} kind={kind}
       effectiveFromBasis={group.citations.some(row => row.statuteEffectiveFromBasis === "publication") ? "publication" : undefined} />)}
+    {client && [...new Map(group.citations.flatMap(row => row.statuteLaw && row.statuteArticle
+      ? [[row.statuteLaw + " " + row.statuteArticle, { law: row.statuteLaw, article: row.statuteArticle }] as const] : [])).values()]
+      .map(statute => <RelatedCasesLink key={statute.law + statute.article} client={client} {...statute} />)}
     <div className="cite-source-meta">
       <div aria-label={t("Citation locations", "文书引用位置")} className="cite-source-references">
         {placed.length ? (showAllPlaces ? placed : placed.slice(0, 12)).map(({ row, location }) => <button className="cite-source-reference" type="button" key={row.id}
