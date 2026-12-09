@@ -90,7 +90,9 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
   });
   const exportJob = jobs.data;
   const progress = exportJob?.status === "running" ? exportJob.progress : null;
-  const busy = operation !== null || refreshing || exportJob?.status === "queued" || exportJob?.status === "running";
+  const processing = operation !== null || exportJob?.status === "queued" || exportJob?.status === "running";
+  const busy = processing || refreshing;
+  const refreshFieldClassName = refreshing && !processing ? "disabled:bg-background disabled:opacity-100" : undefined;
   const dirty = hasChanges(state);
   useEffect(() => {
     setState(current => {
@@ -238,7 +240,7 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
         onClick={() => setSection("claims")}>主张与证据</Button>
     </div>
     <div role="tabpanel" id={sectionId + "-catalog"} aria-labelledby={sectionId + "-catalog-tab"} hidden={section !== "catalog"}>
-    <form ref={form} className="space-y-5" onSubmit={event => { event.preventDefault(); void save(); }}>
+    <form ref={form} className="space-y-5" aria-busy={busy} onSubmit={event => { event.preventDefault(); void save(); }}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">{t("lexorder.evidence.saved_revision", { revision: state.savedList.revision })}
           {dirty ? ` · ${t("lexorder.evidence.unsaved")}` : ""}</p>
@@ -291,10 +293,10 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
                   onClick={() => { setState(current => ({ ...current, items: current.items.filter(value => value.id !== item.id) })); setNotice(null); }}><X /></Button>
               </div>
               <fieldset disabled={busy} className="grid min-w-0 gap-3 sm:grid-cols-2">
-                <Label className="grid gap-2">{t("lexorder.evidence.name")}<Input required maxLength={500} value={item.name} onChange={event => updateItem(item.id, { name: event.target.value })} /></Label>
-                <Label className="grid gap-2">{t("lexorder.evidence.source")}<Input maxLength={2000} value={item.source} onChange={event => updateItem(item.id, { source: event.target.value })} /></Label>
-                <Label className="grid gap-2 sm:col-span-2">{t("lexorder.evidence.purpose")}<Textarea maxLength={12000} value={item.purpose} onChange={event => updateItem(item.id, { purpose: event.target.value })} /></Label>
-                <Label className="grid gap-2">{t("lexorder.evidence.group")}<Input maxLength={500} value={item.group} onChange={event => updateItem(item.id, { group: event.target.value })} /></Label>
+                <Label className="grid gap-2">{t("lexorder.evidence.name")}<Input className={refreshFieldClassName} required maxLength={500} value={item.name} onChange={event => updateItem(item.id, { name: event.target.value })} /></Label>
+                <Label className="grid gap-2">{t("lexorder.evidence.source")}<Input className={refreshFieldClassName} maxLength={2000} value={item.source} onChange={event => updateItem(item.id, { source: event.target.value })} /></Label>
+                <Label className="grid gap-2 sm:col-span-2">{t("lexorder.evidence.purpose")}<Textarea className={refreshFieldClassName} maxLength={12000} value={item.purpose} onChange={event => updateItem(item.id, { purpose: event.target.value })} /></Label>
+                <Label className="grid gap-2">{t("lexorder.evidence.group")}<Input className={refreshFieldClassName} maxLength={500} value={item.group} onChange={event => updateItem(item.id, { group: event.target.value })} /></Label>
                 <Label className="grid gap-2">{t("lexorder.evidence.original")}
                   <Select value={item.isOriginal === null ? "unknown" : item.isOriginal ? "original" : "copy"}
                     items={[{ value: "unknown", label: t("lexorder.evidence.original_unknown") }, { value: "original", label: t("lexorder.evidence.original_document") }, { value: "copy", label: t("lexorder.evidence.original_copy") }]}
