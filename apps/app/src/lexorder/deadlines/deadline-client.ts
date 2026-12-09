@@ -3,6 +3,7 @@ import { calendarClientScope } from "@/react-app/domains/calendar/calendar-cache
 import { queryOptions } from "@tanstack/react-query";
 import { CaseDatesSchema, DateCandidateSchema, RegisterDeadlineResultSchema } from "@legalwork/types/lexorder-dates";
 import { z } from "zod";
+import { t } from "@/i18n";
 
 function deadlinePath(workspaceId: string) {
   return `/workspace/${encodeURIComponent(workspaceId)}/deadline/candidates`;
@@ -33,8 +34,32 @@ export async function recalculateDeadlineCandidate(client: LegalworkServerClient
   return result;
 }
 
+export const deadlineServiceMethodSchema = z.enum(["electronic", "personal", "mail", "public-notice", "other"]);
+export type DeadlineServiceMethod = z.infer<typeof deadlineServiceMethodSchema>;
+
+export type ManualDeadlineInput = {
+  ruleId: string;
+  triggerDate: string;
+  options: {
+    serviceMethod: DeadlineServiceMethod;
+    electronicServiceConfirmed?: boolean;
+  };
+};
+
+export async function calculateDeadlineCandidate(client: LegalworkServerClient, workspaceId: string, facts: ManualDeadlineInput) {
+  const result = RecalculateDeadlineResultSchema.parse(await client.lexorder(`/workspace/${encodeURIComponent(workspaceId)}/deadline/calculate`, {
+    method: "POST", body: facts,
+  }));
+  if (result.status === "calculated" && result.candidate.workspaceId !== workspaceId) {
+    throw new Error(t("lexorder.deadline.manual_wrong_matter"));
+  }
+  return result;
+}
+
 export async function getDeadlineRules(client: LegalworkServerClient, signal?: AbortSignal) {
-  return z.object({ rules: z.array(z.object({ id: z.string(), name: z.string() })) }).parse(await client.lexorder("/deadline/rules", { signal }));
+  return z.object({ rules: z.array(z.object({
+    id: z.string(), name: z.string(), trigger: z.string().optional(),
+  })) }).parse(await client.lexorder("/deadline/rules", { signal }));
 }
 
 export function deadlineLegalContextKey(client: LegalworkServerClient, workspaceId: string) {

@@ -246,6 +246,11 @@
       "source": "apps/app/src/lexorder/evidence/claim-evidence-panel.tsx"
     },
     {
+      "id": "lexorder-manual-deadline",
+      "guide": "03-deadlines.md",
+      "source": "apps/app/src/lexorder/deadlines/manual-deadline-form.tsx"
+    },
+    {
       "id": "lexorder-deadlines",
       "guide": "lexorder-mainland.md",
       "source": "apps/app/src/lexorder/deadlines/deadline-candidates-panel.tsx"
