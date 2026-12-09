@@ -37,6 +37,7 @@ const de = {
   "lexorder.jurisdiction.unset": "Gerichtsstand nicht festgelegt",
   "lexorder.statutes_effective_unstated": "Effective date not stated; ordered by publication date",
   "lexorder.statutes_source_skipped": "{count} files are not article-structured and were skipped",
+  "lexorder.deadline.manual_electronic_consent": "The party has agreed to electronic service",
   "lexorder.common_region.add_template": "Vorlage für Zivil- und Handelssachen auf dem chinesischen Festland hinzufügen und wählen",
   "lexorder.default_jurisdiction": "Häufige Bearbeitungsregion",
   "lexorder.default_jurisdiction_description": "Legt den vorgeschlagenen Materialumfang außerhalb einer Akte fest.",

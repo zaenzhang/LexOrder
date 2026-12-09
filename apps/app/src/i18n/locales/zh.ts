@@ -176,6 +176,7 @@ export default {
   "lexorder.deadline.manual_date": "起算日期",
   "lexorder.deadline.manual_service": "送达方式",
   "lexorder.deadline.manual_electronic_date": "填写按送达凭证确定的有效送达日期。",
+  "lexorder.deadline.manual_electronic_consent": "当事人已确认同意电子送达",
   "lexorder.deadline.manual_busy": "正在计算…",
   "lexorder.deadline.manual_success": "已计算并加入候选期限。",
   "lexorder.deadline.manual_failed": "期限计算未完成",

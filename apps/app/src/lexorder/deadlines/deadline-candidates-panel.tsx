@@ -181,10 +181,11 @@ function DeadlineRow({ title, due, candidate, calculation, review, action, child
   </li>;
 }
 
-export function DeadlineCandidatesPanel({ client, workspaceId, active, onOpenSms }: CaseProps & { active: boolean; onOpenSms?: OpenSms }) {
+export function DeadlineCandidatesPanel({ client, workspaceId, active, onOpenSms, manualRequest }: CaseProps & { active: boolean; onOpenSms?: OpenSms; manualRequest?: number }) {
   const queryClient = useQueryClient();
   const manualId = useId();
   const [manualOpen, setManualOpen] = useState(false);
+  useEffect(() => { if (manualRequest) setManualOpen(true); }, [manualRequest]);
   const refreshCalendar = useCalendarRefresh();
   const contextKey = deadlineLegalContextKey(client, workspaceId);
   const query = useQuery({ ...caseDeadlineQuery(client, workspaceId), refetchInterval: active ? 60_000 : false });
