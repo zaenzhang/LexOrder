@@ -46,7 +46,7 @@ Calculated and imported dates can show **Needs review**. Inspect the source and 
 
 ## Reminders, history and conflicts
 
-Reminders notify you; they do not file a document or execute a workflow. Local reminders can work offline while the runtime is running. Shared reminder delivery depends on the firm's service; desktop notifications arrive while the desktop is running or after it reconnects. This calendar does not promise reminder emails or mobile push notifications. Check OS notification permissions as well as the entry's reminders.
+Reminders notify you; they do not file a document or execute a workflow. A deadline registered from a calculation carries the rule's reminders, for example 7, 3 and 1 day before; the entry shows one **Reminder** chip for each. Change a chip to move that reminder, or choose **No reminder** on it to remove only that one. Local reminders can work offline while the runtime is running. Shared reminder delivery depends on the firm's service; desktop notifications arrive while the desktop is running or after it reconnects. This calendar does not promise reminder emails or mobile push notifications. Check OS notification permissions as well as the entry's reminders.
 
 Open the entry's history to inspect revisions. If two computers edit the same record, resolve the reported conflict rather than assuming the last date you typed replaced the other version. Deleted entries have restore controls. Removing an attachment from an entry removes its link, not the source project file.
 

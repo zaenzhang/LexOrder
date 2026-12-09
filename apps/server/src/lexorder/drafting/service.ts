@@ -90,9 +90,12 @@ const partyFieldRoles = {
 } satisfies Record<string, MatterFacts["parties"][number]["role"]>;
 
 function matterPrefill(template: DraftTemplate, matter: MatterFacts, arbitrationInstitution = "") {
+  // A court's case number is not an arbitration case number, and court documents write the year in full-width brackets.
+  const arbitral = arbitrationInstitution !== "" || matter.procedureType?.endsWith("-arbitration") === true;
   const candidates: DraftValues = {
     cause: matter.cause,
-    caseNumber: matter.caseNumber,
+    caseNumber: template.id.startsWith("arbitration-") ? arbitral ? matter.caseNumber : ""
+      : matter.caseNumber.replace(/^\((\d{4})\)/u, "（$1）"),
     court: template.kind === "civil-appeal" ? "" : matter.court,
     lawyer: matter.lawyer,
     arbitrationInstitution,

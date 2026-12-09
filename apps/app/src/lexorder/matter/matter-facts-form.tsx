@@ -117,7 +117,7 @@ function MatterFactsEditor({ initial, client, workspaceId, close, active }: Case
       if (JSON.stringify(parties) !== JSON.stringify(initial.parties)) patch.parties = parties;
       if (Object.keys(patch).length) await putMatterFacts(client, workspaceId, patch);
     },
-    onSuccess: close,
+    onSuccess: () => { toast.success(t("lexorder.facts_saved")); close(); },
     onError: error => toast.error(t("lexorder.facts_save_error"), { description: error.message }),
   });
   const addParty = () => {
@@ -152,7 +152,8 @@ function MatterFactsEditor({ initial, client, workspaceId, close, active }: Case
           </SelectContent>
         </Select>
       </Label>}
-      {factFields.map(field => <Label className="grid gap-2" key={field}>{t("lexorder.facts." + field)}
+      {factFields.map(field => <Label className="grid gap-2" key={field}>{t("lexorder.facts." + field
+        + ((field === "caseNumber" || field === "court") && values.procedureType?.endsWith("-arbitration") ? "_arbitration" : ""))}
         <Input type={field === "receivedDate" ? "date" : "text"} value={values[field] ?? ""} maxLength={500} disabled={submit.isPending}
           list={lookups && (field === "court" || field === "cause") ? lookupId + "-" + field : undefined}
           onChange={event => setValues(current => ({ ...current, [field]: event.target.value }))} />

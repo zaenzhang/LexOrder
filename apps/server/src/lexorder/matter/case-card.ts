@@ -30,7 +30,8 @@ function cell(value: string | null | undefined): string {
   if (!value?.trim()) return "未填写";
   return value.replace(/[\u0000-\u001f\u007f]+/g, " ")
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/[\\`*_{}\[\]()#+.!|~]/g, "\\$&");
+    // Backslashed brackets would be read as formulas, so a case number such as (2026) keeps its brackets as entities.
+    .replace(/[\\`*_{}#+.!|~]/g, "\\$&").replace(/[()[\]]/g, bracket => `&#${bracket.charCodeAt(0)};`);
 }
 
 function lawList(values: readonly string[]): string {
