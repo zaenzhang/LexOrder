@@ -8,7 +8,7 @@ import {
 } from "@legalwork/types/lexorder-jurisdiction-profile";
 import { DEADLINE_CODE } from "../calendar/calculator-code.js";
 import { DEADLINE_SKILLS } from "../calendar/deadline-rules.js";
-import { deadlineSkillInstructions, ensureDeadlineSkills, freshlyInstalledDeadlineSkills } from "../calendar/skills.js";
+import { deadlineSkillInstructions, ensureDeadlineSkills } from "../calendar/skills.js";
 import { ApiError } from "../errors.js";
 import { withFileWriteLock } from "../file-write-lock.js";
 import { readPluginFolder } from "../plugin-imports.js";
@@ -59,13 +59,23 @@ async function managedItems(jurisdiction: string): Promise<Item[]> {
   }));
 }
 
+function filesDigest(files: Iterable<readonly [string, Uint8Array | string]>): string {
+  const hash = createHash("sha256");
+  for (const [path, bytes] of [...files].sort(([a], [b]) => a.localeCompare(b))) hash.update(path + "\0").update(bytes).update("\0");
+  return hash.digest("hex");
+}
+
 async function directoryDigest(root: string): Promise<string | null> {
   if (!await exists(root)) return null;
-  const hash = createHash("sha256");
-  for (const [path, file] of [...await readPluginFolder(root)].sort(([a], [b]) => a.localeCompare(b))) {
-    hash.update(path + "\0").update(file.bytes).update("\0");
-  }
-  return hash.digest("hex");
+  return filesDigest([...await readPluginFolder(root)].map(([path, file]) => [path, file.bytes] as const));
+}
+
+/** The digest of what showSkill installs: the upstream generated deadline skill or the shipped folder. */
+async function originalSkillDigest(name: string): Promise<string | null> {
+  const deadline = DEADLINE_SKILLS.find(skill => skill.name === name);
+  if (deadline) return filesDigest([["SKILL.md", deadlineSkillInstructions(deadline)], ["calculate.mjs", DEADLINE_CODE]]);
+  const source = (await bundledSkillDirectories()).find(entry => entry.name === name);
+  return source ? directoryDigest(source.directory) : null;
 }
 
 async function moveDirectory(from: string, to: string) {
@@ -115,7 +125,8 @@ const packInstalled = (state: PackState | undefined) => state !== undefined && s
 
 /**
  * Bring the skill library and review packs in line with the owner's effective jurisdiction.
- * Only resources recorded as auto-* are installed, hidden or shown; user choices and unrecorded resources stay as they are.
+ * Only resources recorded as auto-* are installed, hidden or shown; user choices and unrecorded resources stay as they are,
+ * except an unrecorded skill identical to its shipped original, which is adopted as auto-enabled.
  * A failure is logged and kept for the settings page; it never fails the caller.
  */
 export async function alignJurisdictionActivation(config: ServerConfig): Promise<void> {
@@ -149,7 +160,11 @@ export async function alignJurisdictionActivation(config: ServerConfig): Promise
           continue;
         }
         const present = await exists(skillDir(id));
-        if (!stored.resources[key] && present && freshlyInstalledDeadlineSkills.has(id)) await set(kind, id, "auto-enabled", await directoryDigest(skillDir(id)));
+        // An unrecorded skill identical to its shipped original is managed as installed automatically; any difference keeps it the user's.
+        if (!stored.resources[key] && present) {
+          const digest = await directoryDigest(skillDir(id));
+          if (digest !== null && digest === await originalSkillDigest(id)) await set(kind, id, "auto-enabled", digest);
+        }
         const record = stored.resources[key];
         // A deleted, edited or manually reinstalled skill is the user's from then on.
         if (record?.state === "auto-enabled" && !present) { await set(kind, id, "user-hidden"); continue; }
