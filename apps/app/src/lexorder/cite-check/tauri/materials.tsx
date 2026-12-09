@@ -15,11 +15,12 @@ import type { HostMaterial } from "./requests";
 import type { Anchor, Material } from "./personal";
 
 type Mark = { id: string; page: number | null; paragraph?: number; text: string; label: string; decided?: boolean; parts?: { page: number | null; text: string }[] };
-export function OriginalFile({ id, name, fill = false, focus, onHide, review, onAnchor, beforeOpen }: {
+export function OriginalFile({ id, name, fill = false, focus, onHide, review, onAnchor, beforeOpen, returnFocusTargetId }: {
   id: string; name: string; pdf?: boolean; fill?: boolean; previewRequest?: number; onHide?: () => void;
   focus?: { page?: number | null; text?: string | null }; review?: { marks: Mark[]; activeId?: string; reveal?: number; onOpen: (ids: string[], from: "ruler" | "words") => void };
   onAnchor?: (anchor: Anchor, text: string) => void;
   beforeOpen?: () => void;
+  returnFocusTargetId?: string;
 }) {
   const api = useCaseRequests(), { t } = useWorkbenchLanguage();
   const workspaceActive = useCiteWorkspaceActive();
@@ -55,7 +56,7 @@ export function OriginalFile({ id, name, fill = false, focus, onHide, review, on
     node?.scrollIntoView({ block: "center" }); node?.focus({ preventScroll: true });
   }, [workspaceActive, review?.activeId, review?.reveal, material]);
   async function open() {
-    try { setError(""); await api.openOriginal(id, focus, openId, beforeOpen); } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)); }
+    try { setError(""); await api.openOriginal(id, focus, returnFocusTargetId ?? openId, beforeOpen); } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)); }
   }
   if (!fill) return <div className="space-y-1"><Button id={openId} size="sm" variant="outline" onClick={() => void open()}>{t("Open retained original", "打开留存原件", "Archiviertes Original öffnen")}</Button>{error && <p role="alert" className="text-xs text-destructive">{error}</p>}</div>;
   return <section className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label={name}>
@@ -86,10 +87,10 @@ export function OriginalFile({ id, name, fill = false, focus, onHide, review, on
     </div>
   </section>;
 }
-export function CaseMaterialReader({ material, onClose, onAnchor }: { matterId: string; material: Material; onClose: () => void; onAnchor?: (anchor: Anchor, text: string) => void }) {
+export function CaseMaterialReader({ material, onClose, onAnchor, returnFocusTargetId }: { matterId: string; material: Material; onClose: () => void; onAnchor?: (anchor: Anchor, text: string) => void; returnFocusTargetId?: string }) {
   const { t } = useWorkbenchLanguage();
   const active = useCiteWorkspaceActive();
   return <Dialog open={active} onOpenChange={open => { if (active && !open) onClose(); }}><UnderstudyDialogContent keepMounted finalFocus={active ? undefined : false} className="flex h-[85dvh] max-h-[85dvh] min-w-0 flex-col overflow-hidden sm:max-w-4xl">
     <DialogTitle>{material.name}</DialogTitle><DialogDescription className="sr-only">{t("Read the retained original and choose an exact passage.", "对照留存原件并选定逐字片段。", "Archiviertes Original lesen und eine genaue Textstelle wählen.")}</DialogDescription>
-    <OriginalFile id={material.id} name={material.name} fill onAnchor={onAnchor} beforeOpen={onClose} /></UnderstudyDialogContent></Dialog>;
+    <OriginalFile id={material.id} name={material.name} fill onAnchor={onAnchor} beforeOpen={onClose} returnFocusTargetId={returnFocusTargetId} /></UnderstudyDialogContent></Dialog>;
 }

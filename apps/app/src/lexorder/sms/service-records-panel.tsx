@@ -8,6 +8,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/componen
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion";
 import { Textarea } from "@/components/ui/textarea";
 import type { ExpressTrackingResult, ServiceMethod, ServiceRecord, ServiceRecordInput, ServiceRecordPatch } from "../../../../../packages/types/src/lexorder-service";
 import { formatP6Date, P6Error, P6Loading, P6Notes, p6QueryKey, P6Sources, p6Text } from "../p6-ui";
@@ -30,6 +31,8 @@ function ServiceEditor({ client, workspaceId, initial, onSaved, onCancel, active
   const methodId = useId();
   const [documentName, setDocumentName] = useState(initial?.documentName ?? "");
   const [method, setMethod] = useState<ServiceMethod>(initial?.method ?? "electronic");
+  const [methodOpen, setMethodOpen] = useState(false);
+  useEffect(() => { if (!active) setMethodOpen(false); }, [active]);
   const [serviceDate, setServiceDate] = useState(initial?.serviceDate ?? "");
   const [signedDate, setSignedDate] = useState(initial?.signedDate ?? "");
   const [trackingNumber, setTrackingNumber] = useState(initial?.trackingNumber ?? "");
@@ -67,9 +70,10 @@ function ServiceEditor({ client, workspaceId, initial, onSaved, onCancel, active
       </Label>
       <div className="space-y-2">
         <Label htmlFor={methodId}>{p6Text("lexorder.p6.service.method")}</Label>
-        <Select items={items} value={method} onValueChange={value => { if (value) setMethod(value); }} disabled={save.isPending}>
+        <Select items={items} value={method} onValueChange={value => { if (value) setMethod(value); }} disabled={save.isPending}
+          open={active && methodOpen} onOpenChange={open => { if (active) setMethodOpen(open); }}>
           <SelectTrigger id={methodId} className="w-full"><SelectValue /></SelectTrigger>
-          <SelectContent>
+          <SelectContent finalFocus={active ? undefined : false}>
             {items.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
           </SelectContent>
         </Select>
@@ -239,7 +243,7 @@ function RecordsPanel({ client, workspaceId, initialRecordId, active }: CaseProp
         <Plus />{p6Text("lexorder.p6.service.new")}
       </Button></CardAction>
     </CardHeader>
-    <CardContent className="space-y-3">
+    <CardContent {...surfaceMotionGroup} className="space-y-3">
       {editing && <ServiceEditor client={client} workspaceId={workspaceId} initial={editing === "new" ? undefined : editing} active={active}
         key={editing === "new" ? editing : editing.id}
         onCancel={closeEditor} onSaved={() => {
@@ -251,7 +255,7 @@ function RecordsPanel({ client, workspaceId, initialRecordId, active }: CaseProp
       {records.isSuccess && initialRecordId && !visible.length && <p role="status">{p6Text("lexorder.p6.service.source_missing")}</p>}
       {records.isSuccess && (!records.data.records.length && !initialRecordId
         ? <p className="text-sm text-[var(--lw-text-secondary)]">{p6Text("lexorder.p6.service.empty")}</p>
-        : visible.map(record => <div key={record.id} ref={record.id === initialRecordId ? sourceRecord : undefined}
+        : visible.map((record, index) => <div key={record.id} {...surfaceMotionItem(index)} ref={record.id === initialRecordId ? sourceRecord : undefined}
           tabIndex={record.id === initialRecordId ? -1 : undefined} data-service-record-source={record.id === initialRecordId ? "true" : undefined}>
           <RecordCard client={client} workspaceId={workspaceId} record={record}
           editing={editing !== null} onEdit={trigger => {

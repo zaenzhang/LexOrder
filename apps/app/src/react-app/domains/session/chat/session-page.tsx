@@ -1267,6 +1267,7 @@ export function SessionPage(props: SessionPageProps) {
     props.legalworkServerClient && props.runtimeWorkspaceId ? <ProjectDashboards client={props.legalworkServerClient} workspaceId={props.runtimeWorkspaceId} onOpen={view => { openTab(workspaceScope, viewPanelTab(props.legalworkServerClient!.baseUrl, { owner: view.owner, viewId: view.id }, view.title)); if (!timeWorkspaceActive) navigate(workspaceSessionRoute(props.selectedWorkspaceId) + "?view=workspace"); }} /> : <p className="p-6">{t("projects.connecting")}</p>
   ) : view === "reviews" ? (
     props.legalworkServerClient && props.runtimeWorkspaceId ? <ProjectReviews
+      active={active}
       overview={inWorkspace}
       localNavigation={!inWorkspace}
       renderOpenInWorkspace={!inWorkspace && active && reviewTabActionTarget

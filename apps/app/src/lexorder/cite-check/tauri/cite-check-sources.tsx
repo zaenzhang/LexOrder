@@ -9,6 +9,7 @@ import { citeLocation, citeLookup, readingLocation, type CitationSummary } from 
 import type { Material } from "./personal"
 import { useWorkbenchLanguage, type WorkbenchTranslate } from "./language"
 import { useCiteWorkspaceActive } from "./case-scope"
+import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion"
 
 function sourceCaption(url: URL, t: WorkbenchTranslate) {
   if (url.hostname === "www.law.cornell.edu" && url.pathname.startsWith("/uscode/text/")) {
@@ -50,9 +51,10 @@ type SourceGroup = { label: string; citations: CitationSummary[] }
 type BindGroup = (rows: CitationSummary[], file: Material | null, label: string) => void
 type CitationPage = { page: number | null; start: number }
 
-function SourceCard({ group, marks, materials, canEdit, targeted, onRead, onOpen, onEdit, onBind }: {
+function SourceCard({ group, marks, materials, canEdit, targeted, onRead, onOpen, onEdit, onBind, motionIndex }: {
   group: SourceGroup; marks: ReadonlyMap<string, CitationPage>; materials: Material[]; canEdit: boolean; targeted: boolean
-  onRead(file: Material): void; onOpen(id: string): void; onEdit(id: string, documentId: string | null): void; onBind?: BindGroup
+  onRead(file: Material, focusTargetId: string): void; onOpen(id: string): void; onEdit(id: string, documentId: string | null): void; onBind?: BindGroup
+  motionIndex: number
 }) {
   const active = useCiteWorkspaceActive()
   const { t, language } = useWorkbenchLanguage()
@@ -104,7 +106,7 @@ function SourceCard({ group, marks, materials, canEdit, targeted, onRead, onOpen
     ...[...available.values()].filter(file => group.citations.some(row => row.manuscript.id !== file.id))
       .map(file => ({ value: file.id, label: file.name + " · V" + file.version })),
   ]
-  return <li ref={card} tabIndex={targeted ? -1 : undefined} data-cite-source-target={targeted || undefined}
+  return <li ref={card} {...surfaceMotionItem(motionIndex)} tabIndex={targeted ? -1 : undefined} data-cite-source-target={targeted || undefined}
     className="cite-source-card data-[cite-source-target]:bg-accent data-[cite-source-target]:shadow-[inset_2px_0_var(--ring)]">
     <h3>{group.label}</h3>
     <div className="cite-source-meta">
@@ -143,14 +145,14 @@ function SourceCard({ group, marks, materials, canEdit, targeted, onRead, onOpen
       </Button>)}
       <Button size="sm" variant="ghost" onClick={() => setPendingFile(undefined)}>{ct("取消")}</Button>
     </div>}
-    {files.map(file => <Button key={file.id} size="sm" variant="link" className="justify-self-start px-0"
-      onClick={() => onRead(file)}>{t("Open original", "查看原件")}{files.length > 1 && " · " + file.name + " · V" + file.version}</Button>)}
+    {files.map(file => <Button key={file.id} id={"cite-source-original-" + group.citations[0].id + "-" + file.id} size="sm" variant="link" className="justify-self-start px-0"
+      onClick={event => onRead(file, event.currentTarget.id)}>{t("Open original", "查看原件")}{files.length > 1 && " · " + file.name + " · V" + file.version}</Button>)}
   </li>
 }
 
 export function CiteSources({ rows, marks, materials, canEdit, targetCitationId, onRead, onOpen, onEdit, onBind }: {
   rows: CitationSummary[]; marks: ReadonlyMap<string, CitationPage>; materials: Material[]; canEdit: boolean; targetCitationId?: string
-  onRead(file: Material): void; onOpen(id: string): void; onEdit(id: string, documentId: string | null): void; onBind?: BindGroup
+  onRead(file: Material, focusTargetId: string): void; onOpen(id: string): void; onEdit(id: string, documentId: string | null): void; onBind?: BindGroup
 }) {
   const { t } = useWorkbenchLanguage()
   const groups = new Map<string, SourceGroup>()
@@ -167,8 +169,8 @@ export function CiteSources({ rows, marks, materials, canEdit, targetCitationId,
   }
 
   const listed = [...groups].filter(([, group]) => group.citations.some(row => row.needsSource !== false || row.source || row.sourceUrl || row.assignedSource))
-  return listed.length ? <ul className="cite-source-list" aria-label={t("Sources and citations", "法源与文书引用")}>
-    {listed.map(([key, group]) => <SourceCard key={key} group={group} marks={marks} materials={materials} canEdit={canEdit}
+  return listed.length ? <ul {...surfaceMotionGroup} className="cite-source-list" aria-label={t("Sources and citations", "法源与文书引用")}>
+    {listed.map(([key, group], index) => <SourceCard key={key} motionIndex={index} group={group} marks={marks} materials={materials} canEdit={canEdit}
       targeted={group.citations.some(row => row.id === targetCitationId)}
       onRead={onRead} onOpen={onOpen} onEdit={onEdit} onBind={onBind} />)}
   </ul> : <p className="text-muted-foreground">{t("No sources have been registered for this view.", "当前范围暂无已登记的法源。")}</p>

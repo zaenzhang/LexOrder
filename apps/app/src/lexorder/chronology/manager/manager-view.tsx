@@ -4,6 +4,7 @@ import type { CardSpread } from "./data"
 import { useMemo, useRef, useState, type ReactNode } from "react"
 import { FileTextIcon, ListPlusIcon, PlusIcon, ScanTextIcon, SearchIcon } from "lucide-react"
 import { useWorkbenchLanguage } from "./language"
+import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { UnderstudyStatus } from "@/lexorder/tauri-workbench/understudy"
@@ -245,8 +246,8 @@ export function ChronologyManagerPage({ active = true, caseTitle, primary, views
     {main && <Section id="chronology-timelines" title={t("Timelines", "时间线")}
       tip={t("Counts on each card use the same basis as the list it opens: rejected events are left out.", "卡片上的件数与点进去的列表同口径：不含已驳回的事件。")} actions={<Segmented<Sort> label={t("Sort", "排序")} value={sort} onChange={setSort}
       options={[["recent", t("Recently opened", "最近打开")], ["review", t("Most to review", "待审多的")]]} />}>
-      <div className="workbench-rise grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3" data-testid="chronology-cards">
-        {cards.map(card => <article key={card.id} data-card={card.view ? "topic" : "primary"} className={surface("md", "workbench-lift grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-1.5 hover:border-(--border-strong)")}>
+      <div {...surfaceMotionGroup} className="workbench-rise grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3" data-testid="chronology-cards">
+        {cards.map((card, index) => <article key={card.id} {...surfaceMotionItem(index)} data-card={card.view ? "topic" : "primary"} className={surface("md", "workbench-lift grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-1.5 hover:border-(--border-strong)")}>
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1"><button type="button" onClick={() => on.open(target(card))} title={card.name} className="!min-h-0 block max-w-full truncate text-left text-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-ring">
               <span data-original>{card.name}</span></button></div>
@@ -268,7 +269,7 @@ export function ChronologyManagerPage({ active = true, caseTitle, primary, views
             {card.view && on.editTopic && <Button size="xs" variant="ghost" onClick={() => on.editTopic!(card.view!)}>{t("Edit", "配置")}</Button>}
           </div>
         </article>)}
-        {views && on.newTopic && <button type="button" onClick={on.newTopic} disabled={busy}
+        {views && on.newTopic && <button type="button" {...surfaceMotionItem(cards.length)} onClick={on.newTopic} disabled={busy}
           className="grid min-h-24 place-items-center rounded-(--radius-lg) border border-dashed border-border text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
           <span className="inline-flex items-center gap-1.5"><PlusIcon className="size-4" aria-hidden />{t("New topic", "新建专题")}</span></button>}
       </div>
@@ -276,11 +277,11 @@ export function ChronologyManagerPage({ active = true, caseTitle, primary, views
 
     {main && older.length > 0 && <Section id="chronology-older" title={t("Earlier chronologies", "以前建的时间线")}
       tip={t("Kept with their links and open items. Archive one once its open items are handled; archiving can be undone.", "保留原链接和未结事项。处理完可以归档，归档可以撤销。")}>
-      <ul className={surface("none", "divide-y divide-border overflow-hidden")}>
-        {older.map(item => {
+      <ul {...surfaceMotionGroup} className={surface("none", "divide-y divide-border overflow-hidden")}>
+        {older.map((item, index) => {
           const archived = primary.archivedChronologyIds.includes(item.chronologyId)
           const open = primary.unresolvedCounts[item.chronologyId] ?? 0
-          return <li key={item.chronologyId} className="flex flex-wrap items-center gap-3 px-4 py-2.5" data-older={item.chronologyId}>
+          return <li key={item.chronologyId} {...surfaceMotionItem(index)} className="flex flex-wrap items-center gap-3 px-4 py-2.5" data-older={item.chronologyId}>
             <button type="button" onClick={() => on.open({ chronologyId: item.chronologyId })} className="!min-h-0 min-w-0 flex-1 truncate text-left text-sm font-medium hover:underline">
               <span data-original>{item.title}</span></button>
             {archived && <UnderstudyStatus>{key("chronology.archived", "Archived", "已归档")}</UnderstudyStatus>}
@@ -314,8 +315,8 @@ export function ChronologyManagerPage({ active = true, caseTitle, primary, views
               <th className="px-3 py-2 text-right font-normal">{t("Events", "事件")}</th>
               <th className="px-4 py-2" />
             </tr></thead>
-            <tbody className="divide-y divide-border">
-              {rows.map(row => <MaterialRow key={materialKey(row.material)} row={row} busy={busy} canRead
+            <tbody {...surfaceMotionGroup} className="divide-y divide-border">
+              {rows.map((row, index) => <MaterialRow key={materialKey(row.material)} order={index} row={row} busy={busy} canRead
                 phase={phaseOf(row)} on={{ ...on, scope: on.scope && ((item, included) => { scope(item, included); return Promise.resolve(true) }) }} />)}
               {!rows.length && <tr><td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">{needle ? t("No material matches", "没有符合的材料") : t("No materials in this group", "这一组没有材料")}</td></tr>}
             </tbody>
@@ -329,8 +330,8 @@ export function ChronologyManagerPage({ active = true, caseTitle, primary, views
       actions={!canAck && <NotEnabled />}>
       <span hidden data-refreshing={reviewsRefreshing || undefined} />
       {reviewsStatus}
-      {recheck.length > 0 && <ul className={surface("none", "workbench-rise divide-y divide-border overflow-hidden")} data-testid="chronology-recheck-list">
-        {recheck.map(item => <li key={item.flag + item.eventId + item.materialVersionId + (item.comparisonDigest ?? "")} data-flag={item.flag} className="grid grid-cols-[5rem_7rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2.5">
+      {recheck.length > 0 && <ul {...surfaceMotionGroup} className={surface("none", "workbench-rise divide-y divide-border overflow-hidden")} data-testid="chronology-recheck-list">
+        {recheck.map((item, index) => <li key={item.flag + item.eventId + item.materialVersionId + (item.comparisonDigest ?? "")} {...surfaceMotionItem(index)} data-flag={item.flag} className="grid grid-cols-[5rem_7rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2.5">
           <div className="contents">
             <span><UnderstudyStatus tone={item.flag === "possible_conflict" ? "danger" : item.flag === "possible_duplicate" ? "warning" : "info"}>{flagLabel(item.flag)}</UnderstudyStatus></span>
             <span className="tabular-nums text-sm text-muted-foreground">{item.date || t("No date", "无日期")}</span>
@@ -358,7 +359,7 @@ function sourcePlace(source: ReviewSource, t: (en: string, zh: string) => string
   return parts.filter(Boolean).join(t(",", ""))
 }
 
-function MaterialRow({ row, phase, busy, canRead, on }: { row: ManagerMaterial; phase: MaterialPhase; busy: boolean; canRead: boolean; on: ManagerActions }) {
+function MaterialRow({ row, phase, busy, canRead, on, order }: { row: ManagerMaterial; phase: MaterialPhase; busy: boolean; canRead: boolean; on: ManagerActions; order: number }) {
   const { t, language } = useWorkbenchLanguage()
   const label = (state: string, en: string, zh: string) => engineMessageText(state, toMessageLocale(language)) ?? t(en, zh)
   const done = progress(row)
@@ -373,7 +374,7 @@ function MaterialRow({ row, phase, busy, canRead, on }: { row: ManagerMaterial; 
   else status = { text: label("chronology.readState." + row.readState, row.readState, row.readState),
     tone: row.readState === "read" ? "success" : row.readState === "unread" ? "info" : "warning" }
   const read = canRead && on.read && (phase === "todo" && row.readState !== "needs_ocr" || row.inclusion === "included" && row.readState === "skipped_notice")
-  return <tr className={row.inclusion === "excluded" || row.inclusion === "superseded" ? "text-muted-foreground" : undefined} data-material={row.material.materialId}>
+  return <tr {...surfaceMotionItem(order)} className={row.inclusion === "excluded" || row.inclusion === "superseded" ? "text-muted-foreground" : undefined} data-material={row.material.materialId}>
     <td className="max-w-0 px-4 py-2"><span className="flex min-w-0 items-center gap-2"><span data-original className="min-w-0 truncate" title={row.name}>{row.name}</span>
       {row.usageNotice && <UsageRestricted notice={row.usageNotice} />}</span>
       {row.reason && row.inclusion === "excluded" && <span className="block truncate text-meta text-muted-foreground">{row.reason}</span>}</td>

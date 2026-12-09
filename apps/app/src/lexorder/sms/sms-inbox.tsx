@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { currentLocale, t } from "@/i18n";
+import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion";
 import { calendarValueDay } from "@/react-app/domains/calendar/calendar-format";
 import { formatP6Date, P6Error, P6Loading, P6Notes, p6QueryKey, P6SourceLink, P6Sources, p6Text } from "../p6-ui";
 import { assignSms, getSmsInbox, parseSms, registerSms, reviewSms, type ParsedCourtSms, type SmsCandidate, type SmsMessage } from "./client";
@@ -77,27 +78,30 @@ function SmsRegisterButton({ client, candidateId, workspaceId, disabled, onRegis
   </div>;
 }
 
-function CaseSelection({ client, message, onAssigned, onConfirmed }: {
+function CaseSelection({ client, message, onAssigned, onConfirm, active }: {
   client: LegalworkServerClient;
   message: SmsMessage;
   onAssigned: (messages: SmsMessage[]) => void;
-  onConfirmed?: (message: SmsMessage) => void;
+  onConfirm?: () => (message: SmsMessage) => void;
+  active: boolean;
 }) {
   const selectId = useId();
   const c = assignmentCopy[currentLocale()];
   const [selected, setSelected] = useState<string | null>(message.match.workspaceId ?? null);
+  const [selectOpen, setSelectOpen] = useState(false);
+  useEffect(() => { if (!active) setSelectOpen(false); }, [active]);
   const matters = useQuery({
     queryKey: p6QueryKey(client, "sms-matters"),
     queryFn: () => client.listWorkspaces(), retry: false,
   });
   const assign = useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async ({ id }: { id: string; confirmed?: (message: SmsMessage) => void }) => {
       const data = await assignSms(client, message.sms.sourceId, id);
       const confirmed = data.messages.find(item => item.sms.sourceId === message.sms.sourceId && item.workspaceId === id);
       if (!confirmed) throw new Error(c.confirmFailed);
       return { data, confirmed };
     },
-    onSuccess: ({ data, confirmed }) => { onAssigned(data.messages); onConfirmed?.(confirmed); },
+    onSuccess: ({ data, confirmed }, request) => { onAssigned(data.messages); request.confirmed?.(confirmed); },
   });
   const choices = new Map(message.match.candidates.map(item => [item.workspaceId, item]));
   for (const matter of matters.data?.items ?? []) {
@@ -113,15 +117,16 @@ function CaseSelection({ client, message, onAssigned, onConfirmed }: {
     {suggested ? <p className="text-sm text-muted-foreground">{c.suggested} · {suggested.name}{suggested.caseNumber ? " · " + suggested.caseNumber : ""}</p> : <p className="text-sm text-muted-foreground">{c.chooseFirst}</p>}
     <Label htmlFor={selectId}>{p6Text("lexorder.p6.sms.choose_case")}</Label>
     <div className="flex flex-wrap gap-2">
-      <Select items={prospects} value={selected} onValueChange={setSelected} disabled={assign.isPending}>
+      <Select items={prospects} value={selected} onValueChange={setSelected} disabled={assign.isPending}
+        open={active && selectOpen} onOpenChange={open => { if (active) setSelectOpen(open); }}>
         <SelectTrigger id={selectId} className="max-w-full"><SelectValue placeholder={p6Text("lexorder.p6.sms.choose_case")} /></SelectTrigger>
-        <SelectContent>
+        <SelectContent finalFocus={active ? undefined : false}>
           {prospects.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
         </SelectContent>
       </Select>
       <Button size="sm" type="button" disabled={!selected || assign.isPending}
-        onClick={() => { if (selected) assign.mutate(selected); }}>
-        {assign.isPending ? p6Text("lexorder.p6.sms.assigning") : onConfirmed ? c.confirm : p6Text("lexorder.p6.sms.assign")}
+        onClick={() => { if (selected) assign.mutate({ id: selected, confirmed: onConfirm?.() }); }}>
+        {assign.isPending ? p6Text("lexorder.p6.sms.assigning") : onConfirm ? c.confirm : p6Text("lexorder.p6.sms.assign")}
       </Button>
     </div>
     {matters.isPending && <P6Loading>{t("common.loading")}</P6Loading>}
@@ -196,11 +201,10 @@ function SmsMessageCard({ client, message, currentWorkspaceId, onAssigned, onReg
   const c = assignmentCopy[currentLocale()];
   const [assistantOpen, setAssistantOpen] = useState(false);
   const assistantGeneration = useRef(0);
-  const generation = assistantGeneration.current;
   const visibility = useRef(visible);
   visibility.current = visible;
   useEffect(() => {
-    if (!visible) { assistantGeneration.current++; setAssistantOpen(false); }
+    if (!visible) assistantGeneration.current++;
     return () => { assistantGeneration.current++; };
   }, [visible]);
   const changeAssistantOpen = (open: boolean) => { assistantGeneration.current++; setAssistantOpen(open); };
@@ -244,7 +248,7 @@ function SmsMessageCard({ client, message, currentWorkspaceId, onAssigned, onReg
         ? <p className="break-words text-[var(--lw-text-secondary)]">
           {p6Text("lexorder.p6.sms.chosen_case")}{assignedCase?.name ? " · " + assignedCase.name : ""}
         </p>
-        : <CaseSelection client={client} message={message} onAssigned={onAssigned} />}
+        : <CaseSelection client={client} message={message} onAssigned={onAssigned} active={visible} />}
       {message.candidates.length > 0 && <ul className="space-y-2">
         {message.candidates.map(candidate => <CandidateCard client={client} candidate={candidate} smsId={sms.sourceId} key={candidate.id} onRegistered={onRegistered} onOpenCalendar={onOpenCalendar} />)}
       </ul>}
@@ -255,17 +259,20 @@ function SmsMessageCard({ client, message, currentWorkspaceId, onAssigned, onReg
       </details>
       {sms.needsAssistant && onAskAssistant && (message.workspaceId && message.workspaceId === currentWorkspaceId
         ? <Button type="button" size="sm" variant="outline" onClick={() => openAssistant(message)}>{p6Text("lexorder.p6.sms.open_assistant")}</Button>
-        : <Dialog open={visible && assistantOpen} onOpenChange={changeAssistantOpen}>
+        : <Dialog open={visible && assistantOpen} onOpenChange={open => { if (visible) changeAssistantOpen(open); }}>
           <DialogTrigger render={<Button type="button" size="sm" variant="outline">{p6Text("lexorder.p6.sms.open_assistant")}</Button>} />
-          <DialogContent finalFocus={visible ? undefined : false} className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-lg">
+          <DialogContent keepMounted={assistantOpen} finalFocus={visible ? undefined : false} className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-lg">
             <DialogHeader><DialogTitle>{c.title}</DialogTitle><DialogDescription>{c.description}</DialogDescription></DialogHeader>
             {message.workspaceId ? <div className="space-y-3">
               <p className="font-medium">{p6Text("lexorder.p6.sms.chosen_case")} · {assignedCase?.name ?? message.workspaceId}</p>
               <p className="text-sm text-muted-foreground">{c.assigned}</p>
               <Button onClick={() => { changeAssistantOpen(false); openAssistant(message); }}>{c.confirm}</Button>
-            </div> : <CaseSelection key={sms.sourceId + "/assistant/" + generation} client={client} message={message} onAssigned={onAssigned} onConfirmed={confirmed => {
-              if (!visibility.current || generation !== assistantGeneration.current) return;
-              changeAssistantOpen(false); openAssistant(confirmed);
+            </div> : <CaseSelection client={client} message={message} onAssigned={onAssigned} active={visible} onConfirm={() => {
+              const generation = assistantGeneration.current;
+              return confirmed => {
+                if (!visibility.current || generation !== assistantGeneration.current) return;
+                changeAssistantOpen(false); openAssistant(confirmed);
+              };
             }} />}
             <DialogFooter><Button variant="outline" onClick={() => changeAssistantOpen(false)}>{t("common.cancel")}</Button></DialogFooter>
           </DialogContent>
@@ -339,7 +346,7 @@ export function SmsInbox({ client, workspaceId, onAskAssistant, onOpenCalendar, 
     if (!visible || !inbox.data || (!initialSmsId && !initialCandidateId)) return;
     smsFocusTarget(root.current, initialSmsId, initialCandidateId)?.focus({ preventScroll: true });
   }, [visible, inbox.data, initialSmsId, initialCandidateId]);
-  const renderMessage = (message: SmsMessage) => <div key={message.sms.sourceId} data-sms-record={message.sms.sourceId} tabIndex={-1}>
+  const renderMessage = (message: SmsMessage, index: number) => <div key={message.sms.sourceId} {...surfaceMotionItem(index)} data-sms-record={message.sms.sourceId} tabIndex={-1}>
     <SmsMessageCard client={client} message={message} currentWorkspaceId={workspaceId}
       onAssigned={onAssigned} onRegistered={onRegistered} onAskAssistant={onAskAssistant} onOpenCalendar={onOpenCalendar} visible={visible} />
   </div>;
@@ -357,11 +364,11 @@ export function SmsInbox({ client, workspaceId, onAskAssistant, onOpenCalendar, 
       </Button>
       {parse.isError && <P6Error title={p6Text("lexorder.p6.sms.parse_failed")} error={parse.error} />}
     </form>
-    {active.length > 0 && <section className="space-y-2">
+    {active.length > 0 && <section {...surfaceMotionGroup} className="space-y-2">
       <h2 className="font-heading text-base font-medium">{p6Text("lexorder.p6.sms.results")}</h2>
       {withUniqueCandidates.slice(0, active.length).map(renderMessage)}
     </section>}
-    <details className="space-y-2">
+    <details {...surfaceMotionGroup} className="space-y-2">
       <summary className="cursor-pointer font-medium">{p6Text("lexorder.p6.sms.inbox")}</summary>
       {inbox.isPending && <P6Loading>{p6Text("lexorder.p6.sms.inbox_loading")}</P6Loading>}
       {inbox.isError && <P6Error title={p6Text("lexorder.p6.sms.inbox_failed")} error={inbox.error} retry={() => void inbox.refetch()} />}

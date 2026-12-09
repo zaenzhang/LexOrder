@@ -1,17 +1,17 @@
-import { useState } from "react";
 import { Expand, FileText } from "lucide-react";
 import type { ReviewCell } from "@legalwork/types/reviews";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { ReviewError, ReviewStatus, ReviewProbabilities, reviewAnswerProbability, reviewCellError, reviewAnswer, reviewResultReason } from "./review-ui";
+import { useReviewPopupState, ReviewPopoverContent } from "./review-active";
 
 /** Keep the grid compact; inspecting an answer does not resize its row. */
 export function ReviewCellPreview({ cell, label, excluded = false, onDetails }: {
   cell: ReviewCell; label: string; excluded?: boolean; onDetails: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const { active, open, setOpen } = useReviewPopupState();
   const result = cell.result;
   const answer = result ? reviewAnswer(result) : null;
   const probability = result ? reviewAnswerProbability(result) : null;
@@ -27,7 +27,7 @@ export function ReviewCellPreview({ cell, label, excluded = false, onDetails }: 
         </span>
       </> : excluded ? <span className="text-muted-foreground">{t("review.not_run")}</span> : <ReviewStatus status={cell.status} />}
     </PopoverTrigger>
-    <PopoverContent align="start" sideOffset={-2} className="w-80 gap-3 p-3">
+    <ReviewPopoverContent align="start" sideOffset={-2} className="w-80 gap-3 p-3">
       <PopoverTitle className="sr-only">{label}</PopoverTitle>
       <div className="max-h-64 space-y-3 overflow-auto text-sm leading-relaxed">
         {excluded && <p className="text-xs text-muted-foreground">{t("review.jev_excluded_reason")}</p>}
@@ -36,7 +36,7 @@ export function ReviewCellPreview({ cell, label, excluded = false, onDetails }: 
         {!excluded && <ReviewError error={reviewCellError(cell)} />}
         {result?.decision && <div className="border-t pt-3"><ReviewProbabilities result={result} /></div>}
       </div>
-      <div className="flex justify-end border-t pt-2"><Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => { setOpen(false); onDetails(); }}><Expand className="size-3.5" />{t("review.see_details")}</Button></div>
-    </PopoverContent>
+      <div className="flex justify-end border-t pt-2"><Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => { if (!active) return; setOpen(false); onDetails(); }}><Expand className="size-3.5" />{t("review.see_details")}</Button></div>
+    </ReviewPopoverContent>
   </Popover>;
 }

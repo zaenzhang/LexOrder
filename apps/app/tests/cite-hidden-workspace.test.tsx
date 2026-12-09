@@ -30,11 +30,13 @@ const { setLocale } = await import("../src/i18n");
 const { createLegalworkServerClient } = await import("../src/app/lib/legalwork-server");
 const { DocumentPane } = await import("../src/react-app/domains/session/panel/document-pane");
 const { CaseCiteCheck } = await import("../src/lexorder/cite-check/tauri/cite-check");
+const { CiteSources } = await import("../src/lexorder/cite-check/tauri/cite-check-sources");
 const { CiteCheckEditor } = await import("../src/lexorder/cite-check/tauri/cite-check-editor");
 const { CiteSourceBinding } = await import("../src/lexorder/cite-check/tauri/cite-source-binding");
 const { CiteGooseBatch } = await import("../src/lexorder/cite-check/tauri/cite-goose-batch");
 const { CiteManuscriptIntake } = await import("../src/lexorder/cite-check/tauri/cite-manuscript-intake");
 const { CaseMaterialReader } = await import("../src/lexorder/cite-check/tauri/materials");
+const { FixedMaterialSelection } = await import("../src/lexorder/cite-check/tauri/fixed-material-selection");
 const { createCitationRequests } = await import("../src/lexorder/cite-check/tauri/requests");
 const { CitationRequestsContext, CiteWorkspaceActiveContext } = await import("../src/lexorder/cite-check/tauri/case-scope");
 const { LeaveGate } = await import("../src/lexorder/cite-check/tauri/leave-gate");
@@ -48,6 +50,7 @@ const reportId = "10000000-0000-4000-8000-000000000001";
 const rowId = "20000000-0000-4000-8000-000000000001";
 const workspaceId = "synthetic-matter", sessionId = "synthetic-session";
 const material: Material = { id: reportId, name: "合成文书.txt", version: 1, isLatest: true, mimeType: "text/plain" };
+const sourceMaterial: Material = { ...material, id: "30000000-0000-4000-8000-000000000001", name: "合成法源.txt" };
 const row: CitationSummary = {
   id: rowId, revision: 1, manuscript: material, authority: "《合成法》第一条", needsRecheck: false,
   lookup: "NOT_FOUND", quote: "NOT_QUOTED", pin: "UNCHECKED", support: "UNREVIEWED", decision: "PENDING", source: null,
@@ -76,7 +79,7 @@ async function fill(control: HTMLInputElement | HTMLTextAreaElement, value: stri
   if (!setter) throw new Error("Missing native input setter");
   await act(async () => { setter.call(control, value); control.dispatchEvent(new Event("input", { bubbles: true })); await settle(); });
 }
-async function fixture(content: (active: boolean) => ReactNode) {
+async function fixture(content: (active: boolean) => ReactNode, source = false) {
   setLocale("zh");
   const writes: string[] = [];
   const fetch = spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
@@ -84,14 +87,19 @@ async function fixture(content: (active: boolean) => ReactNode) {
     if (init?.method && init.method !== "GET") { writes.push(url.pathname); throw new Error("No write was requested in this lifecycle test"); }
     if (url.pathname.endsWith("/tauri/history")) return Response.json({ records: [{ document: material, citations: 1, toReview: 1, decided: 0, unchecked: 1, updatedAt: null }], canWrite: true });
     if (url.pathname.endsWith("/research")) return Response.json({ documentId: "a".repeat(64), reportId, sources: [], reviews: [], revisions: [], lookups: [] });
-    if (url.pathname.endsWith("/tauri")) return Response.json(url.searchParams.has("citation") ? detail : url.searchParams.get("view") === "marks" ? { items: [], truncated: false } : { items: [row], canWrite: true, canConfirm: true, truncated: false });
-    if (url.pathname.endsWith("/tauri/material")) return Response.json({ material, document: { kind: "text", blocks: [] }, items: [] });
+    if (url.pathname.endsWith("/tauri")) return Response.json(url.searchParams.has("citation") ? detail : url.searchParams.get("view") === "marks" ? { items: [], truncated: false } : { items: [source ? { ...row, source: sourceMaterial } : row], canWrite: true, canConfirm: true, truncated: false });
+    if (url.pathname.endsWith("/tauri/material")) {
+      const selected = url.searchParams.get("documentId") === sourceMaterial.id ? sourceMaterial : material;
+      return Response.json({ material: selected, document: { id: "c".repeat(64), title: selected.name, kind: "text", blocks: [], notes: [] }, items: [],
+        ...(source && selected.id === sourceMaterial.id ? { archive: { version: 1, workspaceId, sessionId, reportId, id: sourceMaterial.id, kind: "text", path: ".legalwork/lexorder/cite-check/synthetic-source.txt", sha256: "c".repeat(64), byteLength: 3, createdAt: "2026-12-08T09:00:00.000Z" } } : {}) });
+    }
     if (url.pathname.endsWith("/tauri/exports")) return Response.json([]);
     throw new Error("Unexpected synthetic read: " + url.pathname);
   });
   disposals.push(() => fetch.mockRestore());
   const client = { ...createLegalworkServerClient({ baseUrl: "http://synthetic-hidden-cite.invalid" }), listWorkspaceDirectory: async () => ({ path: "", entries: [], truncated: false }) };
-  const requests = createCitationRequests({ client, workspaceId, sessionId }, {}, reportId);
+  const opened: { path: string; focusTargetId?: string }[] = [];
+  const requests = createCitationRequests({ client, workspaceId, sessionId }, { onOpenSource: (entry, focusTargetId) => opened.push({ path: entry.path, focusTargetId }) }, reportId);
   const gate = new LeaveGate();
   const host = document.createElement("div"), destination = document.createElement("main");
   document.body.append(host, destination);
@@ -102,7 +110,7 @@ async function fixture(content: (active: boolean) => ReactNode) {
   };
   disposals.push(async () => { await act(async () => { root.unmount(); await settle(); }); requests.dispose(); host.remove(); destination.remove(); });
   await render();
-  return { render, destination, gate, writes, async hide() {
+  return { render, destination, gate, writes, opened, async hide() {
     await render(false);
     const other = host.querySelector<HTMLButtonElement>("[data-other-page]"); if (!other) throw new Error("Missing other-page focus target");
     other.focus();
@@ -116,6 +124,8 @@ test("the actual citation detail keeps its unsaved decision and scroll when Docu
   const api = await fixture(active => <CaseCiteCheck matter={{ id: workspaceId, title: "合成案件", internalCode: "" }} initialReportId={reportId} active={active} />);
   const trigger = document.getElementById("cite-row-" + rowId);
   if (!trigger) throw new Error("Missing actual finding row: " + api.destination.textContent);
+  const finding = trigger.closest('li');
+  expect(finding?.hasAttribute('data-surface-motion-item')).toBe(true); expect(finding?.parentElement?.hasAttribute('data-surface-motion-group')).toBe(true);
   await act(async () => { trigger.click(); await settle(); });
   const dialog = popup(), note = dialog.querySelector<HTMLTextAreaElement>('textarea[aria-label="处理理由"]'), body = dialog.querySelector<HTMLElement>(".cite-review-body");
   if (!note || !body) throw new Error("Missing detail review controls");
@@ -123,6 +133,7 @@ test("the actual citation detail keeps its unsaved decision and scroll when Docu
   await api.hide();
   expect(dialog.isConnected).toBe(true); expect(hidden(dialog)).toBe(true); expect(api.writes).toEqual([]);
   await api.render();
+  expect(document.getElementById("cite-row-" + rowId) === trigger).toBe(true);
   expect(popup()).toBe(dialog); expect(note.value).toBe("尚未保存的合成处理理由。"); expect(body.scrollTop).toBe(137);
   expect(api.writes).toEqual([]);
 });
@@ -174,4 +185,69 @@ test("an internal replacement confirmation waits silently while hidden and resum
   if (!cancel) throw new Error("Missing real continue-editing control");
   await act(async () => { cancel.click(); await settle(); });
   expect(await pending).toBe(false); expect(discarded).toBe(0); expect(destination).toBe(0); expect(gate.waiting).toBe(false);
+});
+
+test("opening a source original hands the file viewer a stable Sources return target after the reader closes", async () => {
+  const api = await fixture(active => <CaseCiteCheck matter={{ id: workspaceId, title: "合成案件", internalCode: "" }} initialReportId={reportId} active={active} />, true);
+  const tab = [...api.destination.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(node => node.textContent === "法源");
+  if (!tab) throw new Error("Missing actual Sources tab");
+  await act(async () => { tab.click(); await settle(); });
+  const sourceTrigger = [...api.destination.querySelectorAll<HTMLButtonElement>('.cite-source-list button')].find(node => node.textContent === "查看原件");
+  if (!sourceTrigger) throw new Error("Missing source original action");
+  await act(async () => { sourceTrigger.focus(); sourceTrigger.click(); await settle(); });
+  const reader = popup(), openOriginal = [...reader.querySelectorAll<HTMLButtonElement>('button')].find(node => node.textContent === "查看原件");
+  if (!openOriginal) throw new Error("Missing actual reader original action");
+  await act(async () => { openOriginal.click(); await settle(); });
+  expect(api.opened.length).toBe(1);
+  expect([...document.querySelectorAll<HTMLElement>('[role="dialog"]')].some(node => !hidden(node))).toBe(false);
+  const target = document.getElementById(api.opened[0]?.focusTargetId ?? "");
+  expect(target === sourceTrigger).toBe(true);
+  target?.focus(); expect(document.activeElement === sourceTrigger).toBe(true);
+  expect(tab.getAttribute("aria-selected")).toBe("true"); expect(api.writes).toEqual([]);
+});
+
+test("the fixed-passage picker also returns to its surviving choose-text button after opening the full original", async () => {
+  const api = await fixture(() => <FixedMaterialSelection matterId={workspaceId} materials={[sourceMaterial]} title="法源" initialDocumentId={sourceMaterial.id} onChange={() => {}} />, true);
+  const choose = [...api.destination.querySelectorAll<HTMLButtonElement>('button')].find(node => node.textContent === "选择法源原文");
+  if (!choose) throw new Error("Missing choose source text action");
+  await act(async () => { choose.focus(); choose.click(); await settle(); });
+  const reader = popup(), openOriginal = [...reader.querySelectorAll<HTMLButtonElement>('button')].find(node => node.textContent === "查看原件");
+  if (!openOriginal) throw new Error("Missing picker reader original action");
+  await act(async () => { openOriginal.click(); await settle(); });
+  expect(api.opened.length).toBe(1);
+  const target = document.getElementById(api.opened[0]?.focusTargetId ?? "");
+  expect(target === choose).toBe(true);
+  target?.focus(); expect(document.activeElement === choose).toBe(true); expect(api.writes).toEqual([]);
+});
+
+test("Home-rhythm Sources cards retain the original-action node and its focus when source groups reorder", async () => {
+  const first = { ...row, source: sourceMaterial }, second = { ...row, id: "20000000-0000-4000-8000-000000000002", authority: "《另一合成法》第二条", source: sourceMaterial };
+  let rows = [first, second];
+  const api = await fixture(() => <CiteSources rows={rows} marks={new Map()} materials={[material, sourceMaterial]} canEdit={false} onRead={() => {}} onOpen={() => {}} onEdit={() => {}} />);
+  const list = api.destination.querySelector<HTMLUListElement>('ul[data-surface-motion-group]'); if (!list) throw new Error("Missing animated Sources collection");
+  const cards = [...list.children], trigger = cards[0]?.querySelector<HTMLButtonElement>('button[id^="cite-source-original-"]'); if (!trigger) throw new Error("Missing source original action");
+  expect(cards.map(node => node.getAttribute('style'))).toEqual(["animation-delay: 0ms;", "animation-delay: 75ms;"]);
+  trigger.focus(); rows = [second, first]; await api.render();
+  expect(list.children[1] === cards[0]).toBe(true); expect(list.children[0] === cards[1]).toBe(true);
+  expect(list.children[1]?.querySelector('button[id^="cite-source-original-"]') === trigger).toBe(true); expect(document.activeElement === trigger).toBe(true);
+  expect(api.writes).toEqual([]);
+});
+
+test("Home-rhythm citation history keeps the same report card when its retained pane returns", async () => {
+  const api = await fixture(active => <CaseCiteCheck matter={{ id: workspaceId, title: "合成案件", internalCode: "" }} manuscriptWorkflow active={active} />);
+  const list = api.destination.querySelector<HTMLUListElement>('ul[aria-label="核引历史"]'), card = list?.firstElementChild;
+  if (!list || !card) throw new Error("Missing citation report history");
+  expect(list.hasAttribute('data-surface-motion-group')).toBe(true); expect(card.hasAttribute('data-surface-motion-item')).toBe(true);
+  await api.hide(); await api.render();
+  expect(api.destination.querySelector('ul[aria-label="核引历史"]')?.firstElementChild === card).toBe(true); expect(api.writes).toEqual([]);
+});
+
+test("the citation scope popover stays closed after its retained workspace returns", async () => {
+  const api = await fixture(active => <CaseCiteCheck matter={{ id: workspaceId, title: "合成案件", internalCode: "" }} initialReportId={reportId} active={active} />);
+  const info = api.destination.querySelector<HTMLButtonElement>('button[aria-label="核引范围说明"]'); if (!info) throw new Error("Missing scope explanation trigger");
+  await act(async () => { info.click(); await settle(); });
+  expect([...document.querySelectorAll<HTMLElement>('.cite-info-popover')].some(node => !hidden(node))).toBe(true);
+  await api.hide(); await api.render();
+  expect([...document.querySelectorAll<HTMLElement>('.cite-info-popover')].some(node => !hidden(node))).toBe(false);
+  expect(info.getAttribute('aria-expanded')).toBe('false'); expect(api.writes).toEqual([]);
 });

@@ -1,6 +1,6 @@
 import { ct } from "./copy";
 import { useLeaveGuard } from "./workbench-leave"
-import { useState } from "react"
+import { useId, useState } from "react"
 import { useWorkbenchLanguage } from "./language"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -15,6 +15,7 @@ export function FixedMaterialSelection({ matterId, materials, title, englishTitl
   onChange(value: SelectedPassage | undefined): void; disabled?: boolean; initialDocumentId?: string; onDocumentChange?(): void; maxLength?: number
 }) {
   const { t } = useWorkbenchLanguage()
+  const chooseId = useId()
   const label = englishTitle ? t(englishTitle, title) : title
   const [documentId, setDocumentId] = useState(value?.range.documentId ?? initialDocumentId ?? "")
   const [picking, setPicking] = useState(false)
@@ -36,7 +37,7 @@ export function FixedMaterialSelection({ matterId, materials, title, englishTitl
         {materials.map(item => <option key={item.id} value={item.id}>{item.name} · V{item.version}</option>)}
       </select>
     </label>
-    <Button type="button" variant="outline" size="sm" className="justify-self-start" disabled={disabled || !document}
+    <Button id={chooseId} type="button" variant="outline" size="sm" className="justify-self-start" disabled={disabled || !document}
       onClick={() => setPicking(true)}>{t("Choose " + label + " text", "选择" + label + "原文", label + ": Text auswählen")}</Button>
     {excerpt && <div className="grid gap-2">
       <label className="grid gap-1 text-sm">{t("Select a passage", "从" + label + "选取文字", "Textstelle auswählen")}
@@ -58,7 +59,7 @@ export function FixedMaterialSelection({ matterId, materials, title, englishTitl
     {value && <blockquote aria-label={t("Fixed " + label + " text", label + "固定原文", label + ": festgehaltener Text")} className="max-h-40 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-2 text-sm">
       {value.text}
     </blockquote>}
-    {picking && document && <CaseMaterialReader matterId={matterId} material={document} onClose={() => setPicking(false)}
+    {picking && document && <CaseMaterialReader matterId={matterId} material={document} returnFocusTargetId={chooseId} onClose={() => setPicking(false)}
       onAnchor={(anchor, text) => { setExcerpt({ anchor, text }); setSpan(undefined); setPicking(false) }} />}
   </div>
 }

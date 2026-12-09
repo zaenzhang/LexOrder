@@ -9,9 +9,11 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EvidenceSelect as Select, EvidenceSelectContent as SelectContent } from "./evidence-select";
 import { Textarea } from "@/components/ui/textarea";
 import { t } from "@/i18n";
+import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion";
 import { readCaseToolDocument } from "../case-tools";
 import { downloadEvidenceCatalog, evidenceQueryKey, exportEvidence, getEvidence, getLatestEvidenceExport, putEvidence } from "./evidence-client";
 import { EvidenceFilePicker } from "./evidence-file-picker";
@@ -245,7 +247,7 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
         <p className="text-xs text-muted-foreground">{t("lexorder.evidence.saved_revision", { revision: state.savedList.revision })}
           {dirty ? ` · ${t("lexorder.evidence.unsaved")}` : ""}</p>
         <div className="flex flex-wrap items-center gap-1">
-          <OfficeConvertButton client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} convertOffice={convertOffice} />
+          <OfficeConvertButton client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} convertOffice={convertOffice} active={active && section === "catalog"} />
           <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => {
             setState(current => ({ ...current, sourcesVerified: false }));
             refresh();
@@ -269,10 +271,10 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
       <p className="text-xs text-muted-foreground" id={reorderHelpId}>{t("lexorder.evidence.reorder_help")}</p>
       <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
       {!state.items.length ? <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{t("lexorder.evidence.empty")}</p>
-        : <ol className="space-y-3" aria-label={t("lexorder.evidence.title")}>
+        : <ol {...surfaceMotionGroup} className="space-y-3" aria-label={t("lexorder.evidence.title")}>
           {state.items.map((item, index) => {
             const source = state.sources.find(value => value.id === item.id);
-            return <li key={item.id} className="rounded-xl border p-3"
+            return <li key={item.id} {...surfaceMotionItem(index)} className="rounded-xl border p-3"
               onDragOver={event => { if (draggedId && !busy) { event.preventDefault(); event.dataTransfer.dropEffect = "move"; } }}
               onDrop={event => dropItem(event, index)}>
               <div className="mb-3 flex items-center gap-1">
@@ -298,11 +300,11 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
                 <Label className="grid gap-2 sm:col-span-2">{t("lexorder.evidence.purpose")}<Textarea className={refreshFieldClassName} maxLength={12000} value={item.purpose} onChange={event => updateItem(item.id, { purpose: event.target.value })} /></Label>
                 <Label className="grid gap-2">{t("lexorder.evidence.group")}<Input className={refreshFieldClassName} maxLength={500} value={item.group} onChange={event => updateItem(item.id, { group: event.target.value })} /></Label>
                 <Label className="grid gap-2">{t("lexorder.evidence.original")}
-                  <Select value={item.isOriginal === null ? "unknown" : item.isOriginal ? "original" : "copy"}
+                  <Select active={active && section === "catalog"} value={item.isOriginal === null ? "unknown" : item.isOriginal ? "original" : "copy"}
                     items={[{ value: "unknown", label: t("lexorder.evidence.original_unknown") }, { value: "original", label: t("lexorder.evidence.original_document") }, { value: "copy", label: t("lexorder.evidence.original_copy") }]}
                     onValueChange={value => { if (value === "unknown" || value === "original" || value === "copy") updateItem(item.id, { isOriginal: value === "unknown" ? null : value === "original" }); }}>
                     <SelectTrigger aria-label={t("lexorder.evidence.original")}><SelectValue /></SelectTrigger>
-                    <SelectContent><SelectItem value="unknown">{t("lexorder.evidence.original_unknown")}</SelectItem><SelectItem value="original">{t("lexorder.evidence.original_document")}</SelectItem><SelectItem value="copy">{t("lexorder.evidence.original_copy")}</SelectItem></SelectContent>
+                    <SelectContent active={active && section === "catalog"}><SelectItem value="unknown">{t("lexorder.evidence.original_unknown")}</SelectItem><SelectItem value="original">{t("lexorder.evidence.original_document")}</SelectItem><SelectItem value="copy">{t("lexorder.evidence.original_copy")}</SelectItem></SelectContent>
                   </Select>
                 </Label>
               </fieldset>
@@ -317,11 +319,11 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
         </ol>}
       <div className="flex flex-wrap items-center gap-3">
         <Label>{t("lexorder.evidence.page_position")}</Label>
-        <Select value={state.pageNumberPosition} items={positions} disabled={busy} onValueChange={value => {
+        <Select active={active && section === "catalog"} value={state.pageNumberPosition} items={positions} disabled={busy} onValueChange={value => {
           if (value === "center" || value === "right") { setState(current => ({ ...current, pageNumberPosition: value })); setNotice(null); }
         }}>
           <SelectTrigger aria-label={t("lexorder.evidence.page_position")}><SelectValue /></SelectTrigger>
-          <SelectContent>{positions.map(position => <SelectItem key={position.value} value={position.value}>{position.label}</SelectItem>)}</SelectContent>
+          <SelectContent active={active && section === "catalog"}>{positions.map(position => <SelectItem key={position.value} value={position.value}>{position.label}</SelectItem>)}</SelectContent>
         </Select>
         <Label className="flex items-center gap-2">
           <Checkbox checked={state.includeSeparators} disabled={busy} onCheckedChange={includeSeparators => {
@@ -345,7 +347,7 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
           {excelPath && <Button id={outputId("excel")} type="button" variant="outline" size="sm" onClick={() => openOutput(excelPath, outputId("excel"))}><FileSpreadsheet />打开 Excel 目录</Button>}
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void downloadCatalog("docx")}><Download />下载上次 Word 目录</Button>
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void downloadCatalog("xlsx")}><Download />下载上次 Excel 目录</Button>
-          <EvidenceCatalogStyle key={bundle.exportId} client={client} workspaceId={workspaceId} path={bundle.catalogPath} exportId={bundle.exportId} disabled={busy} onOpenFile={onOpenFile} />
+          <EvidenceCatalogStyle key={bundle.exportId} client={client} workspaceId={workspaceId} path={bundle.catalogPath} exportId={bundle.exportId} disabled={busy} onOpenFile={onOpenFile} active={active && section === "catalog"} />
         </div>
         <p className="break-all text-xs text-muted-foreground">{bundle.pdfPath.split("/").slice(0, -1).join("/")}</p>
       </section>}
@@ -381,7 +383,7 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
       <ClaimEvidencePanel client={client} workspaceId={workspaceId} active={active && section === "claims"}
         evidenceRevision={state.savedList.revision} onOpenFile={onOpenFile} />
     </div>
-    {picker && <EvidenceFilePicker client={client} workspaceId={workspaceId} existingPaths={state.items.map(item => item.path)} onAdd={addFiles} close={() => setPicker(false)} />}
+    {picker && <EvidenceFilePicker client={client} workspaceId={workspaceId} existingPaths={state.items.map(item => item.path)} onAdd={addFiles} close={() => setPicker(false)} active={active && section === "catalog"} />}
   </>;
 }
 

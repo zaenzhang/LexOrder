@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 
 import {
@@ -26,6 +26,8 @@ export type ConfirmModalProps = {
   confirmButtonVariant?: "secondary" | "ghost" | "outline" | "destructive";
   cancelButtonVariant?: "secondary" | "ghost" | "outline" | "destructive";
   pending?: boolean;
+  keepMounted?: boolean;
+  finalFocus?: ComponentProps<typeof AlertDialogContent>["finalFocus"];
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -45,7 +47,7 @@ export function ConfirmModal(props: ConfirmModalProps) {
         if (!open && !props.pending) props.onCancel();
       }}
     >
-      <AlertDialogContent aria-busy={props.pending || undefined}>
+      <AlertDialogContent keepMounted={props.keepMounted} finalFocus={props.finalFocus} aria-busy={props.pending || undefined}>
         <AlertDialogHeader>
           <AlertDialogMedia className={iconTileClass}>
             <AlertTriangle />

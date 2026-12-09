@@ -11,8 +11,9 @@ import { SaveReviewLibrarySchema, reviewLibraryKind, type ReviewColumn, type Rev
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { ReviewDialog as Dialog, ReviewDialogContent as DialogContent, ReviewDropdownMenu as DropdownMenu, ReviewDropdownMenuContent as DropdownMenuContent } from "./review-active";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -23,8 +24,9 @@ import { validReviewOptions } from "./review-options";
 import { ReviewPromptFields } from "./review-prompt-fields";
 
 const emptyColumn = (): ReviewColumn => ({ key: `q_${crypto.randomUUID().slice(0, 8)}`, label: "", question: "", kind: "yes_no", options: [], hint: "" });
-export function ReviewLibraryEditor({ client, workspaceId, entry, kind: requestedKind = "prompt", initialColumnKey, onClose }: {
+export function ReviewLibraryEditor({ client, workspaceId, entry, kind: requestedKind = "prompt", initialColumnKey, onClose, active = true }: {
   client: LegalworkServerClient; workspaceId: string; entry?: ReviewLibraryEntry; kind?: "prompt" | "set"; initialColumnKey?: string; onClose: () => void;
+  active?: boolean;
 }) {
   const id = useId();
   const kind = entry ? reviewLibraryKind(entry) : requestedKind;
@@ -75,14 +77,14 @@ export function ReviewLibraryEditor({ client, workspaceId, entry, kind: requeste
       <ReviewApplicabilityFields id={id} value={declaredScope} statement={applicabilityStatement} disabled={save.isPending} onChange={setApplicability} onStatementChange={setApplicabilityStatement} />
     </CollapsibleContent>
   </Collapsible>;
-  return <Dialog open onOpenChange={open => { if (!open && !save.isPending) onClose(); }}><DialogContent className={cn("flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0", isSet ? "h-[min(760px,calc(100dvh-2rem))] sm:max-w-4xl" : "sm:max-w-xl")}>
+  return <Dialog active={active} open onOpenChange={open => { if (!open && !save.isPending) onClose(); }}><DialogContent className={cn("flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0", isSet ? "h-[min(760px,calc(100dvh-2rem))] sm:max-w-4xl" : "sm:max-w-xl")}>
     <DialogHeader className="shrink-0 px-6 pb-5 pt-6 pr-14">
       <DialogTitle>{t(personal ? isSet ? "review.edit_set" : "review.edit_prompt" : entry ? "review.customize_copy" : isSet ? "review.new_set" : "review.new_prompt")}</DialogTitle>
       {entry && !personal && <DialogDescription>{t("review.copy_body")}</DialogDescription>}
     </DialogHeader>
     {isSet ? <>
       <div className="max-h-[30vh] shrink-0 space-y-2 overflow-y-auto border-b px-6 pb-4">
-        <Field className="gap-1.5"><FieldLabel htmlFor={`${id}-name`}>{t("review.set_name_short")}</FieldLabel><Input id={`${id}-name`} autoFocus value={name} maxLength={180} disabled={save.isPending} onChange={event => setName(event.target.value)} /></Field>
+        <Field className="gap-1.5"><FieldLabel htmlFor={`${id}-name`}>{t("review.set_name_short")}</FieldLabel><Input id={`${id}-name`} autoFocus={active} value={name} maxLength={180} disabled={save.isPending} onChange={event => setName(event.target.value)} /></Field>
         {metadata}
       </div>
       <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
@@ -96,8 +98,8 @@ export function ReviewLibraryEditor({ client, workspaceId, entry, kind: requeste
           {picking ? <div className="space-y-4">
             <Button variant="ghost" size="sm" className="-ml-2" onClick={() => setPicking(false)}><ArrowLeft className="size-4" />{t("review.back_to_prompt")}</Button>
             <h3 className="text-sm font-medium">{t("review.add_existing_prompt")}</h3>
-            <div className="relative"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input autoFocus className="pl-9" aria-label={t("review.search_library")} placeholder={t("review.search_library")} value={search} onChange={event => setSearch(event.target.value)} /></div>
-            <ContentApplicabilityFilter value={libraryScope} onChange={setLibraryScope} items={classified.searchedPrompts.map(reviewPromptScopes)} />
+            <div className="relative"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input autoFocus={active} className="pl-9" aria-label={t("review.search_library")} placeholder={t("review.search_library")} value={search} onChange={event => setSearch(event.target.value)} /></div>
+            <ContentApplicabilityFilter visible={active} value={libraryScope} onChange={setLibraryScope} items={classified.searchedPrompts.map(reviewPromptScopes)} />
             <ReviewError error={library.error} />
             {library.isPending ? <p className="text-sm text-muted-foreground">{t("review.loading")}</p> : !available.length ? <p className="text-sm text-muted-foreground">{t("review.library_empty")}</p> : <div className="divide-y">{available.map(item => <button key={item.id} type="button" disabled={save.isPending || item.entry.source === "bundled"} onClick={() => add({ ...item.column, applicability: reviewPromptScopes(item) })} className="flex w-full items-center gap-4 py-3 text-left transition-colors hover:bg-muted/30"><span className="min-w-0 flex-1"><span className="block text-sm font-medium">{item.column.label}</span><ContentApplicabilityNote value={reviewPromptScopes(item)} />{item.entry.source === "bundled" && <span className="block text-xs text-muted-foreground">{reviewPackInstallHint()}</span>}<span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-muted-foreground">{item.column.question}</span></span><Plus className="size-4 shrink-0 text-muted-foreground" /></button>)}</div>}
           </div> : <>

@@ -257,6 +257,7 @@ export function ChronologyTimeline({
   selectedTypes,
   onType,
   documentLabel,
+  active: visible = true,
 }: {
   events: FactEvent[]
   typeCounts: ReadonlyMap<string, number>
@@ -267,6 +268,7 @@ export function ChronologyTimeline({
   selectedTypes: string[]
   onType: (type: string) => void
   documentLabel: (id: string) => string | undefined
+  active?: boolean
 }) {
   const { locale, t } = useWorkbenchLanguage()
   const language = locale === "zh" ? "zh-CN" : locale
@@ -749,7 +751,7 @@ export function ChronologyTimeline({
                           + (conflict ? t(` · ${conflictCount} date conflicts`, ` · ${conflictCount} 条日期冲突`, ` · ${conflictCount} Datumskonflikte`) : "")
                           + (cluster ? t(". Activate to zoom in or choose an event.", "。点击可放大或选择事件。", ". Zum Vergrößern oder Auswählen aktivieren.") : "")
                         return (
-                          <TimelineMarkTooltip key={event.id} events={mark.events} onSelect={onSelect}>
+                          <TimelineMarkTooltip key={event.id} events={mark.events} onSelect={onSelect} active={visible}>
                             {trigger => <>
                             <TimelineTooltipTrigger
                               id={trigger.id}

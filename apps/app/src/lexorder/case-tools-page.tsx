@@ -12,10 +12,11 @@ import { caseToolWorkspaceFromPath, workspaceViewRoute } from "@/react-app/shell
 import { ControlActionScope } from "@/react-app/shell/control/control-provider";
 import { DocumentPane } from "@/react-app/domains/session/panel/document-pane";
 import { Button } from "@/components/ui/button";
-import { CaseToolWorkspacePage, caseToolRouteInput } from "./case-tool-workspace";
-import { caseToolCardsId, isCaseToolWorkspace, requestCaseTool, sameCaseToolScope, sameCaseToolTarget, setActiveCaseTool, useCaseTools } from "./case-tools";
+import { CaseToolWorkspacePage } from "./case-tool-workspace";
+import { caseToolCardsId, caseToolRouteInput, isCaseToolWorkspace, requestCaseTool, sameCaseToolScope, sameCaseToolTarget, setActiveCaseTool, useCaseTools } from "./case-tools";
 import { finishCaseTool } from "./case-tools-controller";
 import { useWorkbenchLanguage } from "./tauri-workbench/workbench-language";
+import { CaseToolWorkspaceMotion } from "./case-tool-workspace-motion";
 
 export function CaseToolsPage({ client, workspaceId, projectId, projectName, active = true, onAskSmsAssistant }: {
   client: LegalworkServerClient; workspaceId: string; projectId: string;
@@ -50,6 +51,7 @@ export function CaseToolsPage({ client, workspaceId, projectId, projectName, act
   return <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
   {active && !tool && <div className="min-h-0 flex-1 overflow-auto"><main className="lw-project-page-content lw-project-page-top @container min-w-0 space-y-6 pb-8">
     <SectionHeading size="page" title={t("lexorder.case_tools.title")} />
+    <CaseToolWorkspaceMotion active={active} className="space-y-6">
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       <LegalContextBadge client={client} workspaceId={workspaceId} />
       <LegalForumPicker client={client} workspaceId={workspaceId} />
@@ -57,6 +59,7 @@ export function CaseToolsPage({ client, workspaceId, projectId, projectName, act
       <CaseCardButton client={client} workspaceId={workspaceId} />
     </div>
     <CaseToolCards context={{ projectId, workspaceId, serverUrl: client.baseUrl, credentialScope: client.credentialScope }} directory />
+    </CaseToolWorkspaceMotion>
   </main></div>}
   {tool && <div ref={setHost} className="min-h-0 flex-1">
     {!selected && <div className="p-6"><p role={blocked ? "alert" : "status"} className="text-sm text-muted-foreground">{blocked ? translate("The original matter or connection changed. Return and start again.", "原案件或连接已变化，请返回原位置重新发起。", "Die ursprüngliche Akte oder Verbindung wurde geändert. Zurückkehren und erneut starten.") : translate("Opening this matter tool…", "正在打开本案工具…", "Aktenwerkzeug wird geöffnet…")}</p>

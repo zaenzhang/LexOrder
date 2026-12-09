@@ -30,8 +30,9 @@ export function contentApplicabilityLabel(value: ContentApplicabilityValue): str
 export function ContentApplicabilityNote({ value }: { value: ContentApplicabilityValue }) {
   return <span className="text-xs text-muted-foreground">{copy[currentLocale()].declared}：{contentApplicabilityLabel(value)}</span>;
 }
-export function ContentApplicabilityFilter({ value, onChange, items }: {
+export function ContentApplicabilityFilter({ value, onChange, items, visible = true }: {
   value: ContentJurisdictionFilter; onChange: (value: ContentJurisdictionFilter) => void; items: readonly ContentApplicabilityValue[];
+  visible?: boolean;
 }) {
   const c = copy[currentLocale()];
   const filters: { value: ContentJurisdictionFilter; label: string }[] = [
@@ -41,5 +42,5 @@ export function ContentApplicabilityFilter({ value, onChange, items }: {
   ];
   const options = filters.map(filter => ({ ...filter, count: items.filter(item => matchesContentApplicability(item, filter.value)).length }))
     .map(filter => ({ value: filter.value, label: `${filter.label} (${filter.count})` }));
-  return <FilterSelect icon={Globe2} label={c.label} value={value} active={value !== "all"} options={options} onChange={next => { if (isContentJurisdictionFilter(next)) onChange(next); }} />;
+  return <FilterSelect visible={visible} icon={Globe2} label={c.label} value={value} active={value !== "all"} options={options} onChange={next => { if (isContentJurisdictionFilter(next)) onChange(next); }} />;
 }

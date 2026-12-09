@@ -11,9 +11,11 @@ import { LegalworkServerError, type LegalworkServerClient, type LegalworkWorkspa
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EvidenceSelect as Select, EvidenceSelectContent as SelectContent } from "./evidence-select";
 import { Textarea } from "@/components/ui/textarea";
 import { t } from "@/i18n";
+import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion";
 import { onSyncPoke, useSyncEventsLive } from "@/react-app/kernel/sync-events";
 import { claimEvidenceQueryKey, getClaimEvidence, putClaimEvidence } from "./claim-evidence-client";
 
@@ -60,11 +62,12 @@ function draftRelations(state: EditorState): ClaimEvidenceRelation[] {
   });
 }
 
-function RelationFields({ row, claims, evidence, busy, showClaim, change, remove, onOpenFile }: {
+function RelationFields({ row, claims, evidence, busy, showClaim, change, remove, onOpenFile, active }: {
   row: ClaimEvidenceLinkedRow;
   claims: EvidenceClaim[];
   evidence: EvidenceItem[];
   busy: boolean;
+  active: boolean;
   showClaim: boolean;
   change: (id: string, patch: Partial<ClaimEvidenceRelationInput>) => void;
   remove: (id: string) => void;
@@ -81,18 +84,18 @@ function RelationFields({ row, claims, evidence, busy, showClaim, change, remove
     <div className="flex items-start gap-2">
       <div className="min-w-0 flex-1">
         {showClaim ? <Label className="grid min-w-0 gap-2">主张
-          <Select value={relation.claimId} items={claimItems} disabled={busy} onValueChange={value => {
+          <Select active={active} value={relation.claimId} items={claimItems} disabled={busy} onValueChange={value => {
             if (typeof value === "string" && claims.some(claim => claim.id === value)) change(relation.id, { claimId: value });
           }}>
             <SelectTrigger className="w-full" aria-label="关系对应的主张"><SelectValue /></SelectTrigger>
-            <SelectContent>{claimItems.map(item => <SelectItem key={item.value} value={item.value} textClassName="whitespace-normal break-words">{item.label}</SelectItem>)}</SelectContent>
+            <SelectContent active={active}>{claimItems.map(item => <SelectItem key={item.value} value={item.value} textClassName="whitespace-normal break-words">{item.label}</SelectItem>)}</SelectContent>
           </Select>
         </Label> : <Label className="grid min-w-0 gap-2">证据
-          <Select value={relation.evidenceId} items={evidenceItems} disabled={busy} onValueChange={value => {
+          <Select active={active} value={relation.evidenceId} items={evidenceItems} disabled={busy} onValueChange={value => {
             if (typeof value === "string" && evidence.some(item => item.id === value)) change(relation.id, { evidenceId: value });
           }}>
             <SelectTrigger className="w-full" aria-label="关系对应的证据"><SelectValue /></SelectTrigger>
-            <SelectContent>{evidenceItems.map(item => <SelectItem key={item.value} value={item.value} textClassName="whitespace-normal break-words">{item.label}</SelectItem>)}</SelectContent>
+            <SelectContent active={active}>{evidenceItems.map(item => <SelectItem key={item.value} value={item.value} textClassName="whitespace-normal break-words">{item.label}</SelectItem>)}</SelectContent>
           </Select>
         </Label>}
       </div>
@@ -206,7 +209,7 @@ function ClaimEvidenceEditor({ view, refreshing, refresh, ...props }: ClaimEvide
       if (failure instanceof LegalworkServerError && failure.status === 409) refresh();
     } finally { saveInFlight.current = false; setSaving(false); }
   };
-  const rowFields = (row: ClaimEvidenceLinkedRow, showClaim: boolean) => <RelationFields key={row.relation.id}
+  const rowFields = (row: ClaimEvidenceLinkedRow, showClaim: boolean) => <RelationFields key={row.relation.id} active={props.active !== false}
     row={row} claims={state.claims} evidence={state.base.evidence} busy={busy} showClaim={showClaim}
     change={changeRelation} remove={removeRelation} onOpenFile={props.onOpenFile} />;
   const claimOptions = state.claims.map((claim, index) => ({ value: claim.id, label: `${index + 1}. ${claim.statement || "待填写主张"}` }));
@@ -242,15 +245,15 @@ function ClaimEvidenceEditor({ view, refreshing, refresh, ...props }: ClaimEvide
       <Button type="button" variant="outline" size="sm" disabled={busy || !newClaim.trim()} onClick={addClaim}><Plus />添加主张</Button>
       <div className="grid gap-3 sm:grid-cols-2">
         <Label className="grid min-w-0 gap-2">选择主张
-          <Select items={claimOptions} value={newClaimId} disabled={busy || !claimOptions.length} onValueChange={value => setNewClaimId(typeof value === "string" ? value : null)}>
+          <Select active={props.active !== false} items={claimOptions} value={newClaimId} disabled={busy || !claimOptions.length} onValueChange={value => setNewClaimId(typeof value === "string" ? value : null)}>
             <SelectTrigger className="w-full" aria-label="选择要挂接的主张"><SelectValue placeholder="请选择主张" /></SelectTrigger>
-            <SelectContent>{claimOptions.map(item => <SelectItem key={item.value} value={item.value} textClassName="whitespace-normal break-words">{item.label}</SelectItem>)}</SelectContent>
+            <SelectContent active={props.active !== false}>{claimOptions.map(item => <SelectItem key={item.value} value={item.value} textClassName="whitespace-normal break-words">{item.label}</SelectItem>)}</SelectContent>
           </Select>
         </Label>
         <Label className="grid min-w-0 gap-2">选择证据
-          <Select items={evidenceOptions} value={newEvidenceId} disabled={busy || !evidenceOptions.length} onValueChange={value => setNewEvidenceId(typeof value === "string" ? value : null)}>
+          <Select active={props.active !== false} items={evidenceOptions} value={newEvidenceId} disabled={busy || !evidenceOptions.length} onValueChange={value => setNewEvidenceId(typeof value === "string" ? value : null)}>
             <SelectTrigger className="w-full" aria-label="选择要挂接的证据"><SelectValue placeholder="请选择证据" /></SelectTrigger>
-            <SelectContent>{evidenceOptions.map(item => <SelectItem key={item.value} value={item.value} textClassName="whitespace-normal break-words">{item.label}</SelectItem>)}</SelectContent>
+            <SelectContent active={props.active !== false}>{evidenceOptions.map(item => <SelectItem key={item.value} value={item.value} textClassName="whitespace-normal break-words">{item.label}</SelectItem>)}</SelectContent>
           </Select>
         </Label>
       </div>
@@ -266,9 +269,9 @@ function ClaimEvidenceEditor({ view, refreshing, refresh, ...props }: ClaimEvide
       {views.unlinkedEvidenceIds.length > 0 && <p>{views.unlinkedEvidenceIds.length} 份证据尚未挂接任何主张。</p>}
       {views.removedEvidenceIds.length > 0 && <p>{views.removedEvidenceIds.length} 份已挂接证据已移出目录，历史关系仍保留。</p>}
     </div>
-    {mode === "claim" ? <div className="space-y-4">
+    {mode === "claim" ? <div {...surfaceMotionGroup} className="space-y-4">
       {!state.claims.length && <p className="text-sm text-[var(--lw-text-secondary)]">尚无主张。在上方添加第一项主张。</p>}
-      {views.byClaim.map((group, index) => <section key={group.claim.id} className="space-y-3 rounded-[var(--lw-radius-xl)] border border-border p-4" aria-label={`主张 ${index + 1}`}>
+      {views.byClaim.map((group, index) => <section key={group.claim.id} {...surfaceMotionItem(index)} className="space-y-3 rounded-[var(--lw-radius-xl)] border border-border p-4" aria-label={`主张 ${index + 1}`}>
         <div className="flex items-start gap-2">
           <Label className="grid min-w-0 flex-1 gap-2">主张 {index + 1}
             <Textarea value={group.claim.statement} maxLength={12000} disabled={busy} onChange={event => {
@@ -286,9 +289,9 @@ function ClaimEvidenceEditor({ view, refreshing, refresh, ...props }: ClaimEvide
         {!group.rows.length && <p className="text-xs text-[var(--lw-text-secondary)]">该主张尚无证据。在上方选择本主张和证据，点击「添加关系」。</p>}
         {group.rows.map(row => rowFields(row, false))}
       </section>)}
-    </div> : <div className="space-y-4">
+    </div> : <div {...surfaceMotionGroup} className="space-y-4">
       {!views.byEvidence.length && <p className="text-sm text-[var(--lw-text-secondary)]">证据目录中尚无材料。</p>}
-      {views.byEvidence.map(group => <section key={group.evidence.id} className="space-y-3 rounded-[var(--lw-radius-xl)] border border-border p-4" aria-label={group.evidence.name}>
+      {views.byEvidence.map((group, index) => <section key={group.evidence.id} {...surfaceMotionItem(index)} className="space-y-3 rounded-[var(--lw-radius-xl)] border border-border p-4" aria-label={group.evidence.name}>
         <h4 className="break-words text-sm font-medium">{group.evidence.name}{group.removed ? "（已移出目录）" : ""}</h4>
         <p className="break-all text-xs text-[var(--lw-text-secondary)]">{group.evidence.path}</p>
         {!group.rows.length && <p className="text-xs text-[var(--lw-text-secondary)]">这份证据尚未挂接主张。</p>}
@@ -334,6 +337,6 @@ export function ClaimEvidencePanel({ active = true, ...props }: ClaimEvidencePan
   return <>
     {view.error && <p role="alert" className="wrap-anywhere text-sm text-destructive">{message(view.error)}</p>}
     <ClaimEvidenceEditor key={props.client.baseUrl + "/" + props.client.credentialScope + "/" + props.workspaceId}
-      {...props} view={view.data} refreshing={view.isFetching} refresh={() => void view.refetch()} />
+      {...props} active={active} view={view.data} refreshing={view.isFetching} refresh={() => void view.refetch()} />
   </>;
 }

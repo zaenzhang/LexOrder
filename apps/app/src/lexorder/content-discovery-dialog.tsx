@@ -10,20 +10,20 @@ export function contentDiscoveryText(kind: "bundled" | "team") {
 }
 
 /** Discovery owns its search and scope, so closing it restores the original library. */
-type DiscoveryProps = { title: string; onClose: () => void; children: (query: string) => ReactNode; returnFocus?: RefObject<HTMLButtonElement | null>; searchLabel?: string };
+type DiscoveryProps = { title: string; onClose: () => void; children: (query: string) => ReactNode; returnFocus?: RefObject<HTMLButtonElement | null>; searchLabel?: string; active?: boolean; focusNestedDialogs?: boolean };
 export function ContentDiscoveryDialog(props: DiscoveryProps) {
   return <ContentLibraryApplicabilityProvider><DiscoveryContent {...props} /></ContentLibraryApplicabilityProvider>;
 }
 
-function DiscoveryContent({ title, onClose, children, returnFocus, searchLabel }: DiscoveryProps) {
+function DiscoveryContent({ title, onClose, children, returnFocus, searchLabel, active = true, focusNestedDialogs = false }: DiscoveryProps) {
   const [query, setQuery] = useState("");
   const applicability = useContentLibraryApplicability();
-  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}>
-    <DialogContent finalFocus={returnFocus} className="flex max-h-[88dvh] min-h-0 flex-col sm:max-w-2xl">
+  return <Dialog open={active} onOpenChange={open => { if (active && !open) onClose(); }}>
+    <DialogContent keepMounted focusNestedDialogs={focusNestedDialogs} finalFocus={active ? returnFocus : false} className="flex max-h-[88dvh] min-h-0 flex-col sm:max-w-2xl">
       <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription className="sr-only">{title}</DialogDescription></DialogHeader>
       <IntegrationLibraryLayoutContext.Provider value={{ actions: null, search: null, source: "all" }}>
         <IntegrationSearch value={query} onChange={setQuery} label={searchLabel ?? t("workflows.search")} />
-        <LibraryApplicabilityControl />
+        <LibraryApplicabilityControl visible={active} />
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <IntegrationLibrarySearchContext.Provider value={{ query, hasOtherResults: false, applicabilityFilter: applicability?.filter ?? "all" }}>{children(query)}</IntegrationLibrarySearchContext.Provider>
         </div>

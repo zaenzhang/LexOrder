@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { LegalworkServerError } from "@/app/lib/legalwork-server";
 import type { ReviewCell, ReviewResult } from "@legalwork/types/reviews";
 import { reviewDecisionProbabilities, selectedReviewDecisionProbability } from "@legalwork/types/reviews";
+import { useReviewPopupState } from "./review-active";
 
 export function reviewProbabilityRows(result: ReviewResult) {
   if (!result.decision) return [];
@@ -48,9 +49,10 @@ export function reviewCellError(cell: ReviewCell) {
 export function ReviewSelect({ value, onChange, options, label, disabled }: {
   value: string; onChange: (value: string) => void; options: { value: string; label: string }[]; label: string; disabled?: boolean;
 }) {
-  return <Select value={value || null} onValueChange={next => { if (typeof next === "string") onChange(next); }} disabled={disabled}>
+  const { active, open, setOpen } = useReviewPopupState();
+  return <Select open={open} onOpenChange={setOpen} value={value || null} onValueChange={next => { if (active && typeof next === "string") onChange(next); }} disabled={disabled || !active}>
     <SelectTrigger aria-label={label} className="w-full bg-background"><SelectValue placeholder={label}>{options.find(option => option.value === value)?.label}</SelectValue></SelectTrigger>
-    <SelectContent>{options.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
+    <SelectContent finalFocus={active ? undefined : false}>{options.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
   </Select>;
 }
 export function ReviewError({ error }: { error: unknown }) {

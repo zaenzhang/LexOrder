@@ -44,6 +44,9 @@ function DialogContent({
   className,
   portalClassName,
   keepMounted,
+  focusNestedDialogs = false,
+  initialFocus,
+  finalFocus,
   container,
   children,
   showCloseButton = true,
@@ -53,14 +56,34 @@ function DialogContent({
   /** Styles the portal container, including nested popups. */
   portalClassName?: string
   keepMounted?: boolean
+  /** Restore a retained dialog stack without a parent stealing the child's focus. */
+  focusNestedDialogs?: boolean
   /** Constrain the backdrop and popup to a positioned workspace pane. */
   container?: DialogPrimitive.Portal.Props["container"]
 }) {
+  const portal = React.useRef<HTMLDivElement>(null);
+  const opener = React.useRef<HTMLElement | null>(null);
+  const nestedInitialFocus: DialogPrimitive.Popup.Props["initialFocus"] = interactionType => {
+    const focused = portal.current?.ownerDocument.activeElement;
+    if ((!opener.current || !opener.current.isConnected) && focused instanceof HTMLElement && !portal.current?.contains(focused)) opener.current = focused;
+    const dialogs = portal.current?.querySelectorAll<HTMLElement>('[data-slot="dialog-content"][data-open]');
+    const top = dialogs?.item(dialogs.length - 1);
+    if (dialogs && dialogs.length > 1) return top;
+    // Match Base UI's default: touch focuses the popup, other inputs use its first tabbable.
+    return interactionType === "touch" ? top : true;
+  };
+  const nestedFinalFocus = () => {
+    const target = opener.current;
+    opener.current = null;
+    return target ?? true;
+  };
   return (
-    <DialogPortal className={portalClassName} keepMounted={keepMounted} container={container}>
+    <DialogPortal ref={portal} className={portalClassName} keepMounted={keepMounted} container={container}>
       <DialogOverlay scoped={Boolean(container)} />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        initialFocus={initialFocus === undefined && focusNestedDialogs ? nestedInitialFocus : initialFocus}
+        finalFocus={finalFocus === undefined && focusNestedDialogs ? nestedFinalFocus : finalFocus}
         className={cn(
           "lw-popover fixed top-1/2 start-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-6 overflow-hidden rounded-[var(--lw-radius-3xl)] border border-border bg-[var(--lw-glass-strong)] p-6 text-sm text-popover-foreground outline-none transition-[opacity,transform,scale] duration-[var(--lw-duration-slow)] ease-[var(--lw-ease-out)] sm:max-w-md data-starting-style:opacity-0 data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:scale-[0.98] motion-reduce:transition-none",
           container && "absolute",

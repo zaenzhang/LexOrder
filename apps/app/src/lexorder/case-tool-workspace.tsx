@@ -1,6 +1,6 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, type NavigateFunction, type NavigateOptions, type To } from "react-router-dom";
-import { ArrowLeft, FileText } from "lucide-react";
+import { ArrowLeft, FileText, Loader2 } from "lucide-react";
 import { desktopBridge } from "@/app/lib/desktop";
 import { PanelHeader } from "@/react-app/design-system/panel-chrome";
 import type { LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
@@ -12,6 +12,7 @@ import { caseToolRoute, caseToolTitle, readCaseToolDocument, requestCaseTool, re
 import { useTaskArtifactLink } from "./task-artifact-link";
 import { useWorkbenchLanguage } from "./tauri-workbench/workbench-language";
 import { getCiteWorkbenchHistory } from "./cite-check/workbench-client";
+import { CaseToolWorkspaceMotion } from "./case-tool-workspace-motion";
 
 const ChronologyPanel = lazy(() => import("./chronology/chronology-panel").then(module => ({ default: module.ChronologyPanel })));
 const ChronologyManager = lazy(() => import("./chronology/chronology-manager").then(module => ({ default: module.ChronologyManager })));
@@ -23,22 +24,6 @@ const RedactionWorkspaceContent = lazy(() => import("./redaction/redaction-previ
 const DraftingPanel = lazy(() => import("./drafting/template-picker").then(module => ({ default: module.DraftingPanel })));
 const SmsWorkspaceContent = lazy(() => import("./sms/sms-inbox").then(module => ({ default: module.SmsWorkspaceContent })));
 const DeadlineCandidatesPanel = lazy(() => import("./deadlines/deadline-candidates-panel").then(module => ({ default: module.DeadlineCandidatesPanel })));
-
-export function caseToolRouteInput(search: string): CaseToolContext {
-  const query = new URLSearchParams(search);
-  const path = query.get("file");
-  const timeline = query.get("timeline"), show = query.get("show"), event = query.get("event");
-  return {
-    sessionId: query.get("session") || undefined,
-    reportId: query.get("report") || undefined,
-    smsId: query.get("sms") || undefined,
-    candidateId: query.get("candidate") || undefined,
-    document: path ? { path, expectedSha256: query.get("sha256") || undefined } : undefined,
-    chronologyViewId: timeline || undefined,
-    chronologyShow: timeline && (show === "review" || show === "undated" || show === "outside" || show === "key") ? show : undefined,
-    chronologyEventId: timeline && event ? event : undefined,
-  };
-}
 
 function CitationWorkspace({ action, active, onOpenFile, navigate }: { action: ActiveCaseTool; active: boolean; onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => void; navigate: NavigateFunction }) {
   const { t } = useWorkbenchLanguage();
@@ -82,30 +67,33 @@ function CitationWorkspace({ action, active, onOpenFile, navigate }: { action: A
     navigate(caseToolRoute("cite", scope), { replace: true });
   };
   const openSource = (path: string, focusTargetId?: string) => onOpenFile({ kind: "file", path, name: path.split("/").at(-1) ?? path }, focusTargetId);
+  const loading = <p role="status" className="text-sm text-muted-foreground">{t("Loading tool…", "正在载入工具…", "Werkzeug wird geladen…")}</p>;
   return <Tabs value={mode} onValueChange={value => { if (typeof value === "string") selectMode(value); }} className="min-w-0 gap-4">
     <TabsList className="max-w-full flex-wrap group-data-horizontal/tabs:h-auto" aria-label={t("Citation checking modes", "核引方式", "Arten der Zitierprüfung")}>
       <TabsTrigger value="workbench">{t("Citation workbench", "逐条核引工作台", "Zitierprüfplatz")}</TabsTrigger>
       <TabsTrigger value="reports">{t("Saved drafts and reports", "保存稿与历史报告", "Gespeicherte Entwürfe und Berichte")}</TabsTrigger>
     </TabsList>
     <TabsContent value="workbench" keepMounted>
+      <Suspense fallback={loading}>
       {visited.includes("workbench") && <CiteCheckWorkbench client={client} workspaceId={workspaceId} sessionId={sessionId} active={active && mode === "workbench"}
         initialReportId={workbenchReport} onOpenSource={onOpenFile}
         onReportSelect={reportId => updateContext({ reportId, document: undefined })}
         onReportSaved={reportId => artifacts.recordArtifact({ kind: "report", reportId })} />}
+      </Suspense>
     </TabsContent>
     <TabsContent value="reports" keepMounted className="space-y-4">
       {visited.includes("reports") && <>
         <div className="space-y-2">
-          <Button type="button" variant="outline" size="sm" disabled={reading} onClick={() => setPicker(true)}><FileText />{reading ? t("Reading saved version…", "正在读取保存版本…", "Gespeicherte Version wird gelesen…") : t("Choose a saved matter draft", "选择本案保存稿", "Gespeicherten Aktenentwurf wählen")}</Button>
+          <Button type="button" variant="outline" size="sm" disabled={reading || picker} aria-busy={reading || picker} onClick={() => setPicker(true)}>{picker ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <FileText />}{reading ? t("Reading saved version…", "正在读取保存版本…", "Gespeicherte Version wird gelesen…") : t("Choose a saved matter draft", "选择本案保存稿", "Gespeicherten Aktenentwurf wählen")}</Button>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </div>
-        {(!action.scope.reportId || resolvedReport?.id === action.scope.reportId) && <CiteCheckPanel client={client} workspaceId={workspaceId} sessionId={sessionId} initialDocument={action.scope.document} reportId={resolvedReport?.workbench ? undefined : action.scope.reportId}
+        <Suspense fallback={loading}>{(!action.scope.reportId || resolvedReport?.id === action.scope.reportId) && <CiteCheckPanel client={client} workspaceId={workspaceId} sessionId={sessionId} initialDocument={action.scope.document} reportId={resolvedReport?.workbench ? undefined : action.scope.reportId}
           onOpenSource={openSource} onOpenWorkbench={() => selectMode("workbench")} onReportSelect={reportId => updateContext({ reportId })}
-          onReportSaved={reportId => artifacts.recordArtifact({ kind: "report", reportId })} />}
+          onReportSaved={reportId => artifacts.recordArtifact({ kind: "report", reportId })} />}</Suspense>
       </>}
     </TabsContent>
     {artifacts.status}
-    {picker && <FilePicker active={active} client={client} workspaceId={workspaceId} selectedPaths={[]} maxSelection={1} extensions={/\.(docx|txt|md|markdown)$/iu}
+    <Suspense fallback={null}>{picker && <FilePicker active={active && mode === "reports"} client={client} workspaceId={workspaceId} selectedPaths={[]} maxSelection={1} extensions={/\.(docx|txt|md|markdown)$/iu}
       title={t("Choose a saved matter draft", "选择本案保存稿", "Gespeicherten Aktenentwurf wählen")} description={t("Choose a saved DOCX, TXT, or Markdown from this matter; checking verifies that selected version.", "选择一份本案已保存的 DOCX、TXT 或 Markdown。核对时会验证本次选择的保存版本。", "Gespeichertes DOCX, TXT oder Markdown dieser Akte wählen. Die Prüfung kontrolliert die gewählte Version.")}
       close={() => setPicker(false)} onSelect={paths => {
         const path = paths[0];
@@ -115,7 +103,7 @@ function CitationWorkspace({ action, active, onOpenFile, navigate }: { action: A
           updateContext({ document, reportId: undefined });
         }).catch(failure => setError(failure instanceof Error ? failure.message : t("Could not read the saved draft. Try again.", "未能读取保存稿，请重试。", "Der gespeicherte Entwurf konnte nicht gelesen werden. Erneut versuchen.")))
           .finally(() => setReading(false));
-      }} />}
+      }} />}</Suspense>
   </Tabs>;
 }
 
@@ -162,6 +150,7 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
     <div data-case-tool-scroll className={manager ? "min-h-0 flex-1 overflow-hidden" : "min-h-0 flex-1 overflow-auto"}>
     <div className={manager ? "h-full min-h-0 min-w-0" : "lw-project-page-content lw-project-page-top @container min-w-0 space-y-5 pb-8"}>
     <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">{t("Loading tool…", "正在载入工具…", "Werkzeug wird geladen…")}</p>}>
+      <CaseToolWorkspaceMotion active={active} fill={manager}>
       {manager && <ChronologyManager scope={action.scope} caseTitle={caseTitle} active={active} onOpenFile={openFile} onOpen={(target, triggerId) => {
         const current = currentAction(); if (!current || target.chronologyId !== workspaceId) return;
         requestCaseTool("chronology", { ...current.scope, chronologyViewId: target.viewId ?? "all", chronologyShow: target.show, chronologyEventId: target.eventId }, {
@@ -191,6 +180,7 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
           setActiveCaseTool({ ...current, open: false, scope: { ...current.scope, smsId: input.smsId, candidateId: input.candidateId, calendar: { itemId: input.itemId, day: input.day } } });
           navigate(`${workspaceViewRoute(current.scope.projectId, "calendar")}?item=${encodeURIComponent(input.itemId)}&day=${encodeURIComponent(input.day)}`);
         }}><DeadlineCandidatesPanel client={client} workspaceId={workspaceId} active={active} onOpenSms={openSms} /></SmsWorkspaceContent>}
+      </CaseToolWorkspaceMotion>
     </Suspense>
     {artifacts.status}
     </div></div>

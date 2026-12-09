@@ -8,7 +8,9 @@ Open **Case tools** in the project sidebar. All seven cards open dedicated works
 - **Drafting and review**: **Start a tabular review**, **Draft legal document** and **Check document citations**.
 - **Service and deadlines**: **Review court SMS**.
 
-Each workspace has a fixed header and a separately scrolling body. **Start a tabular review** opens the same **Tabular Review** workspace as the sidebar. To change tools, return to **Case tools** and select another card. Within the same matter and window, working inputs and scroll positions stay available when you return. This is temporary memory, not automatic saving: save before refreshing or closing the window, exiting the app or leaving the matter.
+Each workspace has a fixed header and a separately scrolling body. **Start a tabular review** opens the same **Tabular Review** workspace as the sidebar. To change tools, return to **Case tools** and select another card. Within the same matter and window, working inputs, selected items and scroll positions stay available when you return. Unfinished editing windows, including evidence material pickers and style choices, keep their current inputs while put away. Temporary action menus and dropdowns close when you leave the tool. This is temporary memory, not automatic saving: save before refreshing or closing the window, exiting the app or leaving the matter.
+
+Lists and cards appear and respond to hovering with the same gentle rhythm as Home. They follow your system's reduced-motion preference.
 
 When you select a card, the directory stays in place until its workspace opens. The first visit may show a loading message inside the tool. If the action needs a matter or citation-report session, choose it in the selection window before continuing.
 
@@ -22,6 +24,8 @@ In **Draft legal document (起草法律文书)**, generate the draft, then choos
 
 **Draft legal document** lists the templates and styles available for the matter's recorded forum. The same selection applies in the desktop tool, the assistant and the WPS add-in. If the forum has no bundled templates, the picker shows an empty state. Open the matter's jurisdiction summary and check its forum before trying again. A changed forum or resource package can require reloading the list before a new document is generated. Existing drafts reopen from their saved files and receipts.
 
+If the template and style list fails to refresh after you have filled in a draft, the form keeps your input and pauses generation. Choose **Retry** and wait for the list to load before choosing **Generate and open**. If the available templates or styles have changed, select them again and check the fields before generating.
+
 Matter research recommendations use the recorded forum, governing law and comparative scope. Statute lookup through the matter's assistant uses its governing-law libraries. Citation checking reports each selected jurisdiction's actual coverage. A region with citation-format recognition can still be checked when another region's original-text library is unavailable.
 
 For **Build factual chronology**, the manager first shows the whole-case fact base, topics, material inclusion and items needing review. Open the whole-case or a topic card to use the draggable overview, compact filter and collapsible event details. **Return to chronology manager** restores that manager. Topics use the same facts and decisions; their Word/CSV outputs retain the saved topic scope. Hovering a mark emphasizes that event and softens the surrounding chart. Manual records, links, merges and splits preserve their sources and history. Each output keeps its own receipt and file version. See [the complete chronology steps](evidence-catalog.md).
@@ -29,6 +33,8 @@ For **Build factual chronology**, the manager first shows the whole-case fact ba
 In a narrow pane, scroll the event table horizontally to see its date, event, source and decision columns. For keyboard access, press Tab to focus **大事记事件列表**, then use the Left and Right arrow keys to scroll.
 
 For **核对文书引文**, select a conversation in this matter or choose **新建本案会话**. **返回** cancels the selector. The independent page has two tabs:
+
+The mode tabs stay available while their content first loads. **Choose a saved matter draft** shows progress in its button until the file picker opens, keeping the current report in place.
 
 - **Citation workbench (逐条核引工作台)** opens the saved **Cite checks (文书核引)** history. Choose **New cite check (新建文书核引)** and import a PDF, DOCX or TXT, or expand **Use an existing case document (使用已入卷文书)**. Each new check retains its own original bytes, input fingerprint and report. Open a history row to continue that particular version. A later check preserves earlier reports and decisions. Older reports without retained originals remain available as extracted text and prior marks, with an explicit version warning.
 - Inside a check, the original document sits beside **Findings (核引发现)** and **Sources (法源)**. Select a finding to compare the exact document and source passages; search, filter or move to the next finding without leaving the document. Hide the document to gain review space. Use **Sources** to select a saved source or import one, check its identity and version, and bind it to the relevant references. Record source lookup, quotation, pinpoint and claim support separately. A found source alone does not establish that it supports the claim. **Keep (保留)** requires the fixed source, quotation, pinpoint when present and support judgment to agree; otherwise record the correction or question and its reason. Save before exporting. Unconfigured model research is shown as unavailable; it does not produce a research or support receipt.

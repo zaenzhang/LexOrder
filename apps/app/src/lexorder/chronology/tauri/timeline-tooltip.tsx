@@ -1,5 +1,5 @@
 // Gallery tipFor's member list, narrowed to the user's title/date-only design.
-import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { currentLocale } from "@/i18n";
 import type { FactEvent } from "./fact-chronology-data";
@@ -70,14 +70,17 @@ function PositionedTimelineTooltip({ events, onSelect, finalFocus }: {
   </Popover.Positioner>;
 }
 export const TimelineTooltipTrigger = Popover.Trigger;
-export function TimelineMarkTooltip({ events, onSelect, children }: {
+export function TimelineMarkTooltip({ events, onSelect, children, active = true }: {
   events: DatedFact[]; onSelect(event: FactEvent, trigger?: HTMLElement): void;
   children(trigger: { ref: RefObject<HTMLButtonElement | null>; id: string; onFocus(): void }): ReactNode;
+  active?: boolean;
 }) {
   const [open, setOpen] = useState(false), trigger = useRef<HTMLButtonElement>(null), id = useId();
   const [handle] = useState(() => Popover.createHandle());
   const returnOnEscape = useRef(false), returningFocus = useRef(false);
-  return <Popover.Root handle={handle} modal={false} triggerId={open ? id : null} open={open} onOpenChange={(next, details) => {
+  useEffect(() => { if (!active) { returnOnEscape.current = false; setOpen(false); } }, [active]);
+  return <Popover.Root handle={handle} modal={false} triggerId={active && open ? id : null} open={active && open} onOpenChange={(next, details) => {
+    if (!active) { setOpen(false); return; }
     if (details.reason === "trigger-press") {
       // The chart mark retains its existing zoom/open action; the member titles
       // are the popup's direct action. Do not let a click reopen this preview.
@@ -87,15 +90,15 @@ export function TimelineMarkTooltip({ events, onSelect, children }: {
     setOpen(next);
   }}>
     {children({ ref: trigger, id, onFocus: () => {
-      if (returningFocus.current) return;
+      if (!active || returningFocus.current) return;
       // Public handle.open also upgrades a mouse-hover opening to managed focus.
       handle.open(id);
     } })}
     <Popover.Portal><PositionedTimelineTooltip events={events} onSelect={event => {
-      handle.close(); onSelect(event, trigger.current ?? undefined);
+      if (active) { handle.close(); onSelect(event, trigger.current ?? undefined); }
     }} finalFocus={() => {
       const target = trigger.current;
-      if (!returnOnEscape.current || !target) return false;
+      if (!active || !returnOnEscape.current || !target) return false;
       // Scope suppression to this synchronous return. A later real Tab into the
       // mark must open the list again, including after an Escape on the mark itself.
       returningFocus.current = true;

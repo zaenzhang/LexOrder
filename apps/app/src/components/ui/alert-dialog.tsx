@@ -41,12 +41,14 @@ function AlertDialogOverlay({
 function AlertDialogContent({
   className,
   size = "default",
+  keepMounted,
   ...props
 }: AlertDialogPrimitive.Popup.Props & {
   size?: "default" | "sm"
+  keepMounted?: boolean
 }) {
   return (
-    <AlertDialogPortal>
+    <AlertDialogPortal keepMounted={keepMounted}>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Popup
         data-slot="alert-dialog-content"

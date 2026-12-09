@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 import { acceptsReviewFiles, importReviewFiles, readReviewFiles, type ReviewFileClient, type ReviewFileSource } from "./review-file-import";
+import { useReviewActive } from "./review-active";
 
 export function useReviewFileIntake({ client, workspaceId, existing, onFiles }: {
   client: ReviewFileClient; workspaceId: string; existing: string[]; onFiles: (paths: string[]) => void | Promise<void>;
@@ -62,11 +63,12 @@ export function ReviewFilePicker({ onFiles, disabled, label = t("review.add_file
   onFiles: (sources: ReviewFileSource[]) => void; disabled?: boolean; label?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const active = useReviewActive();
   return <>
-    <input ref={input} type="file" multiple accept={REVIEW_FILE_EXTENSIONS.map(extension => `.${extension}`).join(",")} className="hidden" aria-label={t("review.choose_computer")} disabled={disabled} onChange={event => {
+    <input ref={input} type="file" multiple accept={REVIEW_FILE_EXTENSIONS.map(extension => `.${extension}`).join(",")} className="hidden" aria-label={t("review.choose_computer")} disabled={disabled || !active} onChange={event => {
       const files = Array.from(event.currentTarget.files ?? []); event.currentTarget.value = "";
-      if (files.length) onFiles(files.map(file => ({ kind: "upload", file })));
+      if (active && !disabled && files.length) onFiles(files.map(file => ({ kind: "upload", file })));
     }} />
-    <Button data-workspace-file-intake="review" variant="outline" size="sm" disabled={disabled} onClick={() => input.current?.click()}><FilePlus2 className="size-4" />{label}</Button>
+    <Button data-workspace-file-intake="review" variant="outline" size="sm" disabled={disabled || !active} onClick={() => { if (active) input.current?.click(); }}><FilePlus2 className="size-4" />{label}</Button>
   </>;
 }

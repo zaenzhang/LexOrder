@@ -34,6 +34,23 @@ export type CaseToolContext = {
   calendar?: { itemId: string; day: string };
 };
 export type CaseToolOrigin = { href: string; triggerId?: string; fileFocusKey?: string; practice?: boolean; returnAction?: ActiveCaseTool };
+
+export function caseToolRouteInput(search: string): CaseToolContext {
+  const query = new URLSearchParams(search);
+  const path = query.get("file");
+  const timeline = query.get("timeline"), show = query.get("show"), event = query.get("event");
+  return {
+    sessionId: query.get("session") || undefined,
+    reportId: query.get("report") || undefined,
+    smsId: query.get("sms") || undefined,
+    candidateId: query.get("candidate") || undefined,
+    document: path ? { path, expectedSha256: query.get("sha256") || undefined } : undefined,
+    chronologyViewId: timeline || undefined,
+    chronologyShow: timeline && (show === "review" || show === "undated" || show === "outside" || show === "key") ? show : undefined,
+    chronologyEventId: timeline && event ? event : undefined,
+  };
+}
+
 export type CaseToolRequest = { id: number; tool: CaseTool; context: CaseToolContext; origin: CaseToolOrigin; intent: "open" | "route" };
 export type CaseToolScope = CaseToolContext & { projectId: string; workspaceId: string; client: LegalworkServerClient };
 export type ActiveCaseTool = CaseToolRequest & { scope: CaseToolScope; open: boolean; blocked?: boolean; entered?: boolean };

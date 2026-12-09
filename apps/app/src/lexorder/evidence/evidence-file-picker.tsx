@@ -1,5 +1,5 @@
-import { useId, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useId, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import type { LegalworkServerClient, LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
@@ -11,26 +11,31 @@ import { t } from "@/i18n";
 import { DocumentIcon } from "@/react-app/design-system/document-icon";
 import { FolderIcon } from "@/react-app/design-system/folder-icon";
 
-export function EvidenceFilePicker({ client, workspaceId, existingPaths, onAdd, close }: {
+export function EvidenceFilePicker({ client, workspaceId, existingPaths, onAdd, close, active = true }: {
   client: LegalworkServerClient;
   workspaceId: string;
   existingPaths: string[];
   onAdd: (entries: LegalworkWorkspaceDirectoryEntry[]) => void;
   close: () => void;
+  active?: boolean;
 }) {
   const [path, setPath] = useState(""), [search, setSearch] = useState("");
   const [selected, setSelected] = useState<LegalworkWorkspaceDirectoryEntry[]>([]);
   const id = useId();
+  const cache = useQueryClient();
+  const queryKey = ["lexorder-evidence-files", client.baseUrl, workspaceId, path, client.credentialScope];
   const listing = useQuery({
-    queryKey: ["lexorder-evidence-files", client.baseUrl, workspaceId, path, client.credentialScope],
+    queryKey,
     queryFn: () => client.listWorkspaceDirectory(workspaceId, path),
+    enabled: active,
   });
+  useEffect(() => { if (!active) void cache.cancelQueries({ queryKey, exact: true }); }, [active, client.baseUrl, client.credentialScope, workspaceId, path, cache]);
   const entries = (listing.data?.entries ?? []).filter(entry => !entry.name.startsWith(".")
     && (entry.kind === "dir" || /\.(pdf|jpe?g|png)$/i.test(entry.name))
     && entry.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => Number(b.kind === "dir") - Number(a.kind === "dir") || a.name.localeCompare(b.name));
-  return <Dialog open onOpenChange={open => { if (!open) close(); }}>
-    <DialogContent className="max-h-[calc(100dvh-3rem)] gap-4 overflow-y-auto sm:max-w-xl">
+  return <Dialog open={active} onOpenChange={open => { if (active && !open) close(); }}>
+    <DialogContent keepMounted initialFocus={active ? undefined : false} finalFocus={active ? undefined : false} className="max-h-[calc(100dvh-3rem)] gap-4 overflow-y-auto sm:max-w-xl">
       <DialogHeader>
         <DialogTitle>{t("lexorder.evidence.choose_files")}</DialogTitle>
         <DialogDescription>{t("lexorder.evidence.choose_description")}</DialogDescription>
@@ -67,7 +72,7 @@ export function EvidenceFilePicker({ client, workspaceId, existingPaths, onAdd, 
       {listing.data?.truncated && <p className="text-xs text-muted-foreground">{t("lexorder.evidence.files_truncated")}</p>}
       <DialogFooter>
         <Button type="button" variant="outline" onClick={close}>{t("common.cancel")}</Button>
-        <Button type="button" disabled={!selected.length} onClick={() => { onAdd(selected); close(); }}>
+        <Button type="button" disabled={!active || !selected.length} onClick={() => { if (active) { onAdd(selected); close(); } }}>
           {t("lexorder.evidence.add_selected", { count: selected.length })}
         </Button>
       </DialogFooter>

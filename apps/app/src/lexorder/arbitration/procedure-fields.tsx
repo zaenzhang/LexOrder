@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MatterProcedureTypeSchema, type MatterProcedureType } from "@legalwork/types/lexorder-matter";
@@ -10,17 +11,20 @@ const labels: Record<MatterProcedureType, string> = {
   enforcement: "执行",
 };
 
-export function MatterProcedureFields({ value, onChange, disabled = false }: {
+export function MatterProcedureFields({ value, onChange, disabled = false, active = true }: {
   value?: string;
   onChange: (value: string) => void;
   disabled?: boolean;
+  active?: boolean;
 }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => { if (!active) setOpen(false); }, [active]);
   const options = [
     { value: "unset", label: "未填写" },
     ...MatterProcedureTypeSchema.options.map(item => ({ value: item, label: labels[item] })),
   ];
   return <Label className="grid gap-2">程序类型
-    <Select value={value || "unset"} items={options} disabled={disabled} onValueChange={next => {
+    <Select value={value || "unset"} items={options} disabled={disabled} open={active && open} onOpenChange={value => { if (active) setOpen(value); }} onValueChange={next => {
       if (next === "unset") onChange("");
       else {
         const parsed = MatterProcedureTypeSchema.safeParse(next);
@@ -28,7 +32,7 @@ export function MatterProcedureFields({ value, onChange, disabled = false }: {
       }
     }}>
       <SelectTrigger className="w-full" aria-label="程序类型"><SelectValue /></SelectTrigger>
-      <SelectContent>
+      <SelectContent finalFocus={active ? undefined : false}>
         {options.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
       </SelectContent>
     </Select>

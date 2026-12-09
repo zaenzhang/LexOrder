@@ -7,7 +7,7 @@ import { ChronologyManagerEventsInputSchema, ChronologyManagerRegisterMaterialsS
 const { act } = await import("react")
 const { createRoot } = await import("react-dom/client")
 const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query")
-const { BrowserRouter, MemoryRouter, useLocation } = await import("react-router-dom")
+const { BrowserRouter, MemoryRouter, useLocation, useNavigate } = await import("react-router-dom")
 const { createLegalworkServerClient } = await import("../src/app/lib/legalwork-server")
 const { CaseToolsPage } = await import("../src/lexorder/case-tools-page")
 const { CaseToolsController } = await import("../src/lexorder/case-tools-controller")
@@ -163,8 +163,9 @@ async function mount(kind: "route" | "manager" | "detail" = "manager") {
   const rects = spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue(rectangles)
   cleanups.push(async () => { await act(async () => { root.unmount(); await pause() }); cache.clear(); host.remove(); rects.mockRestore() })
   function Scene() {
-    const location = useLocation(), tool = caseToolWorkspaceFromPath(location.pathname)
+    const location = useLocation(), navigate = useNavigate(), tool = caseToolWorkspaceFromPath(location.pathname)
     return <><output data-route>{location.pathname + location.search}</output>
+      <button onClick={() => navigate(-1)}>Browser back</button>
       <CaseToolsController workspaces={[workspace]} baseUrl={client.baseUrl} token="synthetic" hostToken="synthetic-host" onCreateSession={async () => { throw new Error("Chronology must not create a replacement session") }} onAskSmsAssistant={() => {}} />
       <CaseToolsPage active={Boolean(tool)} client={client} workspaceId="case-a" projectId="case-a" /></>
   }
@@ -205,6 +206,20 @@ test("the actual tool route opens the manager first, routes cards to exact detai
   await waitFor(() => host.querySelector('[data-page-view="chronology-manager"]') === manager, "Topic return lost the manager")
   expect(useCaseTools.getState().active?.id).toBe(managerId)
   expect(useCaseTools.getState().entries).toHaveLength(3)
+})
+
+test("browser back from a chronology detail restores the manager card despite sharing the same pathname", async () => {
+  fixture()
+  const { host } = await mount("route")
+  const manager = required('[data-page-view="chronology-manager"]', host), all = button("Whole synthetic case", manager)
+  const managerId = useCaseTools.getState().active?.id
+  await click(all)
+  await waitFor(() => Boolean(host.querySelector('.lw-tauri-chronology')), "Whole-case detail did not open")
+  await click(button("Browser back", host))
+  await waitFor(() => host.querySelector('[data-page-view="chronology-manager"]') === manager, "Browser back lost the manager")
+  await act(async () => { await pause() })
+  expect(useCaseTools.getState().active?.id).toBe(managerId)
+  expect(document.activeElement === all).toBe(true)
 })
 
 test("returning to a rules topic card keeps the same focused button after a delayed manager refresh settles", async () => {

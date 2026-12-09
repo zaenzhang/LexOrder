@@ -16,7 +16,8 @@ import { Download, Layers, List, Plus, Search } from "lucide-react";
 import { incompatibleJevQuestion, type ReviewLibraryEntry, type SavedReview } from "@legalwork/types/reviews";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ReviewDialog as Dialog, ReviewDialogContent as DialogContent } from "./review-active";
 import { Input } from "@/components/ui/input";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -24,8 +25,9 @@ import { HubTabs } from "../settings/segmented-tabs";
 import { ReviewError, ReviewSelect } from "./review-ui";
 import { ReviewLibraryEditor } from "./review-library-editor";
 
-export function ReviewLibraryDialog({ client, workspaceId, review, onClose, onWrite }: {
+export function ReviewLibraryDialog({ client, workspaceId, review, onClose, onWrite, active = true }: {
   client: LegalworkServerClient; workspaceId: string; review?: SavedReview; onClose: () => void; onWrite?: () => void;
+  active?: boolean;
 }) {
 const interfaceLanguage = useLocale();
 const { contentLanguage: language } = resolveContentLocale("builtin-review", { interfaceLanguage });
@@ -59,14 +61,14 @@ const { contentLanguage: language } = resolveContentLocale("builtin-review", { i
       return latest ? { ...latest, applicability: contentApplicabilityScopes([...choice.scopes, ...contentApplicabilityScopes(latest.applicability ?? [])]), key: column.key, libraryId: entry.id, libraryVersion: entry.version, libraryColumnKey: latest.key } : column;
     }) : [...review.columns, ...columns] });
   }, onSuccess: async () => { await cache.invalidateQueries({ queryKey: ["project-reviews", workspaceId] }); onClose(); } });
-  if (editing) return <ReviewLibraryEditor client={client} workspaceId={workspaceId} entry={editing} onClose={() => setEditing(null)} />;
-  return <Dialog open onOpenChange={open => { if (!open && !add.isPending) onClose(); }}>
+  if (editing) return <ReviewLibraryEditor active={active} client={client} workspaceId={workspaceId} entry={editing} onClose={() => setEditing(null)} />;
+  return <Dialog active={active} open onOpenChange={open => { if (!open && !add.isPending) onClose(); }}>
     <DialogContent className="flex h-[min(720px,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl">
       <DialogHeader className="px-6 pe-14 pb-5 pt-6"><DialogTitle>{t("review.library")}</DialogTitle><DialogDescription className="sr-only">{t("review.library_body")}</DialogDescription></DialogHeader>
       <div className="space-y-3 border-b px-6 pb-4">
         <HubTabs label={t("review.library")} value={view} onChange={setView} items={[{ id: "sets", label: t("review.sets"), icon: Layers }, { id: "prompts", label: t("review.all_prompts"), icon: List }]} />
         <div className="flex flex-col gap-3 sm:flex-row"><div className="relative min-w-0 flex-1"><Search aria-hidden="true" className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input className="pl-9" value={search} aria-label={t("review.search_library")} placeholder={t("review.search_library")} onChange={event => setSearch(event.target.value)} /></div><div className="w-full sm:w-44 sm:shrink-0"><ReviewSelect label={t("review.library_source")} value={source} onChange={setSource} options={[{ value: "all", label: t("review.all") }, ...(["builtin", "bundled", "firm", "personal"] satisfies ReviewLibraryEntry["source"][]).map(value => ({ value, label: reviewSourceLabel(value) }))]} /></div></div>
-        <ContentApplicabilityFilter value={scope} onChange={setScope} items={view === "sets" ? classified.searchedSets.map(reviewEntryScope) : classified.searchedPrompts.map(reviewPromptScopes)} />
+        <ContentApplicabilityFilter visible={active} value={scope} onChange={setScope} items={view === "sets" ? classified.searchedSets.map(reviewEntryScope) : classified.searchedPrompts.map(reviewPromptScopes)} />
       </div>
       <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
         <div aria-busy={query.isFetching} className="max-h-48 min-h-0 min-w-0 overflow-y-auto border-b p-2 sm:max-h-none sm:w-[42%] sm:shrink-0 sm:border-b-0 sm:border-r">
@@ -88,7 +90,7 @@ const { contentLanguage: language } = resolveContentLocale("builtin-review", { i
         {review ? <Button disabled={!choice || incompatible || add.isPending || review.columns.length + choice.columns.length > 60} onClick={() => add.mutate(false)}><Plus className="size-4" />{t(view === "sets" ? "review.add_set" : "review.add_column")}</Button>
           : choice && <Button onClick={() => setEditing(choice.entry)}>{t(choice.entry.source === "personal" ? "common.edit" : "review.customize_copy")}</Button>}
       </DialogFooter>
+    {discovering ? <ContentDiscoveryDialog active={active} focusNestedDialogs title={contentDiscoveryText("bundled")} searchLabel={t("review.search_library")} returnFocus={discoveryTrigger} onClose={() => setDiscovering(false)}>{catalogSearch => <BundledReviewCatalog active={active} focusNestedDialogs client={client} workspaceId={workspaceId} entries={query.data?.entries ?? []} query={catalogSearch} onInstalled={async id => { await query.refetch(); setView("sets"); setSearch(""); setScope("all"); setSource("personal"); setSelected(id); setDiscovering(false); }} />}</ContentDiscoveryDialog> : null}
     </DialogContent>
-    {discovering ? <ContentDiscoveryDialog title={contentDiscoveryText("bundled")} searchLabel={t("review.search_library")} returnFocus={discoveryTrigger} onClose={() => setDiscovering(false)}>{catalogSearch => <BundledReviewCatalog client={client} workspaceId={workspaceId} entries={query.data?.entries ?? []} query={catalogSearch} onInstalled={async id => { await query.refetch(); setView("sets"); setSearch(""); setScope("all"); setSource("personal"); setSelected(id); setDiscovering(false); }} />}</ContentDiscoveryDialog> : null}
   </Dialog>;
 }

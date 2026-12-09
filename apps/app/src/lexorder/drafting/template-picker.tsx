@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
 import { t } from "@/i18n";
+import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion";
 import { contentJurisdictionLabel } from "../library-applicability";
 import {
   createDocumentDraft, draftingCatalogKey, listDraftingTemplates, type DocumentDraftInput, type DocumentDraftResult, type DraftingCatalog,
@@ -75,43 +76,48 @@ function serializeValues(values: FormValues): DraftingValues {
   return fields;
 }
 
-function ChoiceField({ label, value, options, placeholder, onChange }: {
+function ChoiceField({ label, value, options, placeholder, onChange, active }: {
   label: string; value: string | null; options: Choice[]; placeholder?: string; onChange: (value: string) => void;
+  active: boolean;
 }) {
   const id = useId();
+  const [open, setOpen] = useState(false);
+  useEffect(() => { if (!active) setOpen(false); }, [active]);
   return <Field className="min-w-0 gap-2">
     <Label htmlFor={id}>{label}</Label>
-    <Select value={value} items={options} onValueChange={next => { if (next !== null) onChange(next); }}>
+    <Select value={value} items={options} open={active && open} onOpenChange={value => { if (active) setOpen(value); }} onValueChange={next => { if (active && next !== null) onChange(next); }}>
       <SelectTrigger id={id} className="w-full"><SelectValue placeholder={placeholder} /></SelectTrigger>
-      <SelectContent>
+      <SelectContent finalFocus={active ? undefined : false}>
         {options.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
       </SelectContent>
     </Select>
   </Field>;
 }
 
-function DraftFields({ fields, values, onChange }: {
+function DraftFields({ fields, values, onChange, insideMotionItem = false }: {
   fields: DraftingField[]; values: FormValues; onChange: (values: FormValues) => void;
+  insideMotionItem?: boolean;
 }) {
   return <div className="grid gap-4">
-    {fields.map(field => <DraftFieldEditor key={field.key} field={field} value={values[field.key]}
+    {fields.map(field => <DraftFieldEditor key={field.key} field={field} value={values[field.key]} insideMotionItem={insideMotionItem}
       onChange={value => onChange({ ...values, [field.key]: value })} />)}
   </div>;
 }
 
-function DraftFieldEditor({ field, value, onChange }: {
+function DraftFieldEditor({ field, value, onChange, insideMotionItem }: {
   field: DraftingField; value: FieldValue | undefined; onChange: (value: FieldValue) => void;
+  insideMotionItem: boolean;
 }) {
   const id = useId();
   const caption = <>{field.label}{field.required && <span className="ms-2 text-xs text-muted-foreground">{t("lexorder.drafting.required")}</span>}</>;
   if (field.type === "list") {
     const rows = Array.isArray(value) ? value : [];
-    return <FieldSet className="min-w-0 gap-3">
+    return <FieldSet {...(!insideMotionItem && rows.length ? surfaceMotionGroup : {})} className="min-w-0 gap-3">
       <FieldLegend variant="label">{caption}</FieldLegend>
       {field.description && <FieldDescription>{field.description}</FieldDescription>}
-      {rows.map((row, index) => <FieldSet key={row.id} className="gap-2 rounded-[var(--lw-radius-lg)] border p-3">
+      {rows.map((row, index) => <FieldSet key={row.id} {...(!insideMotionItem ? surfaceMotionItem(index) : {})} className="gap-2 rounded-[var(--lw-radius-lg)] border p-3">
         <FieldLegend variant="label" className="mb-0 px-1">{t("lexorder.drafting.item", { number: index + 1 })}</FieldLegend>
-        <DraftFields fields={field.fields} values={row.values} onChange={values => {
+        <DraftFields fields={field.fields} values={row.values} insideMotionItem onChange={values => {
           onChange(rows.map(item => item.id === row.id ? { ...item, values } : item));
         }} />
         <Button type="button" variant="ghost" size="sm" className="self-end" onClick={() => {
@@ -143,8 +149,9 @@ function DraftFieldEditor({ field, value, onChange }: {
   </Field>;
 }
 
-function DraftingForm({ catalog, pending, error, onSubmit, onCancel, onReload }: {
+function DraftingForm({ catalog, pending, disabled, active, submitId, error, onSubmit, onCancel, onReload }: {
   catalog: DraftingCatalog; pending: boolean; error?: string;
+  disabled: boolean; active: boolean; submitId: string;
   onSubmit: (input: DocumentDraftInput) => void; onCancel?: () => void; onReload?: () => void;
 }) {
   const [templateId, setTemplateId] = useState<string | null>(null);
@@ -161,19 +168,19 @@ function DraftingForm({ catalog, pending, error, onSubmit, onCancel, onReload }:
 
   return <form className="space-y-5" noValidate onSubmit={event => {
     event.preventDefault();
-    if (pending || !template || !style || missing.length) return;
+    if (disabled || pending || !template || !style || missing.length) return;
     const draft = { templateId: template.id, templateVersion: template.version, styleId: style.id, styleVersion: style.version,
       fields: serializeValues(values), resourceVersion: catalog.resourceVersion };
     const fingerprint = JSON.stringify(draft);
     if (attempt.current?.fingerprint !== fingerprint) attempt.current = { fingerprint, draftId: newDraftingId() };
     onSubmit({ ...draft, draftId: attempt.current.draftId });
   }}>
-    <fieldset className="grid min-w-0 gap-4" disabled={pending}>
+    <fieldset className="grid min-w-0 gap-4" disabled={disabled || pending}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <ChoiceField label={t("lexorder.drafting.template")} value={templateId}
+        <ChoiceField active={active} label={t("lexorder.drafting.template")} value={templateId}
           options={templates.map(item => ({ value: item.id, label: item.title }))}
           placeholder={t("lexorder.drafting.choose_template")} onChange={setTemplateId} />
-        <ChoiceField label={t("lexorder.drafting.style")} value={styles.some(style => style.id === styleId) ? styleId : null}
+        <ChoiceField active={active} label={t("lexorder.drafting.style")} value={styles.some(style => style.id === styleId) ? styleId : null}
           options={styles.map(item => ({ value: item.id, label: item.name }))}
           onChange={setStyleId} />
       </div>
@@ -187,7 +194,7 @@ function DraftingForm({ catalog, pending, error, onSubmit, onCancel, onReload }:
     {onReload && <Button type="button" variant="outline" size="sm" onClick={onReload}>{t("common.refresh")}</Button>}
     <div className="flex flex-wrap justify-end gap-2">
       {onCancel && <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>{t("lexorder.drafting.cancel")}</Button>}
-      <Button type="submit" disabled={!template || !style || missing.length > 0 || pending}>
+      <Button id={submitId} type="submit" disabled={disabled || !template || !style || missing.length > 0 || pending}>
         {t(pending ? "lexorder.drafting.generating" : "lexorder.drafting.generate_open")}
       </Button>
     </div>
@@ -203,6 +210,7 @@ export function DraftingPanel({ client, workspaceId, active = true, onOpenFile, 
   onCancel?: () => void;
 }) {
   const current = useRef({ active, onOpenFile });
+  const submitId = useId();
   current.current = { active, onOpenFile };
   const mounted = useRef(false);
   useEffect(() => {
@@ -232,7 +240,7 @@ export function DraftingPanel({ client, workspaceId, active = true, onOpenFile, 
       if (result.labelStatus === "not-written") toast.warning(t("lexorder.drafting.label_missing"), options);
       else toast.success(t("lexorder.drafting.generated"), options);
       try {
-        current.current.onOpenFile({ kind: "file", name, path });
+        current.current.onOpenFile({ kind: "file", name, path }, submitId);
       } catch {
         toast.error(t("lexorder.drafting.open_failed"), { description: path });
       }
@@ -243,7 +251,7 @@ export function DraftingPanel({ client, workspaceId, active = true, onOpenFile, 
     : generate.error ? t("lexorder.drafting.generate_failed") : undefined;
   const data = catalog.data;
   let content = <p role="status" className="text-muted-foreground">{t("lexorder.drafting.loading")}</p>;
-  if (catalog.isError) {
+  if (catalog.isError && !data) {
     content = <div className="flex flex-wrap items-center justify-between gap-3">
       <p role="alert" className="text-destructive">{t("lexorder.drafting.load_failed")}</p>
       <Button type="button" variant="outline" onClick={() => void catalog.refetch()} disabled={catalog.isFetching}>{t("lexorder.drafting.retry")}</Button>
@@ -251,11 +259,15 @@ export function DraftingPanel({ client, workspaceId, active = true, onOpenFile, 
   } else if (data) {
     const stale = generate.error instanceof LegalworkServerError && generate.error.code === "lexorder_drafting_scope_changed";
     content = <>
+      {catalog.isError && <div className="flex flex-wrap items-center justify-between gap-3">
+        <p role="alert" className="text-destructive">{t("lexorder.drafting.load_failed")}</p>
+        <Button type="button" variant="outline" onClick={() => void catalog.refetch()} disabled={catalog.isFetching || generate.isPending}>{t("lexorder.drafting.retry")}</Button>
+      </div>}
       {data.jurisdictions && <p className="text-xs text-muted-foreground">{t("lexorder.common_region.forum")} · {data.jurisdictions.length
         ? data.jurisdictions.map(contentJurisdictionLabel).join(", ") : t("lexorder.jurisdiction_unset")}</p>}
       {data.templates.length && data.styles.length
         ? <DraftingForm key={JSON.stringify([client.baseUrl, client.credentialScope, workspaceId, data.resourceVersion])} catalog={data}
-            pending={generate.isPending || catalog.isFetching} error={error} onSubmit={generate.mutate} onCancel={onCancel}
+            pending={generate.isPending || catalog.isFetching} disabled={!active || catalog.isError} active={active} submitId={submitId} error={error} onSubmit={generate.mutate} onCancel={onCancel}
             onReload={stale ? () => { generate.reset(); void catalog.refetch(); } : undefined} />
         : <p role="status" className="text-muted-foreground">{t("lexorder.drafting.empty")}</p>}
     </>;

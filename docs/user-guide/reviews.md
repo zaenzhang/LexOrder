@@ -4,6 +4,10 @@ Open in Lexorder: [Tabular Review settings](legalwork://app/settings/tabular-rev
 
 A Tabular Review applies the same questions to a collection of documents. Documents form the rows; questions form the columns. The native project page saves the table, answers and evidence so you can reopen and continue it. Ask the assistant to use the bundled `start-tabular-review` skill to create a native review.
 
+Review lists and cards appear and respond to hovering with the same gentle rhythm as Home, following your system's reduced-motion preference.
+
+When you switch away and return to the same review in the same matter and window, unfinished editing forms, selected items and nested library windows stay available. An unconfirmed deletion window also returns to its current step; switching pages does not confirm the deletion. Choose **Cancel** to keep the review or **Delete** to confirm. Temporary action menus and dropdowns close when you leave. Unsaved form input is kept only for this window: save it before refreshing, closing the app or leaving the matter. Switching tools does not save it automatically.
+
 ## Create and run a review
 
 1. Open the project's **Tabular Review** page and create a review, or ask the assistant to start a review of specific documents.

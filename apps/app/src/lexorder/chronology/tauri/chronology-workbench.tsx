@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { GalleryButton } from "@/lexorder/tauri-workbench/gallery-button";
 import { PageHeader } from "@/lexorder/tauri-workbench/page-header";
@@ -108,7 +109,7 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
         <TabsTrigger value="docs">{t("Documents", "材料", "Material")}</TabsTrigger>
       </TabsList>
       <TabsContent value="timeline" className="grid min-w-0 gap-4 pt-3">
-        <ChronologyTimeline events={visible} typeCounts={typeCounts} selected={highlightedId} selectedTypes={filters.types}
+        <ChronologyTimeline active={active} events={visible} typeCounts={typeCounts} selected={highlightedId} selectedTypes={filters.types}
           documentLabel={id => names.get(id)} onSelect={(event, trigger) => showFact(event.id, trigger)}
           onHighlight={id => { setTimelineSelection(id); return true; }}
           onCluster={(items, trigger) => { clusterOpener.current = trigger; setCluster(items); }}
@@ -126,11 +127,11 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
             <TableHeader className="sticky top-0 z-10"><TableRow>{factColumns.map(({ column, label }) => <TableHead key={label} aria-sort={sort.column === column ? sort.direction : undefined}>
               {column ? <button type="button" className="rounded-sm font-medium hover:underline focus-visible:ring-2 focus-visible:ring-ring" onClick={() => sortBy(column)}>{cc(label)}{sort.column === column && (sort.direction === "ascending" ? " ↑" : " ↓")}</button> : cc(label)}
             </TableHead>)}</TableRow></TableHeader>
-            <TableBody>{visible.map(event => {
+            <TableBody {...surfaceMotionGroup}>{visible.map((event, index) => {
               const fact = factIndex.get(event.id);
               if (!fact) return null;
               const details = chronologyDetails(fact);
-              return <TableRow key={event.id} className="align-top" data-state={event.id === highlightedId ? "selected" : undefined}>
+              return <TableRow key={event.id} {...surfaceMotionItem(index)} className="align-top" data-state={event.id === highlightedId ? "selected" : undefined}>
                 <TableCell className="whitespace-normal font-medium tabular-nums">{event.date.label}</TableCell>
                 <TableCell className="min-w-52 whitespace-normal">{organizing && <Checkbox className="mb-1" aria-label={cc("select") + " " + event.title} checked={picked.includes(event.id)} onCheckedChange={value => setPicked(current => value === true ? [...new Set([...current, event.id])] : current.filter(id => id !== event.id))} />}
                   <FactEventCell event={event} selected={event.id === highlightedId} onOpen={trigger => showFact(event.id, trigger)} />
@@ -154,7 +155,7 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
       <TabsContent value="review" className="grid gap-4 pt-3">
         <section className="grid gap-2 rounded-md border p-4" aria-label={t("Review queue", "复核队列", "Prüfliste")}>
           <h2 className="font-medium">{t("Review queue", "复核队列", "Prüfliste")} · {reviewQueue.length}</h2>
-          {!reviewQueue.length ? <p className="text-sm text-muted-foreground">{t("No events to review.", "暂无待复核事件。", "Keine offenen Ereignisse.")}</p> : <ul>{reviewQueue.map(event => <li key={event.id} className="flex flex-wrap items-center gap-2 border-t py-1">
+          {!reviewQueue.length ? <p className="text-sm text-muted-foreground">{t("No events to review.", "暂无待复核事件。", "Keine offenen Ereignisse.")}</p> : <ul {...surfaceMotionGroup}>{reviewQueue.map((event, index) => <li key={event.id} {...surfaceMotionItem(index)} className="flex flex-wrap items-center gap-2 border-t py-1">
             <Button variant="link" className="h-auto whitespace-normal px-0 text-start" onClick={click => showFact(event.id, click.currentTarget)}>{event.title}</Button>
             {event.dateConflict && <UnderstudyStatus tone="warning">{cc("dateConflict")}</UnderstudyStatus>}
           </li>)}</ul>}
@@ -164,8 +165,8 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
           <Button variant="outline" disabled={busy} onClick={() => void onExport("active", "docx", includeOriginals)}>{cc("exportDraft")}</Button>
         </div>
       </TabsContent>
-      <TabsContent value="docs" className="grid gap-3 pt-3"><div className="flex flex-wrap gap-2"><GalleryButton disabled={busy} onClick={() => setDialog("extract")}>{t("Add documents", "添加材料", "Material hinzufügen")}</GalleryButton><Button size="sm" variant="ghost" disabled={busy} onClick={onRefresh}><RefreshCw />{cc("refresh")}</Button></div>
-        {record.documents.map(document => <section key={document.path} className="grid gap-1 rounded-md border p-3 text-sm">
+      <TabsContent value="docs" {...surfaceMotionGroup} className="grid gap-3 pt-3"><div className="flex flex-wrap gap-2"><GalleryButton disabled={busy} onClick={() => setDialog("extract")}>{t("Add documents", "添加材料", "Material hinzufügen")}</GalleryButton><Button size="sm" variant="ghost" disabled={busy} onClick={onRefresh}><RefreshCw />{cc("refresh")}</Button></div>
+        {record.documents.map((document, index) => <section key={document.path} {...surfaceMotionItem(index)} className="grid gap-1 rounded-md border p-3 text-sm">
           <Button variant="link" disabled={document.sha256 === null} className="h-auto justify-start whitespace-normal p-0 text-start" onClick={() => { if (document.sha256 === null) return; onOpenFile({ kind: "file", path: document.path, name: document.path.split("/").at(-1) ?? document.path, sourceLocator: { expectedSha256: document.sha256 } }); }}>{document.path}</Button>
           <p>{document.status === "complete" ? cc("complete") : document.status === "partial" ? cc("partial") : cc("unreadable")} · {document.eventCount}</p>
           {document.notes.map((note, index) => <p key={index} className="text-xs text-muted-foreground">{note}</p>)}
@@ -173,7 +174,7 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
       </TabsContent>
     </Tabs>
     {!!view.exports.length && <section className="grid gap-2" aria-label={cc("receipts")}><h2 className="text-sm font-medium">{cc("receipts")} · {view.exports.length}</h2>
-      <ul className="grid gap-2">{[...view.exports].reverse().map(receipt => <li key={receipt.id} className="grid gap-1 rounded-md border p-3 text-sm">
+      <ul {...surfaceMotionGroup} className="grid gap-2">{[...view.exports].reverse().map((receipt, index) => <li key={receipt.id} {...surfaceMotionItem(index)} className="grid gap-1 rounded-md border p-3 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2"><span>r{receipt.revision} · {receipt.eventCount} · {new Date(receipt.createdAt).toLocaleString()}</span>
           <Button id={outputId + "-" + receipt.id} size="sm" variant="outline" disabled={busy} onClick={() => void onOpenExport(receipt, outputId + "-" + receipt.id)}>{receipt.format === "csv" ? cc("openVersionCsv") : cc("openVersionWord")}</Button></div>
         <p className="break-all text-xs text-muted-foreground">{receipt.relativePath}</p>
@@ -204,7 +205,7 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
         {extracting && <Button variant="outline" onClick={onStop}>{cc("stop")}</Button>}
       </div>}
       {dialog === "create" && <ManualEvent embedded active={active} scope={scope} revision={record.revision} busy={busy} onCreate={async input => { const next = await onCreate(input); setDialog(null); const added = next.record.events.find(event => !factIndex.has(event.id)); if (added) setFactId(added.id); }} />}
-      {dialog === "organize" && <StructureActions record={record} selectedIds={picked} busy={busy} onApply={async input => {
+      {dialog === "organize" && <StructureActions active={active} record={record} selectedIds={picked} busy={busy} onApply={async input => {
         const next = await onStructure(input); const added = next.record.events.find(event => !factIndex.has(event.id)); if (added) setFactId(added.id); setDialog(null);
       }} clear={() => setPicked([])} />}
     </UnderstudyDialogContent></Dialog>}

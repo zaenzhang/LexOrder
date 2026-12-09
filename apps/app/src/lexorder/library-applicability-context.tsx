@@ -28,7 +28,7 @@ export function useContentApplicabilityItems(items: readonly ContentApplicabilit
   const stableItems = useMemo(() => items, [serialized]);
   useEffect(() => { register?.(id, stableItems); return () => register?.(id, null); }, [id, register, stableItems]);
 }
-export function LibraryApplicabilityControl() {
+export function LibraryApplicabilityControl({ visible = true }: { visible?: boolean }) {
   const library = useContentLibraryApplicability();
-  return library ? <ContentApplicabilityFilter value={library.filter} onChange={library.setFilter} items={library.items} /> : null;
+  return library ? <ContentApplicabilityFilter visible={visible} value={library.filter} onChange={library.setFilter} items={library.items} /> : null;
 }

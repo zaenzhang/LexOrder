@@ -43,7 +43,7 @@ export function useReviewPackActions(client: LegalworkServerClient, workspaceId:
   return { query, install, pack, useCopy, label };
 }
 
-export function BundledReviewCatalog({ client, workspaceId, entries, query, onInstalled }: { client: LegalworkServerClient; workspaceId: string; entries: readonly ReviewLibraryEntry[]; query: string; onInstalled: (id: string) => void | Promise<void> }) {
+export function BundledReviewCatalog({ client, workspaceId, entries, query, onInstalled, active = true, focusNestedDialogs = false }: { client: LegalworkServerClient; workspaceId: string; entries: readonly ReviewLibraryEntry[]; query: string; onInstalled: (id: string) => void | Promise<void>; active?: boolean; focusNestedDialogs?: boolean }) {
   const packs = useReviewPackActions(client, workspaceId);
   const [selected, setSelected] = useState<ReviewLibraryEntry | null>(null);
   const applicability = useContentLibraryApplicability();
@@ -52,7 +52,7 @@ export function BundledReviewCatalog({ client, workspaceId, entries, query, onIn
   useContentApplicabilityItems(searched.map(resolveContentApplicability));
   const items = searched.filter(entry => matchesContentApplicability(resolveContentApplicability(entry), applicability?.filter ?? "all"));
   const useSelected = async () => {
-    if (!selected?.bundledPack) return;
+    if (!active || !selected?.bundledPack) return;
     try { const id = await packs.useCopy(selected.bundledPack.id); if (id) { setSelected(null); await onInstalled(id); } }
     catch { /* The mutation error is shown below. */ }
   };
@@ -61,16 +61,16 @@ export function BundledReviewCatalog({ client, workspaceId, entries, query, onIn
     {!items.length ? <IntegrationEmptyState icon={BookOpen} title={t("review.library_empty")} /> : null}
     {packs.query.error || packs.install.error ? <p role="alert" className="text-sm text-destructive">{packs.query.error?.message ?? packs.install.error?.message}</p> : null}
     {packs.query.isError ? <Button variant="outline" size="sm" disabled={packs.query.isFetching} onClick={() => void packs.query.refetch()}>{t("common.refresh")}</Button> : null}
-    <ReviewPackPreview client={client} workspaceId={workspaceId} packId={selected?.bundledPack?.id ?? null} onClose={() => setSelected(null)} onUse={() => void useSelected()} useLabel={selected?.bundledPack ? packs.label(selected.bundledPack.id) : undefined} busy={packs.install.isPending} useDisabled={packs.query.isPending || packs.query.isError} error={packs.query.error ?? packs.install.error} />
+    <ReviewPackPreview active={active} focusNestedDialogs={focusNestedDialogs} client={client} workspaceId={workspaceId} packId={selected?.bundledPack?.id ?? null} onClose={() => setSelected(null)} onUse={() => void useSelected()} useLabel={selected?.bundledPack ? packs.label(selected.bundledPack.id) : undefined} busy={packs.install.isPending} useDisabled={packs.query.isPending || packs.query.isError} error={packs.query.error ?? packs.install.error} />
   </>;
 }
 
-export function ReviewPackPreview({ client, workspaceId, packId, onClose, onUse, useLabel, busy, useDisabled, error }: { client: LegalworkServerClient; workspaceId: string; packId: string | null; onClose: () => void; onUse?: () => void; useLabel?: string; busy?: boolean; useDisabled?: boolean; error?: Error | null }) {
+export function ReviewPackPreview({ client, workspaceId, packId, onClose, onUse, useLabel, busy, useDisabled, error, active = true, focusNestedDialogs = false }: { client: LegalworkServerClient; workspaceId: string; packId: string | null; onClose: () => void; onUse?: () => void; useLabel?: string; busy?: boolean; useDisabled?: boolean; error?: Error | null; active?: boolean; focusNestedDialogs?: boolean }) {
   const path = `/workspaces/${encodeURIComponent(workspaceId)}/review-packs`;
   const preview = useQuery({ queryKey: ["lexorder-review-pack-original", client.baseUrl, client.credentialScope, workspaceId, packId], enabled: packId !== null,
     queryFn: async ({ signal }) => LexorderReviewPackSchema.parse(await client.lexorder(`${path}/${encodeURIComponent(packId ?? "")}`, { signal })) });
-  return <Dialog open={packId !== null} onOpenChange={open => { if (!open && !busy) onClose(); }}>
-    <DialogContent className="flex max-h-[88dvh] min-h-0 flex-col sm:max-w-2xl">
+  return <Dialog open={active && packId !== null} onOpenChange={open => { if (active && !open && !busy) onClose(); }}>
+    {packId !== null && <DialogContent keepMounted focusNestedDialogs={focusNestedDialogs} finalFocus={active ? undefined : false} className="flex max-h-[88dvh] min-h-0 flex-col sm:max-w-2xl">
       <DialogHeader><DialogTitle>{preview.data?.title ?? reviewPackText("preview")}</DialogTitle><DialogDescription>{reviewPackText("original")}</DialogDescription></DialogHeader>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto text-sm">
         {preview.isPending ? <p role="status">{t("review.loading")}</p> : preview.isError ? <div role="alert"><p>{t("lexorder.review_pack_load_error")}</p><Button variant="outline" size="sm" onClick={() => void preview.refetch()}>{t("common.refresh")}</Button></div> : preview.data ? <>
@@ -82,6 +82,6 @@ export function ReviewPackPreview({ client, workspaceId, packId, onClose, onUse,
       </div>
       {error ? <p role="alert" className="text-sm text-destructive">{error.message}</p> : null}
       <DialogFooter><Button variant="outline" disabled={busy} onClick={onClose}>{t("common.close")}</Button>{onUse ? <Button disabled={busy || useDisabled || !preview.data} onClick={onUse}>{useLabel}</Button> : null}</DialogFooter>
-    </DialogContent>
+    </DialogContent>}
   </Dialog>;
 }
