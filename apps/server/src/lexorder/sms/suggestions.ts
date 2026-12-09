@@ -492,7 +492,8 @@ export async function registerCourtSmsCandidate(config: ServerConfig, workspace:
       if (known && known.kind !== "event") throw new ApiError(409, "lexorder_sms_calendar_conflict", "原日历条目类型已变更，请在日历中核对。");
       const source = `court-sms:${candidate.sourceId}`;
       // The full SMS, retrieval code and private delivery URL stay in the case record.
-      const description = candidate.location ? `开庭地点 ${candidate.location}\n短信来源 ${source}` : `短信来源 ${source}`;
+      const origin = "来自法院短信，原文见本案“整理法院短信”。";
+      const description = candidate.location ? `开庭地点 ${candidate.location}\n${origin}` : origin;
       const input = {
         title: candidate.title.slice(0, 1000), description: description.slice(0, 20000),
         kind: "event", start: candidate.date, timeZone: CN_DEADLINE_TIME_ZONE, source, reason: "律师从法院短信登记。",

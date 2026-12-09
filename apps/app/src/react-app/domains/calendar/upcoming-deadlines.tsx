@@ -20,7 +20,9 @@ export function UpcomingDeadlines(props: { client: LegalworkServerClient; worksp
   const color = calendarProjectColor(props.projectId);
   const today = new Date(), from = calendarDay(today), to = calendarDay(shiftDay(today, 90));
   const query = useCalendarOccurrences(props, from, to);
-  const items = (query.data?.occurrences ?? []).filter(item => item.kind === "deadline" && isActive(item) && occurrenceDay(item) >= from).slice(0, 5);
+  // Lexorder: a hearing registered from a court SMS is as binding as a deadline.
+  const hearing = (item: CalendarOccurrence) => item.kind === "event" && item.provenance?.kind === "manual" && item.provenance.source.startsWith("court-sms:");
+  const items = (query.data?.occurrences ?? []).filter(item => (item.kind === "deadline" || hearing(item)) && isActive(item) && occurrenceDay(item) >= from).slice(0, 5);
   const [editing, setEditing] = useState<CalendarItem | "new" | null>(null), [opening, setOpening] = useState(false);
   const open = async (item: CalendarOccurrence) => {
     if (opening) return;
