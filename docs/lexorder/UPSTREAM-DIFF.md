@@ -308,7 +308,7 @@ GitHub compare 返回的文件数组在本次只有前 300 项，且后部统计
 
 6. **即将到来的期限纳入短信开庭（2026-12-09）。** `apps/app/src/react-app/domains/calendar/upcoming-deadlines.tsx` 的筛选在 `kind === "deadline"` 之外，加入来源为 `court-sms:` 的手工日程。合并上游时保留这一行筛选条件即可。
 
-7. **启动与引擎准备的提示（2026-12-10）。** `apps/app/src/react-app/shell/desktop-runtime-boot.ts` 在服务未启动时附上服务端写给用户的中文原因；`packages/opencode-release/build/prepare.mjs` 在回执模式不符时说明现有模式和所需模式，并缩短引擎构建目录名以避开 Windows 260 字符路径上限。合并上游时保留这三处。
+7. **启动与引擎准备的提示（2026-12-10）。** `apps/app/src/react-app/shell/desktop-runtime-boot.ts` 在服务未启动时附上服务端写给用户的中文原因。合并上游时保留这一处。`packages/opencode-release/build/prepare.mjs` 没有改：它本身计入引擎源码指纹，改动会让已准备好的引擎失效。
 
 ## 6. 维护约定与复核结果
 
