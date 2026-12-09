@@ -1,3 +1,4 @@
+import { useJurisdictionProfile } from "../jurisdiction-profile-client";
 import { billingText as c, useBillingLocale, billingMessage, billingMessageText, type BillingMessage } from "./billing-copy";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -239,8 +240,10 @@ export function FeeArrangementsPanel({ client, workspaceId, view, onSaved }: {
     }
   }
   const missingEditors = editors.filter(editor => editor.id && !view.state.arrangements.some(item => item.id === editor.id));
+  // The mainland fee reference belongs to matters whose region lists it, as on the receivables tab.
+  const showGuidance = useJurisdictionProfile(client, { workspaceId }).data?.practice.projectEntries?.includes("fee-reference") ?? false;
   return <BillingSection title={c("收费约定")}>
-    <details className="space-y-2 text-sm"><summary className="cursor-pointer">{adjustmentCopy().guidance}</summary><BillingNotes notes={view.guidance.national.notes} /></details>
+    {showGuidance && <details className="space-y-2 text-sm"><summary className="cursor-pointer">{adjustmentCopy().guidance}</summary><BillingNotes notes={view.guidance.national.notes} /></details>}
     <Choice label={c("选择收费约定")} value={selected} onChange={choose} options={[
       { value: "", label: c("新建收费约定") }, ...view.state.arrangements.map(item => ({ value: item.id, label: `${item.title}（${item.clientName}）` })),
       ...missingEditors.map(editor => ({ value: editor.id, label: c("{value0}（保留的编辑草稿）", { value0: editor.initial?.title ?? c("收费约定") }) })),

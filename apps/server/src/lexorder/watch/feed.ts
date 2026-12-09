@@ -294,13 +294,15 @@ async function readContextEvents(workspace: WorkspaceInfo) {
     const context = await readLegalContext(workspace.path);
     const label = (value: string | null) => value ? jurisdictionLabel(value) : "未设置";
     return {
-      events: context.history.map(change => draftFeedEvent({
+      events: context.history.map((change, index) => draftFeedEvent({
         id: `legal-context:${workspace.id}:${change.at}`,
         workspaceId: workspace.id,
         kind: "legal-context",
-        title: "案件法域设置已更新",
+        // The first setting of a new matter changes nothing that already exists.
+        title: index === 0 && change.from === null ? "已设定案件法域" : "案件法域设置已更新",
         occurredAt: change.at,
-        detail: change.from === change.to
+        detail: index === 0 && change.from === null ? `已设定法院地：「${label(change.to)}」。`
+          : change.from === change.to
           ? "法院地未变，准据法、参考法域、受理机关或法律基准日等设置已更新。请打开案件法域查看当前设置。"
           : `法院地由「${label(change.from)}」改为「${label(change.to)}」。既有期限和文书保留，请核对受影响的记录。`,
         basis: [],
