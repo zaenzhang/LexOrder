@@ -5,6 +5,8 @@ import { unzipSync } from "fflate";
 import { sourceMarkdownPath } from "./registry.js";
 
 export type MarkdownEntry = { path: string; text: string };
+/** Maps an archive member name to the path kept for import, or null to skip it. */
+export type ArchiveSelect = (name: string) => string | null;
 
 function tarText(bytes: Buffer): string {
   return bytes.toString("utf8").replace(/\0.*$/su, "");
@@ -29,6 +31,7 @@ function paxFields(bytes: Buffer): Map<string, string> {
 /** Read tar headers and selected Markdown only, without extracting archive paths to disk. */
 export async function* tarMarkdown(
   archive: string, signal: AbortSignal, includeText: boolean, onCommit: (commit: string) => void,
+  select: ArchiveSelect = sourceMarkdownPath,
 ): AsyncGenerator<MarkdownEntry> {
   const input = createReadStream(archive);
   const stream = input.pipe(createGunzip());
@@ -72,7 +75,7 @@ export async function* tarMarkdown(
       nextPath = undefined;
       const type = header[156];
       const metadata = type === 103 || type === 120 || type === 76;
-      const path = type === 0 || type === 48 ? sourceMarkdownPath(name) : null;
+      const path = type === 0 || type === 48 ? select(name) : null;
       const bytes = await take(size, metadata || Boolean(path && includeText));
       if (size && !bytes) throw new Error("Truncated tar entry");
       const padding = (512 - size % 512) % 512;
@@ -94,7 +97,9 @@ export async function* tarMarkdown(
   }
 }
 
-export async function zipMarkdown(archive: string, signal: AbortSignal, onCommit: (commit: string) => void): Promise<MarkdownEntry[]> {
+export async function zipMarkdown(
+  archive: string, signal: AbortSignal, onCommit: (commit: string) => void, select: ArchiveSelect = sourceMarkdownPath,
+): Promise<MarkdownEntry[]> {
   signal.throwIfAborted();
   const bytes = await readFile(archive);
   // GitHub ZIPs carry their exact repository commit in the archive comment.
@@ -105,10 +110,10 @@ export async function zipMarkdown(archive: string, signal: AbortSignal, onCommit
     if (/^[a-f0-9]{40,64}$/iu.test(comment)) onCommit(comment.toLowerCase());
     break;
   }
-  const unpacked = unzipSync(bytes, { filter: entry => sourceMarkdownPath(entry.name) !== null });
+  const unpacked = unzipSync(bytes, { filter: entry => select(entry.name) !== null });
   signal.throwIfAborted();
   return Object.entries(unpacked).flatMap(([name, text]) => {
-    const path = sourceMarkdownPath(name);
+    const path = select(name);
     return path ? [{ path, text: Buffer.from(text).toString("utf8") }] : [];
   });
 }
