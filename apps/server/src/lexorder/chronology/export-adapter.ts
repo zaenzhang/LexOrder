@@ -96,7 +96,7 @@ export function chronologyWordInput(matter: MatterFacts, events: ChronologyEvent
   const t = copy(locale), terms = chronologyTerms(locale), missing = t("未填写", "Not recorded", "Nicht erfasst");
   const rows: ChronologyWordRow[] = events.map(event => {
     const details = chronologyDetails(event), first = event.event.split("\n")[0], title = first.length > 180 ? first.slice(0, 177) + "…" : first;
-    return { date: chronologyDateLabel(event.date, locale), dateAsWritten: event.date.text, time: "", title,
+    return { date: chronologyDateLabel(event.date, locale), dateUnverified: event.date.precision === "unknown", dateAsWritten: event.date.text, time: "", title,
       content: event.event === title ? "" : event.event, category: terms.eventType[details.eventType], actors: details.actors.join("; "), tags: "",
       status: [terms.decision[event.decision], ...(details.disputed ? [t("有争议", "Disputed", "Umstritten")] : [])].join("; "),
       key: details.key, planned: details.nature === "planned", note: event.note,
