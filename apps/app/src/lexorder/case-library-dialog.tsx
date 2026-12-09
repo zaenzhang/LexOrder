@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import { Link } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { CaseDocument, CaseSearchResult } from "@legalwork/types/lexorder-case-library";
@@ -27,22 +27,28 @@ function searchPath(filters: Filters, offset: number, limit = pageSize) {
 }
 
 /** Library entry for downloaded cases: filters, results and a reader with links to the statute view. */
-export function CaseLibraryDialog({ client }: { client: LegalworkServerClient }) {
+export function CaseLibraryDialog({ client, statute, trigger }: {
+  client: LegalworkServerClient; statute?: { law: string; article: string }; trigger?: ReactElement;
+}) {
   const [open, setOpen] = useState(false);
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger render={<Button type="button" variant="outline" size="sm">{t("lexorder.cases.open")}</Button>} />
+    <DialogTrigger render={trigger ?? <Button type="button" variant="outline" size="sm">{t("lexorder.cases.open")}</Button>} />
     <DialogContent className="flex h-[calc(100dvh-3rem)] max-h-[calc(100dvh-3rem)] flex-col sm:max-w-6xl">
       <DialogHeader><DialogTitle>{t("lexorder.cases.title")}</DialogTitle>
         <DialogDescription>{t("lexorder.cases.description")}</DialogDescription></DialogHeader>
-      {open && <CaseLibrary client={client} onNavigate={() => setOpen(false)} />}
+      {open && <CaseLibrary client={client} initial={statute} onNavigate={() => setOpen(false)} />}
     </DialogContent>
   </Dialog>;
 }
 
-function CaseLibrary({ client, onNavigate }: { client: LegalworkServerClient; onNavigate: () => void }) {
-  const status = useQuery({ queryKey: ["lexorder-cases", client.baseUrl, "status"],
-    queryFn: ({ signal }) => client.lexorder<Status>("/cases/status", { signal }) });
-  const [filters, setFilters] = useState(emptyFilters);
+const useCaseLibraryStatus = (client: LegalworkServerClient) => useQuery({ queryKey: ["lexorder-cases", client.baseUrl, "status"],
+  queryFn: ({ signal }) => client.lexorder<Status>("/cases/status", { signal }) });
+
+function CaseLibrary({ client, initial, onNavigate }: {
+  client: LegalworkServerClient; initial?: { law: string; article: string }; onNavigate: () => void;
+}) {
+  const status = useCaseLibraryStatus(client);
+  const [filters, setFilters] = useState({ ...emptyFilters, ...initial });
   const [offset, setOffset] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const update = (patch: Partial<Filters>) => { setFilters(previous => ({ ...previous, ...patch })); setOffset(0); };
@@ -156,4 +162,14 @@ export function StatuteView({ client, law, article, onCases }: {
         onClick={() => { setOpen(false); onCases(law, article); }}>{t("lexorder.cases.related_count", { count: related.data.total })}</Button>}
     </DialogContent>
   </Dialog>;
+}
+
+/** "N related cases" for one statute; opens the case library filtered to it. Hidden until the library is downloaded. */
+export function RelatedCasesLink({ client, law, article }: { client: LegalworkServerClient; law: string; article: string }) {
+  const status = useCaseLibraryStatus(client);
+  const related = useQuery({ queryKey: ["lexorder-cases", client.baseUrl, "related", law, article], enabled: status.data?.hasLibrary === true,
+    queryFn: ({ signal }) => client.lexorder<CaseSearchResult>(searchPath({ ...emptyFilters, law, article }, 0, 1), { signal }) });
+  if (!related.data?.total) return null;
+  return <CaseLibraryDialog client={client} statute={{ law, article }}
+    trigger={<Button type="button" variant="link" size="xs" className="px-0">{t("lexorder.cases.related_count", { count: related.data.total })}</Button>} />;
 }

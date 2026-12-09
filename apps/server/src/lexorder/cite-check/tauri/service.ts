@@ -23,6 +23,15 @@ function modelReading(): MachineReading | null { return null; }
 const fixedRange = citeEntry.shape.manuscript;
 const readingText = (text: string) => text.normalize("NFC").replace(/(\p{L})[-\u00ad][ \t]*\r?\n\s*(?=\p{L})/gu, "$1").replace(/[’‘]/gu, "'").replace(/[“”]/gu, '"').replace(/\s+/gu, " ").trim();
 const markDecision = (mark?: CiteCheckLawyerMark): CiteEntry["decision"] => ({ state: mark?.status === "confirmed" ? "KEEP" : mark?.status === "needs_change" ? "CORRECT" : mark?.status === "uncertain" ? "QUERY" : "PENDING", note: mark?.note ?? "" });
+const suffixNumerals = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+/** The resolved law and article of a statute citation, as the case library filters cited statutes. */
+function relatedStatute(row: ReturnType<typeof rowFor>) {
+  const title = row?.verification.version?.title;
+  if (row?.citation.kind !== "statute" || !title || !row.citation.article) return {};
+  const suffix = row.citation.articleSuffix;
+  return { statuteLaw: title, statuteArticle: `第${row.citation.article}条` + (suffix ? `之${suffixNumerals[suffix] ?? suffix}` : "") };
+}
+
 export function tauriCitationId(reportId: string, rowId: string) {
   const hash = createHash("sha256").update(reportId + "\0" + rowId).digest("hex");
   return `${hash.slice(0, 8)}-${hash.slice(8, 12)}-4${hash.slice(13, 16)}-8${hash.slice(17, 20)}-${hash.slice(20, 32)}`;
@@ -138,6 +147,7 @@ export async function readTauriCitation(workspace: CiteCheckWorkspace, sessionId
       hasClaimedPin: Boolean(row.entry.claimedPin), sourceKind: row.entry.lookup.state === "FIXED" ? row.entry.lookup.identity.kind : row.entry.assignedSource?.identity.kind ?? null,
       statuteSourceKind: rowFor(result, row.id)?.verification.version?.sourceKind,
       statuteEffectiveFromBasis: rowFor(result, row.id)?.verification.version?.effectiveFromBasis,
+      ...relatedStatute(rowFor(result, row.id)),
       sourceUrl: row.entry.lookup.state === "FIXED" ? row.entry.lookup.identity.url : row.entry.assignedSource?.identity.url ?? rowFor(result, row.id)?.verification.version?.sourceUrl ?? null,
       lookupNote: "notes" in row.entry.lookup ? row.entry.lookup.notes : null, extraction: row.entry.extraction ? { ...row.entry.extraction, parseRunId: result.document.id } : null,
       assignedSource: row.entry.assignedSource, formFindings: row.formFindings, advisories: row.advisories, machineReading: row.machineReading, needsSource: row.needsSource, citationLocator: row.citationLocator, readingUnit: row.readingUnit })), canWrite: true, canConfirm: true, truncated: false, readingScope: research.readingLayout?.scope ?? null };

@@ -4,7 +4,7 @@ import type { LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-serve
 import type { CiteCheckScope } from "./cite-check-client";
 import { CaseCiteCheck } from "./tauri/cite-check";
 import { createCitationRequests } from "./tauri/requests";
-import { CitationRequestsContext } from "./tauri/case-scope";
+import { CitationRequestsContext, CiteServerClientContext } from "./tauri/case-scope";
 import { LeaveGate } from "./tauri/leave-gate";
 import { WorkbenchLeaveContext, WorkbenchLeaveDialog } from "./tauri/workbench-leave";
 import "./tauri/cite-review.css";
@@ -41,8 +41,8 @@ function ScopedWorkbench(props: CiteCheckWorkbenchProps) {
     window.addEventListener("beforeunload", warn);
     return () => { callbacks.current.onLeaveGuard?.(null); window.removeEventListener("beforeunload", warn); };
   }, [api, gate]);
-  return <WorkbenchLeaveContext.Provider value={gate}><CitationRequestsContext.Provider value={api}>
+  return <WorkbenchLeaveContext.Provider value={gate}><CitationRequestsContext.Provider value={api}><CiteServerClientContext.Provider value={props.client}>
     <CaseCiteCheck matter={{ id: props.workspaceId, title: "", internalCode: "" }} workspace={{ id: props.workspaceId, folder: null }} manuscriptWorkflow initialReportId={props.initialReportId} active={props.active} />
     <WorkbenchLeaveDialog gate={gate} active={props.active} />
-  </CitationRequestsContext.Provider></WorkbenchLeaveContext.Provider>;
+  </CiteServerClientContext.Provider></CitationRequestsContext.Provider></WorkbenchLeaveContext.Provider>;
 }
