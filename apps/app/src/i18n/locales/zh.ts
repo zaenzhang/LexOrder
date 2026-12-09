@@ -719,6 +719,7 @@ export default {
   "lexorder.statutes_source_bundled": "内置",
   "lexorder.statutes_source_community": "开源数据",
   "lexorder.statutes_source_verified": "已核验",
+  "lexorder.statutes_effective_unstated": "施行日期未标明，按公布日期排序",
   "lexorder.statutes_source_usage": "下载或导入后，查法条与案件核引会同时读取内置库和开源数据，并按核对日期选择版本。来源与核验状态仅供查看。",
   "lexorder.statutes_title": "法规库",
   "lexorder.statutes_directory": "外部法规目录",

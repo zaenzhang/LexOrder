@@ -35,6 +35,7 @@ const de = {
   "lexorder.jurisdiction.cn-mainland": "Festlandchina",
   "lexorder.jurisdiction.cn-hk": "Hongkong (Platzhalter)",
   "lexorder.jurisdiction.unset": "Gerichtsstand nicht festgelegt",
+  "lexorder.statutes_effective_unstated": "Effective date not stated; ordered by publication date",
   "lexorder.common_region.add_template": "Vorlage für Zivil- und Handelssachen auf dem chinesischen Festland hinzufügen und wählen",
   "lexorder.default_jurisdiction": "Häufige Bearbeitungsregion",
   "lexorder.default_jurisdiction_description": "Legt den vorgeschlagenen Materialumfang außerhalb einer Akte fest.",

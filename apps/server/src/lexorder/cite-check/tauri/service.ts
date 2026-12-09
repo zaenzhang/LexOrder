@@ -137,6 +137,7 @@ export async function readTauriCitation(workspace: CiteCheckWorkspace, sessionId
       lookup: row.entry.lookup.state, quote: row.quote, pin: row.entry.pin.state, support: row.entry.support.state, decision: row.entry.decision.state, source: row.source?.document ?? null,
       hasClaimedPin: Boolean(row.entry.claimedPin), sourceKind: row.entry.lookup.state === "FIXED" ? row.entry.lookup.identity.kind : row.entry.assignedSource?.identity.kind ?? null,
       statuteSourceKind: rowFor(result, row.id)?.verification.version?.sourceKind,
+      statuteEffectiveFromBasis: rowFor(result, row.id)?.verification.version?.effectiveFromBasis,
       sourceUrl: row.entry.lookup.state === "FIXED" ? row.entry.lookup.identity.url : row.entry.assignedSource?.identity.url ?? rowFor(result, row.id)?.verification.version?.sourceUrl ?? null,
       lookupNote: "notes" in row.entry.lookup ? row.entry.lookup.notes : null, extraction: row.entry.extraction ? { ...row.entry.extraction, parseRunId: result.document.id } : null,
       assignedSource: row.entry.assignedSource, formFindings: row.formFindings, advisories: row.advisories, machineReading: row.machineReading, needsSource: row.needsSource, citationLocator: row.citationLocator, readingUnit: row.readingUnit })), canWrite: true, canConfirm: true, truncated: false, readingScope: research.readingLayout?.scope ?? null };

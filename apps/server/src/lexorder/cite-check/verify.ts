@@ -4,7 +4,7 @@ import { ApiError } from "../../errors.js";
 import { jurisdictionProvider } from "../jurisdiction-provider.js";
 
 import { loadStatuteCatalog, statuteAliases, statuteNameKey, type StatuteIndexEntry, type CatalogStatute } from "../statute-catalog.js";
-import type { statuteArticle } from "../statute-schema.js";
+import { unstatedEffectiveNote, type statuteArticle } from "../statute-schema.js";
 
 type IndexEntry = StatuteIndexEntry;
 type Statute = CatalogStatute;
@@ -434,6 +434,7 @@ export async function verifyCitation(
     sourceUrl: entry.sourceUrl,
     publishedOn: entry.publishedOn,
     effectiveFrom: entry.effectiveFrom,
+    effectiveFromBasis: entry.effectiveFromBasis,
     effectiveTo: entry.effectiveTo,
     status: statusOnDate(entry, today),
     asOfStatus: statusOnDate(entry, asOf),
@@ -442,6 +443,7 @@ export async function verifyCitation(
     sourceCommit: entry.sourceCommit ?? undefined,
   };
   result.notes.push(...scopeNotes);
+  if (entry.effectiveFromBasis === "publication") result.notes.push(unstatedEffectiveNote);
   if (citation.article !== undefined) result.articleStatus = article ? "found" : "article_not_found";
   return result;
 }

@@ -1,6 +1,8 @@
 import { MAINLAND_JURISDICTION } from "./mainland.js";
 import { z } from "zod";
 
+export const unstatedEffectiveNote = "数据源未标明该版本的施行日期，已按公布日期排序；核对日期附近可能存在新旧版本交替，请核对实际施行日期。";
+
 export const metadata = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
@@ -9,6 +11,8 @@ export const metadata = z.object({
   publisher: z.string(),
   publishedOn: z.iso.date(),
   effectiveFrom: z.iso.date(),
+  /** "publication" means the source gave no effective date and effectiveFrom repeats publishedOn. */
+  effectiveFromBasis: z.enum(["stated", "publication"]).optional(),
   versionId: z.string().min(1),
   effectiveTo: z.iso.date().optional(),
   validity: z.enum(["current", "historical", "not_yet_effective"]).optional(),
