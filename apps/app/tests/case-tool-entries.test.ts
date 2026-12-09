@@ -2,8 +2,8 @@ import "./fixtures/browser-dom";
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { createLegalworkServerClient } from "../src/app/lib/legalwork-server";
 import {
-  caseToolRoute, isCaseToolWorkspace, openCaseTool, requestCaseTool, requestCaseToolFile,
-  resumableCaseTool, setActiveCaseTool, updateCaseToolEntry, useCaseTools,
+  caseToolRoute, isBoundCaseToolContext, isCaseToolWorkspace, openCaseTool, requestCaseTool, requestCaseToolFile,
+  resumableCaseTool, sameCaseToolTarget, setActiveCaseTool, updateCaseToolEntry, useCaseTools,
   type ActiveCaseTool, type CaseTool, type CaseToolContext, type CaseToolOrigin,
   type CaseToolRequest, type CaseToolScope,
 } from "../src/lexorder/case-tools";
@@ -245,4 +245,104 @@ test("a hidden entry may update its own saved context but its late file handoff 
   expect(resumed.scope.document).toEqual(documentA);
   expect(requestCaseToolFile(resumed.scope, { kind: "file", name: "合成 A.md", path: documentA.path }, resumed.id, "exact-receipt")).toBe(true);
   expect(useCaseTools.getState().file?.focusTargetId).toBe("exact-receipt");
+});
+
+const chronologyViewA = "660d116c-28cd-4303-9c2c-c89c63960693", chronologyViewB = "c1bf93b0-cf9d-4c0f-bf04-780a78301358";
+const chronologyEventA = "c".repeat(64), chronologyEventB = "d".repeat(64);
+
+test("the chronology card always resumes its manager, while detail return actions retain that same manager instance", () => {
+  const manager = enter("chronology");
+  const detailOrigin: CaseToolOrigin = { href: caseToolRoute("chronology", manager.scope), triggerId: "manager-open-all", returnAction: manager };
+  const all = enter("chronology", { chronologyViewId: "all" }, "open", detailOrigin);
+  const topic = enter("chronology", { chronologyViewId: chronologyViewA }, "open", { ...detailOrigin, triggerId: "manager-open-topic" });
+  expect(all.id).not.toBe(manager.id); expect(topic.id).not.toBe(manager.id); expect(topic.id).not.toBe(all.id);
+  expect(all.origin.returnAction?.id).toBe(manager.id); expect(topic.origin.returnAction?.id).toBe(manager.id);
+  setActiveCaseTool(topic.origin.returnAction ?? null);
+  expect(useCaseTools.getState().active?.id).toBe(manager.id);
+  expect(enter("chronology", { chronologyViewId: chronologyViewA }).id).toBe(topic.id);
+  const reopened = enter("chronology", {}, "open", { href: "/home?project=project-a", triggerId: "home-chronology" });
+  expect(reopened.id).toBe(manager.id); expect(reopened.scope.chronologyViewId).toBeUndefined();
+  expect(reopened.origin.triggerId).toBe("home-chronology");
+  expect(useCaseTools.getState().entries).toHaveLength(3);
+  expect(useCaseTools.getState().entries.find(entry => entry.id === all.id)?.scope.chronologyViewId).toBe("all");
+  expect(new URL(caseToolRoute("chronology", reopened.scope), "https://synthetic.invalid").searchParams.has("timeline")).toBe(false);
+});
+
+test("chronology view, landing filter, selected fact and session each identify an independent exact target", () => {
+  const targets: CaseToolContext[] = [
+    {}, { chronologyViewId: "all" }, { chronologyViewId: chronologyViewA }, { chronologyViewId: chronologyViewB },
+    { chronologyViewId: chronologyViewA, chronologyShow: "review" },
+    { chronologyViewId: chronologyViewA, chronologyShow: "undated" },
+    { chronologyViewId: chronologyViewA, chronologyShow: "outside" },
+    { chronologyViewId: chronologyViewA, chronologyShow: "key" },
+    { chronologyViewId: chronologyViewA, chronologyShow: "review", chronologyEventId: chronologyEventA },
+    { chronologyViewId: chronologyViewA, chronologyShow: "review", chronologyEventId: chronologyEventB },
+    { chronologyViewId: chronologyViewA, sessionId: "session-a" },
+    { chronologyViewId: chronologyViewA, sessionId: "session-b" },
+  ];
+  const entries = targets.map(target => enter("chronology", target));
+  expect(new Set(entries.map(entry => entry.id)).size).toBe(targets.length);
+  for (const [index, target] of targets.entries()) {
+    expect(enter("chronology", target, "route").id).toBe(entries[index]?.id);
+    for (const [otherIndex, other] of targets.entries()) expect(sameCaseToolTarget(target, other)).toBe(index === otherIndex);
+  }
+  expect(useCaseTools.getState().entries).toHaveLength(targets.length);
+});
+
+test("generic chronology cards keep their session and create a manager when only details exist", () => {
+  const detail = enter("chronology", { chronologyViewId: "all", sessionId: "session-a" });
+  const managerA = enter("chronology", { sessionId: "session-a" });
+  expect(managerA.id).not.toBe(detail.id); expect(managerA.scope.chronologyViewId).toBeUndefined();
+  const managerB = enter("chronology", { sessionId: "session-b" });
+  expect(managerB.id).not.toBe(managerA.id);
+  enter("chronology", { chronologyViewId: chronologyViewA, sessionId: "session-a" });
+  expect(enter("chronology", { sessionId: "session-a" }).id).toBe(managerA.id);
+  expect(enter("chronology", { sessionId: "session-b" }).id).toBe(managerB.id);
+});
+
+test("chronology routes encode only stable target identifiers, never raw SMS text, and empty routes stay managers", () => {
+  const context: CaseToolContext = { chronologyViewId: chronologyViewA, chronologyShow: "review", chronologyEventId: chronologyEventA,
+    sessionId: "session-a", smsText: "不得放入URL的合成短信正文" };
+  const detail = enter("chronology", context), url = new URL(caseToolRoute("chronology", detail.scope), "https://synthetic.invalid");
+  expect(url.pathname).toBe("/workspace/project-a/tools/chronology");
+  expect([...url.searchParams.entries()]).toEqual([["session", "session-a"], ["timeline", chronologyViewA], ["show", "review"], ["event", chronologyEventA]]);
+  expect(decodeURIComponent(url.href)).not.toContain(context.smsText);
+  const manager = enter("chronology", {}, "route");
+  expect(manager.id).not.toBe(detail.id); expect(manager.scope.chronologyViewId).toBeUndefined();
+  expect(caseToolRoute("chronology", manager.scope)).toBe("/workspace/project-a/tools/chronology");
+  expect(isBoundCaseToolContext({ chronologyViewId: chronologyViewA })).toBe(true);
+  expect(isBoundCaseToolContext({ chronologyShow: "review" })).toBe(true);
+  expect(isBoundCaseToolContext({ chronologyEventId: chronologyEventA })).toBe(true);
+  const otherTool = new URL(caseToolRoute("evidence", detail.scope), "https://synthetic.invalid");
+  expect(otherTool.searchParams.has("timeline")).toBe(false); expect(otherTool.searchParams.has("show")).toBe(false); expect(otherTool.searchParams.has("event")).toBe(false);
+});
+
+test("the same chronology view cannot resume through a changed case, server, token, host credential or blocked entry", () => {
+  const target: CaseToolContext = { chronologyViewId: chronologyViewA, chronologyShow: "review", chronologyEventId: chronologyEventA, sessionId: "session-a" };
+  const first = enter("chronology", target);
+  const scopes = [
+    scopeFor({ ...target, projectId: "project-b" }), scopeFor({ ...target, workspaceId: "matter-b" }),
+    scopeFor(target, createLegalworkServerClient({ baseUrl: "https://another.synthetic.invalid", token: "entry-test", hostToken: "entry-test-host" })),
+    scopeFor(target, createLegalworkServerClient({ baseUrl: client.baseUrl, token: "other-token", hostToken: "entry-test-host" })),
+    scopeFor(target, createLegalworkServerClient({ baseUrl: client.baseUrl, token: "entry-test", hostToken: "other-host" })),
+  ];
+  for (const scope of scopes) {
+    const prepared = prepare("chronology", target, "open", origin, scope);
+    expect(resumableCaseTool(prepared.request, prepared.scope)).toBeUndefined();
+    expect(openCaseTool(prepared.request, prepared.scope)).toBe(true);
+    expect(useCaseTools.getState().active?.id).not.toBe(first.id);
+  }
+  updateCaseToolEntry(first.id, entry => ({ ...entry, blocked: true }));
+  expect(enter("chronology", target).id).not.toBe(first.id);
+});
+
+test("a stale chronology detail preparation and its file handoff cannot replace the newer manager", () => {
+  const stale = prepare("chronology", { chronologyViewId: chronologyViewA, chronologyEventId: chronologyEventA });
+  const current = prepare("chronology");
+  expect(openCaseTool(stale.request, stale.scope)).toBe(false);
+  expect(openCaseTool(current.request, current.scope)).toBe(true);
+  const manager = useCaseTools.getState().active;
+  expect(manager?.scope.chronologyViewId).toBeUndefined();
+  expect(requestCaseToolFile(stale.scope, { kind: "file", name: "来源.txt", path: "材料/来源.txt" }, stale.request.id)).toBe(false);
+  expect(useCaseTools.getState().active?.id).toBe(manager?.id); expect(useCaseTools.getState().file).toBeNull();
 });

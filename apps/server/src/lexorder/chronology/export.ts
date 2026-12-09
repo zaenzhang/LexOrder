@@ -6,6 +6,7 @@ import { resolveWorkspaceFile, type WorkspaceRoots } from "../../project-storage
 import { markGeneratedDocx } from "../drafting/service.js";
 import { readMatterFacts } from "../matter/store.js";
 import { readChronology, requireChronologyRevision } from "./store.js";
+import { resolveManagerExport } from "./manager-store.js";
 import { saveChronologyExportReceipt } from "./export-history.js";
 import { chronologyCsv, relevantHistory } from "./export-fields.js";
 import { chronologyWordInput } from "./export-adapter.js";
@@ -21,7 +22,8 @@ export async function exportChronologyWord(workspace: WorkspaceRoots, input: Chr
   if (!parsed.success) throw new ApiError(400, "lexorder_chronology_export_input", "请使用当前大事记修订号并选择导出范围。");
   const view = await readChronology(workspace);
   requireChronologyRevision(view.record, parsed.data.revision);
-  const events = sortChronologyEvents(view.record.events.filter(event => (parsed.data.includeOriginals || !chronologyDetails(event).replacementIds.length)
+  const topic = await resolveManagerExport(workspace, view, parsed.data);
+  const events = sortChronologyEvents((topic?.events ?? view.record.events).filter(event => (parsed.data.includeOriginals || !chronologyDetails(event).replacementIds.length)
     && (parsed.data.selection === "included" ? event.decision === "included" : event.decision !== "excluded")));
   const locale = parsed.data.locale ?? "zh", format = parsed.data.format ?? "docx";
   const formatName = format === "csv" ? "CSV" : "Word";
@@ -37,6 +39,8 @@ export async function exportChronologyWord(workspace: WorkspaceRoots, input: Chr
   ]))];
   if (!events.length) warnings.push("本次范围没有条目，已导出空白大事记。待取舍条目可用“导出草稿”一并出件。");
   if (events.some(event => event.decision === "pending")) warnings.push("本次含待取舍条目，已在逐条状态中注明。");
+  if (topic?.events.some(event => event.decision === "excluded")) warnings.push("专题中已排除事件未纳入本次出件。");
+  if (topic) warnings.push(`本次仅为专题“${topic.scope.name}”，并非全案；专题版本 ${topic.scope.viewRevision}，管理版本 ${topic.scope.managerRevision}。`);
   const matter = await readMatterFacts(workspace.path);
   const createdAt = new Date().toISOString();
   const exportId = randomUUID();
@@ -44,7 +48,7 @@ export async function exportChronologyWord(workspace: WorkspaceRoots, input: Chr
   let labelStatus: "written" | "not-written" | "not-applicable" = "not-applicable";
   try {
     // Keep the original Tauri report layout; document restyling is a separate action.
-    if (format === "csv") bytes = chronologyCsv(events, view.record.revision, history, locale, view.record.events);
+    if (format === "csv") bytes = chronologyCsv(events, view.record.revision, history, locale, view.record.events, topic?.scope);
     else {
       const report = chronologyWordInput(matter, events, view.record.revision, createdAt, warnings, history, locale);
       bytes = await writeChronologyWord(report.title, report.rows, report.options);
@@ -83,6 +87,7 @@ export async function exportChronologyWord(workspace: WorkspaceRoots, input: Chr
   }
   const receipt = ChronologyExportReceiptSchema.parse({
     id: exportId, eventIds: events.map(event => event.id),
+    ...(topic ? { topicScope: topic.scope } : {}),
     sources: sourceVersions,
     relativePath: target.reference, sha256: createHash("sha256").update(bytes).digest("hex"),
     revision: view.record.revision, createdAt, eventCount: events.length, selection: parsed.data.selection,

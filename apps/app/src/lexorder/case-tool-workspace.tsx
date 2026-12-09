@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useNavigate, type NavigateFunction, type NavigateOptions, type To } from "react-router-dom";
 import { ArrowLeft, FileText } from "lucide-react";
 import { desktopBridge } from "@/app/lib/desktop";
 import { PanelHeader } from "@/react-app/design-system/panel-chrome";
@@ -14,6 +14,7 @@ import { useWorkbenchLanguage } from "./tauri-workbench/workbench-language";
 import { getCiteWorkbenchHistory } from "./cite-check/workbench-client";
 
 const ChronologyPanel = lazy(() => import("./chronology/chronology-panel").then(module => ({ default: module.ChronologyPanel })));
+const ChronologyManager = lazy(() => import("./chronology/chronology-manager").then(module => ({ default: module.ChronologyManager })));
 const CiteCheckPanel = lazy(() => import("./cite-check/cite-check-panel").then(module => ({ default: module.CiteCheckPanel })));
 const CiteCheckWorkbench = lazy(() => import("./cite-check/workbench").then(module => ({ default: module.CiteCheckWorkbench })));
 const FilePicker = lazy(() => import("./chronology/chronology-file-picker").then(module => ({ default: module.ChronologyFilePicker })));
@@ -26,17 +27,20 @@ const DeadlineCandidatesPanel = lazy(() => import("./deadlines/deadline-candidat
 export function caseToolRouteInput(search: string): CaseToolContext {
   const query = new URLSearchParams(search);
   const path = query.get("file");
+  const timeline = query.get("timeline"), show = query.get("show"), event = query.get("event");
   return {
     sessionId: query.get("session") || undefined,
     reportId: query.get("report") || undefined,
     smsId: query.get("sms") || undefined,
     candidateId: query.get("candidate") || undefined,
     document: path ? { path, expectedSha256: query.get("sha256") || undefined } : undefined,
+    chronologyViewId: timeline || undefined,
+    chronologyShow: timeline && (show === "review" || show === "undated" || show === "outside" || show === "key") ? show : undefined,
+    chronologyEventId: timeline && event ? event : undefined,
   };
 }
 
-function CitationWorkspace({ action, active, onOpenFile }: { action: ActiveCaseTool; active: boolean; onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => void }) {
-  const navigate = useNavigate();
+function CitationWorkspace({ action, active, onOpenFile, navigate }: { action: ActiveCaseTool; active: boolean; onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => void; navigate: NavigateFunction }) {
   const { t } = useWorkbenchLanguage();
   const initialMode = action.scope.reportId || action.scope.document ? "reports" : "workbench";
   const [mode, setMode] = useState(initialMode);
@@ -115,14 +119,28 @@ function CitationWorkspace({ action, active, onOpenFile }: { action: ActiveCaseT
   </Tabs>;
 }
 
-/** A routed project pane; opening a source uses the existing file viewer beside it. */
-export function CaseToolWorkspacePage({ action, tool, active, onAskSmsAssistant }: {
+type WorkspaceProps = {
   action: ActiveCaseTool; tool: CaseToolWorkspace; active: boolean;
+  caseTitle?: string;
   onAskSmsAssistant?: (input: { sourceId: string; rawText: string; workspaceId?: string }) => void;
-}) {
+};
+
+/** Router updates reach this small boundary, rather than every retained tool. */
+export function CaseToolWorkspacePage(props: WorkspaceProps) {
   const navigate = useNavigate();
+  const latest = useRef({ navigate, ask: props.onAskSmsAssistant });
+  useLayoutEffect(() => { latest.current = { navigate, ask: props.onAskSmsAssistant }; });
+  const go = useCallback((to: To | number, options?: NavigateOptions) => typeof to === "number"
+    ? latest.current.navigate(to) : latest.current.navigate(to, options), []);
+  const ask = useCallback((input: Parameters<NonNullable<WorkspaceProps["onAskSmsAssistant"]>>[0]) => latest.current.ask?.(input), []);
+  return <CaseToolWorkspaceContent {...props} navigate={go} onAskSmsAssistant={props.onAskSmsAssistant ? ask : undefined} />;
+}
+
+/** Keep drafts mounted while unrelated tool navigation skips their render trees. */
+const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action, tool, active, caseTitle, onAskSmsAssistant, navigate }: WorkspaceProps & { navigate: NavigateFunction }) {
   const { t } = useWorkbenchLanguage();
   const { client, workspaceId } = action.scope;
+  const manager = tool === "chronology" && !action.scope.chronologyViewId;
   const visible = useRef(active); visible.current = active;
   const artifacts = useTaskArtifactLink(action.scope);
   const openFile = (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => {
@@ -139,14 +157,21 @@ export function CaseToolWorkspacePage({ action, tool, active, onAskSmsAssistant 
       {tool === "draft" && action.scope.document && <Button variant="outline" size="sm" onClick={() => requestCaseTool("cite", { ...action.scope, reportId: undefined, openDocument: false }, {
         href: caseToolRoute(tool, action.scope), triggerId: `case-tool-check-draft-${action.id}`, returnAction: action,
       })} id={`case-tool-check-draft-${action.id}`}>{t("Check this draft", "核对此份草稿", "Diesen Entwurf prüfen")}</Button>}
-      <Button type="button" variant="ghost" size="sm" onClick={() => finishCaseTool(navigate)}><ArrowLeft />{action.origin.returnAction ? t("Return to draft result", "返回起草结果", "Zum Entwurfsergebnis zurück") : action.origin.practice ? t("Return to five-step practice", "返回五步演练", "Zur Fünf-Schritte-Übung zurück") : t("Return to origin", "返回原位置", "Zum Ausgangspunkt zurück")}</Button>
+      <Button type="button" variant="ghost" size="sm" onClick={() => finishCaseTool(navigate)}><ArrowLeft />{action.origin.returnAction?.tool === "chronology" ? t("Return to chronology manager", "返回时间线管理", "Zur Chronologieverwaltung zurück") : action.origin.returnAction ? t("Return to draft result", "返回起草结果", "Zum Entwurfsergebnis zurück") : action.origin.practice ? t("Return to five-step practice", "返回五步演练", "Zur Fünf-Schritte-Übung zurück") : t("Return to origin", "返回原位置", "Zum Ausgangspunkt zurück")}</Button>
     </PanelHeader>
-    <div data-case-tool-scroll className="min-h-0 flex-1 overflow-auto">
-    <div className="lw-project-page-content lw-project-page-top @container min-w-0 space-y-5 pb-8">
+    <div data-case-tool-scroll className={manager ? "min-h-0 flex-1 overflow-hidden" : "min-h-0 flex-1 overflow-auto"}>
+    <div className={manager ? "h-full min-h-0 min-w-0" : "lw-project-page-content lw-project-page-top @container min-w-0 space-y-5 pb-8"}>
     <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">{t("Loading tool…", "正在载入工具…", "Werkzeug wird geladen…")}</p>}>
-      {tool === "chronology" && <ChronologyPanel client={client} workspaceId={workspaceId} onOpenFile={openFile} active={active}
+      {manager && <ChronologyManager scope={action.scope} caseTitle={caseTitle} active={active} onOpenFile={openFile} onOpen={(target, triggerId) => {
+        const current = currentAction(); if (!current || target.chronologyId !== workspaceId) return;
+        requestCaseTool("chronology", { ...current.scope, chronologyViewId: target.viewId ?? "all", chronologyShow: target.show, chronologyEventId: target.eventId }, {
+          href: caseToolRoute("chronology", current.scope), triggerId, returnAction: current,
+        });
+      }} />}
+      {tool === "chronology" && !manager && <ChronologyPanel client={client} workspaceId={workspaceId} onOpenFile={openFile} active={active}
+        viewId={action.scope.chronologyViewId === "all" ? undefined : action.scope.chronologyViewId} landing={action.scope.chronologyShow} initialEventId={action.scope.chronologyEventId}
         onExported={result => artifacts.recordArtifact({ kind: "export", path: result.relativePath, revision: String(result.revision) })} />}
-      {tool === "cite" && <CitationWorkspace action={action} active={active} onOpenFile={openFile} />}
+      {tool === "cite" && <CitationWorkspace action={action} active={active} onOpenFile={openFile} navigate={navigate} />}
       {tool === "evidence" && <EvidenceWorkspaceContent client={client} workspaceId={workspaceId} active={active} onOpenFile={openFile}
         convertOffice={window.__LEGALWORK_ELECTRON__?.invokeDesktop ? desktopBridge.lexorderOfficeToPdf : undefined} />}
       {tool === "redaction" && <RedactionWorkspaceContent client={client} workspaceId={workspaceId} sessionId={action.scope.sessionId} active={active} onOpenFile={openFile} />}
@@ -170,4 +195,4 @@ export function CaseToolWorkspacePage({ action, tool, active, onAskSmsAssistant 
     {artifacts.status}
     </div></div>
   </main>;
-}
+});

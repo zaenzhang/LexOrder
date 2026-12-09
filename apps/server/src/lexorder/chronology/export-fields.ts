@@ -1,4 +1,4 @@
-import { chronologyDetails, chronologyTerms, chronologyDateLabel, chronologySourceLabel, type ChronologyEvent, type ChronologyHistory } from "./schema.js";
+import { chronologyDetails, chronologyTerms, chronologyDateLabel, chronologySourceLabel, type ChronologyEvent, type ChronologyHistory, type ChronologyExportReceipt } from "./schema.js";
 
 export function relevantHistory(events: ChronologyEvent[], all: ChronologyEvent[], history: ChronologyHistory[]) {
   const ids = new Set(events.map(event => event.id));
@@ -18,12 +18,12 @@ function csvCell(value: unknown): string {
 
 /** Production Tauri actions.ts CSV: one event per row, original readable columns,
  * followed by the current record's complete machine-readable source/history fields. */
-export function chronologyCsv(events: ChronologyEvent[], revision: number, history: ChronologyHistory[], locale: "zh" | "en" | "de", allEvents: ChronologyEvent[]): Uint8Array {
+export function chronologyCsv(events: ChronologyEvent[], revision: number, history: ChronologyHistory[], locale: "zh" | "en" | "de", allEvents: ChronologyEvent[], topicScope?: ChronologyExportReceipt["topicScope"]): Uint8Array {
   const headings = locale === "zh" ? ["日期", "事项", "性质", "内容", "固定出处", "核对状态", "关键事实", "复核备注", "事件分类", "记录时刻", "人物", "标签", "日期原文"]
     : locale === "de" ? ["Datum", "Ereignis", "Einordnung", "Inhalt", "Feste Quellen", "Prüfstatus", "Schlüsselereignis", "Prüfnotiz", "Ereignistyp", "Erfasste Uhrzeit", "Beteiligte", "Schlagwörter", "Datumswortlaut"]
       : ["Date", "Event", "Nature", "Content", "Fixed sources", "Review status", "Key event", "Review note", "Event type", "Recorded time", "Actors", "Tags", "Date as written"];
   const extra = ["event_id", "revision", "date_start", "date_end", "date_precision", "nature", "decision", "disputed", "confidence", "issues", "generated_by_ai", "contains_ai_history", "extracted_at", "reviewed_at", "source_id", "source_sha256", "source_dates", "quote", "assertions", "origin_ids", "replacement_ids", "relations", "decision_history"];
-  const rows: unknown[][] = [[...headings, ...extra]], terms = chronologyTerms(locale);
+  const rows: unknown[][] = [[...headings, ...extra, ...(topicScope ? ["topic_name", "topic_revision", "manager_revision"] : [])]], terms = chronologyTerms(locale);
   for (const event of events) {
     const details = chronologyDetails(event);
     const eventHistory = relevantHistory([event], allEvents, history);
@@ -41,6 +41,7 @@ export function chronologyCsv(events: ChronologyEvent[], revision: number, histo
       details.assertions.map(item => `${item.id}: ${item.source.quote}`).join("\n"), details.assertions,
       details.originIds, details.replacementIds, details.relations,
       eventHistory,
+      ...(topicScope ? [topicScope.name, topicScope.viewRevision, topicScope.managerRevision] : []),
     ]);
   }
   return Buffer.from("\ufeff" + rows.map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n");

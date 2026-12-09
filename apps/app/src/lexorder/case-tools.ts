@@ -27,6 +27,9 @@ export type CaseToolContext = {
   smsId?: string;
   candidateId?: string;
   smsText?: string;
+  chronologyViewId?: string;
+  chronologyShow?: "review" | "undated" | "outside" | "key";
+  chronologyEventId?: string;
   openDocument?: boolean;
   calendar?: { itemId: string; day: string };
 };
@@ -47,7 +50,8 @@ export const CaseToolChatContext = createContext<CaseToolContext | null>(null);
 export const useCaseToolChatContext = () => useContext(CaseToolChatContext);
 export function isBoundCaseToolContext(context: CaseToolContext) {
   return Boolean(context.projectId || context.workspaceId || context.serverUrl || context.credentialScope || context.sessionId
-    || context.document || context.reportId || context.smsId || context.candidateId || context.calendar);
+    || context.document || context.reportId || context.smsId || context.candidateId || context.calendar
+    || context.chronologyViewId || context.chronologyShow || context.chronologyEventId);
 }
 
 export function caseToolOrigin(triggerId?: string): CaseToolOrigin {
@@ -80,15 +84,22 @@ export function updateCaseToolEntry(id: number, update: (entry: ActiveCaseTool) 
 export function sameCaseToolTarget(left: CaseToolContext, right: CaseToolContext) {
   return left.sessionId === right.sessionId && left.reportId === right.reportId
     && left.document?.path === right.document?.path && left.document?.expectedSha256 === right.document?.expectedSha256
-    && left.smsId === right.smsId && left.candidateId === right.candidateId;
+    && left.smsId === right.smsId && left.candidateId === right.candidateId
+    && left.chronologyViewId === right.chronologyViewId && left.chronologyShow === right.chronologyShow
+    && left.chronologyEventId === right.chronologyEventId;
+}
+function hasExplicitCaseToolTarget(context: CaseToolContext) {
+  return Boolean(context.reportId || context.document || context.smsId || context.candidateId || context.smsText
+    || context.chronologyViewId || context.chronologyShow || context.chronologyEventId);
 }
 export function resumableCaseTool(request: CaseToolRequest, scope: CaseToolScope) {
   if (!isCaseToolWorkspace(request.tool)) return undefined;
-  const exact = request.intent === "route" || Boolean(request.context.reportId || request.context.document || request.context.smsId || request.context.candidateId || request.context.smsText);
+  const exact = request.intent === "route" || hasExplicitCaseToolTarget(request.context);
   return useCaseTools.getState().entries.slice().reverse().find(entry => entry.tool === request.tool && !entry.blocked
     && sameCaseToolScope(entry.scope, scope)
     && (exact ? sameCaseToolTarget(entry.scope, scope) && (request.intent === "route" || entry.scope.smsText === scope.smsText)
-      : !scope.sessionId || entry.scope.sessionId === scope.sessionId));
+      : (!scope.sessionId || entry.scope.sessionId === scope.sessionId) && (request.tool !== "chronology"
+        || (!entry.scope.chronologyViewId && !entry.scope.chronologyShow && !entry.scope.chronologyEventId))));
 }
 export function openCaseTool(request: CaseToolRequest, scope: CaseToolScope) {
   if (useCaseTools.getState().request?.id !== request.id) return false;
@@ -97,7 +108,7 @@ export function openCaseTool(request: CaseToolRequest, scope: CaseToolScope) {
     || (request.context.serverUrl && request.context.serverUrl !== scope.client.baseUrl)
     || (request.context.credentialScope && request.context.credentialScope !== scope.client.credentialScope)) return false;
   const previous = resumableCaseTool(request, scope);
-  const generic = request.intent === "open" && !request.context.reportId && !request.context.document && !request.context.smsId && !request.context.candidateId && !request.context.smsText;
+  const generic = request.intent === "open" && !hasExplicitCaseToolTarget(request.context);
   const resumedScope = previous && generic ? { ...previous.scope, client: scope.client } : scope;
   setActiveCaseTool({ ...request, id: previous ? previous.id : request.id, scope: resumedScope, open: true }, { request: null });
   return true;
@@ -136,7 +147,14 @@ export function restoreCaseToolFocus(origin: CaseToolOrigin) {
         .find(element => element.dataset.caseFileMenu === origin.fileFocusKey && element.getClientRects().length) : null;
     if (!target || target.closest("[inert]")) return;
     target.focus();
-    if (document.activeElement === target) stop();
+    if (document.activeElement === target) {
+      // Retained panes can move again while their layout effects settle.
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (target.isConnected && document.activeElement === target) stop();
+        else schedule();
+      });
+    }
   };
   const schedule = () => { if (!frame) frame = requestAnimationFrame(focus); };
   // The origin can be a route that has to mount again, after the dialog releases focus.

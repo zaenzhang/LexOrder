@@ -110,6 +110,7 @@
     "./lexorder-cite-check": "./src/lexorder-cite-check.ts",
     "./lexorder-cite-workbench": "./src/lexorder-cite-workbench.ts",
     "./lexorder-cite-tauri": "./src/lexorder-cite-tauri.ts",
+    "./lexorder-chronology-manager": "./src/lexorder-chronology-manager.ts",
     "./lexorder-oa": "./src/lexorder-oa.ts",
     "./lexorder-engine": "./src/lexorder-engine.ts",
     "./lexorder-service": "./src/lexorder-service.ts",
