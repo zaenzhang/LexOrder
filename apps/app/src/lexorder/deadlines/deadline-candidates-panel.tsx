@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Calculator, ChevronRight, RefreshCw } from "lucide-react";
+import { Calculator, ChevronRight, RefreshCw, Trash2 } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import type { DateCandidate, DeadlineStep, RegisteredDeadline } from "@legalwork/types/lexorder-dates";
 import type { LegalContextView } from "@legalwork/types/lexorder-legal-context";
@@ -19,7 +19,7 @@ import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system
 import { getLegalContext } from "../legal-context-client";
 import { MatterFactsButton } from "../matter/matter-facts-form";
 import { p6Text } from "../p6-ui";
-import { caseDeadlineQuery, deadlineLegalContextKey, getDeadlineRules, recalculateDeadlineCandidate, registerDeadlineCandidate } from "./deadline-client";
+import { caseDeadlineQuery, deadlineLegalContextKey, deleteDeadlineCandidate, getDeadlineRules, recalculateDeadlineCandidate, registerDeadlineCandidate } from "./deadline-client";
 import { ManualDeadlineForm } from "./manual-deadline-form";
 
 type CaseProps = { client: LegalworkServerClient; workspaceId: string };
@@ -37,6 +37,12 @@ const reviewCopy = {
   zh: { recalculate: "核对并重新计算", trigger: "已核实的起算日期", rule: "适用期限规则", submit: "按当前本案重新计算", busy: "正在重新计算…", legacy: "此候选缺少本案事实快照，请核对起算日期和规则后重新计算。", missing: "待补资料", failed: "重新计算未完成", sms: "此候选来自法院短信，请从本案短信记录核对送达事实并重新计算。", rulesFailed: "无法读取期限规则", facts: "缺少案件事实时，可在案件信息中补齐；法院地和受理机关仍从本案资料更正。" },
   en: { recalculate: "Review and recalculate", trigger: "Confirmed trigger date", rule: "Applicable deadline rule", submit: "Recalculate for this matter", busy: "Recalculating…", legacy: "This candidate lacks a matter snapshot. Check the trigger date and rule before recalculating.", missing: "Information needed", failed: "Could not recalculate", sms: "This candidate comes from a court SMS. Review its service facts in this matter's SMS records and recalculate there.", rulesFailed: "Could not read the deadline rules", facts: "Complete missing matter facts in Matter details. Correct the forum and institution in this matter's own settings." },
   de: { recalculate: "Prüfen und neu berechnen", trigger: "Bestätigtes auslösendes Datum", rule: "Anwendbare Fristenregel", submit: "Für diese Akte neu berechnen", busy: "Wird neu berechnet…", legacy: "Diesem Vorschlag fehlt der Stand der Aktenangaben. Auslösendes Datum und Regel vor der Neuberechnung prüfen.", missing: "Angaben fehlen", failed: "Neuberechnung fehlgeschlagen", sms: "Dieser Vorschlag stammt aus einer Gerichts-SMS. Zustellungsangaben in den SMS-Einträgen dieser Akte prüfen und dort neu berechnen.", rulesFailed: "Fristenregeln konnten nicht gelesen werden", facts: "Fehlende Angaben in den Akteninformationen ergänzen. Gerichtsstand und Institution in den Einstellungen dieser Akte korrigieren." },
+};
+
+const rowCopy = {
+  zh: { trigger: "起算依据日", remove: "删除候选", removeFailed: "未能删除候选" },
+  en: { trigger: "Trigger date", remove: "Delete candidate", removeFailed: "Could not delete the candidate" },
+  de: { trigger: "Auslösendes Datum", remove: "Vorschlag löschen", removeFailed: "Vorschlag konnte nicht gelöscht werden" },
 };
 
 function RecalculateCandidate({ client, workspaceId, candidate, onOpenSms, active }: CaseProps & { candidate: DateCandidate; onOpenSms?: OpenSms; active: boolean }) {
@@ -171,6 +177,7 @@ function DeadlineRow({ title, due, candidate, calculation, review, action, child
         <p className="text-xs text-muted-foreground">
           {t(uncovered && due === calculationCandidate?.details?.nominalDue ? "lexorder.deadline.nominal_due" : "lexorder.deadline.due")}
           {" "}<time className="tabular-nums" dateTime={due}>{due}</time>
+          {candidate && <> · {rowCopy[currentLocale()].trigger} <time className="tabular-nums" dateTime={candidate.triggerDate}>{candidate.triggerDate}</time></>}
         </p>
         {uncovered && <p className="text-xs text-muted-foreground">{t("lexorder.deadline.uncovered")}</p>}
       </div>
@@ -199,6 +206,11 @@ export function DeadlineCandidatesPanel({ client, workspaceId, active, onOpenSms
       toast.success(t("lexorder.deadline.registered_success"));
     },
     onError: () => toast.error(t("lexorder.deadline.register_failed")),
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => deleteDeadlineCandidate(client, workspaceId, id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: caseDeadlineQuery(client, workspaceId).queryKey }),
+    onError: error => toast.error(rowCopy[currentLocale()].removeFailed + " · " + error.message),
   });
 
   return <section aria-label={t("lexorder.deadline.title")} aria-busy={query.isPending || context.isPending}>
@@ -234,10 +246,16 @@ export function DeadlineCandidatesPanel({ client, workspaceId, active, onOpenSms
             : <ul {...surfaceMotionGroup} className="divide-y divide-border/60">{query.data.candidates.map((candidate, index) => <DeadlineRow
                 key={candidate.id} motionIndex={index} title={candidate.title} due={candidate.due} candidate={candidate}
                 review={candidateNeedsReview(candidate)}
-                action={<Button type="button" size="sm" variant="outline" disabled={register.isPending || candidateNeedsReview(candidate)}
-                  onClick={() => register.mutate(candidate.id)}>
-                  {t(register.isPending && register.variables === candidate.id ? "lexorder.deadline.registering" : "lexorder.deadline.register")}
-                </Button>}
+                action={<div className="flex items-center gap-1">
+                  <Button type="button" size="sm" variant="outline" disabled={register.isPending || candidateNeedsReview(candidate)}
+                    onClick={() => register.mutate(candidate.id)}>
+                    {t(register.isPending && register.variables === candidate.id ? "lexorder.deadline.registering" : "lexorder.deadline.register")}
+                  </Button>
+                  {candidate.sourceKind === "calculation" && <Button type="button" size="icon-sm" variant="ghost" disabled={remove.isPending || register.isPending}
+                    aria-label={rowCopy[currentLocale()].remove} title={rowCopy[currentLocale()].remove} onClick={() => remove.mutate(candidate.id)}>
+                    <Trash2 aria-hidden />
+                  </Button>}
+                </div>}
               >
                 {candidateNeedsReview(candidate) && <div className="space-y-2 pt-2"><p role="status" className="text-xs text-muted-foreground">{candidate.reviewReason || reviewCopy[currentLocale()].legacy}</p><RecalculateCandidate client={client} workspaceId={workspaceId} candidate={candidate} onOpenSms={onOpenSms} active={active} /></div>}
                 {register.isError && register.variables === candidate.id && <p role="alert" className="text-xs text-destructive">{register.error.message}</p>}

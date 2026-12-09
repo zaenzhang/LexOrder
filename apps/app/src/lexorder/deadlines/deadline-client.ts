@@ -21,6 +21,10 @@ export async function registerDeadlineCandidate(client: LegalworkServerClient, w
   return RegisterDeadlineResultSchema.parse(await client.lexorder(path, { method: "POST" }));
 }
 
+export async function deleteDeadlineCandidate(client: LegalworkServerClient, workspaceId: string, candidateId: string) {
+  await client.lexorder(`${deadlinePath(workspaceId)}/${encodeURIComponent(candidateId)}`, { method: "DELETE" });
+}
+
 const RecalculateDeadlineResultSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("calculated"), candidate: DateCandidateSchema, warnings: z.array(z.string()) }),
   z.object({ status: z.enum(["needs_information", "rule_not_found", "resources_unavailable"]), message: z.string(), missingFacts: z.array(z.string()) }),
