@@ -10,6 +10,10 @@ Open **Case tools** in the project sidebar. All seven cards open dedicated works
 
 Each workspace has a fixed header and a separately scrolling body. **Start a tabular review** opens the same **Tabular Review** workspace as the sidebar. To change tools, return to **Case tools** and select another card. Within the same matter and window, working inputs and scroll positions stay available when you return. This is temporary memory, not automatic saving: save before refreshing or closing the window, exiting the app or leaving the matter.
 
+When you select a card, the directory stays in place until its workspace opens. The first visit may show a loading message inside the tool. If the action needs a matter or citation-report session, choose it in the selection window before continuing.
+
+In **Prepare evidence catalog**, existing field text stays readable during a source-status refresh. Wait for the check to finish before editing, saving or exporting.
+
 Source and result documents open beside the tool. Close the document to return focus to the exact event, reference or output button that opened it. **Return to origin** returns to the original card, chat or file menu. The steps below also include Chinese labels for mainland tools.
 
 If Home has no matter selected, choose one before continuing. Actions already tied to a matter cannot move their document, report or SMS to another matter. A changed connection stops the action and asks you to return and start again.

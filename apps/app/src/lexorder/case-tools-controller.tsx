@@ -142,11 +142,11 @@ export function CaseToolsController(props: Props) {
       setActiveCaseTool({ ...active, open: false, blocked: true });
   }, [entries, active, props.workspaces, props.baseUrl, props.token, props.hostToken]);
   useEffect(() => {
-    if (!active || !isCaseToolWorkspace(active.tool)) return;
+    if (!active || (!isCaseToolWorkspace(active.tool) && active.tool !== "review")) return;
     const href = location.pathname + location.search;
     if (location.pathname === caseToolRoute(active.tool, active.scope).split("?")[0]) {
       if (!active.entered) setActiveCaseTool({ ...active, entered: true });
-    } else if (active.entered && href === active.origin.href) {
+    } else if (isCaseToolWorkspace(active.tool) && active.entered && href === active.origin.href) {
       setActiveCaseTool(active.origin.returnAction ?? null, { file: null });
       restoreCaseToolFocus(active.origin);
     }
@@ -160,6 +160,9 @@ export function CaseToolReturnBar() {
   if (!active) return null;
   const workspace = isCaseToolWorkspace(active.tool);
   const atTool = location.pathname === caseToolRoute(active.tool, active.scope).split("?")[0];
+  // The store publishes the opened action before the router commits its page.
+  // Keep the origin's layout intact until that first navigation has completed.
+  if (!active.blocked && !active.entered && !atTool) return null;
   if (!active.blocked && (workspace ? atTool : active.tool !== "review" && active.open)) return null;
   return <div className="flex flex-wrap items-center gap-2 border-b border-border bg-background px-4 py-2 text-sm">
     {active.blocked && <span role="alert" className="text-xs text-destructive">原案件或连接已变化，请返回原位置重新发起。</span>}

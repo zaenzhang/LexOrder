@@ -185,6 +185,50 @@ test("independent tool routes stay in the project tools shell and encode exact s
   expect(caseToolWorkspaceFromPath("/workspace/case-a/tools/not-a-tool")).toBeUndefined();
 });
 
+test("returning evidence keeps refresh text stable while retaining disabled controls, drafts and write guards", async () => {
+  setLocale("zh");
+  const view: EvidenceView = {
+    list: { version: 1, revision: 1, updatedAt: "2026-12-09T08:00:00Z", items: [{ id: "refresh-source", path: sourcePath,
+      name: "合成原始证据名", source: "合成来源", purpose: "核对出处", isOriginal: null, group: "" }], pageNumberPosition: "center" },
+    sources: [], latestBundle: null,
+  };
+  let hold = false, release: ((response: Response) => void) | undefined, writes = 0;
+  const pending = new Promise<Response>(resolve => { release = resolve; });
+  const fetch = spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+    if (init?.method && init.method !== "GET") writes++;
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/evidence/export")) return Response.json(null);
+    if (url.pathname.endsWith("/evidence")) return hold ? pending : Response.json(view);
+    throw new Error("Unexpected evidence refresh request " + url.pathname);
+  });
+  cleanups.push(() => { release?.(Response.json(view)); fetch.mockRestore(); });
+  requestCaseTool("evidence", context, { href: "/workspace/case-a/tools" });
+  const host = await mountBrowserRoute("/workspace/case-a/tools", false);
+  await waitFor(() => Boolean(host.querySelector('[data-case-tool-workspace="evidence"] input')), "Evidence editor did not load");
+  const input = host.querySelector<HTMLInputElement>('[data-case-tool-workspace="evidence"] input');
+  if (!input) throw new Error("Missing evidence name");
+  const fieldset = input.closest("fieldset"), form = input.closest("form"), setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  if (!fieldset || !form || !setter) throw new Error("Missing actual evidence form");
+  await act(async () => { setter.call(input, "未保存的合成证据名"); input.dispatchEvent(new Event("input", { bubbles: true })); await settle(); });
+  hold = true;
+  await click("返回原位置");
+  await act(async () => { document.getElementById(`${caseToolCardsId(context, true)}-evidence`)?.click(); await settle(); });
+  await waitFor(() => fieldset.disabled && input.isConnected, "Returning evidence did not start its protected refresh");
+  expect(host.querySelector('[data-case-tool-workspace="evidence"] input')).toBe(input);
+  expect(input.value).toBe("未保存的合成证据名");
+  expect(form.getAttribute("aria-busy")).toBe("true");
+  expect(input.classList.contains("disabled:opacity-100")).toBe(true);
+  expect(button("导出 Word、Excel 和 PDF").disabled).toBe(true);
+  await act(async () => { form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await settle(); });
+  expect(writes).toBe(0);
+  await act(async () => { release?.(Response.json(view)); await settle(); });
+  await waitFor(() => !fieldset.disabled, "Evidence refresh did not settle");
+  expect(input.value).toBe("未保存的合成证据名");
+  expect(form.getAttribute("aria-busy")).toBe("false");
+  expect(input.classList.contains("disabled:opacity-100")).toBe(false);
+  expect(writes).toBe(0);
+});
+
 test("the fixed evidence workspace keeps a practice output handoff open with its exact matter and origin", async () => {
   setLocale("zh");
   const item = { id: "source-a", path: sourcePath, name: "合成签收单", source: "合成材料", purpose: "核对签收日期", isOriginal: true, group: "" };

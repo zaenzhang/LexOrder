@@ -5,11 +5,11 @@ import type { RouteWorkspace } from "../src/react-app/shell/route-workspaces";
 
 const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");
-const { MemoryRouter, useLocation } = await import("react-router-dom");
+const { MemoryRouter, useLocation, useNavigate } = await import("react-router-dom");
 const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
 const dialog = await import("../src/components/ui/dialog");
 const { createLegalworkServerClient } = await import("../src/app/lib/legalwork-server");
-const { CaseToolsController } = await import("../src/lexorder/case-tools-controller");
+const { CaseToolsController, CaseToolReturnBar } = await import("../src/lexorder/case-tools-controller");
 const { caseToolRoute, openCaseTool, requestCaseTool, useCaseTools } = await import("../src/lexorder/case-tools");
 
 const cleanups: (() => void | Promise<void>)[] = [];
@@ -36,7 +36,14 @@ function ObserveRoute() {
   const location = useLocation();
   return <output data-route>{location.pathname + location.search}</output>;
 }
-async function mount() {
+function TransitionProbe() {
+  const navigate = useNavigate(), active = useCaseTools(state => state.active);
+  return <><div data-return-bar><CaseToolReturnBar /></div>
+    <button id="commit-tool-route" onClick={() => { if (active) navigate(caseToolRoute(active.tool, active.scope)); }}>Commit tool route</button>
+    <button id="leave-tool-route" onClick={() => navigate("/workspace/case-a/calendar")}>Another project view</button>
+  </>;
+}
+async function mount(transition = false) {
   const calls = spyOn(dialog, "Dialog"); cleanups.push(() => calls.mockRestore());
   const trigger = document.createElement("button"); trigger.id = origin.triggerId; trigger.textContent = "原工具入口";
   const host = document.createElement("div"); document.body.append(trigger, host); trigger.focus();
@@ -44,7 +51,7 @@ async function mount() {
   cleanups.push(async () => { await act(async () => { root.unmount(); await settle(); }); cache.clear(); trigger.remove(); host.remove(); });
   await act(async () => {
     root.render(<MemoryRouter initialEntries={[origin.href]}><QueryClientProvider client={cache}>
-      <ObserveRoute /><CaseToolsController workspaces={[workspace]} baseUrl={client.baseUrl} token={token} hostToken={hostToken}
+      <ObserveRoute />{transition && <TransitionProbe />}<CaseToolsController workspaces={[workspace]} baseUrl={client.baseUrl} token={token} hostToken={hostToken}
         onCreateSession={noCreateSession} onAskSmsAssistant={() => {}} />
     </QueryClientProvider></MemoryRouter>);
     await settle();
@@ -68,6 +75,40 @@ function continueButton() {
 }
 
 const automaticTools: CaseTool[] = ["evidence", "chronology", "redaction", "draft", "sms", "review"];
+
+test.each<CaseTool>([...automaticTools, "cite"])("%s keeps the directory layout until navigation commits and preserves the later return bar", async tool => {
+  const requested = { ...context, ...(tool === "cite" ? { sessionId: "session-a" } : {}) };
+  requestCaseTool(tool, requested, origin);
+  const request = useCaseTools.getState().request;
+  if (!request) throw new Error("Missing transition request");
+  expect(openCaseTool(request, { ...requested, client, projectId: workspace.id, workspaceId: workspace.id })).toBe(true);
+  const scene = await mount(true), bar = scene.host.querySelector("[data-return-bar]");
+  expect(scene.host.querySelector("[data-route]")?.textContent).toBe(origin.href);
+  expect(bar?.textContent).toBe("");
+  await act(async () => { document.getElementById("commit-tool-route")?.click(); await settle(); });
+  expect(useCaseTools.getState().active?.entered).toBe(true);
+  expect(bar?.textContent?.includes("返回原位置")).toBe(tool === "review");
+  await act(async () => { document.getElementById("leave-tool-route")?.click(); await settle(); });
+  expect(bar?.textContent).toContain("返回原位置");
+  const original = useCaseTools.getState().active;
+  if (!original) throw new Error("Missing entered tool");
+  // A reused card publishes a fresh handoff although its workspace has already been visited.
+  await act(async () => {
+    requestCaseTool(tool, requested, origin);
+    const again = useCaseTools.getState().request;
+    if (!again) throw new Error("Missing repeated handoff");
+    openCaseTool(again, original.scope); await settle();
+  });
+  expect(useCaseTools.getState().active?.entered).toBeUndefined();
+  expect(bar?.textContent).toBe("");
+  await act(async () => {
+    useCaseTools.setState({ active: { ...original, entered: false, blocked: true } });
+    await settle();
+  });
+  expect(bar?.textContent).toContain("原案件或连接已变化");
+  expect(bar?.textContent).toContain("返回原位置");
+});
+
 test.each(automaticTools)("a bound %s opens its existing route without constructing a modal or moving focus", async tool => {
   const requests = mockFetch(async () => { throw new Error("A non-citation handoff must not fetch"); });
   requestCaseTool(tool, context, origin);
