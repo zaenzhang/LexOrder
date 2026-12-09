@@ -72,11 +72,12 @@ async function setup(first = candidate(), twoCases = false) {
   const cache = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
   const host = document.createElement("div"); document.body.append(host);
   const root = createRoot(host);
-  const render = async () => { await act(async () => { root.render(<QueryClientProvider client={cache}><div data-case="a"><DeadlineCandidatesPanel client={client} workspaceId={cases.a} active={false} /></div>{twoCases && <div data-case="b"><DeadlineCandidatesPanel client={client} workspaceId={cases.b} active={false} /></div>}</QueryClientProvider>); await settle(); }); await act(async () => { await settle(); }); };
+  const smsRequests: { workspaceId: string; smsId: string }[] = [];
+  const render = async () => { await act(async () => { root.render(<QueryClientProvider client={cache}><div data-case="a"><DeadlineCandidatesPanel client={client} workspaceId={cases.a} active={false} onOpenSms={input => smsRequests.push(input)} /></div>{twoCases && <div data-case="b"><DeadlineCandidatesPanel client={client} workspaceId={cases.b} active={false} onOpenSms={input => smsRequests.push(input)} /></div>}</QueryClientProvider>); await settle(); }); await act(async () => { await settle(); }); };
   disposals.push(async () => { await act(async () => { root.unmount(); await settle(); }); cache.clear(); for (const mocked of [query, contextRead, rules, recalculate, register, readFacts, saveFacts, fetch]) mocked.mockRestore(); host.remove(); });
   await render();
   const area = (key = "a") => { const found = host.querySelector<HTMLElement>(`[data-case="${key}"]`); if (!found) throw new Error("Missing case " + key); return found; };
-  return { values, cache, client, recalculate, register, rules, saveFacts, render, area,
+  return { values, cache, client, recalculate, register, rules, saveFacts, render, area, smsRequests,
     async change(key: keyof typeof cases, value: DateCandidate) { values.set(cases[key], { candidates: [value], registered: [] }); await act(async () => { cache.setQueryData(nativeQuery(client, cases[key]).queryKey, values.get(cases[key])); await settle(); }); },
     async click(label: string, parent: ParentNode = area()) { await act(async () => { button(label, parent).click(); await settle(); }); },
   };
@@ -138,5 +139,8 @@ test("SMS-sourced candidates lead back to the original SMS review rather than th
   expect(api.area().textContent).not.toContain("核对并重新计算");
   expect(button("登记到案件日历", api.area()).disabled).toBe(true);
   expect(api.area().textContent).toContain("粘贴法院短信");
+  await api.click("粘贴法院短信");
+  expect(api.smsRequests).toEqual([{ workspaceId: cases.a, smsId: "b".repeat(64) }]);
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
   expect(api.recalculate).not.toHaveBeenCalled();
 });

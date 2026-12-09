@@ -25,7 +25,7 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 | --- | --- |
 | 第一次使用、模型/常用地区/WPS 或 Word 三步、稍后配置、打开演练案件、取消或重开首次设置、一个案子从头到尾 | [快速上手](references/00-quick-start.md) |
 | 五步演练、证据同批 Word/PDF、草稿同版核引、缺日期短信、送达回证、真实日历项、恢复练习进度 | [26 五步演练与实际结果](references/26-trial-practice.md) |
-| 办案工具、独立时间线和核引页、导出回执、准确原文副本、表审出处、返回工具或原任务、工作流多次运行记录 | [办案工具与返回原任务](references/lw-case-tools.md) |
+| 办案工具、独立工作区、固定页头、切换工具保留未保存内容、核对此份草稿、导出回执、准确原文副本、表审出处、返回工具或原任务、工作流多次运行记录 | [办案工具与返回原任务](references/lw-case-tools.md) |
 | 核引输入版本、保存稿哈希、留存原件、核引发现、Findings、Sources、法源绑定、逐项支持判断、重开某次历史报告 | [07 核引与来源](references/07-cite-check.md) |
 | 左边图标、侧栏去哪找 | [左侧导航](references/00-sidebar.md) |
 | 想做某件事但不知道功能名称 | [按任务找章节](references/00-index.md) |

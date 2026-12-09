@@ -1,7 +1,7 @@
 import { ct } from "./copy";
 // Directly ported from archive/codex/tauri-archive-20261126 desktop/Lexorder-Goose-Desktop/lexorder/workbench/features/casework/cite-check.tsx; host imports adapted.
 import { useLeaveGuard } from "./workbench-leave"
-import { useCaseRequests } from "./case-scope"
+import { CiteWorkspaceActiveContext, useCaseRequests, useCiteWorkspaceActive } from "./case-scope"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { ChevronLeftIcon, ChevronRightIcon, InfoIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -63,6 +63,7 @@ function CiteDetail({ matterId, detail, activeHint, position, count, busy, error
   documentEdge?: number
   also: CitationSummary[]; onOpenRelated(id: string): void
 }) {
+  const active = useCiteWorkspaceActive()
   const { entry } = detail
   const locator = locatorField(detail.citationLocator)
   const body = useRef<HTMLDivElement>(null)
@@ -78,11 +79,11 @@ function CiteDetail({ matterId, detail, activeHint, position, count, busy, error
   const issue = primaryFinding({ quote: detail.quote, pin: entry.pin.state, support: entry.support.state, lookup: entry.lookup.state,
     formFindings: detail.formFindings, machineReading: detail.machineReading })
   const difference = detail.quoteDifference
-  return <Sheet open modal={false} disablePointerDismissal onOpenChange={open => { if (!open) onClose() }}>
-    <UnderstudySheetContent showCloseButton={false} showOverlay={false} className="cite-review-drawer"
+  return <Sheet open={active} modal={false} disablePointerDismissal onOpenChange={open => { if (active && !open) onClose() }}>
+    <UnderstudySheetContent keepMounted showCloseButton={false} showOverlay={false} className="cite-review-drawer"
       style={documentEdge === undefined ? undefined : { "--cite-document-edge": `${documentEdge}px` } as CSSProperties}
       data-document={documentEdge !== undefined || undefined}
-      data-comparison={detail.source ? "true" : undefined} initialFocus={close} finalFocus={finalFocus}>
+      data-comparison={detail.source ? "true" : undefined} initialFocus={active ? close : false} finalFocus={active ? finalFocus : false}>
       <div className="cite-review-heading">
         <div className="min-w-0 space-y-1">
           <SheetTitle className="cite-drawer-title">{activeHint === "overstatement-words" ? ct("请核对文书的程度措辞") :
@@ -213,6 +214,7 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
   const [showRegistered, setShowRegistered] = useState(true)
   const [activeHint, setActiveHint] = useState<Advisory["code"]>()
   const [lookOpen, setLookOpen] = useState(false)
+  const [summaryOpen, setSummaryOpen] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
   const [data, setData] = useState<CitationList>()
   const [materials, setMaterials] = useState<Material[]>([])
@@ -247,6 +249,8 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
   const documentDock = useRef<HTMLElement>(null)
   const split = useRef<HTMLDivElement>(null)
   const saveRequest = useRef<{ revision: number; id: string; data: string; requestId: string }>(null)
+  const currentActive = useRef(active)
+  currentActive.current = active
 
   useLeaveGuard(() => ({ dirty: Boolean(draft), busy: busy || intakeBusy || Boolean(scan.current),
     retryRead: savedDecision.current ? readSavedDecision : savedImport.current ? readImportedDocument : undefined, discard: () => setDraft(undefined) }))
@@ -360,8 +364,8 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
 
   const selectedId = detail?.id
   useLayoutEffect(() => {
-    if (selectedId) document.getElementById(activeHint ? "cite-hint-" + selectedId + activeHint : "cite-row-" + selectedId)?.scrollIntoView({ block: "nearest" })
-  }, [selectedId, activeHint])
+    if (active && selectedId) document.getElementById(activeHint ? "cite-hint-" + selectedId + activeHint : "cite-row-" + selectedId)?.scrollIntoView({ block: "nearest" })
+  }, [active, selectedId, activeHint])
 
   function exportFile(manuscriptId: string, format: "csv" | "docx" | "xlsx") {
     setError("")
@@ -618,10 +622,10 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
 
   function hideDocument() {
     setDockHidden(true)
-    requestAnimationFrame(() => restoreDocument.current?.focus())
+    requestAnimationFrame(() => { if (currentActive.current) restoreDocument.current?.focus() })
   }
 
-  return <UnderstudySurface className="cite-entry-workspace gallery-palette min-w-0" data-tool-history={showIndex || undefined}>
+  return <CiteWorkspaceActiveContext.Provider value={active}><UnderstudySurface className="cite-entry-workspace gallery-palette min-w-0" data-tool-history={showIndex || undefined}>
     <input ref={manuscriptFile} type="file" hidden accept=".pdf,.docx,.txt" onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void uploadManuscript(file) }} />
     <h1 className="sr-only">{t("Cite check", "文书核引")}</h1>
     {!showIndex && <div className="cite-host-toolbar">
@@ -724,9 +728,9 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
                 {t(`${scopedRows.length} ${scopedRows.length === 1 ? "citation" : "citations"}. ${findings.length} ${findings.length === 1 ? "needs" : "need"} a reviewer. `, `已登记 ${scopedRows.length} 条引用。${findings.length} 项待审阅。`)}{unread > 0 && t(`${unread} not yet checked. `, `${unread} 条尚待核对。`)}
                 <span className="cite-summary-tail">
                 {findings.length > 0 && t(`${decided} of ${findings.length} decided. `, `已处理 ${decided}／${findings.length} 项。`)}
-                <Popover>
+                <Popover open={active && summaryOpen} onOpenChange={open => { if (active) setSummaryOpen(open) }}>
                 <PopoverTrigger ref={summaryInfo} aria-label={ct("核引范围说明")} className="cite-info-trigger"><InfoIcon size={15} /></PopoverTrigger>
-                <PopoverContent align="end" finalFocus={summaryInfo} aria-label={ct("核引范围说明")} className="cite-info-popover">
+                <PopoverContent align="end" finalFocus={active ? summaryInfo : false} aria-label={ct("核引范围说明")} className="cite-info-popover">
                   <p>{t("This host combines deterministic citation extraction and manual source investigation. No compatible model research tool is connected here; opening a source link is not a completed search or support finding.", "本工作台结合确定性引注提取与人工法源调查；目前未接通兼容的模型研究工具。打开查证入口不等于已检索或已确认支持。", "Dieser Prüfplatz verbindet deterministische Zitaterfassung mit manueller Quellenrecherche. Ein kompatibles Modellwerkzeug ist hier nicht angebunden. Ein geöffneter Quellenlink ist weder eine abgeschlossene Suche noch eine festgestellte Stützung.")}</p>
                   <p>{unread > 0 ? unread + " 条引用尚无当前版本的法源支持性判断。" : ct("当前需查源的引用均已有支持性判断。")}</p>
                   <p>{ct("计数来自当前案卷已登记的引用。")}{data.truncated && "当前最多显示 250 条，可按文书查看。"}</p>
@@ -860,5 +864,5 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
         setShowIndex(false)
         setEditor(undefined)
       }} />}
-  </UnderstudySurface>
+  </UnderstudySurface></CiteWorkspaceActiveContext.Provider>
 }

@@ -1295,7 +1295,7 @@ export function SessionPage(props: SessionPageProps) {
     onDelete={props.onDeleteSession ? id => { setSessionActionId(id); setDeleteOpen(true); } : undefined}
     onArchive={props.onArchiveSession}
   /> : view === "tools" ? props.legalworkServerClient && props.runtimeWorkspaceId ? <CaseToolsPage
-    key={props.selectedWorkspaceId} client={props.legalworkServerClient} workspaceId={props.runtimeWorkspaceId} projectId={props.selectedWorkspaceId} onOpenFile={openWorkspaceFileEntry} active={active}
+    key={props.selectedWorkspaceId} client={props.legalworkServerClient} workspaceId={props.runtimeWorkspaceId} projectId={props.selectedWorkspaceId} active={active} onAskSmsAssistant={props.onAskSmsAssistant}
   /> : <p className="p-6">{t("projects.connecting")}</p> : view === "calendar" ? props.projectCalendarView : view === "tasks" ? renderProjectTasks(false, inWorkspace) : view === "home" ? (
     props.legalworkServerClient && props.runtimeWorkspaceId ? <ProjectHome
       key={props.selectedWorkspaceId}
@@ -1764,7 +1764,7 @@ export function SessionPage(props: SessionPageProps) {
           <PanelTabDestinationProvider destination={{ kind: "workspace", workspaceId: props.selectedWorkspaceId }}>
           <WorkspaceTabDropTarget projectId={props.selectedWorkspaceId} projectName={workspaceName} sessionTitle={id => sessionTitleForId(props.sidebar.workspaceSessionGroups, id) || t("session.default_title")} onOpen={async () => { navigate(workspaceSessionRoute(props.selectedWorkspaceId) + "?view=workspace"); }} hint={false} className="flex h-full min-h-0 flex-col">
             <section className="flex h-full min-h-0 flex-col" aria-label={projectViewLabel(view)}>
-            <div className="min-h-0 flex-1 overflow-auto">{renderProjectView(view, false, props.projectPage === view)}</div>
+            <div className={cn("min-h-0 flex-1", view === "tools" ? "overflow-hidden" : "overflow-auto")}>{renderProjectView(view, false, props.projectPage === view)}</div>
           </section>
           </WorkspaceTabDropTarget>
           </PanelTabDestinationProvider>

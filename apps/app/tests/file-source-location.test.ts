@@ -9,7 +9,7 @@ import { samePanelTab } from "../src/react-app/domains/session/panel/panel-tab-s
 import { openCaseTool, requestCaseTool, requestCaseToolFile, useCaseTools } from "../src/lexorder/case-tools";
 
 const cleanups: (() => void)[] = [];
-afterEach(() => { for (const cleanup of cleanups.splice(0).reverse()) cleanup(); useCaseTools.setState({ active: null, request: null, file: null }); });
+afterEach(() => { for (const cleanup of cleanups.splice(0).reverse()) cleanup(); useCaseTools.setState({ active: null, request: null, file: null, entries: [] }); });
 const pin: SourceLocator = { expectedSha256: "a".repeat(64), page: null, section: 1, quote: "合成引句" };
 const client = () => createLegalworkServerClient({ baseUrl: "https://synthetic.invalid", hostToken: "synthetic-source-host" });
 

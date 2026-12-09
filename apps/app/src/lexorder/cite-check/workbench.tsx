@@ -43,6 +43,6 @@ function ScopedWorkbench(props: CiteCheckWorkbenchProps) {
   }, [api, gate]);
   return <WorkbenchLeaveContext.Provider value={gate}><CitationRequestsContext.Provider value={api}>
     <CaseCiteCheck matter={{ id: props.workspaceId, title: "", internalCode: "" }} workspace={{ id: props.workspaceId, folder: null }} manuscriptWorkflow initialReportId={props.initialReportId} active={props.active} />
-    <WorkbenchLeaveDialog gate={gate} />
+    <WorkbenchLeaveDialog gate={gate} active={props.active} />
   </CitationRequestsContext.Provider></WorkbenchLeaveContext.Provider>;
 }

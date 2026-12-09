@@ -6,6 +6,7 @@ import { GalleryButton } from "@/lexorder/tauri-workbench/gallery-button"
 import { UnderstudyDialogContent } from "@/lexorder/tauri-workbench/understudy"
 import { useWorkbenchLanguage } from "./language"
 import type { Material } from "./personal"
+import { useCiteWorkspaceActive } from "./case-scope"
 
 export function CiteManuscriptIntake({ open, busy, readback = false, canImport, canChooseFile, documents, status, error, onOpenChange,
   onChoose, onDrop, onMaterial, onRetry }: {
@@ -14,6 +15,7 @@ export function CiteManuscriptIntake({ open, busy, readback = false, canImport, 
   onChoose(): void; onDrop(files: File[]): void; onMaterial(document: Material): void; onRetry?: () => void
 }) {
   const { t } = useWorkbenchLanguage()
+  const active = useCiteWorkspaceActive()
   const choose = useRef<HTMLButtonElement>(null)
   const [dragging, setDragging] = useState(false)
 
@@ -23,9 +25,9 @@ export function CiteManuscriptIntake({ open, busy, readback = false, canImport, 
     if (canImport && !busy && !readback) onDrop(Array.from(event.dataTransfer.files))
   }
 
-  return <Dialog open={open} onOpenChange={value => { if (!busy) onOpenChange(value) }}>
-    <UnderstudyDialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-[620px]" showCloseButton={!busy}
-      initialFocus={canChooseFile ? choose : undefined}>
+  return <Dialog open={active && open} onOpenChange={value => { if (active && !busy) onOpenChange(value) }}>
+    <UnderstudyDialogContent keepMounted finalFocus={active ? undefined : false} className="max-h-[85dvh] overflow-y-auto sm:max-w-[620px]" showCloseButton={!busy}
+      initialFocus={active ? canChooseFile ? choose : undefined : false}>
       <DialogTitle className="font-heading text-2xl font-normal">{t("New cite check", "新建文书核引")}</DialogTitle>
       <DialogDescription className="sr-only">{t("Choose the original to review.", "选择待核引的文书原件。")}</DialogDescription>
       {canImport && <section aria-label={t("Import the document", "导入文书")}

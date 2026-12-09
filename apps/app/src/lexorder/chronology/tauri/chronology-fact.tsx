@@ -41,7 +41,7 @@ export function FactDetail({ event, revision, draft, changeDraft, sourceHashes, 
   const historyDate = new Intl.DateTimeFormat(chronologyLocale() === "zh" ? "zh-CN" : chronologyLocale(), { dateStyle: "medium", timeStyle: "short" });
   const isOpen = (id: string, initial: boolean) => groups[id] ?? initial;
   const toggle = (id: string, open: boolean) => setGroups(current => ({ ...current, [id]: open }));
-  useEffect(() => { if (editing) editor.current?.querySelector("textarea")?.focus(); }, [editing]);
+  useEffect(() => { if (active && editing) editor.current?.querySelector("textarea")?.focus(); }, [active, editing]);
   useEffect(() => {
     changeDraft(current => JSON.stringify(event) === JSON.stringify(current.original)
       ? current.revision === revision ? current : { ...current, revision }
@@ -57,9 +57,9 @@ export function FactDetail({ event, revision, draft, changeDraft, sourceHashes, 
       if (saved) { changeDraft(() => eventDraft(saved, next.record.revision)); setEditing(false); }
     } catch { /* The owning page retains the error and this exact draft. */ }
   };
-  return <Sheet open modal={false} disablePointerDismissal onOpenChange={open => { if (!open && !busy) onClose(); }}>
+  return <Sheet open={active} modal={false} disablePointerDismissal onOpenChange={open => { if (active && !open && !busy) onClose(); }}>
     <UnderstudySheetContent className="lw-tauri-chronology gallery-palette fact-demo-theme fact-drawer" showCloseButton={false} showOverlay={false}
-      style={{ visibility: active ? undefined : "hidden" }} finalFocus={finalFocus}>
+      keepMounted finalFocus={active ? finalFocus : false}>
       <FactDrawerHeader title={event.event.length > 180 ? event.event.slice(0, 177) + "…" : event.event}
         eyebrow={<><i data-fact-type={details.eventType} aria-hidden className="size-2 shrink-0 rounded-full bg-current text-muted-foreground" />
           {terms.eventType[details.eventType]}{position >= 0 && <span className="tabular-nums"> · {position + 1} / {total}</span>}</>}

@@ -21,10 +21,11 @@ function methodLabel(method: ServiceMethod): string {
   return p6Text(`lexorder.p6.service.${method}`);
 }
 
-function ServiceEditor({ client, workspaceId, initial, onSaved, onCancel }: CaseProps & {
+function ServiceEditor({ client, workspaceId, initial, onSaved, onCancel, active }: CaseProps & {
   initial?: ServiceRecord;
   onSaved: () => void;
   onCancel: () => void;
+  active: boolean;
 }) {
   const methodId = useId();
   const [documentName, setDocumentName] = useState(initial?.documentName ?? "");
@@ -62,7 +63,7 @@ function ServiceEditor({ client, workspaceId, initial, onSaved, onCancel }: Case
     }}>
     <fieldset disabled={save.isPending} className="grid gap-3 sm:grid-cols-2">
       <Label className="grid gap-2">{p6Text("lexorder.p6.service.document")}
-        <Input autoFocus required maxLength={500} value={documentName} onChange={event => setDocumentName(event.currentTarget.value)} />
+        <Input autoFocus={active} required maxLength={500} value={documentName} onChange={event => setDocumentName(event.currentTarget.value)} />
       </Label>
       <div className="space-y-2">
         <Label htmlFor={methodId}>{p6Text("lexorder.p6.service.method")}</Label>
@@ -205,27 +206,28 @@ function RecordCard({ client, workspaceId, record, onEdit, editing }: CaseProps 
   </Card>;
 }
 
-function RecordsPanel({ client, workspaceId, initialRecordId }: CaseProps & { initialRecordId?: string }) {
+function RecordsPanel({ client, workspaceId, initialRecordId, active }: CaseProps & { initialRecordId?: string; active: boolean }) {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<ServiceRecord | "new" | null>(null);
   const editTrigger = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
-    if (editing === null && editTrigger.current) {
+    if (active && editing === null && editTrigger.current) {
       editTrigger.current.focus();
       editTrigger.current = null;
     }
-  }, [editing]);
+  }, [active, editing]);
   const closeEditor = () => setEditing(null);
   const records = useQuery({
     queryKey: p6QueryKey(client, "service", workspaceId),
     queryFn: ({ signal }) => getServiceRecords(client, workspaceId, signal),
+    enabled: active,
     retry: false,
   });
   const sourceRecord = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!initialRecordId || !records.data?.records.some(record => record.id === initialRecordId)) return;
+    if (!active || !initialRecordId || !records.data?.records.some(record => record.id === initialRecordId)) return;
     sourceRecord.current?.focus(); sourceRecord.current?.scrollIntoView({ block: "nearest" });
-  }, [initialRecordId, records.data]);
+  }, [active, initialRecordId, records.data]);
   const visible = records.data?.records.filter(record => !initialRecordId || record.id === initialRecordId) ?? [];
   return <Card variant="outline">
     <CardHeader>
@@ -238,7 +240,7 @@ function RecordsPanel({ client, workspaceId, initialRecordId }: CaseProps & { in
       </Button></CardAction>
     </CardHeader>
     <CardContent className="space-y-3">
-      {editing && <ServiceEditor client={client} workspaceId={workspaceId} initial={editing === "new" ? undefined : editing}
+      {editing && <ServiceEditor client={client} workspaceId={workspaceId} initial={editing === "new" ? undefined : editing} active={active}
         key={editing === "new" ? editing : editing.id}
         onCancel={closeEditor} onSaved={() => {
           closeEditor();
@@ -260,7 +262,7 @@ function RecordsPanel({ client, workspaceId, initialRecordId }: CaseProps & { in
   </Card>;
 }
 
-export function ServiceRecordsPanel({ client, workspaceId, initialRecordId }: CaseProps & { initialRecordId?: string }) {
+export function ServiceRecordsPanel({ client, workspaceId, initialRecordId, active = true }: CaseProps & { initialRecordId?: string; active?: boolean }) {
   return <RecordsPanel key={JSON.stringify([client.baseUrl, client.credentialScope, workspaceId, initialRecordId])}
-    client={client} workspaceId={workspaceId} initialRecordId={initialRecordId} />;
+    client={client} workspaceId={workspaceId} initialRecordId={initialRecordId} active={active} />;
 }

@@ -34,12 +34,12 @@ export function useLeaveGuard(read: () => LeaveState) {
   } : null, [gate, readCurrent, readScope, scope])
 }
 
-export function WorkbenchLeaveDialog({ gate }: { gate: LeaveGate }) {
+export function WorkbenchLeaveDialog({ gate, active = true }: { gate: LeaveGate; active?: boolean }) {
   const { t } = useWorkbenchLanguage()
   useSyncExternalStore(gate.subscribe, gate.snapshot)
   const state = gate.state
-  return <Dialog open={gate.waiting} onOpenChange={open => { if (!open) gate.cancel() }}>
-    <UnderstudyDialogContent showCloseButton={false} data-fact-navigation>
+  return <Dialog open={active && gate.waiting} onOpenChange={open => { if (active && !open) gate.cancel() }}>
+    <UnderstudyDialogContent keepMounted finalFocus={active ? undefined : false} showCloseButton={false} data-fact-navigation>
       <DialogTitle>{gate.held ? t("Changing workspace…", "正在更换工作区…") : state.readback ? t("Saved; reading is incomplete", "已保存，回读尚未完成") : t("Leave this task?", "离开当前任务？")}</DialogTitle>
       <DialogDescription>{state.busy || gate.reading
         ? t("Wait for the current operation to finish, or continue editing here.", "请等待当前操作结束，或继续留在此处编辑。")

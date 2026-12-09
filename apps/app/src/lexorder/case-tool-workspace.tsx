@@ -1,12 +1,14 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { ArrowLeft, FileText } from "lucide-react";
-import type { LegalworkServerClient, LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
+import { desktopBridge } from "@/app/lib/desktop";
+import { PanelHeader } from "@/react-app/design-system/panel-chrome";
+import type { LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { workspaceViewRoute, type CaseToolWorkspace } from "@/react-app/shell/workspace-routes";
 import { finishCaseTool } from "./case-tools-controller";
-import { caseToolCardsId, caseToolRoute, caseToolTitle, readCaseToolDocument, requestCaseTool, requestCaseToolFile, sameCaseToolScope, useCaseTools, type ActiveCaseTool, type CaseToolContext } from "./case-tools";
+import { caseToolRoute, caseToolTitle, readCaseToolDocument, requestCaseTool, requestCaseToolFile, setActiveCaseTool, updateCaseToolEntry, useCaseTools, type ActiveCaseTool, type CaseToolContext } from "./case-tools";
 import { useTaskArtifactLink } from "./task-artifact-link";
 import { useWorkbenchLanguage } from "./tauri-workbench/workbench-language";
 import { getCiteWorkbenchHistory } from "./cite-check/workbench-client";
@@ -15,18 +17,25 @@ const ChronologyPanel = lazy(() => import("./chronology/chronology-panel").then(
 const CiteCheckPanel = lazy(() => import("./cite-check/cite-check-panel").then(module => ({ default: module.CiteCheckPanel })));
 const CiteCheckWorkbench = lazy(() => import("./cite-check/workbench").then(module => ({ default: module.CiteCheckWorkbench })));
 const FilePicker = lazy(() => import("./chronology/chronology-file-picker").then(module => ({ default: module.ChronologyFilePicker })));
+const EvidenceWorkspaceContent = lazy(() => import("./evidence/evidence-panel").then(module => ({ default: module.EvidenceWorkspaceContent })));
+const RedactionWorkspaceContent = lazy(() => import("./redaction/redaction-preview").then(module => ({ default: module.RedactionWorkspaceContent })));
+const DraftingPanel = lazy(() => import("./drafting/template-picker").then(module => ({ default: module.DraftingPanel })));
+const SmsWorkspaceContent = lazy(() => import("./sms/sms-inbox").then(module => ({ default: module.SmsWorkspaceContent })));
+const DeadlineCandidatesPanel = lazy(() => import("./deadlines/deadline-candidates-panel").then(module => ({ default: module.DeadlineCandidatesPanel })));
 
-function routeInput(search: string): CaseToolContext {
+export function caseToolRouteInput(search: string): CaseToolContext {
   const query = new URLSearchParams(search);
   const path = query.get("file");
   return {
     sessionId: query.get("session") || undefined,
     reportId: query.get("report") || undefined,
+    smsId: query.get("sms") || undefined,
+    candidateId: query.get("candidate") || undefined,
     document: path ? { path, expectedSha256: query.get("sha256") || undefined } : undefined,
   };
 }
 
-function CitationWorkspace({ action, onOpenFile, onLeaveGuard }: { action: ActiveCaseTool; onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => void; onLeaveGuard: (guard: ((action: () => void) => void) | null) => void }) {
+function CitationWorkspace({ action, active, onOpenFile }: { action: ActiveCaseTool; active: boolean; onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => void }) {
   const navigate = useNavigate();
   const { t } = useWorkbenchLanguage();
   const initialMode = action.scope.reportId || action.scope.document ? "reports" : "workbench";
@@ -65,7 +74,7 @@ function CitationWorkspace({ action, onOpenFile, onLeaveGuard }: { action: Activ
     const current = useCaseTools.getState().active;
     if (current?.id !== action.id || current.blocked) return;
     const scope = { ...current.scope, ...update };
-    useCaseTools.setState({ active: { ...current, scope } });
+    setActiveCaseTool({ ...current, scope });
     navigate(caseToolRoute("cite", scope), { replace: true });
   };
   const openSource = (path: string, focusTargetId?: string) => onOpenFile({ kind: "file", path, name: path.split("/").at(-1) ?? path }, focusTargetId);
@@ -75,8 +84,8 @@ function CitationWorkspace({ action, onOpenFile, onLeaveGuard }: { action: Activ
       <TabsTrigger value="reports">{t("Saved drafts and reports", "保存稿与历史报告", "Gespeicherte Entwürfe und Berichte")}</TabsTrigger>
     </TabsList>
     <TabsContent value="workbench" keepMounted>
-      {visited.includes("workbench") && <CiteCheckWorkbench client={client} workspaceId={workspaceId} sessionId={sessionId} active={mode === "workbench"}
-        initialReportId={workbenchReport} onOpenSource={onOpenFile} onLeaveGuard={onLeaveGuard}
+      {visited.includes("workbench") && <CiteCheckWorkbench client={client} workspaceId={workspaceId} sessionId={sessionId} active={active && mode === "workbench"}
+        initialReportId={workbenchReport} onOpenSource={onOpenFile}
         onReportSelect={reportId => updateContext({ reportId, document: undefined })}
         onReportSaved={reportId => artifacts.recordArtifact({ kind: "report", reportId })} />}
     </TabsContent>
@@ -92,7 +101,7 @@ function CitationWorkspace({ action, onOpenFile, onLeaveGuard }: { action: Activ
       </>}
     </TabsContent>
     {artifacts.status}
-    {picker && <FilePicker client={client} workspaceId={workspaceId} selectedPaths={[]} maxSelection={1} extensions={/\.(docx|txt|md|markdown)$/iu}
+    {picker && <FilePicker active={active} client={client} workspaceId={workspaceId} selectedPaths={[]} maxSelection={1} extensions={/\.(docx|txt|md|markdown)$/iu}
       title={t("Choose a saved matter draft", "选择本案保存稿", "Gespeicherten Aktenentwurf wählen")} description={t("Choose a saved DOCX, TXT, or Markdown from this matter; checking verifies that selected version.", "选择一份本案已保存的 DOCX、TXT 或 Markdown。核对时会验证本次选择的保存版本。", "Gespeichertes DOCX, TXT oder Markdown dieser Akte wählen. Die Prüfung kontrolliert die gewählte Version.")}
       close={() => setPicker(false)} onSelect={paths => {
         const path = paths[0];
@@ -107,46 +116,58 @@ function CitationWorkspace({ action, onOpenFile, onLeaveGuard }: { action: Activ
 }
 
 /** A routed project pane; opening a source uses the existing file viewer beside it. */
-export function CaseToolWorkspacePage({ tool, client, workspaceId, projectId, active = true }: {
-  tool: CaseToolWorkspace; client: LegalworkServerClient; workspaceId: string; projectId: string; active?: boolean;
+export function CaseToolWorkspacePage({ action, tool, active, onAskSmsAssistant }: {
+  action: ActiveCaseTool; tool: CaseToolWorkspace; active: boolean;
+  onAskSmsAssistant?: (input: { sourceId: string; rawText: string; workspaceId?: string }) => void;
 }) {
-  const location = useLocation();
-  const { t } = useWorkbenchLanguage();
-  const navigate = useNavigate();
-  const action = useCaseTools(state => state.active);
-  const request = useCaseTools(state => state.request);
-  const initialized = useRef(false);
-  const ownsAction = action?.tool === tool && action.scope.projectId === projectId;
-  const connected = ownsAction && !action.blocked && sameCaseToolScope(action.scope, { projectId, workspaceId, client });
-  useEffect(() => {
-    if (ownsAction) initialized.current = true;
-    if (!active || initialized.current || request) return;
-    initialized.current = true;
-    requestCaseTool(tool, { projectId, workspaceId, serverUrl: client.baseUrl, credentialScope: client.credentialScope, ...routeInput(location.search) }, {
-      href: workspaceViewRoute(projectId, "tools"), triggerId: `${caseToolCardsId({ projectId }, true)}-${tool}`,
-    });
-  }, [active, ownsAction, request, tool, projectId, workspaceId, client.baseUrl, client.credentialScope, location.search]);
-  if (!connected) return <div className="lw-project-page-content lw-project-page-top space-y-3">
-    <p role={ownsAction ? "alert" : "status"} className="text-sm text-muted-foreground">{ownsAction ? t("The original matter or connection changed. Return and start again.", "原案件或连接已变化，请返回原位置重新发起。", "Die ursprüngliche Akte oder Verbindung wurde geändert. Zurückkehren und erneut starten.") : t("Opening this matter tool…", "正在打开本案工具…", "Aktenwerkzeug wird geöffnet…")}</p>
-    <Button variant="outline" onClick={() => ownsAction ? finishCaseTool(navigate) : navigate(workspaceViewRoute(projectId, "tools"))}>{t("Back to case tools", "返回办案工具", "Zurück zu den Aktenwerkzeugen")}</Button>
-  </div>;
-  return <ConnectedToolWorkspace key={action.id} action={action} tool={tool} active={active} client={client} workspaceId={workspaceId} />;
-}
-
-function ConnectedToolWorkspace({ action, tool, active, client, workspaceId }: { action: ActiveCaseTool; tool: CaseToolWorkspace; active: boolean; client: LegalworkServerClient; workspaceId: string }) {
   const navigate = useNavigate();
   const { t } = useWorkbenchLanguage();
-  const leave = useRef<((action: () => void) => void) | null>(null);
+  const { client, workspaceId } = action.scope;
+  const visible = useRef(active); visible.current = active;
   const artifacts = useTaskArtifactLink(action.scope);
-  const openFile = (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => { requestCaseToolFile(action.scope, entry, action.id, focusTargetId); };
-  return <main className="lw-project-page-content lw-project-page-top @container min-w-0 space-y-5 pb-8" aria-label={caseToolTitle(tool)}>
-    <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
-      <Button type="button" variant="ghost" size="sm" onClick={() => { const finish = () => finishCaseTool(navigate); if (leave.current) leave.current(finish); else finish(); }}><ArrowLeft />{action.origin.returnAction ? t("Return to draft result", "返回起草结果", "Zum Entwurfsergebnis zurück") : action.origin.practice ? t("Return to five-step practice", "返回五步演练", "Zur Fünf-Schritte-Übung zurück") : t("Return to origin", "返回原位置", "Zum Ausgangspunkt zurück")}</Button>
-    </div>
+  const openFile = (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => {
+    if (visible.current) requestCaseToolFile(action.scope, entry, action.id, focusTargetId);
+  };
+  const currentAction = () => { const current = useCaseTools.getState().active; return visible.current && current?.id === action.id && !current.blocked ? current : null; };
+  const openSms = (input: { workspaceId: string; smsId: string }) => {
+    const current = currentAction();
+    if (!current || input.workspaceId !== workspaceId) return;
+    requestCaseTool("sms", { ...current.scope, smsId: input.smsId, candidateId: undefined, calendar: undefined }, current.origin);
+  };
+  return <main className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" data-case-tool-workspace={tool} aria-label={caseToolTitle(tool)}>
+    <PanelHeader title={caseToolTitle(tool)} wrapActions>
+      {tool === "draft" && action.scope.document && <Button variant="outline" size="sm" onClick={() => requestCaseTool("cite", { ...action.scope, reportId: undefined, openDocument: false }, {
+        href: caseToolRoute(tool, action.scope), triggerId: `case-tool-check-draft-${action.id}`, returnAction: action,
+      })} id={`case-tool-check-draft-${action.id}`}>{t("Check this draft", "核对此份草稿", "Diesen Entwurf prüfen")}</Button>}
+      <Button type="button" variant="ghost" size="sm" onClick={() => finishCaseTool(navigate)}><ArrowLeft />{action.origin.returnAction ? t("Return to draft result", "返回起草结果", "Zum Entwurfsergebnis zurück") : action.origin.practice ? t("Return to five-step practice", "返回五步演练", "Zur Fünf-Schritte-Übung zurück") : t("Return to origin", "返回原位置", "Zum Ausgangspunkt zurück")}</Button>
+    </PanelHeader>
+    <div data-case-tool-scroll className="min-h-0 flex-1 overflow-auto">
+    <div className="lw-project-page-content lw-project-page-top @container min-w-0 space-y-5 pb-8">
     <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">{t("Loading tool…", "正在载入工具…", "Werkzeug wird geladen…")}</p>}>
-      {tool === "chronology" ? <ChronologyPanel client={client} workspaceId={workspaceId} onOpenFile={openFile} active={active}
-        onExported={result => artifacts.recordArtifact({ kind: "export", path: result.relativePath, revision: String(result.revision) })} /> : <CitationWorkspace key={action.id} action={action} onOpenFile={openFile} onLeaveGuard={guard => { leave.current = guard; }} />}
+      {tool === "chronology" && <ChronologyPanel client={client} workspaceId={workspaceId} onOpenFile={openFile} active={active}
+        onExported={result => artifacts.recordArtifact({ kind: "export", path: result.relativePath, revision: String(result.revision) })} />}
+      {tool === "cite" && <CitationWorkspace action={action} active={active} onOpenFile={openFile} />}
+      {tool === "evidence" && <EvidenceWorkspaceContent client={client} workspaceId={workspaceId} active={active} onOpenFile={openFile}
+        convertOffice={window.__LEGALWORK_ELECTRON__?.invokeDesktop ? desktopBridge.lexorderOfficeToPdf : undefined} />}
+      {tool === "redaction" && <RedactionWorkspaceContent client={client} workspaceId={workspaceId} sessionId={action.scope.sessionId} active={active} onOpenFile={openFile} />}
+      {tool === "draft" && <DraftingPanel client={client} workspaceId={workspaceId} active={active} onOpenFile={openFile} onCancel={() => finishCaseTool(navigate)}
+        onGenerated={result => {
+          updateCaseToolEntry(action.id, current => ({ ...current, scope: { ...current.scope, document: { path: result.relativePath, expectedSha256: result.sha256 } } }));
+          const current = currentAction();
+          if (current) navigate(caseToolRoute("draft", current.scope), { replace: true, state: { caseToolEntryId: current.id } });
+        }} />}
+      {tool === "sms" && <SmsWorkspaceContent client={client} workspaceId={workspaceId} active={active} initialSmsId={action.scope.smsId} initialCandidateId={action.scope.candidateId}
+        initialText={action.scope.smsText} showServiceRecords onAskAssistant={onAskSmsAssistant ? input => {
+          const current = currentAction(); if (!current) return;
+          setActiveCaseTool({ ...current, open: false }); onAskSmsAssistant(input);
+        } : undefined}
+        onOpenCalendar={input => {
+          const current = currentAction(); if (!current || input.workspaceId !== workspaceId) return;
+          setActiveCaseTool({ ...current, open: false, scope: { ...current.scope, smsId: input.smsId, candidateId: input.candidateId, calendar: { itemId: input.itemId, day: input.day } } });
+          navigate(`${workspaceViewRoute(current.scope.projectId, "calendar")}?item=${encodeURIComponent(input.itemId)}&day=${encodeURIComponent(input.day)}`);
+        }}><DeadlineCandidatesPanel client={client} workspaceId={workspaceId} active={active} onOpenSms={openSms} /></SmsWorkspaceContent>}
     </Suspense>
     {artifacts.status}
+    </div></div>
   </main>;
 }

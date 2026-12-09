@@ -20,7 +20,7 @@ const { createLegalworkServerClient } = await import("../src/app/lib/legalwork-s
 const { useCaseTools } = await import("../src/lexorder/case-tools");
 const { currentLocale, setLocale } = await import("../src/i18n");
 const cleanups: Array<() => void | Promise<void>> = [];
-afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); useCaseTools.setState({ request: null, active: null, file: null }); });
+afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); useCaseTools.setState({ request: null, active: null, file: null, entries: [] }); });
 const settle = () => new Promise(resolve => setTimeout(resolve, 30));
 const workspaceId = "synthetic-api-case", projectId = "synthetic-app-project";
 const calendarId = "ae674bc1-6654-43c7-8cb1-c5a4ec20fcaa", candidateId = "a0c074de-1a44-4938-8ee1-2658904ec04a", smsId = "a".repeat(64);

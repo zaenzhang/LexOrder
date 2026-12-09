@@ -2,8 +2,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { desktopBridge } from "@/app/lib/desktop";
-import type { LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
 import { getDisplaySessionTitle } from "@/app/lib/session-title";
 import { resolveWorkspaceEndpoint } from "@/app/lib/workspace-endpoint";
 import type { RouteWorkspace } from "@/react-app/shell/route-workspaces";
@@ -12,12 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { EvidenceButton } from "./evidence/evidence-panel";
-import { DraftingTemplatePicker } from "./drafting/template-picker";
-import { RedactionButton } from "./redaction/redaction-preview";
-import { SmsInboxButton } from "./sms/sms-inbox";
-import { DeadlineCandidatesPanel } from "./deadlines/deadline-candidates-panel";
-import { caseToolRoute, caseToolTitle, isBoundCaseToolContext, isCaseToolWorkspace, openCaseTool, readCaseToolDocument, requestCaseTool, requestCaseToolFile, restoreCaseToolFocus, useCaseTools, type CaseToolContext, type CaseToolRequest, type CaseToolScope } from "./case-tools";
+import { caseToolRoute, caseToolTitle, isBoundCaseToolContext, isCaseToolWorkspace, openCaseTool, readCaseToolDocument, requestCaseTool, requestCaseToolFile, restoreCaseToolFocus, resumableCaseTool, setActiveCaseTool, updateCaseToolEntry, useCaseTools, type CaseToolContext, type CaseToolRequest, type CaseToolScope } from "./case-tools";
 
 export const OPEN_TRIAL_PRACTICE_EVENT = "lexorder:open-trial-practice";
 type Props = {
@@ -37,7 +30,7 @@ export function resolveCaseToolWorkspace(context: CaseToolContext, props: Pick<P
 }
 export function finishCaseTool(navigate: ReturnType<typeof useNavigate>) {
   const active = useCaseTools.getState().active;
-  useCaseTools.setState({ active: active?.origin.returnAction ?? null, request: null, file: null });
+  setActiveCaseTool(active?.origin.returnAction ?? null, { request: null, file: null });
   if (!active) return;
   navigate(active.origin.href);
   if (active.origin.practice && !active.origin.returnAction) window.dispatchEvent(new CustomEvent(OPEN_TRIAL_PRACTICE_EVENT, { detail: { projectId: active.scope.projectId } }));
@@ -50,13 +43,15 @@ function Preparation({ request, ...props }: Props & { request: CaseToolRequest }
   const mismatched = bound && !initial;
   const reportBound = Boolean(request.context.reportId);
   const [projectId, setProjectId] = useState(initial?.id ?? "");
-  const [sessionId, setSessionId] = useState(request.context.sessionId ?? "");
   const [busy, setBusy] = useState(false);
   const [reading, setReading] = useState(false);
   const preparing = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const workspace = props.workspaces.find(value => value.id === projectId);
   const endpoint = useMemo(() => workspace ? resolveWorkspaceEndpoint(workspace, props) : null, [workspace, props.baseUrl, props.token, props.hostToken]);
+  const resumed = endpoint && initial ? resumableCaseTool(request, { ...request.context, projectId: initial.id, workspaceId: endpoint.workspaceId, client: endpoint.client }) : undefined;
+  const autoSession = request.context.sessionId ?? resumed?.scope.sessionId;
+  const [sessionId, setSessionId] = useState(autoSession ?? "");
   const sessions = useQuery({
     queryKey: ["case-tool-sessions", endpoint?.client.baseUrl, endpoint?.client.credentialScope, endpoint?.workspaceId],
     queryFn: () => { if (!endpoint) throw new Error("请先选择可连接的案件。"); return endpoint.client.listSessions(endpoint.workspaceId); },
@@ -75,21 +70,24 @@ function Preparation({ request, ...props }: Props & { request: CaseToolRequest }
       const scope: CaseToolScope = { ...request.context, document, projectId, workspaceId: endpoint.workspaceId, client: endpoint.client,
         serverUrl: endpoint.client.baseUrl, credentialScope: endpoint.client.credentialScope, sessionId: chosenSession };
       if (!openCaseTool(request, scope)) return;
-      if (scope.openDocument && scope.document) {
-        requestCaseToolFile(scope, { kind: "file", path: scope.document.path, name: scope.document.path.split("/").at(-1) ?? scope.document.path }, request.id);
+      const opened = useCaseTools.getState().active;
+      if (!opened) return;
+      if (request.context.openDocument && opened.scope.document) {
+        const document = opened.scope.document;
+        requestCaseToolFile(opened.scope, { kind: "file", path: document.path, name: document.path.split("/").at(-1) ?? document.path }, opened.id);
       }
-      if (scope.calendar) {
-        useCaseTools.setState(state => ({ active: state.active && { ...state.active, open: false } }));
-        navigate(`${workspaceViewRoute(projectId, "calendar")}?item=${encodeURIComponent(scope.calendar.itemId)}&day=${encodeURIComponent(scope.calendar.day)}`);
-      } else navigate(caseToolRoute(request.tool, scope));
+      if (request.context.calendar) {
+        setActiveCaseTool({ ...opened, open: false });
+        navigate(`${workspaceViewRoute(projectId, "calendar")}?item=${encodeURIComponent(request.context.calendar.itemId)}&day=${encodeURIComponent(request.context.calendar.day)}`);
+      } else navigate(caseToolRoute(opened.tool, opened.scope), { state: { caseToolEntryId: opened.id } });
     } catch (failure) { setError(failure instanceof Error ? failure.message : "未能读取本案保存稿，请重试。"); }
     finally { preparing.current = false; setReading(false); }
   };
   useEffect(() => {
     if (!initial || !endpoint) return;
     if (request.tool !== "cite") void ready(request.context.sessionId);
-    else if (request.context.sessionId && sessions.data?.items.some(session => session.id === request.context.sessionId)) void ready(request.context.sessionId);
-  }, [request.id, endpoint, sessions.data]);
+    else if (autoSession && sessions.data?.items.some(session => session.id === autoSession)) void ready(autoSession);
+  }, [request.id, endpoint, sessions.data, autoSession]);
   const close = () => { if (useCaseTools.getState().request?.id !== request.id) return; useCaseTools.setState({ request: null }); navigate(request.origin.href); restoreCaseToolFocus(request.origin); };
   return <Dialog open onOpenChange={open => { if (!open) close(); }}>
     <DialogContent finalFocus={false} className="sm:max-w-lg">
@@ -130,55 +128,26 @@ export function CaseToolsController(props: Props) {
   const location = useLocation();
   const request = useCaseTools(state => state.request);
   const active = useCaseTools(state => state.active);
-  const [sourceFocusId, setSourceFocusId] = useState<string>();
-  useEffect(() => setSourceFocusId(undefined), [active?.id]);
+  const entries = useCaseTools(state => state.entries);
   useLayoutEffect(() => {
-    if (!active || active.blocked || resolveCaseToolWorkspace(active.scope, props)) return;
-    useCaseTools.setState(state => state.active?.id === active.id ? { active: { ...state.active, open: false, blocked: true } } : state);
-  }, [active, props.workspaces, props.baseUrl, props.token, props.hostToken]);
+    for (const entry of entries) {
+      if (!entry.blocked && !resolveCaseToolWorkspace(entry.scope, props))
+        updateCaseToolEntry(entry.id, current => ({ ...current, open: false, blocked: true }));
+    }
+    if (active && !isCaseToolWorkspace(active.tool) && !active.blocked && !resolveCaseToolWorkspace(active.scope, props))
+      setActiveCaseTool({ ...active, open: false, blocked: true });
+  }, [entries, active, props.workspaces, props.baseUrl, props.token, props.hostToken]);
   useEffect(() => {
     if (!active || !isCaseToolWorkspace(active.tool)) return;
     const href = location.pathname + location.search;
     if (location.pathname === caseToolRoute(active.tool, active.scope).split("?")[0]) {
-      if (!active.entered) useCaseTools.setState({ active: { ...active, entered: true } });
+      if (!active.entered) setActiveCaseTool({ ...active, entered: true });
     } else if (active.entered && href === active.origin.href) {
-      useCaseTools.setState({ active: active.origin.returnAction ?? null, file: null });
+      setActiveCaseTool(active.origin.returnAction ?? null, { file: null });
       restoreCaseToolFocus(active.origin);
     }
   }, [active, location.pathname, location.search]);
-  const close = (open: boolean) => {
-    const current = useCaseTools.getState().active;
-    // Opening a file already closes this modal. A delayed dismissal from its
-    // outgoing popup must not finish the action and discard the queued file.
-    if (!open && current?.id === active?.id && current?.open) finishCaseTool(navigate);
-  };
-  const openFile = (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => {
-    if (!active) return;
-    if (!requestCaseToolFile(active.scope, entry, active.id, focusTargetId)) return;
-    setSourceFocusId(focusTargetId);
-    navigate(caseToolRoute(active.tool, active.scope));
-  };
-  const shared = active ? { client: active.scope.client, workspaceId: active.scope.workspaceId, open: active.open, onOpenChange: close, onOpenFile: openFile } : null;
-  return <>
-    {request && <Preparation key={request.id} request={request} {...props} />}
-    {active && shared && !active.blocked && <div key={active.id}>
-      {active.tool === "evidence" && <EvidenceButton {...shared} initialFocusId={sourceFocusId} convertOffice={window.__LEGALWORK_ELECTRON__?.invokeDesktop ? desktopBridge.lexorderOfficeToPdf : undefined} />}
-      {active.tool === "draft" && <DraftingTemplatePicker {...shared} onGenerated={result => useCaseTools.setState(state => state.active?.id === active.id && !state.active.blocked ? ({ active: { ...state.active, scope: { ...state.active.scope, document: { path: result.relativePath, expectedSha256: result.sha256 } } } }) : state)} />}
-      {active.tool === "redaction" && <RedactionButton {...shared} sessionId={active.scope.sessionId} />}
-      {active.tool === "sms" && <SmsInboxButton {...shared} initialSmsId={active.scope.smsId} initialCandidateId={active.scope.candidateId} initialText={active.scope.smsText} showServiceRecords
-        onOpenCalendar={input => {
-          const current = useCaseTools.getState().active;
-          if (current?.id !== active.id || current.blocked || current.scope.workspaceId !== input.workspaceId) return;
-          useCaseTools.setState({ active: { ...current, open: false, scope: { ...current.scope, smsId: input.smsId, candidateId: input.candidateId, calendar: { itemId: input.itemId, day: input.day } } } });
-          navigate(`${workspaceViewRoute(current.scope.projectId, "calendar")}?item=${encodeURIComponent(input.itemId)}&day=${encodeURIComponent(input.day)}`);
-        }}
-        onAskAssistant={input => {
-          const current = useCaseTools.getState().active;
-          if (current?.id !== active.id || current.blocked) return;
-          useCaseTools.setState({ active: { ...current, open: false } }); props.onAskSmsAssistant(input);
-        }}><DeadlineCandidatesPanel client={active.scope.client} workspaceId={active.scope.workspaceId} active={active.open} /></SmsInboxButton>}
-    </div>}
-  </>;
+  return request ? <Preparation key={request.id} request={request} {...props} /> : null;
 }
 export function CaseToolReturnBar() {
   const navigate = useNavigate();
@@ -192,7 +161,7 @@ export function CaseToolReturnBar() {
     {active.blocked && <span role="alert" className="text-xs text-destructive">原案件或连接已变化，请返回原位置重新发起。</span>}
     {!active.blocked && (!atTool || (!workspace && active.tool !== "review")) && <Button variant="ghost" size="sm" onClick={() => {
       navigate(caseToolRoute(active.tool, active.scope));
-      useCaseTools.setState({ active: { ...active, open: true } });
+      setActiveCaseTool({ ...active, open: true });
     }}><ArrowLeft />返回{caseToolTitle(active.tool)}</Button>}
     {!active.blocked && active.tool === "draft" && active.scope.document && <Button id={`case-tool-check-draft-${active.id}`} variant="outline" size="sm" onClick={() => requestCaseTool("cite", active.scope, {
       href: location.pathname + location.search, triggerId: `case-tool-check-draft-${active.id}`, practice: active.origin.practice, returnAction: active,

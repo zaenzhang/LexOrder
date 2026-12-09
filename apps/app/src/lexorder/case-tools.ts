@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import { create } from "zustand";
 import type { LegalworkServerClient, LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
-import { workspaceCaseToolRoute, workspaceReviewsRoute, workspaceSessionRoute, workspaceViewRoute } from "@/react-app/shell/workspace-routes";
+import { workspaceCaseToolRoute, workspaceReviewsRoute, type CaseToolWorkspace } from "@/react-app/shell/workspace-routes";
 import { caseToolCopy } from "./case-tool-copy";
 
 export type CaseTool = "evidence" | "chronology" | "redaction" | "draft" | "cite" | "sms" | "review";
@@ -31,7 +31,7 @@ export type CaseToolContext = {
   calendar?: { itemId: string; day: string };
 };
 export type CaseToolOrigin = { href: string; triggerId?: string; fileFocusKey?: string; practice?: boolean; returnAction?: ActiveCaseTool };
-export type CaseToolRequest = { id: number; tool: CaseTool; context: CaseToolContext; origin: CaseToolOrigin };
+export type CaseToolRequest = { id: number; tool: CaseTool; context: CaseToolContext; origin: CaseToolOrigin; intent: "open" | "route" };
 export type CaseToolScope = CaseToolContext & { projectId: string; workspaceId: string; client: LegalworkServerClient };
 export type ActiveCaseTool = CaseToolRequest & { scope: CaseToolScope; open: boolean; blocked?: boolean; entered?: boolean };
 type ScopedFile = { id: number; scope: CaseToolScope; entry: LegalworkWorkspaceDirectoryEntry; focusTargetId?: string; actionId?: number };
@@ -39,9 +39,10 @@ type State = {
   request: CaseToolRequest | null;
   active: ActiveCaseTool | null;
   file: ScopedFile | null;
+  entries: ActiveCaseTool[];
 };
 let sequence = 0;
-export const useCaseTools = create<State>(() => ({ request: null, active: null, file: null }));
+export const useCaseTools = create<State>(() => ({ request: null, active: null, file: null, entries: [] }));
 export const CaseToolChatContext = createContext<CaseToolContext | null>(null);
 export const useCaseToolChatContext = () => useContext(CaseToolChatContext);
 export function isBoundCaseToolContext(context: CaseToolContext) {
@@ -59,8 +60,35 @@ function caseToolLocationHref() {
 export function caseToolCardsId(context: CaseToolContext, directory = false) {
   return `case-tools-${encodeURIComponent(JSON.stringify([directory ? "directory" : context.sessionId ? "session" : "home", context.projectId ?? context.workspaceId ?? "choose", context.sessionId ?? ""]))}`;
 }
-export function requestCaseTool(tool: CaseTool, context: CaseToolContext, origin = caseToolOrigin()) {
-  useCaseTools.setState({ request: { id: ++sequence, tool, context, origin } });
+export function requestCaseTool(tool: CaseTool, context: CaseToolContext, origin = caseToolOrigin(), intent: CaseToolRequest["intent"] = "open") {
+  useCaseTools.setState({ request: { id: ++sequence, tool, context, origin, intent } });
+}
+export function setActiveCaseTool(active: ActiveCaseTool | null, extra: Partial<Pick<State, "request" | "file">> = {}) {
+  useCaseTools.setState(state => ({ ...extra, active,
+    entries: active && isCaseToolWorkspace(active.tool)
+      ? [...state.entries.filter(entry => entry.id !== active.id), active] : state.entries,
+  }));
+}
+export function updateCaseToolEntry(id: number, update: (entry: ActiveCaseTool) => ActiveCaseTool) {
+  useCaseTools.setState(state => {
+    const entry = state.entries.find(entry => entry.id === id);
+    if (!entry || entry.blocked) return state;
+    const next = update(entry);
+    return { entries: state.entries.map(entry => entry.id === id ? next : entry), active: state.active?.id === id ? next : state.active };
+  });
+}
+export function sameCaseToolTarget(left: CaseToolContext, right: CaseToolContext) {
+  return left.sessionId === right.sessionId && left.reportId === right.reportId
+    && left.document?.path === right.document?.path && left.document?.expectedSha256 === right.document?.expectedSha256
+    && left.smsId === right.smsId && left.candidateId === right.candidateId;
+}
+export function resumableCaseTool(request: CaseToolRequest, scope: CaseToolScope) {
+  if (!isCaseToolWorkspace(request.tool)) return undefined;
+  const exact = request.intent === "route" || Boolean(request.context.reportId || request.context.document || request.context.smsId || request.context.candidateId || request.context.smsText);
+  return useCaseTools.getState().entries.slice().reverse().find(entry => entry.tool === request.tool && !entry.blocked
+    && sameCaseToolScope(entry.scope, scope)
+    && (exact ? sameCaseToolTarget(entry.scope, scope) && (request.intent === "route" || entry.scope.smsText === scope.smsText)
+      : !scope.sessionId || entry.scope.sessionId === scope.sessionId));
 }
 export function openCaseTool(request: CaseToolRequest, scope: CaseToolScope) {
   if (useCaseTools.getState().request?.id !== request.id) return false;
@@ -68,21 +96,23 @@ export function openCaseTool(request: CaseToolRequest, scope: CaseToolScope) {
     || (request.context.workspaceId && request.context.workspaceId !== scope.workspaceId)
     || (request.context.serverUrl && request.context.serverUrl !== scope.client.baseUrl)
     || (request.context.credentialScope && request.context.credentialScope !== scope.client.credentialScope)) return false;
-  useCaseTools.setState({ request: null, active: { ...request, scope, open: true } });
+  const previous = resumableCaseTool(request, scope);
+  const generic = request.intent === "open" && !request.context.reportId && !request.context.document && !request.context.smsId && !request.context.candidateId && !request.context.smsText;
+  const resumedScope = previous && generic ? { ...previous.scope, client: scope.client } : scope;
+  setActiveCaseTool({ ...request, id: previous ? previous.id : request.id, scope: resumedScope, open: true }, { request: null });
   return true;
 }
 export function requestCaseToolFile(scope: CaseToolScope, entry: LegalworkWorkspaceDirectoryEntry, actionId?: number, focusTargetId?: string) {
   const active = useCaseTools.getState().active;
   if (actionId !== undefined && (!active || active.blocked || active.id !== actionId || !sameCaseToolScope(scope, { projectId: active.scope.projectId, workspaceId: active.scope.workspaceId, client: active.scope.client }))) return false;
   const fixed = { ...entry, ...(entry.sourceLocator ? { sourceLocator: structuredClone(entry.sourceLocator) } : {}) };
-  useCaseTools.setState(state => ({ file: { id: ++sequence, scope, entry: fixed, focusTargetId, actionId }, active: state.active ? { ...state.active, open: isCaseToolWorkspace(state.active.tool) } : null }));
+  setActiveCaseTool(active ? { ...active, open: isCaseToolWorkspace(active.tool) } : null, { file: { id: ++sequence, scope, entry: fixed, focusTargetId, actionId } });
   return true;
 }
-export function isCaseToolWorkspace(tool: CaseTool): tool is "chronology" | "cite" { return tool === "chronology" || tool === "cite"; }
+export function isCaseToolWorkspace(tool: CaseTool): tool is CaseToolWorkspace { return tool !== "review"; }
 export function caseToolRoute(tool: CaseTool, scope: CaseToolScope) {
   if (isCaseToolWorkspace(tool)) return workspaceCaseToolRoute(scope.projectId, tool, scope);
-  if (tool === "review") return workspaceReviewsRoute(scope.projectId, scope.reviewId);
-  return scope.sessionId ? workspaceSessionRoute(scope.projectId, scope.sessionId) : workspaceViewRoute(scope.projectId, "tools");
+  return workspaceReviewsRoute(scope.projectId, scope.reviewId);
 }
 export function caseToolTitle(tool: CaseTool) { return caseToolCopy(tool).title; }
 export async function readCaseToolDocument(client: LegalworkServerClient, workspaceId: string, path: string) {

@@ -55,7 +55,7 @@ export function StructureActions({ record, selectedIds, busy, onApply, clear }: 
   </details>;
 }
 
-export function ManualEvent({ scope, revision, busy, onCreate, embedded = false }: { scope: ChronologyScope; revision: number; busy: boolean; onCreate: (input: ChronologyCreateInput) => Promise<void>; embedded?: boolean }) {
+export function ManualEvent({ scope, revision, busy, onCreate, embedded = false, active = true }: { scope: ChronologyScope; revision: number; busy: boolean; onCreate: (input: ChronologyCreateInput) => Promise<void>; embedded?: boolean; active?: boolean }) {
   const [picker, setPicker] = useState(false), [paths, setPaths] = useState<string[]>([]), [material, setMaterial] = useState<ChronologyMaterial | null>(null);
   const [section, setSection] = useState("1"), [event, setEvent] = useState(""), [quote, setQuote] = useState(""), [start, setStart] = useState<number>();
   const [date, setDate] = useState<ChronologyDate>({ precision: "unknown", text: cc("unknownDate"), start: null, end: null });
@@ -88,6 +88,6 @@ export function ManualEvent({ scope, revision, busy, onCreate, embedded = false 
       <DateFields value={date} onChange={setDate} disabled={busy} /><MetadataFields value={metadata} onChange={setMetadata} disabled={busy} />
       <Button disabled={busy || reading || !event.trim() || !quote.trim()} onClick={() => void submit()}>{cc("create")}</Button>
     </div>}
-    {picker && <ChronologyFilePicker client={scope.client} workspaceId={scope.workspaceId} selectedPaths={paths} maxSelection={1} onSelect={value => { setPaths(value); setMaterial(null); }} close={() => setPicker(false)} />}
+    {picker && <ChronologyFilePicker client={scope.client} workspaceId={scope.workspaceId} active={active} selectedPaths={paths} maxSelection={1} onSelect={value => { setPaths(value); setMaterial(null); }} close={() => setPicker(false)} />}
   </details>;
 }

@@ -1,0 +1,248 @@
+import "./fixtures/browser-dom";
+import { afterEach, beforeEach, expect, test } from "bun:test";
+import { createLegalworkServerClient } from "../src/app/lib/legalwork-server";
+import {
+  caseToolRoute, isCaseToolWorkspace, openCaseTool, requestCaseTool, requestCaseToolFile,
+  resumableCaseTool, setActiveCaseTool, updateCaseToolEntry, useCaseTools,
+  type ActiveCaseTool, type CaseTool, type CaseToolContext, type CaseToolOrigin,
+  type CaseToolRequest, type CaseToolScope,
+} from "../src/lexorder/case-tools";
+import { caseToolWorkspaceFromPath, projectViewFromPath } from "../src/react-app/shell/workspace-routes";
+
+const client = createLegalworkServerClient({ baseUrl: "https://synthetic.invalid", token: "entry-test", hostToken: "entry-test-host" });
+const origin: CaseToolOrigin = { href: "/workspace/project-a/tools", triggerId: "tool-card" };
+const routedTools: CaseTool[] = ["evidence", "chronology", "redaction", "draft", "cite", "sms"];
+const documentA = { path: "文书/合成 A.md", expectedSha256: "a".repeat(64) };
+
+function reset() {
+  useCaseTools.setState({ request: null, active: null, file: null, entries: [] });
+}
+beforeEach(reset);
+afterEach(reset);
+
+function scopeFor(context: CaseToolContext = {}, endpoint = client): CaseToolScope {
+  return { ...context, projectId: context.projectId ?? "project-a", workspaceId: context.workspaceId ?? "matter-a", client: endpoint };
+}
+function prepare(tool: CaseTool, context: CaseToolContext = {}, intent: CaseToolRequest["intent"] = "open", source = origin, scope = scopeFor(context)) {
+  requestCaseTool(tool, { projectId: scope.projectId, workspaceId: scope.workspaceId,
+    serverUrl: scope.client.baseUrl, credentialScope: scope.client.credentialScope, ...context }, source, intent);
+  const request = useCaseTools.getState().request;
+  if (!request) throw new Error("Synthetic tool request was not created");
+  return { request, scope };
+}
+function enter(tool: CaseTool, context: CaseToolContext = {}, intent: CaseToolRequest["intent"] = "open", source = origin, scope = scopeFor(context)): ActiveCaseTool {
+  const prepared = prepare(tool, context, intent, source, scope);
+  expect(openCaseTool(prepared.request, prepared.scope)).toBe(true);
+  const active = useCaseTools.getState().active;
+  if (!active) throw new Error("Synthetic tool entry was not opened");
+  return active;
+}
+
+test("all six matter tools have real independent routes and retained entries", () => {
+  const entries = routedTools.map(tool => enter(tool, tool === "cite" ? { sessionId: "session-a" } : {}));
+  expect(useCaseTools.getState().entries.map(entry => entry.id)).toEqual(entries.map(entry => entry.id));
+  expect(new Set(entries.map(entry => entry.id)).size).toBe(6);
+  for (const entry of entries) {
+    const route = caseToolRoute(entry.tool, entry.scope);
+    const url = new URL(route, "https://synthetic.invalid");
+    expect(isCaseToolWorkspace(entry.tool)).toBe(true);
+    expect(url.pathname).toBe("/workspace/project-a/tools/" + entry.tool);
+    expect(caseToolWorkspaceFromPath(url.pathname)).toBe(entry.tool);
+    expect(projectViewFromPath(url.pathname)).toBe("tools");
+  }
+});
+
+test("native review retains its existing reviews route without adding a parallel tool entry", () => {
+  const chronology = enter("chronology");
+  const review = enter("review", { reviewId: "review/合成 A" });
+  const url = new URL(caseToolRoute("review", review.scope), "https://synthetic.invalid");
+  expect(url.pathname).toBe("/workspace/project-a/reviews");
+  expect(url.searchParams.get("review")).toBe("review/合成 A");
+  expect(isCaseToolWorkspace("review")).toBe(false);
+  expect(caseToolWorkspaceFromPath(url.pathname)).toBeUndefined();
+  expect(projectViewFromPath(url.pathname)).toBe("reviews");
+  expect(useCaseTools.getState().entries.map(entry => entry.id)).toEqual([chronology.id]);
+});
+
+test("generic reopening resumes the current saved context and stable entry id while updating the return origin", () => {
+  const first = enter("cite", { sessionId: "session-a", document: documentA });
+  updateCaseToolEntry(first.id, entry => ({ ...entry, scope: { ...entry.scope, document: undefined, reportId: "report-current" } }));
+  enter("chronology");
+  const newOrigin: CaseToolOrigin = { href: "/workspace/project-a/session/session-b", triggerId: "new-origin", practice: true };
+  const refreshedClient = createLegalworkServerClient({ baseUrl: client.baseUrl, token: "entry-test", hostToken: "entry-test-host" });
+  const prepared = prepare("cite", {}, "open", newOrigin, scopeFor({}, refreshedClient));
+  expect(resumableCaseTool(prepared.request, prepared.scope)?.id).toBe(first.id);
+  expect(openCaseTool(prepared.request, prepared.scope)).toBe(true);
+  const resumed = useCaseTools.getState().active;
+  expect(resumed?.id).toBe(first.id);
+  expect(resumed?.scope.sessionId).toBe("session-a");
+  expect(resumed?.scope.reportId).toBe("report-current");
+  expect(resumed?.scope.document).toBeUndefined();
+  expect(resumed?.scope.client === refreshedClient).toBe(true);
+  expect(resumed?.origin).toEqual(newOrigin);
+  expect(useCaseTools.getState().entries).toHaveLength(2);
+  expect(useCaseTools.getState().entries.at(-1)?.origin).toEqual(newOrigin);
+});
+
+test("returning to the directory clears the active handoff while preserving the resumable tool instance", () => {
+  const first = enter("evidence");
+  expect(requestCaseToolFile(first.scope, { kind: "file", name: "合成.txt", path: "材料/合成.txt" }, first.id)).toBe(true);
+  setActiveCaseTool(null, { request: null, file: null });
+  expect(useCaseTools.getState().active).toBeNull();
+  expect(useCaseTools.getState().file).toBeNull();
+  expect(useCaseTools.getState().entries.map(entry => entry.id)).toEqual([first.id]);
+  expect(enter("evidence").id).toBe(first.id);
+});
+
+test("an exact route without a report or document opens an independent empty target and can return to the historical entry", () => {
+  const manuscript = enter("cite", { sessionId: "session-a", document: documentA });
+  const historical = enter("cite", { sessionId: "session-a", reportId: "report-a" });
+  const empty = enter("cite", { sessionId: "session-a" }, "route");
+  expect(empty.id).not.toBe(historical.id);
+  expect(empty.id).not.toBe(manuscript.id);
+  expect(empty.scope.reportId).toBeUndefined();
+  expect(empty.scope.document).toBeUndefined();
+  expect(useCaseTools.getState().entries.find(entry => entry.id === historical.id)?.scope.reportId).toBe("report-a");
+  expect(useCaseTools.getState().entries.find(entry => entry.id === manuscript.id)?.scope.document).toEqual(documentA);
+  const returned = enter("cite", { sessionId: "session-a", reportId: "report-a" }, "route");
+  expect(returned.id).toBe(historical.id);
+  expect(useCaseTools.getState().entries).toHaveLength(3);
+});
+
+test("explicit manuscript paths, fixed versions, reports and owning sessions never reuse another target", () => {
+  const targets: CaseToolContext[] = [
+    { sessionId: "session-a", document: documentA },
+    { sessionId: "session-a", document: { ...documentA, expectedSha256: "b".repeat(64) } },
+    { sessionId: "session-a", document: { path: "文书/合成 B.md", expectedSha256: documentA.expectedSha256 } },
+    { sessionId: "session-a", reportId: "report-a" },
+    { sessionId: "session-a", reportId: "report-b" },
+    { sessionId: "session-b", reportId: "report-a" },
+  ];
+  const entries = targets.map(context => enter("cite", context));
+  expect(new Set(entries.map(entry => entry.id)).size).toBe(targets.length);
+  for (const [index, target] of targets.entries()) {
+    const resumed = enter("cite", target, "route");
+    expect(resumed.id).toBe(entries[index]?.id);
+    expect(resumed.scope.sessionId).toBe(target.sessionId);
+    expect(resumed.scope.reportId).toBe(target.reportId);
+    expect(resumed.scope.document).toEqual(target.document);
+    const url = new URL(caseToolRoute("cite", resumed.scope), "https://synthetic.invalid");
+    expect(url.searchParams.get("report")).toBe(target.reportId ?? null);
+    expect(url.searchParams.get("file")).toBe(target.document?.path ?? null);
+    expect(url.searchParams.get("sha256")).toBe(target.document?.expectedSha256 ?? null);
+  }
+  expect(useCaseTools.getState().entries).toHaveLength(targets.length);
+});
+
+test("a generic session-bound card resumes only that session rather than the most recently viewed other session", () => {
+  const first = enter("cite", { sessionId: "session-a", reportId: "report-a" });
+  enter("cite", { sessionId: "session-b", reportId: "report-b" });
+  const resumed = enter("cite", { sessionId: "session-a" });
+  expect(resumed.id).toBe(first.id);
+  expect(resumed.scope.reportId).toBe("report-a");
+  expect(resumed.scope.sessionId).toBe("session-a");
+});
+
+test("exact SMS and candidate links stay independent and an empty SMS route does not inherit a previous candidate", () => {
+  const first = enter("sms", { smsId: "sms-a", candidateId: "candidate-a" });
+  const sibling = enter("sms", { smsId: "sms-a", candidateId: "candidate-b" });
+  const other = enter("sms", { smsId: "sms-b", candidateId: "candidate-a" });
+  const empty = enter("sms", {}, "route");
+  expect(new Set([first.id, sibling.id, other.id, empty.id]).size).toBe(4);
+  expect(empty.scope.smsId).toBeUndefined();
+  expect(empty.scope.candidateId).toBeUndefined();
+  const resumed = enter("sms", { smsId: "sms-a", candidateId: "candidate-a" }, "route");
+  expect(resumed.id).toBe(first.id);
+  const url = new URL(caseToolRoute("sms", resumed.scope), "https://synthetic.invalid");
+  expect(url.searchParams.get("sms")).toBe("sms-a");
+  expect(url.searchParams.get("candidate")).toBe("candidate-a");
+});
+
+test("two explicit new SMS texts retain independent input instances before either has a saved message id", () => {
+  const first = enter("sms", { smsText: "合成短信甲：请于2026年12月10日到庭。" });
+  const second = enter("sms", { smsText: "合成短信乙：请于2026年12月11日提交材料。" });
+  expect(second.id).not.toBe(first.id);
+  expect(useCaseTools.getState().entries.find(entry => entry.id === first.id)?.scope.smsText).toBe(first.scope.smsText);
+  expect(useCaseTools.getState().entries.find(entry => entry.id === second.id)?.scope.smsText).toBe(second.scope.smsText);
+  expect(enter("sms", { smsText: first.scope.smsText }).id).toBe(first.id);
+  const url = new URL(caseToolRoute("sms", second.scope), "https://synthetic.invalid");
+  expect(url.pathname).toBe("/workspace/project-a/tools/sms");
+  expect(url.search).toBe("");
+});
+
+test("stale preparation cannot replace the latest request or acquire its tool entry", () => {
+  const stale = prepare("draft", { document: documentA });
+  const current = prepare("chronology");
+  expect(openCaseTool(stale.request, stale.scope)).toBe(false);
+  expect(useCaseTools.getState().request?.id).toBe(current.request.id);
+  expect(useCaseTools.getState().entries).toHaveLength(0);
+  expect(openCaseTool(current.request, current.scope)).toBe(true);
+  expect(useCaseTools.getState().active?.id).toBe(current.request.id);
+  expect(requestCaseToolFile(stale.scope, { kind: "file", name: "旧稿.md", path: documentA.path }, stale.request.id)).toBe(false);
+  expect(useCaseTools.getState().file).toBeNull();
+});
+
+test("retained entries cannot resume across a changed matter, server, token or host credential", () => {
+  const first = enter("chronology");
+  const scopes = [
+    scopeFor({ projectId: "project-b" }), scopeFor({ workspaceId: "matter-b" }),
+    scopeFor({}, createLegalworkServerClient({ baseUrl: "https://another.synthetic.invalid", token: "entry-test", hostToken: "entry-test-host" })),
+    scopeFor({}, createLegalworkServerClient({ baseUrl: client.baseUrl, token: "other-token", hostToken: "entry-test-host" })),
+    scopeFor({}, createLegalworkServerClient({ baseUrl: client.baseUrl, token: "entry-test", hostToken: "other-host" })),
+  ];
+  for (const scope of scopes) {
+    const prepared = prepare("chronology", {}, "open", origin, scope);
+    expect(resumableCaseTool(prepared.request, prepared.scope)).toBeUndefined();
+    expect(openCaseTool(prepared.request, prepared.scope)).toBe(true);
+    expect(useCaseTools.getState().active?.id).not.toBe(first.id);
+  }
+  expect(useCaseTools.getState().entries).toHaveLength(6);
+});
+
+test("a bound request rejects credential substitution and blocked entries cannot resume or accept file results", () => {
+  const first = enter("evidence");
+  const prepared = prepare("evidence");
+  const wrongCredential = scopeFor({}, createLegalworkServerClient({ baseUrl: client.baseUrl, token: "wrong-credential" }));
+  expect(openCaseTool(prepared.request, wrongCredential)).toBe(false);
+  expect(useCaseTools.getState().active?.id).toBe(first.id);
+  updateCaseToolEntry(first.id, entry => ({ ...entry, blocked: true }));
+  let updated = false;
+  updateCaseToolEntry(first.id, entry => { updated = true; return { ...entry, blocked: false }; });
+  expect(updated).toBe(false);
+  expect(requestCaseToolFile(first.scope, { kind: "file", name: "材料.txt", path: "材料/材料.txt" }, first.id)).toBe(false);
+  expect(useCaseTools.getState().file).toBeNull();
+  const resumed = enter("evidence");
+  expect(resumed.id).not.toBe(first.id);
+  expect(useCaseTools.getState().entries.find(entry => entry.id === first.id)?.blocked).toBe(true);
+});
+
+test("the current action id alone does not authorize file handoff from another matter or credential scope", () => {
+  const current = enter("evidence");
+  const otherScopes = [
+    scopeFor({ projectId: "project-b" }), scopeFor({ workspaceId: "matter-b" }),
+    scopeFor({}, createLegalworkServerClient({ baseUrl: "https://another.synthetic.invalid", token: "entry-test", hostToken: "entry-test-host" })),
+    scopeFor({}, createLegalworkServerClient({ baseUrl: client.baseUrl, token: "other-token", hostToken: "entry-test-host" })),
+    scopeFor({}, createLegalworkServerClient({ baseUrl: client.baseUrl, token: "entry-test", hostToken: "other-host" })),
+  ];
+  for (const scope of otherScopes) {
+    expect(requestCaseToolFile(scope, { kind: "file", name: "同名.txt", path: "材料/同名.txt" }, current.id)).toBe(false);
+    expect(useCaseTools.getState().file).toBeNull();
+    expect(useCaseTools.getState().active?.id).toBe(current.id);
+  }
+});
+
+test("a hidden entry may update its own saved context but its late file handoff cannot steal the active tool", () => {
+  const first = enter("draft");
+  const current = enter("sms", { smsId: "sms-current" });
+  updateCaseToolEntry(first.id, entry => ({ ...entry, scope: { ...entry.scope, document: documentA } }));
+  expect(useCaseTools.getState().active?.id).toBe(current.id);
+  expect(useCaseTools.getState().entries.find(entry => entry.id === first.id)?.scope.document).toEqual(documentA);
+  expect(requestCaseToolFile(first.scope, { kind: "file", name: "合成 A.md", path: documentA.path }, first.id)).toBe(false);
+  expect(useCaseTools.getState().active?.id).toBe(current.id);
+  expect(useCaseTools.getState().file).toBeNull();
+  const resumed = enter("draft");
+  expect(resumed.id).toBe(first.id);
+  expect(resumed.scope.document).toEqual(documentA);
+  expect(requestCaseToolFile(resumed.scope, { kind: "file", name: "合成 A.md", path: documentA.path }, resumed.id, "exact-receipt")).toBe(true);
+  expect(useCaseTools.getState().file?.focusTargetId).toBe("exact-receipt");
+});

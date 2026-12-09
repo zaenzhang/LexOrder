@@ -8,6 +8,7 @@ import { UnderstudyStatus } from "@/lexorder/tauri-workbench/understudy"
 import { citeLocation, citeLookup, readingLocation, type CitationSummary } from "./cite-check-types"
 import type { Material } from "./personal"
 import { useWorkbenchLanguage, type WorkbenchTranslate } from "./language"
+import { useCiteWorkspaceActive } from "./case-scope"
 
 function sourceCaption(url: URL, t: WorkbenchTranslate) {
   if (url.hostname === "www.law.cornell.edu" && url.pathname.startsWith("/uscode/text/")) {
@@ -53,16 +54,17 @@ function SourceCard({ group, marks, materials, canEdit, targeted, onRead, onOpen
   group: SourceGroup; marks: ReadonlyMap<string, CitationPage>; materials: Material[]; canEdit: boolean; targeted: boolean
   onRead(file: Material): void; onOpen(id: string): void; onEdit(id: string, documentId: string | null): void; onBind?: BindGroup
 }) {
+  const active = useCiteWorkspaceActive()
   const { t, language } = useWorkbenchLanguage()
   const [pendingFile, setPendingFile] = useState<string | null>()
   const [showAllPlaces, setShowAllPlaces] = useState(false)
   const card = useRef<HTMLLIElement>(null)
   useLayoutEffect(() => {
-    if (targeted && card.current) {
+    if (active && targeted && card.current) {
       card.current.scrollIntoView({ block: "center" })
       card.current.focus({ preventScroll: true })
     }
-  }, [targeted])
+  }, [active, targeted])
   const files = [...new Map(group.citations.flatMap(row => {
     const file = row.source ?? materials.find(doc => doc.id === row.assignedSource?.documentId)
     return file ? [[file.id, file] as const] : []

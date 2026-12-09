@@ -1,7 +1,7 @@
 import { ct } from "./copy";
 // Directly ported from archive/codex/tauri-archive-20261126 desktop/Lexorder-Goose-Desktop/lexorder/workbench/features/casework/cite-source-binding.tsx; host imports adapted.
 import { useLeaveGuard } from "./workbench-leave"
-import { useCaseRequests } from "./case-scope"
+import { useCaseRequests, useCiteWorkspaceActive } from "./case-scope"
 import { useRef, useState, type FormEvent } from "react"
 import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { GalleryButton } from "@/lexorder/tauri-workbench/gallery-button"
@@ -16,6 +16,7 @@ type Receipt = { items: { index: number; id: string; revision: number }[]; faile
 export function CiteSourceBinding({ matterId, binding, rows, onClose, onSaved }: {
   matterId: string; binding: SourceBinding; rows: CitationSummary[]; onClose(): void; onSaved(): Promise<void>
 }) {
+  const active = useCiteWorkspaceActive()
   const { inspectMaterial, writeCase, selectCitation } = useCaseRequests()
   const { source } = binding
   const [selected, setSelected] = useState(new Set(binding.rows.map(row => row.id)))
@@ -64,8 +65,8 @@ export function CiteSourceBinding({ matterId, binding, rows, onClose, onSaved }:
     setSelected(remaining); setErrors(failures); writing.current = false; setBusy(false)
     if (!failures.length) onClose()
   }
-  return <Dialog open onOpenChange={open => { if (!open) void leave?.request(onClose) }}>
-    <UnderstudyDialogContent className="max-h-[88dvh] overflow-y-auto">
+  return <Dialog open={active} onOpenChange={open => { if (active && !open) void leave?.request(onClose) }}>
+    <UnderstudyDialogContent keepMounted finalFocus={active ? undefined : false} className="max-h-[88dvh] overflow-y-auto">
       <DialogTitle>{source ? ct("固定法源文件") : ct("移除法源绑定")}</DialogTitle>
       <DialogDescription>{binding.label}{source && " · " + source.name + " · V" + source.version}</DialogDescription>
       <form onSubmit={submit} className="grid gap-3">

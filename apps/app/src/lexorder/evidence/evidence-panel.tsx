@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef, useState, type DragEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type DragEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Download, Files, FileSpreadsheet, FileText, GripVertical, Loader2, Plus, RefreshCw, X } from "lucide-react";
 import type { EvidenceItem, EvidenceList, EvidenceView } from "@legalwork/types/lexorder-evidence";
 import { LegalworkServerError, type LegalworkServerClient, type LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
@@ -70,6 +70,12 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
   const reorderHelpId = useId();
   const sectionId = useId();
   const completedExport = useRef(view.latestBundle?.exportId);
+  const sourceRequest = useRef(0), available = useRef(active);
+  useLayoutEffect(() => {
+    available.current = active;
+    if (!active) setOperation(current => current === "source" ? null : current);
+    return () => { available.current = false; sourceRequest.current += 1; };
+  }, [active]);
   const queries = useQueryClient();
   const queryKey = evidenceQueryKey(client, workspaceId);
   const jobKey = [...queryKey, "export-job"];
@@ -102,7 +108,7 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
     });
   }, [view, viewUpdatedAt]);
   useEffect(() => {
-    if (exportJob?.status !== "complete" || completedExport.current === exportJob.id) return;
+    if (!active || exportJob?.status !== "complete" || completedExport.current === exportJob.id) return;
     completedExport.current = exportJob.id;
     const { bundle: latestBundle } = exportJob;
     setState(current => current.latestBundle && current.latestBundle.createdAt >= latestBundle.createdAt
@@ -118,7 +124,7 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
     })).catch((failure: unknown) => {
       setError(t("lexorder.evidence.source_refresh_failed") + (failure instanceof Error ? ` ${failure.message}` : ""));
     });
-  }, [client, exportJob, queries, workspaceId]);
+  }, [active, client, exportJob, queries, workspaceId]);
 
   const updateItem = (id: string, patch: Partial<EvidenceItem>) => {
     setState(current => ({ ...current, items: current.items.map(item => item.id === id ? { ...item, ...patch } : item) }));
@@ -180,20 +186,23 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
     } catch (failure) { setError(requestError(failure, "lexorder.evidence.export_failed")); }
     finally { setOperation(null); }
   };
-  const openOutput = (path: string) => onOpenFile({ kind: "file", name: path.split("/").at(-1) ?? path, path });
+  const openOutput = (path: string, focusTargetId: string) => { if (available.current) onOpenFile({ kind: "file", name: path.split("/").at(-1) ?? path, path }, focusTargetId); };
   const openSource = async (item: EvidenceItem, focusTargetId: string) => {
-    if (operation !== null) return;
+    if (!available.current || operation !== null) return;
+    const sequence = ++sourceRequest.current;
     setOperation("source"); setError(null);
     try {
       const saved = state.latestBundle?.entries.find(entry => entry.id === item.id && entry.path === item.path);
       const expectedSha256 = saved?.sha256 ?? (await readCaseToolDocument(client, workspaceId, item.path)).expectedSha256;
+      if (!available.current || sequence !== sourceRequest.current) return;
       onOpenFile({ kind: "file", path: item.path, name: item.path.split("/").at(-1) ?? item.name,
         sourceLocator: { expectedSha256, page: 1 } }, focusTargetId);
-    } catch { setError(t("lexorder.source.unavailable")); }
-    finally { setOperation(null); }
+    } catch { if (available.current && sequence === sourceRequest.current) setError(t("lexorder.source.unavailable")); }
+    finally { if (sequence === sourceRequest.current) setOperation(null); }
   };
   const bundle = state.latestBundle;
   const excelPath = bundle?.excelPath;
+  const outputId = (kind: string) => `evidence-output-${encodeURIComponent(workspaceId + "/" + bundle?.exportId + "/" + kind)}`;
   const downloadCatalog = async (format: "docx" | "xlsx") => {
     if (busy || !bundle) return;
     setOperation("catalog"); setError(null); setNotice(null);
@@ -329,9 +338,9 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
           {sourcesChanged && <p role="status" className="text-xs text-muted-foreground">来源已变化；仍可按上次合订本的页码映射下载目录。新顺序和新材料需要重新生成合订本。</p>}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => openOutput(bundle.catalogPath)}><FileText />{t("lexorder.evidence.open_word")}</Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => openOutput(bundle.pdfPath)}><Files />{t("lexorder.evidence.open_pdf")}</Button>
-          {excelPath && <Button type="button" variant="outline" size="sm" onClick={() => openOutput(excelPath)}><FileSpreadsheet />打开 Excel 目录</Button>}
+          <Button id={outputId("word")} type="button" variant="outline" size="sm" onClick={() => openOutput(bundle.catalogPath, outputId("word"))}><FileText />{t("lexorder.evidence.open_word")}</Button>
+          <Button id={outputId("pdf")} type="button" variant="outline" size="sm" onClick={() => openOutput(bundle.pdfPath, outputId("pdf"))}><Files />{t("lexorder.evidence.open_pdf")}</Button>
+          {excelPath && <Button id={outputId("excel")} type="button" variant="outline" size="sm" onClick={() => openOutput(excelPath, outputId("excel"))}><FileSpreadsheet />打开 Excel 目录</Button>}
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void downloadCatalog("docx")}><Download />下载上次 Word 目录</Button>
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void downloadCatalog("xlsx")}><Download />下载上次 Excel 目录</Button>
           <EvidenceCatalogStyle key={bundle.exportId} client={client} workspaceId={workspaceId} path={bundle.catalogPath} exportId={bundle.exportId} disabled={busy} onOpenFile={onOpenFile} />
@@ -374,37 +383,33 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
   </>;
 }
 
-function EvidencePanel(props: CaseProps & { active: boolean }) {
+function EvidencePanel({ active, initialFocusId, onOpenFile, ...props }: CaseProps & { active: boolean; initialFocusId?: string }) {
+  const root = useRef<HTMLElement>(null), available = useRef(active), returned = useRef<string | undefined>(undefined);
+  useLayoutEffect(() => { available.current = active; return () => { available.current = false; }; }, [active]);
   const view = useQuery({
     queryKey: evidenceQueryKey(props.client, props.workspaceId),
     queryFn: ({ signal }) => getEvidence(props.client, props.workspaceId, signal),
-    enabled: props.active,
+    enabled: active,
     refetchOnWindowFocus: false,
   });
+  useEffect(() => {
+    if (!active || !initialFocusId) { returned.current = undefined; return; }
+    if (returned.current === initialFocusId) return;
+    const target = document.getElementById(initialFocusId);
+    if (target && root.current?.contains(target)) { target.focus(); returned.current = initialFocusId; }
+  }, [active, initialFocusId, view.data]);
   if (!view.data) return <div className="space-y-2">
     {view.error ? <><p role="alert" className="break-all text-sm text-destructive">{requestError(view.error, "lexorder.evidence.load_failed")}</p>
       <Button variant="outline" size="sm" disabled={view.isFetching} onClick={() => void view.refetch()}>{t("workspace_files.try_again")}</Button></>
       : <p role="status" className="text-sm text-muted-foreground">{t("common.loading")}</p>}
   </div>;
-  return <>
+  return <section ref={root} className="space-y-5">
     {view.error && <p role="alert" className="break-all text-sm text-destructive">{requestError(view.error, "lexorder.evidence.load_failed")}</p>}
-    <EvidenceEditor {...props} view={view.data} viewUpdatedAt={view.dataUpdatedAt} refreshing={view.isFetching} refresh={() => void view.refetch()} />
-  </>;
+    <EvidenceEditor {...props} active={active} onOpenFile={(...args) => { if (available.current) onOpenFile(...args); }}
+      view={view.data} viewUpdatedAt={view.dataUpdatedAt} refreshing={view.isFetching} refresh={() => void view.refetch()} />
+  </section>;
 }
 
-export function EvidenceButton(props: CaseProps & { open?: boolean; onOpenChange?: (open: boolean) => void; initialFocusId?: string }) {
-  const [localOpen, setLocalOpen] = useState(false);
-  const open = props.open ?? localOpen;
-  const setOpen = props.onOpenChange ?? setLocalOpen;
-  return <Dialog open={open} onOpenChange={setOpen}>
-    {props.open === undefined && <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0"><Files />{t("lexorder.evidence.title")}</Button>} />}
-    <DialogContent keepMounted initialFocus={props.initialFocusId ? () => document.getElementById(props.initialFocusId ?? "") : undefined} finalFocus={props.open !== undefined ? false : undefined} className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-3xl">
-      <DialogHeader>
-        <DialogTitle>{t("lexorder.evidence.title")} <span className="ml-2 text-xs font-normal text-muted-foreground">{t("lexorder.evidence.draft")}</span></DialogTitle>
-        <DialogDescription>{t("lexorder.evidence.description")}</DialogDescription>
-      </DialogHeader>
-      <EvidencePanel key={props.client.baseUrl + "/" + props.client.credentialScope + "/" + props.workspaceId} {...props} active={open}
-        onOpenFile={(entry, focusTargetId) => { props.onOpenFile(entry, focusTargetId); if (props.open === undefined) setOpen(false); }} />
-    </DialogContent>
-  </Dialog>;
+export function EvidenceWorkspaceContent({ active = true, ...props }: CaseProps & { active?: boolean; initialFocusId?: string }) {
+  return <EvidencePanel key={JSON.stringify([props.client.baseUrl, props.client.credentialScope, props.workspaceId])} {...props} active={active} />;
 }

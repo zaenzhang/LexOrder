@@ -1,30 +1,33 @@
 import "./fixtures/browser-dom";
 import { afterEach, expect, spyOn, test } from "bun:test";
-import { act } from "react";
-import { createRoot } from "react-dom/client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, HashRouter, MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import type { ChronologyView } from "@legalwork/types/lexorder-chronology";
 import type { CiteCheckReport } from "@legalwork/types/lexorder-cite-check";
 import type { EvidenceView } from "@legalwork/types/lexorder-evidence";
 import type { SmsMessage } from "../src/lexorder/sms/client";
-import { createLegalworkServerClient } from "../src/app/lib/legalwork-server";
-import { CaseToolReturnBar, CaseToolsController } from "../src/lexorder/case-tools-controller";
-import { CaseToolWorkspacePage } from "../src/lexorder/case-tool-workspace";
-import { CaseToolCards } from "../src/lexorder/case-tool-cards";
-import { caseToolCardsId, requestCaseTool, restoreCaseToolFocus, useCaseTools, type CaseToolContext } from "../src/lexorder/case-tools";
-import { caseToolWorkspaceFromPath, projectViewFromPath, workspaceCaseToolRoute } from "../src/react-app/shell/workspace-routes";
-import { setLocale } from "../src/i18n";
-import { SessionPage } from "../src/react-app/domains/session/chat/session-page";
-import { ShellConfigProvider } from "../src/react-app/shell/shell-config";
-import { createDefaultPlatform, PlatformProvider } from "../src/react-app/kernel/platform";
-import { TooltipProvider } from "../src/components/ui/tooltip";
-import { ReloadCoordinatorProvider } from "../src/react-app/shell/reload-coordinator";
+import type { CaseToolContext } from "../src/lexorder/case-tools";
+
+// Initialize React DOM after browser globals, so native input/change events
+// update real controlled drafts rather than only changing the DOM property.
+const { act } = await import("react");
+const { createRoot } = await import("react-dom/client");
+const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
+const { BrowserRouter, HashRouter, MemoryRouter, useLocation } = await import("react-router-dom");
+const { createLegalworkServerClient } = await import("../src/app/lib/legalwork-server");
+const { CaseToolReturnBar, CaseToolsController } = await import("../src/lexorder/case-tools-controller");
+const { CaseToolsPage } = await import("../src/lexorder/case-tools-page");
+const { CaseToolCards } = await import("../src/lexorder/case-tool-cards");
+const { caseToolCardsId, requestCaseTool, restoreCaseToolFocus, useCaseTools } = await import("../src/lexorder/case-tools");
+const { caseToolWorkspaceFromPath, projectViewFromPath, workspaceCaseToolRoute } = await import("../src/react-app/shell/workspace-routes");
+const { setLocale } = await import("../src/i18n");
+const { ShellConfigProvider } = await import("../src/react-app/shell/shell-config");
+const { createDefaultPlatform, PlatformProvider } = await import("../src/react-app/kernel/platform");
+const { TooltipProvider } = await import("../src/components/ui/tooltip");
+const { ReloadCoordinatorProvider } = await import("../src/react-app/shell/reload-coordinator");
 
 const cleanups: (() => void | Promise<void>)[] = [];
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
-  useCaseTools.setState({ request: null, active: null, file: null });
+  useCaseTools.setState({ request: null, active: null, file: null, entries: [] });
 });
 const client = createLegalworkServerClient({ baseUrl: "https://synthetic.invalid", token: "synthetic", hostToken: "synthetic-host" });
 const workspace = { id: "case-a", name: "合成案件 A", path: "/synthetic/a", preset: "starter", workspaceType: "local", displayNameResolved: "合成案件 A" } satisfies import("../src/react-app/shell/route-workspaces").RouteWorkspace;
@@ -52,7 +55,7 @@ function Scene() {
     <output data-route>{location.pathname + location.search}</output>
     <CaseToolsController workspaces={[workspace]} baseUrl={client.baseUrl} token="synthetic" hostToken="synthetic-host" onCreateSession={async () => { throw new Error("Must not create a replacement session"); }} onAskSmsAssistant={() => {}} />
     <CaseToolReturnBar />
-    {tool && <CaseToolWorkspacePage tool={tool} client={client} workspaceId="case-a" projectId="case-a" />}
+    <CaseToolsPage active={Boolean(tool)} client={client} workspaceId="case-a" projectId="case-a" />
     {file && <aside aria-label="原生文件查看器接收的文件">{file.entry.path}<button onClick={() => useCaseTools.setState({ file: null })}>关闭测试文件</button></aside>}
   </>;
 }
@@ -73,35 +76,29 @@ function button(text: string) {
   return candidate;
 }
 async function click(text: string) { await act(async () => { button(text).click(); await settle(); }); }
-
-function EmptySessionWorkspace() {
-  const noop = () => {};
-  return <SessionPage selectedSessionId={null} selectedWorkspaceId={workspace.id} selectedWorkspaceDisplay={workspace} selectedWorkspaceRoot={workspace.path}
-    runtimeWorkspaceId={null} legalworkServerClient={null} clientConnected={false} workspaces={[workspace]} developerMode={false}
-    notFoundMessage="合成无会话工作区：无需建立或加载会话。"
-    headerStatus="" busyHint={null} startupPhase="ready" providerConnectedIds={[]} onOpenSettings={noop} todos={[]} sessionLoadingById={() => false} onStartProjectRecording={noop}
-    sidebar={{ selectedWorkspaceId: workspace.id, selectedSessionId: null, workspaceSessionGroups: [], developerMode: false, sessionStatusById: {},
-      connectingWorkspaceId: null, workspaceConnectionStateById: {}, newChatDisabled: false, sidebarHydratedFromCache: true, startupPhase: "ready",
-      onSelectWorkspace: noop, onOpenSession: noop, onCreateChatInWorkspace: noop, onOpenRenameWorkspace: noop, onRevealWorkspace: noop,
-      onForgetWorkspace: noop, onOpenCreateWorkspace: noop, onCreateChatInNewWorkspace: noop }} />;
+async function waitFor(check: () => boolean, message: string) {
+  const deadline = Date.now() + 2000;
+  while (!check()) {
+    if (Date.now() >= deadline) throw new Error(message);
+    await act(async () => { await settle(); });
+  }
 }
+
 function BrowserRouteScene() {
-  const location = useLocation(), navigate = useNavigate();
+  const location = useLocation();
   const tool = caseToolWorkspaceFromPath(location.pathname);
   const file = useCaseTools(state => state.file);
   const home = location.pathname === "/home", directory = location.pathname.endsWith("/tools");
-  const emptyWorkspace = location.pathname === "/workspace/case-a/session";
   return <>
     <output data-route>{location.pathname + location.search}</output>
     <CaseToolsController workspaces={[workspace]} baseUrl={client.baseUrl} token="synthetic" hostToken="synthetic-host" onCreateSession={async () => { throw new Error("Must not create a replacement session"); }} onAskSmsAssistant={() => {}} />
     {(home || directory) && <CaseToolCards context={context} directory={directory} />}
-    {emptyWorkspace ? <EmptySessionWorkspace /> : <CaseToolReturnBar />}
-    {tool && <CaseToolWorkspacePage tool={tool} client={client} workspaceId="case-a" projectId="case-a" />}
+    <CaseToolReturnBar />
+    <CaseToolsPage active={Boolean(tool)} client={client} workspaceId="case-a" projectId="case-a" />
     {file && <aside aria-label="原生文件查看器接收的文件">{file.entry.path}<button onClick={() => {
       useCaseTools.setState({ file: null });
       if (file.focusTargetId) restoreCaseToolFocus({ href: location.pathname + location.search, triggerId: file.focusTargetId });
     }}>关闭测试文件</button></aside>}
-    {file && !tool && <button onClick={() => navigate("/workspace/case-a/session?view=workspace")}>进入无会话文稿工作区</button>}
   </>;
 }
 async function mountBrowserRoute(route: string, hash: boolean) {
@@ -131,7 +128,7 @@ test("independent tool routes stay in the project tools shell and encode exact s
   expect(caseToolWorkspaceFromPath("/workspace/case-a/tools/not-a-tool")).toBeUndefined();
 });
 
-test("a delayed evidence-dialog close cannot cancel a practice output file handoff", async () => {
+test("the fixed evidence workspace keeps a practice output handoff open with its exact matter and origin", async () => {
   setLocale("zh");
   const item = { id: "source-a", path: sourcePath, name: "合成签收单", source: "合成材料", purpose: "核对签收日期", isOriginal: true, group: "" };
   const view: EvidenceView = {
@@ -155,14 +152,16 @@ test("a delayed evidence-dialog close cannot cancel a practice output file hando
   cleanups.push(() => { fetch.mockRestore(); window.removeEventListener("lexorder:open-trial-practice", onPractice); });
   requestCaseTool("evidence", context, { href: "/home?project=case-a", practice: true });
   const host = await mount("/home?project=case-a");
-  const staleClose = document.querySelector<HTMLButtonElement>('[role="dialog"] [data-slot="dialog-close"]');
-  if (!staleClose) throw new Error("Missing evidence close action");
-  // A queued close from the outgoing dialog must not finish the action after
-  // its Open Word handler already handed a file to the workspace viewer.
-  await act(async () => { button("打开 Word 目录").click(); staleClose.click(); await settle(); });
+  await waitFor(() => [...document.querySelectorAll("button")].some(button => button.textContent?.trim() === "打开 Word 目录"), "The fixed evidence workspace did not finish loading");
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  const actionId = useCaseTools.getState().active?.id;
+  await click("打开 Word 目录");
   expect(useCaseTools.getState().file?.entry.path).toBe("exports/合成目录.docx");
-  expect(useCaseTools.getState().active).toMatchObject({ tool: "evidence", open: false, origin: { practice: true } });
-  expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/tools");
+  expect(useCaseTools.getState().file?.scope).toMatchObject({ projectId: "case-a", workspaceId: "case-a", client });
+  expect(useCaseTools.getState().file?.actionId).toBe(actionId);
+  expect(useCaseTools.getState().file?.focusTargetId).toBe(button("打开 Word 目录").id);
+  expect(useCaseTools.getState().active).toMatchObject({ id: actionId, tool: "evidence", open: true, origin: { href: "/home?project=case-a", practice: true } });
+  expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/tools/evidence");
   expect(reopened).toEqual([]);
 });
 
@@ -244,14 +243,15 @@ test.each(["case-a", "case-b"])("SMS calendar handoff checks original matter %s 
   await act(async () => { await settle(); });
   await click("打开日历项");
   if (candidateWorkspaceId !== "case-a") {
-    expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/tools");
+    expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/tools/sms");
     expect(useCaseTools.getState().active?.open).toBe(true);
   } else {
     expect(host.querySelector("[data-route]")?.textContent).toBe(`/workspace/case-a/calendar?item=${itemId}&day=2026-12-20`);
     expect(useCaseTools.getState().active).toMatchObject({ open: false, scope: { workspaceId: "case-a", smsId, candidateId, calendar: { itemId, day: "2026-12-20" } } });
     await click("返回整理法院短信");
-    expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/tools");
+    expect(host.querySelector("[data-route]")?.textContent).toBe(`/workspace/case-a/tools/sms?sms=${smsId}&candidate=${candidateId}`);
     expect(useCaseTools.getState().active?.open).toBe(true);
+    await waitFor(() => document.activeElement?.getAttribute("data-sms-candidate") === candidateId, "The returned SMS workspace did not restore the original candidate focus");
     expect(document.activeElement?.getAttribute("data-sms-candidate")).toBe(candidateId);
     expect(document.querySelector('[data-sms-record="' + smsId + '"]')?.closest("details")?.open).toBe(true);
   }
@@ -332,9 +332,74 @@ test("an unbound home action can be cancelled without creating sessions or chang
   expect(fetch).not.toHaveBeenCalled();
 });
 
+test("the same case retains a chronology review draft and an SMS input across actual tool cards and browser back", async () => {
+  setLocale("zh");
+  const saved = chronology(), writes: string[] = [];
+  const fetch = spyOn(globalThis, "fetch").mockImplementation(async (resource, init) => {
+    const request = new Request(resource, init), url = new URL(request.url);
+    if (request.method !== "GET") { writes.push(request.method + " " + url.pathname); throw new Error("Switching tools must not save or parse a draft"); }
+    if (url.pathname.endsWith("/chronology")) return Response.json(saved);
+    if (url.pathname.endsWith("/ocr/settings")) return Response.json({ engines: [] });
+    if (url.pathname.endsWith("/sms/inbox")) return Response.json({ messages: [] });
+    if (url.pathname.endsWith("/deadline/candidates")) return Response.json({ candidates: [], registered: [] });
+    if (url.pathname.endsWith("/service-records")) return Response.json({ records: [] });
+    if (url.pathname.endsWith("/legal-context")) return Response.json({ context: { version: 1, forum: "cn-mainland", governingLaw: ["cn-mainland"], comparative: [], asOf: null, history: [] }, calculationsNeedingReview: [] });
+    throw new Error("Unexpected request " + url.pathname);
+  });
+  cleanups.push(() => fetch.mockRestore());
+  const host = await mountBrowserRoute("/workspace/case-a/tools", false);
+  const openTool = async (tool: "chronology" | "sms") => {
+    const card = document.getElementById(`${caseToolCardsId(context, true)}-${tool}`);
+    if (!card) throw new Error("Missing actual directory tool card: " + tool);
+    await act(async () => { card.click(); await settle(); });
+    await waitFor(() => Boolean(host.querySelector(`[data-case-tool-workspace="${tool}"]`)), "Tool route did not mount: " + tool);
+    await waitFor(() => tool === "sms" ? Boolean(host.querySelector('[data-case-tool-workspace="sms"] textarea'))
+      : [...document.querySelectorAll("button")].some(button => button.textContent?.trim() === eventText), "Tool content did not finish loading: " + tool);
+  };
+  const changeText = async (target: HTMLTextAreaElement, value: string) => {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")?.set;
+    if (!setter) throw new Error("Missing native textarea setter");
+    await act(async () => {
+      target.focus(); setter.call(target, value);
+      target.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: value }));
+      await settle();
+    });
+  };
+  await openTool("chronology"); await click(eventText);
+  const chronologyId = useCaseTools.getState().active?.id, note = document.querySelector<HTMLTextAreaElement>('textarea[aria-label="律师备注"]');
+  if (!note) throw new Error("Missing actual chronology note input");
+  const draftNote = "合成跨工具未保存律师备注：仍需核对签收数量。";
+  await changeText(note, draftNote);
+  expect(note.value).toBe(draftNote);
+  expect(document.body.textContent).toContain("修改尚未保存，请保存修改或选择取舍动作。");
+  await click("返回原位置"); await openTool("sms");
+  const smsId = useCaseTools.getState().active?.id, sms = host.querySelector<HTMLTextAreaElement>('[data-case-tool-workspace="sms"] textarea');
+  if (!sms) throw new Error("Missing actual SMS text input");
+  const smsDraft = "【合成法院】尚未解析的短信输入，切换工具后保留。";
+  await changeText(sms, smsDraft);
+  expect(button("解析短信").disabled).toBe(false);
+  await click("返回原位置"); await openTool("chronology");
+  await waitFor(() => Boolean(document.querySelector('textarea[aria-label="律师备注"]')), "Returning to chronology did not restore its open review drawer");
+  expect(useCaseTools.getState().active?.id).toBe(chronologyId);
+  expect(document.querySelector<HTMLTextAreaElement>('textarea[aria-label="律师备注"]')?.value).toBe(draftNote);
+  await click("返回原位置"); await openTool("sms");
+  expect(useCaseTools.getState().active?.id).toBe(smsId);
+  expect(host.querySelector<HTMLTextAreaElement>('[data-case-tool-workspace="sms"] textarea')?.value).toBe(smsDraft);
+  expect(button("解析短信").disabled).toBe(false);
+  await act(async () => { window.history.back(); await settle(); });
+  await waitFor(() => host.querySelector("[data-route]")?.textContent === "/workspace/case-a/tools", "Browser back did not restore the tool directory");
+  await act(async () => { window.history.back(); await settle(); });
+  await waitFor(() => Boolean(host.querySelector('[data-case-tool-workspace="chronology"]')), "Browser back did not restore the saved chronology workspace entry");
+  await waitFor(() => Boolean(document.querySelector('textarea[aria-label="律师备注"]')), "Browser back did not restore the chronology review drawer");
+  expect(useCaseTools.getState().active?.id).toBe(chronologyId);
+  expect(document.querySelector<HTMLTextAreaElement>('textarea[aria-label="律师备注"]')?.value).toBe(draftNote);
+  expect(useCaseTools.getState().entries.map(entry => entry.id).sort()).toEqual([chronologyId, smsId].sort());
+  expect(writes).toEqual([]);
+});
+
 for (const hash of [false, true]) {
   const router = hash ? "HashRouter" : "BrowserRouter";
-  test(`${router}: home evidence output keeps its project origin and reopens from an empty session workspace`, async () => {
+  test(`${router}: home evidence output remains beside the fixed workspace and returns to its exact source and home origin`, async () => {
     setLocale("zh");
     const item = { id: "source-a", path: sourcePath, name: "合成签收单", source: "合成材料", purpose: "核对签收日期", isOriginal: true, group: "" };
     const view: EvidenceView = {
@@ -359,15 +424,19 @@ for (const hash of [false, true]) {
     await act(async () => { await settle(); });
     const triggerId = useCaseTools.getState().active?.origin.triggerId;
     expect(useCaseTools.getState().active?.origin.href).toBe(origin);
+    const outputButton = button("打开 Word 目录"), actionId = useCaseTools.getState().active?.id;
     await click("打开 Word 目录");
-    await click("进入无会话文稿工作区");
-    expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/session?view=workspace");
+    expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/tools/evidence");
     expect(useCaseTools.getState().active?.scope.sessionId).toBeUndefined();
-    await click("返回整理证据目录");
-    expect(useCaseTools.getState().active?.open).toBe(true);
+    expect(useCaseTools.getState().active).toMatchObject({ id: actionId, open: true });
+    expect(useCaseTools.getState().file).toMatchObject({ actionId, scope: { projectId: "case-a", workspaceId: "case-a" }, entry: { path: "exports/合成目录.docx" }, focusTargetId: outputButton.id });
+    await click("关闭测试文件");
+    await act(async () => { await settle(); });
+    expect(document.activeElement).toBe(outputButton);
+    expect(button("打开 Word 目录")).toBe(outputButton);
     await click("打开 Word 目录");
-    // The modal also needs a reopen action when its host route has not changed.
-    expect(button("返回整理证据目录")).toBeTruthy();
+    expect(useCaseTools.getState().file?.entry.path).toBe("exports/合成目录.docx");
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
     await click("返回原位置");
     await act(async () => { await settle(); });
     expect(host.querySelector("[data-route]")?.textContent).toBe(origin);

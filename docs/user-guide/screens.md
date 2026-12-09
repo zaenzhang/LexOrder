@@ -11,7 +11,7 @@ Use this map when you know what you want to do but not where to start. The assis
 | Save logins for the in-app browser | Save your own logins for legal research websites so you and your agent can use them | [Research databases](integrations.md#research-databases) |
 | Help above Settings | Open a blank chat, reopen the practice matter, review initial setup or reach the support person on duty when signed in | [Practice and setup](getting-started.md#reopen-the-practice-matter-or-setup), [Support](troubleshooting.md#get-support-in-chat) |
 | Home / New Chat | Start an assistant conversation, attach inputs and choose a model | [Chats](workspaces-chats.md) |
-| Project > 办案工具; Home and empty-chat cards | Open the six native matter tools, inspect results and return to the original tool or task | [Matter tools](case-tools.md) |
+| Project > Case tools | Open the seven dedicated tool workspaces; keep working inputs and scroll positions during same-matter switching in this window; save before refreshing, closing or leaving the matter | [Case tools](case-tools.md) |
 | Help > 打开五步演练 | Explicitly reopen five exercises backed by saved files, citation versions and calendar receipts | [Five-step practice](../user-guide-zh/26-trial-practice.md) |
 | Chat and document tabs, View > Select Tab | Continue work, switch tabs with Cmd/Ctrl+1–9, respond to approvals, inspect files and use the terminal | [Chats](workspaces-chats.md), [Files](files-documents.md) |
 | Shield icon in the top-right of a chat | Choose the chat's sandbox and network settings, restore inheritance or retry a status check | [Sandboxing](settings-privacy.md#sandboxing) |
@@ -27,13 +27,15 @@ Use this map when you know what you want to do but not where to start. The assis
 | Back Office > record > History | Inspect changes, compare previous values, check attribution and download signed history | [Back Office history](back-office.md#history-and-verification) |
 | Project Home | Link matters, clients, people or organisations directly; see clients via linked matters, notes and upcoming deadlines | [Projects](projects-sharing.md) |
 | Project > 办案工具 > 受理机关 / 案件信息 > 程序类型 | Record the institution and applicable rules; distinguish commercial arbitration from labor arbitration | [Arbitration guide (Chinese)](18-arbitration.md) |
-| Project > 办案工具 > 整理证据目录 | Save evidence order and export matching Word/Excel catalogs and a numbered PDF; download earlier catalogs from their saved map | [Evidence catalog](evidence-catalog.md) |
+| Project > Case tools > Prepare evidence catalog | Use the fixed workspace to save evidence order and export matching Word/Excel catalogs and a numbered PDF; download earlier catalogs from their saved map | [Evidence catalog](evidence-catalog.md) |
 | Evidence catalog > Claims and evidence / Word/WPS to PDF | View one relationship table by claim or evidence; convert local Word files to a separate PDF on Windows | [Evidence catalog](evidence-catalog.md) |
-| Project > Matter tools > Build factual chronology | Select, move or resize the overview window; compare sources in collapsible event details; record, review or link/merge/split events; reopen fixed Word/CSV outputs | [Evidence catalog](evidence-catalog.md) |
-| 办案工具 / 会话工具菜单 > 材料脱敏 | 批量选择材料，左右核对，逐处勾选并统一代称，生成或还原副本 | [材料脱敏与还原](13-redaction.md) |
-| Project Home > deadlines, delivery and matter feed; 办案工具 > drafting and SMS | Calculate and confirm candidates, create saved drafts, review messages and inspect recorded changes | [Mainland matter tools](lexorder-mainland.md), [Matter tools](case-tools.md) |
-| 办案工具 / chat tool menu > 核对文书引文; Review library > Import pack | Verify session citations and import reusable review prompts | [Mainland matter tools](lexorder-mainland.md) |
-| Matter tools / chat tool menu > Check document citations > Citation workbench | Reopen a checked original, compare Findings and Sources, bind fixed source passages, save independent judgments and export Word/CSV | [Citation workbench](16-engine-workbench.md), [Matter tools](case-tools.md) |
+| Project > Case tools > Build factual chronology | Use the fixed workspace to compare source assertions, review or link/merge/split events, and reopen fixed Word/CSV outputs | [Evidence catalog](evidence-catalog.md) |
+| Case tools / chat tool menu > Redact materials | Select materials, compare original and preview, choose individual replacements, and generate or restore copies in its dedicated workspace | [Redaction and restoration](13-redaction.md) |
+| Project > Case tools > Draft legal document | Generate a saved draft in its workspace; use the header's Check this draft to verify that exact generated file and saved version | [Case tools](case-tools.md) |
+| Project > Case tools > Review court SMS | Review SMS and date candidates in their workspace; open the registered calendar item and return to the same SMS and candidate | [SMS and delivery](../user-guide-zh/08-sms-service.md), [Case tools](case-tools.md) |
+| Project Home > deadlines, delivery and matter feed | Calculate and confirm candidates, open original records and inspect recorded changes | [Mainland matter tools](lexorder-mainland.md) |
+| Case tools / chat tool menu > Check document citations; Review library > Import pack | Verify session citations in their workspace and import reusable review prompts | [Mainland matter tools](lexorder-mainland.md) |
+| Case tools / chat tool menu > Check document citations > Citation workbench | Reopen a checked original, compare Findings and Sources, bind fixed source passages, save independent judgments and export Word/CSV | [Citation workbench](16-engine-workbench.md), [Case tools](case-tools.md) |
 | Back Office > More > Case ledger | Browse and filter project records, import CSV or Excel, and export the filtered ledger | [Mainland matter tools](lexorder-mainland.md) |
 | Create project > Template | Choose which quick actions and project details are available | [Projects](projects-sharing.md) |
 | Project Home / Create project > Customize fields | Edit field names, types, quick actions and record selection rules | [Projects](projects-sharing.md) |
@@ -45,7 +47,7 @@ Use this map when you know what you want to do but not where to start. The assis
 | Calendar and Project Calendar | See tasks, deadlines and connected events; scroll through weeks and read event details | [Calendar](calendar.md) |
 | Scheduled | Run a prompt at a chosen time or repeatedly | [Scheduled tasks](scheduled-tasks.md) |
 | Workflows | Maintain workflows, review prompt sets and skills | [Workflows](skills-workflows.md) |
-| Project Tabular Review | Ask the same questions across documents and inspect cited answers | [Tabular Review](reviews.md) |
+| Project > Case tools > Start a tabular review; Project Tabular Review | Open the same saved-review workspace, ask questions across documents and inspect cited answers; source documents open beside the table | [Tabular Review](reviews.md) |
 | Project Dashboards and dashboard files | Save previews, copy to projects or wikis, rename, export and reopen dashboards | [Dashboards](dashboards.md) |
 | Wiki, Settings > Agent access, source file tabs | Maintain reusable knowledge; control agent approval; open source documents in separate viewer tabs | [Wiki](wiki.md) |
 | Wiki: Legal Research / Rechtliche Recherche, starter picker, area and jurisdiction indexes | Create a research wiki automatically or through Add wiki; automatically prepare legal findings and sources; review drafts or allow background filing | [Legal research knowledge base](wiki.md#your-legal-research-knowledge-base) |

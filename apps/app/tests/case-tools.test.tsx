@@ -21,7 +21,7 @@ import { calendarValueDay } from "../src/react-app/domains/calendar/calendar-for
 const cleanups: (() => void | Promise<void>)[] = [];
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
-  useCaseTools.setState({ request: null, active: null, file: null });
+  useCaseTools.setState({ request: null, active: null, file: null, entries: [] });
   useTaskSessionReturn.setState({ runs: {}, selection: null });
 });
 const client = createLegalworkServerClient({ baseUrl: "https://synthetic.invalid", token: "synthetic", hostToken: "synthetic-host" });
