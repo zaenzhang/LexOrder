@@ -141,7 +141,7 @@ export function readingLocation(fixed: string, unit?: ReadingUnit | null, langua
 }
 
 export function citeLocation(range: { page: number | null; locationLabel?: string; start: number; end: number }, unit?: ReadingUnit | null, language: string = currentLocale()) {
-  const fixed = range.locationLabel || (range.page ? "第 " + range.page + " 页" : "字符 [" + range.start + ", " + range.end + ")")
+  const fixed = range.locationLabel || (range.page ? "第 " + range.page + " 页" : "第 " + (range.start + 1) + "–" + range.end + " 字")
   return readingLocation(fixed, unit, language)
 }
 

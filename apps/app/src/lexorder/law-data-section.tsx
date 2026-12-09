@@ -72,7 +72,10 @@ export function LawDataSection({ client }: { client: LegalworkServerClient }) {
     <h3 className="text-sm font-medium">{t("lexorder.law_data.title")}</h3>
     <p className="text-sm text-muted-foreground">{t("lexorder.law_data.description")}</p>
     {query.isPending && <p role="status">{t("common.loading")}</p>}
-    {query.isError && <p role="alert" className="text-sm text-destructive">{query.error.message}</p>}
+    {query.isError && <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">
+      <span>{t("lexorder.law_data.load_failed")}</span>
+      <Button type="button" size="sm" variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>{t("common.refresh")}</Button>
+    </div>}
     {view && <>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {catalog ? t("lexorder.law_data.catalog_version", { version: catalog.version }) : t("lexorder.law_data.no_catalog")}

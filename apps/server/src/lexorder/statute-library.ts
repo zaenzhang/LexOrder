@@ -8,6 +8,7 @@ import { readJson, writeJson } from "./json-store.js";
 import { lexorderSettingsPath } from "./settings-path.js";
 import { jurisdictionProvider, type JurisdictionResolution } from "./jurisdiction-provider.js";
 
+import { loadStatuteCatalog } from "./statute-catalog.js";
 import { metadata, statuteIndex, unstatedEffectiveNote } from "./statute-schema.js";
 import type { statuteArticle } from "./statute-schema.js";
 import { loadCiteCheckLibrary } from "./cite-check/verify.js";
@@ -120,4 +121,19 @@ export async function verifyStatuteQuote(
   const text = result.status === "found" ? result.article.text : result.paragraphs.join("");
   const matches = /[\p{Letter}\p{Number}]/u.test(normalized) && quoteKey(text).includes(normalized);
   return { ...result, matches, message: matches ? "引文与所收录条文一致" : "该条原文中找不到这段引文" };
+}
+
+let bundledText: Promise<{ statuteId: string; title: string; label: string | null; text: string }[]> | undefined;
+
+/** Keyword search over the current versions shipped with the app, for a lawyer who has not downloaded a statute pack. */
+export async function searchBundledStatuteText(terms: readonly string[], limit: number) {
+  bundledText ??= (async () => {
+    const path = jurisdictionProvider.resources(await jurisdictionProvider.forSelection([MAINLAND_JURISDICTION]), "statutes")[0].path;
+    const catalog = await loadStatuteCatalog([path]);
+    const current = catalog.entries.filter(entry => !entry.effectiveTo && entry.validity !== "historical");
+    return (await Promise.all(current.map(async entry => (await catalog.readVersion(entry)).articles.map(article =>
+      ({ statuteId: entry.id, title: entry.title, label: article.label, text: article.text }))))).flat();
+  })();
+  bundledText.catch(() => { bundledText = undefined; });
+  return (await bundledText).filter(row => terms.every(term => row.text.includes(term))).slice(0, limit);
 }
