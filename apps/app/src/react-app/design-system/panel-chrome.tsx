@@ -31,7 +31,7 @@ export function PanelHeader({ title, titleContent, icon, meta, children, classNa
           wrapActions && !headerTarget && "h-auto flex-wrap gap-y-2 py-2 @min-[400px]/panel-header:h-(--lw-panel-toolbar-height) @min-[400px]/panel-header:flex-nowrap @min-[400px]/panel-header:py-0",
         )}>
           {icon}
-          <h2 className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-[-0.01em] text-foreground" title={title}>{titleContent ?? title}</h2>
+          <h2 className="min-w-24 flex-1 truncate text-[13px] font-semibold tracking-[-0.01em] text-foreground" title={title}>{titleContent ?? title}</h2>
           {meta ? <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{meta}</span> : null}
           {children ? (
             <div className={cn(

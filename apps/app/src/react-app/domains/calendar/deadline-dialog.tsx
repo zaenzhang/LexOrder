@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { ArrowUpRight, FolderOpen, Bell, CalendarDays, ChevronDown, ChevronRight, ListFilter, Circle, CircleCheck, ExternalLink, Loader2, MessageSquarePlus, Timer, Trash2 } from "lucide-react";
+import { ArrowUpRight, FolderOpen, Bell, CalendarDays, ChevronDown, ChevronRight, ListFilter, Circle, CircleCheck, ExternalLink, Gavel, Loader2, MessageSquarePlus, Timer, Trash2 } from "lucide-react";
 import type { CalendarItem } from "@legalwork/types/calendar";
 import type { BackOfficeLinkChanges, LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { useNavigate } from "react-router-dom";
@@ -21,7 +21,9 @@ import { AssigneeMark } from "../tasks/task-glyphs";
 import { DueDateChip, PropertyChip } from "../tasks/task-property-chip";
 import { taskMemberOptions } from "../tasks/task-format";
 import { useTaskMembers } from "../tasks/tasks-queries";
-import { calendarError, calendarKindLabel, formatCalendarDay } from "./calendar-format";
+import { calendarError, calendarKindLabel, formatCalendarDay, HEARING_SOURCE, isHearing } from "./calendar-format";
+import { useJurisdictionProfile } from "@/lexorder/jurisdiction-profile-client";
+import { viewerTimeZone, zoneDiffers, zoneName } from "@/lexorder/zone-time";
 import { useWorkspace } from "../../shell/workspace-provider";
 import { startCalendarSession } from "./start-calendar-session";
 import { CalendarItemSync } from "@/lexorder/notify/calendar-item-sync";
@@ -59,9 +61,23 @@ export function DeadlineDialog(props: { client: LegalworkServerClient; workspace
   const [title, setTitle] = useState(item?.title ?? "");
   const [description, setDescription] = useState(item?.description ?? "");
   const [day, setDay] = useState(item?.start?.slice(0, 10) ?? props.day);
+  const advanced = Boolean(item && (!(item.start?.length === 10 || (item.start?.length === 19 && !item.end)) || /(?:RRULE|RDATE)[;:]/i.test(item.ical)));
+  // Lexorder: a time of day is kept as the entry's own wall clock (YYYY-MM-DDTHH:MM:SS in its time zone).
+  // Other timed values (a court SMS hearing with +08:00, a series) show that clock but are not rewritten here.
+  const [time, setTime] = useState(!item?.start || item.start.length === 10 ? "" : item.start.length === 19 ? item.start.slice(11, 16)
+    : new Intl.DateTimeFormat("en-GB", { timeZone: item.timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(item.start)));
+  const start = advanced && item?.start ? item.start : time ? `${day}T${time}:00` : day;
   const originalSource = item?.provenance.kind === "manual" ? item.provenance.source : "";
-  const [source, setSource] = useState(originalSource), [reason, setReason] = useState("");
-  const [timeZone, setTimeZone] = useState(item?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
+  // Lexorder: 开庭 / 期限 / 其他. A hearing is an event whose source carries a hidden marker; court SMS entries keep theirs.
+  const smsSource = originalSource.startsWith("court-sms:");
+  const [category, setCategory] = useState(!item || item.kind === "deadline" ? "deadline" : isHearing(item) ? "hearing" : "other");
+  const kind = category === "deadline" ? "deadline" : "event";
+  const [source, setSource] = useState(originalSource.startsWith(HEARING_SOURCE) ? originalSource.slice(HEARING_SOURCE.length) : originalSource), [reason, setReason] = useState("");
+  const storedSource = category === "hearing" && !smsSource ? HEARING_SOURCE + source : source;
+  // Lexorder: new entries follow the matter's court zone (北京时间 for mainland matters) until the lawyer types another.
+  const profile = useJurisdictionProfile(project.client, { workspaceId: project.workspaceId });
+  const [typedTimeZone, setTimeZone] = useState(item?.timeZone);
+  const timeZone = typedTimeZone ?? profile.data?.timeZone ?? viewerTimeZone();
   const [saving, setSaving] = useState(false), [deleting, setDeleting] = useState(false);
   const [revision, setRevision] = useState(item?.revision ?? 0);
   const [status, setStatus] = useState(item?.status ?? "active"), [verified, setVerified] = useState(item?.verified ?? false);
@@ -73,15 +89,14 @@ export function DeadlineDialog(props: { client: LegalworkServerClient; workspace
   if (assignee !== UNASSIGNED && !assigneeItems.some(option => option.value === assignee)) {
     assigneeItems.push({ value: assignee, label: t("calendar.assigned_member"), primary: t("calendar.assigned_member"), detail: undefined });
   }
-  const advanced = Boolean(item && (item.start?.length !== 10 || /(?:RRULE|RDATE)[;:]/i.test(item.ical)));
-  const dateChanged = Boolean(item && (day !== item.start?.slice(0, 10) || timeZone !== item.timeZone));
+  const dateChanged = Boolean(item && (start !== item.start || timeZone !== item.timeZone));
   const needsReason = item?.provenance.kind === "calculated" && dateChanged;
   const [syncing, setSyncing] = useState(false);
   const busy = saving || deleting || uploading || starting || syncing;
   const unsavedChanges = Boolean(item && (title.trim() !== item.title || description !== item.description || dateChanged
     || status !== item.status || verified !== item.verified || reminderList.join() !== originalReminders.join()
     || (assignee === UNASSIGNED ? null : assignee) !== item.assigneeUserId
-    || source !== originalSource || links !== undefined
+    || storedSource !== originalSource || kind !== item.kind || links !== undefined
     || JSON.stringify(attachmentPaths) !== JSON.stringify(item.attachmentPaths)
     || JSON.stringify(sessionIds) !== JSON.stringify(item.sessionIds)));
   const reminderItems = [
@@ -107,11 +122,11 @@ export function DeadlineDialog(props: { client: LegalworkServerClient; workspace
         ...(owner !== item.assigneeUserId ? { assigneeUserId: owner } : {}),
         ...(JSON.stringify(attachmentPaths) !== JSON.stringify(item.attachmentPaths) ? { attachmentPaths } : {}),
         ...(JSON.stringify(sessionIds) !== JSON.stringify(item.sessionIds) ? { sessionIds } : {}),
-        ...(day !== item.start?.slice(0, 10) ? { start: day, end: null } : {}), ...(timeZone !== item.timeZone ? { timeZone } : {}),
-        ...(needsReason ? { reason: reason.trim() } : {}),
-        ...(item.provenance.kind === "manual" && source !== originalSource ? { source } : {}),
+        ...(start !== item.start ? { start, end: null } : {}), ...(timeZone !== item.timeZone ? { timeZone } : {}),
+        ...(needsReason ? { reason: reason.trim() } : {}), ...(kind !== item.kind ? { kind } : {}),
+        ...(item.provenance.kind === "manual" && storedSource !== originalSource ? { source: storedSource } : {}),
         ...(reminderList.join() !== originalReminders.join() ? { reminders } : {}) }
-        : { id: newId, backOfficeLinks: links, attachmentPaths, sessionIds, title: title.trim(), description, start: day, timeZone, kind: "deadline", source, assigneeUserId: owner, reminders };
+        : { id: newId, backOfficeLinks: links, attachmentPaths, sessionIds, title: title.trim(), description, start, timeZone, kind, source: storedSource, assigneeUserId: owner, reminders };
       const result = await client.calendarWrite(workspaceId, item ? `/${item.id}` : "", body, item ? "PATCH" : "POST");
       if (result.item) { setRevision(result.item.revision); setLinks(undefined); if (item) setItem(result.item); }
       if (close) { toast.success(t(item ? "calendar.saved" : "calendar.created")); props.onSaved(); }
@@ -159,7 +174,13 @@ export function DeadlineDialog(props: { client: LegalworkServerClient; workspace
           <div className="flex flex-wrap items-center gap-2 [&>[data-slot=select-trigger]]:max-w-72">
             {item && <PropertyChip label={t("calendar.status")} value={status} disabled={busy} items={statusItems.map(option => ({ ...option, leading: option.value === "completed" ? <CircleCheck className="size-3.5 text-green-11" /> : <Circle className="size-3.5 text-muted-foreground" /> }))}
               onChange={value => { if (value === "active" || value === "completed" || value === "cancelled") setStatus(value); }} />}
+            {(!item || (item.provenance.kind === "manual" && !smsSource && (item.kind === "deadline" || item.kind === "event"))) && <PropertyChip label={t("calendar.type")} value={category} disabled={busy}
+              items={[{ value: "hearing", label: t("calendar.entry_hearing"), leading: <Gavel className="size-3.5 text-muted-foreground" /> },
+                { value: "deadline", label: t("calendar.entry_deadline"), leading: <Timer className="size-3.5 text-muted-foreground" /> },
+                { value: "other", label: t("calendar.entry_other"), leading: <CalendarDays className="size-3.5 text-muted-foreground" /> }]} onChange={setCategory} />}
             <DueDateChip value={day} disabled={advanced || busy} onChange={value => setDay(value ?? "")} />
+            <Input type="time" aria-label={t("calendar.time_of_day")} title={t("calendar.time_of_day")} className="h-8 w-28 text-xs" disabled={advanced || busy} value={time} onChange={event => setTime(event.target.value)} />
+            {time && zoneDiffers(timeZone) && <span className="text-xs text-muted-foreground">{zoneName(timeZone)}</span>}
             {(reminderList.length ? reminderList : ["none"]).map((value, index) => <PropertyChip key={index} label={t("calendar.reminder")} value={value} disabled={busy}
               items={reminderItems.map(option => ({ ...option, leading: <Bell className="size-3.5 text-muted-foreground" /> }))}
               onChange={next => setReminderList(current => next === "none" ? current.filter((_, at) => at !== index)

@@ -177,7 +177,7 @@ function setRunText(node: Element, value: string) {
 
 type FormatAmount = (value: string | number) => Promise<string>;
 
-async function fillParagraph(paragraph: Element, scope: Scope, formatAmount: FormatAmount) {
+async function fillParagraph(paragraph: Element, scope: Scope, formatAmount: FormatAmount, emptyPlaceholder: string) {
   const nodes = paragraphTextNodes(paragraph);
   const text = nodes.map((node) => node.textContent ?? "");
   const joined = text.join("");
@@ -196,7 +196,7 @@ async function fillParagraph(paragraph: Element, scope: Scope, formatAmount: For
     const start = match.index;
     const end = start + token.length;
     const value = lookup(scope, key);
-    let replacement = "";
+    let replacement = emptyPlaceholder;
     if (isFilled(value)) {
       if (helper === "cnAmount") {
         if (typeof value !== "string" && typeof value !== "number") throw new Error(`金额字段 ${key} 须填写数字`);
@@ -219,7 +219,7 @@ async function fillParagraph(paragraph: Element, scope: Scope, formatAmount: For
   }
 }
 
-async function renderElement(element: Element, scope: Scope, formatAmount: FormatAmount, budget: { copies: number }) {
+async function renderElement(element: Element, scope: Scope, formatAmount: FormatAmount, budget: { copies: number }, emptyPlaceholder: string) {
   const segments = collectSegments(element);
   if (segments) {
     while (element.firstChild) element.removeChild(element.firstChild);
@@ -228,7 +228,7 @@ async function renderElement(element: Element, scope: Scope, formatAmount: Forma
         if (segment.kind === "node") {
           if (--budget.copies < 0) throw new Error("文书模板展开后的段落或表格过多");
           const clone = element.appendChild(segment.node.cloneNode(true));
-          if (isElement(clone)) await renderElement(clone, context, formatAmount, budget);
+          if (isElement(clone)) await renderElement(clone, context, formatAmount, budget, emptyPlaceholder);
         } else {
           const value = lookup(context, segment.key);
           if (segment.kind === "if") {
@@ -247,10 +247,10 @@ async function renderElement(element: Element, scope: Scope, formatAmount: Forma
   } else {
     // Visit nested textboxes before collecting this paragraph's own text runs.
     for (const child of Array.from(element.childNodes)) {
-      if (isElement(child)) await renderElement(child, scope, formatAmount, budget);
+      if (isElement(child)) await renderElement(child, scope, formatAmount, budget, emptyPlaceholder);
     }
   }
-  if (isWord(element, "p")) await fillParagraph(element, scope, formatAmount);
+  if (isWord(element, "p")) await fillParagraph(element, scope, formatAmount, emptyPlaceholder);
   if (isWord(element, "tc")) {
     // OOXML requires a final paragraph even when an optional cell block is empty.
     const last = Array.from(element.childNodes).filter(isElement).at(-1);
@@ -270,7 +270,8 @@ function parseParagraphs(bytes: Uint8Array): Document {
   }).parseFromString(source, "application/xml");
 }
 
-export async function renderDocxTemplate(bytes: Uint8Array, values: DraftValues): Promise<Uint8Array> {
+/** Empty values render as `emptyPlaceholder`, so element-style documents show every unanswered element. */
+export async function renderDocxTemplate(bytes: Uint8Array, values: DraftValues, emptyPlaceholder = ""): Promise<Uint8Array> {
   // Scoped values, dotted paths and multiline replacement follow LexOrder's template conventions.
   let expanded = 0;
   let count = 0;
@@ -306,7 +307,7 @@ export async function renderDocxTemplate(bytes: Uint8Array, values: DraftValues)
     if (!/^word\/(?:document|header\d+|footer\d+)\.xml$/i.test(path)) continue;
     const document = parseParagraphs(part);
     if (!document.documentElement) throw new Error("文书模板 Word XML 缺少根节点");
-    await renderElement(document.documentElement, { value: values }, formatAmount, budget);
+    await renderElement(document.documentElement, { value: values }, formatAmount, budget, emptyPlaceholder);
     parts[path] = strToU8(serializer.serializeToString(document));
   }
   return zipSync(parts, { mtime: new Date(1980, 0, 1) });

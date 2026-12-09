@@ -15,7 +15,7 @@ import { UnderstudyDialogContent, UnderstudyStatus, UnderstudySurface, Understud
 import { useWorkbenchLanguage } from "@/lexorder/tauri-workbench/workbench-language";
 import type { LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
 import {
-  chronologyDateLabel, chronologyDetails, chronologySourceLabel, chronologyTerms,
+  chronologyDateLabel, chronologyDetails, chronologyTerms,
   type ChronologyCreateInput, type ChronologyExportReceipt, type ChronologyReviewInput, type ChronologyStructureInput, type ChronologyView,
 } from "@legalwork/types/lexorder-chronology";
 import { ChronologyTimeline } from "./fact-chronology-timeline";
@@ -26,9 +26,9 @@ import { countFactTypes, emptyFactFilters, filterFactEvents, toggleFactFilter } 
 import { FactDetail } from "./chronology-fact";
 import { dirtyDraft, eventDraft, type EventDraft } from "../event-fields";
 import { ManualEvent, StructureActions } from "../structure-actions";
-import { cc, chronologyLocale } from "../copy";
+import { cc, chronologyLocale, chronologyTime } from "../copy";
 import { ChronologyFilePicker } from "../chronology-file-picker";
-import { chronologySourceEntry } from "../source-entry";
+import { chronologySourceDisplay, chronologySourceEntry } from "../source-entry";
 import type { ChronologyScope } from "../chronology-client";
 import "./fact-chronology.css";
 
@@ -138,10 +138,10 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
                   <span className="mt-1 inline-block ps-3.5 text-xs text-muted-foreground">{terms.nature[details.nature]}</span>
                 </TableCell>
                 <TableCell className="whitespace-normal"><ul className="grid gap-1">{details.assertions.map(assertion => <li key={assertion.id}>
-                  <button type="button" id={"chronology-table-source-" + event.id + "-" + assertion.id} title={chronologySourceLabel(assertion.source, chronologyLocale())}
-                    className="block w-full rounded-sm text-start text-xs text-muted-foreground underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring"
+                  <button type="button" id={"chronology-table-source-" + event.id + "-" + assertion.id} title={chronologySourceDisplay(assertion.source)}
+                    className="block w-full min-w-0 rounded-sm text-start text-xs text-muted-foreground underline underline-offset-2 [overflow-wrap:anywhere] focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={click => { showFact(event.id, click.currentTarget); onOpenFile(chronologySourceEntry(assertion.source), "chronology-table-source-" + event.id + "-" + assertion.id); }}>
-                    {chronologySourceLabel(assertion.source, chronologyLocale())}</button>
+                    {chronologySourceDisplay(assertion.source)}</button>
                   <span className="text-xs text-muted-foreground">{chronologyDateLabel(assertion.date, chronologyLocale())}</span>
                 </li>)}</ul></TableCell>
                 <TableCell><UnderstudyStatus tone={details.disputed ? "warning" : "neutral"}>{terms.decision[fact.decision]}</UnderstudyStatus>
@@ -175,7 +175,7 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
     </Tabs>
     {!!view.exports.length && <section className="grid gap-2" aria-label={cc("receipts")}><h2 className="text-sm font-medium">{cc("receipts")} · {view.exports.length}</h2>
       <ul {...surfaceMotionGroup} className="grid gap-2">{[...view.exports].reverse().map((receipt, index) => <li key={receipt.id} {...surfaceMotionItem(index)} className="grid gap-1 rounded-md border p-3 text-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2"><span>r{receipt.revision} · {receipt.eventCount} · {new Date(receipt.createdAt).toLocaleString()}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2"><span>r{receipt.revision} · {receipt.eventCount} · {chronologyTime(receipt.createdAt)}</span>
           <Button id={outputId + "-" + receipt.id} size="sm" variant="outline" disabled={busy} onClick={() => void onOpenExport(receipt, outputId + "-" + receipt.id)}>{receipt.format === "csv" ? cc("openVersionCsv") : cc("openVersionWord")}</Button></div>
         <p className="break-all text-xs text-muted-foreground">{receipt.relativePath}</p>
         <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{cc("versions")}</summary><p className="break-all">SHA-256: {receipt.sha256}</p>{receipt.sources.map(source => <p key={source.path + source.sha256} className="break-all">{source.path} · SHA-256: {source.sha256}</p>)}</details>

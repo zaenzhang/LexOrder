@@ -8,7 +8,7 @@ For local OCR and speech files, open **Settings → AI Providers → 下载与�
 
 ## Connect and select a model
 
-Open **Settings > AI Providers**, choose the connection action, then follow the provider's supported sign-in or API-key flow. The provider catalog includes hosted services and OpenAI-compatible custom endpoints. For a local service such as Ollama, install and start that service, make the intended model available, and configure its endpoint/model through the local provider flow.
+Open **Settings > AI Providers**, choose the connection action, then follow the provider's supported sign-in or API-key flow. The provider catalog includes hosted services and OpenAI-compatible custom endpoints. For a local service such as Ollama, install and start that service, make the intended model available, and configure its endpoint/model through the local provider flow. In the connection dialog, mainland providers (DeepSeek, Alibaba Bailian, Zhipu, Moonshot, Volcano Ark, Baidu Qianfan, Tencent Hunyuan, SiliconFlow) and local models are listed first, and the same service no longer appears twice.
 
 For ChatGPT, choose **Add provider > Continue with ChatGPT**, complete sign-in in your browser, and keep Lexorder open until its connection dialog closes. This also applies when an OpenAI API key or firm connection is already listed. After sign-in, open the chat's model picker to choose an available OpenAI model. The connection is available across local projects; project-specific model restrictions still apply.
 

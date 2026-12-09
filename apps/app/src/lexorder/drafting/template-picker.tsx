@@ -19,7 +19,7 @@ import {
 
 import { TemplateSelector } from "./template-selector";
 import { isUnprocessable, MissingForumNotice } from "../missing-forum-notice";
-import { readDraft, writeDraft, removeDraft, readDraftSelection, writeDraftSelection, type DraftStorageScope, type FormValues, type FieldValue } from "./draft-storage";
+import { readDraft, writeDraft, readDraftSelection, writeDraftSelection, type DraftStorageScope, type FormValues, type FieldValue } from "./draft-storage";
 
 type Choice = { value: string; label: string };
 
@@ -189,9 +189,8 @@ function DraftingForm({ catalog, draftScope, pending, disabled, active, submitId
     saveForm(values, styleId);
     try {
       await onSubmit({ ...draft, draftId: attempt.current.draftId });
-      storageResult(removeDraft(draftScope, template.id));
-      setForms(current => ({ ...current, [template.version ?? template.id]: initialValues(template.fields, template.prefill) }));
       attempt.current = null;
+      saveForm(values, styleId);
     } catch { /* The mutation displays the error and retains this draft for retry. */ }
   }}>
     <fieldset className="grid min-w-0 gap-4" disabled={disabled || pending}>

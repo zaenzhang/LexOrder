@@ -13,7 +13,7 @@ import { FixedMaterialSelection, type SelectedPassage } from "./fixed-material-s
 import { citeDecision, citeKind, citeLookup, citePin, citeSupport, editCiteField, emptyCiteFields, isCasePage, locatorField, resetCiteReading, type CitationDetail, type CitationLocator, type CiteEntry, type CiteFields, type CiteIdentity } from "./cite-check-types"
 import { errorMessage, type Material } from "./personal"
 
-export const emptyIdentity: CiteIdentity = { kind: "CASE", publisher: "", jurisdiction: "", url: "", basis: "" }
+export const emptyIdentity: CiteIdentity = { kind: "CASE", publisher: "", jurisdiction: "中国内地", url: "", basis: "" }
 
 function Choice<T extends string>({ label, options, value, onChange }: {
   label: string; options: Partial<Record<T, string>>; value: T; onChange(value: T): void
@@ -87,7 +87,13 @@ export function CiteCheckEditor({ matterId, materials, detail, bindingDocumentId
   const initialLookup = changingBinding ? undefined : detail?.entry.lookup
   const [lookupState, setLookup] = useState<keyof typeof citeLookup>(bindingDocumentId ? "FIXED" : initialLookup?.state ?? "UNSEARCHED")
   const [lookupNotes, setLookupNotes] = useState(initialLookup && "notes" in initialLookup ? initialLookup.notes : "")
-  const [identity, setIdentity] = useState<CiteIdentity>(initialLookup?.state === "FIXED" ? initialLookup.identity : emptyIdentity)
+  const knownIdentity = (documentId?: string): CiteIdentity => materials.find(item => item.id === documentId)?.identity ?? emptyIdentity
+  const [identity, setIdentity] = useState<CiteIdentity>(() => {
+    if (initialLookup?.state !== "FIXED") return knownIdentity(bindingDocumentId ?? undefined)
+    const known = knownIdentity(initialLookup.range.documentId)
+    return { kind: initialLookup.identity.kind, publisher: initialLookup.identity.publisher || known.publisher, jurisdiction: initialLookup.identity.jurisdiction || known.jurisdiction,
+      url: initialLookup.identity.url || known.url, basis: initialLookup.identity.basis || known.basis }
+  })
   const [manuscript, setManuscript] = useState<SelectedPassage | undefined>(
     detail && { ...detail.manuscript, range: detail.entry.manuscript })
   const [source, setSource] = useState<SelectedPassage | undefined>(
@@ -114,13 +120,12 @@ export function CiteCheckEditor({ matterId, materials, detail, bindingDocumentId
 
   function updateIdentity<K extends keyof CiteIdentity>(key: K, value: CiteIdentity[K]) {
     setIdentity(prior => ({ ...prior, [key]: value }))
-    resetReading()
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (saved.current) { try { await retryRead() } catch (reason) { setError(errorMessage(reason)) }; return }
-    if (!manuscript || (lookupState === "FIXED" && !source)) return
+    if (!manuscript || missing.length) return
     const { authority, claim, quotedText, claimedPin, pin, support, decision } = fields
     const lookup: CiteEntry["lookup"] = lookupState === "FIXED" && source ? { state: "FIXED", range: source.range, identity }
       : lookupState === "UNAVAILABLE" || lookupState === "NOT_FOUND" ? { state: lookupState, notes: lookupNotes } : { state: "UNSEARCHED" }
@@ -138,6 +143,13 @@ export function CiteCheckEditor({ matterId, materials, detail, bindingDocumentId
     finally { setBusy(false) }
   }
 
+  const missing = [
+    !manuscript && "文书原文选区", !fields.authority.trim() && "被引法源", !fields.claim.trim() && "文书主张",
+    ...(lookupState === "NOT_FOUND" || lookupState === "UNAVAILABLE" ? [!lookupNotes.trim() && "查询范围和结果"] : []),
+    ...(lookupState === "FIXED" ? [!source && "法源原文选区", !identity.publisher.trim() && "机关或出版者", !identity.jurisdiction.trim() && "法域", !identity.basis.trim() && "法源身份依据",
+      ...(fields.claimedPin.trim() && fields.pin.state !== "UNCHECKED" ? [!fields.pin.observed.trim() && "法源所见定位", !fields.pin.note.trim() && "定位依据"] : [])] : []),
+    ...(canConfirm ? [fields.support.state !== "UNREVIEWED" && !fields.support.note.trim() && "支持判断依据", fields.decision.state !== "PENDING" && !fields.decision.note.trim() && "处理理由"] : []),
+  ].filter(item => item !== false)
   const title = detail ? ct("编辑核引") : ct("新增核引")
   const sameRange = detail && manuscript && manuscript.range.anchorId === detail.entry.manuscript.anchorId &&
     manuscript.range.start === detail.entry.manuscript.start && manuscript.range.end === detail.entry.manuscript.end
@@ -149,7 +161,7 @@ export function CiteCheckEditor({ matterId, materials, detail, bindingDocumentId
     <UnderstudyDialogContent keepMounted finalFocus={active ? undefined : false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[min(65rem,calc(100vw-2rem))]">
       <DialogTitle>{title}</DialogTitle>
       <DialogDescription>{ct("固定文书和法源片段后，分别保存原文核对及人工决定。")}</DialogDescription>
-      <form onSubmit={save} className="grid gap-4">
+      <form onSubmit={save} noValidate className="grid gap-4">
         <fieldset disabled={busy || saved.current} className="grid min-w-0 gap-4 lg:grid-cols-2">
           <section aria-label={ct("文书与主张")} className="grid min-w-0 content-start gap-3">
             <FixedMaterialSelection matterId={matterId} title={ct("文书")} materials={detail ? [detail.manuscript.document] : materials}
@@ -173,8 +185,8 @@ export function CiteCheckEditor({ matterId, materials, detail, bindingDocumentId
             {lookupState === "FIXED" && <>
               <FixedMaterialSelection matterId={matterId} title={ct("法源")} maxLength={800} materials={materials.filter(item => item.id !== manuscript?.range.documentId)}
                 value={source} initialDocumentId={bindingDocumentId ?? undefined}
-                onDocumentChange={() => setIdentity(emptyIdentity)}
-                onChange={selection => { setSource(selection); resetReading() }} />
+                onDocumentChange={id => setIdentity(knownIdentity(id))}
+                onChange={setSource} />
               <CiteIdentityFields identity={identity} update={updateIdentity} />
               {fields.claimedPin.trim() && <>
                 {isCasePage(locator, identity.kind) && manuscript && source && fields.quotedText.trim() &&
@@ -216,7 +228,8 @@ export function CiteCheckEditor({ matterId, materials, detail, bindingDocumentId
           </div>
         </fieldset>}
         {error && <p role="alert" className="text-destructive">{error}</p>}
-        <GalleryButton type="submit" variant="primary" className="justify-self-start" disabled={busy || !manuscript || (lookupState === "FIXED" && !source)}>{ct("保存核引")}</GalleryButton>
+        <GalleryButton type="submit" variant="primary" className="justify-self-start" disabled={busy || missing.length > 0}>{ct("保存核引")}</GalleryButton>
+        <p className="text-sm text-muted-foreground">{missing.length ? ct("还缺：") + missing.join("、") + ct("。补全后才能保存。") : ct("可以保存。保存后会记入本案核引记录。")}</p>
       </form>
     </UnderstudyDialogContent>
   </Dialog>

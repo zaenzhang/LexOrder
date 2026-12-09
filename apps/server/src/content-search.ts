@@ -256,7 +256,10 @@ export async function searchFileContents(
         const info = await stat(canonicalPath);
         const nameMatch = matchesSearch(relativePath, query);
         let source: CorpusText | undefined;
-        if (CORPUS_EXTENSIONS.has(extname(path).toLowerCase())) {
+        // Import manifests are internal records; their raw JSON is not document text.
+        if (/^(?:微信导入|邮件导入)\/[^/]+\/导入记录\.json$/u.test(relativePath)) {
+          // Name-only: stays findable by name, never by its JSON body.
+        } else if (CORPUS_EXTENSIONS.has(extname(path).toLowerCase())) {
           if (info.size > 64 * 1024 * 1024) {
             skipped++;
             issue(relativePath, "File exceeds the 64 MiB preparation limit.");

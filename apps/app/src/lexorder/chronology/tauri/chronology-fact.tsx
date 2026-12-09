@@ -17,6 +17,7 @@ import { FactDrawerGroup, FactDrawerHeader } from "./fact-drawer";
 import { sourceVersionsMatch } from "./fact-chronology-data";
 import { DateFields, MetadataFields, Choice, dirtyDraft, eventDraft, type EventDraft } from "../event-fields";
 import { cc, chronologyLocale, issueText } from "../copy";
+import { chronologySourceDisplay } from "../source-entry";
 
 export function FactDetail({ event, revision, draft, changeDraft, sourceHashes, history, busy, active, position, total,
   onClose, onPrevious, onNext, onOpen, onReview, onOrganize, finalFocus, allEvents, onSelectRelated,
@@ -87,7 +88,7 @@ export function FactDetail({ event, revision, draft, changeDraft, sourceHashes, 
           {!!details.issues.length && <ul className="grid list-disc gap-1 ps-4 text-sm">{details.issues.map((issue, index) => <li key={index}>{issueText(issue)}</li>)}</ul>}
           {chronologyDateConflict(event) && <section className="fact-drawer-date-conflict"><h3>{cc("dateConflict")}</h3>
             <ul>{details.assertions.map(assertion => <li key={assertion.id}><span>{chronologyDateLabel(assertion.date, chronologyLocale())}</span>
-              <span className="fact-drawer-citation">{chronologySourceLabel(assertion.source, chronologyLocale())}</span></li>)}</ul>
+              <span className="fact-drawer-citation">{chronologySourceDisplay(assertion.source)}</span></li>)}</ul>
           </section>}
         </FactDrawerGroup>}
         <FactDrawerGroup id="sources" title={t("Material records", "材料记录", "Materialeinträge")} meta={details.assertions.length} open={isOpen("sources", true)} onToggle={toggle}>
@@ -101,7 +102,7 @@ export function FactDetail({ event, revision, draft, changeDraft, sourceHashes, 
             return <details key={assertion.id} open={expanded} className="fact-drawer-source"
               onToggle={change => { const open = change.currentTarget.open; if (open !== expanded) setOpenSources(current => ({ ...current, [assertion.id]: open })); }}>
               <summary className="fact-drawer-source-heading"><ChevronRightIcon aria-hidden />
-                <span title={chronologySourceLabel(original.source, chronologyLocale())}>{chronologySourceLabel(original.source, chronologyLocale())}</span>
+                <span title={chronologySourceDisplay(original.source)}>{chronologySourceDisplay(original.source)}</span>
               </summary>
               <div className="fact-drawer-source-body">
               <blockquote className="fact-drawer-quote whitespace-pre-wrap">{original.source.quote}</blockquote>

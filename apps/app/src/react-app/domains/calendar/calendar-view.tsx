@@ -73,7 +73,7 @@ export function CalendarView(props: CalendarViewProps) {
     useVisibleConnectedCalendarEvents(personalClient, visibilityScope, loadedRange.from, loadedRange.to);
   const local = query.data?.occurrences ?? [];
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const all: CalendarDisplayOccurrence[] = [...new Map([...local, ...eventQueries.flatMap(result => result.data ?? [])].map(item => [item.id, item.allDay ? item : { ...item, timeZone }])).values()].filter(item => occursInRange(item, loadedRange.from, loadedRange.to)).sort((a, b) => a.start.localeCompare(b.start));
+  const all: CalendarDisplayOccurrence[] = [...new Map([...local, ...eventQueries.flatMap(result => result.data ?? [])].map(item => [item.id, item.allDay ? item : { ...item, timeZone, ownTimeZone: item.timeZone }])).values()].filter(item => occursInRange(item, loadedRange.from, loadedRange.to)).sort((a, b) => a.start.localeCompare(b.start));
   const connectedLoading = connected.isFetching || eventQueries.some(result => result.isFetching);
   useEffect(() => {
     if (!connectedEvent?.connectedEvent) return;

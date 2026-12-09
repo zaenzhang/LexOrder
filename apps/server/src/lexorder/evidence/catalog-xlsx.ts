@@ -2,6 +2,7 @@ import type { EvidenceBundleMap } from "@legalwork/types/lexorder-evidence";
 import { strToU8, zipSync } from "fflate";
 import { evidenceCatalogHeadings, evidenceCatalogRows, evidenceCatalogSummary, evidenceMatterLines } from "./catalog-export.js";
 import { assertEvidenceCatalogBudget, assertEvidenceOutputBytes } from "./export-budget.js";
+import { formatLocalDateTime } from "../local-time.js";
 
 const declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const spreadsheet = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
@@ -34,7 +35,7 @@ export function renderEvidenceCatalogXlsx(map: EvidenceBundleMap): Uint8Array {
     row(["证据目录（草稿）"], 1, 2),
     ...evidenceMatterLines(map).map((value, index) => row([value], index + 2)),
     row([evidenceCatalogSummary(map)], 6),
-    row([`草稿，供律师复核。合订时间：${map.createdAt}；清单修订：${map.listRevision}；导出编号：${map.exportId}`], 7, 3),
+    row([`草稿，供律师复核。合订时间：${formatLocalDateTime(map.createdAt)}；清单修订：${map.listRevision}；导出编号：${map.exportId}`], 7, 3),
     row(evidenceCatalogHeadings, 8, 1),
     ...evidenceCatalogRows(map).map((values, index) => row(values, index + 9)),
   ];

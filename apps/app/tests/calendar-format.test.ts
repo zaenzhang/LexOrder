@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { CalendarOccurrence } from "@legalwork/types/calendar";
-import { deadlineReviewLabel, calendarDay, calendarRange, moveCalendar, occurrenceDay, occursOnDay } from "../src/react-app/domains/calendar/calendar-format";
+import { deadlineReviewLabel, calendarDay, calendarRange, HEARING_SOURCE, isHearing, moveCalendar, occurrenceDay, occurrenceTimeRange, occursOnDay } from "../src/react-app/domains/calendar/calendar-format";
 
 function event(overrides: Partial<CalendarOccurrence> = {}): CalendarOccurrence {
   return { id: "entry", itemId: "entry", uid: "entry", projectId: "project", projectName: "Project", kind: "event", title: "Meeting", start: "2026-10-01", end: null, allDay: true, timeZone: "Europe/Berlin", status: "active", assigneeUserId: null, provenance: null, verified: true, recurring: false, ...overrides };
@@ -55,4 +55,13 @@ test("manual entry is distinguished from an unreviewed calculation or override",
   expect(deadlineReviewLabel(event({ verified: false, provenance: { kind: "manual", source: "", reason: "Changed calculated date" } }))).toBe("Needs review");
   expect(deadlineReviewLabel(event({ verified: false, provenance: { kind: "imported", source: "calendar.ics" } }))).toBe("Needs review");
   expect(deadlineReviewLabel(event({ verified: true }))).toBe("Deadline reviewed");
+});
+
+test("an entry from another zone shows its own clock beside the viewer's, and manual hearings count as hearings", () => {
+  const hearing = event({ allDay: false, start: "2027-01-14T01:30:00Z", timeZone: "Europe/Budapest" });
+  expect(occurrenceTimeRange({ ...hearing, ownTimeZone: "Asia/Shanghai" })).toMatch(/^2:30\sAM \(9:30\sAM Beijing time\)$/);
+  expect(occurrenceTimeRange({ ...hearing, ownTimeZone: "Europe/Berlin" })).toMatch(/^2:30\sAM$/);
+  expect(isHearing(event({ provenance: { kind: "manual", source: `${HEARING_SOURCE}法院传票`, reason: "" } }))).toBe(true);
+  expect(isHearing(event({ provenance: { kind: "manual", source: "court-sms:synthetic", reason: "" } }))).toBe(true);
+  expect(isHearing(event({ provenance: { kind: "manual", source: "", reason: "" } }))).toBe(false);
 });

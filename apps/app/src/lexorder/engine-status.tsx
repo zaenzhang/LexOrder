@@ -1,7 +1,8 @@
 import { t } from "@/i18n";
 import { useId } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
+import { LegalworkServerError, type LegalworkServerClient } from "@/app/lib/legalwork-server";
+import { lexorderSettingsCopy } from "./settings-copy";
 import type { LexorderEnginePhase } from "@legalwork/types/lexorder-engine";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,11 @@ const phaseLabels: Record<LexorderEnginePhase, string> = {
   "query-succeeded": "实际查询成功",
 };
 
+/** The workspace is not a matter (for example the Assistant workspace): there is no engine status to read. */
+function isNotCase(error: unknown): boolean {
+  return error instanceof LegalworkServerError && error.code === "lexorder_engine_case";
+}
+
 function displayTime(value: string): string {
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? date.toLocaleString("zh-CN") : value;
@@ -37,7 +43,8 @@ export function EngineStatusSection({ client, workspaceId, controls = false }: {
   const query = useQuery({
     queryKey: engineStatusQueryKey(client, workspaceId),
     queryFn: ({ signal }) => getEngineStatus(client, workspaceId, signal),
-    refetchInterval: 5_000,
+    refetchInterval: query => isNotCase(query.state.error) ? false : 5_000,
+    retry: (count, error) => !isNotCase(error) && count < 3,
   });
   // Keep the last known switch available, but explicitly label stale observations.
   const status = query.data;
@@ -50,6 +57,8 @@ export function EngineStatusSection({ client, workspaceId, controls = false }: {
     mutationFn: () => rebuildEngineCase(client, workspaceId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: engineStatusQueryKey(client, workspaceId) }),
   });
+
+  if (isNotCase(query.error)) return <p className="text-sm text-muted-foreground">{lexorderSettingsCopy().chooseCase}</p>;
 
   return <LayoutSection>
     <LayoutSectionHeader><LayoutSectionTitle>{t("lexorder.engine.title")}</LayoutSectionTitle></LayoutSectionHeader>

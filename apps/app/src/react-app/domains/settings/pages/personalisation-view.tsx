@@ -203,7 +203,7 @@ export function PersonalisationView(props: PersonalisationViewProps) {
               </LayoutSectionItemDescription>
               <LayoutSectionItemHeaderActions>
                 <Button variant="destructive" size="sm" disabled={disabled} onClick={() => setDeleteOpen(true)}>
-                  Delete
+                  {t("personalisation.delete_memories_button")}
                 </Button>
               </LayoutSectionItemHeaderActions>
             </LayoutSectionItemHeader>

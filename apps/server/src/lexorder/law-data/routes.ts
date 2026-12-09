@@ -6,10 +6,20 @@ import type { ServerConfig } from "../../types.js";
 import {
   cancelLawDataPack, deleteLawDataPack, installedLawData, installLawDataPack, readLawData, refreshLawDataCatalog, writeLawDataSettings,
 } from "./packs.js";
-import { searchBundledStatuteText } from "../statute-library.js";
+import { listStatutes, readStatute, searchBundledStatuteText, StatuteListSchema, StatuteReadSchema } from "../statute-library.js";
 import { searchPackStatuteText } from "./statutes.js";
 
-const SearchSchema = z.object({ q: z.string().trim().min(1).max(200), limit: z.coerce.number().int().min(1).max(100).default(20) });
+const SearchSchema = z.object({
+  q: z.string().trim().min(1, "请输入关键词。").max(200, "关键词最多 200 个字。"),
+  limit: z.coerce.number({ error: "条数须为数字。" }).int("条数须为整数。").min(1, "条数无效。").max(100, "最多显示 100 条。").default(20),
+  region: z.string().trim().max(50, "地区最多 50 个字。").default(""),
+});
+
+function queryInput<T extends z.ZodType>(schema: T, url: URL, code: string): z.infer<T> {
+  const parsed = schema.safeParse(Object.fromEntries(url.searchParams));
+  if (!parsed.success) throw new ApiError(400, code, parsed.error.issues[0]?.message ?? "查询条件无效。", { issues: parsed.error.issues });
+  return parsed.data;
+}
 
 /** Release packs of lexorder-law-data: catalog, per-pack install and full-text statute search. */
 export function registerLawDataRoutes(routes: Route[], config: ServerConfig): void {
@@ -33,17 +43,20 @@ export function registerLawDataRoutes(routes: Route[], config: ServerConfig): vo
   addRoute(routes, "POST", "/lexorder/law-data/packs/:id/cancel", "host", async ctx => response(await cancelLawDataPack(config, ctx.params.id ?? "")));
   addRoute(routes, "DELETE", "/lexorder/law-data/packs/:id", "host", async ctx => response(await deleteLawDataPack(config, ctx.params.id ?? "")));
   addRoute(routes, "GET", "/lexorder/statutes/search", "client", async ctx => {
-    const parsed = SearchSchema.safeParse(Object.fromEntries(ctx.url.searchParams));
-    if (!parsed.success) throw new ApiError(400, "lexorder_statute_search", "Invalid statute search", { issues: parsed.error.issues });
-    const terms = parsed.data.q.split(/\s+/u).filter(Boolean);
+    const { q, limit, region } = queryInput(SearchSchema, ctx.url, "lexorder_statute_search");
+    const terms = q.split(/\s+/u).filter(Boolean);
     const hits = [];
     const packs = await installedLawData(config, "statutes");
     for (const pack of packs) {
-      if (hits.length >= parsed.data.limit) break;
-      hits.push(...await searchPackStatuteText(pack.path, terms, parsed.data.limit - hits.length));
+      if (hits.length >= limit) break;
+      hits.push(...await searchPackStatuteText(pack.path, terms, limit - hits.length, region));
     }
     // Without a downloaded pack the statutes shipped with the app are still searchable.
-    if (!packs.length) hits.push(...await searchBundledStatuteText(terms, parsed.data.limit));
+    if (!packs.length) hits.push(...await searchBundledStatuteText(terms, limit, region));
     return response({ items: hits });
   });
+  addRoute(routes, "GET", "/lexorder/statutes/list", "client", async ctx =>
+    response(await listStatutes(config, queryInput(StatuteListSchema, ctx.url, "lexorder_statute_list"))));
+  addRoute(routes, "GET", "/lexorder/statutes/read", "client", async ctx =>
+    response(await readStatute(config, queryInput(StatuteReadSchema, ctx.url, "lexorder_statute_read"))));
 }

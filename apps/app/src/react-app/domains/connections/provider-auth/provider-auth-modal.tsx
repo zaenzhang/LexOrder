@@ -66,7 +66,7 @@ import {
   type LocalRuntimeTemplate,
 } from "./local-templates";
 import { findCustomModelLimitProblem } from "./custom-provider-config";
-import { cnBrandedProviderTemplates, cnProviderModelDrafts } from "@/lexorder/cn-provider-templates";
+import { cnBrandedProviderTemplates, cnProviderModelDrafts, isCnDuplicateProviderId } from "@/lexorder/cn-provider-templates";
 import { ProviderDestinationLabel } from "@/lexorder/provider-destination-label";
 import { ChatGptPlanCard } from "./chatgpt-plan-card";
 import { isAnthropicProvider, supportedProviderAuthMethods } from "./methods";
@@ -421,6 +421,8 @@ export default function ProviderAuthModal(props: ProviderAuthModalProps) {
     const providersById = new Map(providers.map((provider) => [provider.id, provider]));
     const nextEntries = Object.keys(methods)
       .flatMap((id) => {
+        // A connected duplicate stays visible so the user can still manage it.
+        if (props.onSubmitCustomProvider && isCnDuplicateProviderId(id) && !connected.has(id)) return [];
         const provider = providersById.get(id);
         const entryMethods = supportedProviderAuthMethods(id, methods[id] ?? []).filter((method) => {
           if (!isOpenAiProvider(id, provider?.name)) return true;
@@ -493,7 +495,14 @@ export default function ProviderAuthModal(props: ProviderAuthModalProps) {
       });
     }
 
-    return nextEntries;
+    // Mainland providers first, then local models, then everything else (stable sort keeps name order).
+    const cnOrder = new Map(cnBrandedProviderTemplates().map((template, index) => [template.id, index]));
+    const rank = (entry: ProviderAuthEntry) =>
+      entry.id === CUSTOM_PROVIDER_ENTRY_ID ? 0
+        : entry.id === EIGENWELT_PROVIDER_ID ? 1
+          : cnOrder.has(entry.id) ? 2
+            : entry.id === LOCAL_PROVIDER_ENTRY_ID ? 3 : 4;
+    return nextEntries.sort((a, b) => rank(a) - rank(b) || (cnOrder.get(a.id) ?? 0) - (cnOrder.get(b.id) ?? 0));
   }, [
     props.allowChatGptSubscription,
     props.authMethods,

@@ -32,7 +32,7 @@ export function createCitationRequests(scope: CiteCheckScope, callbacks: { onRep
     const documents = saved.records.filter(row => !selected || row.document.id === selected).map(row => row.document);
     if (selected) {
       const research = await getWorkbenchResearch(scope, selected);
-      for (const source of research.sources) { reportFor.set(source.id, selected); documents.push({ id: source.id, name: source.title, version: 1, isLatest: true, mimeType: source.archive.kind === "pdf" ? "application/pdf" : source.archive.kind === "docx" ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "text/plain" }); }
+      for (const source of research.sources) { reportFor.set(source.id, selected); documents.push({ id: source.id, name: source.title, version: 1, isLatest: true, ...(source.origin === "library" ? { identity: { kind: "STATUTE", publisher: source.publisher, jurisdiction: "中国内地", url: source.url ?? "", basis: "内置法规库" + (source.versionDate ? "，" + source.versionDate + "生效" : "") + "版本" + (source.url ? "；来源 " + source.url : "") } } : {}), mimeType: source.archive.kind === "pdf" ? "application/pdf" : source.archive.kind === "docx" ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "text/plain" }); }
     }
     // The existing authorized file API supplies selectable matter files. Hidden
     // support metadata is never offered as a regular material.

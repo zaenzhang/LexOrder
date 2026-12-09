@@ -1,6 +1,7 @@
 import type { CalendarItem, CalendarOccurrence } from "@legalwork/types/calendar";
 import { CalendarDaySchema, CalendarValueSchema } from "@legalwork/types/calendar";
 import { currentLocale, t } from "@/i18n";
+import { zoneDiffers, zoneName } from "@/lexorder/zone-time";
 
 export type CalendarViewMode = "day" | "week" | "month" | "agenda";
 
@@ -67,10 +68,22 @@ export function occurrenceTime(item: CalendarOccurrence) {
   return new Intl.DateTimeFormat(currentLocale(), { timeZone: item.timeZone, hour: "numeric", minute: "2-digit" }).format(new Date(item.start));
 }
 
-export function occurrenceTimeRange(item: CalendarOccurrence) {
-  const start = occurrenceTime(item);
-  if (item.allDay || !item.end || item.end <= item.start) return start;
-  return `${start} – ${occurrenceTime({ ...item, start: item.end })}`;
+/** Lexorder: the entry's own clock, e.g. "09:30 北京时间", when the grid shows another zone. */
+export function occurrenceOwnTime(item: CalendarOccurrence & { ownTimeZone?: string }) {
+  if (item.allDay || !item.ownTimeZone || item.start.length === 19 || !zoneDiffers(item.ownTimeZone, Date.parse(item.start), item.timeZone)) return "";
+  return `${occurrenceTime({ ...item, timeZone: item.ownTimeZone })} ${zoneName(item.ownTimeZone)}`;
+}
+
+export function occurrenceTimeRange(item: CalendarOccurrence & { ownTimeZone?: string }) {
+  const start = occurrenceTime(item), own = occurrenceOwnTime(item);
+  const range = item.allDay || !item.end || item.end <= item.start ? start : `${start} – ${occurrenceTime({ ...item, start: item.end })}`;
+  return own ? `${range} (${own})` : range;
+}
+
+/** Lexorder: hearings are events whose manual source carries a hearing marker; SMS registrations use court-sms:. */
+export const HEARING_SOURCE = "hearing:";
+export function isHearing(item: Pick<CalendarOccurrence, "kind" | "provenance">) {
+  return item.kind === "event" && item.provenance?.kind === "manual" && (item.provenance.source.startsWith("court-sms:") || item.provenance.source.startsWith(HEARING_SOURCE));
 }
 
 export function isCompleted(item: CalendarOccurrence) { return item.status === "done" || item.status === "completed"; }

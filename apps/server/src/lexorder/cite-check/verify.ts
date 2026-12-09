@@ -435,6 +435,7 @@ export async function verifyCitation(
     id: entry.versionId,
     title: entry.title,
     sourceUrl: entry.sourceUrl,
+    publisher: entry.publisher,
     publishedOn: entry.publishedOn,
     effectiveFrom: entry.effectiveFrom,
     effectiveFromBasis: entry.effectiveFromBasis,

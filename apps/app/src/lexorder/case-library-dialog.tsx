@@ -18,7 +18,7 @@ const pageSize = 20;
 const kinds = ["指导性案例", "参考案例", "公报案例", "典型案例"] as const;
 type Status = { hasLibrary: boolean; count: number; version: string | null };
 export type StatuteResult = { status: string; message?: string; citation?: string; sourceKind?: "bundled" | "community" | "verified";
-  statute?: { title: string; effectiveFromBasis?: "stated" | "publication"; officialValidity?: "有效" | "已修改" | "已废止" | "尚未生效" };
+  statute?: { id?: string; title: string; effectiveFromBasis?: "stated" | "publication"; officialValidity?: "有效" | "已修改" | "已废止" | "尚未生效" };
   article?: { label: string; text: string }; paragraphs?: string[]; notes?: string[] };
 
 function searchPath(filters: Filters, offset: number, limit = pageSize) {

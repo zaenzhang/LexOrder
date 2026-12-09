@@ -3,6 +3,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { lexorderP6Zh, type LexorderP6CopyKey } from "./p6-copy";
+import { zoneDiffers, zoneName } from "./zone-time";
 
 export function p6Text(key: LexorderP6CopyKey): string {
   const localized = t(key);
@@ -22,7 +23,9 @@ const chinaDateTime = new Intl.DateTimeFormat("zh-CN", {
 export function formatP6Date(value: string): string {
   if (!/(?:Z|T.*[+-]\d{2}:\d{2})$/i.test(value)) return value;
   const milliseconds = Date.parse(value);
-  return Number.isNaN(milliseconds) ? value : chinaDateTime.format(milliseconds);
+  if (Number.isNaN(milliseconds)) return value;
+  // Lexorder: say 北京时间 when this computer's clock shows another time, as the calendar does.
+  return zoneDiffers("Asia/Shanghai", milliseconds) ? `${chinaDateTime.format(milliseconds)} ${zoneName("Asia/Shanghai")}` : chinaDateTime.format(milliseconds);
 }
 
 export function P6Error({ title, error, retry }: { title: string; error: unknown; retry?: () => void }) {

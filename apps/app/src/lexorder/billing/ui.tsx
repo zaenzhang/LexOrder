@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { zoneDiffers } from "../zone-time";
 
 export const currencyOptions: { value: BillingSettings["defaultCurrency"]; label: string }[] = [
   { value: "CNY", get label() { return c("人民币 CNY"); } }, { value: "EUR", get label() { return c("欧元 EUR"); } }, { value: "USD", get label() { return c("美元 USD"); } },
@@ -85,6 +86,8 @@ export function TextField({ label, value, onChange, type = "text", required = fa
   hint?: string; maxLength?: number; inputMode?: "decimal" | "numeric" | "text"; min?: string; step?: string;
 }) {
   const id = useId();
+  // Lexorder: billing dates default to today in Beijing (billingToday); say so when this computer's clock differs, as the calendar does.
+  hint ??= type === "date" && zoneDiffers("Asia/Shanghai") ? c("日期按北京时间") : undefined;
   return <div className="min-w-0 space-y-2"><Label htmlFor={id}>{label}</Label>
     <Input id={id} type={type} value={value} onChange={event => onChange(event.currentTarget.value)} required={required}
       maxLength={maxLength} inputMode={inputMode} min={min} step={step} aria-describedby={hint ? id + "-hint" : undefined} />

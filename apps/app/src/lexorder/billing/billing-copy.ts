@@ -104,6 +104,7 @@ const translations = {
   "收费约定已修改，请按当前条款重新填写累计用量和成果；已登记金额仍参与差额计算。": ["The agreement has changed. Re-enter cumulative usage and results under the current terms. Recorded amounts still count toward the difference.", "Die Vereinbarung wurde geändert. Kumulative Leistungen und Ergebnisse nach den aktuellen Bedingungen neu eingeben. Erfasste Beträge werden weiterhin bei der Differenz berücksichtigt."],
   "应收事项": ["Receivable description", "Beschreibung der Forderung"],
   "登记日期": ["Record date", "Erfassungsdatum"],
+  "日期按北京时间": ["Dates follow Beijing time", "Datum nach Pekinger Zeit"],
   "到期日期（可留空）": ["Due date (optional)", "Fälligkeitsdatum (optional)"],
   "累计计费分钟": ["Cumulative billable minutes", "Kumulative abrechenbare Minuten"],
   "约定小时费率：{value0}": ["Agreed hourly rate: {value0}", "Vereinbarter Stundensatz: {value0}"],

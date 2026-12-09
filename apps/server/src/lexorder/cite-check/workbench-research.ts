@@ -86,7 +86,7 @@ export async function seedWorkbenchSources(workspace: CiteCheckWorkspace, sessio
     const read = await readCiteWorkbenchDocument({ kind: "text", title: `${version.title} · ${row.citation.raw}`.slice(0, 200), text: body, expectedReportId: null }, signal);
     const archive = await saveWorkbenchArchive(workspace, sessionId, result.report.id, id, read);
     const source: CiteWorkbenchSource = { id, rowIds: [row.id], title: read.document.title, origin: "library",
-      url: /^https?:\/\//u.test(version.sourceUrl) ? version.sourceUrl : undefined, publisher: "", version: version.id,
+      url: /^https?:\/\//u.test(version.sourceUrl) ? version.sourceUrl : undefined, publisher: version.publisher ?? "", version: version.id,
       versionDate: version.effectiveFrom, partial: true, readable: true, archive, createdAt: archive.createdAt, actor, ...(actorIdentity ? { actorIdentity } : {}) };
     groups.set(key, { source, document: read.document });
   }
