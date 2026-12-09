@@ -135,7 +135,10 @@ export function useDesktopRuntimeBoot() {
               lastStdout: info?.lastStdout ?? null,
               lastStderr: info?.lastStderr ?? null,
             });
-            setError(lexorderBrandText("serverStartFailed"));
+            // Lexorder: a Chinese line on stderr is a reason the server wrote for the user, such as a vault key that cannot be opened.
+            const stderr = info?.lastStderr;
+            const reason = typeof stderr === "string" ? stderr.split(/\r?\n/).reverse().find(line => /[一-鿿]{4}/.test(line))?.trim() : undefined;
+            setError([lexorderBrandText("serverStartFailed"), reason].filter(Boolean).join("\n"));
             return;
           }
           publishLegalworkServerInfo(serverInfo);

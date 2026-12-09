@@ -66,14 +66,15 @@ export async function refreshLawDataCatalog(config: Pick<ServerConfig, "configPa
   const url = (await readState(config)).catalogUrl ?? defaultCatalogUrl;
   try {
     const response = await fetch(url, { signal, headers: { Accept: "application/json", "User-Agent": "Lexorder" } });
-    if (!response.ok) throw new Error(`Data catalog download failed (HTTP ${response.status})`);
+    if (!response.ok) throw new Error(`数据目录暂时无法下载（HTTP ${response.status}）。请稍后重试，或从本地文件导入。`);
     const catalog = LawDataCatalogSchema.parse(await response.json());
     for (const pack of catalog.packs) pack.url = new URL(pack.url, url).href;
     await writeJson(catalogPath(config), { url, catalog });
     catalogError = null;
     return catalog;
   } catch (error) {
-    catalogError = error instanceof Error ? error.message : String(error);
+    // fetch reports an unreachable host as a bare TypeError, which says nothing to a lawyer.
+    catalogError = error instanceof TypeError ? "无法连接数据发布地址。请检查网络后重试，或从本地文件导入。" : error instanceof Error ? error.message : String(error);
     throw new ApiError(502, "lexorder_law_data_catalog", catalogError);
   }
 }
@@ -116,7 +117,7 @@ const hashing = (hash: ReturnType<typeof createHash>, onBytes: (count: number) =
 
 async function download(pack: LawDataPack, job: LawDataJob, temporary: string, signal: AbortSignal): Promise<{ gz: string; raw: string }> {
   const response = await fetch(pack.url, { signal, headers: { "User-Agent": "Lexorder" } });
-  if (!response.ok || !response.body) throw new Error(`${pack.file} download failed (HTTP ${response.status})`);
+  if (!response.ok || !response.body) throw new Error(`${pack.file} 下载失败（HTTP ${response.status}），请稍后重试。`);
   const gz = join(temporary, pack.file), raw = join(temporary, "raw");
   const compressed = createHash("sha256");
   const reader = response.body.getReader();
@@ -129,14 +130,14 @@ async function download(pack: LawDataPack, job: LawDataJob, temporary: string, s
   }
   await pipeline(Readable.from(chunks()), hashing(compressed, count => { job.downloadedBytes += count; }), createWriteStream(gz), { signal });
   if (job.downloadedBytes !== pack.size || compressed.digest("hex") !== pack.sha256) {
-    throw new Error(`${pack.file} does not match the catalog's size and SHA-256`);
+    throw new Error(`${pack.file} 与数据目录登记的大小和校验值不一致，未安装。请重新下载。`);
   }
   job.phase = "verifying";
   const expanded = createHash("sha256");
   let rawSize = 0;
   await pipeline(createReadStream(gz), createGunzip(), hashing(expanded, count => { rawSize += count; }), createWriteStream(raw), { signal });
   if (rawSize !== pack.rawSize || expanded.digest("hex") !== pack.rawSha256) {
-    throw new Error(`${pack.file} unpacks to data that does not match the catalog's SHA-256`);
+    throw new Error(`${pack.file} 解压后的内容与数据目录登记的校验值不一致，未安装。请重新下载。`);
   }
   return { gz, raw };
 }
