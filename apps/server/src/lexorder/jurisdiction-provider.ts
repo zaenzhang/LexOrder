@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile, access } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { z } from "zod";
+import { JurisdictionPracticeSchema } from "@legalwork/types/lexorder-jurisdiction-profile";
 import { ApiError } from "../errors.js";
 import { readLegalContext } from "./legal-context-store.js";
 import { caseJurisdictions, normalizeJurisdictionCode } from "./multi-jurisdiction-schema.js";
@@ -32,6 +33,7 @@ const profileSchema = z.strictObject({
   deadlineSkill: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
   citationAdapter: z.enum(["cn-statutes", "format-only"]).optional(),
   timeZone: z.string().min(1).optional(),
+  practice: JurisdictionPracticeSchema.optional(),
   resources: z.partialRecord(resourceKindSchema, relativeResourcePath),
 });
 const registrySchema = z.strictObject({
@@ -93,6 +95,11 @@ export class JurisdictionProvider {
     ]));
     return { root: loaded.root, context, workspaceId, purpose, jurisdictions: codes, profiles,
       registryVersion: loaded.registry.version, registrySha256: loaded.registrySha256, revision };
+  }
+
+  /** Registered profiles, in registry order, for reading practice settings. */
+  async profiles(): Promise<readonly Profile[]> {
+    return (await this.registry()).registry.profiles;
   }
 
   async withUserStatutes<T extends JurisdictionResolution>(scope: T, config: Pick<ServerConfig, "configPath"> = {}): Promise<T> {
