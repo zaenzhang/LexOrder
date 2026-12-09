@@ -1,6 +1,6 @@
 # 案例库
 
-数据来自 `zaenzhang/lexorder-law-data` 的 GitHub Release：默认下载地址是 `releases/latest/download/catalog.json`，服务端按 kind 取对应的包（`url` 可写相对于 catalog 的地址），下载后核对 `sha256` 和 `size`，不符则中止并保留原库。包内布局与以前的仓库压缩包相同（`<包名>/manifest.json`、`<包名>/cases/...`）。旧的 codeload main 地址在读取状态时迁移到新默认值。与法规共用下载、导入和状态机制（`statute-sources/service.ts`，kind 为 `cases`）。
+数据优先来自律迹数据包的 `cases` 包（见 [law-data.md](law-data.md)）；没装数据包时读旧格式导入：`zaenzhang/lexorder-law-data` 早期的 JSON 压缩包，与法规共用导入和状态机制（`statute-sources/service.ts`，kind 为 `cases`）。
 
 - 安装位置：用户数据目录 `cases/lexorder-law-data/`，含 `index.json`、`<分类>/<id>.json`、`search.sqlite` 和 `source.json`。状态在 `case-sources/lexorder-law-data.json`。
 - 下载、导入、取消、删除：`/lexorder/cases/sources/lexorder-law-data[/download|/import|/cancel]`（host）。本地导入接受同一仓库的 ZIP 或 tar.gz。

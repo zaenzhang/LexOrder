@@ -191,7 +191,7 @@ test("general statute lookup preserves bundled draft, consolidation and paragrap
   await writeStatuteSettings(config, { directory: bundledDirectory });
   const result = await lookupStatute(config, { law: "劳动争议解释（一）", article: 32 });
   expect(result.status).toBe("found");
-  if (result.status !== "found") throw new Error(result.message);
+  if (result.status !== "found") throw new Error(result.status);
   expect(result.statute).toMatchObject({
     status: "draft", versionKind: "consolidated", consolidatedAsOf: "2025-09-01",
     publishedOn: "2020-12-29", originalPublishedOn: "2020-12-29", originalEffectiveFrom: "2021-01-01",
