@@ -289,6 +289,21 @@ async function applyDelivery(config: ServerConfig, inbox: Inbox, sms: ParsedCour
   }
 }
 
+/** A stated period without a calculated due date stays visible as a date-less deadline draft. */
+function applyPeriods(inbox: Inbox, sms: ParsedCourtSms, workspace: Case, now: string) {
+  const calculated = inbox.candidates.filter(candidate => candidate.kind === "deadline" && candidate.date
+    && candidate.sourceIds.includes(sms.sourceId));
+  for (const period of sms.periods) {
+    if (/答辩/u.test(period.text) && calculated.some(candidate => /答辩期/u.test(candidate.title))) continue;
+    const discriminator = `${sms.sourceId}:period:${period.text}`;
+    const dedupeKey = `court-sms:${workspace.id}:deadline:${stableId(discriminator)}`;
+    mergeCandidate(inbox, {
+      workspaceId: workspace.id, kind: "deadline", discriminator, title: `核对期限 · ${period.days}日`, date: null,
+      notes: [`短信原文：${period.text}。请核对起算日后在本案期限中计算并登记。`],
+    }, sms, now, inbox.candidates.find(candidate => candidate.dedupeKey === dedupeKey));
+  }
+}
+
 async function saveCaseMessage(config: ServerConfig, workspace: Case, sms: ParsedCourtSms, receivedAt: string): Promise<SmsMessageView> {
   const path = await caseInboxPath(workspace);
   return withFileWriteLock(path, async () => {
@@ -304,6 +319,7 @@ async function saveCaseMessage(config: ServerConfig, workspace: Case, sms: Parse
     const retry = linked.some(candidate => candidate.date === null && candidate.sourceIds.at(-1) === sms.sourceId);
     if (saved && !retry) return caseMessageView(inbox, message, workspace);
     await applyDelivery(config, inbox, sms, workspace, now, message.notes);
+    applyPeriods(inbox, sms, workspace, now);
     message.notes = unique(message.notes);
     await writeJson(path, inbox);
     return caseMessageView(inbox, message, workspace);
