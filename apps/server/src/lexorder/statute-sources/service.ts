@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { createWriteStream } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
+import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { Readable, Transform } from "node:stream";
@@ -63,6 +63,7 @@ async function stateFor(config: Config, source: StatuteSource, kind: SourceKind)
   const loading = (async (): Promise<State> => {
     const saved = sourceStatusSchema.safeParse(await readJson(key));
     const status = saved.success ? saved.data : emptyStatus(source);
+    if (source.legacyDownloadUrls?.includes(status.downloadUrl)) status.downloadUrl = source.downloadUrl;
     const installed = sourceStatusSchema.safeParse(await readJson(join(sourcePath(config, { source, kind }), "source.json")));
     status.hasLibrary = installed.success;
     if (installed.success && status.phase !== "idle") {
@@ -181,7 +182,42 @@ async function pinnedDownload(source: StatuteSource, url: string, signal: AbortS
   return { url, commit: null };
 }
 
+const catalogSchema = z.object({
+  schemaVersion: z.literal(1),
+  version: z.string().min(1),
+  packages: z.array(z.object({
+    id: z.string().min(1), kind: z.enum(["statutes", "cases"]), version: z.string().min(1),
+    /** Absolute, or relative to the catalog's address. */
+    url: z.string().min(1),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/u), size: z.int().positive(),
+  })),
+});
+type CatalogPackage = z.infer<typeof catalogSchema>["packages"][number];
+
+/** A release catalog names one versioned package per kind with its digest; the archive itself is fetched separately. */
+async function catalogPackage(url: string, kind: SourceKind, signal: AbortSignal): Promise<CatalogPackage> {
+  const response = await fetch(url, { signal, headers: { Accept: "application/json", "User-Agent": "Lexorder" } });
+  if (!response.ok) throw new Error(`Data catalog download failed (HTTP ${response.status})`);
+  const catalog = catalogSchema.parse(await response.json());
+  const item = catalog.packages.find(entry => entry.kind === kind);
+  if (!item) throw new Error(`The data catalog ${catalog.version} has no ${kind} package`);
+  return { ...item, url: new URL(item.url, url).href };
+}
+
+async function fileSha256(path: string): Promise<string> {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  return hash.digest("hex");
+}
+
 async function downloadArchive(url: string, destination: string, state: State, signal: AbortSignal): Promise<string | null> {
+  if (/\.json$/iu.test(new URL(url).pathname)) {
+    const item = await catalogPackage(url, state.kind, signal);
+    await downloadArchive(item.url, destination, state, signal);
+    const [digest, info] = await Promise.all([fileSha256(destination), stat(destination)]);
+    if (digest !== item.sha256 || info.size !== item.size) throw new Error(`The ${item.id} ${item.version} download does not match its catalog digest`);
+    return null;
+  }
   const pinned = await pinnedDownload(state.source, url, signal);
   const response = await fetch(pinned.url, { signal });
   if (!response.ok || !response.body) throw new Error(`Statute download failed (HTTP ${response.status})`);
