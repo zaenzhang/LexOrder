@@ -78,6 +78,7 @@ import type {
   BenchmarkWorkType,
 } from "./benchmark-types";
 import { t } from "@/i18n";
+import { statuteMarkdownPath } from "@legalwork/types/lexorder-statute-sources";
 
 export * from "./benchmark-types";
 
@@ -1774,7 +1775,7 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
   return {
     importStatuteFiles: async (files: File[]) => {
       const form = new FormData();
-      for (const file of files.filter(file => /\.(?:md|zip)$/iu.test(file.name))) form.append(file.webkitRelativePath ? "files:" + file.webkitRelativePath : "file", file, file.name);
+      for (const file of files.filter(file => file.webkitRelativePath ? statuteMarkdownPath(file.webkitRelativePath) : /\.(?:md|zip)$/iu.test(file.name))) form.append(file.webkitRelativePath ? "files:" + file.webkitRelativePath : "file", file, file.name);
       const result = await requestMultipartRaw(baseUrl, "/lexorder/statutes/sources/lawrefbook/import", { token, hostToken, body: form, timeoutMs: 0 });
       if (!result.ok) throw new LegalworkServerError(result.status, "statute_import", result.text);
     },
