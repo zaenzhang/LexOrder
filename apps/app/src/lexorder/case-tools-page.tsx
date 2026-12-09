@@ -17,6 +17,7 @@ import { caseToolCardsId, caseToolRouteInput, isCaseToolWorkspace, requestCaseTo
 import { finishCaseTool } from "./case-tools-controller";
 import { useWorkbenchLanguage } from "./tauri-workbench/workbench-language";
 import { CaseToolWorkspaceMotion } from "./case-tool-workspace-motion";
+import { useJurisdictionProfile } from "./jurisdiction-profile-client";
 
 export function CaseToolsPage({ client, workspaceId, projectId, projectName, active = true, onAskSmsAssistant }: {
   client: LegalworkServerClient; workspaceId: string; projectId: string;
@@ -25,6 +26,7 @@ export function CaseToolsPage({ client, workspaceId, projectId, projectName, act
   onAskSmsAssistant?: (input: { sourceId: string; rawText: string; workspaceId?: string }) => void;
 }) {
   const location = useLocation();
+  const profile = useJurisdictionProfile(client, { workspaceId });
   const { t: translate } = useWorkbenchLanguage();
   const navigate = useNavigate();
   const tool = caseToolWorkspaceFromPath(location.pathname);
@@ -58,7 +60,8 @@ export function CaseToolsPage({ client, workspaceId, projectId, projectName, act
       <MatterFactsButton client={client} workspaceId={workspaceId} />
       <CaseCardButton client={client} workspaceId={workspaceId} />
     </div>
-    <CaseToolCards context={{ projectId, workspaceId, serverUrl: client.baseUrl, credentialScope: client.credentialScope }} directory />
+    <CaseToolCards context={{ projectId, workspaceId, serverUrl: client.baseUrl, credentialScope: client.credentialScope }} directory
+      hidden={profile.data && !profile.data.practice.projectEntries?.includes("sms") ? ["sms"] : []} />
     </CaseToolWorkspaceMotion>
   </main></div>}
   {tool && <div ref={setHost} className="min-h-0 flex-1">

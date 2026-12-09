@@ -56,7 +56,7 @@ export type WorkflowsViewProps = SkillsViewProps & {
 };
 
 export function WorkflowsView(props: WorkflowsViewProps) {
-  return <ContentLibraryApplicabilityProvider><WorkflowsViewContent {...props} /></ContentLibraryApplicabilityProvider>;
+  return <ContentLibraryApplicabilityProvider client={props.reviewClient}><WorkflowsViewContent {...props} /></ContentLibraryApplicabilityProvider>;
 }
 function WorkflowsViewContent(props: WorkflowsViewProps) {
   const applicability = useContentLibraryApplicability();

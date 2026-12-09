@@ -38,7 +38,8 @@ import { ExpressTrackingInputSchema, ServiceRecordInputSchema } from "@legalwork
 import { Plugin } from "@opencode/plugin";
 import { z } from "zod";
 import { LegalContextViewSchema } from "@legalwork/types/lexorder-legal-context";
-import { LegalContextUpdateSchema } from "../lexorder/multi-jurisdiction-schema.js";
+import { jurisdictionLabel, LegalContextUpdateSchema } from "../lexorder/multi-jurisdiction-schema.js";
+import { JurisdictionProfileViewSchema } from "@legalwork/types/lexorder-jurisdiction-profile";
 import {
   ArbitrationInstitutionFilterSchema,
   ReferenceQuerySchema,
@@ -136,6 +137,20 @@ const markdownDraftOperation = z.strictObject({
   generatedByAi: z.boolean().describe("助手实质起草或改写内容填 true；仅保存律师自写内容填 false。"),
 });
 
+/** Sessions without a matter follow the member's practice region, read through the one effective-jurisdiction entry. */
+async function practiceRegionReminder(context: OpenCodeContext): Promise<string | null> {
+  try {
+    const result = await request("GET", "jurisdiction-profile", undefined, context);
+    if (!result.ok) return null;
+    const profile = JurisdictionProfileViewSchema.parse(result.referenceData);
+    return "当前会话没有案件。常用办案地区：" + jurisdictionLabel(profile.jurisdiction) + "（" + profile.jurisdiction
+      + (profile.timeZone ? "，时区 " + profile.timeZone : "") + "）。无案件时的资料、文书模板、核引和日期默认按这个地区；"
+      + "用户指明其他法域或进入案件后以其为准。不要从界面语言推断法域。";
+  } catch {
+    return null;
+  }
+}
+
 export default Plugin.define({
   id: "lexorder.tools",
   async setup(ctx) {
@@ -143,10 +158,16 @@ export default Plugin.define({
       topic: "legal-context",
       cleared: "当前会话没有案件法域。",
       read: async (sessionID, directory) => {
-        if (!directory) return "";
+        const context = { sessionID, directory };
+        let matterPath: string;
         try {
-          const context = { sessionID, directory };
-          const result = await request("GET", await casePath(context) + "/legal-context", undefined, context);
+          if (!directory) throw new Error("No matter directory");
+          matterPath = await casePath(context);
+        } catch {
+          return practiceRegionReminder(context);
+        }
+        try {
+          const result = await request("GET", matterPath + "/legal-context", undefined, context);
           if (!result.ok) return null;
           const { context: legal } = LegalContextViewSchema.parse(result.referenceData);
           const message = describeLegalContext(legal) + (legal.forum === MAINLAND_JURISDICTION

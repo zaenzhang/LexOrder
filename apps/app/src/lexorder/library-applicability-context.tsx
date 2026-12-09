@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useState, type ReactNode } from "react";
-import type { ContentApplicabilityValue, ContentJurisdictionFilter } from "@legalwork/types/content-applicability";
+import { isContentJurisdictionFilter, type ContentApplicabilityValue, type ContentJurisdictionFilter } from "@legalwork/types/content-applicability";
+import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
+import { useJurisdictionProfile } from "./jurisdiction-profile-client";
 import { ContentApplicabilityFilter } from "./library-applicability";
 
 const Context = createContext<{
@@ -7,14 +9,19 @@ const Context = createContext<{
   items: ContentApplicabilityValue[];
   register: (id: string, items: readonly ContentApplicabilityValue[] | null) => void;
 } | null>(null);
-export function ContentLibraryApplicabilityProvider({ children }: { children: ReactNode }) {
-  const [filter, setFilter] = useState<ContentJurisdictionFilter>("all");
+/** With a client, the region filter starts at the effective jurisdiction until the user picks another. */
+export function ContentLibraryApplicabilityProvider({ children, client = null }: { children: ReactNode; client?: LegalworkServerClient | null }) {
+  const [chosen, setChosen] = useState<ContentJurisdictionFilter | null>(null);
+  const profile = useJurisdictionProfile(client);
+  const preferred = profile.data ? "jurisdiction:" + profile.data.jurisdiction : "all";
+  const filter = chosen ?? (isContentJurisdictionFilter(preferred) ? preferred : "all");
+  const setFilter = useCallback((next: ContentJurisdictionFilter) => setChosen(next), []);
   const [sources, setSources] = useState<Record<string, readonly ContentApplicabilityValue[]>>({});
   const register = useCallback((id: string, items: readonly ContentApplicabilityValue[] | null) => setSources(previous => {
     if (items === null) { const next = { ...previous }; delete next[id]; return next; }
     return { ...previous, [id]: items };
   }), []);
-  const value = useMemo(() => ({ filter, setFilter, register, items: Object.values(sources).flat() }), [filter, register, sources]);
+  const value = useMemo(() => ({ filter, setFilter, register, items: Object.values(sources).flat() }), [filter, setFilter, register, sources]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export function useContentLibraryApplicability() {

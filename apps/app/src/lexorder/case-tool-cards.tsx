@@ -9,12 +9,16 @@ import { caseToolNavigationCopy } from "./case-tool-copy";
 import "./case-tool-cards.css";
 import { surfaceMotionGroup } from "@/react-app/design-system/surface-motion";
 
-export function CaseToolCards({ context, directory = false, children }: { context: CaseToolContext; directory?: boolean; children?: ReactNode }) {
+export function CaseToolCards({ context, directory = false, hidden = [], children }: {
+  context: CaseToolContext; directory?: boolean; hidden?: readonly CaseTool[]; children?: ReactNode;
+}) {
   const copy = caseToolNavigationCopy();
-  const groups: { id: "facts" | "drafting" | "deadlines"; ids: CaseTool[] }[] = [
+  const allGroups: { id: "facts" | "drafting" | "deadlines"; ids: CaseTool[] }[] = [
     { id: "facts", ids: ["evidence", "chronology", "redaction"] },
     { id: "drafting", ids: ["draft", "cite"] }, { id: "deadlines", ids: ["sms"] },
   ];
+  const groups = allGroups.map(group => ({ ...group, ids: group.ids.filter(tool => !hidden.includes(tool)) }))
+    .filter(group => group.ids.length);
   const id = caseToolCardsId(context, directory);
   const list = useRef<HTMLDivElement>(null);
   let entranceIndex = 0;
@@ -41,7 +45,7 @@ export function CaseToolCards({ context, directory = false, children }: { contex
         </Button>)}
       </div>
     </div>
-    <div ref={list} id={id} className="case-tool-carousel">{children}{caseTools.map(render)}</div>
+    <div ref={list} id={id} className="case-tool-carousel">{children}{caseTools.filter(tool => !hidden.includes(tool.id)).map(render)}</div>
   </section>;
 }
 
