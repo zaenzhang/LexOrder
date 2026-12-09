@@ -18,6 +18,15 @@ function messageDay(instant: string, raw: string, mail: boolean): string {
   return new Date(Date.parse(instant) + minutes * 60_000).toISOString().slice(0, 10);
 }
 
+/** A chat time without a zone is no instant, but the day it shows is still what the record says. */
+function writtenDay(raw: string): string | undefined {
+  const match = /^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?(?=[ T]|$)/u.exec(raw.trim());
+  if (!match) return undefined;
+  const [year, month, day] = match.slice(1).map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day ? date.toISOString().slice(0, 10) : undefined;
+}
+
 /** Recognize only our indexed transcript paths. An unavailable or edited batch must never fall through to date scanning. */
 export function correspondenceChronologyReader(workspace: WorkspaceRoots, signal: AbortSignal, budget: { remaining: number }) {
   const hashes = new Map<string, { sha256: string; byteLength: number }>();
@@ -99,18 +108,20 @@ function correspondenceEvent(imported: CorrespondenceImportResult,
   const id = createHash("sha256").update(JSON.stringify(["correspondence-record-v1", candidate.source, candidate.excerpt,
     candidate.occurredAt, candidate.occurredAtText, candidate.speaker, record.extraction])).digest("hex");
   const dateText = (candidate.occurredAtText.trim() || candidate.occurredAt || "消息时间未提供").slice(0, 500);
+  const written = candidate.occurredAt ? undefined : writtenDay(candidate.occurredAtText);
   const date: ChronologyEvent["date"] = candidate.occurredAt
     ? { precision: "day", start: messageDay(candidate.occurredAt, candidate.occurredAtText, imported.kind === "mail"), end: null, text: dateText }
-    : { precision: "unknown", start: null, end: null, text: dateText };
+    : written ? { precision: "day", start: written, end: null, text: dateText }
+      : { precision: "unknown", start: null, end: null, text: dateText };
   const event: ChronologyEvent = {
     id, date, event: `${imported.kind === "mail" ? "邮件记录" : "发言记录"}（${(candidate.speaker || "发言人待核").slice(0, 200)}）：${candidate.excerpt}`,
     source: { ...candidate.source, kind: "correspondence", page: candidate.source.page ?? null, importId: imported.importId,
       recordId: record.id, transcript: { path: transcript.path, sha256: transcript.sha256 },
       quote: candidate.excerpt, extraction: record.extraction, complete: record.text.length <= candidate.excerpt.length },
-    decision: "pending", note: [timeWarning, ...candidate.notes].join("\n").slice(0, 4000), extractedAt, reviewedAt: null, generatedByAi: false,
+    decision: "pending", note: [timeWarning, ...candidate.notes, ...(written ? ["日期按原文所写记录，未作时区换算。"] : [])].join("\n").slice(0, 4000), extractedAt, reviewedAt: null, generatedByAi: false,
   };
   event.details = { ...chronologyDetails(event), nature: "statement", eventType: "communication",
     actors: candidate.speaker?.trim() ? [candidate.speaker.trim().slice(0, 200)] : [],
-    assertions: [{ id, source: event.source, date, nature: "statement", basis: candidate.occurredAt ? "stated" : "unknown", note: timeWarning }] };
+    assertions: [{ id, source: event.source, date, nature: "statement", basis: candidate.occurredAt || written ? "stated" : "unknown", note: timeWarning }] };
   return event;
 }
