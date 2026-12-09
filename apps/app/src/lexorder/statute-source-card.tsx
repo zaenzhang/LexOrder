@@ -11,7 +11,7 @@ type SourceStatus = {
   downloadUrl: string; processed: number; total: number;
   importedStatutes: number; importedArticles: number; hasLibrary: boolean;
   commit: string | null; importedAt: string | null;
-  failures: { path: string; reason: string }[]; error: string | null;
+  failures: { path: string; reason: string }[]; skipped: { path: string; reason: string }[]; error: string | null;
 };
 const path = "/statutes/sources/lawrefbook";
 
@@ -64,10 +64,8 @@ export function StatuteSourceCard({ client }: { client: LegalworkServerClient })
           onChange={event => setUrl(event.target.value)} disabled={busy} />
       </details>
       {!busy && <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => folderInput.current?.click()}>{t("lexorder.statutes_source_folder")}</Button>}
-      {!!status.failures.length && <details className="text-sm">
-        <summary className="cursor-pointer">{t("lexorder.statutes_source_failures", { count: status.failures.length })}</summary>
-        <ul className="mt-2 max-h-56 space-y-1 overflow-y-auto break-all">{status.failures.map((failure, index) => <li key={index}>{failure.path} · {failure.reason}</li>)}</ul>
-      </details>}
+      <FileList label="lexorder.statutes_source_skipped" files={status.skipped} />
+      <FileList label="lexorder.statutes_source_failures" files={status.failures} />
       {status.error && <p role="alert" className="text-sm text-destructive">{status.error}</p>}
       {status.phase === "cancelled" && <p role="status" className="text-sm">{t("lexorder.statutes_source_cancelled")}</p>}
     </>}
@@ -81,4 +79,12 @@ export function StatuteSourceCard({ client }: { client: LegalworkServerClient })
       if (files.length) action.mutate(files);
     }} />
   </section>;
+}
+
+function FileList({ label, files }: { label: string; files: { path: string; reason: string }[] }) {
+  if (!files.length) return null;
+  return <details className="text-sm">
+    <summary className="cursor-pointer">{t(label, { count: files.length })}</summary>
+    <ul className="mt-2 max-h-56 space-y-1 overflow-y-auto break-all">{files.map((file, index) => <li key={index}>{file.path} · {file.reason}</li>)}</ul>
+  </details>;
 }

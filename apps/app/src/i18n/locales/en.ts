@@ -717,6 +717,7 @@ export default {
   "lexorder.statutes_source_community": "Open source data",
   "lexorder.statutes_source_verified": "Verified",
   "lexorder.statutes_effective_unstated": "Effective date not stated; ordered by publication date",
+  "lexorder.statutes_source_skipped": "{count} files are not article-structured and were skipped",
   "lexorder.statutes_source_usage": "After download or import, statute lookups and matter citation checks use bundled and open data, selecting versions by the check date. Source and verification labels are informational.",
   "lexorder.statutes_title": "Statute library",
   "lexorder.statutes_directory": "External statute directory",
