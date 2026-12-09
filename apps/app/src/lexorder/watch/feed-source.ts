@@ -1,5 +1,6 @@
 import type { MatterFeedEvent } from "@legalwork/types/lexorder-watch";
 import { currentLocale } from "@/i18n";
+import { zoneName } from "../zone-time";
 
 export function scopedFeedSource(event: MatterFeedEvent, workspaceId: string) {
   const source = event.source;
@@ -20,8 +21,9 @@ export function formatFeedTime(value: string, timeZone?: string | null): string 
   if (!/(?:Z|T.*[+-]\d{2}:\d{2})$/i.test(value) || !timeZone) return value.replace("T", " ").replace(/Z$/i, " UTC");
   const instant = Date.parse(value);
   if (!Number.isFinite(instant)) return value;
-  try { return new Intl.DateTimeFormat(currentLocale(), { timeZone, year: "numeric", month: "short", day: "numeric",
-    hour: "2-digit", minute: "2-digit", timeZoneName: "short" }).format(instant); }
+  // Lexorder: name the zone as the calendar does (北京时间), not as GMT+8.
+  try { return `${new Intl.DateTimeFormat(currentLocale(), { timeZone, year: "numeric", month: "short", day: "numeric",
+    hour: "2-digit", minute: "2-digit" }).format(instant)} ${zoneName(timeZone)}`; }
   catch { return value.replace("T", " "); }
 }
 

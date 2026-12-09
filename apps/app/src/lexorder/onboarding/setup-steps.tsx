@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import type { LegalJurisdiction } from "@legalwork/types/lexorder-legal-context";
 import { Button } from "@/components/ui/button";
@@ -33,12 +33,27 @@ function CancelSetup({ onCancel, disabled }: { onCancel?: () => void; disabled?:
   return onCancel ? <Button variant="ghost" size="sm" disabled={disabled} onClick={onCancel}>{setupText("cancel")}</Button> : null;
 }
 
+/** Preparing the practice matter can take about half a minute; say what is happening and, once it runs long, how long it may take. */
+function PreparingProgress() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 10_000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return <div role="status" className="space-y-1.5 text-sm text-muted-foreground">
+    <div className="h-1 w-full overflow-hidden rounded-full bg-muted"><div className="h-full w-1/3 animate-pulse rounded-full bg-primary motion-reduce:animate-none" /></div>
+    <p>{setupText("preparingHint")}</p>
+    {slow && <p>{setupText("preparingSlow")}</p>}
+  </div>;
+}
+
 export function LexorderWelcome(props: { busy: boolean; ready: boolean; error: string | null; mode: "first" | "trial" | "setup" | "practice"; onStart: () => void; onOwnMatter: () => void; onStartPractice?: () => void; onCancel?: () => void; onRetry: () => void }) {
   return <OnboardingCover footerLeft={<CancelSetup onCancel={props.onCancel} disabled={props.busy} />}>
     <h1 className="text-[32px] font-medium leading-tight tracking-tight">{setupText(props.mode === "practice" ? "practice" : props.mode === "trial" ? "reopen" : props.mode === "setup" ? "setupAgain" : "welcome")}</h1>
     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{setupText(props.mode === "practice" ? "practiceHint" : props.mode === "trial" ? "reopenHint" : "welcomeHint")}</p>
     <div className="mt-8 flex flex-col gap-3">
       <Button disabled={props.busy || !props.ready} aria-busy={props.busy} onClick={props.onStart}>{setupText(props.busy ? "preparing" : props.mode === "practice" ? "practice" : props.mode === "trial" ? "reopen" : props.mode === "setup" ? "setupAgain" : "start")}</Button>
+      {props.busy && <PreparingProgress />}
       {props.mode === "first" && props.onStartPractice && <Button variant="outline" disabled={props.busy || !props.ready} onClick={props.onStartPractice}>{setupText("setupPractice")}</Button>}
       {props.mode === "first" && <Button variant="outline" disabled={props.busy} onClick={props.onOwnMatter}>{setupText("ownMatter")}</Button>}
       {props.error && <p role="alert" className="text-sm text-destructive">{props.error}</p>}

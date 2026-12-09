@@ -12,7 +12,7 @@ export type SelectedPassage = { range: FixedRange; text: string; location: strin
 
 export function FixedMaterialSelection({ matterId, materials, title, englishTitle, value, onChange, disabled, initialDocumentId, onDocumentChange, maxLength = 6000 }: {
   matterId: string; materials: Material[]; title: string; englishTitle?: string; value?: SelectedPassage;
-  onChange(value: SelectedPassage | undefined): void; disabled?: boolean; initialDocumentId?: string; onDocumentChange?(): void; maxLength?: number
+  onChange(value: SelectedPassage | undefined): void; disabled?: boolean; initialDocumentId?: string; onDocumentChange?(documentId: string): void; maxLength?: number
 }) {
   const { t } = useWorkbenchLanguage()
   const chooseId = useId()
@@ -30,7 +30,7 @@ export function FixedMaterialSelection({ matterId, materials, title, englishTitl
       <select aria-label={label} className="h-8 min-w-0 rounded-md border bg-background px-2" value={documentId} disabled={disabled}
         onChange={event => {
           if (value && value.range.documentId !== event.target.value) onChange(undefined)
-          onDocumentChange?.()
+          onDocumentChange?.(event.target.value)
           setDocumentId(event.target.value); setExcerpt(undefined); setSpan(undefined)
         }}>
         <option value="">{t("Choose a document version", "选择案卷材料版本", "Dokumentversion auswählen")}</option>

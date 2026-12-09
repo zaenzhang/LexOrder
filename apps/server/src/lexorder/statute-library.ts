@@ -8,7 +8,8 @@ import { readJson, writeJson } from "./json-store.js";
 import { lexorderSettingsPath } from "./settings-path.js";
 import { jurisdictionProvider, type JurisdictionResolution } from "./jurisdiction-provider.js";
 
-import { loadStatuteCatalog } from "./statute-catalog.js";
+import { loadStatuteCatalog, statuteAliases, statuteNameKey, type StatuteIndexEntry } from "./statute-catalog.js";
+import { packStatutes } from "./law-data/statutes.js";
 import { metadata, statuteIndex, unstatedEffectiveNote } from "./statute-schema.js";
 import type { statuteArticle } from "./statute-schema.js";
 import { loadCiteCheckLibrary } from "./cite-check/verify.js";
@@ -69,6 +70,9 @@ function versionNotes(statute: Pick<z.infer<typeof metadata>, "officialValidity"
   ];
 }
 
+const sourceKindOf = (statute: { status?: string; sourceId?: string }): SourceKind =>
+  statute.status === "verified" ? "verified" : statute.sourceId || statute.status === "community" ? "community" : "bundled";
+
 export async function lookupStatute(
   config: ServerConfig, { law, article, asOf }: z.infer<typeof StatuteLookupSchema>, scope?: JurisdictionResolution,
 ): Promise<LookupResult> {
@@ -85,7 +89,7 @@ export async function lookupStatute(
   const selected = [...versions].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom) || b.publishedOn.localeCompare(a.publishedOn))[0];
   if (!selected) return { status: "law_not_found", message: "法规库未收录该日期的版本", law };
   const statute = await library.readVersion(selected);
-  const sourceKind: SourceKind = statute.status === "verified" ? "verified" : statute.sourceId || statute.status === "community" ? "community" : "bundled";
+  const sourceKind = sourceKindOf(statute);
   const dates = statute.effectiveFromBasis === "publication"
     ? statute.publishedOn + " 公布，施行日期未在数据源标明" : statute.effectiveFrom + " 施行";
   if (statute.structure === "unnumbered") {
@@ -123,17 +127,76 @@ export async function verifyStatuteQuote(
   return { ...result, matches, message: matches ? "引文与所收录条文一致" : "该条原文中找不到这段引文" };
 }
 
-let bundledText: Promise<{ statuteId: string; title: string; label: string | null; text: string }[]> | undefined;
+let bundledText: Promise<{ statuteId: string; title: string; label: string | null; text: string; region: string }[]> | undefined;
 
 /** Keyword search over the current versions shipped with the app, for a lawyer who has not downloaded a statute pack. */
-export async function searchBundledStatuteText(terms: readonly string[], limit: number) {
+export async function searchBundledStatuteText(terms: readonly string[], limit: number, region = "") {
   bundledText ??= (async () => {
     const path = jurisdictionProvider.resources(await jurisdictionProvider.forSelection([MAINLAND_JURISDICTION]), "statutes")[0].path;
     const catalog = await loadStatuteCatalog([path]);
     const current = catalog.entries.filter(entry => !entry.effectiveTo && entry.validity !== "historical");
     return (await Promise.all(current.map(async entry => (await catalog.readVersion(entry)).articles.map(article =>
-      ({ statuteId: entry.id, title: entry.title, label: article.label, text: article.text }))))).flat();
+      ({ statuteId: entry.id, title: entry.title, label: article.label, text: article.text, region: entry.region ?? "" }))))).flat();
   })();
   bundledText.catch(() => { bundledText = undefined; });
-  return (await bundledText).filter(row => terms.every(term => row.text.includes(term))).slice(0, limit);
+  return (await bundledText).filter(row => row.region.includes(region) && terms.every(term => row.text.includes(term)))
+    .slice(0, limit).map(({ region: _region, ...hit }) => hit);
+}
+
+export const StatuteListSchema = z.object({
+  q: z.string().trim().max(200, "名称最多 200 个字。").default(""),
+  region: z.string().trim().max(50, "地区最多 50 个字。").default(""),
+  offset: z.coerce.number({ error: "起始位置须为数字。" }).int("起始位置须为整数。").min(0, "起始位置无效。").default(0),
+  limit: z.coerce.number({ error: "每页条数须为数字。" }).int("每页条数须为整数。").min(1, "每页条数无效。").max(100, "每页最多 100 部。").default(20),
+});
+export const StatuteReadSchema = z.object({ id: z.string().trim().min(1, "请指定要阅读的法规。").max(300, "法规编号过长。") });
+
+/** Every statute a lookup can reach, in the same precedence: bundled, installed packs, older imports, then the settings directory. */
+async function readableCatalog(config: ServerConfig) {
+  const resolved = await jurisdictionProvider.forSelection([], true, config);
+  const { directory } = await readStatuteSettings(config);
+  const paths = [...jurisdictionProvider.resources(resolved, "statutes").map(item => item.path), ...(directory ? [directory] : [])];
+  return { paths, catalog: await loadStatuteCatalog(paths) };
+}
+
+function statuteSummary(entry: StatuteIndexEntry, date: string) {
+  const status = entry.validity === "historical" || (entry.effectiveTo && entry.effectiveTo <= date) ? "historical"
+    : entry.validity === "not_yet_effective" || entry.effectiveFrom > date ? "not_yet_effective" : "current";
+  return { id: entry.id, title: entry.title, shortName: entry.shortName, level: entry.level, region: entry.region,
+    publishedOn: entry.publishedOn, effectiveFrom: entry.effectiveFrom, effectiveTo: entry.effectiveTo,
+    officialValidity: entry.officialValidity, status };
+}
+
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(new Date());
+
+/** Statutes whose name contains the query, exact names first, then versions in force, then the newest. */
+export async function listStatutes(config: ServerConfig, { q, region, offset, limit }: z.infer<typeof StatuteListSchema>) {
+  const { catalog } = await readableCatalog(config);
+  const key = statuteNameKey(q);
+  const names = (entry: StatuteIndexEntry) => [entry.title, entry.shortName, ...(entry.aliases ?? []), ...(statuteAliases[entry.id] ?? [])].map(statuteNameKey);
+  const date = today();
+  const items = catalog.entries.filter(entry => (entry.region ?? "").includes(region) && names(entry).some(name => name.includes(key)))
+    .map(entry => ({ exact: names(entry).includes(key) ? 0 : 1, summary: statuteSummary(entry, date) }))
+    .sort((a, b) => a.exact - b.exact || Number(a.summary.status !== "current") - Number(b.summary.status !== "current")
+      || b.summary.publishedOn.localeCompare(a.summary.publishedOn));
+  return { total: items.length, items: items.slice(offset, offset + limit).map(item => item.summary) };
+}
+
+/** A whole statute: its metadata and every article in order, or the paragraphs of a document without article numbers. */
+export async function readStatute(config: ServerConfig, { id }: z.infer<typeof StatuteReadSchema>) {
+  const { catalog, paths } = await readableCatalog(config);
+  let entry = catalog.entries.find(item => item.id === id);
+  // A pack's search hit may name a version that the bundled text of the same law and publication date takes precedence over.
+  for (const path of paths.filter(item => item.endsWith(".sqlite"))) {
+    if (entry) break;
+    const shadowed = (await packStatutes(path)).find(item => item.id === id);
+    if (shadowed) entry = catalog.entries.find(item => statuteNameKey(item.title) === statuteNameKey(shadowed.title) && item.publishedOn === shadowed.publishedOn);
+  }
+  if (!entry) throw new ApiError(404, "lexorder_statute_not_found", "法规库中没有这部法规，可能已被删除或更新。");
+  const statute = await catalog.readVersion(entry);
+  return {
+    statute: { ...statuteSummary(entry, today()), citationTitle: statute.citationTitle, effectiveFromBasis: statute.effectiveFromBasis },
+    sourceKind: sourceKindOf(statute), notes: versionNotes(statute),
+    articles: statute.articles.map(article => ({ label: article.label, text: article.text })), paragraphs: statute.paragraphs ?? [],
+  };
 }

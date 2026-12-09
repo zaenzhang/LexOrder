@@ -1370,7 +1370,7 @@ export function SessionPage(props: SessionPageProps) {
     : props.homePage ? t("home.nav_label")
     : props.projectsPage ? t("projects.plural")
     : props.sidebar.activeNav === "time" ? t("timesheets.workspace_title")
-    : props.sidebar.activeNav === "back-office" ? "Back Office"
+    : props.sidebar.activeNav === "back-office" ? t("sidebar.backOffice")
     : props.sidebar.activeNav === "scheduled" ? t("scheduled.title")
     : props.sidebar.activeNav === "calendar" ? t("calendar.title")
     : props.sidebar.activeNav === "workflows" ? t("sidebar.workflows")

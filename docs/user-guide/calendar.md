@@ -8,7 +8,9 @@ Use Calendar to see when work is due and keep deadline records with their suppor
 
 Open **Calendar** in the main navigation for the combined view, or a project's **Calendar** for that project's entries. The combined view includes accessible local/shared projects and dated Inbox tasks. Use **Connected calendars** to show or hide calendars from your connected Google and Outlook accounts. To connect an account, open **Add > Plugins**, select **Google Calendar** or **Outlook Calendar**, and complete the connection.
 
-Choose **Day**, **Week**, **Month** or **Agenda**. Week is the initial view. Scroll horizontally in Week to move continuously into earlier or later weeks. The arrow buttons and **Today** remain available. Move between dates or return to today, and use the filters to narrow the displayed work. Opening a task opens its normal task detail without turning it into a separate deadline. A task without a date will not appear as a dated entry. Project Home also shows upcoming active deadlines and a **View all** action.
+Choose **Day**, **Week**, **Month** or **Agenda**. Week is the initial view. Scroll horizontally in Week to move continuously into earlier or later weeks. The arrow buttons and **Today** remain available. Move between dates or return to today, and use the filters to narrow the displayed work. Opening a task opens its normal task detail without turning it into a separate deadline. A task without a date will not appear as a dated entry. Project Home also shows upcoming active deadlines and hearings (registered from a court SMS or entered by hand as **开庭**) and a **View all** action.
+
+The calendar grid uses this computer's clock, because the combined view mixes matters. When an entry belongs to a matter in another time zone, its own local time is shown beside it, for example "02:30 (09:30 北京时间)" on a computer in Central Europe. The entry dialog shows the time in the entry's own zone with the zone's name. Dates and times in **应收与账单** (Billing) and in matter updates follow 北京时间 and say so when this computer's clock differs.
 
 In Day and Week, use **−** and **+** beside the time-zone label, pinch on the trackpad, or hold Ctrl/Cmd while scrolling to zoom the time scale. Short blocks retain their readable minimum height; longer blocks grow with their actual duration. Zoom changes the display only and is remembered between visits. Ordinary scrolling still moves through the day.
 
@@ -21,7 +23,7 @@ If a project's legal context cannot be read, Calendar lists that project as unav
 ## Add a deadline
 
 1. Open the intended project's Calendar and choose the new-deadline action. In the combined calendar, choose the project in the dialog.
-2. Enter a clear title, the confirmed due date and useful context. Set the assignee and reminders where needed. Check the time zone and any existing time-of-day information.
+2. Enter a clear title, the confirmed due date and useful context. Use the **类型** (Type) chip to mark the entry as **开庭** (Hearing), **期限** (Deadline) or **其他** (Other), and enter a time of day in **时刻** (Time) if it has one, for example 09:30 for a hearing. Set the assignee and reminders where needed. A new entry uses the time zone of the matter's jurisdiction, so a mainland matter uses 北京时间 (Asia/Shanghai); check it under **详情** (Details).
 3. Attach the source document by selecting a project file, uploading it or dropping it into the dialog. Link a relevant project chat if useful.
 4. Choose **Link records** to select the related Back Office records. You can search across models or narrow the list to one model.
 5. Save, then open the entry again to check the date, project, attachments and reminder settings.

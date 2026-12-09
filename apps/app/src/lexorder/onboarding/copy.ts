@@ -2,7 +2,7 @@ import { currentLocale } from "@/i18n";
 
 const copy = {
   welcome: ["开始使用律迹", "Welcome to Lexorder", "Willkommen bei Lexorder"],
-  welcomeHint: ["先设置模型、常用办案地区和文书编辑器。没有模型 Key 或 Office，也能使用合成案件练习证据编排等工具。", "Set up a model, your usual practice region and a document editor. You can try deterministic tools with the synthetic matter without a model key or Office.", "Richten Sie Modell, übliche Tätigkeitsregion und Dokumenteditor ein. Deterministische Werkzeuge lassen sich im synthetischen Fall auch ohne Modellschlüssel oder Office nutzen."],
+  welcomeHint: ["先设置模型、常用办案地区和文书编辑器。没有模型密钥或 Office，也能使用合成案件练习证据编排等工具。", "Set up a model, your usual practice region and a document editor. You can try deterministic tools with the synthetic matter without a model key or Office.", "Richten Sie Modell, übliche Tätigkeitsregion und Dokumenteditor ein. Deterministische Werkzeuge lassen sich im synthetischen Fall auch ohne Modellschlüssel oder Office nutzen."],
   start: ["开始首次设置", "Start setup", "Einrichtung starten"],
   reopen: ["打开演练案件", "Open practice matter", "Übungsfall öffnen"],
   reopenHint: ["打开本机已有的可写练习副本；首次打开才创建。材料均为合成数据，保留你上次的修改和删除。", "Open your existing writable practice copy, creating it only on the first visit. All material is synthetic; your edits and deletions are preserved.", "Öffnen Sie Ihre beschreibbare Übungskopie. Sie wird nur beim ersten Aufruf erstellt. Alle Daten sind synthetisch; Änderungen und Löschungen bleiben erhalten."],
@@ -13,6 +13,8 @@ const copy = {
   practiceHint: ["主动打开独立的五项练习：证据目录、文书、同版核引、法院短信和期限登记。旧用户直接复用演练案；首次用户先完成或跳过三步设置，再核对实际权限。", "Open five independent practice actions: evidence catalog, drafting, citations in the same version, court SMS and deadline registration. Returning users reuse their practice matter; first-time users complete or skip setup and review actual permissions first.", "Öffnen Sie fünf unabhängige Übungen: Beweisverzeichnis, Schriftsatz, Zitate derselben Version, Gerichts-SMS und Fristeintrag. Bestehende Nutzer öffnen ihren Übungsfall; neue Nutzer richten zuerst die App ein und prüfen die tatsächlichen Berechtigungen."],
   ownMatter: ["使用自己的案件", "Use your own matter", "Eigenen Fall verwenden"],
   preparing: ["正在准备练习案件…", "Preparing practice matter…", "Übungsfall wird vorbereitet…"],
+  preparingHint: ["正在复制合成材料并启动案件引擎，请稍候。", "Copying the synthetic material and starting the matter engine. Please wait.", "Die synthetischen Unterlagen werden kopiert und die Fall-Engine gestartet. Bitte warten."],
+  preparingSlow: ["首次准备需要约半分钟，请不要关闭窗口。", "First-time preparation takes about half a minute. Please keep the window open.", "Die erste Vorbereitung dauert etwa eine halbe Minute. Bitte lassen Sie das Fenster geöffnet."],
   model: ["连接模型", "Connect a model", "Modell verbinden"],
   modelHint: ["选择模型供应商，在原有授权窗口填写自己的凭据。材料是否发送及发送到哪里，取决于你选择的模型和操作。", "Choose a provider and enter your credentials in its connection dialog. Your selected model and actions determine where material is sent.", "Wählen Sie einen Anbieter und geben Sie Ihre Zugangsdaten im Verbindungsdialog ein. Modell und Aktion bestimmen, wohin Inhalte gesendet werden."],
   provider: ["模型供应商", "Model provider", "Modellanbieter"],

@@ -25,7 +25,11 @@ The existing **External statute directory (外部法规目录)** accepts a serve
 
 To read an article, open **Wiki → Legal resources (法律资料) → Find a statute (查法条)**. Type the statute's name or short name followed by the article, for example `民法典 577` or `民法典第五百七十七条`, and choose **Find (查找)**. The article appears with its source label and, where the source states one, its validity.
 
-To search by keyword, type the words, for example `违约责任`; several words separated by spaces must all appear in the same article. With a statute pack installed, the search covers the installed packs, including historical versions. Without one, it covers the current statutes bundled with the app. When nothing is found, try another keyword or choose **Go to settings to download (去设置下载)** to install the national pack.
+To search by keyword, type the words, for example `违约责任`; several words separated by spaces must all appear in the same article. Matching articles are grouped by statute. With a statute pack installed, the search covers the installed packs, including historical versions. Without one, it covers the current statutes bundled with the app. When nothing is found, try another keyword or choose **Go to settings to download (去设置下载)** to install the national pack.
+
+To find a statute by name, type only its name or short name, for example `民法典`. Statutes whose name matches are listed first, each with its level, region, validity (现行有效, 历史版本 or 尚未施行) and publication date.
+
+To read a whole statute, choose **Read the whole statute (查看整部法律)** next to a listed statute, a keyword hit or a single article. The reader shows a **Contents (目录)** list: chapter headings where the text has them, otherwise the article numbers. Choose an entry to jump to it; the article you opened is highlighted. **Copy citation (复制引用)** copies a citation such as 《中华人民共和国民法典》第五百七十七条 for the highlighted article. Choose **Back to results (返回搜索结果)** to return to the search.
 
 If the data pack card in **Settings → Statute library** shows that the pack status could not be read, choose **Refresh (刷新)**; if it still fails, restart Lexorder.
 

@@ -1,5 +1,6 @@
 /** @jsxImportSource react */
 import type { ComponentType, ReactNode } from "react";
+import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import type { AssistantIcon } from "@legalwork/types/main-assistant";
 import {
   ArrowRight,
@@ -36,7 +37,7 @@ type SettingsIcon = ComponentType<{ size?: number; className?: string }>;
 type SettingsItem = { tab: SettingsTab; icon?: SettingsIcon; title: string; desc: string };
 
 const workspaceItems = (): SettingsItem[] => [
-  { tab: "permissions", icon: FolderLock, title: t("settings.tab_permissions"), desc: `${t("settings.tab_description_permissions")}.` },
+  { tab: "permissions", icon: FolderLock, title: t("settings.tab_permissions"), desc: t("settings.tab_description_permissions") },
 ];
 
 const globalItems = (): SettingsItem[] => [
@@ -53,18 +54,18 @@ const globalItems = (): SettingsItem[] => [
   { tab: "tabular-review", icon: TableProperties, title: t("review.title"), desc: t("review.defaults_scope") },
   { tab: "time-tracking", icon: Timer, title: t("timesheets.workspace_title"), desc: t("timeWorkspace.settingsDescription") },
   { tab: "billing", icon: ReceiptText, title: t("timesheets.settings"), desc: t("timesheets.review_rules") },
-  { tab: "extensions", icon: Puzzle, title: t("sidebar.integrations"), desc: `${t("settings.tab_description_extensions")}.` },
+  { tab: "extensions", icon: Puzzle, title: t("sidebar.integrations"), desc: t("settings.tab_description_extensions") },
   {
     tab: "personalisation",
     icon: Sparkles,
     title: t("settings.tab_personalisation"),
-    desc: `${t("settings.tab_description_personalisation")}.`,
+    desc: t("settings.tab_description_personalisation"),
   },
-  { tab: "safety", icon: ShieldCheck, title: t("settings.tab_safety"), desc: `${t("settings.tab_description_safety")}.` },
-  { tab: "shell", icon: Layout, title: t("settings.tab_shell"), desc: `${t("settings.tab_description_shell")}.` },
+  { tab: "safety", icon: ShieldCheck, title: t("settings.tab_safety"), desc: t("settings.tab_description_safety") },
+  { tab: "shell", icon: Layout, title: t("settings.tab_shell"), desc: t("settings.tab_description_shell") },
   { tab: "environment", icon: KeyRound, title: t("settings.tab_environment"), desc: `${t("settings.tab_description_environment")}` },
-  { tab: "preferences", icon: ShieldCheck, title: t("settings.tab_preferences"), desc: `${t("settings.tab_description_preferences")}.` },
-  { tab: "updates", icon: RefreshCcw, title: t("settings.tab_updates"), desc: `${t("settings.tab_description_updates_short")}.` },
+  { tab: "preferences", icon: ShieldCheck, title: t("settings.tab_preferences"), desc: t("settings.tab_description_preferences") },
+  { tab: "updates", icon: RefreshCcw, title: t("settings.tab_updates"), desc: t("settings.tab_description_updates_short") },
 ];
 
 // Recorder and Office add-ins depend on local desktop capabilities, mirroring
@@ -76,15 +77,13 @@ function resolveGlobalItems(): SettingsItem[] {
     tab: "recorder",
     icon: Mic,
     title: t("recorder.settings_tab_label"),
-    desc: `${t("recorder.settings_tab_description")}.`,
+    desc: t("recorder.settings_tab_description"),
   };
   const officeAddinsItem: SettingsItem = {
     tab: "office-addins",
     icon: FileStack,
     title: t("office_addins.tab_label"),
-    // Trailing period to match the other overview rows; the shared i18n value
-    // omits it because the settings-page tab header uses no trailing period.
-    desc: `${t("office_addins.tab_description")}.`,
+    desc: t("office_addins.tab_description"),
   };
   // After Account, AI Providers and Assistant, mirroring getGlobalSettingsTabs.
   return [...items.slice(0, 3), recorderItem, officeAddinsItem, ...items.slice(3)];
@@ -135,7 +134,7 @@ export function GeneralSettingsView(props: GeneralSettingsViewProps) {
   return (
     <div className="w-full max-w-3xl space-y-9">
       <SettingsGroup label={t("settings.group_workspace")} items={workspaceItems()} onNavigateTab={props.onNavigateTab} />
-      <SettingsGroup label={t("settings.group_global")} items={resolveGlobalItems()} assistantIcon={props.assistantIcon} onNavigateTab={props.onNavigateTab} />
+      <SettingsGroup label={t("settings.group_global")} items={resolveGlobalItems().filter((item) => item.tab !== "account" || lexorderFlags.subscription)} assistantIcon={props.assistantIcon} onNavigateTab={props.onNavigateTab} />
       <p className="px-1 text-[11px] text-muted-foreground/70">
         {t("settings.tab_description_general")}
       </p>

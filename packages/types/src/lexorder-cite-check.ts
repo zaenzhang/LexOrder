@@ -87,6 +87,7 @@ const verification = z.object({
     id: z.string(),
     title: z.string(),
     sourceUrl: z.url(),
+    publisher: z.string().optional(),
     publishedOn: z.iso.date().optional(),
     effectiveFrom: z.iso.date(),
     effectiveFromBasis: z.enum(["stated", "publication"]).optional(),

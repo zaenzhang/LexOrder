@@ -3,6 +3,7 @@ import type { MatterParty } from "@legalwork/types/lexorder-matter";
 import { strToU8, zipSync } from "fflate";
 import { markGeneratedDocx } from "../drafting/service.js";
 import { assertEvidenceCatalogBudget, assertEvidenceOutputBytes } from "./export-budget.js";
+import { formatLocalDateTime } from "../local-time.js";
 
 const declaration = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -73,7 +74,7 @@ export function renderEvidenceCatalog(map: EvidenceBundleMap) {
     ...evidenceMatterLines(map).map(value => paragraph(value)),
     paragraph(evidenceCatalogSummary(map)),
     table,
-    paragraph(`草稿，供律师复核。导出时间：${map.createdAt.replace("T", " ").replace("Z", " UTC")}`, "Caption"),
+    paragraph(`草稿，供律师复核。导出时间：${formatLocalDateTime(map.createdAt)}`, "Caption"),
     '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567"/><w:cols w:space="425"/></w:sectPr>',
   ].join("")}</w:body></w:document>`;
   const styles = `${declaration}<w:styles xmlns:w="${w}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="宋体" w:cs="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="zh-CN" w:eastAsia="zh-CN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="120" w:after="240"/><w:jc w:val="center"/></w:pPr><w:rPr><w:rFonts w:eastAsia="黑体"/><w:b/><w:sz w:val="36"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="TableText"><w:name w:val="Table Text"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="0" w:line="280" w:lineRule="auto"/></w:pPr><w:rPr><w:sz w:val="21"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Caption"><w:name w:val="Caption"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="160" w:after="0"/></w:pPr><w:rPr><w:color w:val="666666"/><w:sz w:val="18"/></w:rPr></w:style></w:styles>`;

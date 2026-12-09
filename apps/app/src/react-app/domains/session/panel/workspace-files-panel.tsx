@@ -100,6 +100,8 @@ function WorkspaceFilesPanelContent({
     queryFn: ({ signal }) => client!.searchContents(workspaceId!, "files", searchQuery, signal),
     enabled: Boolean(searchable && active && client && workspaceId && searchQuery),
     staleTime: 15_000,
+    // Files are prepared in the background; ask again until none are left.
+    refetchInterval: query => (query.state.data?.preparing ? 1500 : false),
   });
 
 
@@ -306,7 +308,9 @@ function WorkspaceFilesPanelContent({
                   </button>
                 </WorkspaceEntryMenu>;
               })}
-              {!search.data?.items.length && <PanelEmptyState icon={<Search />} title={t("project_browser.no_matches")} description={t("project_browser.try_search")} />}
+              {!search.data?.items.length && (search.data?.preparing
+                ? <p role="status" className="p-3 text-sm text-muted-foreground">{t("content_search.preparing", { count: search.data.preparing })}</p>
+                : <PanelEmptyState icon={<Search />} title={t("project_browser.no_matches")} description={t("project_browser.try_search")} />)}
               {(search.data?.limited || search.data?.skipped || search.data?.preparing || search.data?.incomplete) ? <p role="status" className="p-3 text-xs text-muted-foreground">{t("project_browser.partial_search")}</p> : null}
             </>}
           </div> : isLoading ? (
