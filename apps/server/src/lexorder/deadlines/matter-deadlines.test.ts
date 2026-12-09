@@ -73,7 +73,7 @@ async function fixture() {
     requireApproval: async () => { throw new Error("Built-in deadline calculation requires no new approval"); },
     listSessions: async () => [], getSession: async () => null,
   });
-  async function request(method: "GET" | "POST" | "PUT" | "PATCH", path: string, data?: unknown) {
+  async function request(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, data?: unknown) {
     const url = new URL(path, "http://127.0.0.1");
     const route = matchRoute(routes, method, url.pathname);
     if (!route) throw new Error("Missing route " + method + " " + path);
@@ -347,4 +347,19 @@ test("imported floating DE deadlines and explicit ICS clocks keep their proper z
   const updated = await imported(f.de.id, ical("synthetic-floating", "DUE:20261211T090000"), { revisions: { [old.uid]: old.revision } });
   expect(updated?.id).toBe(old.id);
   expect(updated?.timeZone).toBe("Europe/Berlin");
+});
+
+test("D-02: repeating a calculation replaces its pending candidate, which can be deleted until it is registered", async () => {
+  const f = await fixture();
+  const path = `/lexorder/workspace/${f.cn.id}/deadline`;
+  const first = DateCandidateSchema.parse((await f.request("POST", `${path}/calculate`, cnFacts)).candidate);
+  const second = DateCandidateSchema.parse((await f.request("POST", `${path}/calculate`, cnFacts)).candidate);
+  expect(second.id).toBe(first.id);
+  expect(second.calculationId).not.toBe(first.calculationId);
+  const other = DateCandidateSchema.parse((await f.request("POST", `${path}/calculate`, { ...cnFacts, triggerDate: "2026-09-11" })).candidate);
+  expect((await f.request("GET", `${path}/candidates`)).candidates).toHaveLength(2);
+  await f.request("DELETE", `${path}/candidates/${other.id}`);
+  expect((await f.request("GET", `${path}/candidates`)).candidates).toMatchObject([{ id: first.id }]);
+  await f.request("POST", `${path}/candidates/${first.id}/register`);
+  await expect(f.request("DELETE", `${path}/candidates/${first.id}`)).rejects.toMatchObject({ status: 409, code: "lexorder_deadline_already_registered" });
 });
