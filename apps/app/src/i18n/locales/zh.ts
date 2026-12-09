@@ -176,7 +176,7 @@ export default {
   "lexorder.deadline.manual_date": "起算日期",
   "lexorder.deadline.manual_service": "送达方式",
   "lexorder.deadline.manual_electronic_date": "填写按送达凭证确定的有效送达日期。",
-  "lexorder.deadline.manual_electronic_consent": "当事人已确认同意电子送达",
+  "lexorder.deadline.manual_electronic_consent": "起算日期已按电子送达凭证核实（信息到达受送达人系统之日）",
   "lexorder.missing_forum.message": "这个案件还没有设置法院地",
   "lexorder.missing_forum.apply": "设为{region}",
   "lexorder.missing_forum.failed": "未能设置法院地，请重试。",

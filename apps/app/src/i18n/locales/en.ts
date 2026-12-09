@@ -173,7 +173,7 @@ export default {
   "lexorder.deadline.manual_date": "Trigger date",
   "lexorder.deadline.manual_service": "Service method",
   "lexorder.deadline.manual_electronic_date": "Enter the effective service date established by the service receipt.",
-  "lexorder.deadline.manual_electronic_consent": "The party has agreed to electronic service",
+  "lexorder.deadline.manual_electronic_consent": "The trigger date is confirmed from the electronic service receipt (the day the message reached the recipient's system)",
   "lexorder.missing_forum.message": "This matter has no forum yet",
   "lexorder.missing_forum.apply": "Set to {region}",
   "lexorder.missing_forum.failed": "Could not set the forum. Try again.",

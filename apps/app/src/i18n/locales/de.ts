@@ -120,7 +120,7 @@ const de = {
   "lexorder.jurisdiction_profile.kind.documentStyles": "Document styles",
   "lexorder.jurisdiction_profile.kind.homeStarters": "Home starter cards",
   "lexorder.jurisdiction_profile.kind.projectEntries": "Project entries",
-  "lexorder.deadline.manual_electronic_consent": "The party has agreed to electronic service",
+  "lexorder.deadline.manual_electronic_consent": "Das auslösende Datum ist anhand des elektronischen Zustellnachweises bestätigt (Tag des Eingangs im System des Empfängers)",
   "lexorder.common_region.add_template": "Vorlage für Zivil- und Handelssachen auf dem chinesischen Festland hinzufügen und wählen",
   "lexorder.default_jurisdiction": "Häufige Bearbeitungsregion",
   "lexorder.default_jurisdiction_description": "Legt den vorgeschlagenen Materialumfang außerhalb einer Akte fest.",
