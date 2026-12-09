@@ -44,3 +44,7 @@
 3. 准备内容并登记 ID：期限规则写进 `deadline-rules.ts` 或法域资源目录，再把技能名加到 `deadlineSkills`；审阅问题集放进 `review-packs/` 后加到 `reviewPacks`；技能在 `content-applicability.ts` 标出适用法域后加到 `skills`；检索来源写进 `research-sources/` 后加到 `researchSources`。
 4. 需要新建案件默认模板时，先在项目模板目录提供该模板，再写 `matterTemplate`。
 5. 用户手册：在 `docs/user-guide/` 和 `docs/user-guide-zh/` 说明该法域可用的内容和缺口，运行 `pnpm docs:generate` 与 `pnpm docs:check`。
+
+## 常用办案地区按成员保存
+
+本机所有者的常用办案地区仍存在 `personal-preferences/<配置名>/local-owner.json`。远程连接的成员按请求头 `X-LegalWork-Client-Id` 各存一份（`member-<ID 的哈希>.json`）；桌面应用在用应用凭证连接远程服务器时，自动发送一个本机生成并保存的 ID。没有这个请求头时按机构默认，再按 `cn-mainland`。成员键是客户端自报的，只用来区分地区偏好，不作为安全边界。
