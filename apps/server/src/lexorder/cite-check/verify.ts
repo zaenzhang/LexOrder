@@ -33,7 +33,7 @@ function libraryError(message: string): ApiError {
 
 export async function loadCiteCheckLibrary(directory?: string | readonly string[]): Promise<CiteCheckLibrary> {
   const roots = typeof directory === "string" ? [directory] : directory ?? jurisdictionProvider.resources(
-    await jurisdictionProvider.forSelection(["cn-mainland"]), "statutes").map(item => item.path);
+    await jurisdictionProvider.forSelection([], true), "statutes").map(item => item.path);
   const catalog = await loadStatuteCatalog(roots);
   const byName = new Map<string, IndexEntry[]>();
   const names = new Set<string>();

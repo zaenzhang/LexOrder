@@ -1,3 +1,4 @@
+import { MAINLAND_JURISDICTION } from "../mainland.js";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DOMParser, type Element } from "@xmldom/xmldom";
@@ -39,7 +40,7 @@ function jsPattern(pattern: string): string {
 }
 
 export async function loadCitationGrammar(directory?: string) {
-  const root = directory ?? jurisdictionProvider.resourcePath(await jurisdictionProvider.forSelection(["cn-mainland"]), "profile");
+  const root = directory ?? jurisdictionProvider.resourcePath(await jurisdictionProvider.forSelection([MAINLAND_JURISDICTION]), "profile");
   const [citationText, docketText] = await Promise.all([
     readFile(join(root, "citation.toml"), "utf8"), readFile(join(root, "case-number.toml"), "utf8"),
   ]);

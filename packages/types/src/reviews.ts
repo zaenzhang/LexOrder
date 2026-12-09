@@ -167,7 +167,7 @@ export const ReviewLibraryEntrySchema = z.object({
   kind: ReviewLibraryKindSchema.optional(),
   id: z.string(), version: z.number().int().positive(), name: z.string().trim().min(1).max(180),
   description: z.string().max(1500).default(""), tags: z.array(z.string().max(60)).max(12).default([]),
-  language: z.enum(["en", "de"]), source: z.enum(["builtin", "firm", "personal", "bundled"]),
+  language: z.enum(["en", "de", "zh-Hans"]), source: z.enum(["builtin", "firm", "personal", "bundled"]),
   applicability: ContentApplicabilitySchema.optional(),
   applicabilityStatement: z.string().max(2000).optional(),
   /** Read-only catalog originals must be explicitly installed before use. */

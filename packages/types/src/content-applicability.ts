@@ -1,14 +1,12 @@
 import { z } from "zod";
 import { JURISDICTION_OPTIONS, jurisdictionCodesFromTags, normalizeJurisdictionCode } from "./lexorder-multi-jurisdiction.js";
+import { LEGAL_JURISDICTION_CODES } from "./lexorder-jurisdictions.generated.js";
 
 /** Content declarations describe the instructions, never the case's governing law. */
-export const CONTENT_JURISDICTION_OPTIONS = [
-  ...JURISDICTION_OPTIONS.map(option => ({ value: option.value, label: option.value === "cn-hk" ? "中国香港" : option.label })),
-  { value: "AT", label: "奥地利" },
-  { value: "INT", label: "国际法" },
-  { value: "INT-ECHR", label: "欧洲人权公约" },
-];
-const knownCodes = new Set(CONTENT_JURISDICTION_OPTIONS.map(option => option.value));
+export const CONTENT_JURISDICTION_OPTIONS = JURISDICTION_OPTIONS.map(option => ({
+  value: option.value, label: option.value === "cn-hk" ? "中国香港" : option.label,
+}));
+const knownCodes: ReadonlySet<string> = new Set(LEGAL_JURISDICTION_CODES);
 const CodeSchema = z.string().transform(normalizeJurisdictionCode)
   .refine(code => knownCodes.has(code), "Unknown content jurisdiction");
 export const ContentApplicabilitySchema = z.discriminatedUnion("kind", [

@@ -1,3 +1,4 @@
+import { MAINLAND_JURISDICTION } from "../mainland.js";
 import type { CalendarItem, DeadlineCalculation } from "@legalwork/types/calendar";
 import { DEADLINE_RULE_VERSION, DEADLINE_SKILLS, DeadlineInputSchema } from "../../calendar/deadline-rules.js";
 import { calculateWithSkill, reviewedDeadlineCodeHash } from "../../calendar/skills.js";
@@ -24,7 +25,7 @@ export async function calculateMatterCnDeadline(
   const input = CnDeadlineRequestSchema.parse(raw);
   return withDeadlineMatter(workspace, async () => {
     const snapshot = await readDeadlineMatterSnapshot(workspace, source);
-    assertDeadlineMatterApplies(snapshot, "cn-mainland");
+    assertDeadlineMatterApplies(snapshot, MAINLAND_JURISDICTION);
     await requireSelectedDeadlineSkill(snapshot.forum, "cn-civil-deadlines");
     assertSmsDeadlineFacts(snapshot, input.ruleId);
     const record = snapshot.serviceRecord;
@@ -74,7 +75,7 @@ export function matterDeadlineReceiptReviewer(workspace: DeadlineMatter, readSna
       const rule = resources.rules.find(item => item.id === ruleId);
       if (!rule) throw new ApiError(409, "lexorder_deadline_review_required", "原期限规则已不可用，请核对后选择现有规则重新计算。");
       if (receipt.matterSnapshot) {
-        assertDeadlineMatterApplies(receipt.matterSnapshot, "cn-mainland");
+        assertDeadlineMatterApplies(receipt.matterSnapshot, MAINLAND_JURISDICTION);
         assertCnDeadlineProcedure(receipt.matterSnapshot, rule.id, rule.parameters?.institutionalCalendar !== undefined);
       }
       return;

@@ -1,3 +1,4 @@
+import { MAINLAND_JURISDICTION } from "../lexorder/mainland.js";
 import { describeLegalContext } from "../lexorder/jurisdiction-map.js";
 import { MultiJurisdictionCiteCheckReportSchema as CiteCheckReportSchema } from "@legalwork/types/lexorder-multi-cite-check";
 import {
@@ -148,7 +149,7 @@ export default Plugin.define({
           const result = await request("GET", await casePath(context) + "/legal-context", undefined, context);
           if (!result.ok) return null;
           const { context: legal } = LegalContextViewSchema.parse(result.referenceData);
-          const message = describeLegalContext(legal) + (legal.forum === "cn-mainland"
+          const message = describeLegalContext(legal) + (legal.forum === MAINLAND_JURISDICTION
             ? "\n内地程序期限沿用 lexorder_deadline_rules 和 lexorder_deadline_calculate；先核对触发事实，依法院地规则处理，不能从实体准据法自动推算。"
             : "\n未配置的期限规则由律师核对；不要从界面语言推断法域。");
           const forum = legal.forumDetails;

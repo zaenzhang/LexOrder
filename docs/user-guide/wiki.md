@@ -74,3 +74,5 @@ Wiki settings can share with the firm or selected members when the firm's servic
 Joining or updating a shared wiki downloads several files at once. Each file is verified before it is saved, and edits you make while downloads are running are preserved.
 
 Use [Dashboards and reports](dashboards.md) for views of wiki properties. Source pages remain the place to correct underlying facts.
+
+Legal research wiki setup accepts the interface’s preferred content language. The shipped starter pages currently exist in English and German. A Chinese request therefore selects the English starter and records the actual English language in its pages and research structure. Existing wiki language is retained.

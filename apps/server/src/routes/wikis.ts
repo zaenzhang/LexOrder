@@ -46,7 +46,7 @@ const sharingSchema = z.object({ access: z.enum(["org", "members"]), memberIds: 
 const createSchema = z.object({
   name: z.string().trim().min(1).max(200), root: z.string().trim().min(1).max(4096).optional(),
   template: z.enum(["firm", "blank", "legal-research"]).optional(), sharing: sharingSchema.optional(), attach: z.boolean().optional(),
-  language: z.enum(["en", "de"]).optional(),
+  language: z.enum(["en", "de", "zh-Hans"]).optional(),
   country: z.string().refine(value => value === "OTHER" || legalResearchCountries.includes(value)).optional(),
 }).strict();
 const updateSchema = z.object({
@@ -113,8 +113,8 @@ export function registerWikiRoutes(options: Options): WikiStore {
   addRoute(routes, "POST", "/wikis/legal-research/ensure", "host-token", async ctx => {
     requireClientScope(ctx, "owner");
     ensureWritable(config);
-    const input = z.object({ language: z.enum(["en", "de"]), country: z.string().refine(value => value === "OTHER" || legalResearchCountries.includes(value)).optional() }).strict().safeParse(await readJsonBodyLimited(ctx.request, 1024));
-    if (!input.success) throw new ApiError(400, "invalid_wiki_language", "Choose English or German for the research wiki.");
+    const input = z.object({ language: z.enum(["en", "de", "zh-Hans"]), country: z.string().refine(value => value === "OTHER" || legalResearchCountries.includes(value)).optional() }).strict().safeParse(await readJsonBodyLimited(ctx.request, 1024));
+    if (!input.success) throw new ApiError(400, "invalid_wiki_language", "Choose a supported research wiki language.");
     const result = await store.ensureLegalResearch(input.data.language, input.data.country);
     if (result.created) options.onWorkspacesChanged?.();
     if ((result.created || result.updated) && result.wiki) change(result.wiki.id);

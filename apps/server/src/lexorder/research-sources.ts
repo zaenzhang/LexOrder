@@ -1,3 +1,4 @@
+import { MAINLAND_JURISDICTION } from "./mainland.js";
 import { z } from "zod";
 import { ApiError } from "../errors.js";
 import { readJson } from "./json-store.js";
@@ -27,7 +28,7 @@ const source = z.object({
 const registry = z.object({
   schemaVersion: z.literal(1),
   version: z.string().regex(/^\d+\.\d+\.\d+$/),
-  jurisdiction: z.literal("cn-mainland"),
+  jurisdiction: z.literal(MAINLAND_JURISDICTION),
   jurisdictionProfileVersion: z.string().min(1),
   verifiedOn: z.iso.date(),
   status: z.literal("draft"),
@@ -56,7 +57,7 @@ export async function readLexorderResearchSources(
 ): Promise<LexorderResearchSourceRegistry> {
   let catalog: LexorderResearchSourceRegistry;
   try {
-    const file = path ?? jurisdictionProvider.resourcePath(await jurisdictionProvider.forSelection(["cn-mainland"]), "researchSources");
+    const file = path ?? jurisdictionProvider.resourcePath(await jurisdictionProvider.forSelection([MAINLAND_JURISDICTION]), "researchSources");
     catalog = registry.parse(await readJson(file));
   } catch {
     throw new ApiError(500, "lexorder_research_sources", "随包国内检索来源登记表无法读取。");

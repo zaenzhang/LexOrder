@@ -27,7 +27,12 @@ export class ReviewLibrary {
     try { return await readJson(await this.path(), z.array(ReviewLibraryEntrySchema)); }
     catch (error) { if (missing(error)) return []; throw error; }
   }
-  async list(language: "en" | "de") { return [...builtinReviewLibrary(language), ...await bundledReviewLibrary(), ...await this.firm(), ...await this.personal()]; }
+  async list(language: ReviewLibraryEntry["language"]) {
+    // Upstream originals currently have English/German versions only. Keep
+    // each original's real language alongside the available Chinese packs.
+    const builtin = builtinReviewLibrary(language === "zh-Hans" ? "en" : language);
+    return [...builtin, ...await bundledReviewLibrary(), ...await this.firm(), ...await this.personal()];
+  }
   /** The firm's prompt sets (firm-hub.ts): its own, like the built-in ones, customized only as a copy. */
   private async firm(): Promise<ReviewLibraryEntry[]> {
     return (await firmHubPromptSets(this.config)).flatMap(({ id, version, payload }) => {

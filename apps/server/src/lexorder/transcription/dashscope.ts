@@ -1,3 +1,4 @@
+import { MAINLAND_JURISDICTION } from "../mainland.js";
 import type { CnTranscriptionChunk, CnTranscriptionResult } from "@legalwork/types/lexorder-transcription";
 import { ApiError } from "../../errors.js";
 
@@ -20,9 +21,9 @@ export function dashscopeEndpoint(baseURL: string): URL {
   return url;
 }
 
-export function dashscopeRegion(hostname: string): "cn-mainland" | "unknown" {
+export function dashscopeRegion(hostname: string): typeof MAINLAND_JURISDICTION | "unknown" {
   return hostname === "dashscope.aliyuncs.com" || /^[a-z0-9-]+\.cn-beijing\.maas\.aliyuncs\.com$/i.test(hostname)
-    ? "cn-mainland" : "unknown";
+    ? MAINLAND_JURISDICTION : "unknown";
 }
 
 /** Validate the actual sample count instead of trusting a client duration claim. */
