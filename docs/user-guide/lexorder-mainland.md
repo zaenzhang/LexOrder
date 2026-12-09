@@ -11,7 +11,7 @@ The legal resource and document pickers use the actual bundled catalogs, support
 | Entry | Operation | Detailed Chinese guide |
 | --- | --- | --- |
 | Project → 办案工具 → jurisdiction badge / case details | Set the forum, governing law, parties, court, cause, region and received date. Review existing deadline candidates after a forum change. | [Case context](01-jurisdiction.md) |
-| Project chat → deadline calculation; Project Home → deadline candidates | Ask the assistant to calculate a candidate, inspect its rule and date basis, and register it in Calendar. Imported mainland calendars use China time when no explicit timezone is provided. | [Deadlines](03-deadlines.md) |
+| Project chat → deadline calculation; Project Home → deadline candidates | Open **Organize court SMS → Deadline candidates → Calculate deadline**, or ask the assistant to calculate a candidate; inspect its rule and date basis, then register it in Calendar. Imported mainland calendars use China time when no explicit timezone is provided. | [Deadlines](03-deadlines.md) |
 | Project → 办案工具 → 起草法律文书 | Choose a mainland template, fill fields, and generate a draft. The assistant's drafting/restyling tools use the same service and attach the required generated-content mark. | [Drafting and marks](05-drafting.md) |
 | Project → 办案工具 → 受理机关; case details → 程序类型 | Record a commercial or labor arbitration matter, select or enter its institution and rules, and use the matching draft templates. | [Arbitration](18-arbitration.md) |
 | Project → 办案工具 → 整理证据目录 | Save an ordered material list and generate matching Word/PDF documents. | [Evidence catalog](evidence-catalog.md) |

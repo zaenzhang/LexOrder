@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, RefreshCw } from "lucide-react";
+import { Calculator, ChevronRight, RefreshCw } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import type { DateCandidate, DeadlineStep, RegisteredDeadline } from "@legalwork/types/lexorder-dates";
 import type { LegalContextView } from "@legalwork/types/lexorder-legal-context";
@@ -20,6 +20,7 @@ import { getLegalContext } from "../legal-context-client";
 import { MatterFactsButton } from "../matter/matter-facts-form";
 import { p6Text } from "../p6-ui";
 import { caseDeadlineQuery, deadlineLegalContextKey, getDeadlineRules, recalculateDeadlineCandidate, registerDeadlineCandidate } from "./deadline-client";
+import { ManualDeadlineForm } from "./manual-deadline-form";
 
 type CaseProps = { client: LegalworkServerClient; workspaceId: string };
 type OpenSms = (input: { workspaceId: string; smsId: string }) => void;
@@ -182,6 +183,8 @@ function DeadlineRow({ title, due, candidate, calculation, review, action, child
 
 export function DeadlineCandidatesPanel({ client, workspaceId, active, onOpenSms }: CaseProps & { active: boolean; onOpenSms?: OpenSms }) {
   const queryClient = useQueryClient();
+  const manualId = useId();
+  const [manualOpen, setManualOpen] = useState(false);
   const refreshCalendar = useCalendarRefresh();
   const contextKey = deadlineLegalContextKey(client, workspaceId);
   const query = useQuery({ ...caseDeadlineQuery(client, workspaceId), refetchInterval: active ? 60_000 : false });
@@ -200,11 +203,17 @@ export function DeadlineCandidatesPanel({ client, workspaceId, active, onOpenSms
   return <section aria-label={t("lexorder.deadline.title")} aria-busy={query.isPending || context.isPending}>
     <Surface className="overflow-hidden border-border/60 shadow-none">
       <SectionHeading className="items-center border-b border-border/50 px-4 py-3" title={t("lexorder.deadline.title")} action={
-        <Button type="button" variant="ghost" size="icon-sm" disabled={query.isFetching}
-          onClick={() => { void query.refetch(); }} aria-label={t("common.refresh")} title={t("common.refresh")}>
-          <RefreshCw aria-hidden />
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button type="button" variant="outline" size="sm" aria-expanded={manualOpen} aria-controls={manualId} onClick={() => setManualOpen(open => !open)}>
+            <Calculator aria-hidden />{t("lexorder.deadline.manual_calculate")}
+          </Button>
+          <Button type="button" variant="ghost" size="icon-sm" disabled={query.isFetching}
+            onClick={() => { void query.refetch(); }} aria-label={t("common.refresh")} title={t("common.refresh")}>
+            <RefreshCw aria-hidden />
+          </Button>
+        </div>
       } />
+      {manualOpen && <ManualDeadlineForm client={client} workspaceId={workspaceId} active={active} id={manualId} onClose={() => setManualOpen(false)} />}
       {context.isError && <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
         <p role="alert" className="text-sm text-destructive">{t("lexorder.deadline.context_failed")}</p>
         <Button type="button" variant="outline" size="sm" disabled={context.isFetching}
