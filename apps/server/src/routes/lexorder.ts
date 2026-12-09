@@ -1,5 +1,6 @@
 import { CitationDocumentSessionInputSchema, createCitationDocumentSession } from "../lexorder/cite-check/document-session.js";
 import { registerStatuteSourceRoutes } from "../lexorder/statute-sources/routes.js";
+import { registerCaseLibraryRoutes } from "../lexorder/case-library/routes.js";
 import { registerLexorderEngineRoutes } from "../lexorder/engine/routes.js";
 import { registerLexorderResourceCatalogRoutes } from "../lexorder/resource-catalog-routes.js";
 import { jurisdictionProvider } from "../lexorder/jurisdiction-provider.js";
@@ -491,6 +492,7 @@ export function registerLexorderRoutes(options: RouteOptions) {
     return jsonResponse(await writeModelSource(config, await input(ctx, ModelSourceSchema)));
   });
   registerStatuteSourceRoutes(routes, config);
+  registerCaseLibraryRoutes(routes, config);
   addRoute(routes, "GET", "/lexorder/statutes/settings", "host", async () => jsonResponse(await readStatuteSettings(config)));
   addRoute(routes, "PUT", "/lexorder/statutes/settings", "host", async ctx => {
     ensureWritable(config);
