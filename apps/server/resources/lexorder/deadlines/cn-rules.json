@@ -1569,6 +1569,29 @@
         "须有恶意或虚假仲裁损害其合法权益的证据，且相应执行标的尚未执行终结；并非对全部商事裁决开放的第三人上诉期。",
         "核对案外人身份、权益与标的对应关系及知悉执行措施日期；不套用被执行人的十五日或劳动仲裁救济。"
       ]
+    },
+    {
+      "id": "court-designated-period",
+      "name": "法院指定期限",
+      "status": "draft",
+      "amount": 1,
+      "unit": "day",
+      "trigger": "法院通知载明的起算日，通常为收到通知之日",
+      "basis": [
+        { "law": "中华人民共和国民事诉讼法", "article": "第八十五条", "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html" }
+      ],
+      "remindDays": [
+        3,
+        1
+      ],
+      "foreign": false,
+      "validFrom": null,
+      "validTo": null,
+      "parameters": { "designatedAmount": true },
+      "notes": [
+        "天数取自法院通知原文，用于举证期限、补正期限等人民法院指定的期间；法律规定的期间请选择对应规则。",
+        "请对照通知原文核对天数和起算日；通知另有截止日期的，以通知为准。"
+      ]
     }
   ]
 }

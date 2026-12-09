@@ -47,6 +47,7 @@ export type ManualDeadlineInput = {
   options: {
     serviceMethod: DeadlineServiceMethod;
     electronicServiceConfirmed?: boolean;
+    amount?: number;
   };
 };
 
@@ -63,6 +64,7 @@ export async function calculateDeadlineCandidate(client: LegalworkServerClient, 
 export async function getDeadlineRules(client: LegalworkServerClient, signal?: AbortSignal) {
   return z.object({ rules: z.array(z.object({
     id: z.string(), name: z.string(), trigger: z.string().optional(),
+    parameters: z.object({ designatedAmount: z.boolean().optional() }).optional(),
   })) }).parse(await client.lexorder("/deadline/rules", { signal }));
 }
 
