@@ -21,8 +21,6 @@ const PREVIOUS_CODE_HASHES = new Set([
 const resultSchema = z.object({ skill: z.string(), version: z.string(), rule: z.string(), input: DeadlineInputSchema,
   deadlineDay: z.iso.date(), cutoff: z.iso.datetime(), timeZone: z.string(), trace: z.array(z.string()), sources: z.array(z.string()) });
 let installing: Promise<void> | null = null;
-/** Skills this process wrote on a first installation, so jurisdiction alignment may treat them as its own. */
-export const freshlyInstalledDeadlineSkills = new Set<string>();
 export function reviewedDeadlineCodeHash(hash: string): boolean {
   return hash === DEADLINE_CODE_HASH || DEADLINE_RULE_VERSION === "2026.10.04.1" && PREVIOUS_CODE_HASHES.has(hash);
 }
@@ -53,7 +51,6 @@ export function ensureDeadlineSkills() {
       const instructions = deadlineSkillInstructions(skill);
       await writeFile(join(dir, "calculate.mjs"), DEADLINE_CODE, { flag: "wx" });
       await writeFile(join(dir, "SKILL.md"), instructions, { flag: "wx" });
-      freshlyInstalledDeadlineSkills.add(skill.name);
     }
     await writeFile(stamp, DEADLINE_RULE_VERSION);
   })().catch(error => { installing = null; throw error; });

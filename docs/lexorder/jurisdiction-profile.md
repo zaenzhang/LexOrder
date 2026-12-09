@@ -37,6 +37,16 @@
 
 新增功能读取法域时应调用这个入口，不要在各处重复“案件 → 个人 → 机构 → 内地”的判断。
 
+## 按法域安装和隐藏（jurisdiction-activation）
+
+`apps/server/src/lexorder/jurisdiction-activation.ts` 让技能目录和律迹审阅问题集跟随本机桌面用户的生效法域。本机用户保存常用办案地区成功后、以及服务启动时，各对齐一次；失败只记日志，原因存进状态文件，设置页显示，不影响保存。
+
+- 档案 `practice.deadlineSkills`、`practice.skills` 列出的技能，技能目录里没有就从随包资源安装（DE/EW/US 期限技能按上游生成方式写入）。审阅问题集走现有导入路径。
+- 其他法域且记为 `auto-enabled` 的技能，整个文件夹移到设置目录的 `hidden-skills/`；审阅问题集不删除，只在 `GET /reviews/library` 中过滤。
+- 状态记在 `lexorderSettingsPath` 下的 `jurisdiction-activation.json`：`auto-enabled` / `auto-hidden` / `user-enabled` / `user-hidden`。只有 `auto-*` 会被对齐改动。
+- 没有记录的已安装技能，若内容与随包原件（或上游生成方式的产物）逐文件完全一致，视为自动安装，记为 `auto-enabled`；有任何差异的仍是用户的，不动。没有记录的审阅问题集一律不动。
+- 自动安装的技能被删除记 `user-hidden`，被修改或被手动装回记 `user-enabled`；设置页的“显示 / 隐藏”（`PUT /lexorder/jurisdiction-activation`，仅本机桌面）写 `user-*`。
+
 ## 新增一个法域要做什么
 
 1. 在 `packages/types` 的法域清单（`lexorder-jurisdictions.generated.ts` 的来源）登记法域代码和显示名，界面文案加 `lexorder.jurisdiction.<代码>`（zh、en、de）。
