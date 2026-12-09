@@ -16,6 +16,7 @@ import { CaseToolWorkspaceMotion } from "./case-tool-workspace-motion";
 
 const ChronologyPanel = lazy(() => import("./chronology/chronology-panel").then(module => ({ default: module.ChronologyPanel })));
 const ChronologyManager = lazy(() => import("./chronology/chronology-manager").then(module => ({ default: module.ChronologyManager })));
+const CitationDocumentEntry = lazy(() => import("./cite-check/document-entry").then(module => ({ default: module.CiteCheckDocumentEntry })));
 const CiteCheckPanel = lazy(() => import("./cite-check/cite-check-panel").then(module => ({ default: module.CiteCheckPanel })));
 const CiteCheckWorkbench = lazy(() => import("./cite-check/workbench").then(module => ({ default: module.CiteCheckWorkbench })));
 const FilePicker = lazy(() => import("./chronology/chronology-file-picker").then(module => ({ default: module.ChronologyFilePicker })));
@@ -31,6 +32,8 @@ function CitationWorkspace({ action, active, onOpenFile, navigate }: { action: A
   const [mode, setMode] = useState(initialMode);
   const [visited, setVisited] = useState<string[]>([initialMode]);
   const reportsVisited = useRef(Boolean(action.scope.document));
+  const visible = useRef(active);
+  useLayoutEffect(() => { visible.current = active; return () => { visible.current = false; }; }, [active]);
   const [picker, setPicker] = useState(false);
   const [reading, setReading] = useState(false);
   const [error, setError] = useState<string>();
@@ -53,7 +56,13 @@ function CitationWorkspace({ action, active, onOpenFile, navigate }: { action: A
     }).catch(failure => { if (!abort.signal.aborted) setError(failure instanceof Error ? failure.message : t("Could not read workbench history.", "未能读取工作台历史。", "Der Prüfplatzverlauf konnte nicht gelesen werden.")); });
     return () => abort.abort();
   }, [client.baseUrl, client.credentialScope, workspaceId, sessionId, action.scope.reportId]);
-  if (!sessionId) return null;
+  if (!sessionId) return <Suspense fallback={<p role="status">{t("Loading tool…", "正在载入工具…", "Werkzeug wird geladen…")}</p>}>
+    <CitationDocumentEntry action={action} active={active} onReady={result => {
+      updateCaseToolEntry(action.id, current => ({ ...current, scope: { ...current.scope, sessionId: result.sessionId, reportId: result.reportId, document: undefined } }));
+      const current = useCaseTools.getState().entries.find(entry => entry.id === action.id);
+      if (current && !current.blocked && useCaseTools.getState().active?.id === action.id && visible.current) navigate(caseToolRoute("cite", current.scope), { replace: true });
+    }} />
+  </Suspense>;
   const selectMode = (value: string) => {
     if (value === "reports") reportsVisited.current = true;
     setMode(value);

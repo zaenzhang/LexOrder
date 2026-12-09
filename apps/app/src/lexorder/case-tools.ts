@@ -114,6 +114,7 @@ export function resumableCaseTool(request: CaseToolRequest, scope: CaseToolScope
   const exact = request.intent === "route" || hasExplicitCaseToolTarget(request.context);
   return useCaseTools.getState().entries.slice().reverse().find(entry => entry.tool === request.tool && !entry.blocked
     && sameCaseToolScope(entry.scope, scope)
+    && (request.tool !== "cite" || scope.sessionId || !entry.scope.sessionId)
     && (exact ? sameCaseToolTarget(entry.scope, scope) && (request.intent === "route" || entry.scope.smsText === scope.smsText)
       : (!scope.sessionId || entry.scope.sessionId === scope.sessionId) && (request.tool !== "chronology"
         || (!entry.scope.chronologyViewId && !entry.scope.chronologyShow && !entry.scope.chronologyEventId))));

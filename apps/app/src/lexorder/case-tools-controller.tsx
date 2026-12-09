@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -10,12 +11,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { caseToolRoute, caseToolRouteInput, caseToolTitle, isBoundCaseToolContext, isCaseToolWorkspace, openCaseTool, readCaseToolDocument, requestCaseTool, requestCaseToolFile, restoreCaseToolFocus, resumableCaseTool, sameCaseToolTarget, setActiveCaseTool, updateCaseToolEntry, useCaseTools, type CaseToolContext, type CaseToolRequest, type CaseToolScope } from "./case-tools";
+import { caseToolRoute, caseToolRouteInput, caseToolTitle, isBoundCaseToolContext, isCaseToolWorkspace, openCaseTool, readCaseToolDocument, requestCaseTool, requestCaseToolFile, restoreCaseToolFocus, sameCaseToolTarget, setActiveCaseTool, updateCaseToolEntry, useCaseTools, type CaseToolContext, type CaseToolRequest, type CaseToolScope } from "./case-tools";
 
 export const OPEN_TRIAL_PRACTICE_EVENT = "lexorder:open-trial-practice";
 type Props = {
   workspaces: RouteWorkspace[]; baseUrl: string; token: string; hostToken?: string;
-  onCreateSession: (projectId: string) => Promise<string | void>;
   onAskSmsAssistant: (input: { sourceId: string; rawText: string; workspaceId: string }) => void;
 };
 export function resolveCaseToolWorkspace(context: CaseToolContext, props: Pick<Props, "workspaces" | "baseUrl" | "token" | "hostToken">) {
@@ -43,14 +43,12 @@ function Preparation({ request, ...props }: Props & { request: CaseToolRequest }
   const mismatched = bound && !initial;
   const reportBound = Boolean(request.context.reportId);
   const [projectId, setProjectId] = useState(initial?.id ?? "");
-  const [busy, setBusy] = useState(false);
   const [reading, setReading] = useState(false);
   const preparing = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const workspace = props.workspaces.find(value => value.id === projectId);
   const endpoint = useMemo(() => workspace ? resolveWorkspaceEndpoint(workspace, props) : null, [workspace, props.baseUrl, props.token, props.hostToken]);
-  const resumed = endpoint && initial ? resumableCaseTool(request, { ...request.context, projectId: initial.id, workspaceId: endpoint.workspaceId, client: endpoint.client }) : undefined;
-  const autoSession = request.context.sessionId ?? resumed?.scope.sessionId;
+  const autoSession = request.context.sessionId;
   const [sessionId, setSessionId] = useState(autoSession ?? "");
   const sessions = useQuery({
     queryKey: ["case-tool-sessions", endpoint?.client.baseUrl, endpoint?.client.credentialScope, endpoint?.workspaceId],
@@ -85,45 +83,39 @@ function Preparation({ request, ...props }: Props & { request: CaseToolRequest }
   };
   useEffect(() => {
     if (!initial || !endpoint) return;
-    if (request.tool !== "cite") void ready(request.context.sessionId);
+    if (request.tool !== "cite" || (!autoSession && !reportBound)) void ready(request.context.sessionId);
     else if (autoSession && sessions.data?.items.some(session => session.id === autoSession)) void ready(autoSession);
   }, [request.id, endpoint, sessions.data, autoSession]);
   const close = () => { if (useCaseTools.getState().request?.id !== request.id) return; useCaseTools.setState({ request: null }); navigate(request.origin.href); restoreCaseToolFocus(request.origin); };
   const needsSelection = !initial || !endpoint || mismatched || error !== null || (request.tool === "cite" &&
-    (!autoSession || sessions.isError || (sessions.isSuccess && !sessions.data.items.some(session => session.id === autoSession))));
+    ((reportBound && !autoSession) || (autoSession && (sessions.isError || (sessions.isSuccess && !sessions.data.items.some(session => session.id === autoSession))))));
   // Automatic handoffs still pass through ready; they do not need a modal's focus and portal lifecycle.
   if (!needsSelection) return reading ? <p role="status" className="text-sm text-muted-foreground">正在读取本案保存版本…</p> : null;
   return <Dialog open onOpenChange={open => { if (!open) close(); }}>
     <DialogContent finalFocus={false} className="sm:max-w-lg">
-      <DialogHeader><DialogTitle>{request.tool === "cite" ? "选择本案核引会话" : "选择办理案件"}</DialogTitle>
-        <DialogDescription>结果保存在所选案件。核引报告还需要一个真实的本案会话。</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>{request.tool === "cite" && autoSession ? t("lexorder.cite_entry.resume") : "选择办理案件"}</DialogTitle>
+        <DialogDescription>{t("lexorder.cite_entry.case_description")}</DialogDescription></DialogHeader>
       <Label htmlFor="case-tool-project">案件</Label>
       <Select value={projectId} items={props.workspaces.map(value => ({ value: value.id, label: value.displayNameResolved }))}
-        onValueChange={value => { if (!bound) { setProjectId(value ?? ""); setSessionId(""); setError(null); } }} disabled={busy || bound}>
+        onValueChange={value => { if (!bound) { setProjectId(value ?? ""); setSessionId(""); setError(null); } }} disabled={reading || bound}>
         <SelectTrigger id="case-tool-project"><SelectValue placeholder="选择目标案件" /></SelectTrigger>
         <SelectContent>{props.workspaces.map(value => <SelectItem key={value.id} value={value.id}>{value.displayNameResolved}</SelectItem>)}</SelectContent>
       </Select>
       {mismatched && <p role="alert" className="text-sm text-destructive">原案件或连接已变化。文件、报告和事项仍属于原案，请返回原位置重新发起。</p>}
-      {request.tool === "cite" && endpoint && !mismatched && <>
+      {request.tool === "cite" && endpoint && !mismatched && <details className="space-y-2" open={reportBound || undefined}><summary className="cursor-pointer text-sm">{t("lexorder.cite_entry.resume")}</summary>
         <Label htmlFor="case-tool-session">本案会话</Label>
-        <Select value={sessionId} items={(sessions.data?.items ?? []).map(session => ({ value: session.id, label: getDisplaySessionTitle(session.title) }))} onValueChange={value => setSessionId(value ?? "")} disabled={busy || sessions.isFetching || reportBound}>
+        <Select value={sessionId} items={(sessions.data?.items ?? []).map(session => ({ value: session.id, label: getDisplaySessionTitle(session.title) }))} onValueChange={value => setSessionId(value ?? "")} disabled={reading || sessions.isFetching || reportBound}>
           <SelectTrigger id="case-tool-session"><SelectValue placeholder="选择保存报告的会话" /></SelectTrigger>
           <SelectContent>{sessions.data?.items.map(session => <SelectItem key={session.id} value={session.id}>{getDisplaySessionTitle(session.title)}</SelectItem>)}</SelectContent>
         </Select>
         {sessions.isError && <p role="alert" className="text-sm text-destructive">无法读取本案会话。<Button variant="link" onClick={() => void sessions.refetch()}>重试</Button></p>}
         {reportBound && sessions.isSuccess && !sessions.data.items.some(session => session.id === request.context.sessionId) && <p role="alert" className="text-sm text-destructive">原报告所属会话当前不可用，请返回原记录核对。</p>}
-        {!reportBound && <Button type="button" variant="outline" disabled={busy} onClick={async () => {
-          setBusy(true); setError(null);
-          try { const id = await props.onCreateSession(projectId); if (id) await ready(id); else setError("会话尚未建立，请稍后重试。"); }
-          catch (failure) { setError(failure instanceof Error ? failure.message : "未能创建本案会话。"); }
-          finally { setBusy(false); }
-        }}>{busy ? "正在创建…" : "新建本案会话"}</Button>}
-      </>}
+      </details>}
       {!props.workspaces.length && <p role="status">请先创建并连接一个案件，再打开办案工具。</p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {reading && <p role="status" className="text-sm text-muted-foreground">正在读取本案保存版本…</p>}
       <div className="flex justify-end gap-2"><Button variant="outline" onClick={close}>返回</Button>
-        <Button disabled={mismatched || !endpoint || busy || reading || (request.tool === "cite" && !sessions.data?.items.some(session => session.id === sessionId))} onClick={() => void ready(request.tool === "cite" ? sessionId : request.context.sessionId)}>继续</Button></div>
+        <Button disabled={mismatched || !endpoint || reading || (request.tool === "cite" && (reportBound || Boolean(sessionId)) && !sessions.data?.items.some(session => session.id === sessionId))} onClick={() => void ready(request.tool === "cite" ? sessionId || undefined : request.context.sessionId)}>继续</Button></div>
     </DialogContent>
   </Dialog>;
 }

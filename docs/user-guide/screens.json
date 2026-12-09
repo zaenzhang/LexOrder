@@ -84,6 +84,11 @@
       "source": "apps/app/src/lexorder/cite-check/cite-check-panel.tsx"
     },
     {
+      "id": "lexorder-cite-document-entry",
+      "guide": "case-tools.md",
+      "source": "apps/app/src/lexorder/cite-check/document-entry.tsx"
+    },
+    {
       "id": "lexorder-cite-workbench",
       "guide": "lexorder-mainland.md",
       "source": "apps/app/src/lexorder/cite-check/workbench.tsx"

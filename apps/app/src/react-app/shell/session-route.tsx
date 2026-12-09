@@ -2697,7 +2697,7 @@ export function SessionRoute() {
       onOpenSession={navigateToWorkspaceSession}
     >
     <CaseToolsController workspaces={projectPickerWorkspaces.filter(workspace => workspace.preset !== "wiki" && workspace.preset !== "main-assistant")} baseUrl={baseUrl} token={token} hostToken={hostToken ?? undefined}
-      onCreateSession={handleCreateChatInWorkspace} onAskSmsAssistant={input => void askSmsAssistant(input)} />
+      onAskSmsAssistant={input => void askSmsAssistant(input)} />
     {practiceEndpoint && <TrialPractice client={practiceEndpoint.client} workspaceId={practiceEndpoint.workspaceId} open
       onOpenChange={open => { if (!open) setPracticeProjectId(null); }} onStartStep={startPracticeStep} onOpenResult={openPracticeResult} />}
     {opencodeClient && selectedWorkspaceEndpoint && opencodeBaseUrl && selectedWorkspaceServerToken ? (
