@@ -235,7 +235,7 @@ for (const ruleId of ["civil-judgment-appeal-15d", "civil-appeal-defense-15d", "
       expect(confirmed.details.basis).toContainEqual(expect.objectContaining({ article: "第一百七十四条第一款" }));
     }
     expect(confirmed.details.steps).toContainEqual({
-      label: "电子送达生效日", date: input.triggerDate, note: "使用调用方按适用规定或送达凭证确认的日期",
+      label: "电子送达生效日", date: input.triggerDate, note: "使用你按适用规定或送达凭证确认的日期",
     });
     expect(recorded).toHaveLength(1);
   });
