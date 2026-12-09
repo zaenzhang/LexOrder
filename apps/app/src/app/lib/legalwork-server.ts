@@ -1772,7 +1772,13 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
   };
 
   return {
-    lexorder: <T = unknown>(path: string, options: { method?: "GET" | "POST" | "PUT"; body?: unknown; signal?: AbortSignal; timeoutMs?: number } = {}) =>
+    importStatuteFiles: async (files: File[]) => {
+      const form = new FormData();
+      for (const file of files.filter(file => /\.(?:md|zip)$/iu.test(file.name))) form.append(file.webkitRelativePath ? "files:" + file.webkitRelativePath : "file", file, file.name);
+      const result = await requestMultipartRaw(baseUrl, "/lexorder/statutes/sources/lawrefbook/import", { token, hostToken, body: form, timeoutMs: 0 });
+      if (!result.ok) throw new LegalworkServerError(result.status, "statute_import", result.text);
+    },
+    lexorder: <T = unknown>(path: string, options: { method?: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown; signal?: AbortSignal; timeoutMs?: number } = {}) =>
       requestJson<T>(baseUrl, "/lexorder" + path, {
         token,
         hostToken,

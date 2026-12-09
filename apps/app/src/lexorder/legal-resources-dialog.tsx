@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useSearchParams } from "react-router-dom";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ export function LegalResourcesDialog({ client, entry, workspaceId }: {
         <ResearchSourcesSection client={client} workspaceId={workspaceId} />
         <details className="space-y-4 rounded-lg border p-4">
           <summary className="cursor-pointer text-sm font-medium">法规库高级设置</summary>
-          <p className="mt-3 text-sm text-muted-foreground">外部目录仅用于单条法规查询和短引文核对。案件普通核引和核引工作屏继续使用随包版本库。</p>
+          <p className="mt-3 text-sm text-muted-foreground">{t("lexorder.statutes_source_usage")}</p>
           <StatuteLibrarySection client={client} />
         </details>
       </div>}

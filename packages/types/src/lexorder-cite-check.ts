@@ -93,6 +93,8 @@ const verification = z.object({
     status: validity,
     asOfStatus: validity,
     draft: z.boolean().optional(),
+    sourceKind: z.enum(["bundled", "community", "verified"]).optional(),
+    sourceCommit: z.string().optional(),
   }).optional(),
   relevance: z.literal("待律师判断"),
   notes: z.array(z.string()),

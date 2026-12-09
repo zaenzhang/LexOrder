@@ -1,3 +1,4 @@
+import { StatuteSourceBadge } from "../../statute-source-badge";
 import { ct } from "./copy";
 // Directly ported from archive/codex/tauri-archive-20261126 desktop/Lexorder-Goose-Desktop/lexorder/workbench/features/casework/cite-check-sources.tsx; host imports adapted.
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
@@ -109,6 +110,7 @@ function SourceCard({ group, marks, materials, canEdit, targeted, onRead, onOpen
   return <li ref={card} {...surfaceMotionItem(motionIndex)} tabIndex={targeted ? -1 : undefined} data-cite-source-target={targeted || undefined}
     className="cite-source-card data-[cite-source-target]:bg-accent data-[cite-source-target]:shadow-[inset_2px_0_var(--ring)]">
     <h3>{group.label}</h3>
+    {[...new Set(group.citations.flatMap(row => row.statuteSourceKind ? [row.statuteSourceKind] : []))].map(kind => <StatuteSourceBadge key={kind} kind={kind} />)}
     <div className="cite-source-meta">
       <div aria-label={t("Citation locations", "文书引用位置")} className="cite-source-references">
         {placed.length ? (showAllPlaces ? placed : placed.slice(0, 12)).map(({ row, location }) => <button className="cite-source-reference" type="button" key={row.id}

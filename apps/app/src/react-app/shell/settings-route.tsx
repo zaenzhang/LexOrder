@@ -1,3 +1,4 @@
+import { StatuteLibrarySection } from "@/lexorder/statute-library-section";
 import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { SystemOneSettingsSection } from "../domains/settings/pages/systemone-view";
 import { TabularReviewSettingsView } from "../domains/settings/pages/tabular-review-view";
@@ -226,6 +227,7 @@ function parseSettingsPath(pathname: string): {
     case "permissions":
     case "safety":
     case "shell":
+    case "statutes":
     case "advanced":
     case "appearance":
     case "environment":
@@ -2140,6 +2142,8 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
             })}
           />
         );
+      case "statutes":
+        return settingsClient ? <StatuteLibrarySection client={settingsClient} /> : null;
       case "shell":
         return <ShellCustomizationView
           client={legalworkClient ?? legalworkServerSnapshot.legalworkServerClient}
