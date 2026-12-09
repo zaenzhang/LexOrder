@@ -1,6 +1,6 @@
 import { afterAll, afterEach, expect, spyOn, test } from "bun:test";
 import { Window } from "happy-dom";
-import { DateCandidateSchema, type CaseDates, type DateCandidate } from "@legalwork/types/lexorder-dates";
+import { DateCandidateSchema, RegisteredDeadlineSchema, type CaseDates, type DateCandidate } from "@legalwork/types/lexorder-dates";
 import type { LegalContextView } from "@legalwork/types/lexorder-legal-context";
 import { MatterFactsSchema } from "@legalwork/types/lexorder-matter";
 
@@ -27,6 +27,7 @@ const deadlineApi = await import("../src/lexorder/deadlines/deadline-client");
 const legalApi = await import("../src/lexorder/legal-context-client");
 const { personalLegalPreferenceKey } = await import("../src/lexorder/personal-preferences-client");
 const { DeadlineCandidatesPanel } = await import("../src/lexorder/deadlines/deadline-candidates-panel");
+const { DocumentPane } = await import("../src/react-app/domains/session/panel/document-pane");
 const nativeQuery = deadlineApi.caseDeadlineQuery;
 
 const cases = { a: "synthetic-case-a", b: "synthetic-case-b" };
@@ -70,14 +71,14 @@ async function setup(first = candidate(), twoCases = false) {
   const saveFacts = spyOn(legalApi, "putMatterFacts").mockResolvedValue(facts);
   const fetch = spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ courts: { courts: [] }, causes: { causes: [] }, regions: { regions: [] } }));
   const cache = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
-  const host = document.createElement("div"); document.body.append(host);
-  const root = createRoot(host);
+  const host = document.createElement("div"), rootHost = document.createElement("div"); document.body.append(rootHost, host);
+  const root = createRoot(rootHost);
   const smsRequests: { workspaceId: string; smsId: string }[] = [];
-  const render = async () => { await act(async () => { root.render(<QueryClientProvider client={cache}><div data-case="a"><DeadlineCandidatesPanel client={client} workspaceId={cases.a} active={false} onOpenSms={input => smsRequests.push(input)} /></div>{twoCases && <div data-case="b"><DeadlineCandidatesPanel client={client} workspaceId={cases.b} active={false} onOpenSms={input => smsRequests.push(input)} /></div>}</QueryClientProvider>); await settle(); }); await act(async () => { await settle(); }); };
-  disposals.push(async () => { await act(async () => { root.unmount(); await settle(); }); cache.clear(); for (const mocked of [query, contextRead, rules, recalculate, register, readFacts, saveFacts, fetch]) mocked.mockRestore(); host.remove(); });
+  const render = async (active = true) => { await act(async () => { root.render(<QueryClientProvider client={cache}><DocumentPane destination={active ? host : null}><div data-case="a"><DeadlineCandidatesPanel client={client} workspaceId={cases.a} active={active} onOpenSms={input => smsRequests.push(input)} /></div>{twoCases && <div data-case="b"><DeadlineCandidatesPanel client={client} workspaceId={cases.b} active={active} onOpenSms={input => smsRequests.push(input)} /></div>}</DocumentPane><button data-other-page>Other tool</button></QueryClientProvider>); await settle(); }); await act(async () => { await settle(); }); };
+  disposals.push(async () => { await act(async () => { root.unmount(); await settle(); }); cache.clear(); for (const mocked of [query, contextRead, rules, recalculate, register, readFacts, saveFacts, fetch]) mocked.mockRestore(); host.remove(); rootHost.remove(); });
   await render();
   const area = (key = "a") => { const found = host.querySelector<HTMLElement>(`[data-case="${key}"]`); if (!found) throw new Error("Missing case " + key); return found; };
-  return { values, cache, client, recalculate, register, rules, saveFacts, render, area, smsRequests,
+  return { values, cache, client, recalculate, register, rules, saveFacts, render, area, smsRequests, rootHost,
     async change(key: keyof typeof cases, value: DateCandidate) { values.set(cases[key], { candidates: [value], registered: [] }); await act(async () => { cache.setQueryData(nativeQuery(client, cases[key]).queryKey, values.get(cases[key])); await settle(); }); },
     async click(label: string, parent: ParentNode = area()) { await act(async () => { button(label, parent).click(); await settle(); }); },
   };
@@ -143,4 +144,77 @@ test("SMS-sourced candidates lead back to the original SMS review rather than th
   expect(api.smsRequests).toEqual([{ workspaceId: cases.a, smsId: "b".repeat(64) }]);
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   expect(api.recalculate).not.toHaveBeenCalled();
+});
+
+test("hiding a deadline review closes its rule portal and preserves the unsubmitted trigger date", async () => {
+  const api = await setup(candidate("a", { reviewRequired: true, reviewReason: "需要核实本案事实。" }));
+  await api.click("核对并重新计算");
+  const area = api.area(), field = area.querySelector<HTMLInputElement>('input[type="date"]');
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  if (!field || !setter) throw new Error("Missing confirmed trigger date");
+  await act(async () => { setter.call(field, "2026-12-10"); field.dispatchEvent(new Event("input", { bubbles: true })); await settle(); });
+  const trigger = area.querySelector<HTMLButtonElement>('[role="combobox"]');
+  if (!trigger) throw new Error("Missing deadline rule selector");
+  await act(async () => { trigger.click(); await settle(); });
+  expect([...document.querySelectorAll('[role="listbox"]')].some(node => !node.closest('[hidden]'))).toBe(true);
+  await api.render(false);
+  const other = api.rootHost.querySelector<HTMLButtonElement>('[data-other-page]'); if (!other) throw new Error("Missing other tool");
+  other.focus();
+  expect([...document.querySelectorAll('[role="listbox"]')].some(node => !node.closest('[hidden]'))).toBe(false);
+  await act(async () => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await settle(); });
+  expect(document.activeElement === other).toBe(true);
+  await api.render();
+  expect([...document.querySelectorAll('[role="listbox"]')].some(node => !node.closest('[hidden]'))).toBe(false);
+  expect(document.activeElement === other).toBe(true);
+  expect(api.area().querySelector('input[type="date"]') === field).toBe(true); expect(field.value).toBe("2026-12-10");
+  expect(api.recalculate).not.toHaveBeenCalled(); expect(api.register).not.toHaveBeenCalled();
+});
+
+test("the deadline matter editor and its nested selectors stay inactive while hidden and retain all unsubmitted facts", async () => {
+  const api = await setup(candidate("a", { reviewRequired: true, reviewReason: "需要核实本案事实。" }));
+  await api.click("核对并重新计算"); await api.click("案件信息");
+  const dialog = document.querySelector<HTMLElement>('[role="dialog"]'); if (!dialog) throw new Error("Missing matter editor");
+  const label = [...dialog.querySelectorAll('label')].find(node => node.textContent === "案号");
+  const field = label?.querySelector<HTMLInputElement>('input'), setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  if (!field || !setter) throw new Error("Missing matter case number");
+  await act(async () => { setter.call(field, "（2026）合成待保存第99号"); field.dispatchEvent(new Event("input", { bubbles: true })); await settle(); });
+  await api.click("添加当事人", dialog);
+  const choices = [...dialog.querySelectorAll<HTMLButtonElement>('[role="combobox"]')];
+  expect(choices.length).toBe(4);
+  for (const trigger of choices) {
+    await act(async () => { trigger.click(); await settle(); });
+    expect([...document.querySelectorAll('[role="listbox"]')].some(node => !node.closest('[hidden]'))).toBe(true);
+    await api.render(false);
+    const other = api.rootHost.querySelector<HTMLButtonElement>('[data-other-page]'); if (!other) throw new Error("Missing other tool"); other.focus();
+    expect([...document.querySelectorAll('[role="dialog"], [role="listbox"]')].some(node => !node.closest('[hidden]'))).toBe(false);
+    await act(async () => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await settle(); });
+    expect(document.activeElement === other).toBe(true);
+    await api.render();
+    expect(document.querySelector('[role="dialog"]') === dialog).toBe(true);
+    expect([...document.querySelectorAll('[role="listbox"]')].some(node => !node.closest('[hidden]'))).toBe(false);
+    expect(field.value).toBe("（2026）合成待保存第99号");
+  }
+  expect(api.saveFacts).not.toHaveBeenCalled(); expect(api.recalculate).not.toHaveBeenCalled(); expect(api.register).not.toHaveBeenCalled();
+});
+
+test("Home-rhythm deadline cards retain their candidate editor and registered nodes when both collections reorder", async () => {
+  const first = candidate("a", { reviewRequired: true }), second = candidate("a", { id: "10000000-0000-4000-8000-000000000003", title: "另一合成期限" });
+  const registered = ["30000000-0000-4000-8000-000000000001", "30000000-0000-4000-8000-000000000002"].map((id, index) => RegisteredDeadlineSchema.parse({
+    kind: "registered-deadline", calendarItemId: id, title: "已登记合成期限" + index, date: "2026-12-20", timeZone: "Asia/Shanghai", revision: 1,
+    createdAt: "2026-12-08T09:00:00.000Z", calculatedAt: null, calculation: null, candidate: null,
+  }));
+  const api = await setup(first);
+  const data = { candidates: [first, second], registered };
+  await act(async () => { api.values.set(cases.a, data); api.cache.setQueryData(nativeQuery(api.client, cases.a).queryKey, data); await settle(); });
+  await api.click("核对并重新计算");
+  const lists = [...api.area().querySelectorAll<HTMLUListElement>('ul[data-surface-motion-group]')]; expect(lists.length).toBe(2);
+  const candidateList = lists[0], registeredList = lists[1]; if (!candidateList || !registeredList) throw new Error("Missing candidate or registered collection");
+  const candidateNodes = [...candidateList.children], registeredNodes = [...registeredList.children];
+  expect(candidateNodes.map(node => node.getAttribute('style'))).toEqual(["animation-delay: 0ms;", "animation-delay: 75ms;"]);
+  const date = candidateNodes[0]?.querySelector<HTMLInputElement>('input[type="date"]'); if (!date) throw new Error("Missing retained candidate editor"); date.focus();
+  const reordered = { candidates: [second, first], registered: [...registered].reverse() };
+  await act(async () => { api.values.set(cases.a, reordered); api.cache.setQueryData(nativeQuery(api.client, cases.a).queryKey, reordered); await settle(); });
+  expect(lists[0]?.children[1] === candidateNodes[0]).toBe(true); expect(lists[1]?.children[1] === registeredNodes[0]).toBe(true);
+  expect(lists[0]?.children[1]?.querySelector('input[type="date"]') === date).toBe(true); expect(document.activeElement === date).toBe(true);
+  expect(api.recalculate).not.toHaveBeenCalled(); expect(api.register).not.toHaveBeenCalled();
 });

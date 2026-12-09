@@ -44,20 +44,23 @@ function partyWithName(type: MatterParty["type"], role: MatterParty["role"], val
   return type === "person" ? { type, role, name: value } : { type, role, organizationName: value };
 }
 
-function PartyFields({ party, update, remove }: {
+function PartyFields({ party, update, remove, active }: {
   party: MatterParty;
   update: (party: MatterParty) => void;
   remove: () => void;
+  active: boolean;
 }) {
+  const [typeOpen, setTypeOpen] = useState(false), [roleOpen, setRoleOpen] = useState(false);
+  useEffect(() => { if (!active) { setTypeOpen(false); setRoleOpen(false); } }, [active]);
   const types = ["person", "organization"].map(value => ({ value, label: t("lexorder.party_type." + value) }));
   const roles = MatterPartyRoleSchema.options.map(value => ({ value, label: t("lexorder.party_role." + value) }));
   const nameLabel = t(party.type === "person" ? "lexorder.party_name" : "lexorder.organization_name");
   return <div className="grid gap-2 rounded-xl border p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)_minmax(0,1fr)_auto] sm:items-end">
-    <Select value={party.type} items={types} onValueChange={value => {
+    <Select value={party.type} items={types} open={active && typeOpen} onOpenChange={open => { if (active) setTypeOpen(open); }} onValueChange={value => {
       if (value === "person" || value === "organization") update(partyWithName(value, party.role, partyName(party)));
     }}>
       <SelectTrigger aria-label={t("lexorder.party_type")} className="w-full"><SelectValue /></SelectTrigger>
-      <SelectContent>
+      <SelectContent finalFocus={active ? undefined : false}>
         {types.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
       </SelectContent>
     </Select>
@@ -65,12 +68,12 @@ function PartyFields({ party, update, remove }: {
       <Input required maxLength={500} value={partyName(party)}
         onChange={event => update(partyWithName(party.type, party.role, event.target.value))} />
     </Label>
-    <Select value={party.role} items={roles} onValueChange={value => {
+    <Select value={party.role} items={roles} open={active && roleOpen} onOpenChange={open => { if (active) setRoleOpen(open); }} onValueChange={value => {
       const parsed = MatterPartyRoleSchema.safeParse(value);
       if (parsed.success) update({ ...party, role: parsed.data });
     }}>
       <SelectTrigger aria-label={t("lexorder.party_role")} className="w-full"><SelectValue /></SelectTrigger>
-      <SelectContent>
+      <SelectContent finalFocus={active ? undefined : false}>
         {roles.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
       </SelectContent>
     </Select>
@@ -79,10 +82,12 @@ function PartyFields({ party, update, remove }: {
   </div>;
 }
 
-function MatterFactsEditor({ initial, client, workspaceId, close }: CaseProps & { initial: MatterFacts; close: () => void }) {
+function MatterFactsEditor({ initial, client, workspaceId, close, active }: CaseProps & { initial: MatterFacts; close: () => void; active: boolean }) {
   const [values, setValues] = useState(initial);
   const lookupId = useId();
   const [region, setRegion] = useState("");
+  const [regionOpen, setRegionOpen] = useState(false);
+  useEffect(() => { if (!active) setRegionOpen(false); }, [active]);
   const [lookups, setLookups] = useState<DraftingLookups | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -125,7 +130,7 @@ function MatterFactsEditor({ initial, client, workspaceId, close }: CaseProps & 
   }}>
     <fieldset className="space-y-2" disabled={submit.isPending}>
       <legend className="text-sm font-medium">{t("lexorder.parties")}</legend>
-      {rows.map(({ key, party }) => <PartyFields key={key} party={party}
+      {rows.map(({ key, party }) => <PartyFields key={key} party={party} active={active}
         update={value => setRows(current => current.map(row => row.key === key ? { ...row, party: value } : row))}
         remove={() => setRows(current => current.filter(row => row.key !== key))} />)}
       <Button type="button" size="sm" variant="outline" onClick={addParty}><Plus />{t("lexorder.add_party")}</Button>
@@ -133,14 +138,15 @@ function MatterFactsEditor({ initial, client, workspaceId, close }: CaseProps & 
     <MatterProcedureFields
       value={values.procedureType}
       disabled={submit.isPending}
+      active={active}
       onChange={procedureType => setValues(current => ({ ...current, procedureType }))}
     />
     <div className="grid gap-4 sm:grid-cols-2">
       {lookups && <Label className="grid gap-2 sm:col-span-2">{t("lexorder.facts.court_region")}
-        <Select value={region || "all"} disabled={submit.isPending} onValueChange={value => setRegion(value && value !== "all" ? value : "")}
+        <Select value={region || "all"} disabled={submit.isPending} open={active && regionOpen} onOpenChange={open => { if (active) setRegionOpen(open); }} onValueChange={value => setRegion(value && value !== "all" ? value : "")}
           items={[{ value: "all", label: t("lexorder.facts.all_regions") }, ...lookups.regions.regions.map(item => ({ value: item.code, label: item.name }))]}>
           <SelectTrigger aria-label={t("lexorder.facts.court_region")} className="w-full"><SelectValue /></SelectTrigger>
-          <SelectContent>
+          <SelectContent finalFocus={active ? undefined : false}>
             <SelectItem value="all">{t("lexorder.facts.all_regions")}</SelectItem>
             {lookups.regions.regions.map(item => <SelectItem key={item.code} value={item.code}>{item.name}</SelectItem>)}
           </SelectContent>
@@ -165,7 +171,7 @@ function MatterFactsEditor({ initial, client, workspaceId, close }: CaseProps & 
   </form>;
 }
 
-function MatterFactsForm({ client, workspaceId, close }: CaseProps & { close: () => void }) {
+function MatterFactsForm({ client, workspaceId, close, active }: CaseProps & { close: () => void; active: boolean }) {
   const [facts, setFacts] = useState<MatterFacts | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -179,21 +185,21 @@ function MatterFactsForm({ client, workspaceId, close }: CaseProps & { close: ()
   }, [client, workspaceId]);
   if (failed) return <p role="alert" className="text-sm text-destructive">{t("lexorder.facts_load_error")}</p>;
   if (!facts) return <p role="status" className="text-sm text-muted-foreground">{t("common.loading")}</p>;
-  return <MatterFactsEditor initial={facts} client={client} workspaceId={workspaceId} close={close} />;
+  return <MatterFactsEditor initial={facts} client={client} workspaceId={workspaceId} close={close} active={active} />;
 }
 
-export function MatterFactsButton({ client, workspaceId }: CaseProps) {
+export function MatterFactsButton({ client, workspaceId, active = true }: CaseProps & { active?: boolean }) {
   const [open, setOpen] = useState(false);
-  return <Dialog open={open} onOpenChange={setOpen}>
+  return <Dialog open={active && open} onOpenChange={value => { if (active) setOpen(value); }}>
     <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0">
       <ClipboardList />{t("lexorder.facts")}
     </Button>} />
-    <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl">
+    <DialogContent keepMounted={open} finalFocus={active ? undefined : false} className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl">
       <DialogHeader>
         <DialogTitle>{t("lexorder.facts")}</DialogTitle>
         <DialogDescription>{t("lexorder.facts_description")}</DialogDescription>
       </DialogHeader>
-      {open && <MatterFactsForm key={client.baseUrl + "/" + workspaceId} client={client} workspaceId={workspaceId} close={() => setOpen(false)} />}
+      {open && <MatterFactsForm key={client.baseUrl + "/" + workspaceId} client={client} workspaceId={workspaceId} close={() => setOpen(false)} active={active} />}
     </DialogContent>
   </Dialog>;
 }

@@ -113,9 +113,9 @@ export function FactDetail({ event, revision, draft, changeDraft, sourceHashes, 
                 {"kind" in original.source && <p className="break-all">{original.source.transcript.path} · SHA-256: {original.source.transcript.sha256}</p>}
               </details>
               {editing && <details className="grid gap-3"><summary className="cursor-pointer text-sm">{t("Edit this source's interpretation", "编辑此来源的解读", "Einordnung dieser Quelle bearbeiten")}</summary>
-                <DateFields value={assertion.date} onChange={date => update({ date })} disabled={busy} />
-                <Choice label={cc("nature")} value={assertion.nature} options={ChronologyNatureSchema.options.map(value => ({ value, label: terms.nature[value] }))} onChange={value => update({ nature: ChronologyNatureSchema.parse(value) })} disabled={busy} />
-                <Choice label={cc("basis")} value={assertion.basis} options={ChronologyDateBasisSchema.options.map(value => ({ value, label: terms.basis[value] }))} onChange={value => update({ basis: ChronologyDateBasisSchema.parse(value) })} disabled={busy} />
+                <DateFields active={active} value={assertion.date} onChange={date => update({ date })} disabled={busy} />
+                <Choice active={active} label={cc("nature")} value={assertion.nature} options={ChronologyNatureSchema.options.map(value => ({ value, label: terms.nature[value] }))} onChange={value => update({ nature: ChronologyNatureSchema.parse(value) })} disabled={busy} />
+                <Choice active={active} label={cc("basis")} value={assertion.basis} options={ChronologyDateBasisSchema.options.map(value => ({ value, label: terms.basis[value] }))} onChange={value => update({ basis: ChronologyDateBasisSchema.parse(value) })} disabled={busy} />
                 <Label className="grid gap-1">{cc("note")}<Textarea value={assertion.note} maxLength={1000} disabled={busy} onChange={change => update({ note: change.target.value })} /></Label>
               </details>}
               </div>
@@ -135,8 +135,8 @@ export function FactDetail({ event, revision, draft, changeDraft, sourceHashes, 
           {editing && <div ref={editor} className="grid gap-3" data-slot="fact-drawer-editor" aria-label={t("Edit event", "编辑事件", "Ereignis bearbeiten")}>
             <Label className="grid gap-1">{cc("event")}<Textarea value={draft.event} maxLength={6000} disabled={busy}
               onChange={change => changeDraft(current => ({ ...current, event: change.target.value }))} /></Label>
-            <DateFields value={draft.date} onChange={date => changeDraft(current => ({ ...current, date }))} disabled={busy} />
-            <MetadataFields value={draft.metadata} onChange={metadata => changeDraft(current => ({ ...current, metadata }))} disabled={busy} />
+            <DateFields active={active} value={draft.date} onChange={date => changeDraft(current => ({ ...current, date }))} disabled={busy} />
+            <MetadataFields active={active} value={draft.metadata} onChange={metadata => changeDraft(current => ({ ...current, metadata }))} disabled={busy} />
           </div>}
           <Textarea className="fact-drawer-note" aria-label={cc("note")} placeholder={cc("note")} value={draft.note} maxLength={4000} disabled={busy}
             onChange={change => changeDraft(current => ({ ...current, note: change.target.value }))} />

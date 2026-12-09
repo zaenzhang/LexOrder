@@ -172,12 +172,12 @@ test("hiding the SMS workspace cancels only the assistant handoff, retaining the
   await click("确认并打开助手", document.querySelector('[role="dialog"]') ?? document);
   expect(assign).toHaveBeenCalledTimes(1);
   await api.render(false);
-  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  expect([...document.querySelectorAll('[role="dialog"]')].some(node => !node.closest('[hidden]'))).toBe(false);
   const other = api.host.querySelector<HTMLButtonElement>("[data-other-page]"); if (!other) throw new Error("Missing other-page focus target");
   other.focus();
   records = [{ ...message, workspaceId: "synthetic-other-matter" }];
   await act(async () => { assignment.resolve({ messages: records }); await settle(); });
-  expect(requests).toEqual([]); expect(document.activeElement).toBe(other);
+  expect(requests).toEqual([]); expect(document.activeElement === other).toBe(true);
   await api.render(true);
   expect(field("法院短信原文", api.host)).toBe(raw); expect(raw.value).toBe("尚未提交的新短信。");
   expect(api.host.textContent).toContain("已归到案件"); expect(requests).toEqual([]);

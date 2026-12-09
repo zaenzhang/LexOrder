@@ -2,7 +2,7 @@ import { useMetadataPolling } from "@/react-app/infra/metadata-polling";
 import { useProjectItemDrag } from "../session/panel/panel-tab-destination";
 import { useRequestPanelTab } from "../session/panel/panel-tab-destination";
 import { reviewActionLabel, reviewModeLabel, reviewStatusLabel } from "./review-labels";
-import { useDeferredValue, useEffect, useState, type ReactNode } from "react";
+import { useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { workspaceSettingsRoute } from "../../shell/workspace-routes";
@@ -11,7 +11,8 @@ import type { ReviewCell, ReviewColumn, RunReview, SavedReview } from "@legalwor
 import { incompatibleJevQuestion, reviewRunAction, reviewRunningElsewhere } from "@legalwork/types/reviews";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { ReviewActiveScope, ReviewDropdownMenu as DropdownMenu, ReviewDropdownMenuContent as DropdownMenuContent } from "./review-active";
 import { ConfirmModal } from "@/react-app/design-system/modals/confirm-modal";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { currentLocale, t } from "@/i18n";
@@ -25,6 +26,8 @@ import { ReviewAddColumnButton } from "./review-add-column";
 import { ReviewFilterControls, emptyReviewFilters, reviewFilterQuery } from "./review-filters";
 import { ReviewGrid, ReviewCellDetail } from "./review-grid";
 import { ReviewError, ReviewStatus, reviewAnswer, reviewProbabilityRows, reviewKey } from "./review-ui";
+import { CaseToolWorkspaceMotion } from "@/lexorder/case-tool-workspace-motion";
+import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion";
 
 type DialogState = { type: "name" } | { type: "settings" | "library" } | { type: "column"; column?: ReviewColumn } | { type: "save"; columns: ReviewColumn[] } | null;
 function exportReview(review: SavedReview) {
@@ -37,12 +40,15 @@ function exportReview(review: SavedReview) {
   const url = URL.createObjectURL(new Blob(["\uFEFF", rows.map(row => row.map(csv).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a"); link.href = url; link.download = `${review.name.replace(/[/\\:*?"<>|]/g, "-")}.csv`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export function ProjectReviews({ client, workspaceId, projectName, onOpenSession, reviewId: tabReviewId, overview, onClose, onTitleChange, renderOpenInWorkspace, localNavigation = false }: {
+export function ProjectReviews({ client, workspaceId, projectName, onOpenSession, reviewId: tabReviewId, overview, onClose, onTitleChange, renderOpenInWorkspace, localNavigation = false, active = true }: {
   client: LegalworkServerClient; workspaceId: string; projectName: string; onOpenSession: (sessionId: string) => void;
   localNavigation?: boolean;
+  active?: boolean;
   renderOpenInWorkspace?: (review: Pick<SavedReview, "id" | "name"> | null, disabled: boolean) => ReactNode;
   reviewId?: string; overview?: boolean; onClose?: () => void; onTitleChange?: (title: string) => void;
 }) {
+  const activeRef = useRef(active);
+  activeRef.current = active;
   const requestPanelTab = useRequestPanelTab();
   const navigate = useNavigate();
   const drag = useProjectItemDrag();
@@ -88,13 +94,14 @@ export function ProjectReviews({ client, workspaceId, projectName, onOpenSession
     return result;
   }, onSuccess: result => {
     queryClient.setQueryData(["review-session", workspaceId, reviewId], { sessionId: result.sessionId });
-    onOpenSession(result.sessionId);
+    if (activeRef.current) onOpenSession(result.sessionId);
   } });
   const running = review?.status === "running";
   // A colleague's computer runs it (a synced project): this one watches.
   const elsewhere = review ? reviewRunningElsewhere(review) : false;
   const runnable = review?.columns.some(column => review.settings.mode !== "jev" || !incompatibleJevQuestion(column));
   const openReview = (id?: string) => {
+    if (!activeRef.current) return;
     if (id) {
       const label = listing.data?.reviews.find(review => review.id === id)?.name ?? t("projects.tab_review");
       if (overview || tabReviewId) { requestPanelTab({ id: `review:${id}`, type: "review", reviewId: id, label }); return; }
@@ -146,7 +153,7 @@ export function ProjectReviews({ client, workspaceId, projectName, onOpenSession
   const busy = !!running || change.isPending || intake.busy || remove.isPending;
   const error = intake.error || (reviewId ? detail.error : listing.error) || change.error || discussion.error || remove.error || rows.error;
   const pickedDocuments = selectedDocuments.filter(id => review?.documents.some(document => document.id === id));
-  return <ReviewFileDropTarget disabled={busy || !!dialog || !!removeTarget || (!!reviewId && !review)} onFiles={sources => void intake.add(sources)} className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background">
+  return <ReviewActiveScope active={active}><ReviewFileDropTarget disabled={!active || busy || !!dialog || !!removeTarget || (!!reviewId && !review)} onFiles={sources => { if (activeRef.current) void intake.add(sources); }} className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background">
     {renderOpenInWorkspace?.(reviewId ? review ?? null : null, !!reviewId && !review)}
     <div className={tabReviewId ? "flex h-full min-h-0 flex-col p-3" : "lw-project-page-content flex h-full min-h-0 flex-col pb-8"}>
     <header className={tabReviewId ? "shrink-0 pb-3" : "lw-project-page-top shrink-0 pb-4"}>
@@ -168,8 +175,9 @@ export function ProjectReviews({ client, workspaceId, projectName, onOpenSession
         </>}</div>
       </div>
     </header>
+    <CaseToolWorkspaceMotion active={active} fill className="flex min-h-0 flex-1 flex-col">
     {(intake.progress || error) && <div className="space-y-3 pb-4">{intake.progress && <p role="status" className="text-sm text-muted-foreground">{intake.progress}</p>}<ReviewError error={error} /></div>}
-    {!reviewId ? <div className="min-h-0 flex-1 overflow-auto">{listing.isPending ? <p className="py-8 text-muted-foreground">{t("review.loading")}</p> : !listing.data?.reviews.length ? <div className="mx-auto flex max-w-md flex-col items-center py-20 text-center"><div className="mb-5 rounded-2xl border bg-muted/20 p-4"><TableProperties className="size-7 text-muted-foreground" strokeWidth={1.4} /></div><h2 className="text-lg font-medium tracking-tight">{t("review.empty")}</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t("review.empty_body")}</p><Button className="mt-6" disabled={intake.busy} onClick={() => setDialog({ type: "name" })}><Plus className="size-4" />{t("review.new")}</Button></div> : <div className="overflow-hidden rounded-2xl border"><Table><TableHeader><TableRow className="bg-muted/20 hover:bg-muted/20"><TableHead className="pl-5">{t("review.name")}</TableHead><TableHead>{t("review.documents")}</TableHead><TableHead>{t("review.results")}</TableHead><TableHead>{t("review.updated")}</TableHead><TableHead /></TableRow></TableHeader><TableBody>{listing.data.reviews.map(item => <TableRow key={item.id} draggable={Boolean(drag) && !intake.busy} onDragStart={event => drag?.(event.dataTransfer, { type: "review", id: `review:${item.id}`, reviewId: item.id, label: item.name })} className="cursor-pointer" onClick={() => { if (!intake.busy) openReview(item.id); }}><TableCell className="py-4 pl-5"><button className="flex items-center gap-3 text-left font-medium" onClick={event => { event.stopPropagation(); if (!intake.busy) openReview(item.id); }}><TableProperties className="size-4 text-muted-foreground" />{item.name}</button></TableCell><TableCell className="text-muted-foreground">{item.documents}</TableCell><TableCell><ReviewStatus status={item.status} /></TableCell><TableCell className="text-xs text-muted-foreground">{new Date(item.updatedAt).toLocaleDateString(currentLocale())}</TableCell><TableCell className="pr-5"><div className="flex items-center justify-end gap-2"><Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-destructive" aria-label={t("review.delete_named", { name: item.name })} title={t(item.status === "running" ? "review.stop_to_delete" : "review.delete")} disabled={busy || item.status === "running"} onClick={event => { event.stopPropagation(); remove.reset(); setRemoveTarget(item); }}><Trash2 className="size-4" /></Button><ArrowUpRight className="size-4 text-muted-foreground" /></div></TableCell></TableRow>)}</TableBody></Table></div>}</div> : review && <>
+    {!reviewId ? <div {...surfaceMotionGroup} className="min-h-0 flex-1 overflow-auto">{listing.isPending ? <p className="py-8 text-muted-foreground">{t("review.loading")}</p> : !listing.data?.reviews.length ? <div className="mx-auto flex max-w-md flex-col items-center py-20 text-center"><div className="mb-5 rounded-2xl border bg-muted/20 p-4"><TableProperties className="size-7 text-muted-foreground" strokeWidth={1.4} /></div><h2 className="text-lg font-medium tracking-tight">{t("review.empty")}</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t("review.empty_body")}</p><Button className="mt-6" disabled={intake.busy} onClick={() => setDialog({ type: "name" })}><Plus className="size-4" />{t("review.new")}</Button></div> : <div className="overflow-hidden rounded-2xl border"><Table><TableHeader><TableRow className="bg-muted/20 hover:bg-muted/20"><TableHead className="pl-5">{t("review.name")}</TableHead><TableHead>{t("review.documents")}</TableHead><TableHead>{t("review.results")}</TableHead><TableHead>{t("review.updated")}</TableHead><TableHead /></TableRow></TableHeader><TableBody>{listing.data.reviews.map((item, index) => <TableRow {...surfaceMotionItem(index)} key={item.id} draggable={Boolean(drag) && !intake.busy} onDragStart={event => drag?.(event.dataTransfer, { type: "review", id: `review:${item.id}`, reviewId: item.id, label: item.name })} className="cursor-pointer" onClick={() => { if (!intake.busy) openReview(item.id); }}><TableCell className="py-4 pl-5"><button className="flex items-center gap-3 text-left font-medium" onClick={event => { event.stopPropagation(); if (!intake.busy) openReview(item.id); }}><TableProperties className="size-4 text-muted-foreground" />{item.name}</button></TableCell><TableCell className="text-muted-foreground">{item.documents}</TableCell><TableCell><ReviewStatus status={item.status} /></TableCell><TableCell className="text-xs text-muted-foreground">{new Date(item.updatedAt).toLocaleDateString(currentLocale())}</TableCell><TableCell className="pr-5"><div className="flex items-center justify-end gap-2"><Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-destructive" aria-label={t("review.delete_named", { name: item.name })} title={t(item.status === "running" ? "review.stop_to_delete" : "review.delete")} disabled={busy || item.status === "running"} onClick={event => { event.stopPropagation(); remove.reset(); setRemoveTarget(item); }}><Trash2 className="size-4" /></Button><ArrowUpRight className="size-4 text-muted-foreground" /></div></TableCell></TableRow>)}</TableBody></Table></div>}</div> : review && <>
       <div className="flex flex-wrap items-center gap-2 pb-3">
         <ReviewFilterControls review={review} value={filters} onChange={setFilters} />
         {pickedDocuments.length > 0 ? <div className="flex items-center gap-1"><span className="px-2 text-xs text-muted-foreground">{t("review.selected_count", { count: pickedDocuments.length })}</span><Button variant="ghost" size="sm" className="h-8 text-xs" disabled={busy || !runnable} onClick={() => change.mutate({ type: "run", options: { documentIds: pickedDocuments, rerun: true } })}><RotateCcw className="size-3.5" />{t("review.rerun_selected")}</Button><Button variant="ghost" size="sm" className="h-8 text-xs" disabled={busy} onClick={() => change.mutate({ type: "files", files: review.documents.filter(document => !pickedDocuments.includes(document.id)).map(document => document.path) })}><Trash2 className="size-3.5" />{t("review.remove")}</Button><Button variant="ghost" size="icon-sm" aria-label={t("review.clear_selection")} onClick={() => setSelectedDocuments([])}><X className="size-3.5" /></Button></div> : <div className="flex items-center gap-2 text-xs text-muted-foreground"><ReviewStatus status={review.status} /><span className="hidden xl:inline">{t("review.progress", { done, total: review.cells.length })}</span>{running && <span role="status">{t("review.processing_progress", { preparing: review.documents.filter(document => document.status === "preparing").length, running: review.cells.filter(cell => cell.status === "running").length, queued: review.cells.filter(cell => cell.status === "queued").length })}</span>}</div>}
@@ -181,13 +189,14 @@ export function ProjectReviews({ client, workspaceId, projectName, onOpenSession
       {running && <div className="h-0.5 shrink-0 bg-muted"><div className="h-full bg-foreground transition-[width] duration-[var(--lw-duration-fast)]" style={{ width: `${review.cells.length ? done / review.cells.length * 100 : 0}%` }} /></div>}
       {!!visibleReview?.documents.length && <div aria-busy={rows.isFetching} className="flex min-h-0 flex-1 overflow-hidden rounded-2xl border"><div className="min-h-0 min-w-0 flex-1 overflow-hidden"><ReviewGrid review={visibleReview} busy={busy} selected={activeCell} selectedDocuments={pickedDocuments} onSelectDocuments={setSelectedDocuments} onSelect={setSelected} onEdit={column => setDialog({ type: "column", column })} onSave={columns => setDialog({ type: "save", columns })} onColumns={columns => change.mutate({ type: "columns", columns })} onAdd={addColumn} /></div>{activeCell && <ReviewCellDetail key={`${activeCell.documentId}:${activeCell.columnKey}`} client={client} workspaceId={workspaceId} review={visibleReview} cell={activeCell} busy={busy} onNavigate={setSelected} onClose={() => setSelected(null)} onRerun={() => change.mutate({ type: "run", options: { documentIds: [activeCell.documentId], columnKeys: [activeCell.columnKey], rerun: true } })} />}</div>}
     </>}
+    </CaseToolWorkspaceMotion>
     </div>
 
-    <ConfirmModal open={!!removeTarget} title={t("review.delete_title")} message={t("review.delete_body", { name: removeTarget?.name ?? "" })} confirmLabel={t("review.delete")} cancelLabel={t("review.cancel")} variant="danger" onCancel={() => setRemoveTarget(null)} onConfirm={() => { const target = removeTarget; setRemoveTarget(null); if (target && !remove.isPending) remove.mutate(target); }} />
-    {dialog?.type === "name" && <ReviewNameDialog client={client} workspaceId={workspaceId} review={reviewId ? review : undefined} onClose={() => setDialog(null)} onSaved={value => { void refreshed(value); openReview(value.id); }} />}
-    {dialog?.type === "settings" && <ReviewSettingsDialog client={client} workspaceId={workspaceId} review={reviewId ? review : undefined} onClose={() => setDialog(null)} />}
-    {dialog?.type === "library" && <ReviewLibraryDialog client={client} workspaceId={workspaceId} review={reviewId ? review : undefined} onClose={() => setDialog(null)} onWrite={review ? () => setDialog({ type: "column" }) : undefined} />}
-    {dialog?.type === "column" && review && <ReviewColumnDialog client={client} workspaceId={workspaceId} review={review} column={dialog.column} onClose={() => setDialog(null)} />}
-    {dialog?.type === "save" && <SaveReviewPromptDialog client={client} workspaceId={workspaceId} columns={dialog.columns} onClose={() => setDialog(null)} />}
-  </ReviewFileDropTarget>;
+    <ConfirmModal open={active && !!removeTarget} keepMounted finalFocus={active ? undefined : false} title={t("review.delete_title")} message={t("review.delete_body", { name: removeTarget?.name ?? "" })} confirmLabel={t("review.delete")} cancelLabel={t("review.cancel")} variant="danger" onCancel={() => { if (activeRef.current) setRemoveTarget(null); }} onConfirm={() => { if (!activeRef.current) return; const target = removeTarget; setRemoveTarget(null); if (target && !remove.isPending) remove.mutate(target); }} />
+    {dialog?.type === "name" && <ReviewNameDialog active={active} client={client} workspaceId={workspaceId} review={reviewId ? review : undefined} onClose={() => setDialog(null)} onSaved={value => { void refreshed(value); openReview(value.id); }} />}
+    {dialog?.type === "settings" && <ReviewSettingsDialog active={active} client={client} workspaceId={workspaceId} review={reviewId ? review : undefined} onClose={() => setDialog(null)} />}
+    {dialog?.type === "library" && <ReviewLibraryDialog active={active} client={client} workspaceId={workspaceId} review={reviewId ? review : undefined} onClose={() => setDialog(null)} onWrite={review ? () => setDialog({ type: "column" }) : undefined} />}
+    {dialog?.type === "column" && review && <ReviewColumnDialog active={active} client={client} workspaceId={workspaceId} review={review} column={dialog.column} onClose={() => setDialog(null)} />}
+    {dialog?.type === "save" && <SaveReviewPromptDialog active={active} client={client} workspaceId={workspaceId} columns={dialog.columns} onClose={() => setDialog(null)} />}
+  </ReviewFileDropTarget></ReviewActiveScope>;
 }

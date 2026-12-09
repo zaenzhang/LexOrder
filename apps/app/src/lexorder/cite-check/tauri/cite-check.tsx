@@ -7,6 +7,7 @@ import { ChevronLeftIcon, ChevronRightIcon, InfoIcon, PanelLeftCloseIcon, PanelL
 import { Button } from "@/components/ui/button"
 import { GalleryButton, GallerySegments } from "@/lexorder/tauri-workbench/gallery-button"
 import { Input } from "@/components/ui/input"
+import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Sheet, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -215,6 +216,7 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
   const [activeHint, setActiveHint] = useState<Advisory["code"]>()
   const [lookOpen, setLookOpen] = useState(false)
   const [summaryOpen, setSummaryOpen] = useState(false)
+  useEffect(() => { if (!active) setSummaryOpen(false) }, [active])
   const [showFilters, setShowFilters] = useState(false)
   const [data, setData] = useState<CitationList>()
   const [materials, setMaterials] = useState<Material[]>([])
@@ -222,7 +224,7 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
   const [uploadStatus, setUploadStatus] = useState("")
   const uploadKey = useRef<{file: File; key: string} | null>(null)
   const manuscriptFile = useRef<HTMLInputElement>(null)
-  const [openMaterial, setOpenMaterial] = useState<Material>()
+  const [openMaterial, setOpenMaterial] = useState<{ material: Material; focusTargetId: string }>()
   const [detail, setDetail] = useState<CitationDetail>()
   const [editor, setEditor] = useState<"new" | "edit" | { bindingDocumentId: string | null }>()
   const [manuscript, setManuscript] = useState(initialReportId ?? "")
@@ -686,8 +688,8 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
             }} onMaterial={document => void extractManuscript(document)}
             onRetry={savedImport.current ? () => void readImportedDocument().catch(reason => setIntakeError(errorMessage(reason)))
               : uploadKey.current ? () => void uploadManuscript(uploadKey.current!.file) : undefined} />}
-          {history?.records.length ? <ul aria-label={t("Cite check history", "核引历史")} className="gallery-history-list mt-4 grid gap-2">
-            {history.records.map(({ document, citations, toReview, decided, unchecked, updatedAt }) => <li key={document.id}>
+          {history?.records.length ? <ul {...surfaceMotionGroup} aria-label={t("Cite check history", "核引历史")} className="gallery-history-list mt-4 grid gap-2">
+            {history.records.map(({ document, citations, toReview, decided, unchecked, updatedAt }, index) => <li key={document.id} {...surfaceMotionItem(index)}>
               <CaseHistoryRow title={document.name} disabled={busy} onOpen={() => void operate(() => openRegisteredDocument(document))}
                 subtitle={t(`Version ${document.version} · ${citations} ${citations === 1 ? "citation" : "citations"}`, `版本 ${document.version} · ${citations} 处引用`)}
                 progress={{ done: decided, total: toReview + decided }} updatedAt={updatedAt}
@@ -712,10 +714,10 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
                 {manuscriptResult.problems.length + manuscriptResult.index.diagnostics.length > 0 && t(" · Needs follow-up", " · 有项目待补查")}</summary>
               {[...manuscriptResult.problems, ...manuscriptResult.index.diagnostics.map(item => (item.page ? "第 " + item.page + " 页 · " : "") + item.detail)]
                 .map((line, i) => <p key={i}>{line}</p>)}
-              <ol aria-label={ct("文书识别出的引用")} className="grid max-h-72 gap-1 overflow-auto">{manuscriptResult.index.citations.map((cite, i) => {
+              <ol {...surfaceMotionGroup} aria-label={ct("文书识别出的引用")} className="grid max-h-72 gap-1 overflow-auto">{manuscriptResult.index.citations.map((cite, i) => {
                 const saved = savedByOccurrence.get(cite.id)
                 const locator = saved?.citationLocator && locatorField(saved.citationLocator)
-                return <li key={cite.id}>{i + 1}. {cite.displayText} · {citeLocation(cite, saved?.readingUnit)}{locator && (saved?.citationLocator.kind === "SECTION" || saved?.citationLocator.kind === "INHERITED") && " · " + ct(locator.label) + " " + locator.value} {saved
+                return <li key={cite.id} {...surfaceMotionItem(i)}>{i + 1}. {cite.displayText} · {citeLocation(cite, saved?.readingUnit)}{locator && (saved?.citationLocator.kind === "SECTION" || saved?.citationLocator.kind === "INHERITED") && " · " + ct(locator.label) + " " + locator.value} {saved
                   ? <button type="button" className="cite-external-link" onClick={() => void open(saved.id)}>{ct("查看核引")}</button>
                   : ct(" · 未登记")}</li>
               })}</ol>
@@ -754,7 +756,7 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
           </div>
           <TabsContent value="materials" className="pt-1">
             <CiteSources rows={scopedRows} marks={markById} materials={materials} canEdit={Boolean(data?.canWrite) && !busy} targetCitationId={targetCitationId}
-              onRead={setOpenMaterial} onOpen={id => { setTab("citations"); void open(id) }}
+              onRead={(material, focusTargetId) => setOpenMaterial({ material, focusTargetId })} onOpen={id => { setTab("citations"); void open(id) }}
               onBind={indexMode ? (rows, source, label) => setBinding({ rows, source, label }) : undefined}
               onEdit={(id, bindingDocumentId) => void operate(async () => {
                 const current = await readDetail(id)
@@ -798,9 +800,9 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
             <div aria-label={t("Citations", "引用条目")} className="cite-result-groups">
               {groups.map((group, index) => group.rows.length > 0 && <section key={index} className="cite-result-group">
                 {"label" in group && <h3 data-finding={"kind" in group ? group.kind : undefined}>{t(findingFilters.find(item => item.label === group.label)?.english ?? "Other registered citations", group.label)} <span>{group.rows.length}</span></h3>}
-                <ul>{group.rows.map(({ row, issue, hint }) => {
+                <ul {...surfaceMotionGroup}>{group.rows.map(({ row, issue, hint }, rowIndex) => {
                   const asWritten = citationAsWritten(row, markById.get(row.id)?.text)
-                  return <li key={row.id + (hint?.code ?? "")}>
+                  return <li key={row.id + (hint?.code ?? "")} {...surfaceMotionItem(rowIndex)}>
                   <button type="button" id={hint ? "cite-hint-" + row.id + hint.code : "cite-row-" + row.id}
                     disabled={busy || !row.authority} className="cite-result-row" title={asWritten}
                     aria-label={asWritten || ct("固定法源已撤回或无权读取")} aria-pressed={row.id === selectedId && (!hint || activeHint === hint.code)}
@@ -821,7 +823,7 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
               </section>)}
               {order !== "document" && hints.length > 0 && <details className="cite-result-group cite-record-disclosure" open={lookOpen} onToggle={event => setLookOpen(event.currentTarget.open)}>
                 <summary>{ct("值得留意") + " "}<span>{hints.length}</span></summary>
-                <ul>{hints.map(({ row, hint }) => <li key={row.id + hint.code}>
+                <ul {...surfaceMotionGroup}>{hints.map(({ row, hint }, index) => <li key={row.id + hint.code} {...surfaceMotionItem(index)}>
                   <button type="button" id={"cite-hint-" + row.id + hint.code} className="cite-result-row" disabled={busy || !row.authority}
                     title={citationAsWritten(row, markById.get(row.id)?.text)}
                     aria-pressed={row.id === selectedId && activeHint === hint.code} onClick={() => void open(row.id, undefined, [], true, hint.code)}>
@@ -833,7 +835,7 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
         </>}
       </Tabs>
     </div>
-    {openMaterial && <CaseMaterialReader matterId={matter.id} material={openMaterial} onClose={() => setOpenMaterial(undefined)} />}
+    {openMaterial && <CaseMaterialReader matterId={matter.id} material={openMaterial.material} returnFocusTargetId={openMaterial.focusTargetId} onClose={() => setOpenMaterial(undefined)} />}
     {binding && <CiteSourceBinding matterId={matter.id} binding={binding} rows={scopedRows} onClose={() => setBinding(undefined)} onSaved={() => reload()} />}
     {goose && dockDocument && <CiteGooseBatch matterId={matter.id} manuscript={dockDocument} rows={scopedRows} onClose={() => setGoose(false)}
       onOpen={id => { setTab("citations"); void open(id) }} onUpdated={() => reload()} />}

@@ -4,6 +4,7 @@ import { ChevronDownIcon, FileTextIcon } from "lucide-react"
 import { useWorkbenchLanguage } from "./language"
 import { Button } from "@/components/ui/button"
 import { UnderstudyStatus } from "@/lexorder/tauri-workbench/understudy"
+import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion"
 type WorkbenchView = "cite"
 import { isReportForWorkspace, type WorkspaceScope } from "./personal"
 
@@ -83,11 +84,11 @@ function ExportReportPanel({ view, scope }: { view: WorkbenchView; scope: Worksp
       <summary className={`${row} cursor-pointer list-none rounded-lg hover:bg-muted/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden`}>
         {summary}<ChevronDownIcon aria-hidden className="size-4 shrink-0 text-muted-foreground group-open:rotate-180 motion-safe:transition-transform" />
       </summary>
-      <ul className="max-h-56 overflow-auto border-t px-2 py-1.5">
-        {files?.map(file => {
+      <ul {...surfaceMotionGroup} className="max-h-56 overflow-auto border-t px-2 py-1.5">
+        {files?.map((file, index) => {
           const { name, timestamp } = reportLabel(file)
           const savedAt = timestamp ? new Date(timestamp) : undefined
-          return <li key={file}>
+          return <li key={file} {...surfaceMotionItem(index)}>
             <Button id={"cite-saved-export:" + file} size="sm" variant="ghost" className="h-auto w-full justify-start whitespace-normal py-2 text-start" disabled={opening}
               title={file} onClick={() => void open(file)}>
               <span className="min-w-0 flex-1 wrap-anywhere">{name}</span>
