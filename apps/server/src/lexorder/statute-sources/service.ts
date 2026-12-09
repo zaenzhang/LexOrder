@@ -13,7 +13,7 @@ import { readJson, writeJson } from "../json-store.js";
 import { lexorderSettingsPath } from "../settings-path.js";
 import { statuteIndex, statuteFile } from "../statute-schema.js";
 import { tarMarkdown, zipMarkdown, type MarkdownEntry } from "./archive.js";
-import { mergeStatuteParts, parseStatuteMarkdown, type ParsedStatute } from "./markdown.js";
+import { mergeStatuteParts, NotArticleStructuredError, parseStatuteMarkdown, type ParsedStatute } from "./markdown.js";
 import { lawrefbookSource, sourceMarkdownPath } from "./registry.js";
 
 const execFileAsync = promisify(execFile);
@@ -29,6 +29,7 @@ const sourceStatusSchema = z.object({
   importedStatutes: z.int().nonnegative(), importedArticles: z.int().nonnegative(),
   commit: z.string().nullable(), importedAt: z.iso.datetime().nullable(),
   failures: z.array(z.object({ path: z.string(), reason: z.string() })),
+  skipped: z.array(z.object({ path: z.string(), reason: z.string() })).default([]),
   hasLibrary: z.boolean(), error: z.string().nullable(),
 });
 export type StatuteSourceStatus = z.infer<typeof sourceStatusSchema>;
@@ -43,7 +44,7 @@ const statusPath = (config: Config) => lexorderSettingsPath(config, `statute-sou
 function emptyStatus(downloadUrl = lawrefbookSource.downloadUrl): StatuteSourceStatus {
   return { sourceId: lawrefbookSource.id, downloadUrl, phase: "idle", processed: 0, total: 0,
     downloadedBytes: 0, totalBytes: null, importedStatutes: 0, importedArticles: 0,
-    commit: null, importedAt: null, failures: [], hasLibrary: false, error: null };
+    commit: null, importedAt: null, failures: [], skipped: [], hasLibrary: false, error: null };
 }
 
 async function stateFor(config: Config): Promise<State> {
@@ -207,7 +208,8 @@ async function convertEntries(
       group.push(parsed);
       groups.set(key, group);
     } catch (error) {
-      state.status.failures.push({ path: entry.path, reason: error instanceof Error ? error.message : String(error) });
+      (error instanceof NotArticleStructuredError ? state.status.skipped : state.status.failures)
+        .push({ path: entry.path, reason: error instanceof Error ? error.message : String(error) });
     }
     state.status.processed += 1;
     if (Date.now() - persistedAt >= 500) {
@@ -286,7 +288,7 @@ async function begin(config: Config, phase: "downloading" | "importing", downloa
   const state = await stateFor(config);
   if (state.controller) return { state, started: false };
   state.status = { ...state.status, phase, processed: 0, total: 0, downloadedBytes: 0, totalBytes: null,
-    failures: [], error: null, downloadUrl: downloadUrl ?? state.status.downloadUrl };
+    failures: [], skipped: [], error: null, downloadUrl: downloadUrl ?? state.status.downloadUrl };
   state.controller = new AbortController();
   try { await persist(config, state); }
   catch (error) { state.controller = undefined; throw error; }

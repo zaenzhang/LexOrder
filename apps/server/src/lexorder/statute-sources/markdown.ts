@@ -5,6 +5,8 @@ import { lawrefbookSource } from "./registry.js";
 
 type Statute = z.infer<typeof statuteFile>;
 export type ParsedStatute = { statute: Statute; body: string; path: string };
+/** Amendments and decisions number their items 一、二、 and are not article-structured statutes. */
+export class NotArticleStructuredError extends Error {}
 
 export function bodyVersion(body: string): string {
   return createHash("sha256").update(body).digest("hex");
@@ -102,7 +104,7 @@ export function parseStatuteMarkdown(path: string, markdown: string, commit: str
     } else if (active && text) active.lines.push(text);
   }
   finish();
-  if (!articles.length) throw new Error("No numbered statute articles found");
+  if (!articles.length) throw new NotArticleStructuredError("No numbered statute articles found");
   const seen = new Set<string>();
   for (const article of articles) {
     const key = `${article.number}:${article.subNumber ?? 0}`;
