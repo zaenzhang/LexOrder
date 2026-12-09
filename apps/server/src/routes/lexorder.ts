@@ -52,7 +52,7 @@ import { calendarVisible } from "../calendar/service.js";
 import { calculateCourtFee, CourtFeeInputSchema } from "../lexorder/calc/court-fee.js";
 import { calculateLateInterest, LateInterestInputSchema } from "../lexorder/calc/late-interest.js";
 import {
-  createDateCandidate, listCaseDates, registerDateCandidate, rescheduleDateCandidate, recalculateDateCandidate,
+  createDateCandidate, deleteDateCandidate, listCaseDates, registerDateCandidate, rescheduleDateCandidate, recalculateDateCandidate,
 } from "../lexorder/deadlines/candidates.js";
 import {
   CnDeadlineRequestSchema, listCnDeadlineRules,
@@ -606,7 +606,7 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
   });
 
   const deadlineRoute = (
-    method: "GET" | "POST" | "PUT", path: string,
+    method: "GET" | "POST" | "PUT" | "DELETE", path: string,
     action: (ctx: RequestContext, workspace: WorkspaceInfo, store: Awaited<ReturnType<typeof calendarStore>>) => Promise<unknown>,
   ) => {
     addRoute(routes, method, "/lexorder/workspace/:id/deadline/" + path, "client", async ctx => {
@@ -653,6 +653,10 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
     const result = await registerDateCandidate(workspace.path, workspace.id, candidateId(ctx), store);
     notifyCalendarChange();
     return result;
+  });
+  deadlineRoute("DELETE", "candidates/:candidateId", async (ctx, workspace, store) => {
+    await deleteDateCandidate(workspace.path, workspace.id, candidateId(ctx), store);
+    return { deleted: true };
   });
   deadlineRoute("PUT", "candidates/:candidateId", async (ctx, workspace, store) => {
     const change = await input(ctx, RescheduleDateCandidateInputSchema);
