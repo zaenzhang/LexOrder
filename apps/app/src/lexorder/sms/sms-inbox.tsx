@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, CalendarPlus } from "lucide-react";
+import { Calculator, CalendarDays, CalendarPlus } from "lucide-react";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -380,20 +380,27 @@ export function SmsInbox({ client, workspaceId, onAskAssistant, onOpenCalendar, 
   </div>;
 }
 
-export function SmsWorkspaceContent({ client, workspaceId, onAskAssistant, onOpenCalendar, initialSmsId, initialCandidateId, initialText, showServiceRecords, children, active = true }: SmsInboxProps & { active?: boolean; showServiceRecords?: boolean; children?: (active: boolean) => ReactNode }) {
+export function SmsWorkspaceContent({ client, workspaceId, onAskAssistant, onOpenCalendar, initialSmsId, initialCandidateId, initialText, showServiceRecords, children, active = true }: SmsInboxProps & { active?: boolean; showServiceRecords?: boolean; children?: (active: boolean, manualRequest: number) => ReactNode }) {
   const [tab, setTab] = useState("sms");
   const [visited, setVisited] = useState<string[]>(["sms"]);
+  const [manualRequest, setManualRequest] = useState(0);
   useEffect(() => { if (initialSmsId || initialCandidateId) setTab("sms"); }, [initialSmsId, initialCandidateId]);
   return <section aria-label={p6Text("lexorder.p6.sms.title")} className="min-w-0 space-y-4">
     <Tabs value={tab} onValueChange={value => {
       if (typeof value !== "string") return;
       setTab(value); setVisited(current => current.includes(value) ? current : [...current, value]);
     }}>
-      <TabsList className="max-w-full flex-wrap group-data-horizontal/tabs:h-auto" aria-label={t("lexorder.sms.tabs")}>
-        <TabsTrigger value="sms">{t("lexorder.sms.tab_sms")}</TabsTrigger>
-        {showServiceRecords && workspaceId && <TabsTrigger value="service">{t("lexorder.sms.tab_services")}</TabsTrigger>}
-        {children && <TabsTrigger value="deadlines">{t("lexorder.sms.tab_deadlines")}</TabsTrigger>}
-      </TabsList>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <TabsList className="max-w-full flex-wrap group-data-horizontal/tabs:h-auto" aria-label={t("lexorder.sms.tabs")}>
+          <TabsTrigger value="sms">{t("lexorder.sms.tab_sms")}</TabsTrigger>
+          {showServiceRecords && workspaceId && <TabsTrigger value="service">{t("lexorder.sms.tab_services")}</TabsTrigger>}
+          {children && <TabsTrigger value="deadlines">{t("lexorder.sms.tab_deadlines")}</TabsTrigger>}
+        </TabsList>
+        {children && <Button type="button" variant="outline" size="sm" onClick={() => {
+          setTab("deadlines"); setVisited(current => current.includes("deadlines") ? current : [...current, "deadlines"]);
+          setManualRequest(count => count + 1);
+        }}><Calculator aria-hidden />{t("lexorder.deadline.manual_calculate")}</Button>}
+      </div>
       <TabsContent value="sms" keepMounted>
         <SmsInbox key={JSON.stringify([client.baseUrl, client.credentialScope, workspaceId])}
           client={client} workspaceId={workspaceId} visible={active && tab === "sms"}
@@ -404,7 +411,7 @@ export function SmsWorkspaceContent({ client, workspaceId, onAskAssistant, onOpe
         {visited.includes("service") && <><p className="text-sm text-muted-foreground">{t("lexorder.sms.service_hint")}</p>
           <ServiceRecordsPanel client={client} workspaceId={workspaceId} active={active && tab === "service"} /></>}
       </TabsContent>}
-      {children && <TabsContent value="deadlines" keepMounted>{visited.includes("deadlines") && children(active && tab === "deadlines")}</TabsContent>}
+      {children && <TabsContent value="deadlines" keepMounted>{visited.includes("deadlines") && children(active && tab === "deadlines", manualRequest)}</TabsContent>}
     </Tabs>
   </section>;
 }

@@ -188,7 +188,7 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
           const current = currentAction(); if (!current || input.workspaceId !== workspaceId) return;
           setActiveCaseTool({ ...current, open: false, scope: { ...current.scope, smsId: input.smsId, candidateId: input.candidateId, calendar: { itemId: input.itemId, day: input.day } } });
           navigate(`${workspaceViewRoute(current.scope.projectId, "calendar")}?item=${encodeURIComponent(input.itemId)}&day=${encodeURIComponent(input.day)}`);
-        }}>{tabActive => <DeadlineCandidatesPanel client={client} workspaceId={workspaceId} active={tabActive} onOpenSms={openSms} />}</SmsWorkspaceContent>}
+        }}>{(tabActive, manualRequest) => <DeadlineCandidatesPanel client={client} workspaceId={workspaceId} active={tabActive} onOpenSms={openSms} manualRequest={manualRequest} />}</SmsWorkspaceContent>}
       </CaseToolWorkspaceMotion>
     </Suspense>
     {artifacts.status}
