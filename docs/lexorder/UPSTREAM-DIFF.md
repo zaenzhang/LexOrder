@@ -306,6 +306,8 @@ GitHub compare 返回的文件数组在本次只有前 300 项，且后部统计
 4. **混合接点。** 已登记的录音服务还含 Unicode 导出名和重名顺延；back-office 默认币种接点只在 P8 功能表间接出现；`i18n-check.ts` 历史德文豁免条目不能代替当前 zh 启用的净差异描述。
 5. **最新依赖与构建。** `apps/app/package.json` 的 Zod 依赖、锁文件 peer 重解析及 xlsx 完整性字段删除、两个 multi-* 类型出口、多法域 schema 叶 bundle，以及 Windows 启动兼容改动应分别登记。不能继续套用早期“本轮无锁文件改动”的历史说明。
 
+6. **即将到来的期限纳入短信开庭（2026-12-09）。** `apps/app/src/react-app/domains/calendar/upcoming-deadlines.tsx` 的筛选在 `kind === "deadline"` 之外，加入来源为 `court-sms:` 的手工日程。合并上游时保留这一行筛选条件即可。
+
 ## 6. 维护约定与复核结果
 
 以后每次同步保存明确的基线、fork head 和上游 head，重新用完整树枚举，逐个核对本表；按业务／类型／生命周期重放最少接点，保留 fork 命名空间。若函数或文件移动，应更新实际宿主锚点和 registration 条目；不要把旧源码行号当作永久插入点。新增文件、上游修改文件和未改依赖接口分别统计。

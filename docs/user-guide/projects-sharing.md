@@ -53,7 +53,7 @@ Filters constrain new selections. If someone later becomes inactive, changes typ
 
 | Page or section | How to use it |
 | --- | --- |
-| Home | Start a chat, inspect project details, notes, linked folders, recordings and upcoming deadlines. |
+| Home | Start a chat, inspect project details, notes, linked folders, recordings and upcoming deadlines. A hearing registered from a court SMS is listed with the deadlines. |
 | Files | Browse/import local documents and open supported editors. Linked storage keeps its own connection and save rules. |
 | Chats | Find and reopen this project's conversations. |
 | Tasks | Track and assign work belonging to the project; open a task to change its status or attach a result. |
