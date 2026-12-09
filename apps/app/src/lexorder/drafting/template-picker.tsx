@@ -1,9 +1,8 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FilePlus2, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { LegalworkServerError, type LegalworkServerClient, type LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -146,7 +145,7 @@ function DraftFieldEditor({ field, value, onChange }: {
 
 function DraftingForm({ catalog, pending, error, onSubmit, onCancel, onReload }: {
   catalog: DraftingCatalog; pending: boolean; error?: string;
-  onSubmit: (input: DocumentDraftInput) => void; onCancel: () => void; onReload?: () => void;
+  onSubmit: (input: DocumentDraftInput) => void; onCancel?: () => void; onReload?: () => void;
 }) {
   const [templateId, setTemplateId] = useState<string | null>(null);
   const { templates, styles } = catalog;
@@ -186,31 +185,35 @@ function DraftingForm({ catalog, pending, error, onSubmit, onCancel, onReload }:
     <p role="status" className="sr-only">{pending ? t("lexorder.drafting.generating") : ""}</p>
     {error && <p role="alert" className="break-all text-sm text-destructive">{error}</p>}
     {onReload && <Button type="button" variant="outline" size="sm" onClick={onReload}>{t("common.refresh")}</Button>}
-    <DialogFooter>
-      <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>{t("lexorder.drafting.cancel")}</Button>
+    <div className="flex flex-wrap justify-end gap-2">
+      {onCancel && <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>{t("lexorder.drafting.cancel")}</Button>}
       <Button type="submit" disabled={!template || !style || missing.length > 0 || pending}>
         {t(pending ? "lexorder.drafting.generating" : "lexorder.drafting.generate_open")}
       </Button>
-    </DialogFooter>
+    </div>
   </form>;
 }
 
-export function DraftingTemplatePicker({ client, workspaceId, onOpenFile, open: controlledOpen, onOpenChange, onGenerated }: {
+export function DraftingPanel({ client, workspaceId, active = true, onOpenFile, onGenerated, onCancel }: {
   client: LegalworkServerClient;
   workspaceId: string;
-  onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry) => void;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  active?: boolean;
+  onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => void;
   onGenerated?: (result: DocumentDraftResult) => void;
+  onCancel?: () => void;
 }) {
-  const [localOpen, setLocalOpen] = useState(false);
-  const open = controlledOpen ?? localOpen;
-  const setOpen = onOpenChange ?? setLocalOpen;
+  const current = useRef({ active, onOpenFile });
+  current.current = { active, onOpenFile };
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const cache = useQueryClient();
   const catalog = useQuery({
     queryKey: draftingCatalogKey(client, workspaceId),
     queryFn: ({ signal }) => listDraftingTemplates(client, workspaceId, signal),
-    enabled: open,
+    enabled: active,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
@@ -222,14 +225,14 @@ export function DraftingTemplatePicker({ client, workspaceId, onOpenFile, open: 
       void cache.invalidateQueries({ queryKey: ["project-files", workspaceId] });
       void cache.invalidateQueries({ queryKey: ["workspace-files", workspaceId] });
       onGenerated?.(result);
-      if (controlledOpen === undefined) setOpen(false);
+      if (!mounted.current || !current.current.active) return;
       const notes = [...new Set([result.message, ...result.warnings])]
         .filter(note => note && note !== "标识未写入" && note !== "文书已生成");
       const options = { description: notes.join(" · ") || undefined };
       if (result.labelStatus === "not-written") toast.warning(t("lexorder.drafting.label_missing"), options);
       else toast.success(t("lexorder.drafting.generated"), options);
       try {
-        onOpenFile({ kind: "file", name, path });
+        current.current.onOpenFile({ kind: "file", name, path });
       } catch {
         toast.error(t("lexorder.drafting.open_failed"), { description: path });
       }
@@ -252,26 +255,11 @@ export function DraftingTemplatePicker({ client, workspaceId, onOpenFile, open: 
         ? data.jurisdictions.map(contentJurisdictionLabel).join(", ") : t("lexorder.jurisdiction_unset")}</p>}
       {data.templates.length && data.styles.length
         ? <DraftingForm key={JSON.stringify([client.baseUrl, client.credentialScope, workspaceId, data.resourceVersion])} catalog={data}
-            pending={generate.isPending || catalog.isFetching} error={error} onSubmit={generate.mutate} onCancel={() => setOpen(false)}
+            pending={generate.isPending || catalog.isFetching} error={error} onSubmit={generate.mutate} onCancel={onCancel}
             onReload={stale ? () => { generate.reset(); void catalog.refetch(); } : undefined} />
         : <p role="status" className="text-muted-foreground">{t("lexorder.drafting.empty")}</p>}
     </>;
   }
 
-  return <Dialog open={open} onOpenChange={next => {
-    if (generate.isPending) return;
-    if (next) generate.reset();
-    setOpen(next);
-  }}>
-    {controlledOpen === undefined && <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0">
-      <FilePlus2 />{t("lexorder.drafting.new")}
-    </Button>} />}
-    <DialogContent finalFocus={controlledOpen !== undefined ? false : undefined} className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl" showCloseButton={!generate.isPending}>
-      <DialogHeader>
-        <DialogTitle>{t("lexorder.drafting.new")}</DialogTitle>
-        <DialogDescription>{t("lexorder.drafting.description")}</DialogDescription>
-      </DialogHeader>
-      {open && content}
-    </DialogContent>
-  </Dialog>;
+  return <section aria-label={t("lexorder.drafting.new")} className="min-w-0 space-y-4">{content}</section>;
 }

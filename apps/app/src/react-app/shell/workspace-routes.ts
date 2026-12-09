@@ -91,19 +91,21 @@ export function workspaceReviewsRoute(workspaceId: string, reviewId?: string) {
 
 export function workspaceCalendarRoute(workspaceId: string) { return `/workspace/${encodeURIComponent(workspaceId.trim())}/calendar`; }
 
-export type CaseToolWorkspace = "chronology" | "cite";
+export type CaseToolWorkspace = "evidence" | "chronology" | "redaction" | "draft" | "cite" | "sms";
 
 export function caseToolWorkspaceFromPath(pathname: string): CaseToolWorkspace | undefined {
-  const tool = /^\/workspace\/[^/]+\/tools\/(chronology|cite)\/?$/.exec(pathname)?.[1];
-  return tool === "chronology" || tool === "cite" ? tool : undefined;
+  const tool = /^\/workspace\/[^/]+\/tools\/([^/]+)\/?$/.exec(pathname)?.[1];
+  return tool === "evidence" || tool === "chronology" || tool === "redaction" || tool === "draft" || tool === "cite" || tool === "sms" ? tool : undefined;
 }
 
 export function workspaceCaseToolRoute(workspaceId: string, tool: CaseToolWorkspace, context: {
-  sessionId?: string; reportId?: string; document?: { path: string; expectedSha256?: string };
+  sessionId?: string; reportId?: string; document?: { path: string; expectedSha256?: string }; smsId?: string; candidateId?: string;
 } = {}) {
   const search = new URLSearchParams();
   if (context.sessionId) search.set("session", context.sessionId);
   if (context.reportId) search.set("report", context.reportId);
+  if (context.smsId) search.set("sms", context.smsId);
+  if (context.candidateId) search.set("candidate", context.candidateId);
   if (context.document) {
     search.set("file", context.document.path);
     if (context.document.expectedSha256) search.set("sha256", context.document.expectedSha256);

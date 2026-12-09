@@ -188,11 +188,11 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
       finalFocus={() => opener.current?.isConnected ? opener.current : search.current ?? false}
       onOpen={(source, focusId) => onOpenFile(chronologySourceEntry(source), focusId)} onReview={onReview}
       onOrganize={() => { setPicked([selected.id]); setDialog("organize"); }} />}
-    {cluster && <Dialog open onOpenChange={open => { if (!open) setCluster(undefined); }}><UnderstudyDialogContent finalFocus={() => clusterOpener.current?.isConnected ? clusterOpener.current : search.current ?? false}>
+    {cluster && <Dialog open={active} onOpenChange={open => { if (active && !open) setCluster(undefined); }}><UnderstudyDialogContent keepMounted finalFocus={active ? () => clusterOpener.current?.isConnected ? clusterOpener.current : search.current ?? false : false}>
       <DialogTitle>{t("Events in this interval", "同一区间的事件", "Ereignisse in diesem Zeitraum")}</DialogTitle><DialogDescription>{t("Choose an event to review its details.", "选择一个事件核对详情。", "Ein Ereignis zur Prüfung auswählen.")}</DialogDescription>
       <ul className="max-h-72 overflow-auto">{cluster.map(event => <li key={event.id}><Button variant="link" className="h-auto whitespace-normal text-start" onClick={() => { setCluster(undefined); showFact(event.id); }}>{event.title}</Button></li>)}</ul>
     </UnderstudyDialogContent></Dialog>}
-    {dialog && <Dialog open onOpenChange={open => { if (!open && !busy) setDialog(null); }}><UnderstudyDialogContent className="lw-tauri-chronology max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
+    {dialog && <Dialog open={active} onOpenChange={open => { if (active && !open && !busy) setDialog(null); }}><UnderstudyDialogContent keepMounted finalFocus={active ? undefined : false} className="lw-tauri-chronology max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
       <DialogTitle>{dialog === "extract" ? t("Add documents", "添加材料", "Material hinzufügen") : dialog === "create" ? t("Record event", "记录事件", "Ereignis erfassen") : cc("relationships")}</DialogTitle>
       <DialogDescription>{dialog === "extract" ? cc("extractionHelp") : dialog === "create" ? cc("manualHelp") : cc("splitHelp")}</DialogDescription>
       {error && <p role="alert" className="text-sm text-destructive">{cc("error")}: {error}</p>}
@@ -202,11 +202,11 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
         <Button disabled={busy || !paths.length} onClick={() => void onExtract(paths).then(() => setDialog(null)).catch(() => {})}>{cc("extract", { n: paths.length })}</Button>
         {extracting && <Button variant="outline" onClick={onStop}>{cc("stop")}</Button>}
       </div>}
-      {dialog === "create" && <ManualEvent embedded scope={scope} revision={record.revision} busy={busy} onCreate={async input => { const next = await onCreate(input); setDialog(null); const added = next.record.events.find(event => !factIndex.has(event.id)); if (added) setFactId(added.id); }} />}
+      {dialog === "create" && <ManualEvent embedded active={active} scope={scope} revision={record.revision} busy={busy} onCreate={async input => { const next = await onCreate(input); setDialog(null); const added = next.record.events.find(event => !factIndex.has(event.id)); if (added) setFactId(added.id); }} />}
       {dialog === "organize" && <StructureActions record={record} selectedIds={picked} busy={busy} onApply={async input => {
         const next = await onStructure(input); const added = next.record.events.find(event => !factIndex.has(event.id)); if (added) setFactId(added.id); setDialog(null);
       }} clear={() => setPicked([])} />}
     </UnderstudyDialogContent></Dialog>}
-    {picker && <ChronologyFilePicker client={scope.client} workspaceId={scope.workspaceId} selectedPaths={paths} onSelect={setPaths} close={() => setPicker(false)} />}
+    {picker && <ChronologyFilePicker client={scope.client} workspaceId={scope.workspaceId} active={active} selectedPaths={paths} onSelect={setPaths} close={() => setPicker(false)} />}
   </UnderstudySurface>;
 }

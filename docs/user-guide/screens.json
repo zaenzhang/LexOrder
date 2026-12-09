@@ -571,6 +571,26 @@
       "path": "/workspace/:workspaceId/tools/cite",
       "guide": "case-tools.md",
       "source": "apps/app/src/react-app/shell/app-root.tsx"
+    },
+    {
+      "path": "/workspace/:workspaceId/tools/draft",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/react-app/shell/app-root.tsx"
+    },
+    {
+      "path": "/workspace/:workspaceId/tools/evidence",
+      "guide": "evidence-catalog.md",
+      "source": "apps/app/src/react-app/shell/app-root.tsx"
+    },
+    {
+      "path": "/workspace/:workspaceId/tools/redaction",
+      "guide": "case-tools.md",
+      "source": "apps/app/src/react-app/shell/app-root.tsx"
+    },
+    {
+      "path": "/workspace/:workspaceId/tools/sms",
+      "guide": "lexorder-mainland.md",
+      "source": "apps/app/src/react-app/shell/app-root.tsx"
     }
   ],
   "settings": [

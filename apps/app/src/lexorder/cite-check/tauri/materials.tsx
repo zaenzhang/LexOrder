@@ -10,7 +10,7 @@ import { ImagePreview } from "@/react-app/domains/session/artifacts/preview";
 import { readPinnedSourcePage } from "../../file-source";
 import { workbenchArchiveEntry } from "../workbench-original";
 import type { SourcePagePreview } from "@legalwork/types/file-source";
-import { useCaseRequests } from "./case-scope";
+import { useCaseRequests, useCiteWorkspaceActive } from "./case-scope";
 import type { HostMaterial } from "./requests";
 import type { Anchor, Material } from "./personal";
 
@@ -22,6 +22,7 @@ export function OriginalFile({ id, name, fill = false, focus, onHide, review, on
   beforeOpen?: () => void;
 }) {
   const api = useCaseRequests(), { t } = useWorkbenchLanguage();
+  const workspaceActive = useCiteWorkspaceActive();
   const [material, setMaterial] = useState<HostMaterial>(), [error, setError] = useState("");
   const [page, setPage] = useState(focus?.page ?? 1), [preview, setPreview] = useState<SourcePagePreview>();
   const [loading, setLoading] = useState(false);
@@ -48,11 +49,11 @@ export function OriginalFile({ id, name, fill = false, focus, onHide, review, on
     return () => { active = false; };
   }, [api, material, page, quote, fill]);
   useEffect(() => {
-    if (!activeMark?.paragraph || !review?.reveal || material?.document.kind === "pdf") return;
+    if (!workspaceActive || !activeMark?.paragraph || !review?.reveal || material?.document.kind === "pdf") return;
     const block = material?.document.blocks.find(block => block.paragraph === activeMark.paragraph);
     const node = block ? paragraphNodes.current.get(block.id) : undefined;
     node?.scrollIntoView({ block: "center" }); node?.focus({ preventScroll: true });
-  }, [review?.activeId, review?.reveal, material]);
+  }, [workspaceActive, review?.activeId, review?.reveal, material]);
   async function open() {
     try { setError(""); await api.openOriginal(id, focus, openId, beforeOpen); } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)); }
   }
@@ -87,7 +88,8 @@ export function OriginalFile({ id, name, fill = false, focus, onHide, review, on
 }
 export function CaseMaterialReader({ material, onClose, onAnchor }: { matterId: string; material: Material; onClose: () => void; onAnchor?: (anchor: Anchor, text: string) => void }) {
   const { t } = useWorkbenchLanguage();
-  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><UnderstudyDialogContent className="flex h-[85dvh] max-h-[85dvh] min-w-0 flex-col overflow-hidden sm:max-w-4xl">
+  const active = useCiteWorkspaceActive();
+  return <Dialog open={active} onOpenChange={open => { if (active && !open) onClose(); }}><UnderstudyDialogContent keepMounted finalFocus={active ? undefined : false} className="flex h-[85dvh] max-h-[85dvh] min-w-0 flex-col overflow-hidden sm:max-w-4xl">
     <DialogTitle>{material.name}</DialogTitle><DialogDescription className="sr-only">{t("Read the retained original and choose an exact passage.", "对照留存原件并选定逐字片段。", "Archiviertes Original lesen und eine genaue Textstelle wählen.")}</DialogDescription>
     <OriginalFile id={material.id} name={material.name} fill onAnchor={onAnchor} beforeOpen={onClose} /></UnderstudyDialogContent></Dialog>;
 }
