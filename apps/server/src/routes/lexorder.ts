@@ -13,6 +13,7 @@ import { WatchCredentialsPatchSchema, readP6Settings, p6ExpressOptions, patchWat
 export { readP6Settings, p6ExpressOptions } from "../lexorder/watch/settings.js";
 import { registerPersonalLegalPreferenceRoutes } from "../lexorder/personal-preferences-routes.js";
 import { readLexorderOrgDefaults, initializeMatterLegalContext } from "../lexorder/org-defaults.js";
+import { effectiveJurisdictionProfile, jurisdictionProfileView } from "../lexorder/effective-jurisdiction.js";
 import { NewMatterLegalContextInitializationSchema } from "../lexorder/org-defaults-schema.js";
 import { readCaseCard } from "../lexorder/matter/case-card.js";
 import { registerLexorderImAppRoutes } from "../lexorder/notify/apps/routes.js";
@@ -87,7 +88,7 @@ import { z } from "zod";
 import { calendarStore } from "../calendar/store.js";
 import { ApiError } from "../errors.js";
 import { readLegalContext, writeLegalContext } from "../lexorder/legal-context-store.js";
-import { LegalContextUpdateSchema } from "../lexorder/multi-jurisdiction-schema.js";
+import { LegalContextUpdateSchema, normalizeJurisdictionCode } from "../lexorder/multi-jurisdiction-schema.js";
 import {
   ArbitrationInstitutionFilterSchema,
   ReferenceQuerySchema,
@@ -418,6 +419,15 @@ export function registerLexorderRoutes(options: RouteOptions) {
     assertRedactionWorkspace(ctx, workspace);
     return restoreRedaction(workspace, await input(ctx, RedactionRestoreRequestSchema), ctx.request.signal);
   }));
+  addRoute(routes, "GET", "/lexorder/jurisdiction-profile", "client", async ctx => {
+    requireClientScope(ctx, "viewer");
+    const requested = ctx.url.searchParams.get("jurisdiction");
+    const response = jsonResponse(requested
+      ? await jurisdictionProfileView(normalizeJurisdictionCode(requested), "selected")
+      : await effectiveJurisdictionProfile(config, ctx.actor));
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  });
   addRoute(routes, "GET", "/lexorder/org-defaults", "client", async ctx => {
     requireClientScope(ctx, "viewer");
     const response = jsonResponse(await readLexorderOrgDefaults(config));
@@ -433,6 +443,7 @@ export function registerLexorderRoutes(options: RouteOptions) {
     return legalContextView(config, workspace, context, false);
   });
   workspaceRoute("GET", "case-card", async (_ctx, workspace) => readCaseCard(workspace));
+  workspaceRoute("GET", "jurisdiction-profile", async (ctx, workspace) => effectiveJurisdictionProfile(config, ctx.actor, workspace));
   workspaceRoute("GET", "jurisdiction-resources", async (ctx, workspace) => {
     const purpose = JurisdictionPurposeSchema.safeParse(ctx.url.searchParams.get("purpose") ?? "reference");
     if (!purpose.success) throw new ApiError(400, "lexorder_jurisdiction_purpose", "请选择有效的法域资料用途。");
