@@ -1,5 +1,5 @@
 import { billingText as c, useBillingLocale, BillingTextError } from "./billing-copy";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import type { BillingCaseView, ContingencyCalculation, FeeArrangement, FeeAssessmentInput, FeeQuote } from "@legalwork/types/lexorder-billing";
@@ -11,9 +11,14 @@ import { BillingWriteRefreshError, useBillingWriteRefresh } from "./write-refres
 import { ReceivableCredits } from "./adjustments-panel";
 import { adjustmentCopy } from "./adjustment-copy";
 import { BillingSettingsSection } from "./settings-section";
+import { useJurisdictionProfile } from "../jurisdiction-profile-client";
+
+/** Mainland fee guidance shows only where the matter's profile lists the fee-reference entry. */
+const FeeReferenceVisible = createContext(true);
 
 function ContingencyReference({ result }: { result: ContingencyCalculation }) {
   useBillingLocale();
+  const showGuidance = useContext(FeeReferenceVisible);
   return <div className="space-y-3">
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="space-y-2 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
@@ -24,7 +29,7 @@ function ContingencyReference({ result }: { result: ContingencyCalculation }) {
         {result.slices.map((slice, index) => <p key={index} className="text-sm">{c("约定比例")} {slice.rateBps === null ? "—" : percentText(slice.rateBps)}：{slice.formula}（{result.currency}）</p>)}
         <p className="text-sm">{c("触发条件：")}{result.triggerMet ? c("已记录为满足") : c("尚未满足，成果报酬暂不计入")}</p>
       </div>
-      <div className="space-y-2 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
+      {showGuidance && <div className="space-y-2 rounded-[var(--lw-radius-lg)] border border-[var(--lw-border)] p-3">
         <h4 className="font-medium">{result.guidance.province.name}{c("收费指引与全国参考（草稿）")}</h4>
         <p className="text-sm">{c("全国参考按最终实现的债权或减免的债务金额，分段累加；判决金额不自动视为实际实现额。")}</p>
         <ul className="space-y-1 text-sm">{result.guidance.national.tiers.map((tier, index) => {
@@ -38,15 +43,15 @@ function ContingencyReference({ result }: { result: ContingencyCalculation }) {
         <p className="text-sm"><SourceLink url={result.guidance.national.url}>{result.guidance.national.law} {result.guidance.national.article}</SourceLink></p>
         <p className="text-sm"><SourceLink url={result.guidance.province.url}>{result.guidance.province.title}</SourceLink></p>
         <BillingNotes notes={result.guidance.province.notes} />
-      </div>
+      </div>}
     </div>
     <BillingNotes notes={result.notes} />
-    <details className="space-y-2 text-sm"><summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">{c("风险代理适用范围与依据（草稿）")}</summary>
+    {showGuidance && <details className="space-y-2 text-sm"><summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">{c("风险代理适用范围与依据（草稿）")}</summary>
       {result.guidance.restrictions.map((item, index) => <div key={index} className="space-y-1"><p lang="zh">{item.label}</p>
         {item.basis.map(basis => <p key={basis.law + basis.article}><SourceLink url={basis.url}>{basis.law} {basis.article}</SourceLink></p>)}
         <BillingNotes notes={item.notes} /></div>)}
       <BillingNotes notes={result.guidance.national.notes} />
-    </details>
+    </details>}
   </div>;
 }
 
@@ -272,9 +277,11 @@ export function FeeAssessmentPanel({ client, workspaceId, view, onSaved }: {
   useEffect(() => {
     if (arrangementId) setVisited(current => current.includes(arrangementId) ? current : [...current, arrangementId]);
   }, [arrangementId]);
-  return <BillingSection title={c("应收与中文账单")}>
+  const profile = useJurisdictionProfile(client, { workspaceId });
+  const showGuidance = profile.data?.practice.projectEntries?.includes("fee-reference") ?? false;
+  return <FeeReferenceVisible value={showGuidance}><BillingSection title={c("应收与中文账单")}>
     <BillingWriteRefreshError failure={savedRefresh.failure} />
-    <details className="space-y-2 text-sm"><summary className="cursor-pointer">{adjustmentCopy().guidance}</summary><BillingNotes notes={view.guidance.national.notes} /></details>
+    {showGuidance && <details className="space-y-2 text-sm"><summary className="cursor-pointer">{adjustmentCopy().guidance}</summary><BillingNotes notes={view.guidance.national.notes} /></details>}
     {arrangement ? <>
       <Choice label={c("本次使用的收费约定")} value={arrangement.id} options={activeArrangements.map(item => ({ value: item.id, label: item.title + "（" + item.currency + "）" }))} onChange={id => {
         setVisited(current => [...new Set([...current, arrangement.id, id])]);
@@ -299,5 +306,5 @@ export function FeeAssessmentPanel({ client, workspaceId, view, onSaved }: {
     <ReceivableCredits client={client} workspaceId={workspaceId} view={view} onSaved={savedRefresh.refresh} />
     <ReceivableCorrection client={client} workspaceId={workspaceId} view={view} onSaved={savedRefresh.refresh} />
     <InvoiceExport client={client} workspaceId={workspaceId} view={view} />
-  </BillingSection>;
+  </BillingSection></FeeReferenceVisible>;
 }
