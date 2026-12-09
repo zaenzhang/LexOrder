@@ -98,7 +98,7 @@ export function WorkbenchCitation({ row, original, saved, value, revisions, dirt
         {version.effectiveTo && ` · ${text("effective_to", { date: version.effectiveTo })}`}</p>
       {version.draft && <p>{text("draft")}</p>}
       {/^https?:\/\//i.test(version.sourceUrl) && <a className="underline underline-offset-2" href={version.sourceUrl} target="_blank" rel="noreferrer">
-        {text("official_source")} <StatuteSourceBadge kind={version.sourceKind} effectiveFromBasis={version.effectiveFromBasis} />
+        {text("official_source")} <StatuteSourceBadge kind={version.sourceKind} effectiveFromBasis={version.effectiveFromBasis} officialValidity={version.officialValidity} />
       </a>}
     </details> : citation.kind === "statute" && <p className="text-xs text-muted-foreground">{text("version_unknown")}</p>}
     <p className="text-xs text-muted-foreground">{text("relevance")}</p>

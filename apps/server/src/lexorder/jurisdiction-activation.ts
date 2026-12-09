@@ -20,6 +20,8 @@ import { effectiveJurisdiction } from "./effective-jurisdiction.js";
 import { jurisdictionProvider } from "./jurisdiction-provider.js";
 import { readJson, writeJson } from "./json-store.js";
 import { importReviewPacks, listReviewPacks } from "./review-packs.js";
+import { alignLawDataPacks } from "./law-data/packs.js";
+import { MAINLAND_JURISDICTION } from "./mainland.js";
 import { lexorderSettingsPath } from "./settings-path.js";
 import { bundledSkillDirectories } from "./skills-install.js";
 
@@ -182,6 +184,8 @@ export async function alignJurisdictionActivation(config: ServerConfig): Promise
       stored.lastRun = { at: new Date().toISOString(), jurisdiction, error: null };
       await save();
     });
+    // Mainland practice also installs the suggested provinces' local regulations once national statutes are there.
+    if (jurisdiction === MAINLAND_JURISDICTION) await alignLawDataPacks(config);
   } catch (error) {
     console.warn("[lexorder] Jurisdiction resource alignment failed", error);
     const message = error instanceof Error ? error.message : String(error);
