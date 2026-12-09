@@ -24,6 +24,7 @@ export type DraftingCatalog = {
     id: string;
     version?: string;
     title: string;
+    kind: string;
     description: string;
     fields: DraftingField[];
     prefill?: Record<string, unknown>;

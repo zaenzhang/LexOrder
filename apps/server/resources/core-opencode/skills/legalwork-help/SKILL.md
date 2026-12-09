@@ -38,7 +38,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | 中国内地案件手动计算期限、短信页签、改期与计算依据 | [03-deadlines.md](references/03-deadlines.md) |
 | 常用办案地区、无案资料范围、多法域、法院地与准据法、律所默认、中文界面策略、项目详情同步或只读案件卡 | [19-jurisdictions-sync.md](references/19-jurisdictions-sync.md) |
 | 商事仲裁、劳动仲裁、受理机关、仲裁规则、仲裁文书及法律双语术语 | [18-arbitration.md](references/18-arbitration.md) |
-| 中文法律文书、模板、版式及生成内容标识 | [05-drafting.md](references/05-drafting.md) |
+| 中文法律文书、模板分组搜索、表单草稿保留、版式及生成内容标识 | [05-drafting.md](references/05-drafting.md) |
 | 行政诉讼与复议、执行救济、保全及常用程序申请文书 | [contentb-procedure-templates.md](references/contentb-procedure-templates.md) |
 | 中国内地审阅问题集、Wiki 法律资料、本次资料范围、商业数据库登录与返回原事项、外部法规目录、资料源包与选装中文工作流 | [06-reviews-research.md](references/06-reviews-research.md) |
 | 设置中的法规库、下载 LawRefBook 开源数据、镜像地址、本地 ZIP 或文件夹导入、版本和解析失败记录 | [statute-library.md](references/statute-library.md) |

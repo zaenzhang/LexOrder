@@ -74,6 +74,11 @@
       "source": "apps/app/src/lexorder/wechat/wechat-import.tsx"
     },
     {
+      "id": "lexorder-template-selector",
+      "guide": "05-drafting.md",
+      "source": "apps/app/src/lexorder/drafting/template-selector.tsx"
+    },
+    {
       "id": "lexorder-drafting",
       "guide": "lexorder-mainland.md",
       "source": "apps/app/src/lexorder/drafting/template-picker.tsx"
