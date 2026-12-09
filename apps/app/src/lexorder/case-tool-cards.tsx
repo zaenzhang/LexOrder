@@ -45,7 +45,7 @@ export function CaseToolCards({ context, directory = false, hidden = [], childre
         </Button>)}
       </div>
     </div>
-    <div ref={list} id={id} className="case-tool-carousel">{children}{caseTools.filter(tool => !hidden.includes(tool.id)).map(render)}</div>
+    <div ref={list} id={id} className="case-tool-carousel">{children}{caseTools.filter(tool => !hidden.includes(tool.id) && (!context.starters || context.starters.includes(tool.id))).map(render)}</div>
   </section>;
 }
 
