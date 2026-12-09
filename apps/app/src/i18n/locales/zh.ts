@@ -181,7 +181,7 @@ export default {
   "lexorder.missing_forum.message": "这个案件还没有设置法院地",
   "lexorder.missing_forum.apply": "设为{region}",
   "lexorder.missing_forum.failed": "未能设置法院地，请重试。",
-  "lexorder.practice_region_notice": "本案法院地是{forum}，与你的常用办案地区（{region}）不同；本案的期限和模板按{forum}处理。",
+  "lexorder.practice_region_notice": "本案法院地是{forum}，与你的常用办案地区（{region}）不同；本案的期限和模板按本案法院地处理。",
   "lexorder.jurisdiction_profile.description": "常用办案地区：{region}。保存后，本地区的期限技能、技能和审阅问题集会自动装上，其他地区自动装上的内容会隐藏（不删除，切回去即恢复）。可逐项点击“显示”或“隐藏”，你的选择不会再被自动调整。已有案件保持各自的法院地。",
   "lexorder.jurisdiction_profile.enabled": "本地区已启用",
   "lexorder.jurisdiction_profile.hidden": "已隐藏",
