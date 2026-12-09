@@ -12,7 +12,7 @@ If Home has no matter selected, choose one before continuing. Actions already ti
 
 Matter research recommendations use the recorded forum, governing law and comparative scope. Statute lookup through the matter's assistant uses its governing-law libraries. Citation checking reports each selected jurisdiction's actual coverage. A region with citation-format recognition can still be checked when another region's original-text library is unavailable.
 
-For **Build factual chronology**, use the chart, compact filter and event details to compare source assertions, edit factual nature and dates, and make individual review decisions. Manual records, links, merges and splits preserve their sources and revision history. Word and CSV exports retain their own receipts and file versions. An unavailable original or earlier output is reported rather than replaced by another same-name file. See [the complete chronology steps](evidence-catalog.md).
+For **Build factual chronology**, use the draggable overview, compact filter and collapsible event details to compare source assertions, edit factual nature and dates, and make individual review decisions. Hovering a mark emphasizes that event and softens the surrounding chart. Manual records, links, merges and splits preserve their sources and revision history. Word and CSV exports retain their own receipts and file versions. An unavailable original or earlier output is reported rather than replaced by another same-name file. See [the complete chronology steps](evidence-catalog.md).
 
 In a narrow pane, scroll the event table horizontally to see its date, event, source and decision columns. For keyboard access, press Tab to focus **大事记事件列表**, then use the Left and Right arrow keys to scroll.
 

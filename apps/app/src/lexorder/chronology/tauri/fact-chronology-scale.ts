@@ -39,12 +39,8 @@ export function clampWindow(
   [start, end]: TimeWindow,
   extent: TimeWindow
 ): TimeWindow {
-  const span = Math.min(maxSpan, Math.max(minSpan, end - start))
-  const slack = span * 0.9
-  const left = Math.max(
-    extent[0] - slack,
-    Math.min((start + end - span) / 2, extent[1] + slack - span)
-  )
+  const span = Math.min(extent[1] - extent[0], maxSpan, Math.max(minSpan, end - start))
+  const left = Math.max(extent[0], Math.min((start + end - span) / 2, extent[1] - span))
   return [left, left + span]
 }
 
@@ -73,7 +69,8 @@ export function densityBars(
   extent: TimeWindow,
   width: number
 ) {
-  const count = Math.max(10, Math.floor(width / 6))
+  // Later Goose Minimap: one start per event, contiguous bins about 10px wide.
+  const count = Math.max(1, Math.min(Math.ceil((extent[1] - extent[0]) / day), Math.floor(width / 10) || 60))
   const bins = Array.from({ length: count }, () => 0)
   const indexOf = (date: number) =>
     Math.max(
@@ -82,14 +79,7 @@ export function densityBars(
     )
 
   for (const event of events) {
-    if (rangeKind(event) === "point") {
-      bins[indexOf((event.date.range[0] + event.date.range[1]) / 2)] += 1
-      continue
-    }
-    const first = indexOf(event.date.range[0])
-    const last = indexOf(event.date.range[1] - 1)
-    const weight = Math.max(0.15, 1 / (last - first + 1))
-    for (let index = first; index <= last; index++) bins[index] += weight
+    bins[indexOf(event.date.range[0])] += 1
   }
   const peak = Math.max(1, ...bins)
   return bins.flatMap((total, index) =>
@@ -97,9 +87,10 @@ export function densityBars(
       ? [
           {
             index,
+            total,
             left: index / count,
             width: Math.max(2, width / count - 2),
-            height: Math.max(3, Math.round(26 * Math.sqrt(total / peak))),
+            height: 3 + total / peak * 26,
           },
         ]
       : []

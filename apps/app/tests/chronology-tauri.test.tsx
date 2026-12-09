@@ -1,6 +1,6 @@
 import "./fixtures/browser-dom";
 import { afterEach, expect, test } from "bun:test";
-import { act } from "react";
+import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ChronologyEventSchema, chronologyDetails, type ChronologyReviewInput, type ChronologyView } from "@legalwork/types/lexorder-chronology";
 import { createLegalworkServerClient, type LegalworkWorkspaceDirectoryEntry } from "../src/app/lib/legalwork-server";
@@ -9,7 +9,7 @@ import { TooltipProvider } from "../src/components/ui/tooltip";
 import { TauriChronology } from "../src/lexorder/chronology/tauri/chronology-workbench";
 import { sourceVersionsMatch, toFactDate, toFactEvent } from "../src/lexorder/chronology/tauri/fact-chronology-data";
 import { countFactTypes, emptyFactFilters, filterFactEvents } from "../src/lexorder/chronology/tauri/fact-chronology-filters";
-import { day, dateTicks, displayDay, hasDate } from "../src/lexorder/chronology/tauri/fact-chronology-scale";
+import { clampWindow, day, dateTicks, densityBars, displayDay, hasDate, minSpan } from "../src/lexorder/chronology/tauri/fact-chronology-scale";
 import { ChronologyTimeline } from "../src/lexorder/chronology/tauri/fact-chronology-timeline";
 import { TimelineHoverDetails, timelineHoverRange, timelineDateTime } from "../src/lexorder/chronology/tauri/timeline-tooltip";
 
@@ -80,6 +80,23 @@ test("the transplanted time scale keeps short windows bounded and localizes Germ
   expect(earlyTicks.minor.every(tick => new Date(tick.value).getUTCFullYear() === 1)).toBe(true);
 });
 
+test("the optimized overview counts each dated event once and keeps zoom/resize within its shared domain", () => {
+  const item = toFactEvent(savedEvent(), hashes());
+  const events = [item, { ...item, id: "second", date: toFactDate({ precision: "year", start: "2026", end: null, text: "2026" }) },
+    { ...item, id: "third", date: toFactDate({ precision: "day", start: "2026-10-16", end: null, text: "2026-10-16" }) }].filter(hasDate);
+  const domain: [number, number] = [Date.parse("2026-01-01T00:00:00Z"), Date.parse("2027-01-01T00:00:00Z")];
+  const bars = densityBars(events, domain, 720);
+  expect(bars.reduce((sum, bar) => sum + bar.total, 0)).toBe(3);
+  expect(Math.max(...bars.map(bar => bar.height))).toBe(29);
+  expect(bars.every(bar => Number.isInteger(bar.total) && bar.width >= 2)).toBe(true);
+  const span = 30 * day;
+  expect(clampWindow([domain[0] - span, domain[0]], domain)).toEqual([domain[0], domain[0] + span]);
+  expect(clampWindow([domain[1], domain[1] + span], domain)).toEqual([domain[1] - span, domain[1]]);
+  expect(clampWindow([domain[0] - span, domain[1] + span], domain)).toEqual(domain);
+  const tiny = clampWindow([domain[0] + day, domain[0] + day], domain);
+  expect(tiny[1] - tiny[0]).toBe(minSpan);
+});
+
 async function click(label: string) {
   const button = [...document.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent?.trim() === label);
   if (!button) throw new Error("Missing button " + label);
@@ -107,6 +124,9 @@ test.each([
   await click(saved.record.events[0].event);
   const drawer = document.querySelector('[data-slot="sheet-content"]');
   expect(drawer?.textContent).toContain(saved.record.events[0].source.quote);
+  expect(drawer?.querySelector<HTMLDetailsElement>('[data-group="fact"]')?.open).toBe(true);
+  expect(drawer?.querySelector<HTMLDetailsElement>('[data-group="sources"]')?.open).toBe(true);
+  expect(drawer?.querySelector<HTMLDetailsElement>('[data-group="history"]')?.open).toBe(false);
   const openLabel = locale === "zh" ? "打开原材料" : locale === "de" ? "Originalmaterial öffnen" : "Open original material";
   await click(openLabel);
   expect(opened[0].sourceLocator).toMatchObject({ expectedSha256: originalSha, entryIndex: 2, lineStart: 8, lineEnd: 10, transcript: { path: transcriptPath, sha256: transcriptSha } });
@@ -115,6 +135,63 @@ test.each([
   expect(reviewCalls).toHaveLength(1); expect(reviewCalls[0].metadata?.nature).toBe("planned");
   expect(reviewCalls[0].decision).toBe("pending"); expect(reviewCalls[0].revision).toBe(1);
   expect(saved.record.events[0].date.start).toBe("2026-10");
+});
+
+test("the optimized drawer keeps sources and its review mounted while saving, then reopens decided events with review collapsed", async () => {
+  const initial = view(), original = initial.record.events[0], details = chronologyDetails(original);
+  initial.record.events[0] = { ...original, details: { ...details, assertions: [...details.assertions,
+    { ...details.assertions[0], id: "e".repeat(64), source: { ...original.source, path: "材料/second.json" } }] } };
+  initial.sources.push({ path: "材料/second.json", currentSha256: originalSha });
+  initial.record.history = [{ revision: 1, at: "2026-12-09T04:09:30.120Z", action: "review", reason: "合成核对理由",
+    actor: { kind: "client", role: "owner", sessionId: "synthetic-session" }, before: [{ ...original, note: "旧备注" }], after: [original] }];
+  const host = document.createElement("div"); document.body.append(host); const root = createRoot(host);
+  cleanups.push(async () => { await act(async () => root.unmount()); host.remove(); });
+  const client = createLegalworkServerClient({ baseUrl: "https://synthetic.invalid", token: "synthetic", hostToken: "synthetic" });
+  const unexpected = async () => { throw new Error("Unexpected operation"); };
+  const calls: ChronologyReviewInput[] = [];
+  const opened: LegalworkWorkspaceDirectoryEntry[] = [];
+  function Harness() {
+    const [saved, setSaved] = useState(initial);
+    return <TooltipProvider><TauriChronology scope={{ client, workspaceId: "synthetic-case" }} view={saved} active busy={false} extracting={false} notice={null} error={null}
+      onRefresh={() => {}} onStop={() => {}} onExtract={unexpected} onCreate={unexpected} onStructure={unexpected} onExport={unexpected} onOpenExport={unexpected} onOpenFile={entry => opened.push(entry)}
+      onReview={async (id, input) => {
+        calls.push(input);
+        const note = input.note;
+        if (note === undefined) throw new Error("Event review must preserve the note in its full draft");
+        const next = { ...saved, record: { ...saved.record, revision: saved.record.revision + 1,
+          events: saved.record.events.map(event => event.id === id ? { ...event, decision: input.decision, note } : event) } };
+        setSaved(next); return next;
+      }} /></TooltipProvider>;
+  }
+  await act(async () => root.render(<Harness />));
+  await click(original.event);
+  const body = document.querySelector('[data-slot="fact-drawer-body"]');
+  const review = document.querySelector<HTMLDetailsElement>('[data-group="review"]');
+  const sources = [...document.querySelectorAll<HTMLDetailsElement>('.fact-drawer-source')];
+  expect(sources).toHaveLength(2); expect(sources[0].open).toBe(true); expect(sources[1].open).toBe(false);
+  expect(review?.open).toBe(true);
+  const historyGroup = document.querySelector('[data-group="history"]');
+  expect(historyGroup?.textContent).toContain("合成核对理由");
+  expect(historyGroup?.textContent).toContain("修改前"); expect(historyGroup?.textContent).toContain("修改后");
+  for (const technical of ["SHA-256", originalSha, sourcePath, "client", "owner", "r1", "2026-12-09T04:09:30.120Z"])
+    expect(historyGroup?.textContent).not.toContain(technical);
+  const historySource = historyGroup?.querySelector<HTMLButtonElement>('button[id^="chronology-history-source-"]');
+  if (!historySource) throw new Error("Missing readable historical source link");
+  expect(historySource.textContent).toContain("合成通信.json");
+  await act(async () => historySource.click());
+  expect(opened[0].path).toBe(sourcePath); expect(opened[0].sourceLocator?.expectedSha256).toBe(originalSha);
+  await click("采用并保存");
+  expect(calls).toHaveLength(1); expect(calls[0].revision).toBe(1); expect(calls[0].decision).toBe("included");
+  expect(document.querySelector('[data-slot="fact-drawer-body"]')).toBe(body);
+  expect(document.querySelector('[data-group="review"]')).toBe(review); expect(review?.open).toBe(true);
+  expect(document.querySelector('.fact-drawer-source')).toBe(sources[0]); expect(sources[0].open).toBe(true);
+  const close = document.querySelector<HTMLButtonElement>('button[aria-label="关闭事件详情"]');
+  if (!close) throw new Error("Missing drawer close");
+  await act(async () => close.click()); await click(original.event);
+  expect(document.querySelector<HTMLDetailsElement>('[data-group="review"]')?.open).toBe(false);
+  await click("编辑事件");
+  expect(document.querySelector<HTMLDetailsElement>('[data-group="review"]')?.open).toBe(true);
+  expect(document.activeElement).toBe(document.querySelector('[data-slot="fact-drawer-editor"] textarea'));
 });
 
 test("cluster previews contain only member titles and original-precision dates", async () => {

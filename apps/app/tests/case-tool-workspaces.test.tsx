@@ -200,14 +200,14 @@ test("chronology opens as a real page, retains its event while showing files, an
   await click(eventText);
   // The transplanted Tauri event drawer is a non-modal Sheet portal. Opening a
   // source must keep that exact review draft mounted beside the file viewer.
-  const editor = document.querySelector<HTMLTextAreaElement>('section[aria-label="逐条取舍"] textarea');
+  const editor = document.querySelector<HTMLTextAreaElement>('textarea[aria-label="律师备注"]');
   if (!editor) throw new Error("Missing event editor");
   await click("打开原材料");
   expect(useCaseTools.getState().active?.open).toBe(true);
   expect(useCaseTools.getState().file?.entry.path).toBe(sourcePath);
   expect(host.querySelector("[data-route]")?.textContent).toContain("/tools/chronology");
   await click("关闭测试文件");
-  expect(document.querySelector('section[aria-label="逐条取舍"] textarea')).toBe(editor);
+  expect(document.querySelector('textarea[aria-label="律师备注"]')).toBe(editor);
   await click("采用并保存");
   expect(saved.record.events[0].decision).toBe("included");
   await click("导出已采用 Word");

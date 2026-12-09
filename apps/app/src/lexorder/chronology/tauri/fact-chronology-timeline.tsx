@@ -10,13 +10,15 @@ import {
   useState,
   type PointerEvent,
 } from "react"
-import { MinusIcon, PlusIcon } from "lucide-react"
+import { InfoIcon, MinusIcon, PlusIcon } from "lucide-react"
 import { useWorkbenchLanguage, type WorkbenchTranslate } from "@/lexorder/tauri-workbench/workbench-language"
 
 import { Button } from "@/components/ui/button"
 import { CardContent } from "@/components/ui/card"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import { TimelineMarkTooltip, TimelineTooltipTrigger, timelineHoverRange } from "./timeline-tooltip"
+import { TimelineMinimap } from "./timeline-minimap"
 
 import {
   eventTypes,
@@ -30,7 +32,6 @@ import {
   datePosition,
   dateTicks,
   day,
-  densityBars,
   displayDay,
   gapLabel,
   hasDate,
@@ -281,7 +282,6 @@ export function ChronologyTimeline({
   const overview = useRef<HTMLDivElement>(null)
   const plot = useRef<HTMLDivElement>(null)
   const focusedMark = useRef<HTMLButtonElement | null>(null)
-  const overviewDrag = useRef<number | null>(null)
   const plotDrag = useRef<Drag | null>(null)
   const motion = useRef(0)
   const [plotInset, setPlotInset] = useState(0)
@@ -292,10 +292,9 @@ export function ChronologyTimeline({
   const key = extent?.join("/")
   const fit = extent && padded(extent, 0.06)
   const view = positioned && positioned.key === key ? positioned.view : fit
-  const mini = extent && padded(extent, 0.02)
+  const mini = fit
   const ordered = [...dated].sort(eventOrder)
   const gaps = extent ? timelineGaps(ordered, extent) : []
-  const density = mini ? densityBars(dated, mini, width) : []
   const summary = [...dated]
     .sort((a, b) => prioritize(a) - prioritize(b) || eventOrder(a, b))
     .slice(0, 20)
@@ -310,11 +309,6 @@ export function ChronologyTimeline({
   const tabStop = visibleMarks.find(mark => mark.events.some(event => event.id === selected)) ?? visibleMarks[0]
   const ticks = view ? dateTicks(view, width, language) : { major: [], minor: [] }
   const span = view ? view[1] - view[0] : 0
-  const windowLeft = mini && view ? Math.max(0, datePosition(view[0], mini)) : 0
-  const windowRight =
-    mini && view ? Math.min(1, datePosition(view[1], mini)) : 0
-  const windowWidth = Math.min(1, Math.max(6 / width, windowRight - windowLeft))
-  const visibleLeft = Math.min(1 - windowWidth, windowLeft)
 
   useEffect(() => {
     const node = overview.current
@@ -370,8 +364,8 @@ export function ChronologyTimeline({
   }, [focusRequest])
 
   function moveTo(next: TimeWindow, animate = false) {
-    if (!extent || key === undefined || !view) return
-    const to = clampWindow(next, extent)
+    if (!fit || key === undefined || !view) return
+    const to = clampWindow(next, fit)
     cancelAnimationFrame(motion.current)
     if (
       !animate ||
@@ -423,20 +417,6 @@ export function ChronologyTimeline({
     if (!await onHighlight(target.id)) return
     revealDate(target)
     setFocusRequest({ id: target.id })
-  }
-
-  function moveOverview(event: PointerEvent<HTMLDivElement>) {
-    if (!mini) return
-    const box = event.currentTarget.getBoundingClientRect()
-    const portion = Math.max(
-      0,
-      Math.min(1, (event.clientX - box.left) / box.width)
-    )
-    moveTo(centered(mini[0] + portion * (mini[1] - mini[0]), span))
-  }
-
-  function finishOverview(event: PointerEvent<HTMLDivElement>) {
-    if (overviewDrag.current === event.pointerId) overviewDrag.current = null
   }
 
   function finishPlot(event: PointerEvent<HTMLDivElement>) {
@@ -498,7 +478,7 @@ export function ChronologyTimeline({
   }
 
   return (
-    <Card className="min-w-0 overflow-hidden py-4">
+    <Card data-fact-timeline className="min-w-0 overflow-hidden py-4">
       <CardContent className="grid gap-3 px-3 sm:px-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
@@ -570,119 +550,38 @@ export function ChronologyTimeline({
         {extent && mini && view && fit ? (
           <div className="grid min-w-0 gap-y-1">
             <div className={laneGrid} style={{ paddingRight: plotInset }}>
-              <div className="hidden sm:block" />
-              <div
-                ref={overview}
-                data-slot="fact-timeline-overview"
-                role="slider"
-                aria-label={t("Timeline overview", "定位时间轴视窗", "Zeitachsenübersicht")}
-                tabIndex={0}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.max(
-                  0,
-                  Math.min(
-                    100,
-                    Math.round(
-                      datePosition((view[0] + view[1]) / 2, mini) * 100
-                    )
-                  )
-                )}
-                aria-valuetext={
-                  displayDay(view[0], language) + t(" to ", "至", " bis ") + displayDay(view[1] - 1, language)
-                }
-                className="relative h-11 touch-none overflow-hidden rounded-md border bg-muted/45 outline-none select-none focus-visible:ring-2 focus-visible:ring-ring"
-                onPointerDown={(event) => {
-                  if (!event.isPrimary || event.button !== 0) return
-                  overviewDrag.current = event.pointerId
-                  event.currentTarget.setPointerCapture(event.pointerId)
-                  moveOverview(event)
-                }}
-                onPointerMove={(event) => {
-                  if (overviewDrag.current === event.pointerId)
-                    moveOverview(event)
-                }}
-                onPointerUp={finishOverview}
-                onPointerCancel={finishOverview}
-                onLostPointerCapture={finishOverview}
-                onKeyDown={(event) => {
-                  const center = (view[0] + view[1]) / 2
-                  if (event.key === "Home") moveTo(centered(mini[0], span))
-                  else if (event.key === "End") moveTo(centered(mini[1], span))
-                  else if (
-                    event.key === "ArrowLeft" ||
-                    event.key === "ArrowRight"
-                  )
-                    moveTo(
-                      centered(
-                        center +
-                          span * (event.key === "ArrowRight" ? 0.1 : -0.1),
-                        span
-                      )
-                    )
-                  else return
-                  event.preventDefault()
-                }}
-              >
-                <div
-                  aria-hidden
-                  className="absolute inset-x-0 top-0 bottom-3.5 cursor-ew-resize"
-                >
-                  {gaps.map((gap) => (
-                    <span
-                      key={gap[0]}
-                      data-slot="fact-overview-gap"
-                      title={gapLabel(gap, language)}
-                      className={cn("absolute inset-y-0", stripe)}
-                      style={{
-                        left: percent(datePosition(gap[0], mini)),
-                        width: percent((gap[1] - gap[0]) / (mini[1] - mini[0])),
-                      }}
-                    />
-                  ))}
-                  {density.map((bar) => (
-                    <i
-                      key={bar.index}
-                      data-slot="fact-density-bar"
-                      className="absolute bottom-0 rounded-t-[1px] bg-muted-foreground/50"
-                      style={{
-                        left: "calc(" + percent(bar.left) + " + 1px)",
-                        width: bar.width,
-                        height: bar.height,
-                      }}
-                    />
-                  ))}
-                  <span
-                    data-slot="fact-viewport-window"
-                    className="pointer-events-none absolute inset-y-0 rounded-sm border-2 border-ring bg-ring/10"
-                    style={{
-                      left: percent(visibleLeft),
-                      width: percent(windowWidth),
-                    }}
-                  />
-                </div>
-                <div
-                  aria-hidden
-                  data-slot="fact-overview-dates"
-                  className="absolute inset-x-0 bottom-0 flex h-3.5 items-center justify-between border-t px-1 text-[10px] tabular-nums text-muted-foreground"
-                >
-                  <span>{displayDay(extent[0], language)}</span>
-                  <span>{displayDay(extent[1] - 1, language)}</span>
-                </div>
+              <span className="flex items-center gap-1 self-center pe-3 text-xs text-muted-foreground">
+                {t("Overview", "概览", "Übersicht")}
+                <Tooltip><TooltipTrigger render={<Button variant="ghost" size="icon-xs" aria-label={t("How to use the overview", "概览操作说明", "Übersicht bedienen")} />}><InfoIcon /></TooltipTrigger>
+                  <TooltipContent>{t("All dated events, before the chart limit. Drag a range to zoom, the frame to pan, or either edge to resize. Double-click to see everything.", "包含全部有日期事件，不受图上数量限制。拖选一段放大，拖蓝框平移，拉两侧调整范围；双击看全部。", "Alle datierten Ereignisse. Bereich zum Zoomen, Rahmen zum Verschieben und Ränder zum Ändern ziehen. Doppelklick zeigt alles.")}</TooltipContent>
+                </Tooltip>
+              </span>
+              <TimelineMinimap items={dated} domain={mini} view={view} gap={gaps[0]} width={width} overviewRef={overview}
+                onView={next => moveTo(next)} onReset={() => moveTo(fit)} />
+              <span className="hidden sm:block" />
+              <div data-slot="fact-overview-dates" data-fact-context className="flex flex-wrap items-center justify-between gap-1 pt-0.5 text-xs tabular-nums text-muted-foreground">
+                <span>{displayDay(extent[0], language)}</span>
+                {span < (mini[1] - mini[0]) * .995 && <span className="text-foreground">
+                  {t("Viewing ", "查看 ", "Ansicht ")}{displayDay(view[0], language)} – {displayDay(view[1] - 1, language)}
+                  <button type="button" className="ms-1.5 underline underline-offset-2" onClick={() => moveTo(fit)}>{t("See all", "看全部", "Alles anzeigen")}</button>
+                </span>}
+                <span>{displayDay(extent[1] - 1, language)}</span>
               </div>
             </div>
             <div className={laneGrid} style={{ paddingRight: plotInset }}>
               <div className="hidden sm:block" />
               <div
                 data-slot="fact-timeline-axis"
+                data-fact-context
                 aria-hidden
                 className="relative h-10 overflow-hidden tabular-nums"
               >
                 {ticks.major.map(({ value, label }) => (
                   <span
                     key={value}
+                    data-slot="fact-axis-major"
                     className="absolute top-0 text-xs font-semibold whitespace-nowrap"
-                    style={{ left: percent(datePosition(value, view)) }}
+                    style={{ left: percent(datePosition(value, view)), translate: datePosition(value, view) > .9 ? "-100% 0" : undefined }}
                   >
                     {label}
                   </span>
@@ -771,7 +670,7 @@ export function ChronologyTimeline({
                     data-slot="fact-track-row"
                     className={cn(laneGrid, "border-b last:border-b-0")}
                   >
-                    <div className="flex min-w-0 items-center gap-2 px-1 py-1 text-xs font-semibold sm:border-e sm:pe-3">
+                    <div data-fact-context className="flex min-w-0 items-center gap-2 px-1 py-1 text-xs font-semibold sm:border-e sm:pe-3">
                       {type && (
                         <i
                           data-fact-type={type}
@@ -793,6 +692,7 @@ export function ChronologyTimeline({
                           key={value}
                           aria-hidden
                           data-slot="fact-track-tick"
+                          data-fact-context
                           className="pointer-events-none absolute inset-y-0 border-s border-border/70"
                           style={{ left: percent(datePosition(value, view)) }}
                         />
@@ -811,6 +711,7 @@ export function ChronologyTimeline({
                             key={gap[0]}
                             aria-hidden
                             data-slot="fact-plot-gap"
+                            data-fact-context
                             className={cn(
                               "pointer-events-none absolute inset-y-0",
                               stripe
@@ -975,7 +876,7 @@ export function ChronologyTimeline({
           </p>
         )}
         {events.length > 0 && (
-          <div className={cn(laneGrid, "gap-y-2")} aria-label={t("Timeline legend", "事实时间轴图例", "Zeitachsenlegende")}>
+          <div data-fact-context className={cn(laneGrid, "gap-y-2")} aria-label={t("Timeline legend", "事实时间轴图例", "Zeitachsenlegende")}>
             <span className="text-xs font-semibold">{t("Key", "图例", "Legende")}</span>
             <div className="flex flex-wrap gap-x-2 gap-y-1.5 text-xs text-muted-foreground">
               <span className="self-center">{t("Types", "类型", "Typen")}</span>
@@ -1028,6 +929,7 @@ export function ChronologyTimeline({
         )}
         {undated.length > 0 && (
           <section
+            data-fact-context
             className={cn(laneGrid, "gap-y-2 border-t border-dashed pt-2")}
             aria-label={t("Undated events", "未定日期事件", "Undatierte Ereignisse")}
           >
