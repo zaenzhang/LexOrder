@@ -75,11 +75,9 @@ export function parseStatuteMarkdown(path: string, markdown: string, commit: str
   const headerEffective = headerDates.filter(item => /施行|实施/u.test(item.trailing)).map(item => item.date);
   const bodyEffective = [...body.matchAll(/(?:自|从|于)\s*(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日\s*(?:起)?(?:施行|实施)/gu)]
     .flatMap(match => { const date = isoDate(match[1], match[2], match[3]); return date ? [date] : []; });
-  const effectiveFrom = [...headerEffective, ...bodyEffective].filter(date => date >= publishedOn).sort().at(-1) ?? publishedOn;
-  const notes: string[] = [];
-  if (![...headerEffective, ...bodyEffective].includes(effectiveFrom)) {
-    notes.push("The source does not identify this edition's effective date; its publication date is recorded.");
-  }
+  const statedEffective = [...headerEffective, ...bodyEffective].filter(date => date >= publishedOn).sort().at(-1);
+  const effectiveFrom = statedEffective ?? publishedOn;
+  const effectiveFromBasis = statedEffective || /自公布之日起(?:施行|实施)/u.test(header + body) ? "stated" : "publication";
   const versionId = bodyVersion(body);
   const articles: Statute["articles"] = [];
   let active: { number: number; subNumber?: number; label: string; lines: string[] } | undefined;
@@ -119,7 +117,7 @@ export function parseStatuteMarkdown(path: string, markdown: string, commit: str
     title, shortName, citationTitle: `《${title.replace(/[《》]/gu, char => char === "《" ? "〈" : "〉")}》`,
     publisher: "LawRefBook/Laws", publishedOn, effectiveFrom, versionId, profileVersion: "lawrefbook-markdown-1",
     sourceUrl: `${lawrefbookSource.repository}/blob/${commit ?? lawrefbookSource.branch}/${encoded}`,
-    sourceId: lawrefbookSource.id, sourceCommit: commit, sourcePath: path, status: "community", articles, notes,
+    sourceId: lawrefbookSource.id, sourceCommit: commit, sourcePath: path, status: "community", articles, effectiveFromBasis,
   }) };
 }
 

@@ -71,6 +71,7 @@ export type CitationSummary = {
   lookup: keyof typeof citeLookup | null; quote: keyof typeof citeQuote | null; pin: keyof typeof citePin | null; support: keyof typeof citeSupport | null;
   decision: keyof typeof citeDecision | null; source: Material | null; hasClaimedPin: boolean;
   statuteSourceKind?: "bundled" | "community" | "verified";
+  statuteEffectiveFromBasis?: "stated" | "publication";
   sourceKind: CiteIdentity["kind"] | null; sourceUrl: string | null; lookupNote: string | null;
   extraction?: CiteEntry["extraction"]; assignedSource?: CiteEntry["assignedSource"];
   formFindings?: { code: string; label: string }[];

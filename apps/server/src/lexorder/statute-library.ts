@@ -8,7 +8,7 @@ import { readJson, writeJson } from "./json-store.js";
 import { lexorderSettingsPath } from "./settings-path.js";
 import { jurisdictionProvider, type JurisdictionResolution } from "./jurisdiction-provider.js";
 
-import { metadata, statuteIndex } from "./statute-schema.js";
+import { metadata, statuteIndex, unstatedEffectiveNote } from "./statute-schema.js";
 import type { statuteArticle } from "./statute-schema.js";
 import { loadCiteCheckLibrary } from "./cite-check/verify.js";
 
@@ -55,7 +55,7 @@ type LookupResult =
   | { status: "unavailable"; message: string; law: string; jurisdictions: string[] }
   | { status: "law_not_found"; message: string; law: string }
   | { status: "article_not_found"; message: string; law: string; article: string | number }
-  | { status: "found"; statute: z.infer<typeof metadata>; article: z.infer<typeof statuteArticle>; citation: string; sourceKind: "bundled" | "community" | "verified" };
+  | { status: "found"; statute: z.infer<typeof metadata>; article: z.infer<typeof statuteArticle>; citation: string; sourceKind: "bundled" | "community" | "verified"; notes: string[] };
 
 export async function lookupStatute(
   config: ServerConfig, { law, article, asOf }: z.infer<typeof StatuteLookupSchema>, scope?: JurisdictionResolution,
@@ -80,13 +80,16 @@ export async function lookupStatute(
     return { status: "article_not_found", message: "条号不存在", law: statute.title, article };
   }
 
+  const unstated = statute.effectiveFromBasis === "publication";
   return {
     status: "found",
     statute: metadata.parse(statute),
     sourceKind: statute.status === "verified" ? "verified" : statute.sourceId || statute.status === "community" ? "community" : "bundled",
     article: entry,
-    citation: statute.citationTitle + entry.label +
-      "（" + statute.effectiveFrom + " 施行；条文版本 " + entry.versionId + "）",
+    citation: statute.citationTitle + entry.label + (unstated
+      ? "（" + statute.publishedOn + " 公布，施行日期未在数据源标明；条文版本 " + entry.versionId + "）"
+      : "（" + statute.effectiveFrom + " 施行；条文版本 " + entry.versionId + "）"),
+    notes: unstated ? [unstatedEffectiveNote] : [],
   };
 }
 
