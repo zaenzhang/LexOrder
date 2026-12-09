@@ -73,7 +73,7 @@ try {
     const directory = installedSourcePath(config, lawDataSource, "cases");
     const index = JSON.parse(await readFile(join(directory, "index.json"), "utf8"));
     for (const item of spread(index.cases)) {
-      const term = item.caseNo ?? item.title;
+      const term = item.caseNo || item.title;
       const byText = await searchCases(config, CaseSearchQuerySchema.parse({ q: term, limit: 100 }));
       const foundByText = byText.items.some(found => found.id === item.id);
       const statute = item.relatedStatutes.find(related => related.articles.length);
