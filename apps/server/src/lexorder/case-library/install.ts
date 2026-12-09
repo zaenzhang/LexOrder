@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { z } from "zod";
 import { CaseIndexSchema } from "@legalwork/types/lexorder-case-library";
 import { writeJson } from "../json-store.js";
+import { buildCaseSearchIndex } from "./search-index.js";
 import type { MarkdownEntry } from "../statute-sources/archive.js";
 
 const manifest = z.object({ version: z.string().min(1) });
@@ -31,7 +32,9 @@ export async function installPrebuiltCases(
   const index = CaseIndexSchema.parse(JSON.parse(indexText));
   const cases = index.cases.filter(item => written.has(item.file.replace(/^cases\//u, "")));
   if (!cases.length) throw new Error("No cases could be imported from this source");
-  await writeJson(join(stage, "index.json"), { ...index, cases: cases.map(item => ({ ...item, file: item.file.replace(/^cases\//u, "") })) });
+  const installed = cases.map(item => ({ ...item, file: item.file.replace(/^cases\//u, "") }));
+  await writeJson(join(stage, "index.json"), { ...index, cases: installed });
+  await buildCaseSearchIndex(stage, installed, signal);
   const version = manifestText ? manifest.safeParse(JSON.parse(manifestText)).data?.version ?? null : null;
   return { count: cases.length, version };
 }
