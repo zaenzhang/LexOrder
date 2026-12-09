@@ -21,6 +21,14 @@ Statute lookup, short quotation verification and matter citation checks read ins
 
 The existing **External statute directory (外部法规目录)** accepts a server-side absolute directory containing the app's statute JSON files and `index.json`. It supplements individual lookups. Leave it empty to use bundled and downloaded data.
 
+## Find a statute / 查法条
+
+To read an article, open **Wiki → Legal resources (法律资料) → Find a statute (查法条)**. Type the statute's name or short name followed by the article, for example `民法典 577` or `民法典第五百七十七条`, and choose **Find (查找)**. The article appears with its source label and, where the source states one, its validity.
+
+To search by keyword, type the words, for example `违约责任`; several words separated by spaces must all appear in the same article. With a statute pack installed, the search covers the installed packs, including historical versions. Without one, it covers the current statutes bundled with the app. When nothing is found, try another keyword or choose **Go to settings to download (去设置下载)** to install the national pack.
+
+If the data pack card in **Settings → Statute library** shows that the pack status could not be read, choose **Refresh (刷新)**; if it still fails, restart Lexorder.
+
 ## Case library / 案例库
 
 Install the **Cases (案例)** pack under **Lexorder data packs (律迹数据包)**. Cases imported earlier under **Import from local files (older formats)** stay available until the pack is installed.

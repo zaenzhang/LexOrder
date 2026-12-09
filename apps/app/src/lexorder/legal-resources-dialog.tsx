@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { CaseLibraryDialog } from "./case-library-dialog";
 import { ResearchSourcesSection } from "./research-sources-section";
 import { StatuteLibrarySection } from "./statute-library-section";
+import { StatuteSearchDialog } from "./statute-search-dialog";
 import { lexorderSettingsCopy } from "./settings-copy";
 
 /** The URL retains the open resource list while a research connection is managed. */
@@ -33,6 +34,7 @@ export function LegalResourcesDialog({ client, entry, workspaceId }: {
       {open && <div className="space-y-6">
         <div className="flex flex-wrap items-center gap-2 rounded-lg border p-4">
           <p className="me-auto text-sm">{t("lexorder.cases.entry")}</p>
+          <StatuteSearchDialog client={client} />
           <CaseLibraryDialog client={client} />
         </div>
         <ResearchSourcesSection client={client} workspaceId={workspaceId} />

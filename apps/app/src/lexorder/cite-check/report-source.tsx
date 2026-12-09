@@ -37,16 +37,19 @@ export function CiteCheckReportHistory({ scope, reportId, onSelect, disabled }: 
 }) {
   const id = useId();
   const history = useQuery({ queryKey: citeCheckHistoryKey(scope), queryFn: ({ signal }) => getCiteCheckHistory(scope, signal), refetchOnMount: "always" });
+  const label = (report: NonNullable<typeof history.data>[number]) =>
+    `${new Date(report.checkedAt).toLocaleString("zh-CN")} · ${report.inputSnapshot ? citeCheckSourceLabel(report.inputSnapshot.source) : "旧报告，未记录输入版本"}`;
+  // Without items the closed select shows the raw value, such as "latest".
+  const items = [{ value: "latest", label: "最新报告" }, ...(history.data ?? []).map(report => ({ value: report.id, label: label(report) })),
+    ...(reportId && !history.data?.some(report => report.id === reportId) ? [{ value: reportId, label: "所选报告" }] : [])];
   return <div className="space-y-2">
     <Label htmlFor={id}>本对话的报告历史</Label>
-    <Select disabled={disabled} value={reportId ?? "latest"} onValueChange={value => { if (typeof value === "string") onSelect(value === "latest" ? undefined : value); }}>
+    <Select items={items} disabled={disabled} value={reportId ?? "latest"} onValueChange={value => { if (typeof value === "string") onSelect(value === "latest" ? undefined : value); }}>
       <SelectTrigger id={id} className="w-full"><SelectValue placeholder="选择核对报告" /></SelectTrigger>
       <SelectContent>
         <SelectItem value="latest">最新报告</SelectItem>
-        {reportId && !history.data?.some(report => report.id === reportId) && <SelectItem value={reportId}>报告 {reportId}</SelectItem>}
-        {history.data?.map(report => <SelectItem key={report.id} value={report.id}>
-          {new Date(report.checkedAt).toLocaleString("zh-CN")} · {report.inputSnapshot ? citeCheckSourceLabel(report.inputSnapshot.source) : "旧报告，未记录输入版本"} · {report.id.slice(0, 8)}
-        </SelectItem>)}
+        {reportId && !history.data?.some(report => report.id === reportId) && <SelectItem value={reportId}>所选报告</SelectItem>}
+        {history.data?.map(report => <SelectItem key={report.id} value={report.id}>{label(report)}</SelectItem>)}
       </SelectContent>
     </Select>
     {history.isError && <p role="alert" className="text-xs text-destructive">无法读取报告历史。<Button size="xs" variant="link" onClick={() => void history.refetch()}>重试</Button></p>}

@@ -6,6 +6,7 @@ import type { ServerConfig } from "../../types.js";
 import {
   cancelLawDataPack, deleteLawDataPack, installedLawData, installLawDataPack, readLawData, refreshLawDataCatalog, writeLawDataSettings,
 } from "./packs.js";
+import { searchBundledStatuteText } from "../statute-library.js";
 import { searchPackStatuteText } from "./statutes.js";
 
 const SearchSchema = z.object({ q: z.string().trim().min(1).max(200), limit: z.coerce.number().int().min(1).max(100).default(20) });
@@ -36,10 +37,13 @@ export function registerLawDataRoutes(routes: Route[], config: ServerConfig): vo
     if (!parsed.success) throw new ApiError(400, "lexorder_statute_search", "Invalid statute search", { issues: parsed.error.issues });
     const terms = parsed.data.q.split(/\s+/u).filter(Boolean);
     const hits = [];
-    for (const pack of await installedLawData(config, "statutes")) {
+    const packs = await installedLawData(config, "statutes");
+    for (const pack of packs) {
       if (hits.length >= parsed.data.limit) break;
       hits.push(...await searchPackStatuteText(pack.path, terms, parsed.data.limit - hits.length));
     }
+    // Without a downloaded pack the statutes shipped with the app are still searchable.
+    if (!packs.length) hits.push(...await searchBundledStatuteText(terms, parsed.data.limit));
     return response({ items: hits });
   });
 }
