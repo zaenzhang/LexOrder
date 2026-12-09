@@ -638,6 +638,7 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
     if (result.status !== "calculated") return result;
     const candidate = await createDateCandidate(workspace.path, {
       workspaceId: workspace.id, ruleId: result.rule.id, triggerDate: result.triggerDate,
+      ...(result.rule.parameters?.designatedAmount ? { amount: result.rule.amount } : {}),
       title: result.rule.name, due: result.due, sourceKind: "calculation",
       sourceId: result.receipt.id, calculationId: result.receipt.id, matterSnapshot: result.receipt.matterSnapshot,
       calculatedAt: result.receipt.createdAt, details: result.details,

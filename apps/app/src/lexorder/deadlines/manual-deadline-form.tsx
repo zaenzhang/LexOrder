@@ -27,6 +27,7 @@ export function ManualDeadlineForm({ client, workspaceId, active, id, onClose }:
   const [triggerDate, setTriggerDate] = useState("");
   const [serviceMethod, setServiceMethod] = useState<DeadlineServiceMethod>("other");
   const [electronicConfirmed, setElectronicConfirmed] = useState(false);
+  const [days, setDays] = useState("");
   const [ruleOpen, setRuleOpen] = useState(false);
   const [serviceOpen, setServiceOpen] = useState(false);
   useEffect(() => { if (!active) { setRuleOpen(false); setServiceOpen(false); } }, [active]);
@@ -35,10 +36,12 @@ export function ManualDeadlineForm({ client, workspaceId, active, id, onClose }:
     queryFn: ({ signal }) => getDeadlineRules(client, signal), enabled: active, retry: false,
   });
   const selectedRule = rules.data?.rules.find(rule => rule.id === ruleId);
+  const designated = selectedRule?.parameters?.designatedAmount === true;
   const calculation = useMutation({
     mutationFn: () => calculateDeadlineCandidate(client, workspaceId, {
       ruleId, triggerDate, options: { serviceMethod,
         ...(serviceMethod === "electronic" ? { electronicServiceConfirmed: electronicConfirmed } : {}),
+        ...(designated ? { amount: Number(days) } : {}),
       },
     }),
     onSuccess: result => {
@@ -89,6 +92,9 @@ export function ManualDeadlineForm({ client, workspaceId, active, id, onClose }:
         </Label>}
       </div>
     </div>
+    {designated && <Label className="grid max-w-48 gap-2">{t("lexorder.deadline.manual_days")}
+      <Input type="number" required min={1} max={365} step={1} value={days} disabled={calculation.isPending} onChange={event => { setDays(event.target.value); calculation.reset(); }} />
+    </Label>}
     {selectedRule?.trigger && <p className="text-xs text-muted-foreground">{selectedRule.trigger}</p>}
     {rules.isPending && <p role="status" className="text-xs text-muted-foreground">{t("common.loading")}</p>}
     {rules.isError && <p role="alert" className="text-sm text-destructive">{t("lexorder.deadline.manual_rules_failed")} <Button type="button" size="sm" variant="link" onClick={() => void rules.refetch()}>{t("common.refresh")}</Button></p>}

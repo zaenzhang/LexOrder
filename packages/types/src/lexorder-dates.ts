@@ -34,6 +34,7 @@ export type DeadlineCandidateDetails = z.infer<typeof DeadlineCandidateDetailsSc
 const CandidateFactsSchema = z.object({
   workspaceId: z.string().min(1),
   ruleId: z.string().trim().min(1),
+  amount: z.number().int().positive().optional(),
   triggerDate: z.iso.date(),
   title: z.string().trim().min(1).max(1000),
   due: z.iso.date(),

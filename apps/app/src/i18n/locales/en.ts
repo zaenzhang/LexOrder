@@ -172,6 +172,7 @@ export default {
   "lexorder.deadline.manual_choose_event": "Choose a trigger event",
   "lexorder.deadline.manual_date": "Trigger date",
   "lexorder.deadline.manual_service": "Service method",
+  "lexorder.deadline.manual_days": "Days stated in the notice",
   "lexorder.deadline.manual_electronic_date": "Enter the effective service date established by the service receipt.",
   "lexorder.deadline.manual_electronic_consent": "The trigger date is confirmed from the electronic service receipt (the day the message reached the recipient's system)",
   "lexorder.missing_forum.message": "This matter has no forum yet",

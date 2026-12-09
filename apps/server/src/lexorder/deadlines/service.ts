@@ -42,6 +42,7 @@ const RuleSchema = z.object({
     electronicServiceDate: z.literal("confirmed-receipt").optional(),
     institutionalCalendar: z.enum(["next-day", "next-working-day"]).optional(),
     countingBasis: z.literal("civil-code").optional(),
+    designatedAmount: z.literal(true).optional(),
   }).optional(),
 });
 const RuleTableSchema = z.object({
@@ -67,6 +68,7 @@ export const CnDeadlineRequestSchema = z.strictObject({
   ),
   options: z.strictObject({
     awardDate: z.string().trim().max(30).optional().describe("申请撤销仲裁裁决时提供裁决作出日，同时用 triggerDate 提供收件日。"),
+    amount: z.number().int().min(1).max(365).optional().describe("仅用于“法院指定期限”：法院通知载明的天数。"),
     serviceMethod: z.enum(["electronic", "personal", "mail", "public-notice", "other"]).optional(),
     electronicServiceConfirmed: z.boolean().optional().describe("电子送达的 triggerDate 已按适用规定或送达凭证确认为法定送达日。"),
     makeupWorkdayCounts: z.boolean().optional().describe("公历期间核对末日时，补班周末是否计作工作日，缺省为是。按工作日累计的规则计入公布的补班日。"),
@@ -207,13 +209,17 @@ export async function calculateCnDeadline(input: CnDeadlineInput, store: Calcula
   if (requestedRule.parameters?.electronicServiceDate && options?.serviceMethod === "electronic" && options.electronicServiceConfirmed !== true) {
     missingFacts.push("根据送达规则或送达凭证确认的电子送达生效日期");
   }
+  const designated = requestedRule.parameters?.designatedAmount ? options?.amount : undefined;
+  if (requestedRule.parameters?.designatedAmount && !designated) missingFacts.push("法院通知载明的天数");
   if (missingFacts.length || !triggerDate) return unavailable("needs_information", "请补充期限计算所需的触发事实。", missingFacts);
 
   const validityDate = requestedRule.validityDate === "awardDate" ? options?.awardDate : triggerDate;
   if (!validityDate) return unavailable("needs_information", "请补充仲裁裁决作出日期。", ["仲裁裁决作出日期"]);
   const arbitration = ruleId === ARBITRATION_RULE || ruleId === LEGACY_ARBITRATION_RULE;
   const selectedRuleId = arbitration ? (validityDate < ARBITRATION_CHANGE ? LEGACY_ARBITRATION_RULE : ARBITRATION_RULE) : ruleId;
-  const rule = resources.rules.find(item => item.id === selectedRuleId);
+  const listed = resources.rules.find(item => item.id === selectedRuleId);
+  // A court-designated period takes its length from the notice, so the receipt names it.
+  const rule = listed && designated ? { ...listed, amount: designated, name: `${listed.name}（${designated}日）` } : listed;
   if (!rule) return unavailable("rule_not_found", "规则表缺少对应裁决日期的撤销仲裁裁决规则。", ["适用版本的规则"]);
   if (matterSnapshot) {
     assertDeadlineMatterApplies(matterSnapshot, MAINLAND_JURISDICTION);
