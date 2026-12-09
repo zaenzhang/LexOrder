@@ -101,7 +101,8 @@ function describeCandidate(candidate: DateCandidate): string {
 export async function createDateCandidate(root: string, raw: DateCandidateInput): Promise<DateCandidate> {
   const input = DateCandidateInputSchema.parse(raw);
   const path = await candidatePath(root);
-  const dedupeKey = JSON.stringify([input.workspaceId, input.ruleId, input.triggerDate]);
+  // Two court-designated periods of different length from one day are different deadlines.
+  const dedupeKey = JSON.stringify([input.workspaceId, input.ruleId, input.triggerDate, ...(input.amount ? [input.amount] : [])]);
   return withFileWriteLock(path, async () => {
     const candidates = await readCandidates(path);
     const existing = candidates.find(candidate =>

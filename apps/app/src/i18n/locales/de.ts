@@ -120,6 +120,7 @@ const de = {
   "lexorder.jurisdiction_profile.kind.documentStyles": "Document styles",
   "lexorder.jurisdiction_profile.kind.homeStarters": "Home starter cards",
   "lexorder.jurisdiction_profile.kind.projectEntries": "Project entries",
+  "lexorder.deadline.manual_days": "In der Mitteilung genannte Tage",
   "lexorder.deadline.manual_electronic_consent": "Das auslösende Datum ist anhand des elektronischen Zustellnachweises bestätigt (Tag des Eingangs im System des Empfängers)",
   "lexorder.common_region.add_template": "Vorlage für Zivil- und Handelssachen auf dem chinesischen Festland hinzufügen und wählen",
   "lexorder.default_jurisdiction": "Häufige Bearbeitungsregion",
