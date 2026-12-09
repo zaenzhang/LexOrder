@@ -16,7 +16,7 @@ test("both citation entrypoints verify mainland originals and can check a German
   async function check(session: string) {
     const [report, workbench] = await Promise.all([
       runCiteCheck(workspace, session, { kind: "text", text }),
-      runCiteWorkbench(path, session, { kind: "text", text, title: "合成文书", expectedReportId: null }),
+      runCiteWorkbench(workspace, session, { kind: "text", text, title: "合成文书", expectedReportId: null }),
     ]);
     if (report.status !== "checked" || workbench.result?.report.status !== "checked") throw new Error("Expected two reports");
     return [report, workbench.result.report];

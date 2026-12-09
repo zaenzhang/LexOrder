@@ -62,6 +62,8 @@
 
 ### ③ 先接通一个 Gallery 独立页，再卸下重复面板 · C，R1、R3、R7
 
+**2026-12-09 用户纠正，覆盖本节原实现策略：** 对全部 Gallery 迁移，优先直接移植旧项目已经实现的组件、交互和业务规则，再适配本仓接口与样式；不得按功能清单重新实现一个近似界面。事实时间线和核引以 `archive/codex/tauri-archive-20261126` 中实际接入主入口的 `desktop/Lexorder-Goose-Desktop/lexorder/workbench/features/casework/` 组件及其依赖为源。时间线保留原轴线、泳道、缩放拖动、聚合、过滤与详情；核引保留原历史、原稿与 Findings／Sources、来源绑定和复核抽屉。原先本仓自写时间轴不作为迁移完成证据。仅有预告或契约、没有旧可用组件的功能须明确其实际来源和状态，不能用相似名称替代。既有取舍、来源版本及出件保留，并用真实 dev Electron 验证。
+
 1. 导航负责人先让「办案工具 → 事实时间线」在本案壳层打开现有大事记组件。选虚构材料、查看出处、采用或排除、导出已采用 Word、打开文件、返回原事件再回原卡。首页直接动作复用这一路径，未选案时取消应回首页原卡。复用现有草稿 Word 和人工取舍。按材料或人物分组时使用有依据的字段，缺字段标作未记录。旧 Gallery 的 CSV 独立核对后才列为本仓能力。[时间线组件](../../../apps/app/src/lexorder/chronology/chronology-panel.tsx)
 2. 将文书核引从嵌套弹窗接入同一项目壳。文件／会话选择后可并看正文位置、引文问题和来源，标记后能从原输入重开。工作台按会话读取当前结果。普通核引按报告 ID 回看历史。保存稿用工作区文件标识和预期摘要，Word/WPS 用律师主动读取的正文快照，粘贴文字如实显示输入类型。当前助手核引只提交文字。优先让任务复用已核验保存稿的原生动作，若需扩原工具则补同一输入契约及权限测试。验 v1/v2、未保存宿主稿、改名文件、标记冲突、取消和导出失败。[核引面板](../../../apps/app/src/lexorder/cite-check/cite-check-panel.tsx) · [工作台读写](../../../apps/server/src/lexorder/cite-check/workbench-service.ts) · [助手工具](../../../apps/server/src/opencode-plugins/lexorder-tools.ts)
 3. 「表格审阅」卡和上游侧栏复用同一项目审阅页、审阅 ID 和格子。其余动作沿用各自的结果。证据目录保留同批 Word／Excel／PDF，脱敏先预览和取舍再生成副本，文书模板保存可定位版本的草稿，法院短信先核归属和送达事实再登记具体日历项。按现有领域权限区分读已有结果、发起写入、导出和对外发送。[案件动作控制器](../../../apps/app/src/lexorder/case-tools-controller.tsx) · [原生审阅页](../../../apps/app/src/react-app/domains/reviews/project-reviews.tsx)

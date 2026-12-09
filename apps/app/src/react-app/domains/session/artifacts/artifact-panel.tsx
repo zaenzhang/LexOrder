@@ -1,4 +1,7 @@
 import { workspaceFileRoot } from "@legalwork/types/workspace";
+import type { SourceLocator, SourceScope } from "@legalwork/types/file-source";
+import { assertSourceScope, locateSourceText, readPinnedSource, sourcePdfUrl } from "@/lexorder/file-source";
+import { SourceLocationNotice } from "@/lexorder/source-location-notice";
 import { resolveLocalFilePath } from "@/app/lib/local-file-path.impl.js";
 import { useProjectFiles } from "../../workspace/project-file-context";
 import { documentNavigationSchema } from "@legalwork/types/office-editor";
@@ -92,6 +95,8 @@ type ArtifactPanelViewProps = {
   isRemoteWorkspace?: boolean;
   target: OpenTarget;
   sourcePage?: number;
+  sourceLocator?: SourceLocator;
+  sourceScope?: SourceScope;
   loadFile?: () => Promise<{ data: ArrayBuffer; contentType: string | null }>;
   localReadOnly?: boolean;
   saveActions?: (persist: () => Promise<boolean>, busy: boolean) => ReactNode;
@@ -122,7 +127,7 @@ function isTextContent(target: OpenTarget): boolean {
 
 export function ArtifactPanel(input: ArtifactPanelProps) {
   const props = input.tab.source ? { ...input, workspaceId: input.tab.source.workspaceId, workspaceRoot: input.tab.source.workspaceRoot, isRemoteWorkspace: false } : input;
-  if (props.tab.taskRunSource || props.tab.wikiSource || props.tab.pendingImportId || props.tab.sourceProject || props.tab.searchSources || props.tab.reviewCitation || props.tab.reviewRecognition || !props.client || !props.workspaceId) return <ArtifactPanelContent {...props} />;
+  if (props.tab.sourceLocator || props.tab.taskRunSource || props.tab.wikiSource || props.tab.pendingImportId || props.tab.sourceProject || props.tab.searchSources || props.tab.reviewCitation || props.tab.reviewRecognition || !props.client || !props.workspaceId) return <ArtifactPanelContent {...props} />;
   return <PersistentArtifactPanel {...props} />;
 }
 
@@ -185,6 +190,12 @@ export function ArtifactPanelContent({ sessionId, tab, client, workspaceId, work
     return null;
   }
 
+  if (tab.sourceLocator && (target.preview === "pdf" && tab.sourceLocator.page || target.preview === "image")) return <OfficeEditorBoundary key={tab.id}><Suspense fallback={<PreviewLoading />}>
+    <ReviewSourcePanel client={client} workspaceId={workspaceId} path={target.value} locator={tab.sourceLocator} sourceScope={tab.sourceScope} name={tab.label} onClose={onClose} />
+  </Suspense></OfficeEditorBoundary>;
+  if (tab.sourceLocator) return <ArtifactPanelView key={tab.id} sessionId={sessionId} client={client} workspaceId={workspaceId} workspaceRoot={workspaceRoot}
+    target={target} localReadOnly sourceLocator={tab.sourceLocator} sourceScope={tab.sourceScope} onClose={onClose} />;
+
   if (tab.searchSources?.length) return <OfficeEditorBoundary key={tab.id}><Suspense fallback={<PreviewLoading />}>
     <SearchSourcePanel client={client} workspaceId={workspaceId} sources={tab.searchSources} name={tab.label} onClose={onClose} />
   </Suspense></OfficeEditorBoundary>;
@@ -231,7 +242,9 @@ function stringProperty(value: Record<string, unknown>, key: string) {
   return typeof property === "string" ? property : "";
 }
 
-export function ArtifactPanelView({ loadFile, sourcePage, localReadOnly = false, saveActions, sessionId, client, workspaceId, workspaceRoot, isRemoteWorkspace = false, target, onClose }: ArtifactPanelViewProps) {
+export function ArtifactPanelView({ loadFile: suppliedLoader, sourcePage, sourceLocator, sourceScope, localReadOnly = false, saveActions, sessionId, client, workspaceId, workspaceRoot, isRemoteWorkspace = false, target, onClose }: ArtifactPanelViewProps) {
+  const loadFile = sourceLocator ? () => { assertSourceScope(client, workspaceId, sourceScope); return readPinnedSource(client, workspaceId, target.value, sourceLocator); } : suppliedLoader;
+  const [sourceLocated, setSourceLocated] = useState<boolean | null>(null);
   const taskActive = useDocumentTaskActive();
   const runtimeEntry = useDocumentRuntimeEntry();
   const controlSessionIds = useDocumentControlSessions(sessionId);
@@ -299,7 +312,7 @@ export function ArtifactPanelView({ loadFile, sourcePage, localReadOnly = false,
     gcTime: 5 * 60 * 1000,
   });
 
-  const artifactQueryKey = ["artifact-panel", workspaceId, target.id, client.baseUrl, runtimeEntry?.generation] as const;
+  const artifactQueryKey = ["artifact-panel", workspaceId, target.id, client.baseUrl, runtimeEntry?.generation, ...(sourceLocator ? [sourceLocator, client.credentialScope] : [])];
   const { data, error, isError, isLoading, refetch } = useQuery<ArtifactQueryState>({
     queryKey: artifactQueryKey,
     queryFn: async () => {
@@ -347,6 +360,7 @@ export function ArtifactPanelView({ loadFile, sourcePage, localReadOnly = false,
     refetchOnWindowFocus: false,
     staleTime: Infinity,
   });
+  const sourceSelection = useMemo(() => sourceLocator && data?.kind === "text" ? locateSourceText(data.data, sourceLocator, target.name) : null, [sourceLocator, data, target.name]);
 
   const access = useDocumentOwnership({
     enabled: isEditableDocument || (writableFile && isTextContent(target)),
@@ -856,7 +870,7 @@ export function ArtifactPanelView({ loadFile, sourcePage, localReadOnly = false,
               <TooltipContent>{t("artifact.download")}</TooltipContent>
             </Tooltip>
           ) : null}
-          {target.kind === "file" && !isRemoteWorkspace ? (
+          {target.kind === "file" && !isRemoteWorkspace && !sourceLocator ? (
             <Tooltip>
               <TooltipTrigger
                 render={(
@@ -868,7 +882,7 @@ export function ArtifactPanelView({ loadFile, sourcePage, localReadOnly = false,
               <TooltipContent>{t("artifact.show_in_folder")}</TooltipContent>
             </Tooltip>
           ) : null}
-          <Tooltip>
+          {!sourceLocator && <Tooltip>
             <TooltipTrigger
               render={(
                 <Button variant="ghost" size="icon-sm" onClick={() => void runFileAction(openExternal)} disabled={documentSaving || isSaving} aria-label={isRemoteWorkspace ? "Download artifact" : "Open externally"}>
@@ -877,7 +891,7 @@ export function ArtifactPanelView({ loadFile, sourcePage, localReadOnly = false,
               )}
             />
             <TooltipContent>{isRemoteWorkspace ? "Download artifact" : "Open externally"}</TooltipContent>
-          </Tooltip>
+          </Tooltip>}
           <Tooltip>
             <TooltipTrigger
               render={(
@@ -891,6 +905,8 @@ export function ArtifactPanelView({ loadFile, sourcePage, localReadOnly = false,
         </>}
       >
       <DocumentAccessBanner access={access} />
+      {sourceLocator && <SourceLocationNotice locator={sourceLocator} loading={isLoading} error={isError ? error : null}
+        located={target.preview === "word" ? sourceLocated : Boolean(sourceSelection)} />}
       {autosaveError && <div className="shrink-0 border-b border-border bg-muted px-4 py-2 text-xs" role="alert">
         {t("artifact.autosave_failed")} <span>{autosaveError}</span>
       </div>}
@@ -907,8 +923,8 @@ export function ArtifactPanelView({ loadFile, sourcePage, localReadOnly = false,
           <PreviewLoading />
         ) : isError ? (
           <PreviewError message={error instanceof Error ? error.message : t("artifact.load_failed") } />
-        ) : data?.kind === "text" && (editing || isDirectTextEdit) ? (
-          <TextEditor value={draft} name={target.name} language={target.preview === "markdown" ? "markdown" : "text"} readOnly={localReadOnly || !access.editable} onSave={save} onChange={value => { if (!localReadOnly && access.editable) setDraft(value); }} />
+        ) : data?.kind === "text" && (editing || isDirectTextEdit || sourceLocator) ? (
+          <TextEditor value={sourceLocator ? data.data : draft} sourceSelection={sourceSelection ?? undefined} name={target.name} language={target.preview === "markdown" ? "markdown" : "text"} readOnly={localReadOnly || !access.editable} onSave={save} onChange={value => { if (!localReadOnly && access.editable) setDraft(value); }} />
         ) : target.preview === "markdown" && data?.kind === "text" ? (
           <MarkdownPreview content={data.data} />
         ) : isOfficeEditor && documentSnapshot ? (
@@ -941,6 +957,8 @@ export function ArtifactPanelView({ loadFile, sourcePage, localReadOnly = false,
             interactionLocked={!access.editable}
             onSave={saveDocumentContent}
             apiRef={docxApi}
+            sourceLocator={sourceLocator}
+            onSourceLocated={setSourceLocated}
             onDirtyChange={onDocumentDirtyChange}
             autosave={autosave}
             onAutosaveError={setAutosaveError}
@@ -961,7 +979,7 @@ export function ArtifactPanelView({ loadFile, sourcePage, localReadOnly = false,
         ) : target.preview === "image" && data?.kind === "binary" && binaryObjectUrl ? (
           <ImagePreview src={binaryObjectUrl} alt={target.name} />
         ) : target.preview === "pdf" && data?.kind === "binary" && binaryObjectUrl ? (
-          <PdfPreview apiRef={pdfApi} url={sourcePage ? `${binaryObjectUrl}#page=${sourcePage}` : binaryObjectUrl} title={target.name} />
+          <PdfPreview apiRef={pdfApi} url={sourceLocator ? sourcePdfUrl(binaryObjectUrl, sourceLocator) : sourcePage ? `${binaryObjectUrl}#page=${sourcePage}` : binaryObjectUrl} title={target.name} />
         ) : data?.kind === "binary" && binaryObjectUrl && target.preview === "html" ? (
           <HTMLPreview type="binary" title={target.name} url={binaryObjectUrl} />
         ) : data?.kind === "text" ? (

@@ -1,7 +1,7 @@
 import { strToU8, zipSync } from "fflate";
 import type { CiteCheckRow } from "@legalwork/types/lexorder-cite-check";
 import type { MultiJurisdictionCiteCheckReport as CiteCheckReport } from "@legalwork/types/lexorder-multi-cite-check";
-import type { CiteCheckLawyerMark } from "@legalwork/types/lexorder-cite-workbench";
+import type { CiteCheckLawyerMark, CiteCheckMarkRevision, CiteWorkbenchArchive, CiteWorkbenchResearch, CiteCheckActorIdentity } from "@legalwork/types/lexorder-cite-workbench";
 
 const workSheetNamespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 const relationshipNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -23,6 +23,9 @@ export type CiteCheckExportOptions = {
   inputKind?: "text" | "docx" | "pdf";
   source?: "ts" | "engine";
   includeInputVersion?: boolean;
+  inputArchive?: CiteWorkbenchArchive;
+  research?: CiteWorkbenchResearch;
+  markRevisions?: readonly CiteCheckMarkRevision[];
 };
 
 function markedStatus(mark: CiteCheckLawyerMark | undefined): string {
@@ -141,6 +144,12 @@ function reportSummary(report: CiteCheckReport, options: CiteCheckExportOptions)
         summary.push(["宿主文档标识（客户端提供）", source.documentKey]);
         if (source.documentPath) summary.push(["宿主文档地址（未验证保存版）", source.documentPath]);
       }
+    } else if (options.inputArchive) {
+      const archive = options.inputArchive;
+      summary.push(["案件 ID", archive.workspaceId], ["对话 ID", archive.sessionId], ["输入 SHA-256", archive.sha256],
+        ["输入字节数", String(archive.byteLength)], ["留存原件", archive.path], ["留存时间（UTC）", archive.createdAt],
+        ["输入版本说明", "本清单只对应以上留存字节；不代表后来修改的文书已经核对。"]);
+      if (archive.source) summary.push(["本案保存稿", archive.source.path]);
     } else if (options.includeInputVersion) summary.push(["输入版本", "未记录输入版本，不能据此认定当前文书已经核对。"]);
   }
   if (options.documentTitle) summary.push(["文书", options.documentTitle]);
@@ -150,7 +159,45 @@ function reportSummary(report: CiteCheckReport, options: CiteCheckExportOptions)
     summary.push(["已标记引用", String(options.marks.filter(mark => ids.has(mark.rowId) && mark.status !== null).length)],
       ["律师标记说明", "律师标记与机器核对结果分别列示；未标记表示尚未记录判断。"]);
   }
+  if (options.research) summary.push(["来源调查说明", "来源真实性、引文、页码和实质支持分别记录；未判断或无法核验不表示支持。外部查找记录为人工记录，打开目录不代表检索成功。"],
+    ["固定法源版本", String(options.research.sources.length)], ["人工调查结论", String(options.research.reviews.length)]);
   return summary;
+}
+
+const authenticityLabels = { unreviewed: "尚未判断", verified: "已核实", mismatch: "身份不符", not_found: "未找到", unavailable: "无法获取" };
+const quotationLabels = { unreviewed: "尚未判断", not_quoted: "未直接引述", matches: "一致", differs: "有差异", unavailable: "无法核验" };
+const pinpointLabels = { unreviewed: "尚未判断", not_provided: "未标页码", matches: "页码正确", wrong_page: "页码有误", unavailable: "无法核验" };
+const supportLabels = { unreviewed: "尚未判断", supports_directly: "直接支持", supports_with_inference: "推论支持", supports_by_analogy: "类比支持", supports_partly: "部分支持", background_only: "仅为背景", contradicts: "与论点冲突", wrong_pincite: "引页不符", does_not_support: "不支持", cannot_verify: "无法核验" };
+function actorLabel(actor: string, identity?: CiteCheckActorIdentity): string {
+  return [actor, identity?.type, identity?.clientId, identity?.sessionId, identity?.scope].filter(Boolean).join(" · ");
+}
+function researchTables(options: CiteCheckExportOptions): { name: string; rows: string[][] }[] {
+  const research = options.research;
+  if (!research) return [];
+  const reviewCells = (value: CiteWorkbenchResearch["reviews"][number]["value"]): string[] => {
+    const evidence = value.evidence;
+    return [value.sourceId ?? "", value.proposition, value.manuscriptQuote, value.claimedPin, value.observedPin,
+      authenticityLabels[value.authenticity], quotationLabels[value.quotation], pinpointLabels[value.pinpoint], supportLabels[value.support],
+      value.issues.join("、"), value.reason, evidence?.sha256 ?? "", evidence?.blockId ?? "",
+      evidence?.page === null || evidence?.page === undefined ? "" : String(evidence.page),
+      evidence ? String(evidence.paragraph) : "", evidence ? `${evidence.start}–${evidence.end}` : "", evidence?.quote ?? ""];
+  };
+  return [
+    { name: "核引登记", rows: [["核引 ID", "修订", "时间", "记录者", "文书选区", "被引法源", "文稿主张", "直接引文", "查找状态", "法源身份与定位", "定位判断", "定位依据", "主张支持", "支持理由", "人工决定", "处理理由"],
+      ...[...new Map(research.entries.map(entry => [entry.id, entry])).values()].map(record => [record.id, String(record.revision), record.at, actorLabel(record.actor, record.actorIdentity), JSON.stringify(record.entry.manuscript), record.entry.authority, record.entry.claim, record.entry.quotedText, record.entry.lookup.state,
+        JSON.stringify(record.entry.lookup), record.entry.pin.state, record.entry.pin.note, record.entry.support.state, record.entry.support.note, record.entry.decision.state, record.entry.decision.note])] },
+    { name: "法源版本", rows: [["来源 ID", "对应条目", "标题", "来源类型", "网址", "发布者", "版本", "版本日期", "范围", "可读原文", "SHA-256", "字节数", "留存原件", "留存时间", "记录者"],
+      ...research.sources.map(source => [source.id, source.rowIds.join("、"), source.title, source.origin, source.url ?? "", source.publisher, source.version, source.versionDate,
+        source.partial ? "部分原文" : "所提供全文", source.readable ? "有可读原文" : "没有可读文字", source.archive.sha256, String(source.archive.byteLength), source.archive.path, source.createdAt, actorLabel(source.actor, source.actorIdentity)])] },
+    { name: "人工调查", rows: [["条目 ID", "修订", "时间", "记录者", "来源 ID", "待核论点", "文稿引文", "文稿标页", "实际页码", "真实性", "引文", "精确页码", "实质支持", "问题类别", "判断依据", "依据 SHA-256", "原文块", "物理页", "段落", "UTF-16 范围", "逐字依据"],
+      ...research.reviews.map(review => [review.rowId, String(review.revision), review.at, actorLabel(review.actor, review.actorIdentity), ...reviewCells(review.value)])] },
+    { name: "查找记录", rows: [["条目 ID", "查询", "来源入口", "网址", "实际结果", "经过及限制", "方式", "时间", "记录者"],
+      ...research.lookups.map(lookup => [lookup.rowId, lookup.query, lookup.provider, lookup.url ?? "", lookup.outcome, lookup.note, lookup.method, lookup.at, actorLabel(lookup.actor, lookup.actorIdentity)])] },
+    { name: "修订历史", rows: [["类型", "条目 ID", "修订", "时间", "记录者", "修改前", "修改后"],
+      ...research.revisions.map(revision => ["来源调查", revision.rowId, String(revision.revision), revision.at, actorLabel(revision.actor, revision.actorIdentity), JSON.stringify(revision.before), JSON.stringify(revision.value)]),
+      ...research.entries.map(entry => ["原版核引登记", entry.id, String(entry.revision), entry.at, actorLabel(entry.actor, entry.actorIdentity), "", JSON.stringify(entry.entry)]),
+      ...(options.markRevisions ?? []).map(revision => ["律师标记", revision.rowId, String(revision.revision), revision.at, actorLabel(revision.actor, revision.actorIdentity), JSON.stringify(revision.before), JSON.stringify(revision.after)])] },
+  ];
 }
 
 export function exportCiteCheckWorkbook(report: CiteCheckReport, options: CiteCheckExportOptions = {}): Uint8Array {
@@ -159,14 +206,15 @@ export function exportCiteCheckWorkbook(report: CiteCheckReport, options: CiteCh
   const headings = ["类型", "位置区域", "页码", "段落", "识别内容", "法规名或案号", "条款项", "标注版本",
     "法规库", "条号", "引文核对", "文稿引文", "库内原文或片段", "差异", "库内法规名", "版本 ID", "公布日期", "施行日期",
     "施行区间截止日（不含）", "核对时现行状态", "所选日期有效状态", "数据标记", "官方来源", "论点支持", "识别标记", "律师标记", "备注", "说明"];
+  const tables = [{ name: "核对状态", rows: summary, widths: [32, 60], filter: false },
+    { name: "引用", rows: [headings, ...report.rows.map(row => citationRow(row, options, marks.get(row.id)))], widths: [12, 12, 8, 8, 44, 32, 20, 20, 16, 20, 16, 42, 42, 42, 40, 35, 16, 16, 28, 22, 24, 16, 50, 16, 16, 16, 44, 44], filter: true },
+    ...researchTables(options).map(table => ({ ...table, widths: table.rows[0].map(() => 32), filter: true }))];
   return zipSync({
-    "[Content_Types].xml": strToU8(`${xmlDeclaration}<Types xmlns="${packageNamespace}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`),
+    "[Content_Types].xml": strToU8(`${xmlDeclaration}<Types xmlns="${packageNamespace}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${tables.map((_table, index) => `<Override PartName="/xl/worksheets/sheet${index + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`),
     "_rels/.rels": strToU8(`${xmlDeclaration}<Relationships xmlns="${packageNamespace}/relationships"><Relationship Id="rId1" Type="${relationshipNamespace}/officeDocument" Target="xl/workbook.xml"/></Relationships>`),
-    "xl/workbook.xml": strToU8(`${xmlDeclaration}<workbook xmlns="${workSheetNamespace}" xmlns:r="${relationshipNamespace}"><bookViews><workbookView/></bookViews><sheets><sheet name="核对状态" sheetId="1" r:id="rId1"/><sheet name="引用" sheetId="2" r:id="rId2"/></sheets></workbook>`),
-    "xl/_rels/workbook.xml.rels": strToU8(`${xmlDeclaration}<Relationships xmlns="${packageNamespace}/relationships"><Relationship Id="rId1" Type="${relationshipNamespace}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${relationshipNamespace}/worksheet" Target="worksheets/sheet2.xml"/></Relationships>`),
-    "xl/worksheets/sheet1.xml": sheet(summary, [32, 30], false),
-    "xl/worksheets/sheet2.xml": sheet([headings, ...report.rows.map(row => citationRow(row, options, marks.get(row.id)))],
-      [12, 12, 8, 8, 44, 32, 20, 20, 16, 20, 16, 42, 42, 42, 40, 35, 16, 16, 28, 22, 24, 16, 50, 16, 16, 16, 44, 44], true),
+    "xl/workbook.xml": strToU8(`${xmlDeclaration}<workbook xmlns="${workSheetNamespace}" xmlns:r="${relationshipNamespace}"><bookViews><workbookView/></bookViews><sheets>${tables.map((table, index) => `<sheet name="${table.name}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`).join("")}</sheets></workbook>`),
+    "xl/_rels/workbook.xml.rels": strToU8(`${xmlDeclaration}<Relationships xmlns="${packageNamespace}/relationships">${tables.map((_table, index) => `<Relationship Id="rId${index + 1}" Type="${relationshipNamespace}/worksheet" Target="worksheets/sheet${index + 1}.xml"/>`).join("")}</Relationships>`),
+    ...Object.fromEntries(tables.map((table, index) => [`xl/worksheets/sheet${index + 1}.xml`, sheet(table.rows, table.widths, table.filter)])),
   });
 }
 
@@ -235,6 +283,7 @@ export function exportCiteCheckWord(report: CiteCheckReport, options: CiteCheckE
     wordParagraph("引文核对清单", true),
     ...reportSummary(report, options).slice(1).map(([label, value]) => wordParagraph(`${label}：${value}`)),
     table,
+    ...researchTables(options).flatMap(section => [wordParagraph(section.name, true), ...section.rows.slice(1).map(row => wordParagraph(section.rows[0].map((label, index) => `${label}：${row[index] ?? ""}`).join("\n")))]),
     '<w:p/>',
     '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr>',
   ].join("");

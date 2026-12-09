@@ -1,5 +1,6 @@
 import { EmbeddedWorkspaceChat } from "./embedded-workspace-chat";
 import { workspaceFileRoot } from "@legalwork/types/workspace";
+import { sourceFileTabId } from "@/lexorder/file-source";
 import { openWikiProjectPicker } from "../../wiki/wiki-project-files-dialog";
 import { useProjectRemoving } from "@/app/lib/project-removal-state";
 import { sessionDeleteError } from "../../views/session-view-delete";
@@ -31,7 +32,7 @@ import { CaseToolsPage } from "@/lexorder/case-tools-page";
 import { BillingPage } from "@/lexorder/billing/billing-page";
 import { CaseToolReturnBar } from "@/lexorder/case-tools-controller";
 import { TaskSessionReturnBar } from "../../tasks/task-session-return";
-import { restoreCaseToolFocus, sameCaseToolScope, useCaseTools } from "@/lexorder/case-tools";
+import { isCaseToolWorkspace, restoreCaseToolFocus, sameCaseToolScope, useCaseTools } from "@/lexorder/case-tools";
 import { ProjectPersonalisationProvider } from "../../workspace/project-personalisation-modal";
 import { EngineProjectRecovery } from "../../workspace/engine-project-approval";
 /** @jsxImportSource react */
@@ -466,7 +467,7 @@ export function SessionPage(props: SessionPageProps) {
     // A previous file viewer must not hide a newly opened tool on narrow screens.
     if (materialWorkspace) setSidePanelState(panelStateSessionId, null);
   }, [routedCaseTool, props.projectPage, materialWorkspace, panelStateSessionId, setSidePanelState]);
-  const caseToolFileFocus = useRef<{ element: HTMLElement; path?: string; tabId?: string; opened: boolean } | null>(null);
+  const caseToolFileFocus = useRef<{ element: HTMLElement; path?: string; tabId?: string; opened: boolean; actionId?: number } | null>(null);
   const toggleSidePanelState = useUiStateStore((state) => state.toggleSidePanelState);
   const storedFileSidebar = useUiStateStore((state) => state.fileSidebarState[panelStateSessionId] ?? null);
   const fileSidebar = storedFileSidebar === "wiki" ? null : storedFileSidebar;
@@ -761,6 +762,13 @@ export function SessionPage(props: SessionPageProps) {
   }, [toggleCurrentSidePanel, wikiWorkspace, props.selectedSessionId]);
   const openWorkspaceFileEntry = useCallback((entry: LegalworkWorkspaceDirectoryEntry, permanent = false) => {
     const preview = classifyOpenTarget(entry.name, "file");
+    if (entry.sourceLocator && props.legalworkServerClient && props.runtimeWorkspaceId) {
+      openTab(panelStateSessionId, { id: sourceFileTabId(entry.path, entry.sourceLocator), type: "artifact", label: entry.name, preview,
+        value: entry.path, sourceLocator: entry.sourceLocator,
+        sourceScope: { workspaceId: props.runtimeWorkspaceId, serverUrl: props.legalworkServerClient.baseUrl, credentialScope: props.legalworkServerClient.credentialScope } });
+      preserveSidePanelOnPanelOpenRef.current = true; setCurrentSidePanel("panel");
+      return;
+    }
     if (preview === "external" || preview === "browser") {
       if (isElectronRuntime()) {
         void openDesktopPath(absoluteWorkspacePath(fileRoot(entry.path), entry.path)).catch(() => undefined);
@@ -791,14 +799,17 @@ export function SessionPage(props: SessionPageProps) {
     }, undefined, undefined, { preview: !permanent });
     preserveSidePanelOnPanelOpenRef.current = true;
     setCurrentSidePanel("panel");
-  }, [downloadOpenTarget, openTab, panelStateSessionId, props.selectedWorkspaceDisplay.workspaceType, props.selectedWorkspaceRoot, setCurrentSidePanel]);
+  }, [downloadOpenTarget, openTab, panelStateSessionId, props.selectedWorkspaceDisplay.workspaceType, props.selectedWorkspaceRoot, props.legalworkServerClient, props.runtimeWorkspaceId, setCurrentSidePanel]);
   const caseToolFile = useCaseTools(state => state.file);
   useEffect(() => {
     if (!caseToolFile || !sameCaseToolScope(caseToolFile.scope, { projectId: props.selectedWorkspaceId, workspaceId: props.runtimeWorkspaceId, client: props.legalworkServerClient })) return;
     if (useCaseTools.getState().file?.id !== caseToolFile.id) return;
     useCaseTools.setState({ file: null });
+    if (caseToolFile.actionId !== undefined && useCaseTools.getState().active?.id !== caseToolFile.actionId) return;
     const trigger = caseToolFile.focusTargetId ? document.getElementById(caseToolFile.focusTargetId) : document.activeElement;
-    if (materialWorkspace && trigger instanceof HTMLElement) caseToolFileFocus.current = { element: trigger, path: caseToolFile.entry.path, opened: false };
+    if (trigger instanceof HTMLElement) caseToolFileFocus.current = { element: trigger, path: caseToolFile.entry.path,
+      ...(caseToolFile.entry.sourceLocator ? { tabId: sourceFileTabId(caseToolFile.entry.path, caseToolFile.entry.sourceLocator) } : {}),
+      opened: false, actionId: useCaseTools.getState().active?.id };
     openWorkspaceFileEntry(caseToolFile.entry, true);
   }, [caseToolFile, props.selectedWorkspaceId, props.runtimeWorkspaceId, props.legalworkServerClient, openWorkspaceFileEntry, materialWorkspace]);
   useEffect(() => {
@@ -806,8 +817,12 @@ export function SessionPage(props: SessionPageProps) {
     if (!source) return;
     if (sidePanelOpen && workspacePanel.tabs.some(tab => source.tabId ? tab.id === source.tabId : tab.type === "artifact" && tab.value === source.path)) { source.opened = true; return; }
     if (!source.opened) return;
+    const active = useCaseTools.getState().active;
+    if (source.actionId !== undefined && active?.id === source.actionId && !active.blocked && !isCaseToolWorkspace(active.tool)) {
+      useCaseTools.setState({ active: { ...active, open: true } });
+    }
     if (materialWorkspace && sidePanelOpen) setSidePanelState(panelStateSessionId, null);
-    if (materialWorkspace && source.element.isConnected) {
+    if (source.element.isConnected) {
       if (source.element.id) restoreCaseToolFocus({ href: location.pathname + location.search, triggerId: source.element.id });
       else requestAnimationFrame(() => { if (source.element.isConnected && !source.element.closest("[inert]")) source.element.focus(); });
     }

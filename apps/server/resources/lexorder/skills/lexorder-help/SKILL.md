@@ -26,24 +26,24 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 | 第一次使用、模型/常用地区/WPS 或 Word 三步、稍后配置、打开演练案件、取消或重开首次设置、一个案子从头到尾 | [快速上手](references/00-quick-start.md) |
 | 五步演练、证据同批 Word/PDF、草稿同版核引、缺日期短信、送达回证、真实日历项、恢复练习进度 | [26 五步演练与实际结果](references/26-trial-practice.md) |
 | 办案工具、独立时间线和核引页、导出回执、准确原文副本、表审出处、返回工具或原任务、工作流多次运行记录 | [办案工具与返回原任务](references/lw-case-tools.md) |
-| 核引输入版本、保存稿哈希、原文来源、重开某次历史报告 | [07 核引与来源](references/07-cite-check.md) |
+| 核引输入版本、保存稿哈希、留存原件、核引发现、Findings、Sources、法源绑定、逐项支持判断、重开某次历史报告 | [07 核引与来源](references/07-cite-check.md) |
 | 左边图标、侧栏去哪找 | [左侧导航](references/00-sidebar.md) |
 | 想做某件事但不知道功能名称 | [按任务找章节](references/00-index.md) |
 | 常用办案地区、建案确认、适用法域、案件信息、法条库 | [01 案件法域](references/01-jurisdiction.md) |
 | 国内模型、DeepSeek、通义、智谱、API 密钥、模型下载源、离线导入 | [02 国内模型与下载](references/02-models.md) |
 | 期限在哪里算、上诉期、举证期、候选期限、日历登记、诉讼费、迟延履行利息 | [03 期限与费用计算](references/03-deadlines.md) |
-| 证据目录怎么导出、Word/Excel 目录、PDF 合订本、页码、主张与证据、大事记、Word/WPS 转 PDF | [04 证据与大事记](references/04-evidence.md) |
+| 证据目录怎么导出、原件待核、主张来源版本、目录版式副本、Word/Excel 目录、PDF 合订本、页码、主张与证据、事实时间轴、泳道、逐来源日期、事件合并拆分、大事记 Word/CSV、Word/WPS 转 PDF | [04 证据与大事记](references/04-evidence.md) |
 | 起诉状、答辩状、文书模板、文书版式、生成内容标识 | [05 中文法律文书](references/05-drafting.md) |
 | 行政、执行、保全、再审、延期举证、程序申请文书 | [程序模板补充](references/contentb-procedure-templates.md) |
 | 中文审阅、审阅包、问题集、Wiki 法律资料、本次资料范围、国内检索、商业数据库登录与返回原事项、外部法规目录、资料源包、选装中文技能与工作流 | [06 审阅与检索](references/06-reviews-research.md) |
 | 法条引文核对、历史法规、识别标记、会话核引 | [07 核对引文](references/07-cite-check.md) |
 | 法院短信、送达登记、快递鸟、快递 100、物流凭据清除、快递自动查询案件授权 | [08 短信与送达](references/08-sms-service.md) |
-| 案件台账与返回原位置、案件日历、期限候选、案件动态、元典开放平台监测与案件授权 | [09 台账与动态](references/09-ledger-watch.md) |
+| 案件台账与返回原位置、案件日历、期限候选、案件动态来源、查看原短信、打开原日历事项、元典开放平台监测与案件授权 | [09 台账与动态](references/09-ledger-watch.md) |
 | 数据发到哪里、本机或远程、数据去向、凭据、换机 | [10 数据去向](references/10-destinations.md) |
 | 中文转写、SenseVoice、Paraformer、百炼、庭审或问答笔录 | [11 中文转写](references/11-transcription.md) |
 | OCR、扫描件、PaddleOCR、MinerU、中文识别质量 | [12 中文 OCR](references/12-ocr.md) |
 | 材料脱敏、个人信息、统一代称、脱敏副本还原 | [13 脱敏](references/13-redaction.md) |
-| 计费设置、律所收费与收款账户、费用安排、律师费、收付款、发票、财务台账 | [14 收费与账务](references/14-billing.md) |
+| 计费设置、律所收费与收款账户、约定版本、终止约定、应收冲减、撤销冲减、律师费、收付款、发票、财务台账 | [14 收费与账务](references/14-billing.md) |
 | 企业微信、钉钉、飞书群提醒、机器人、Webhook 通知、外部日历订阅、在 WPS 中打开文件 | [15 群机器人与外部 Office](references/15-integrations.md) |
 | 环境变量中的律迹引擎状态、高级设置手动启停、核引工作屏、原文对照、律师标记、引擎接入状态 | [16 引擎与核引工作屏](references/16-engine-workbench.md) |
 | 引擎模型执行配置、Goose、案件移除与重新登记 | [引擎连接与配置](references/engine-connection.md) |

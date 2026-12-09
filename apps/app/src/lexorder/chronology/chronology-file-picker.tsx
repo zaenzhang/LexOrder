@@ -7,8 +7,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cc, chronologyLocale } from "./copy";
 
-export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSelect, close, title = "选择大事记材料", description = "选择案件中的 PDF、DOCX、文本或图片；一次最多 50 份。原材料保持不变。", maxSelection = 50, extensions = /\.(pdf|docx|txt|md|markdown|png|jpe?g|webp)$/iu }: {
+export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSelect, close, title, description, maxSelection = 50, extensions = /\.(pdf|docx|txt|md|markdown|png|jpe?g|webp)$/iu }: {
   client: LegalworkServerClient;
   workspaceId: string;
   selectedPaths: string[];
@@ -30,30 +31,30 @@ export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSel
   const entries = (listing.data?.entries ?? []).filter(entry => !entry.name.startsWith(".")
     && (entry.kind === "dir" || extensions.test(entry.name))
     && entry.name.toLowerCase().includes(search.toLowerCase()))
-    .sort((a, b) => Number(b.kind === "dir") - Number(a.kind === "dir") || a.name.localeCompare(b.name, "zh-CN"));
+    .sort((a, b) => Number(b.kind === "dir") - Number(a.kind === "dir") || a.name.localeCompare(b.name, chronologyLocale()));
   return <Dialog open onOpenChange={open => { if (!open) close(); }}>
     <DialogContent className="max-h-[calc(100dvh-3rem)] min-w-0 gap-4 overflow-y-auto sm:max-w-xl">
       <DialogHeader className="pe-9">
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
+        <DialogTitle>{title ?? cc("picker")}</DialogTitle>
+        <DialogDescription>{description ?? cc("pickerHelp", { max: maxSelection })}</DialogDescription>
       </DialogHeader>
       <div className="flex min-w-0 items-center gap-2">
-        <Button type="button" variant="ghost" size="icon-sm" disabled={!path} aria-label="返回上级文件夹"
+        <Button type="button" variant="ghost" size="icon-sm" disabled={!path} aria-label={cc("back")}
           onClick={() => { setPath(path.split("/").slice(0, -1).join("/")); setSearch(""); }}><ArrowLeft /></Button>
-        <span className="min-w-0 flex-1 truncate" title={path}>{path || "案件文件"}</span>
-        <Button type="button" variant="ghost" size="icon-sm" disabled={listing.isFetching} aria-label="刷新材料列表"
+        <span className="min-w-0 flex-1 truncate" title={path}>{path || cc("files")}</span>
+        <Button type="button" variant="ghost" size="icon-sm" disabled={listing.isFetching} aria-label={cc("refreshFiles")}
           onClick={() => void listing.refetch()}><RefreshCw /></Button>
       </div>
-      <Input value={search} aria-label="搜索当前文件夹" placeholder="搜索当前文件夹" onChange={event => setSearch(event.target.value)} />
+      <Input value={search} aria-label={cc("searchFiles")} placeholder={cc("searchFiles")} onChange={event => setSearch(event.target.value)} />
       <div className="max-h-72 min-h-32 overflow-y-auto" aria-busy={listing.isFetching}>
-        {listing.isPending ? <p role="status" className="p-3 text-muted-foreground">正在读取材料…</p>
-          : listing.error ? <p role="alert" className="wrap-anywhere p-3 text-destructive">材料列表读取失败：{listing.error.message}</p>
-            : !entries.length ? <p role="status" className="p-3 text-muted-foreground">{search ? "没有匹配的文件或文件夹，请修改或清空搜索词。" : "当前文件夹没有可提取的材料。"}</p>
+        {listing.isPending ? <p role="status" className="p-3 text-muted-foreground">{cc("loading")}</p>
+          : listing.error ? <p role="alert" className="wrap-anywhere p-3 text-destructive">{cc("error")}: {listing.error.message}</p>
+            : !entries.length ? <p role="status" className="p-3 text-muted-foreground">{search ? cc("emptyFiles") : cc("emptyFolder")}</p>
               : <ul>{entries.map((entry, index) => <li key={entry.path}>
                 {entry.kind === "dir" ? <Button type="button" variant="ghost" className="min-w-0 w-full justify-start"
                   onClick={() => { setPath(entry.path); setSearch(""); }}><Folder /><span className="min-w-0 truncate">{entry.name}</span></Button>
                   : <Label className="flex min-w-0 cursor-pointer items-center gap-3 rounded-[var(--lw-radius-lg)] px-3 py-2 hover:bg-muted" htmlFor={`${id}-${index}`}>
-                    <Checkbox id={`${id}-${index}`} checked={selected.includes(entry.path)}
+                    <Checkbox id={`${id}-${index}`} aria-label={entry.name} checked={selected.includes(entry.path)}
                       disabled={selected.length >= maxSelection && !selected.includes(entry.path)}
                       onCheckedChange={checked => setSelected(current => checked
                         ? [...new Set([...current, entry.path])] : current.filter(value => value !== entry.path))} />
@@ -61,10 +62,10 @@ export function ChronologyFilePicker({ client, workspaceId, selectedPaths, onSel
                   </Label>}
               </li>)}</ul>}
       </div>
-      {listing.data?.truncated && <p className="text-xs text-muted-foreground">目录较大，当前列表未完整返回；可进入子文件夹选择。</p>}
+      {listing.data?.truncated && <p className="text-xs text-muted-foreground">{cc("truncated")}</p>}
       <DialogFooter>
-        <Button type="button" variant="outline" onClick={close}>取消</Button>
-        <Button type="button" onClick={() => { onSelect(selected); close(); }}>选好材料（{selected.length} 份）</Button>
+        <Button type="button" variant="outline" onClick={close}>{cc("cancel")}</Button>
+        <Button type="button" onClick={() => { onSelect(selected); close(); }}>{cc("selected", { n: selected.length })}</Button>
       </DialogFooter>
     </DialogContent>
   </Dialog>;

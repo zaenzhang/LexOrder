@@ -14,6 +14,7 @@ import type { Actor, ServerConfig } from "../types.js";
 import { matchRoute, type RequestContext, type Route } from "./registry.js";
 import { registerTaskRunRoutes } from "./task-runs.js";
 import { assertWikiWorkspaceAccess } from "../wiki/access.js";
+import { runCiteWorkbench } from "../lexorder/cite-check/workbench-service.js";
 
 const actor = { userId: "synthetic-lawyer", name: null, email: null };
 const responseRun = z.object({ run: TaskRunSchema });
@@ -104,6 +105,25 @@ test("run routes materialize distinct immutable inputs and associate only the se
     await expect(f.call("POST", "/workspace/first/task-runs/sessions/session-first/artifacts", { kind: "file", path: "../outside.txt" })).rejects.toMatchObject({ status: 400 });
     expect(await (await f.call("POST", "/workspace/first/task-runs/sessions/unrelated/artifacts", artifact)).json()).toEqual({ run: null });
     await expect(f.call("PATCH", `/workspace/first/task-runs/${run.id}`, { dispatchStatus: "sent" })).rejects.toMatchObject({ status: 409 });
+  } finally { await f.close(); }
+});
+
+test("task artifacts freeze the selected historical workbench report rather than the latest report", async () => {
+  const f = await fixture();
+  try {
+    const store = await taskStore(f.config), task = store.createTask({ title: "Synthetic citation check", projectId: "first" }, actor);
+    const run = await store.createRun(task.id, { id: randomUUID(), workspaceId: "first", workflowName: "cn-cite-check", model: null }, actor, null);
+    store.updateRun(run.id, { sessionId: "session-first" });
+    const workspace = { id: "first", path: f.firstPath };
+    const first = await runCiteWorkbench(workspace, "session-first", { kind: "text", title: "Synthetic draft v1", text: "Synthetic first draft.", asOf: "2026-03-03", expectedReportId: null });
+    if (!first.result) throw new Error("Missing first report");
+    const second = await runCiteWorkbench(workspace, "session-first", { kind: "text", title: "Synthetic draft v2", text: "Synthetic second draft.", asOf: "2026-03-03", expectedReportId: first.result.report.id });
+    expect(second.result?.report.id).not.toBe(first.result.report.id);
+    const recorded = responseRun.parse(await (await f.call("POST", "/workspace/first/task-runs/sessions/session-first/artifacts", { kind: "report", reportId: first.result.report.id })).json()).run;
+    const output = recorded.outputs[0]; if (!output) throw new Error("Missing report artifact");
+    const frozen = z.object({ result: z.object({ report: z.object({ id: z.string() }), document: z.object({ title: z.string() }) }) }).parse(await (await f.call("GET", `/workspace/first/task-runs/${run.id}/files/${output.id}`)).json());
+    expect(frozen.result.report.id).toBe(first.result.report.id);
+    expect(frozen.result.document.title).toBe("Synthetic draft v1");
   } finally { await f.close(); }
 });
 

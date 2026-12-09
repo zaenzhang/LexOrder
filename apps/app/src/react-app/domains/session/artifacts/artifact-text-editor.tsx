@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { codeLanguage } from "./code-language";
 import { codeDiagnostics, codeLanguageSupport, hasCodeDiagnostics } from "./code-editor-language";
 import "./code-editor.css";
+import type { SourceTextSelection } from "@/lexorder/file-source";
 
 const externalUpdate = Annotation.define<boolean>();
 const highlight = HighlightStyle.define([
@@ -35,6 +36,7 @@ type ArtifactTextEditorProps = {
   readOnly?: boolean;
   onSave?: () => void;
   onChange: (value: string) => void;
+  sourceSelection?: SourceTextSelection;
 };
 
 export function ArtifactTextEditor(props: ArtifactTextEditorProps) {
@@ -105,6 +107,13 @@ export function ArtifactTextEditor(props: ArtifactTextEditorProps) {
     if (!view || view.state.doc.toString() === props.value) return;
     view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: props.value }, annotations: externalUpdate.of(true) });
   }, [props.value]);
+
+  useEffect(() => {
+    const view = viewRef.current, range = props.sourceSelection;
+    if (!view || !range || range.from < 0 || range.to > view.state.doc.length || range.to < range.from) return;
+    view.dispatch({ selection: { anchor: range.from, head: range.to }, effects: EditorView.scrollIntoView(range.from, { y: "center" }) });
+    view.focus();
+  }, [props.sourceSelection, props.value]);
 
   return <div className={cn("lw-code-editor flex h-full min-h-0 flex-col overflow-hidden", props.className)}>
     <div ref={rootRef} className="min-h-0 flex-1 overflow-hidden" />

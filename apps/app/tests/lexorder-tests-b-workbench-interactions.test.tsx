@@ -1,9 +1,8 @@
 import { afterAll, afterEach, expect, spyOn, test } from "bun:test";
 import { Window } from "happy-dom";
-import type { CiteCheckLawyerMarkInput, CiteCheckMarksSnapshot, CiteWorkbenchView } from "@legalwork/types/lexorder-cite-workbench";
-import type { CiteCheckScope } from "../src/lexorder/cite-check/cite-check-client";
-import type { WorkbenchDocumentInput } from "../src/lexorder/cite-check/workbench-client";
-
+import { saveCiteEntry } from "@legalwork/types/lexorder-cite-tauri";
+import type { LegalworkWorkspaceDirectoryEntry } from "../src/app/lib/legalwork-server";
+import type { CitationDetail, CiteEntry } from "../src/lexorder/cite-check/tauri/cite-check-types";
 // Set up the DOM before ReactDOM determines which input events the environment supports.
 const dom = new Window({ url: "http://synthetic-workbench.invalid" });
 const globals: (() => void)[] = [];
@@ -28,368 +27,125 @@ for (const [name, value] of Object.entries({
   });
 }
 
-const { act } = await import("react");
+const { act, StrictMode } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { setLocale } = await import("../src/i18n");
-const { createLegalworkServerClient, LegalworkServerError } = await import("../src/app/lib/legalwork-server");
-const clientApi = await import("../src/lexorder/cite-check/workbench-client");
+const { createLegalworkServerClient } = await import("../src/app/lib/legalwork-server");
 const { CiteCheckWorkbench } = await import("../src/lexorder/cite-check/workbench");
-
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  let reject!: (reason: unknown) => void;
-  const promise = new Promise<T>((accept, fail) => { resolve = accept; reject = fail; });
-  return { promise, resolve, reject };
-}
-
-const identities = {
-  a: { documentId: "a".repeat(64), reportId: "20000000-0000-4000-8000-000000000001", title: "合成甲文书" },
-  b: { documentId: "b".repeat(64), reportId: "20000000-0000-4000-8000-000000000002", title: "合成乙文书" },
-};
-
-function view(key: keyof typeof identities = "a", snapshot?: CiteCheckMarksSnapshot): CiteWorkbenchView {
-  const identity = identities[key];
-  const rows = [1, 2].map(number => ({
-    id: String(number), citation: { kind: "statute", law: "合成程序法", article: number,
-      raw: `《合成程序法》第${number}条`, location: { paragraph: number, start: 0, end: `《合成程序法》第${number}条`.length } },
-    verification: { lawStatus: "law_not_found", articleStatus: "unresolved", quote: { status: "not_quoted" },
-      relevance: "待律师判断", notes: [] }, misidentified: false,
-  } satisfies NonNullable<CiteWorkbenchView["result"]>["report"]["rows"][number]));
-  return {
-    result: { source: "ts", document: { id: identity.documentId, title: identity.title, kind: "text",
-      blocks: rows.map(row => ({ id: "paragraph-" + row.id, paragraph: row.citation.location.paragraph, section: 0, text: row.citation.raw })), notes: [] },
-      report: { status: "checked", id: identity.reportId, checkedAt: "2026-12-07T00:00:00.000Z", asOf: "2026-12-07", source: "text", rows }, originals: {},
-    },
-    marks: snapshot ?? { documentId: identity.documentId, reportId: identity.reportId, marks: [], revisions: [] },
-  };
-}
-
-function snapshot(input: Pick<CiteCheckLawyerMarkInput, "documentId" | "reportId" | "status" | "note">, revision: number, rowId = "1"): CiteCheckMarksSnapshot {
-  return { documentId: input.documentId, reportId: input.reportId,
-    marks: [{ rowId, revision, status: input.status, note: input.note, actor: "lawyer", updatedAt: "2026-12-07T00:00:00.000Z" }], revisions: [] };
-}
-
-async function microtasks() { for (let turn = 0; turn < 12; turn++) await Promise.resolve(); }
-async function reply<T>(pending: ReturnType<typeof deferred<T>>, result: T) {
-  await act(async () => { pending.resolve(result); await microtasks(); });
-}
-async function fail<T>(pending: ReturnType<typeof deferred<T>>, error: Error) {
-  await act(async () => { pending.reject(error); await microtasks(); });
-}
-
-function noteClock() {
-  const nativeSetTimeout = globalThis.setTimeout;
-  const nativeClearTimeout = globalThis.clearTimeout;
-  const timers: { handle: ReturnType<typeof setTimeout>; due: number; active: boolean; run: () => void }[] = [];
-  let now = 0;
-  const schedule = spyOn(globalThis, "setTimeout").mockImplementation((callback, delay, ...args) => {
-    if (typeof callback !== "function") throw new Error("Expected the note debounce callback");
-    if (delay !== 650) return nativeSetTimeout(callback, delay, ...args);
-    const handle = nativeSetTimeout(() => {}, 60_000);
-    timers.push({ handle, due: now + delay, active: true, run: () => callback(...args) });
-    return handle;
+const { createCitationRequests } = await import("../src/lexorder/cite-check/tauri/requests");
+const reportId = "20000000-0000-4000-8000-000000000001", oldId = "20000000-0000-4000-8000-000000000002";
+const id = "30000000-0000-4000-8000-000000000001", sha = "a".repeat(64), at = "2026-12-08T01:00:00.000Z";
+const legalText = "合成🙂法律原文\r\n不得改变 [17, 26)";
+const cleanups: (() => Promise<void>)[] = [];
+afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
+afterAll(async () => { await dom.happyDOM.close(); for (const restore of globals.reverse()) restore(); });
+async function settle() { for (let i=0;i<32;i++) await Promise.resolve(); await new Promise(resolve=>setTimeout(resolve,0)); }
+async function step(action: () => void | Promise<void>) { await act(async () => { await action(); await settle(); }); }
+function button(label: string) { const result = Array.from(document.querySelectorAll('button')).find(node => node.textContent?.trim() === label || node.getAttribute('aria-label') === label); if (!result) throw new Error('Missing button: ' + label + '\n' + document.body.textContent); return result; }
+async function click(label:string) { await step(()=>button(label).click()); }
+function textArea(label:string) { const result=document.querySelector<HTMLTextAreaElement>(`textarea[aria-label="${label}"]`);if(!result)throw new Error('Missing textarea '+label);return result; }
+async function type(label:string,value:string){await step(()=>{const node=textArea(label);const set=Object.getOwnPropertyDescriptor(dom.HTMLTextAreaElement.prototype,'value')?.set;if(!set)throw new Error('Missing native value setter');set.call(node,value);node.dispatchEvent(new dom.Event('input',{bubbles:true}));});}
+function fixture(options:{locale?:"en"|"de"|"zh";initial?:string;caseSource?:boolean;strict?:boolean}={}) {
+  setLocale(options.locale??"zh");
+  const material={id:reportId,name:"合成新稿.txt",version:2,isLatest:true,mimeType:"text/plain"};
+  const legacy={...material,id:oldId,name:"旧报告与律师备注.txt",version:1,isLatest:false};
+  const manuscript={documentId:reportId,parseRunId:sha,anchorId:"block-1",start:0,end:legalText.length};
+  const entry:CiteEntry={authority:"合成法源引注",claim:"合成主张",quotedText:"",claimedPin:"",manuscript,lookup:{state:"UNSEARCHED"},pin:{state:"UNCHECKED",observed:"",note:""},support:{state:"UNREVIEWED",note:""},decision:{state:"QUERY",note:"旧律师备注：必须保留"}};
+  let revision=1, stale=false, readbackFailure=false, readonly=false;
+  const writes:Record<string,unknown>[]=[];const calls:{path:string;method:string;body:unknown}[]=[];
+  const opened:{entry:LegalworkWorkspaceDirectoryEntry;focus?:string}[]=[];
+  let guard:((action:()=>void)=>void)|null=null;
+  const receipts:{id:string;workspaceId:string;sessionId:string;reportId:string;relativePath:string;sha256:string;byteLength:number;title:string;createdAt:string;format:string}[]=[];
+  function detail(selected=reportId):CitationDetail & {workbenchRowId:string}{return {id,workbenchRowId:"1",revision,current:true,needsRecheck:false,entry:{...entry,manuscript:{...manuscript,documentId:selected}},history:[revision],author:"synthetic-lawyer",savedAt:at,quote:"NOT_QUOTED",canWrite:!readonly,canConfirm:!readonly,quoteContext:null,quoteDifference:null,citationLocator:{kind:"NONE",written:"",section:"",inherited:"",recorded:""},manuscript:{document:selected===oldId?legacy:material,text:legalText,location:"第 1 段",page:null},source:null};}
+  const originalFetch=globalThis.fetch;
+  const fetch=spyOn(globalThis,"fetch").mockImplementation(Object.assign(async(input: Parameters<typeof globalThis.fetch>[0],init?:Parameters<typeof globalThis.fetch>[1])=>{
+    const url=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url), path=url.pathname, method=init?.method??"GET";
+    const body:unknown=typeof init?.body==='string'?JSON.parse(init.body):null;calls.push({path,method,body});
+    const selected=url.searchParams.get('reportId')??reportId;
+    const response=(value:unknown,status=200)=>Response.json(value,{status});
+    if(path.endsWith('/files/list'))return response({entries:options.caseSource?[{kind:"file",name:"本案法源.txt",path:"本案法源.txt",size:20}]:[],path:""});
+    if(path.endsWith('/tauri/history'))return response({records:[material,legacy].map(document=>({document,citations:1,toReview:1,decided:0,unchecked:1,updatedAt:at})),canWrite:!readonly});
+    if(path.endsWith('/research'))return response({documentId:sha,reportId:selected,sources:[],reviews:[],revisions:[],lookups:[],entries:[]});
+    if(path.endsWith('/tauri/material'))return response({material:selected===oldId?legacy:material,document:{id:sha,title:material.name,kind:"text",blocks:[{id:"block-1",section:0,paragraph:1,text:legalText}],notes:[]},status:{state:"READY",label:"已读取",detail:"",generation:1,inProgress:false,canRetry:false,canRepairOcr:false,coverage:{totalUnits:1,ready:1,pending:[],failed:[],unsupported:[],truncated:[]}},nextOffset:null,items:[{documentId:selected,documentName:material.name,documentVersion:1,documentSha256:sha,runId:sha,anchorId:"block-1",location:{kind:"PARAGRAPH"},locationLabel:"第 1 段",excerpt:legalText}]});
+    if(path.endsWith('/tauri/save')){
+      writes.push(body&&typeof body==='object'?body:{});
+      if(stale)return response({code:"lexorder_cite_entry_revision",message:"核引已被另一律师修改；本处编辑没有覆盖已有记录。"},409);
+      if(!body||typeof body!=="object"||!("value"in body))throw new Error("Missing save body");
+      const parsed=saveCiteEntry.parse(body.value);entry.decision=parsed.entry.decision;revision++;return response({id,revision});
+    }
+    if(path.endsWith('/tauri/export')&&method==='POST'){
+      const format=body&&typeof body==='object'&&'format'in body?String(body.format):"docx";
+      const saved={id:"50000000-0000-4000-8000-00000000000"+(receipts.length+1),workspaceId:"synthetic-case",sessionId:"synthetic-session",reportId,relativePath:`文书/核引/2026-12-08T01-00-00-000Z_40000000-0000-4000-8000-00000000000${receipts.length+1}_合成固定稿.${format}`,sha256:String(receipts.length+1).repeat(64),byteLength:12,title:"合成固定稿",createdAt:at,format};receipts.push(saved);return response({receipt:saved,fileName:saved.title+'.'+format,mimeType:'application/octet-stream',base64:btoa('fixed export')});
+    }
+    if(path.endsWith('/tauri/exports'))return response(receipts);
+    if(path.includes('/tauri/exports/')){const saved=receipts.find(saved=>path.endsWith(saved.id));return saved?response({receipt:saved,base64:btoa('fixed export')}):response({code:"not_found",message:"Missing"},404);}
+    if(path.endsWith('/tauri')){
+      if(readbackFailure)return response({code:"synthetic_read_failed",message:"合成回读失败"},503);
+      if(url.searchParams.get('view')==='marks')return response({items:[{id,revision,authority:entry.authority,decision:entry.decision.state,page:null,paragraph:1,text:entry.authority,start:0}],truncated:false});
+      if(url.searchParams.has('citation'))return response(detail(selected));
+      const d=detail(selected);return response({items:[{id,revision,manuscript:d.manuscript.document,authority:entry.authority,needsRecheck:false,lookup:entry.lookup.state,quote:'NOT_QUOTED',pin:entry.pin.state,support:entry.support.state,decision:entry.decision.state,source:null,hasClaimedPin:false,sourceKind:null,sourceUrl:null,lookupNote:null,citationLocator:d.citationLocator}],canWrite:!readonly,canConfirm:!readonly,truncated:false});
+    }
+    throw new Error('Unexpected citation request '+method+' '+url.href);
+  },{preconnect:originalFetch.preconnect}));
+  const client=createLegalworkServerClient({baseUrl:"http://synthetic-workbench.invalid",token:"synthetic-host-token"});
+  const scope={client,workspaceId:"synthetic-case",sessionId:"synthetic-session"};
+  const container=document.createElement('div');document.body.append(container);const root=createRoot(container);
+  const props={...scope,initialReportId:options.initial,onOpenSource:(entry:LegalworkWorkspaceDirectoryEntry,focus?:string)=>opened.push({entry,focus}),onLeaveGuard:(next:typeof guard)=>{guard=next;}};
+  const render = (sessionId = props.sessionId) => step(() => {
+    const workbench = <CiteCheckWorkbench {...props} sessionId={sessionId}/>;
+    root.render(options.strict ? <StrictMode>{workbench}</StrictMode> : workbench);
   });
-  const cancel = spyOn(globalThis, "clearTimeout").mockImplementation(handle => {
-    for (const timer of timers) if (timer.handle === handle) timer.active = false;
-    nativeClearTimeout(handle);
-  });
-  return {
-    async advance(milliseconds: number) {
-      await act(async () => {
-        now += milliseconds;
-        for (const timer of timers) if (timer.active && timer.due <= now) {
-          timer.active = false; nativeClearTimeout(timer.handle); timer.run();
-        }
-        await microtasks();
-      });
-    },
-    restore() {
-      schedule.mockRestore(); cancel.mockRestore();
-      for (const timer of timers) nativeClearTimeout(timer.handle);
-    },
-  };
+  const api={scope,calls,writes,opened,receipts,container,entry,detail,setStale:(next:boolean)=>{stale=next;},setReadbackFailure:(next:boolean)=>{readbackFailure=next;},setReadonly:(next:boolean)=>{readonly=next;},leave:(action:()=>void)=>guard?.(action),render:()=>render(),rerender:render};
+  cleanups.push(async()=>{await step(()=>root.unmount());container.remove();fetch.mockRestore();});return api;
 }
 
-type ReadCall = ReturnType<typeof deferred<CiteWorkbenchView>> & { scope: CiteCheckScope; signal?: AbortSignal };
-type RunCall = ReadCall & { input: WorkbenchDocumentInput };
-type SaveCall = ReturnType<typeof deferred<CiteCheckMarksSnapshot>> & { scope: CiteCheckScope; rowId: string; input: CiteCheckLawyerMarkInput };
-type Fixture = {
-  reads: ReadCall[]; runs: RunCall[]; saves: SaveCall[]; container: HTMLDivElement;
-  clock: ReturnType<typeof noteClock>; scope: CiteCheckScope;
-  render(next?: CiteCheckScope): Promise<void>; unmount(): Promise<void>;
-  button(label: string, markGroup?: boolean): HTMLButtonElement;
-  click(label: string, markGroup?: boolean): Promise<void>; note(): HTMLTextAreaElement;
-  typeNote(value: string): Promise<void>; submit(): Promise<void>; cleanup(): Promise<void>;
-};
-const fixtures: Fixture[] = [];
-
-function fixture(): Fixture {
-  setLocale("zh");
-  const reads: ReadCall[] = [], runs: RunCall[] = [], saves: SaveCall[] = [];
-  const read = spyOn(clientApi, "getCiteWorkbench").mockImplementation((scope, signal) => {
-    const call = { ...deferred<CiteWorkbenchView>(), scope, signal }; reads.push(call); return call.promise;
-  });
-  const run = spyOn(clientApi, "runCiteWorkbench").mockImplementation((scope, input, signal) => {
-    const call = { ...deferred<CiteWorkbenchView>(), scope, input, signal }; runs.push(call); return call.promise;
-  });
-  const save = spyOn(clientApi, "saveCiteWorkbenchMark").mockImplementation((scope, rowId, input) => {
-    const call = { ...deferred<CiteCheckMarksSnapshot>(), scope, rowId, input }; saves.push(call); return call.promise;
-  });
-  const download = spyOn(clientApi, "downloadCiteWorkbench").mockResolvedValue(undefined);
-  const clock = noteClock();
-  const container = document.createElement("div"); document.body.append(container);
-  const root = createRoot(container);
-  let mounted = true;
-  const client = createLegalworkServerClient({ baseUrl: "http://case-a.invalid", token: "synthetic-token-a" });
-  const scope: CiteCheckScope = { client, workspaceId: "synthetic-case-a", sessionId: "synthetic-session-a" };
-  const api: Fixture = {
-    reads, runs, saves, container, clock, scope,
-    async render(next = scope) {
-      await act(async () => { root.render(<CiteCheckWorkbench {...next} initialText="合成输入材料。" />); await microtasks(); });
-    },
-    async unmount() {
-      if (!mounted) return;
-      mounted = false;
-      await act(async () => { root.unmount(); await microtasks(); });
-    },
-    button(label: string, markGroup = false) {
-      const parent = markGroup ? container.querySelector('[role="group"][aria-label="律师标记"]') : container;
-      const button = Array.from(parent?.querySelectorAll("button") ?? []).find(element => element.textContent?.trim() === label);
-      if (!(button instanceof HTMLButtonElement)) throw new Error(`Missing workbench button: ${label}`);
-      return button;
-    },
-    async click(label: string, markGroup = false) {
-      await act(async () => { api.button(label, markGroup).click(); await microtasks(); });
-    },
-    note() {
-      const label = Array.from(container.querySelectorAll("label")).find(element => element.textContent?.trim() === "备注");
-      const node = label ? document.getElementById(label.htmlFor) : null;
-      if (!(node instanceof HTMLTextAreaElement)) throw new Error("Missing the lawyer note input");
-      return node;
-    },
-    async typeNote(value: string) {
-      const textarea = api.note();
-      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
-      if (!setter) throw new Error("Missing the native textarea value setter");
-      await act(async () => { setter.call(textarea, value); textarea.dispatchEvent(new Event("input", { bubbles: true })); await microtasks(); });
-    },
-    async submit() {
-      const form = container.querySelector("form");
-      if (!form) throw new Error("Missing the document input form");
-      await act(async () => { form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await microtasks(); });
-    },
-    async cleanup() {
-      await api.unmount();
-      // Settle all synthetic operations, including the final unmount save, without a network or timer wait.
-      for (let turn = 0; turn < 4; turn++) await act(async () => {
-        for (const call of reads) call.resolve({ result: null, marks: null });
-        for (const call of runs) call.resolve({ result: null, marks: null });
-        for (const call of saves) call.resolve(snapshot(call.input, call.input.expectedRevision + 1, call.rowId));
-        await microtasks();
-      });
-      clock.restore(); read.mockRestore(); run.mockRestore(); save.mockRestore(); download.mockRestore(); container.remove();
-    },
-  };
-  fixtures.push(api);
-  return api;
-}
-
-afterEach(async () => { for (const active of fixtures.splice(0).reverse()) await active.cleanup(); });
-afterAll(async () => {
-  await dom.happyDOM.abort();
-  for (const restore of globals.reverse()) restore();
+test("ported history opens legacy reports with notes and retained text without inventing an original",async()=>{
+  const f=fixture();await f.render();expect(document.querySelector('ul[aria-label="核引历史"]')).not.toBeNull();
+  const legacy=Array.from(document.querySelectorAll('button')).find(node=>node.textContent?.includes('旧报告与律师备注.txt'));if(!legacy)throw new Error('Missing actual history row');await step(()=>legacy.click());
+  expect(f.calls.some(call=>call.path.endsWith('/tauri/material'))).toBe(true);expect(document.body.textContent).toContain('未记录原件字节');
+  await step(()=>document.getElementById('cite-row-'+id)?.click());
+  expect(document.querySelector('[role="dialog"]')).not.toBeNull();expect(textArea('处理理由').value).toBe('旧律师备注：必须保留');
+  expect(button('保留').disabled).toBe(true);expect(f.writes).toHaveLength(0);expect(document.body.textContent).toContain(legalText);
+});
+test("human decisions require a reason and Save, preserving original request/revision protocol",async()=>{
+  const f=fixture({initial:reportId});await f.render();await step(()=>document.getElementById('cite-row-'+id)?.click());
+  await click('要求修正');await type('处理理由','合成逐条核验理由');expect(f.writes).toHaveLength(0);await click('保存处理');
+  expect(f.writes).toHaveLength(1);const saved=f.writes[0];expect(saved.reportId).toBe(reportId);expect(saved.value).toMatchObject({id,expectedRevision:1,entry:{decision:{state:'CORRECT',note:'合成逐条核验理由'}}});
+  expect(JSON.stringify(saved)).toMatch(/"requestId":"[a-f\d-]{36}"/u);expect(textArea('处理理由').value).toBe('合成逐条核验理由');expect(document.body.textContent).not.toContain('待保存');
+});
+test("a revision conflict retains the draft and the original leave confirmation",async()=>{
+  const f=fixture({initial:reportId});f.setStale(true);await f.render();await step(()=>document.getElementById('cite-row-'+id)?.click());await click('要求修正');await type('处理理由','冲突时的本地理由');await click('保存处理');
+  expect(document.body.textContent).toContain('本处编辑没有覆盖已有记录');expect(textArea('处理理由').value).toBe('冲突时的本地理由');expect(f.entry.decision.note).toBe('旧律师备注：必须保留');
+  let left=false;await step(()=>f.leave(()=>{left=true;}));expect(left).toBe(false);expect(document.body.textContent).toContain('离开当前任务');await click('继续编辑');expect(left).toBe(false);expect(textArea('处理理由').value).toBe('冲突时的本地理由');
+});
+test("actual exported-report controls reopen the fixed original receipt rather than exporting again",async()=>{
+  const f=fixture({initial:reportId});await f.render();await click('导出核引 Word');expect(f.receipts).toHaveLength(1);await click('打开本次导出');expect(f.opened[0].entry.path).toBe(f.receipts[0].relativePath);expect(f.opened[0].entry.sourceLocator?.expectedSha256).toBe(f.receipts[0].sha256);
+  await click('导出核引 CSV');expect(f.receipts).toHaveLength(2);await click('全部核引');
+  const first=document.getElementById('cite-saved-export:'+f.receipts[0].relativePath);if(!first)throw new Error('Missing original exported-report item');await step(()=>first.click());
+  expect(f.opened.at(-1)?.entry.path).toBe(f.receipts[0].relativePath);expect(f.calls.filter(call=>call.method==='POST'&&call.path.endsWith('/tauri/export'))).toHaveLength(2);expect(f.calls.some(call=>call.path.endsWith('/tauri/exports/'+f.receipts[0].id))).toBe(true);
+});
+test.each([['en','All cite checks','Request correction','Decision reason'],['de','Alle Zitierprüfungen','Korrektur verlangen','Entscheidungsgrund']] as const)("ported labels use %s while exact legal text and notes remain untouched",async(locale,back,correct,reason)=>{
+  const f=fixture({initial:reportId,locale});await f.render();expect(document.body.textContent).toContain(back);await step(()=>document.getElementById('cite-row-'+id)?.click());expect(button(correct)).toBeDefined();expect(textArea(reason).value).toBe('旧律师备注：必须保留');expect(document.body.textContent).toContain(legalText);expect(f.writes).toHaveLength(0);
+});
+test("Sources offers actual case files without another report input, while all historical checks remain reopenable",async()=>{
+  const f=fixture({initial:reportId,caseSource:true});await f.render();await click('法源');
+  const selector=document.querySelector<HTMLSelectElement>('select[aria-label^="法源文件"]');expect(selector).not.toBeNull();
+  const names=Array.from(selector?.options??[],option=>option.textContent);expect(names).toContain('本案法源.txt · V1');expect(names.some(name=>name?.includes('旧报告与律师备注'))).toBe(false);expect(names.some(name=>name?.includes('合成新稿.txt'))).toBe(false);
+  await click('全部核引');const history=document.querySelector('ul[aria-label="核引历史"]');expect(history?.textContent).toContain('合成新稿.txt');expect(history?.textContent).toContain('旧报告与律师备注.txt');
+});
+test("successful save followed by failed readback retries only reads and keeps the original revision receipt",async()=>{
+  const f=fixture({initial:reportId});await f.render();await step(()=>document.getElementById('cite-row-'+id)?.click());await click('要求修正');await type('处理理由','合成保存成功回读失败理由');f.setReadbackFailure(true);await click('保存处理');expect(f.writes).toHaveLength(1);expect(document.body.textContent).toContain('合成回读失败');
+  await step(()=>f.leave(()=>{}));expect(document.body.textContent).toContain('已保存，回读尚未完成');f.setReadbackFailure(false);await click('重试读取');expect(f.writes).toHaveLength(1);expect(f.entry.decision.note).toBe('合成保存成功回读失败理由');
+});
+test("StrictMode effect replay keeps the mounted citation workspace usable",async()=>{
+  const f=fixture({initial:reportId,strict:true});await f.render();
+  expect(document.body.textContent).not.toContain('此核引工作台已关闭');
+  expect(document.getElementById('cite-row-'+id)).not.toBeNull();
+  await step(()=>document.getElementById('cite-row-'+id)?.click());
+  await click('要求修正');await type('处理理由','合成：开发模式复挂载后仍可保存');await click('保存处理');
+  expect(f.writes).toHaveLength(1);expect(f.entry.decision.note).toBe('合成：开发模式复挂载后仍可保存');
 });
 
-const scopeChanges: { label: string; next: (scope: CiteCheckScope) => CiteCheckScope }[] = [
-  { label: "case", next: scope => ({ ...scope, workspaceId: "synthetic-case-b" }) },
-  { label: "session", next: scope => ({ ...scope, sessionId: "synthetic-session-b" }) },
-  { label: "server", next: scope => ({ ...scope, client: createLegalworkServerClient({ baseUrl: "http://case-b.invalid", token: "synthetic-token-a" }) }) },
-  { label: "credential", next: scope => ({ ...scope, client: createLegalworkServerClient({ baseUrl: scope.client.baseUrl, token: "synthetic-token-b" }) }) },
-];
-
-for (const change of scopeChanges) test(`a ${change.label} change cancels the previous initial read and ignores its late success`, async () => {
-  const ui = fixture();
-  await ui.render();
-  expect(ui.reads).toHaveLength(1);
-  const previous = ui.reads[0];
-  await ui.render(change.next(ui.scope));
-  expect(previous.signal?.aborted).toBe(true);
-  expect(ui.reads).toHaveLength(2);
-  await reply(ui.reads[1], view("b"));
-  expect(ui.container.textContent).toContain(identities.b.title);
-  await reply(previous, view("a"));
-  expect(ui.container.textContent).toContain(identities.b.title);
-  expect(ui.container.textContent).not.toContain(identities.a.title);
-  expect(ui.container.querySelector('[role="alert"]')).toBeNull();
-});
-
-test("a late error from the previous case cannot replace the new case's loaded screen", async () => {
-  const ui = fixture();
-  await ui.render();
-  const previous = ui.reads[0];
-  await ui.render({ ...ui.scope, workspaceId: "synthetic-case-b" });
-  await reply(ui.reads[1], view("b"));
-  await fail(previous, new LegalworkServerError(503, "synthetic-old-read", "合成旧案读取失败"));
-  expect(ui.container.textContent).toContain(identities.b.title);
-  expect(ui.container.textContent).not.toContain("合成旧案读取失败");
-  expect(ui.container.querySelector('[role="alert"]')).toBeNull();
-});
-
-test("unmount aborts a pending initial read and does not restore content after a late response", async () => {
-  const ui = fixture();
-  await ui.render();
-  await ui.unmount();
-  expect(ui.reads[0].signal?.aborted).toBe(true);
-  await reply(ui.reads[0], view("a"));
-  expect(ui.container.childElementCount).toBe(0);
-});
-
-test("switching cases during a document run cancels it and ignores its eventual result", async () => {
-  const ui = fixture();
-  await ui.render();
-  await reply(ui.reads[0], { result: null, marks: null });
-  await ui.submit();
-  expect(ui.runs).toHaveLength(1);
-  expect(ui.container.textContent).toContain("正在读取并核对");
-  const previous = ui.runs[0];
-  await ui.render({ ...ui.scope, workspaceId: "synthetic-case-b" });
-  expect(previous.signal?.aborted).toBe(true);
-  await reply(ui.reads[1], view("b"));
-  await reply(previous, view("a"));
-  expect(ui.container.textContent).toContain(identities.b.title);
-  expect(ui.container.textContent).not.toContain(identities.a.title);
-});
-
-test("unmount cancels a document run and ignores a late failure", async () => {
-  const ui = fixture();
-  await ui.render();
-  await reply(ui.reads[0], { result: null, marks: null });
-  await ui.submit();
-  expect(ui.runs).toHaveLength(1);
-  await ui.unmount();
-  expect(ui.runs[0].signal?.aborted).toBe(true);
-  await fail(ui.runs[0], new LegalworkServerError(503, "synthetic-run", "合成迟到核对失败"));
-  expect(ui.container.childElementCount).toBe(0);
-});
-
-test("note autosave keeps later typing and serializes the next write with the returned row revision", async () => {
-  const ui = fixture();
-  await ui.render();
-  await reply(ui.reads[0], view());
-  await ui.typeNote("第一份合成备注");
-  await ui.clock.advance(649);
-  expect(ui.saves).toHaveLength(0);
-  await ui.clock.advance(1);
-  expect(ui.saves).toHaveLength(1);
-  expect(ui.saves[0].input).toMatchObject({ documentId: identities.a.documentId, reportId: identities.a.reportId,
-    expectedRevision: 0, status: null, note: "第一份合成备注" });
-  await ui.typeNote("保存途中继续输入的合成备注");
-  await reply(ui.saves[0], snapshot(ui.saves[0].input, 1));
-  expect(ui.note().value).toBe("保存途中继续输入的合成备注");
-  expect(ui.saves).toHaveLength(2);
-  expect(ui.saves[1].input).toMatchObject({ expectedRevision: 1, status: null, note: "保存途中继续输入的合成备注" });
-  expect(ui.saves.map(call => call.rowId)).toEqual(["1", "1"]);
-  await reply(ui.saves[1], snapshot(ui.saves[1].input, 2));
-  await ui.clock.advance(650);
-  expect(ui.saves).toHaveLength(2);
-  expect(ui.note().value).toBe("保存途中继续输入的合成备注");
-  expect(ui.container.textContent).not.toContain("备注尚未保存");
-  expect(ui.container.querySelector('[role="alert"]')).toBeNull();
-});
-
-test("a failed row save keeps its note and selected mark until an explicit retry succeeds", async () => {
-  const ui = fixture();
-  await ui.render();
-  await reply(ui.reads[0], view());
-  await ui.typeNote("失败后仍需保留的合成备注");
-  await ui.click("需修改", true);
-  expect(ui.saves).toHaveLength(1);
-  await fail(ui.saves[0], new LegalworkServerError(503, "lexorder_cite_mark_save", "合成保存失败"));
-  expect(ui.note().value).toBe("失败后仍需保留的合成备注");
-  expect(ui.button("需修改", true).getAttribute("aria-pressed")).toBe("true");
-  expect(ui.container.textContent).toContain("合成保存失败");
-  await ui.click("重试保存");
-  expect(ui.reads).toHaveLength(2);
-  await reply(ui.reads[1], view());
-  expect(ui.saves).toHaveLength(2);
-  expect(ui.saves[1].input).toMatchObject({ expectedRevision: 0, status: "needs_change", note: "失败后仍需保留的合成备注" });
-  await reply(ui.saves[1], snapshot(ui.saves[1].input, 1));
-  expect(ui.note().value).toBe("失败后仍需保留的合成备注");
-  expect(ui.container.querySelector('[role="alert"]')).toBeNull();
-});
-
-test("revision conflict preserves the draft without automatic retry and explicit retry uses the fresh revision", async () => {
-  const ui = fixture();
-  const stored: Pick<CiteCheckLawyerMarkInput, "documentId" | "reportId" | "status" | "note"> = {
-    documentId: identities.a.documentId, reportId: identities.a.reportId, status: "confirmed", note: "合成原备注",
-  };
-  await ui.render();
-  await reply(ui.reads[0], view("a", snapshot(stored, 2)));
-  await ui.typeNote("合成冲突草稿");
-  await ui.clock.advance(650);
-  expect(ui.saves[0].input.expectedRevision).toBe(2);
-  await fail(ui.saves[0], new LegalworkServerError(409, "lexorder_cite_mark_revision", "合成修订冲突"));
-  expect(ui.note().value).toBe("合成冲突草稿");
-  expect(ui.container.textContent).toContain("本处备注保留");
-  await ui.typeNote("冲突后继续输入的合成草稿");
-  await ui.clock.advance(2_000);
-  expect(ui.saves).toHaveLength(1);
-  await ui.click("按最新记录保存本处编辑");
-  expect(ui.reads).toHaveLength(2);
-  await reply(ui.reads[1], view("a", snapshot({ ...stored, note: "合成他处修订" }, 3)));
-  expect(ui.saves).toHaveLength(2);
-  expect(ui.saves[1].input).toMatchObject({ expectedRevision: 3, note: "冲突后继续输入的合成草稿" });
-  expect(ui.note().value).toBe("冲突后继续输入的合成草稿");
-  await reply(ui.saves[1], snapshot(ui.saves[1].input, 4));
-  expect(ui.container.querySelector('[role="alert"]')).toBeNull();
-  expect(ui.container.textContent).not.toContain("备注尚未保存");
-});
-
-test("refreshing to a new report detaches a failed old draft instead of applying it to new row ids", async () => {
-  const ui = fixture();
-  await ui.render();
-  await reply(ui.reads[0], view());
-  await ui.typeNote("旧报告未保存的合成备注");
-  await ui.click("刷新");
-  expect(ui.saves).toHaveLength(1);
-  await fail(ui.saves[0], new LegalworkServerError(503, "lexorder_cite_mark_save", "合成保存失败"));
-  expect(ui.reads).toHaveLength(2);
-  await reply(ui.reads[1], view("b"));
-  expect(ui.container.textContent).toContain(identities.b.title);
-  const detached = ui.container.querySelector('textarea[readonly]');
-  if (!(detached instanceof HTMLTextAreaElement)) throw new Error("Expected a copyable detached draft");
-  expect(detached.value).toContain(identities.a.title);
-  expect(detached.value).toContain("旧报告未保存的合成备注");
-  expect(ui.note().value).toBe("");
-  await ui.click("确认无误", true);
-  expect(ui.saves).toHaveLength(2);
-  expect(ui.saves[1].input).toMatchObject({ documentId: identities.b.documentId, reportId: identities.b.reportId, expectedRevision: 0, note: "" });
-  await reply(ui.saves[1], snapshot(ui.saves[1].input, 1));
-});
-
-// TESTSB-P10W-02: refresh reads must share the scope's cancellation lifecycle.
-test("regression TESTSB-P10W-02: switching cases aborts an in-flight refresh read", async () => {
-  const ui = fixture();
-  await ui.render();
-  await reply(ui.reads[0], view());
-  await ui.click("刷新");
-  expect(ui.reads).toHaveLength(2);
-  const refresh = ui.reads[1];
-  await ui.render({ ...ui.scope, workspaceId: "synthetic-case-b" });
-  expect(refresh.signal?.aborted).toBe(true);
-});
-
-// TESTSB-P10W-02: a conflict retry must not leave a read alive after unmount.
-test("regression TESTSB-P10W-02: unmount aborts an in-flight conflict-retry read", async () => {
-  const ui = fixture();
-  await ui.render();
-  await reply(ui.reads[0], view());
-  await ui.click("存疑", true);
-  expect(ui.saves).toHaveLength(1);
-  await fail(ui.saves[0], new LegalworkServerError(409, "lexorder_cite_mark_revision", "合成修订冲突"));
-  await ui.click("按最新记录保存本处编辑");
-  expect(ui.reads).toHaveLength(2);
-  const retryRead = ui.reads[1];
-  await ui.unmount();
-  expect(retryRead.signal?.aborted).toBe(true);
+test("disposed host adapters reject later writes before crossing the session boundary",async()=>{
+  const f=fixture({locale:"en"});const api=createCitationRequests(f.scope,{},reportId);api.dispose();await expect(api.writeCase(f.scope.workspaceId,'save-cite-entry',{})).rejects.toThrow('closed');expect(f.calls).toHaveLength(0);
 });

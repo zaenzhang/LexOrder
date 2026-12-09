@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { CorpusText } from "../../corpus/extract.js";
 import { ApiError } from "../../errors.js";
-import { ChronologyDateSchema, type ChronologyDate, type ChronologyEvent } from "./schema.js";
+import { ChronologyDateSchema, chronologyDetails, type ChronologyDate, type ChronologyEvent } from "./schema.js";
 
 const yearToken = "[0-9０-９〇○零一二三四五六七八九]{4}";
 const numberToken = "[0-9０-９〇○零一二两三四五六七八九十廿]{1,3}";
@@ -97,10 +97,11 @@ export function extractChronologyCandidates(path: string, document: CorpusText, 
       if (!line[0].trim() || /^\[word\/[^\]]+\.xml\]$/u.test(line[0].trim())) continue;
       paragraph++;
       for (const sentence of line[0].matchAll(/[^。！？!?；;]+[。！？!?；;]?/gu)) {
-        for (const match of sentence[0].matchAll(new RegExp(DATE_PATTERN, "gu"))) {
+        const foundDates = [...sentence[0].matchAll(new RegExp(DATE_PATTERN, "gu"))];
+        if (foundDates.length) {
+          const match = foundDates[0];
           if (events.length === 2000) throw new ApiError(413, "lexorder_chronology_count", "一份材料提取超过 2000 条日期候选，请拆分材料后再提取。");
           if (match[0].length > 500) throw new ApiError(413, "lexorder_chronology_date_size", "材料中的日期原文超出 500 字符，请核对文字提取或 OCR 结果后重试。");
-          const date = extractChronologyDate(match[0]);
           const trimmedStart = sentence[0].length - sentence[0].trimStart().length;
           const trimmedEnd = sentence[0].trimEnd().length;
           const localStart = Math.max(trimmedStart, match.index - 2000);
@@ -108,6 +109,10 @@ export function extractChronologyCandidates(path: string, document: CorpusText, 
           const start = line.index + sentence.index + localStart;
           const end = line.index + sentence.index + localEnd;
           const quote = page.text.slice(start, end);
+          const mentions = foundDates.filter(item => item.index >= localStart && item.index + item[0].length <= localEnd);
+          if (mentions.length > 100) throw new ApiError(413, "lexorder_chronology_dates", "同一片段提及超过 100 个日期，请拆分材料后再提取。");
+          const date: ChronologyDate = mentions.length === 1 ? extractChronologyDate(match[0])
+            : { precision: "unknown", text: mentions.map(item => item[0]).join("；").slice(0, 500), start: null, end: null };
           const duplicateKey = JSON.stringify([page.page, sectionLabel(page.text), date, quote.replace(/\s+/gu, " ")]);
           const previousMethod = alternativeReadings.get(duplicateKey);
           if (previousMethod && previousMethod !== method) continue;
@@ -119,7 +124,7 @@ export function extractChronologyCandidates(path: string, document: CorpusText, 
             ...(date.precision === "unknown" ? ["原文时间未能确定为完整公历日期；未推定年份或补全月、日。"] : []),
             ...(localStart > trimmedStart || localEnd < trimmedEnd ? ["原句较长，本条保留日期附近的原文片段；请打开材料核对上下文。"] : []),
           ];
-          events.push({
+          const event: ChronologyEvent = {
             id, date, event: quote.trim(),
             source: {
               path, sha256: document.hash, page: page.page, section: sectionIndex + 1,
@@ -127,7 +132,12 @@ export function extractChronologyCandidates(path: string, document: CorpusText, 
               extraction: method, complete: document.complete && page.status === "complete",
             },
             decision: "pending", note: notes.join("\n"), extractedAt, reviewedAt: null, generatedByAi: false,
-          });
+          };
+          event.details = { ...chronologyDetails(event),
+            issues: ["classification_pending", ...(mentions.length > 1 ? ["multiple_dates"] : [])],
+            assertions: mentions.map((item, index) => ({ id: mentions.length === 1 ? id : createHash("sha256").update(JSON.stringify([id, index, item[0]])).digest("hex"),
+              source: event.source, date: extractChronologyDate(item[0]), nature: "uncertain", basis: /同日|次日|翌日|当日/u.test(item[0]) ? "relative" : "stated", note: "" })) };
+          events.push(event);
         }
       }
     }

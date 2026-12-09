@@ -3,6 +3,7 @@ import { withFileWriteLocks } from "../../file-write-lock.js";
 import type { WorkspaceRoots } from "../../project-storage-paths.js";
 import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
 import { EvidenceListSchema, type EvidenceList } from "../schema.js";
+import { snapshotEvidenceSources } from "./sources.js";
 import {
   ClaimEvidenceTableSchema, ClaimEvidenceWriteSchema,
   type ClaimEvidenceRelation, type ClaimEvidenceTable, type ClaimEvidenceView, type ClaimEvidenceWrite,
@@ -78,6 +79,14 @@ export async function writeClaimEvidence(workspace: WorkspaceRoots, input: Claim
     if (current.revision === Number.MAX_SAFE_INTEGER) throw new ApiError(422, "lexorder_claim_evidence_revision_limit", "主张关系修订号已达到可记录范围，请联系维护人员。");
     const evidenceById = new Map(evidence.items.map(item => [item.id, item]));
     const previous = new Map(current.relations.map(relation => [relation.id, relation]));
+    const newItems = new Map<string, EvidenceList["items"][number]>();
+    for (const relation of value.relations) {
+      if (previous.get(relation.id)?.evidenceId === relation.evidenceId) continue;
+      const item = evidenceById.get(relation.evidenceId);
+      if (!item) throw new ApiError(400, "lexorder_claim_evidence_reference", "新增关系须选择当前证据目录中的证据。已移出目录的历史关系可以保留或移除。", { relationId: relation.id, evidenceId: relation.evidenceId });
+      newItems.set(item.id, item);
+    }
+    const fixedSources = new Map((await snapshotEvidenceSources(workspace, [...newItems.values()])).map(source => [source.item.id, source]));
     const relations: ClaimEvidenceRelation[] = value.relations.map(relation => {
       const item = evidenceById.get(relation.evidenceId);
       const old = previous.get(relation.id);
@@ -85,7 +94,9 @@ export async function writeClaimEvidence(workspace: WorkspaceRoots, input: Claim
       if (!item) {
         throw new ApiError(400, "lexorder_claim_evidence_reference", "新增关系须选择当前证据目录中的证据。已移出目录的历史关系可以保留或移除。", { relationId: relation.id, evidenceId: relation.evidenceId });
       }
-      return { ...relation, evidenceSnapshot: { name: item.name, path: item.path } };
+      const fixed = fixedSources.get(item.id);
+      if (!fixed) throw new Error("Missing validated evidence source snapshot");
+      return { ...relation, evidenceSnapshot: { name: item.name, path: item.path, sha256: fixed.sha256 } };
     });
     const table: ClaimEvidenceTable = {
       version: 1, status: "draft", revision: current.revision + 1, updatedAt: new Date().toISOString(),

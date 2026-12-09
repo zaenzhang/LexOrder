@@ -38,7 +38,7 @@ export type ClaimEvidenceRelationInput = z.infer<typeof ClaimEvidenceRelationInp
 export const ClaimEvidenceRelationSchema = z.strictObject({
   ...relationFields,
   // Keep the original label and path if a catalog entry is later removed or repointed.
-  evidenceSnapshot: EvidenceItemSchema.pick({ name: true, path: true }),
+  evidenceSnapshot: EvidenceItemSchema.pick({ name: true, path: true }).extend({ sha256: z.string().regex(/^[a-f0-9]{64}$/).optional() }),
 });
 export type ClaimEvidenceRelation = z.infer<typeof ClaimEvidenceRelationSchema>;
 

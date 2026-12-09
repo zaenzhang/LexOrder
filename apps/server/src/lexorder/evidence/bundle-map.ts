@@ -1,6 +1,7 @@
 import { EvidenceBundleMapSchema, type EvidenceBundleMap, type EvidenceList } from "../schema.js";
 import type { MatterFacts } from "@legalwork/types/lexorder-matter";
 import { ApiError } from "../../errors.js";
+import { canonicalFilePath } from "../../file-write-lock.js";
 import { resolveWorkspaceFile, type WorkspaceRoots } from "../../project-storage-paths.js";
 import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
 
@@ -10,6 +11,20 @@ export const evidenceExportNames = {
   excel: "证据目录（草稿）.xlsx",
   map: "页码映射.json",
 };
+
+/** Only the catalog bound to this case's persisted batch may opt into catalog row pagination. */
+export async function assertEvidenceCatalogIdentity(workspace: WorkspaceRoots, exportId: string, sourcePath: string): Promise<void> {
+  const unavailable = () => new ApiError(409, "lexorder_evidence_catalog_identity", "原证据目录的出件记录不匹配或不可用，请返回原批次核对后重试。");
+  const mapFile = resolveWorkspaceFile(workspace, `证据导出/${exportId}/${evidenceExportNames.map}`);
+  const saved = await readJson(mapFile.path).catch(() => { throw unavailable(); });
+  const result = EvidenceBundleMapSchema.safeParse(saved);
+  if (!result.success || result.data.exportId !== exportId) throw unavailable();
+  const catalog = resolveWorkspaceFile(workspace, result.data.catalogPath), recordedMap = resolveWorkspaceFile(workspace, result.data.mapPath);
+  const [sourceKey, catalogKey, mapKey, recordedMapKey] = await Promise.all([
+    canonicalFilePath(sourcePath), canonicalFilePath(catalog.path), canonicalFilePath(mapFile.path), canonicalFilePath(recordedMap.path),
+  ]);
+  if (sourceKey !== catalogKey || mapKey !== recordedMapKey) throw unavailable();
+}
 
 export async function evidenceMetadataPath(workspace: WorkspaceRoots, filename: string): Promise<string> {
   try { return await projectLexorderPath(workspace.path, "lexorder", filename); }

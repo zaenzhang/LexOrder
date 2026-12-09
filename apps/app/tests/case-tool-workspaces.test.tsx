@@ -198,14 +198,16 @@ test("chronology opens as a real page, retains its event while showing files, an
   expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/tools/chronology?session=session-a");
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   await click(eventText);
-  const editor = host.querySelector<HTMLTextAreaElement>('section[aria-label="逐条取舍"] textarea');
+  // The transplanted Tauri event drawer is a non-modal Sheet portal. Opening a
+  // source must keep that exact review draft mounted beside the file viewer.
+  const editor = document.querySelector<HTMLTextAreaElement>('section[aria-label="逐条取舍"] textarea');
   if (!editor) throw new Error("Missing event editor");
   await click("打开原材料");
   expect(useCaseTools.getState().active?.open).toBe(true);
   expect(useCaseTools.getState().file?.entry.path).toBe(sourcePath);
   expect(host.querySelector("[data-route]")?.textContent).toContain("/tools/chronology");
   await click("关闭测试文件");
-  expect(host.querySelector('section[aria-label="逐条取舍"] textarea')).toBe(editor);
+  expect(document.querySelector('section[aria-label="逐条取舍"] textarea')).toBe(editor);
   await click("采用并保存");
   expect(saved.record.events[0].decision).toBe("included");
   await click("导出已采用 Word");
@@ -264,6 +266,7 @@ test("a direct historical citation route reopens the exact report without a nest
     const url = new URL(String(input));
     if (init?.method && init.method !== "GET") writes++;
     if (url.pathname === "/workspace/case-a/sessions") return Response.json({ items: [{ id: "session-a", title: "合成本案核引", location: { directory: "/synthetic/a" } }] });
+    if (url.pathname.endsWith("/cite-check/workbench/history")) return Response.json({ latestReportId: null, items: [] });
     if (url.pathname.endsWith("/cite-check/history")) {
       if (value.status === "unchecked") throw new Error("Completed fixture required");
       const { rows, ...metadata } = value;
@@ -283,6 +286,37 @@ test("a direct historical citation route reopens the exact report without a nest
   expect(useCaseTools.getState().file?.entry.path).toBe("文书/合成.md");
   expect(host.querySelector("[data-route]")?.textContent).toBe(route);
   expect(writes).toBe(0);
+});
+
+test("a workbench report route is classified before the saved-draft panel loads, and switching modes uses its own report", async () => {
+  const workbenchId = "a7e4c83a-d40a-49e5-84cb-41cd2c35ee55", sha = "d".repeat(64), ordinaryQueries: string[] = [];
+  let resolveHistory: ((response: Response) => void) | undefined;
+  const history = new Promise<Response>(resolve => { resolveHistory = resolve; });
+  const material = { id: workbenchId, name: "合成留存工作台.txt", version: 1, isLatest: true, mimeType: "text/plain" };
+  const fetch = spyOn(globalThis, "fetch").mockImplementation(async input => {
+    const url = new URL(String(input)), path = url.pathname;
+    if (path === "/workspace/case-a/sessions") return Response.json({ items: [{ id: "session-a", title: "合成本案核引", location: { directory: "/synthetic/a" } }] });
+    if (path.endsWith("/workbench/history")) return (await history).clone();
+    if (path.endsWith("/tauri/history")) return Response.json({ records: [{ document: material, citations: 0, toReview: 0, decided: 0, unchecked: 0, updatedAt: null }], canWrite: false });
+    if (path.endsWith("/tauri/exports")) return Response.json([]);
+    if (path.endsWith("/research")) return Response.json({ documentId: sha, reportId: workbenchId, sources: [], reviews: [], revisions: [], lookups: [], entries: [] });
+    if (path.endsWith("/tauri/material")) return Response.json({ material, document: { id: sha, title: material.name, kind: "text", blocks: [], notes: [] }, status: { state: "READY", label: "已读取", detail: "", generation: 1, inProgress: false, coverage: { totalUnits: 0, ready: 0, pending: [], failed: [], unsupported: [], truncated: [] } }, items: [], nextOffset: null });
+    if (path.endsWith("/files/list")) return Response.json({ entries: [], path: "" });
+    if (path.endsWith("/tauri")) return Response.json({ items: [], canWrite: false, canConfirm: false, truncated: false });
+    if (path.endsWith("/cite-check/history")) return Response.json([]);
+    if (path.endsWith("/cite-check")) { ordinaryQueries.push(url.searchParams.get("reportId") ?? "latest"); return Response.json(report()); }
+    throw new Error("Unexpected request " + path);
+  });
+  cleanups.push(() => fetch.mockRestore());
+  const host = await mount(workspaceCaseToolRoute("case-a", "cite", { sessionId: "session-a", reportId: workbenchId }));
+  expect(ordinaryQueries).toEqual([]);
+  await act(async () => { resolveHistory?.(Response.json({ latestReportId: workbenchId, items: [{ reportId: workbenchId, documentId: sha, title: material.name, kind: "text", checkedAt: "2026-12-09T01:00:00Z", asOf: "2026-12-09", rowCount: 0 }] })); await settle(); });
+  await act(async () => { await settle(); });
+  expect(host.textContent).toContain(material.name);
+  expect(ordinaryQueries).toEqual([]);
+  await click("保存稿与历史报告");
+  expect(ordinaryQueries).toContain("latest");
+  expect(ordinaryQueries).not.toContain(workbenchId);
 });
 
 test("an unbound home action can be cancelled without creating sessions or changing its original return route", async () => {

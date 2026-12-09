@@ -45,6 +45,7 @@ export const lexorderP6Zh = {
   "lexorder.p6.service.loading": "正在加载送达记录…",
   "lexorder.p6.service.load_failed": "送达记录加载失败",
   "lexorder.p6.service.empty": "暂无送达记录。",
+  "lexorder.p6.service.source_missing": "这条送达原记录当前不可用，请返回案件动态刷新后核对。",
   "lexorder.p6.service.new": "新增送达",
   "lexorder.p6.service.edit": "编辑送达",
   "lexorder.p6.service.save": "保存送达",

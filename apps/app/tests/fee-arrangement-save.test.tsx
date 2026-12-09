@@ -6,6 +6,7 @@ const { act, useState } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
 const { createLegalworkServerClient } = await import("../src/app/lib/legalwork-server");
+const { currentLocale, setLocale } = await import("../src/i18n");
 const api = await import("../src/lexorder/billing/client");
 const { FeeArrangementsPanel } = await import("../src/lexorder/billing/fee-arrangement-editor-fixui3a");
 const cleanups: (() => Promise<void>)[] = [];
@@ -42,6 +43,7 @@ async function chooseNew() {
 }
 
 async function fixture(refreshFails: boolean) {
+  const locale = currentLocale(); setLocale("zh"); cleanups.push(async () => { setLocale(locale); });
   let state = BillingStateSchema.parse({ version: 1, revision: 0, arrangements: [], receivables: [], fapiao: [], payments: [] });
   const view: BillingCaseView = {
     state, settings: BillingSettingsSchema.parse({}), reconciliation: { receivables: [], fapiao: [], unallocatedPayments: [] },

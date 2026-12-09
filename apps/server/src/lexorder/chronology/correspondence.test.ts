@@ -105,9 +105,14 @@ test("repeating extraction through Markdown and HTML retains decisions, prior ev
   const word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
   const document = new DOMParser().parseFromString(xml, "application/xml");
   const metadata = Array.from(document.getElementsByTagNameNS(word, "p"))
-    .filter(paragraph => /^(?:材料版本摘要|通信批次)/u.test(paragraph.textContent ?? ""));
+    .filter(paragraph => paragraph.textContent?.startsWith("来源身份:"));
   expect(metadata).toHaveLength(2);
-  for (const paragraph of metadata) expect(paragraph.getElementsByTagNameNS(word, "jc").item(0)?.getAttributeNS(word, "val")).toBe("left");
+  for (const paragraph of metadata) {
+    expect(paragraph.getElementsByTagNameNS(word, "jc").item(0)?.getAttributeNS(word, "val")).toBe("left");
+    expect(paragraph.textContent).toContain(event.source.sha256);
+    expect(paragraph.textContent).toContain(event.source.recordId);
+    expect(paragraph.textContent).toContain(event.source.transcript.sha256);
+  }
 });
 
 test("an OCR retry version adds only newly transcribed records and keeps prior communication decisions", async () => {

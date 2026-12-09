@@ -3,6 +3,7 @@ import { roundFen } from "../calc/cn-amount.js";
 import { decimal, minor, positiveMoney, sumMoney } from "./money.js";
 import { FapiaoActionInputSchema, FapiaoRequestInputSchema, type BillingState, type FapiaoRecord } from "./schema.js";
 import { changeBillingState, duplicateBillingId, sameBillingRequest } from "./store.js";
+import { netReceivableAmount } from "./receivable-amount.js";
 
 export function effectiveFapiaoAmount(record: FapiaoRecord, asOf?: string): bigint {
   if (record.status === "pending" || !record.issuedOn || asOf && record.issuedOn > asOf) return 0n;
@@ -41,7 +42,7 @@ export async function requestFapiao(root: string, input: unknown): Promise<Billi
     for (const link of request.receivables) {
       const target = state.receivables.find(item => item.id === link.targetId && !item.voidedAt);
       if (!target || target.currency !== "CNY") throw new ApiError(400, "fapiao_link", "开票关联须为本案有效人民币应收。");
-      if (minor(link.amount) > minor(target.amount))
+      if (minor(link.amount) > netReceivableAmount(state, target.id))
         throw new ApiError(400, "fapiao_link", "单张发票关联的应收金额不能大于该笔应收。");
       // These are traceability links, not cash allocations or a reservation of the receivable.
       // Reissued invoices keep the original links; issued totals use actual red-letter amounts.

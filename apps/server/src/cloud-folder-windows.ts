@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { join } from "node:path";
 
 // Fixed code only. Project paths travel as JSON on stdin, never as PowerShell.
-const script = String.raw`
+export const windowsCloudFolderScript = String.raw`
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 [Console]::InputEncoding=[Text.Encoding]::UTF8
@@ -28,16 +28,39 @@ function Contains-Path([string]$root, [string]$path) {
 $path=[IO.Path]::GetFullPath((ConvertFrom-Json ([Console]::In.ReadToEnd())))
 # Explorer's provider registrations still identify configured cloud folders
 # when their client or the cloud-file filter is not running yet.
-$providers=Read-Key 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\SyncRootManager'
-if ($providers) {
-  $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-  foreach ($provider in (Get-ChildItem -LiteralPath $providers.PSPath)) {
-    $parts=$provider.PSChildName.Split('!')
-    if ($parts.Length -gt 1 -and $parts[1] -ne $sid) { continue }
-    $roots=Read-Key ($provider.PSPath+'\UserSyncRoots')
-    if ($roots -and (Contains-Path ($roots.GetValue($sid)) $path)) { 'true'; exit }
+$registryIncomplete=$false
+$providers=$null
+try {
+  $providers=Read-Key 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\SyncRootManager'
+  if ($providers) {
+    $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    # Get-ChildItem opens every child before we can discard other users' keys.
+    # Enumerate names only, then read the current user's provider individually.
+    foreach ($name in $providers.GetSubKeyNames()) {
+      $parts=$name.Split('!')
+      if ($parts.Length -gt 1 -and $parts[1] -ne $sid) { continue }
+      $roots=$null
+      try {
+        $roots=$providers.OpenSubKey($name+'\UserSyncRoots')
+        if ($roots -and (Contains-Path ($roots.GetValue($sid)) $path)) { 'true'; exit }
+      } catch {
+        $denied=$false
+        for ($cause=$_.Exception; $cause; $cause=$cause.InnerException) {
+          if ($cause -is [Security.SecurityException] -or $cause -is [UnauthorizedAccessException]) { $denied=$true; break }
+        }
+        if (-not $denied) { throw }
+        $registryIncomplete=$true
+      } finally { if ($roots) { $roots.Dispose() } }
+    }
   }
-}
+} catch {
+  $denied=$false
+  for ($cause=$_.Exception; $cause; $cause=$cause.InnerException) {
+    if ($cause -is [Security.SecurityException] -or $cause -is [UnauthorizedAccessException]) { $denied=$true; break }
+  }
+  if (-not $denied) { throw }
+  $registryIncomplete=$true
+} finally { if ($providers) { $providers.Dispose() } }
 # Google Drive's live mount registrations also cover drive letters chosen in
 # its UI and multiple accounts. Do not assume G: or a folder display name.
 $share=Read-Key 'HKCU:\Software\Google\DriveFS\Share'
@@ -77,14 +100,18 @@ if ($hr -eq 0) { 'true' }
 # HRESULT_FROM_WIN32: not under a cloud root, file/path missing, or CFAPI not
 # supported on this volume (e.g. no cloud filter attached on clean Windows).
 # Provider registrations/configuration above also cover non-CFAPI clients.
-elseif ($hr -in @(-2147024506,-2147024894,-2147024893,-2147024895)) { 'false' }
+elseif ($hr -in @(-2147024506,-2147024894,-2147024893,-2147024895)) {
+  # A relevant registration we could not read is unknown, not proof of local
+  # storage. Keep the existing cloud-folder sharing restriction in that case.
+  if ($registryIncomplete) { 'true' } else { 'false' }
+}
 else { [Runtime.InteropServices.Marshal]::ThrowExceptionForHR($hr) }
 `;
 
 export async function isWindowsCloudFolder(path: string): Promise<boolean> {
   const executable = join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
   const stdout = await new Promise<string>((resolveOutput, reject) => {
-    const child = execFile(executable, ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")],
+    const child = execFile(executable, ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(windowsCloudFolderScript, "utf16le").toString("base64")],
       { windowsHide: true, timeout: 15_000, encoding: "utf8" },
       (error, output, stderr) => error ? reject(Object.assign(error, { stderr })) : resolveOutput(output));
     child.stdin?.on("error", reject);
