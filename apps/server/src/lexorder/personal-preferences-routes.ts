@@ -3,7 +3,7 @@ import { addRoute, type RequestContext, type Route } from "../routes/registry.js
 import type { ServerConfig, TokenScope } from "../types.js";
 import type { LexorderOrgDefaultsView } from "./org-defaults-schema.js";
 import { PersonalLegalPreferenceUpdateSchema, type PersonalLegalPreferenceView } from "./personal-preferences-schema.js";
-import { readPersonalLegalPreference, writePersonalLegalPreference } from "./personal-preferences.js";
+import { isLocalPreferenceOwner, readPersonalLegalPreference, writePersonalLegalPreference } from "./personal-preferences.js";
 
 type PreferenceRouteOptions = {
   routes: Route[];
@@ -12,6 +12,8 @@ type PreferenceRouteOptions = {
   readJsonBodyLimited: (request: Request, maxBytes: number) => Promise<Record<string, unknown>>;
   requireClientScope: (ctx: RequestContext, scope: TokenScope) => void;
   readOrganizationDefaults: () => Promise<LexorderOrgDefaultsView>;
+  /** Runs after the desktop owner's region is saved; it reports its own failures. */
+  onOwnerPreferenceSaved?: () => Promise<void>;
 };
 
 export function registerPersonalLegalPreferenceRoutes(options: PreferenceRouteOptions): void {
@@ -26,6 +28,7 @@ export function registerPersonalLegalPreferenceRoutes(options: PreferenceRouteOp
         const parsed = PersonalLegalPreferenceUpdateSchema.safeParse(await options.readJsonBodyLimited(ctx.request, 4096));
         if (!parsed.success) throw new ApiError(400, "lexorder_personal_preferences_input", "常用办案地区格式不正确，请刷新后重试。");
         preference = await writePersonalLegalPreference(options.config, ctx.actor, parsed.data, organization);
+        if (isLocalPreferenceOwner(ctx.actor)) await options.onOwnerPreferenceSaved?.();
       }
       const response = options.jsonResponse(preference);
       response.headers.set("Cache-Control", "no-store");

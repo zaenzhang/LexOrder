@@ -24,7 +24,7 @@ async function libraryState(config: ServerConfig, workspace: WorkspaceInfo, scop
   return { installed: installed.plugins, skills };
 }
 
-async function bundledSkillDirectories() {
+export async function bundledSkillDirectories() {
   const resources = await jurisdictionProvider.forSelection([], true);
   const roots = [...new Set(jurisdictionProvider.resources(resources, "skills").map(item => item.path))];
   const entries = (await Promise.all(roots.map(async root =>
