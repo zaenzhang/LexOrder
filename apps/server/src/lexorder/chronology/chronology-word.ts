@@ -6,7 +6,7 @@ import {
 } from "docx";
 
 export type ChronologyWordRow = {
-  date: string; dateAsWritten: string; time: string; title: string; content: string; category: string;
+  date: string; dateUnverified?: boolean; dateAsWritten: string; time: string; title: string; content: string; category: string;
   actors: string; tags: string; status: string; key: boolean; planned: boolean; note: string;
   details: string[];
   sources: { label: string; dates: string[]; quotes: string[]; notes: string[] }[];
@@ -59,7 +59,7 @@ export async function writeChronologyWord(title: string, events: ChronologyWordR
     const date = [new Paragraph({ children: [new Bookmark({ id: eventAnchor, children: runs(event.date, { bold: true }) })] })];
     if (event.time) date.push(text(t("记录时刻：", "Recorded time: ", "Erfasste Uhrzeit: ") + event.time, muted));
     if (event.dateAsWritten) date.push(text(t("日期原文：", "Date as written: ", "Datumswortlaut: ") + event.dateAsWritten, muted));
-    if (event.date === "日期待核") date.push(text(t("日期分歧尚待复核", "Conflicting dates require review", "Widersprüchliche Daten prüfen"), warning));
+    if (event.dateUnverified) date.push(text(t("日期未能确认，请对照原文核实", "The date could not be confirmed; check the source", "Datum nicht bestätigt; bitte Quelle prüfen"), warning));
     if (event.planned) date.push(text(t("计划事项", "Planned event", "Geplantes Ereignis"), muted));
 
     const description = [text((event.key ? "★ " : "") + event.title, { bold: true }), text(event.content)];

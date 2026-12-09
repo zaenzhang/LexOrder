@@ -31,7 +31,8 @@ function partialDateOrder(value: string, last: boolean): string {
 }
 
 export function chronologyDateLabel(value: ChronologyDate, locale: "zh" | "en" | "de" = "zh"): string {
-  if (value.precision === "unknown") return value.text;
+  // The source wording is shown beside this label; printing it here made "2026-08-81" read as a date.
+  if (value.precision === "unknown") return locale === "zh" ? "日期待核" : locale === "de" ? "Datum ungeprüft" : "Date unverified";
   return value.precision === "range" ? `${value.start} ${locale === "zh" ? "至" : locale === "de" ? "bis" : "to"} ${value.end}` : value.start;
 }
 

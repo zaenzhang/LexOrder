@@ -36,8 +36,10 @@ export function eventTypeName(value: string) {
   return parsed.success ? chronologyTerms(currentLocale()).eventType[parsed.data] : value;
 }
 export function eventOrder(left: FactEvent, right: FactEvent) {
-  return (left.date.range?.[0] ?? Infinity) - (right.date.range?.[0] ?? Infinity)
-    || left.date.time.localeCompare(right.date.time) || left.id.localeCompare(right.id);
+  const start = left.date.range?.[0], other = right.date.range?.[0];
+  // Undated events keep the order they were read in; their id is a hash.
+  if (start === undefined || other === undefined) return start === other ? 0 : start === undefined ? 1 : -1;
+  return start - other || left.date.time.localeCompare(right.date.time) || left.id.localeCompare(right.id);
 }
 export type FactSortColumn = "date" | "title" | "status";
 export type FactSort = { column: FactSortColumn; direction: "ascending" | "descending" };
@@ -46,7 +48,9 @@ export function compareFacts(left: FactEvent, right: FactEvent, sort: FactSort) 
   const difference = sort.column === "date" ? eventOrder(left, right)
     : sort.column === "title" ? left.title.localeCompare(right.title)
       : statusOrder.indexOf(left.review.status) - statusOrder.indexOf(right.review.status);
-  return sort.direction === "ascending" ? difference : -difference;
+  // Undated events stay at the end in both directions.
+  const undated = sort.column === "date" && (!left.date.range || !right.date.range);
+  return sort.direction === "ascending" || undated ? difference : -difference;
 }
 export function toFactDate(value: ChronologyDate): FactDate {
   const bounds = chronologyDateBounds(value);
