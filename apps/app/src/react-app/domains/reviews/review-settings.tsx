@@ -6,7 +6,8 @@ import type { ReviewSettings, SavedReview } from "@legalwork/types/reviews";
 import { incompatibleJevQuestion, reviewDecisionThreshold, reviewOcr, ReviewModeSchema, ReviewOcrSchema } from "@legalwork/types/reviews";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ReviewDialog as Dialog, ReviewDialogContent as DialogContent } from "./review-active";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { t } from "@/i18n";
@@ -14,9 +15,9 @@ import { ReviewError, ReviewSelect } from "./review-ui";
 import { changeOrgPolicySetting, useOrgPolicy } from "../connections/org-policy";
 import { OrgPolicyNote } from "../connections/org-policy-ui";
 
-export function ReviewSettingsDialog({ client, workspaceId, review, onClose }: { client: LegalworkServerClient; workspaceId: string; review?: SavedReview; onClose: () => void }) {
+export function ReviewSettingsDialog({ client, workspaceId, review, onClose, active = true }: { client: LegalworkServerClient; workspaceId: string; review?: SavedReview; onClose: () => void; active?: boolean }) {
   const [busy, setBusy] = useState(false);
-  return <Dialog open onOpenChange={open => { if (!open && !busy) onClose(); }}>
+  return <Dialog active={active} open onOpenChange={open => { if (!open && !busy) onClose(); }}>
     <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg"><DialogHeader><DialogTitle>{t("review.settings")}</DialogTitle><DialogDescription>{t(review ? "review.settings_scope" : "review.defaults_scope")}</DialogDescription></DialogHeader>
       <ReviewSettingsForm client={client} workspaceId={workspaceId} review={review} onClose={onClose} onBusyChange={setBusy} />
     </DialogContent>

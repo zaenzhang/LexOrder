@@ -43,7 +43,7 @@ test("return focus survives a retained pane moving again before the next paint",
   restoreCaseToolFocus(caseToolOrigin(trigger.id));
   await new Promise(resolve => setTimeout(resolve, 100));
   expect(moved).toBe(true);
-  expect(document.activeElement).toBe(trigger);
+  expect(document.activeElement === trigger).toBe(true);
 });
 
 afterEach(async () => {
@@ -214,7 +214,7 @@ test("returning evidence keeps refresh text stable while retaining disabled cont
   await click("返回原位置");
   await act(async () => { document.getElementById(`${caseToolCardsId(context, true)}-evidence`)?.click(); await settle(); });
   await waitFor(() => fieldset.disabled && input.isConnected, "Returning evidence did not start its protected refresh");
-  expect(host.querySelector('[data-case-tool-workspace="evidence"] input')).toBe(input);
+  expect(host.querySelector('[data-case-tool-workspace="evidence"] input') === input).toBe(true);
   expect(input.value).toBe("未保存的合成证据名");
   expect(form.getAttribute("aria-busy")).toBe("true");
   expect(input.classList.contains("disabled:opacity-100")).toBe(true);
@@ -254,7 +254,8 @@ test("the fixed evidence workspace keeps a practice output handoff open with its
   requestCaseTool("evidence", context, { href: "/home?project=case-a", practice: true });
   const host = await mount("/home?project=case-a");
   await waitFor(() => [...document.querySelectorAll("button")].some(button => button.textContent?.trim() === "打开 Word 目录"), "The fixed evidence workspace did not finish loading");
-  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  expect(document.querySelector('[role="dialog"][data-open]') === null).toBe(true);
+  expect([...document.querySelectorAll<HTMLElement>('[role="dialog"]')].every(dialog => dialog.hidden && dialog.hasAttribute("data-closed"))).toBe(true);
   const actionId = useCaseTools.getState().active?.id;
   await click("打开 Word 目录");
   expect(useCaseTools.getState().file?.entry.path).toBe("exports/合成目录.docx");
@@ -296,7 +297,7 @@ test("chronology opens as a real page, retains its event while showing files, an
   const host = await mount("/home?project=case-a");
   await act(async () => { await settle(); });
   expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/tools/chronology?session=session-a&timeline=all");
-  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  expect(document.querySelector('[role="dialog"][data-open]') === null).toBe(true);
   await click(eventText);
   // The transplanted Tauri event drawer is a non-modal Sheet portal. Opening a
   // source must keep that exact review draft mounted beside the file viewer.
@@ -307,7 +308,7 @@ test("chronology opens as a real page, retains its event while showing files, an
   expect(useCaseTools.getState().file?.entry.path).toBe(sourcePath);
   expect(host.querySelector("[data-route]")?.textContent).toContain("/tools/chronology");
   await click("关闭测试文件");
-  expect(document.querySelector('textarea[aria-label="律师备注"]')).toBe(editor);
+  expect(document.querySelector('textarea[aria-label="律师备注"]') === editor).toBe(true);
   await click("采用并保存");
   expect(saved.record.events[0].decision).toBe("included");
   await click("导出已采用 Word");
@@ -382,7 +383,7 @@ test("a direct historical citation route reopens the exact report without a nest
   await act(async () => { await settle(); });
   expect(queries).toContain(reportId);
   expect(host.textContent).toContain(reportId);
-  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  expect(document.querySelector('[role="dialog"][data-open]') === null).toBe(true);
   await click("打开本案文书");
   expect(useCaseTools.getState().file?.entry.path).toBe("文书/合成.md");
   expect(host.querySelector("[data-route]")?.textContent).toBe(route);
@@ -412,10 +413,11 @@ test("a workbench report route is classified before the saved-draft panel loads,
   const host = await mount(workspaceCaseToolRoute("case-a", "cite", { sessionId: "session-a", reportId: workbenchId }));
   expect(ordinaryQueries).toEqual([]);
   await act(async () => { resolveHistory?.(Response.json({ latestReportId: workbenchId, items: [{ reportId: workbenchId, documentId: sha, title: material.name, kind: "text", checkedAt: "2026-12-09T01:00:00Z", asOf: "2026-12-09", rowCount: 0 }] })); await settle(); });
-  await act(async () => { await settle(); });
+  await waitFor(() => Boolean(host.textContent?.includes(material.name)), "The classified workbench report did not finish loading");
   expect(host.textContent).toContain(material.name);
   expect(ordinaryQueries).toEqual([]);
   await click("保存稿与历史报告");
+  await waitFor(() => ordinaryQueries.includes("latest"), "The saved-draft panel did not request its own report");
   expect(ordinaryQueries).toContain("latest");
   expect(ordinaryQueries).not.toContain(workbenchId);
 });
@@ -481,16 +483,16 @@ test("switching other warmed tool workspaces never reprojects hidden chronology,
   await changeText(sms, "【合成法院】尚未解析的短信草稿。");
   const warmed = projection.mock.calls.length;
   expect(warmed).toBeGreaterThan(0);
-  expect(host.querySelector('[data-case-tool-workspace="chronology"]')).toBeNull();
+  expect(host.querySelector('[data-case-tool-workspace="chronology"]') === null).toBe(true);
   for (const tool of ["evidence", "sms", "evidence"] satisfies ("evidence" | "sms")[]) {
     await returnToToolDirectory(); await openTool(tool);
   }
   expect(projection.mock.calls.length).toBe(warmed);
   await returnToToolDirectory(); await openTool("sms");
-  expect(host.querySelector('[data-case-tool-workspace="sms"] textarea')).toBe(sms);
+  expect(host.querySelector('[data-case-tool-workspace="sms"] textarea') === sms).toBe(true);
   expect(sms.value).toBe("【合成法院】尚未解析的短信草稿。");
   await returnToToolDirectory(); await openTool("chronology");
-  expect(document.querySelector('textarea[aria-label="律师备注"]')).toBe(note);
+  expect(document.querySelector('textarea[aria-label="律师备注"]') === note).toBe(true);
   expect(note.value).toBe("合成未保存备注：切换其他工具仍保留。");
   const beforeRefresh = projection.mock.calls.length;
   const updatedText = "2026年12月2日完成合成核验。";
@@ -500,7 +502,7 @@ test("switching other warmed tool workspaces never reprojects hidden chronology,
   expect(projection.mock.calls.length).toBeGreaterThan(beforeRefresh);
   await click("时间线");
   expect([...host.querySelectorAll("button")].some(button => button.textContent?.trim() === updatedText)).toBe(true);
-  expect(document.querySelector('textarea[aria-label="律师备注"]')).toBe(note);
+  expect(document.querySelector('textarea[aria-label="律师备注"]') === note).toBe(true);
   expect(note.value).toBe("合成未保存备注：切换其他工具仍保留。");
   expect(writes).toEqual([]);
 });
@@ -568,7 +570,7 @@ test("the same case retains a chronology review draft and an SMS input across ac
   await act(async () => { window.history.back(); await settle(); });
   await waitFor(() => useCaseTools.getState().active?.id === managerId, "Browser back did not first restore the retained chronology manager");
   expect(host.querySelector('[data-card="primary"]')).not.toBeNull();
-  expect(document.querySelector('[data-slot="sheet-content"][data-open]')).toBeNull();
+  expect(document.querySelector('[data-slot="sheet-content"][data-open]') === null).toBe(true);
   await act(async () => { window.history.back(); await settle(); });
   await waitFor(() => useCaseTools.getState().active?.id === chronologyId, "Browser back did not restore the saved whole-case detail entry");
   await waitFor(() => Boolean(document.querySelector('textarea[aria-label="律师备注"]')), "Browser back did not restore the chronology review drawer");
@@ -613,11 +615,12 @@ for (const hash of [false, true]) {
     expect(useCaseTools.getState().file).toMatchObject({ actionId, scope: { projectId: "case-a", workspaceId: "case-a" }, entry: { path: "exports/合成目录.docx" }, focusTargetId: outputButton.id });
     await click("关闭测试文件");
     await act(async () => { await settle(); });
-    expect(document.activeElement).toBe(outputButton);
-    expect(button("打开 Word 目录")).toBe(outputButton);
+    expect(document.activeElement === outputButton).toBe(true);
+    expect(button("打开 Word 目录") === outputButton).toBe(true);
     await click("打开 Word 目录");
     expect(useCaseTools.getState().file?.entry.path).toBe("exports/合成目录.docx");
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.querySelector('[role="dialog"][data-open]') === null).toBe(true);
+    expect([...document.querySelectorAll<HTMLElement>('[role="dialog"]')].every(dialog => dialog.hidden && dialog.hasAttribute("data-closed"))).toBe(true);
     await click("返回原位置");
     await act(async () => { await settle(); });
     expect(host.querySelector("[data-route]")?.textContent).toBe(origin);
@@ -657,13 +660,13 @@ for (const hash of [false, true]) {
       expect(useCaseTools.getState().file?.focusTargetId).toBe(receipt.id);
       await click("关闭测试文件");
       await act(async () => { await settle(); });
-      expect(document.activeElement).toBe(receipt);
+      expect(document.activeElement === receipt).toBe(true);
     }
     await click("返回时间线管理");
     await act(async () => { await settle(); });
     expect(useCaseTools.getState().active?.id).toBe(manager.id);
     expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/tools/chronology");
-    expect(document.activeElement).toBe(card);
+    expect(document.activeElement === card).toBe(true);
     await click("返回原位置");
     await act(async () => { await settle(); });
     expect(host.querySelector("[data-route]")?.textContent).toBe(origin);

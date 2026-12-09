@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileText, Loader2, RefreshCw } from "lucide-react";
 import type { LexorderOfficeConvertInput, LexorderOfficeConvertResult } from "@legalwork/types/lexorder-office-convert";
@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EvidenceSelect as Select, EvidenceSelectContent as SelectContent } from "./evidence-select";
 import { FolderIcon } from "@/react-app/design-system/folder-icon";
 
 export type OfficeConverter = (input: LexorderOfficeConvertInput) => Promise<LexorderOfficeConvertResult>;
@@ -16,7 +17,8 @@ type Props = {
   client: LegalworkServerClient;
   workspaceId: string;
   convertOffice?: OfficeConverter;
-  onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry) => void;
+  onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => void;
+  active?: boolean;
 };
 
 const engines = [
@@ -25,7 +27,7 @@ const engines = [
   { value: "wps", label: "WPS 文字" },
 ];
 
-function OfficeConvertDialog({ client, workspaceId, convertOffice, onOpenFile, close }: Props & { close: () => void }) {
+function OfficeConvertDialog({ client, workspaceId, convertOffice, onOpenFile, close, active = true, triggerId }: Props & { close: () => void; triggerId: string }) {
   const [folder, setFolder] = useState("");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<LegalworkWorkspaceDirectoryEntry | null>(null);
@@ -35,18 +37,20 @@ function OfficeConvertDialog({ client, workspaceId, convertOffice, onOpenFile, c
   const [error, setError] = useState<string | null>(null);
   const engineId = useId();
   const queries = useQueryClient();
+  const queryKey = ["lexorder-office-files", client.baseUrl, workspaceId, client.credentialScope, folder];
   const listing = useQuery({
-    queryKey: ["lexorder-office-files", client.baseUrl, workspaceId, client.credentialScope, folder],
+    queryKey,
     queryFn: () => client.listWorkspaceDirectory(workspaceId, folder),
-    enabled: Boolean(convertOffice),
+    enabled: active && Boolean(convertOffice),
   });
+  useEffect(() => { if (!active) void queries.cancelQueries({ queryKey, exact: true }); }, [active, client.baseUrl, client.credentialScope, workspaceId, folder, queries]);
   const entries = (listing.data?.entries ?? []).filter(entry => !entry.name.startsWith(".")
     && (entry.kind === "dir" || /\.(doc|docx)$/i.test(entry.name))
     && entry.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => Number(b.kind === "dir") - Number(a.kind === "dir") || a.name.localeCompare(b.name));
 
   const convert = async () => {
-    if (busy || !selected || !convertOffice) return;
+    if (!active || busy || !selected || !convertOffice) return;
     setBusy(true); setResult(null); setError(null);
     try {
       const converted = await convertOffice({ workspaceId, serverBaseUrl: client.baseUrl, path: selected.path, engine });
@@ -62,8 +66,8 @@ function OfficeConvertDialog({ client, workspaceId, convertOffice, onOpenFile, c
     } finally { setBusy(false); }
   };
 
-  return <Dialog open onOpenChange={open => { if (!open) close(); }}>
-    <DialogContent className="max-h-[calc(100dvh-3rem)] gap-4 overflow-y-auto sm:max-w-xl">
+  return <Dialog open={active} onOpenChange={open => { if (active && !open) close(); }}>
+    <DialogContent keepMounted initialFocus={active ? undefined : false} finalFocus={active ? undefined : false} className="max-h-[calc(100dvh-3rem)] gap-4 overflow-y-auto sm:max-w-xl">
       <DialogHeader>
         <DialogTitle>Word/WPS 转 PDF</DialogTitle>
         <DialogDescription>选择案件中的 DOC 或 DOCX 文档。使用本机程序转换，PDF 保存到原文档所在文件夹；重名时另存新文件。</DialogDescription>
@@ -100,11 +104,11 @@ function OfficeConvertDialog({ client, workspaceId, convertOffice, onOpenFile, c
         {selected && <p className="break-all text-sm">已选：{selected.path}</p>}
         <div className="grid gap-2">
           <Label htmlFor={engineId}>转换程序</Label>
-          <Select value={engine} items={engines} disabled={busy} onValueChange={value => {
+          <Select active={active} value={engine} items={engines} disabled={busy} onValueChange={value => {
             if (value === "auto" || value === "word" || value === "wps") setEngine(value);
           }}>
             <SelectTrigger id={engineId} className="w-full"><SelectValue /></SelectTrigger>
-            <SelectContent>{engines.map(choice => <SelectItem key={choice.value} value={choice.value}>{choice.label}</SelectItem>)}</SelectContent>
+            <SelectContent active={active}>{engines.map(choice => <SelectItem key={choice.value} value={choice.value}>{choice.label}</SelectItem>)}</SelectContent>
           </Select>
         </div>
       </>}
@@ -116,8 +120,9 @@ function OfficeConvertDialog({ client, workspaceId, convertOffice, onOpenFile, c
       </div>}
       <DialogFooter>
         <Button type="button" variant="outline" onClick={close}>关闭</Button>
-        {result?.ok && <Button type="button" variant="outline" onClick={() => {
-          onOpenFile({ kind: "file", path: result.pdfPath, name: result.pdfPath.split("/").at(-1) ?? "转换后的 PDF" });
+        {result?.ok && <Button type="button" variant="outline" disabled={!active} onClick={() => {
+          if (!active) return;
+          onOpenFile({ kind: "file", path: result.pdfPath, name: result.pdfPath.split("/").at(-1) ?? "转换后的 PDF" }, triggerId);
           close();
         }}>打开 PDF</Button>}
         {convertOffice && <Button type="button" disabled={!selected || busy} onClick={() => void convert()}>
@@ -131,8 +136,9 @@ function OfficeConvertDialog({ client, workspaceId, convertOffice, onOpenFile, c
 /** Host conversion is supplied at the shared entry point described in INTEGRATION-P3R.md. */
 export function OfficeConvertButton(props: Props) {
   const [open, setOpen] = useState(false);
+  const triggerId = useId();
   return <>
-    <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}><FileText />Word/WPS 转 PDF</Button>
-    {open && <OfficeConvertDialog key={`${props.client.baseUrl}\0${props.client.credentialScope}\0${props.workspaceId}`} {...props} close={() => setOpen(false)} />}
+    <Button id={triggerId} type="button" variant="outline" size="sm" disabled={props.active === false} onClick={() => { if (props.active !== false) setOpen(true); }}><FileText />Word/WPS 转 PDF</Button>
+    {open && <OfficeConvertDialog key={`${props.client.baseUrl}\0${props.client.credentialScope}\0${props.workspaceId}`} {...props} triggerId={triggerId} close={() => setOpen(false)} />}
   </>;
 }

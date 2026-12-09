@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { caseToolRoute, caseToolTitle, isBoundCaseToolContext, isCaseToolWorkspace, openCaseTool, readCaseToolDocument, requestCaseTool, requestCaseToolFile, restoreCaseToolFocus, resumableCaseTool, setActiveCaseTool, updateCaseToolEntry, useCaseTools, type CaseToolContext, type CaseToolRequest, type CaseToolScope } from "./case-tools";
+import { caseToolRoute, caseToolRouteInput, caseToolTitle, isBoundCaseToolContext, isCaseToolWorkspace, openCaseTool, readCaseToolDocument, requestCaseTool, requestCaseToolFile, restoreCaseToolFocus, resumableCaseTool, sameCaseToolTarget, setActiveCaseTool, updateCaseToolEntry, useCaseTools, type CaseToolContext, type CaseToolRequest, type CaseToolScope } from "./case-tools";
 
 export const OPEN_TRIAL_PRACTICE_EVENT = "lexorder:open-trial-practice";
 type Props = {
@@ -144,7 +144,8 @@ export function CaseToolsController(props: Props) {
   useEffect(() => {
     if (!active || (!isCaseToolWorkspace(active.tool) && active.tool !== "review")) return;
     const href = location.pathname + location.search;
-    if (location.pathname === caseToolRoute(active.tool, active.scope).split("?")[0]) {
+    if (location.pathname === caseToolRoute(active.tool, active.scope).split("?")[0]
+      && (!isCaseToolWorkspace(active.tool) || sameCaseToolTarget(active.scope, caseToolRouteInput(location.search)))) {
       if (!active.entered) setActiveCaseTool({ ...active, entered: true });
     } else if (isCaseToolWorkspace(active.tool) && active.entered && href === active.origin.href) {
       setActiveCaseTool(active.origin.returnAction ?? null, { file: null });

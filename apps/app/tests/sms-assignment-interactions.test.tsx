@@ -28,7 +28,10 @@ const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query
 const { setLocale } = await import("../src/i18n");
 const { createLegalworkServerClient } = await import("../src/app/lib/legalwork-server");
 const smsApi = await import("../src/lexorder/sms/client");
-const { SmsInbox } = await import("../src/lexorder/sms/sms-inbox");
+const { SmsWorkspaceContent } = await import("../src/lexorder/sms/sms-inbox");
+const serviceApi = await import("../src/lexorder/sms/service-records-client");
+const { DocumentPane } = await import("../src/react-app/domains/session/panel/document-pane");
+const { p6QueryKey } = await import("../src/lexorder/p6-ui");
 
 const sourceId = "a".repeat(64);
 const matterA = { id: "synthetic-a", name: "虚构案件甲", path: "/synthetic/a", preset: "starter", workspaceType: "local" } satisfies LegalworkWorkspaceInfo;
@@ -63,7 +66,7 @@ const cleanup: (() => Promise<void>)[] = [];
 afterEach(async () => { for (const dispose of cleanup.splice(0).reverse()) await dispose(); });
 afterAll(async () => { setLocale("en"); await act(async () => { await dom.happyDOM.close(); }); for (const restore of restoreGlobals.reverse()) restore(); });
 
-async function setup(input = message(), initialHistory: SmsMessage[] = []) {
+async function setup(input = message(), initialHistory: SmsMessage[] = [], services = false) {
   setLocale("zh");
   let saved = initialHistory;
   const parse = spyOn(smsApi, "parseSms").mockResolvedValue({ messages: [input] });
@@ -85,15 +88,25 @@ async function setup(input = message(), initialHistory: SmsMessage[] = []) {
   });
   const client = { ...createLegalworkServerClient({ baseUrl: "http://synthetic-sms.invalid" }), listWorkspaces: async () => ({ items: [matterA, matterB] }) };
   const cache = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
-  const host = document.createElement("div"); document.body.append(host);
-  const root = createRoot(host);
+  const serviceRead = services ? spyOn(serviceApi, "getServiceRecords").mockResolvedValue({ records: [] }) : null;
+  const serviceSave = services ? spyOn(serviceApi, "saveServiceRecord").mockRejectedValue(new Error("No service write requested")) : null;
+  const host = document.createElement("div"), rootHost = document.createElement("div"); document.body.append(rootHost, host);
+  const root = createRoot(rootHost);
   const requests: { sourceId: string; rawText: string; workspaceId: string }[] = [];
   const calendarRequests: { workspaceId: string; itemId: string; day: string; smsId: string; candidateId: string }[] = [];
-  await act(async () => { root.render(<QueryClientProvider client={cache}><SmsInbox client={client} workspaceId={matterA.id} onAskAssistant={request => requests.push(request)} onOpenCalendar={request => calendarRequests.push(request)} /></QueryClientProvider>); await settle(); });
+  const render = async (visible = true) => { await act(async () => { root.render(<QueryClientProvider client={cache}><DocumentPane destination={visible ? host : null}><SmsWorkspaceContent client={client} workspaceId={matterA.id} active={visible} showServiceRecords={services} onAskAssistant={request => requests.push(request)} onOpenCalendar={request => calendarRequests.push(request)} /></DocumentPane><button data-other-page>Other tool</button></QueryClientProvider>); await settle(); }); };
+  await render();
   await act(async () => { await settle(); });
-  cleanup.push(async () => { await act(async () => { root.unmount(); await settle(); }); cache.clear(); for (const mock of [parse, inbox, assign, review, register]) mock.mockRestore(); host.remove(); });
+  cleanup.push(async () => { await act(async () => { root.unmount(); await settle(); }); cache.clear(); for (const mock of [parse, inbox, assign, review, register]) mock.mockRestore(); serviceRead?.mockRestore(); serviceSave?.mockRestore(); host.remove(); rootHost.remove(); });
   const api = {
-    parse, inbox, assign, review, register, requests, calendarRequests, host,
+    parse, inbox, assign, review, register, requests, calendarRequests, host, render, serviceSave, cache, client,
+    async hide(escape = true) {
+      await render(false);
+      const other = rootHost.querySelector<HTMLButtonElement>("[data-other-page]"); if (!other) throw new Error("Missing other tool");
+      other.focus();
+      if (escape) await act(async () => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await settle(); });
+      expect(document.activeElement === other).toBe(true);
+    },
     async click(text: string, parent: ParentNode = document) { await act(async () => { button(text, parent).click(); await settle(); }); },
     async parseText() {
       const field = host.querySelector("textarea");
@@ -104,8 +117,8 @@ async function setup(input = message(), initialHistory: SmsMessage[] = []) {
       await act(async () => { form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await settle(); });
     },
     dialog() { const node = document.querySelector<HTMLElement>('[role="dialog"]'); if (!node) throw new Error("Assignment dialog missing"); return node; },
-    async choose(label: string) {
-      const trigger = api.dialog().querySelector<HTMLButtonElement>('[role="combobox"]');
+    async choose(label: string, parent: ParentNode = api.dialog()) {
+      const trigger = parent.querySelector<HTMLButtonElement>('[role="combobox"]');
       if (!trigger) throw new Error("Matter selector missing");
       await act(async () => { trigger.click(); await settle(); });
       const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(item => item.textContent?.includes(label));
@@ -250,4 +263,96 @@ test("two undated deadline candidates remain disabled and cannot open or create 
   await act(async () => registration.forEach(item => item.click()));
   expect(api.register).not.toHaveBeenCalled();
   expect(api.calendarRequests).toEqual([]);
+});
+
+test("a case chooser portal closes while its SMS pane is hidden and preserves the explicit unconfirmed choice", async () => {
+  const api = await setup();
+  await api.parseText();
+  await api.choose(matterA.name, api.host);
+  const trigger = api.host.querySelector<HTMLButtonElement>('[role="combobox"]');
+  if (!trigger) throw new Error("Missing inline case chooser");
+  await act(async () => { trigger.click(); await settle(); });
+  expect(Boolean(document.querySelector('[role="listbox"]'))).toBe(true);
+  await api.hide(false);
+  expect([...document.querySelectorAll('[role="listbox"]')].some(node => !node.closest('[hidden]'))).toBe(false);
+  const other = document.activeElement;
+  await api.render();
+  expect([...document.querySelectorAll('[role="listbox"]')].some(node => !node.closest('[hidden]'))).toBe(false);
+  expect(document.activeElement === other).toBe(true);
+  expect(api.host.querySelector('[role="combobox"]')?.textContent).toContain(matterA.name);
+  expect(api.assign).not.toHaveBeenCalled(); expect(api.register).not.toHaveBeenCalled(); expect(api.requests).toEqual([]);
+});
+
+test("the assistant case confirmation keeps its unsaved choice across pane hiding without a hidden modal or write", async () => {
+  const api = await setup();
+  await api.parseText(); await api.click("交给助手识别");
+  const popup = api.dialog();
+  await api.choose(matterA.name);
+  const chooser = popup.querySelector<HTMLButtonElement>('[role="combobox"]'); if (!chooser) throw new Error("Missing assistant case chooser");
+  await act(async () => { chooser.click(); await settle(); });
+  await api.hide();
+  expect(Boolean(popup.closest('[hidden]'))).toBe(true);
+  await api.render();
+  expect(api.dialog() === popup).toBe(true);
+  expect([...document.querySelectorAll('[role="listbox"]')].some(node => !node.closest('[hidden]'))).toBe(false);
+  expect(popup.querySelector('[role="combobox"]')?.textContent).toContain(matterA.name);
+  expect(api.assign).not.toHaveBeenCalled(); expect(api.requests).toEqual([]);
+  await api.click("确认并打开助手", popup);
+  expect(api.assign.mock.calls[0]?.[2]).toBe(matterA.id);
+  expect(api.requests[0]?.workspaceId).toBe(matterA.id);
+});
+
+test("an assignment confirmed before hiding may finish after showing again without opening an unrequested assistant", async () => {
+  const api = await setup();
+  let release!: (value: { messages: SmsMessage[] }) => void;
+  api.assign.mockImplementation(() => new Promise(resolve => { release = resolve; }));
+  await api.parseText(); await api.click("交给助手识别");
+  await api.click("确认并打开助手", api.dialog());
+  await api.hide(); await api.render();
+  await act(async () => { release({ messages: [message(true, matterB.id)] }); await settle(); });
+  expect(api.assign).toHaveBeenCalledTimes(1);
+  expect(api.requests).toEqual([]); expect(api.register).not.toHaveBeenCalled();
+});
+
+test("the service editor retains its actual draft and closes its method portal while the SMS workspace is hidden", async () => {
+  const api = await setup(message(), [], true);
+  const service = [...api.host.querySelectorAll('details')].find(node => node.querySelector('summary')?.textContent === "核实送达记录");
+  if (!service) throw new Error("Missing service records section"); service.open = true;
+  await api.click("新增送达", service);
+  const field = service.querySelector<HTMLInputElement>('input');
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  if (!field || !setter) throw new Error("Missing service document field");
+  await act(async () => { setter.call(field, "合成送达草稿"); field.dispatchEvent(new Event("input", { bubbles: true })); await settle(); });
+  const trigger = service.querySelector<HTMLButtonElement>('[role="combobox"]');
+  if (!trigger) throw new Error("Missing service method selector");
+  await act(async () => { trigger.click(); await settle(); });
+  expect([...document.querySelectorAll('[role="listbox"]')].some(node => !node.closest('[hidden]'))).toBe(true);
+  await api.hide(false);
+  expect([...document.querySelectorAll('[role="listbox"]')].some(node => !node.closest('[hidden]'))).toBe(false);
+  const other = document.activeElement;
+  await api.render();
+  expect([...document.querySelectorAll('[role="listbox"]')].some(node => !node.closest('[hidden]'))).toBe(false);
+  expect(document.activeElement === other).toBe(true);
+  expect(service.querySelector('input') === field).toBe(true); expect(field.value).toBe("合成送达草稿");
+  expect(api.serviceSave?.mock.calls.length).toBe(0);
+});
+
+test("Home-rhythm SMS records keep source-keyed nodes and focus when their order changes, without nested candidate animation", async () => {
+  const records = Array.from({ length: 6 }, (_, index) => {
+    const item = message(true, matterA.id, index === 0 ? [staleCandidate()] : []);
+    return { ...item, sms: { ...item.sms, sourceId: String(index + 1).repeat(64) } };
+  });
+  const api = await setup(message(), records);
+  const history = api.host.querySelector<HTMLDetailsElement>('details'); if (!history) throw new Error("Missing SMS history"); history.open = true;
+  const nodes = [...history.querySelectorAll<HTMLElement>('[data-sms-record]')];
+  expect(history.hasAttribute('data-surface-motion-group')).toBe(true);
+  expect(nodes.map(node => node.style.animationDelay)).toEqual(["0ms", "75ms", "150ms", "225ms", "300ms", "300ms"]);
+  expect(nodes.every(node => node.hasAttribute('data-surface-motion-item'))).toBe(true);
+  expect(nodes[0]?.querySelector('[data-sms-candidate]')?.hasAttribute('data-surface-motion-item')).toBe(false);
+  nodes[0]?.focus();
+  await act(async () => { api.cache.setQueryData(p6QueryKey(api.client, "sms", matterA.id), { messages: [...records].reverse() }); await settle(); });
+  const reordered = [...history.querySelectorAll<HTMLElement>('[data-sms-record]')];
+  expect(reordered[5] === nodes[0]).toBe(true); expect(reordered[0] === nodes[5]).toBe(true);
+  expect(document.activeElement === nodes[0]).toBe(true); expect(reordered[5]?.style.animationDelay).toBe("300ms");
+  expect(api.assign).not.toHaveBeenCalled(); expect(api.register).not.toHaveBeenCalled();
 });

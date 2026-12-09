@@ -151,6 +151,27 @@ test("a hidden create form and its nested material picker keep their state witho
   expect(create.hasAttribute("data-open")).toBe(true); expect(eventInput.value).toBe("新事实仍为人工草稿");
 });
 
+test("hiding a timeline editor closes its open choice menu without losing the same event draft", async () => {
+  const view = savedView(), scene = await mount(active => workbench(view, active));
+  await click(view.record.events[0].event);
+  const drawer = required(document.querySelector<HTMLElement>('[data-slot="sheet-content"][data-open]'), "fact drawer");
+  await click("编辑事件", drawer);
+  const editor = required(drawer.querySelector<HTMLElement>('[data-slot="fact-drawer-editor"]'), "event editor");
+  const input = required(editor.querySelector<HTMLTextAreaElement>("textarea"), "event draft");
+  await fill(input, "保留未保存的合成日期与事实");
+  const choice = required(editor.querySelector<HTMLButtonElement>('[role="combobox"]'), "date precision choice");
+  const selected = choice.textContent;
+  await act(async () => { choice.click(); await settle(); });
+  expect(Boolean(document.querySelector('[data-slot="select-content"][data-open]'))).toBe(true);
+  await scene.render(false);
+  expect(Boolean(document.querySelector('[data-slot="select-content"][data-open]'))).toBe(false);
+  await hiddenEscape();
+  await scene.render(true);
+  expect(editor.querySelector("textarea") === input).toBe(true);
+  expect(input.value).toBe("保留未保存的合成日期与事实");
+  expect(choice.textContent).toBe(selected);
+});
+
 test("a hidden extraction dialog preserves its material selection and does not treat Escape in another tool as cancellation", async () => {
   syntheticMaterials();
   const scene = await mount(active => workbench(savedView(), active));
@@ -160,6 +181,20 @@ test("a hidden extraction dialog preserves its material selection and does not t
   expect(openDialog("添加材料") === extract).toBe(true); expect(extract.textContent).toContain(materialPath);
   const run = [...extract.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === cc("extract", { n: 1 }));
   expect(required(run, "extract selected material").disabled).toBe(false);
+});
+
+test("hiding a chronology closes its keyboard hover preview and a later deliberate focus can reopen it", async () => {
+  const scene = await mount(active => workbench(savedView(), active));
+  const mark = required(document.querySelector<HTMLButtonElement>("[data-fact-mark]"), "timeline marker");
+  await act(async () => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true })); mark.focus(); await settle(); });
+  expect(Boolean(document.querySelector('[data-slot="fact-timeline-tooltip"][data-open]'))).toBe(true);
+  await scene.render(false);
+  expect(Boolean(document.querySelector('[data-slot="fact-timeline-tooltip"][data-open]'))).toBe(false);
+  await hiddenEscape();
+  await scene.render(true);
+  expect(Boolean(document.querySelector('[data-slot="fact-timeline-tooltip"][data-open]'))).toBe(false);
+  await act(async () => { mark.focus(); await settle(); });
+  expect(Boolean(document.querySelector('[data-slot="fact-timeline-tooltip"][data-open]'))).toBe(true);
 });
 
 test("a hidden organize dialog preserves its split parts and reason alongside the selected fact drawer", async () => {

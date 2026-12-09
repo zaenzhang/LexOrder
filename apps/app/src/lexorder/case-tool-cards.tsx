@@ -7,6 +7,7 @@ import { t } from "@/i18n";
 import { caseTools, caseToolCardsId, caseToolOrigin, requestCaseTool, type CaseTool, type CaseToolContext } from "./case-tools";
 import { caseToolNavigationCopy } from "./case-tool-copy";
 import "./case-tool-cards.css";
+import { surfaceMotionGroup } from "@/react-app/design-system/surface-motion";
 
 export function CaseToolCards({ context, directory = false, children }: { context: CaseToolContext; directory?: boolean; children?: ReactNode }) {
   const copy = caseToolNavigationCopy();
@@ -16,13 +17,15 @@ export function CaseToolCards({ context, directory = false, children }: { contex
   ];
   const id = caseToolCardsId(context, directory);
   const list = useRef<HTMLDivElement>(null);
+  let entranceIndex = 0;
   const render = (tool: typeof caseTools[number]) => <TaskSuggestionCard key={tool.id} id={`${id}-${tool.id}`}
+    entranceIndex={directory ? entranceIndex++ : undefined}
     title={tool.title} description={tool.description} kind={tool.kind}
     onClick={() => requestCaseTool(tool.id, context, caseToolOrigin(`${id}-${tool.id}`))} />;
-  if (directory) return <div className="@container min-w-0 space-y-8">
+  if (directory) return <div {...surfaceMotionGroup} className="@container min-w-0 space-y-8">
     {groups.map(group => <section key={group.id} className="space-y-3">
       <SectionHeading title={copy[group.id]} />
-      <div className="case-tool-grid">{group.id === "drafting" && <TaskSuggestionCard id={`${id}-review`} title={t("task_suggestions.grid_title")}
+      <div className="case-tool-grid">{group.id === "drafting" && <TaskSuggestionCard entranceIndex={entranceIndex++} id={`${id}-review`} title={t("task_suggestions.grid_title")}
         description={t("task_suggestions.grid_desc")} kind="grid" onClick={() => requestCaseTool("review", context, caseToolOrigin(`${id}-review`))} />}
         {caseTools.filter(tool => group.ids.includes(tool.id)).map(render)}</div>
     </section>)}

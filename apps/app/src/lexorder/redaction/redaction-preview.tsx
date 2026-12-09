@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { applyRedaction, getRedactionOptions, previewRedaction, redactionQueryKey, restoreRedaction } from "./client";
 
@@ -57,15 +58,18 @@ function Notes({ notes }: { notes: readonly string[] }) {
   </ul>;
 }
 
-function ChoiceField({ label, value, choices, disabled, onChange }: {
+function ChoiceField({ label, value, choices, disabled, onChange, active }: {
   label: string; value: string; choices: Choice[]; disabled: boolean; onChange: (value: string) => void;
+  active: boolean;
 }) {
   const id = useId();
+  const [open, setOpen] = useState(false);
+  useEffect(() => { if (!active) setOpen(false); }, [active]);
   return <div className="grid min-w-0 gap-2">
     <Label htmlFor={id}>{label}</Label>
-    <Select value={value} items={choices} disabled={disabled} onValueChange={next => { if (next !== null) onChange(next); }}>
+    <Select value={value} items={choices} disabled={disabled} open={active && open} onOpenChange={value => { if (active) setOpen(value); }} onValueChange={next => { if (active && next !== null) onChange(next); }}>
       <SelectTrigger id={id} className="w-full"><SelectValue /></SelectTrigger>
-      <SelectContent>{choices.map(choice => <SelectItem key={choice.value} value={choice.value}>{choice.label}</SelectItem>)}</SelectContent>
+      <SelectContent finalFocus={active ? undefined : false}>{choices.map(choice => <SelectItem key={choice.value} value={choice.value}>{choice.label}</SelectItem>)}</SelectContent>
     </Select>
   </div>;
 }
@@ -106,7 +110,7 @@ function RedactionFiles({ client, workspaceId, paths, disabled, onChange, active
       {listing.isPending ? <p role="status" className="p-3 text-sm">正在读取案件材料…</p>
         : listing.error ? <p role="alert" className="break-words p-3 text-sm text-destructive">读取材料失败：{errorText(listing.error)}</p>
           : !entries.length ? <p role="status" className="p-3 text-sm text-[var(--lw-text-secondary)]">{search ? "没有匹配的文件或文件夹，请修改或清空筛选词。" : "此处没有可选材料。支持 TXT、Markdown、DOCX 和 PDF。"}</p>
-            : <ul>{entries.map((entry, index) => <li key={entry.path}>
+            : <ul {...surfaceMotionGroup}>{entries.map((entry, index) => <li key={entry.path} {...surfaceMotionItem(index)}>
               {entry.kind === "dir" ? <Button type="button" variant="ghost" disabled={disabled} className="min-w-0 w-full justify-start"
                 onClick={() => { setDirectory(entry.path); setSearch(""); }}><Folder /><span className="min-w-0 truncate">{entry.name}</span></Button>
                 : <Label className="flex min-w-0 cursor-pointer items-center gap-3 rounded-[var(--lw-radius-lg)] px-3 py-2 hover:bg-accent" htmlFor={`${id}-${index}`}>
@@ -120,7 +124,7 @@ function RedactionFiles({ client, workspaceId, paths, disabled, onChange, active
     {paths.length > 0 && <div className="space-y-2">
       <div className="flex items-center justify-between gap-2"><p className="text-sm">已选 {paths.length} 份材料</p>
         <Button type="button" size="xs" variant="ghost" disabled={disabled} onClick={() => onChange([])}>清空选择</Button></div>
-      <ul className="max-h-32 space-y-1 overflow-y-auto text-sm">{paths.map(path => <li key={path} className="flex min-w-0 items-center gap-2">
+      <ul {...surfaceMotionGroup} className="max-h-32 space-y-1 overflow-y-auto text-sm">{paths.map((path, index) => <li key={path} {...surfaceMotionItem(index)} className="flex min-w-0 items-center gap-2">
         <span className="min-w-0 flex-1 break-all">{path}</span>
         <Button type="button" size="xs" variant="ghost" disabled={disabled} aria-label={`移除 ${path}`}
           onClick={() => onChange(paths.filter(item => item !== path))}>移除</Button>
@@ -176,9 +180,9 @@ function TextSegment({ segment, candidates, selected, replacements, redacted, pd
 function ResultFiles({ result, restored, onOpenFile, workspaceId, active }: { result: RedactionResult; restored: boolean; onOpenFile: Props["onOpenFile"]; workspaceId: string; active: boolean }) {
   return <section className="shrink-0 space-y-3 rounded-[var(--lw-radius-lg)] border p-4" aria-live="polite">
     <h3 className="font-medium">{restored ? "已另存还原副本" : "已生成脱敏副本"}：{result.files.length} 份</h3>
-    <ul className="space-y-2">{result.files.map(file => {
+    <ul {...surfaceMotionGroup} className="space-y-2">{result.files.map((file, index) => {
       const focusTargetId = `redaction-result-${encodeURIComponent(workspaceId + "/" + result.batchId + "/" + file.path)}`;
-      return <li key={file.path} className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
+      return <li key={file.path} {...surfaceMotionItem(index)} className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
       <div className="min-w-0 flex-1"><p className="break-all">{file.path}</p><p className="break-all text-xs text-[var(--lw-text-secondary)]">原件：{file.sourcePath}</p></div>
       <Button id={focusTargetId} type="button" variant="outline" size="sm" disabled={!active}
         onClick={() => { if (active) onOpenFile({ kind: "file", path: file.path, name: file.path.split("/").at(-1) ?? file.path }, focusTargetId); }}>打开副本</Button>
@@ -352,10 +356,10 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile, active, i
           : options.data && <div className="space-y-2">
               <Notes notes={options.data.warnings} />
               <div className="grid gap-3 sm:grid-cols-2">
-                <ChoiceField label="人名、机构名补充识别" value={nameModelId} disabled={work !== null}
+                <ChoiceField active={active} label="人名、机构名补充识别" value={nameModelId} disabled={work !== null}
                   choices={[{ value: "", label: "仅使用案件名单与规则" }, ...options.data.nameModels.map(model => ({ value: model.id, label: model.label }))]}
                   onChange={value => { invalidatePreview(); setNameModelId(value); }} />
-                {hasPdf && <ChoiceField label="扫描页文字识别" value={ocrEngineId} disabled={work !== null}
+                {hasPdf && <ChoiceField active={active} label="扫描页文字识别" value={ocrEngineId} disabled={work !== null}
                   choices={[{ value: "", label: "自动选择本地 OCR" }, ...options.data.ocrEngines.filter(engine => engine.regions).map(engine => ({ value: engine.id, label: engine.label }))]}
                   onChange={value => { invalidatePreview(); setOcrEngineId(value); }} />}
               </div>
@@ -385,14 +389,14 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile, active, i
         {preview.destinations.length > 0 && <details className="text-sm"><summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring text-[var(--lw-text-secondary)]">本次识别使用的目的地</summary>
           <div className="mt-2 space-y-1">{preview.destinations.map(destination => <Destination key={destination.id} destination={destination} purpose="识别服务" />)}</div>
         </details>}
-        <ChoiceField label="正在核对的材料" value={activeDocumentId} choices={preview.documents.map(document => ({ value: document.id, label: document.path }))}
+        <ChoiceField active={active} label="正在核对的材料" value={activeDocumentId} choices={preview.documents.map(document => ({ value: document.id, label: document.path }))}
           disabled={work !== null} onChange={value => { setActiveDocumentId(value); setFocusedId(null); }} />
         {activeDocument && <Notes notes={activeDocument.warnings} />}
         {activeDocument?.format === "pdf" && <p className="text-sm text-[var(--lw-text-secondary)]">下方为文字核对视图。PDF 副本使用黑块遮盖，可能覆盖同一文字块或 OCR 行；不写入代称，原文字层、批注和文档属性不带入副本。</p>}
       </div>
       <div className="grid min-h-0 min-w-0 flex-1 gap-3 lg:grid-cols-3">
-        <div className="grid min-h-0 min-w-0 gap-3 md:grid-cols-2 lg:col-span-2">
-          {[false, true].map(redacted => <section key={String(redacted)} className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--lw-radius-lg)] border">
+        <div {...surfaceMotionGroup} className="grid min-h-0 min-w-0 gap-3 md:grid-cols-2 lg:col-span-2">
+          {[false, true].map((redacted, index) => <section key={String(redacted)} {...surfaceMotionItem(index)} className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--lw-radius-lg)] border">
             <h4 className="shrink-0 border-b bg-muted/30 px-3 py-2 text-sm font-medium">{redacted ? "脱敏预览" : "原文"}</h4>
             <div tabIndex={0} role="region" aria-label={redacted ? "脱敏预览文字" : "原文文字"} className="min-h-0 min-w-0 flex-1 space-y-5 overflow-y-auto p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
               {activeDocument?.segments.map(segment => <TextSegment key={segment.id} segment={segment} candidates={candidatesBySegment.get(segment.id) ?? []}
@@ -402,7 +406,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile, active, i
             </div>
           </section>)}
         </div>
-        <aside className="min-h-0 min-w-0 space-y-3 overflow-y-auto rounded-[var(--lw-radius-lg)] border p-3" aria-label="脱敏候选列表">
+        <aside {...surfaceMotionGroup} className="min-h-0 min-w-0 space-y-3 overflow-y-auto rounded-[var(--lw-radius-lg)] border p-3" aria-label="脱敏候选列表">
           <p className="text-xs text-[var(--lw-text-secondary)]">逐处勾选决定是否处理。修改代称会同步本批同一主体的所有出现位置。</p>
           <Input value={candidateFilter} aria-label="筛选脱敏候选" placeholder="筛选原文、代称或文件" autoComplete="off"
             onChange={event => { setCandidateFilter(event.target.value); setCandidatePage(0); }} />
@@ -414,7 +418,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile, active, i
                 onClick={() => setCandidatePage(displayedCandidatePage + 1)}>下一页</Button></div>
           </div>
           {!groups.length && <p role="status" className="text-sm text-[var(--lw-text-secondary)]">{preview.candidates.length ? "没有匹配的候选，请调整筛选条件。" : "本次没有识别到候选信息。请结合原文检查是否有遗漏。"}</p>}
-          {groups.map((group, groupIndex) => <section key={group.mappingId} className="space-y-2 rounded-[var(--lw-radius-lg)] border p-3">
+          {groups.map((group, groupIndex) => <section key={group.mappingId} {...surfaceMotionItem(groupIndex)} className="space-y-2 rounded-[var(--lw-radius-lg)] border p-3">
             <h4 className="wrap-anywhere text-sm font-medium">{kindNames[group.kind]} · {[...new Set(group.candidates.map(candidate => candidate.original))].join(" / ")}</h4>
             <Label htmlFor={`${id}-replacement-${groupIndex}`}>统一代称</Label>
             <Input id={`${id}-replacement-${groupIndex}`} value={replacements[group.mappingId] ?? group.candidates[0]?.replacement ?? ""} disabled={work !== null} autoComplete="off" spellCheck={false} maxLength={1024}
@@ -453,7 +457,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile, active, i
         {options.isPending ? <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在读取可还原批次…</p>
           : options.error && !options.data ? <p role="alert" className="text-sm text-destructive">可还原批次读取失败，请在上方重新读取识别方式。</p>
           : options.data?.batches.length ? <>
-          <ChoiceField label="选择批次" value={restoreBatchId} disabled={work !== null}
+          <ChoiceField active={active} label="选择批次" value={restoreBatchId} disabled={work !== null}
             choices={[{ value: "", label: "请选择已生成的批次" }, ...options.data.batches.map(batch => ({ value: batch.id, label: `${formatTime(batch.createdAt)} · ${batch.fileCount} 份 · ${batch.id.slice(0, 8)}` }))]}
             onChange={setRestoreBatchId} />
           <p className="text-sm text-[var(--lw-text-secondary)]">还原会从本地恢复材料另存完整原文副本，不覆盖原件或已生成的脱敏副本。</p>

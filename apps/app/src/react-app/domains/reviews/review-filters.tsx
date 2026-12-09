@@ -4,7 +4,8 @@ import { QueryReviewResultsSchema, type ReviewCell, type SavedReview } from "@le
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
+import { PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
+import { ReviewPopover as Popover, ReviewPopoverContent as PopoverContent } from "./review-active";
 import { t } from "@/i18n";
 import { ReviewSelect } from "./review-ui";
 

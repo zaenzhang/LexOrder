@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ReviewCellPreview } from "./review-cell";
 import { ReviewAddColumnButton } from "./review-add-column";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useReviewActive, ReviewDropdownMenu as DropdownMenu, ReviewDropdownMenuContent as DropdownMenuContent } from "./review-active";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { currentLocale, t } from "@/i18n";
 import { contentJurisdictionLabel } from "@/lexorder/library-applicability";
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { useRequestPanelTab } from "../session/panel/panel-tab-destination";
 import { classifyOpenTarget } from "../session/artifacts/open-target";
 import { ReviewError, ReviewStatus, ReviewProbabilities, reviewCellError, reviewAnswer, reviewResultReason } from "./review-ui";
+import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion";
 
 const recognizable = (document: ReviewDocument) => !!document.preparationPath && /\.(pdf|png|jpe?g|webp)$/i.test(document.path);
 
@@ -109,11 +111,12 @@ export function ReviewGrid({ review, onSelect, selected, onEdit, onSave, onColum
       {right > 0 && <TableHead aria-hidden="true" className="border-b bg-muted/20 p-0" style={{ width: right }} />}
       <TableHead aria-colindex={review.columns.length + 2} className="h-14 w-10 border-b bg-muted/20 px-1"><ReviewAddColumnButton compact disabled={busy} onSelect={onAdd} /></TableHead>
     </TableRow></TableHeader>
-    <TableBody>
+    <TableBody {...surfaceMotionGroup}>
       {top > 0 && <TableRow aria-hidden="true" className="hover:bg-transparent"><TableCell className="border-0 p-0" colSpan={visibleColumns.length + 2 + Number(left > 0) + Number(right > 0)} style={{ height: top }} /></TableRow>}
       {visibleRows.map(item => {
         const document = review.documents[item.index];
-        return <TableRow key={document.id} aria-rowindex={item.index + 2} style={{ height: 45 }} data-state={selectedDocuments.includes(document.id) ? "selected" : undefined} className="group hover:bg-muted/25">
+        const entrance = surfaceMotionItem(item.index);
+        return <TableRow {...entrance} key={document.id} aria-rowindex={item.index + 2} style={{ ...entrance.style, height: 45 }} data-state={selectedDocuments.includes(document.id) ? "selected" : undefined} className="group hover:bg-muted/25">
           <TableCell aria-colindex={1} className="sticky left-0 z-20 w-64 min-w-64 max-w-64 border-b border-r bg-background px-3 py-0 group-data-[state=selected]:bg-muted [&:has([role=checkbox])]:pe-3">
             <div className="flex h-11 items-center gap-3"><Checkbox aria-label={t("review.select_document", { name: document.name })} checked={selectedDocuments.includes(document.id)} onCheckedChange={checked => onSelectDocuments(checked ? [...selectedDocuments, document.id] : selectedDocuments.filter(id => id !== document.id))} />
               <button className="flex min-w-0 flex-1 items-center gap-2 text-left hover:underline" title={document.error || document.name} onClick={() => requestPanelTab({ id: `review-document:${review.id}:${document.id}`, type: "artifact", label: document.name, value: document.path, preview: classifyOpenTarget(document.path, "file") })}><FileText className="size-3.5 shrink-0 text-muted-foreground" /><span className="min-w-0"><span className="block truncate">{document.name}</span>{document.status === "preparing" && <span className="block truncate text-[10px] text-muted-foreground">{t("review.pages", { done: document.completedPages, total: document.pageCount })}</span>}{document.error ? <span className="block truncate text-[10px] text-warning">{document.error}</span> : document.status === "needs_review" && <span className="block truncate text-[10px] text-warning">{t("review.document_needs_review")}</span>}</span></button>
@@ -137,6 +140,8 @@ export function ReviewGrid({ review, onSelect, selected, onEdit, onSave, onColum
 }
 
 export function ReviewCellDetail({ client, workspaceId, review, cell, onClose, onRerun, onNavigate, busy }: { client: LegalworkServerClient; workspaceId: string; review: SavedReview; cell: ReviewCell; onClose: () => void; onRerun: () => void; onNavigate: (cell: ReviewCell) => void; busy: boolean }) {
+  const active = useReviewActive(), activeRef = useRef(active);
+  activeRef.current = active;
   const requestPanelTab = useRequestPanelTab();
   const sourceFocusId = useId();
   const [error, setError] = useState<unknown>(null);
@@ -152,9 +157,11 @@ export function ReviewCellDetail({ client, workspaceId, review, cell, onClose, o
     if (next) onNavigate(next);
   };
   const openSource = async (page?: number | null, citationIndex?: number, returnFocusId?: string) => {
+    if (!activeRef.current) return;
     setOpening(true); setError(null);
     try {
       const source = await client.reviewSource(workspaceId, review.id, document.id, result?.sourceHash);
+      if (!activeRef.current) return;
       requestPanelTab({ id: `review-source:${review.id}:${document.id}`, type: "artifact", label: document.name, value: source.path, preview: classifyOpenTarget(source.path, "file"), sourcePage: page ?? undefined, ...(result && page && citationIndex !== undefined ? { reviewCitation: { reviewId: review.id, documentId: document.id, columnKey: column.key, citationIndex, completedAt: result.completedAt } } : {}) }, { returnFocusId });
     } catch (cause) { setError(cause); } finally { setOpening(false); }
   };

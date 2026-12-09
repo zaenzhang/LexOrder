@@ -1,6 +1,7 @@
 import { BookOpen, ChevronDown, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { ReviewDropdownMenu as DropdownMenu, ReviewDropdownMenuContent as DropdownMenuContent } from "./review-active";
 import { t } from "@/i18n";
 
 export function ReviewAddColumnButton({ compact = false, disabled, onSelect }: {
