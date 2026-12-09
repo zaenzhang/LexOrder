@@ -1778,10 +1778,10 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
   };
 
   return {
-    importStatuteFiles: async (files: File[]) => {
+    importStatuteFiles: async (files: File[], sourcePath = "/statutes/sources/lawrefbook") => {
       const form = new FormData();
-      for (const file of files.filter(file => file.webkitRelativePath ? statuteMarkdownPath(file.webkitRelativePath) : /\.(?:md|zip)$/iu.test(file.name))) form.append(file.webkitRelativePath ? "files:" + file.webkitRelativePath : "file", file, file.name);
-      const result = await requestMultipartRaw(baseUrl, "/lexorder/statutes/sources/lawrefbook/import", { token, hostToken, body: form, timeoutMs: 0 });
+      for (const file of files.filter(file => file.webkitRelativePath ? statuteMarkdownPath(file.webkitRelativePath) : /\.(?:md|zip|tar\.gz|tgz)$/iu.test(file.name))) form.append(file.webkitRelativePath ? "files:" + file.webkitRelativePath : "file", file, file.name);
+      const result = await requestMultipartRaw(baseUrl, "/lexorder" + sourcePath + "/import", { token, hostToken, body: form, timeoutMs: 0 });
       if (!result.ok) throw new LegalworkServerError(result.status, "statute_import", result.text);
     },
     lexorder: <T = unknown>(path: string, options: { method?: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown; signal?: AbortSignal; timeoutMs?: number } = {}) =>
