@@ -31,6 +31,7 @@ import { CnDeadlineRequestSchema } from "../lexorder/deadlines/service.js";
 import { LexorderReviewPackImportSchema } from "@legalwork/types/lexorder-review-pack";
 import { ResearchSourcesFilterSchema } from "../lexorder/research-sources.js";
 import { CiteCheckToolInputSchema } from "@legalwork/types/lexorder-cite-check";
+import { CaseSearchQuerySchema } from "@legalwork/types/lexorder-case-library";
 import {
   CiteCheckLawyerMarkInputSchema, CiteCheckMarksSnapshotSchema, CiteWorkbenchViewSchema,
 } from "../lexorder/cite-check/workbench-schema.js";
@@ -50,6 +51,16 @@ import { StatuteLookupSchema, StatuteVerifySchema } from "../lexorder/statute-li
 import { registerAppStateReminders } from "./native-app-state-reminders.js";
 import { nativeTool, nativeToolSignal } from "./native-tool.js";
 import { resolveWorkspaceId, serverUrl, workspaceToolHeaders, type OpenCodeContext } from "./office-plugin-shared.js";
+
+const caseSearchInput = CaseSearchQuerySchema.pick({
+  q: true, category: true, kind: true, court: true, region: true, year: true, law: true, article: true, offset: true,
+}).extend({
+  q: z.string().trim().max(200).optional().describe("Keywords separated by spaces; every keyword must match."),
+  category: z.string().trim().max(40).optional().describe("民事, 刑事, 行政, 执行, 执行实施, 国家赔偿 or 调解."),
+  law: z.string().trim().max(200).optional().describe("Cited statute, such as 民法典."),
+  article: z.string().trim().max(40).optional().describe("Cited article with law, such as 第577条 or 577."),
+  limit: z.number().int().min(1).max(20).default(10),
+});
 
 async function request(method: "GET" | "POST" | "PUT", path: string, data?: unknown, context?: OpenCodeContext, timeoutMs?: number) {
   const response = await fetch(serverUrl() + "/lexorder/" + path, {
@@ -232,6 +243,23 @@ export default Plugin.define({
         schema: StatuteVerifySchema,
         permission: "domain",
         execute: (input, context) => toolResult(async () => request("POST", await casePath(context) + "/statutes/verify", input, context)),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_case_search",
+        description: "Search the downloaded mainland Chinese case library (reference and guiding cases) by keywords over titles, holdings, keywords, case numbers and courts, or by a cited statute article. Returns summaries with holdings; read the full text with lexorder_case_read. Reports when the library is not downloaded.",
+        schema: caseSearchInput,
+        permission: "domain",
+        execute: (input, context) => toolResult(async () => {
+          const query = new URLSearchParams(Object.entries(input).flatMap(([key, value]) => value === undefined ? [] : [[key, String(value)]]));
+          return request("GET", "cases/search?" + query, undefined, context);
+        }),
+      }));
+      editor.add(nativeTool(ctx, {
+        name: "lexorder_case_read",
+        description: "Read the full text of one case from the downloaded case library by its id from lexorder_case_search: holding, numbered paragraphs and related statutes.",
+        schema: z.strictObject({ id: z.string().trim().min(1).max(200).describe("Case id from lexorder_case_search.") }),
+        permission: "domain",
+        execute: (input, context) => toolResult(async () => request("GET", "cases/items/" + encodeURIComponent(input.id), undefined, context)),
       }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_matter_facts",
