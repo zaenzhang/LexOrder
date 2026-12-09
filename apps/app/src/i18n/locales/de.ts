@@ -101,7 +101,7 @@ const de = {
   "lexorder.missing_forum.message": "This matter has no forum yet",
   "lexorder.missing_forum.apply": "Set to {region}",
   "lexorder.missing_forum.failed": "Could not set the forum. Try again.",
-  "lexorder.practice_region_notice": "Der Gerichtsstand dieser Sache ist {forum} und weicht von Ihrer Tätigkeitsregion ({region}) ab; Fristen und Vorlagen folgen {forum}.",
+  "lexorder.practice_region_notice": "Der Gerichtsstand dieser Sache ist {forum} und weicht von Ihrer Tätigkeitsregion ({region}) ab; Fristen und Vorlagen folgen dem Gerichtsstand der Sache.",
   "lexorder.jurisdiction_profile.description": "Practice region {region}. After saving, this region's deadline skills, skills and review question sets are installed, and items installed automatically for other regions are hidden (not deleted; they return when you switch back). Use Show or Hide on any item; your choice is no longer adjusted automatically. Existing matters keep their own forum.",
   "lexorder.jurisdiction_profile.enabled": "Enabled for this region",
   "lexorder.jurisdiction_profile.hidden": "Hidden",
