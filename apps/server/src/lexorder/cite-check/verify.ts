@@ -1,61 +1,14 @@
-import { join } from "node:path";
 import { z } from "zod";
 import type { CiteCheckCitation, CiteCheckVerification } from "@legalwork/types/lexorder-cite-check";
 import { ApiError } from "../../errors.js";
-import { readJson } from "../json-store.js";
 import { jurisdictionProvider } from "../jurisdiction-provider.js";
 
-const metadataSchema = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1),
-  shortName: z.string().min(1),
-  citationTitle: z.string().min(1),
-  sourceUrl: z.url({ protocol: /^https?$/ }),
-  publishedOn: z.iso.date(),
-  effectiveFrom: z.iso.date(),
-  effectiveTo: z.iso.date().optional(),
-  versionId: z.string().min(1),
-  status: z.literal("draft").optional(),
-  validity: z.enum(["current", "historical", "not_yet_effective"]).optional(),
-});
+import { loadStatuteCatalog, statuteAliases, statuteNameKey, type StatuteIndexEntry, type CatalogStatute } from "../statute-catalog.js";
+import type { statuteArticle } from "../statute-schema.js";
 
-const indexEntrySchema = metadataSchema.extend({
-  file: z.string().regex(/^[^\\/:*?"<>|]+\.json$/u),
-  articleCount: z.int().positive(),
-  aliases: z.array(z.string()).optional(),
-});
-
-const indexSchema = z.object({
-  schemaVersion: z.literal(1),
-  jurisdiction: z.literal("cn-mainland"),
-  statutes: z.array(indexEntrySchema),
-});
-
-const articleSchema = z.object({
-  number: z.int().positive(),
-  label: z.string().min(1),
-  text: z.string().min(1),
-  versionId: z.string().min(1),
-  paragraphMapping: z.array(z.object({
-    textParagraph: z.int().positive(),
-    originalParagraph: z.int().positive(),
-  })).nonempty().optional(),
-  repealedParagraphs: z.array(z.object({
-    number: z.int().positive(),
-    effectiveTo: z.iso.date(),
-    basis: z.string().min(1),
-    sourceUrl: z.url({ protocol: /^https?$/ }),
-  })).optional(),
-});
-
-const statuteSchema = metadataSchema.extend({
-  schemaVersion: z.literal(1),
-  articles: z.array(articleSchema),
-});
-
-type IndexEntry = z.infer<typeof indexEntrySchema>;
-type Statute = z.infer<typeof statuteSchema>;
-type Article = z.infer<typeof articleSchema>;
+type IndexEntry = StatuteIndexEntry;
+type Statute = CatalogStatute;
+type Article = z.infer<typeof statuteArticle>;
 type LawCitation = Extract<CiteCheckCitation, { kind: "statute" }>;
 type Version = NonNullable<CiteCheckVerification["version"]>;
 type Quote = CiteCheckVerification["quote"];
@@ -72,82 +25,29 @@ export const noOriginalTextLibrary: CiteCheckLibrary = {
   readVersion: async () => { throw libraryError("本次核引范围没有原文库。"); },
 };
 
-const bundledAliases: Readonly<Record<string, readonly string[]>> = {
-  "cn-civil-procedure-law-2023": ["民诉法"],
-  "cn-civil-procedure-interpretation-2022": ["民事诉讼法解释", "民诉解释"],
-  "cn-civil-evidence-provisions-2019": ["民事证据规定", "民事诉讼证据规定"],
-};
-
-function lawKey(title: string): string {
-  return title.normalize("NFKC").replace(/[\s《》〈〉]/gu, "");
-}
+const lawKey = statuteNameKey;
 
 function libraryError(message: string): ApiError {
   return new ApiError(500, "lexorder_cite_check_library", message);
 }
 
-export async function loadCiteCheckLibrary(directory?: string): Promise<CiteCheckLibrary> {
-  const root = directory ?? jurisdictionProvider.resourcePath(await jurisdictionProvider.forSelection(["cn-mainland"]), "statutes");
-  const versionsByTitle = new Map<string, IndexEntry[]>();
-  const titlesByName = new Map<string, Set<string>>();
+export async function loadCiteCheckLibrary(directory?: string | readonly string[]): Promise<CiteCheckLibrary> {
+  const roots = typeof directory === "string" ? [directory] : directory ?? jurisdictionProvider.resources(
+    await jurisdictionProvider.forSelection(["cn-mainland"]), "statutes").map(item => item.path);
+  const catalog = await loadStatuteCatalog(roots);
+  const byName = new Map<string, IndexEntry[]>();
   const names = new Set<string>();
-  const versionsById = new Map<string, IndexEntry>();
-  try {
-    const index = indexSchema.parse(await readJson(join(root, "index.json")));
-    for (const entry of index.statutes) {
-      if ((entry.effectiveTo && entry.effectiveTo <= entry.effectiveFrom) || versionsById.has(entry.id)) {
-        throw libraryError("法规索引含有无效施行区间或重复版本标识。");
-      }
-      versionsById.set(entry.id, entry);
-      const title = lawKey(entry.title);
-      const versions = versionsByTitle.get(title) ?? [];
-      versions.push(entry);
-      versionsByTitle.set(title, versions);
-      for (const name of [entry.title, entry.shortName, entry.citationTitle, ...(entry.aliases ?? []), ...(bundledAliases[entry.id] ?? [])]) {
-        const key = lawKey(name);
-        if (!key) continue;
-        names.add(name);
-        const titles = titlesByName.get(key) ?? new Set<string>();
-        titles.add(title);
-        titlesByName.set(key, titles);
-      }
+  for (const entry of catalog.entries) {
+    for (const name of [entry.id, entry.title, entry.shortName, entry.citationTitle, ...(entry.aliases ?? []), ...(statuteAliases[entry.id] ?? [])]) {
+      const key = lawKey(name);
+      if (!key) continue;
+      if (name !== entry.id) names.add(name);
+      const versions = byName.get(key) ?? [];
+      if (!versions.includes(entry)) versions.push(entry);
+      byName.set(key, versions);
     }
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
-    throw libraryError("随包法规库的索引无法读取。");
   }
-
-  const loaded = new Map<string, Promise<Statute>>();
-  return {
-    lawNames: [...names],
-    versionsFor(law) {
-      const byId = versionsById.get(law);
-      if (byId) return [byId];
-      const titles = titlesByName.get(lawKey(law));
-      return titles ? [...titles].flatMap(title => versionsByTitle.get(title) ?? []) : [];
-    },
-    readVersion(entry) {
-      const previous = loaded.get(entry.id);
-      if (previous) return previous;
-      const reading = (async () => {
-        try {
-          const version = statuteSchema.parse(await readJson(join(root, entry.file)));
-          if (version.id === entry.id && version.title === entry.title && version.versionId === entry.versionId
-            && version.publishedOn === entry.publishedOn && version.effectiveFrom === entry.effectiveFrom
-            && version.effectiveTo === entry.effectiveTo && version.sourceUrl === entry.sourceUrl
-            && version.status === entry.status && version.validity === entry.validity
-            && version.articles.length === entry.articleCount) {
-            return version;
-          }
-        } catch {
-          // A damaged or unregistered file must surface differently from a missing article.
-        }
-        throw libraryError(`法规文件无法读取，或与索引记录不一致（${entry.title}，${entry.effectiveFrom}）。`);
-      })();
-      loaded.set(entry.id, reading);
-      return reading;
-    },
-  };
+  return { lawNames: [...names], versionsFor: law => byName.get(lawKey(law)) ?? [], readVersion: catalog.readVersion };
 }
 
 function statusOnDate(entry: IndexEntry, date: string): Version["status"] {
@@ -538,6 +438,8 @@ export async function verifyCitation(
     status: statusOnDate(entry, today),
     asOfStatus: statusOnDate(entry, asOf),
     draft: entry.status === "draft",
+    sourceKind: entry.status === "verified" ? "verified" : entry.sourceId || entry.status === "community" ? "community" : "bundled",
+    sourceCommit: entry.sourceCommit ?? undefined,
   };
   result.notes.push(...scopeNotes);
   if (citation.article !== undefined) result.articleStatus = article ? "found" : "article_not_found";

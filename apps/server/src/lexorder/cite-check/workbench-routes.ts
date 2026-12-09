@@ -84,7 +84,7 @@ export function registerCiteWorkbenchRoutes({ route: register, input, config }: 
     const result = await saveCiteExport(workspace, sessionId, body.reportId, body.format, identity(ctx)); changed(); return result;
   });
   route("POST", "/workbench", async (ctx, workspace, sessionId) => {
-    const result = await runCiteWorkbench(workspace, sessionId, await input(ctx, CiteWorkbenchInputSchema, CITE_WORKBENCH_MAX_REQUEST_BYTES), ctx.request.signal, actor(ctx), identity(ctx));
+    const result = await runCiteWorkbench(workspace, sessionId, await input(ctx, CiteWorkbenchInputSchema, CITE_WORKBENCH_MAX_REQUEST_BYTES), ctx.request.signal, actor(ctx), identity(ctx), config);
     changed(); return result;
   });
   route("PUT", "/workbench/rows/:rowId", async (ctx, workspace, sessionId) => {

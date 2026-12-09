@@ -187,6 +187,7 @@ export const SETTINGS_TAB_VALUES = [
   "permissions",
   "safety",
   "shell",
+  "statutes",
   "cloud-account",
   "cloud-marketplaces",
   "cloud-workers",
