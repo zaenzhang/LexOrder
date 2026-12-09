@@ -1,6 +1,7 @@
 import type { NewMatterLegalContextChoice } from "@legalwork/types/lexorder-org-defaults";
 import { useNewMatterLegalContext } from "@/lexorder/new-matter-legal-context";
 import { MainlandProjectTemplateOption } from "@/lexorder/mainland-project-template-option";
+import { useJurisdictionProfile } from "@/lexorder/jurisdiction-profile-client";
 import { useLocale } from "@/i18n/use-locale";
 
 import { RemoteFolderPicker, useRemoteFolderSources, type SelectedRemoteFolder } from "./remote-folder-picker";
@@ -61,16 +62,19 @@ export function CreateProjectModal(props: {
   const directory = useProjectBackOffice(props.open ? props.client : null);
   const defaultTemplateId = useProjectDefaultsStore((state) => state.defaultTemplateId);
   const [selection, setTemplateId] = useState<string | null | undefined>();
-  const templateId = selection === undefined ? defaultTemplateId : selection;
   const templates = useProjectDefaultsStore((state) => state.templates);
+  const legalContext = useNewMatterLegalContext(props.open ? props.client : null);
+  const forum = legalContext.forum;
+  const profileTemplate = useJurisdictionProfile(props.open && forum ? props.client : null, { jurisdiction: forum }).data?.practice.matterTemplate;
+  // A jurisdiction's default template applies only when this server already has it.
+  const templateId = selection !== undefined ? selection
+    : profileTemplate && templates.some(template => template.id === profileTemplate) ? profileTemplate : defaultTemplateId;
   const selectedTemplate = templates.find((template) => template.id === templateId);
   const sources = useRemoteFolderSources(props.client, props.open);
   const [remoteFolders, setRemoteFolders] = useState<SelectedRemoteFolder[]>([]);
   const [initializeFromFolders, setInitializeFromFolders] = useState(false);
   const [remotePicker, setRemotePicker] = useState(false);
   const [name, setName] = useState("");
-  const legalContext = useNewMatterLegalContext(props.open ? props.client : null);
-  const forum = legalContext.forum;
   const templateLanguage = useLocale();
 
   const [editedFields, setEditedFields] = useState<ProjectField[] | null>(null);
