@@ -21,6 +21,7 @@ export type ParsedCourtSms = {
     servedOn?: string;
     signedOn?: string;
   };
+  periods: { text: string; days: number }[];
   needsAssistant: boolean;
   basis: string[];
   sourceLinks: string[];
