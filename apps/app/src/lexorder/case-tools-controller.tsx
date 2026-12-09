@@ -89,6 +89,10 @@ function Preparation({ request, ...props }: Props & { request: CaseToolRequest }
     else if (autoSession && sessions.data?.items.some(session => session.id === autoSession)) void ready(autoSession);
   }, [request.id, endpoint, sessions.data, autoSession]);
   const close = () => { if (useCaseTools.getState().request?.id !== request.id) return; useCaseTools.setState({ request: null }); navigate(request.origin.href); restoreCaseToolFocus(request.origin); };
+  const needsSelection = !initial || !endpoint || mismatched || error !== null || (request.tool === "cite" &&
+    (!autoSession || sessions.isError || (sessions.isSuccess && !sessions.data.items.some(session => session.id === autoSession))));
+  // Automatic handoffs still pass through ready; they do not need a modal's focus and portal lifecycle.
+  if (!needsSelection) return reading ? <p role="status" className="text-sm text-muted-foreground">正在读取本案保存版本…</p> : null;
   return <Dialog open onOpenChange={open => { if (!open) close(); }}>
     <DialogContent finalFocus={false} className="sm:max-w-lg">
       <DialogHeader><DialogTitle>{request.tool === "cite" ? "选择本案核引会话" : "选择办理案件"}</DialogTitle>

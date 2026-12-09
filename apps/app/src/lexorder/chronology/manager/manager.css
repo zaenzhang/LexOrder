@@ -1,0 +1,30 @@
+/* Original Goose page skeleton and local semantic-token adaptation to the current Graphite host. */
+.chronology-manager, [data-manager-dialog] {
+  --page-gutter: 2rem;
+  --border-subtle: var(--border);
+  --border-strong: var(--ring);
+  --link: var(--primary);
+  --avatar-blue: #3f6fa3;
+  --avatar-green: #2f7d4a;
+  --avatar-pink: #b03a6c;
+}
+.chronology-manager.workbench-page { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; min-height: 0; width: 100%; height: 100%; overflow: hidden; }
+.chronology-manager > .workbench-page-header { flex: 0 0 auto; min-width: 0; padding: 0 var(--page-gutter) 1rem; }
+.chronology-manager > .workbench-page-header > * { padding-inline: 0; }
+.chronology-manager > .workbench-page-workspace { flex: 1 1 0; min-width: 0; min-height: 0; overscroll-behavior: contain; padding-inline: var(--page-gutter); }
+.chronology-manager > .workbench-page-workspace[data-scroll="auto"] { overflow: auto; padding-block-end: 1rem; }
+.chronology-manager > .workbench-page-workspace[data-scroll="none"] { overflow: hidden; }
+:is(.chronology-manager, [data-manager-dialog]) .text-meta { font-size: .75rem; line-height: 1rem; }
+.chronology-manager .workbench-lift { transition: transform var(--lw-duration-slow) var(--lw-ease-out), box-shadow var(--lw-duration-base) var(--lw-ease-out), border-color var(--lw-duration-base) var(--lw-ease-out); }
+.chronology-manager .workbench-lift:hover { transform: translateY(-2px); box-shadow: var(--surface-shadow-raised, var(--surface-shadow)); }
+.chronology-manager .workbench-lift:active { transform: translateY(0); }
+.chronology-manager .workbench-arrived { animation: chronology-manager-arrived 2s var(--lw-ease-out); }
+@keyframes chronology-manager-arrived {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--ring) 70%, transparent); }
+  50% { box-shadow: 0 0 0 8px color-mix(in oklab, var(--ring) 12%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chronology-manager :is(.workbench-arrived, .workbench-lift) { animation: none; transform: none; }
+}
+:root:is([data-motion="reduce"], [data-motion="off"]) .chronology-manager :is(.workbench-arrived, .workbench-lift) { animation: none; transform: none; }

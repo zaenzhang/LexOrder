@@ -265,6 +265,7 @@ export type ChronologyStructureInput = z.infer<typeof ChronologyStructureInputSc
 
 export const ChronologyExportInputSchema = z.strictObject({
   revision,
+  viewId: z.uuid().optional(), managerRevision: revision.optional(), viewRevision: revision.optional(),
   selection: z.enum(["included", "active"]).default("included"),
   format: z.enum(["docx", "csv"]).optional(), includeOriginals: z.boolean().optional(), locale: z.enum(["zh", "en", "de"]).optional(),
 });
@@ -286,6 +287,7 @@ export type ChronologyExportResult = z.infer<typeof ChronologyExportResultSchema
 
 export const ChronologyExportReceiptSchema = ChronologyExportResultSchema.extend({
   id: z.uuid(),
+  topicScope: z.strictObject({ viewId: z.uuid(), name: z.string(), viewRevision: revision, managerRevision: revision }).optional(),
   eventIds: z.array(digest).max(2000),
   sources: z.array(z.strictObject({ path: file, sha256: digest })).max(2000),
 });

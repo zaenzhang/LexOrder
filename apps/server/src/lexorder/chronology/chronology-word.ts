@@ -2,7 +2,7 @@
 import {
   AlignmentType, Bookmark, BorderStyle, Document, Footer, HeadingLevel, InternalHyperlink, Packer,
   PageNumber, PageOrientation, Paragraph, Table, TableCell, TableLayoutType, TableRow, TextRun,
-  WidthType, type FileChild, type IRunOptions,
+  WidthType, type FileChild, type IParagraphOptions, type IRunOptions,
 } from "docx";
 
 export type ChronologyWordRow = {
@@ -28,8 +28,8 @@ function runs(value: string, options: IRunOptions = {}) {
   return value.split(/\r\n?|\n/u).map((line, index) => new TextRun({ ...options, text: line, ...(index > 0 && { break: 1 }) }));
 }
 
-function text(value: string, options?: IRunOptions) {
-  return new Paragraph({ alignment: AlignmentType.LEFT, children: runs(value, options) });
+function text(value: string, options?: IRunOptions, flow: Pick<IParagraphOptions, "keepNext" | "keepLines"> = {}) {
+  return new Paragraph({ alignment: AlignmentType.LEFT, ...flow, children: runs(value, options) });
 }
 
 function link(anchor: string, value: string) {
@@ -73,12 +73,13 @@ export async function writeChronologyWord(title: string, events: ChronologyWordR
         const number = ++passageNumber;
         const anchor = "passage_" + number;
         appendix.push(new Paragraph({
-          keepNext: true, spacing: { before: 140 },
+          keepNext: true, keepLines: true, spacing: { before: 140 },
           children: [
             new Bookmark({ id: anchor, children: runs(number + ". " + label, { bold: true }) }),
             ...runs("　"), link(eventAnchor, t("返回事件", "Back to event", "Zurück zum Ereignis")),
           ],
-        }), text(quote, { highlight: "yellow" }), ...source.notes.map(note => text(note, muted)));
+        }), text(quote, { highlight: "yellow" }, { keepNext: source.notes.length > 0, keepLines: true }),
+        ...source.notes.map((note, index) => text(note, muted, { keepNext: index < source.notes.length - 1, keepLines: true })));
         return new Paragraph({ children: [link(anchor, label + "　[" + number + "]")] });
       });
     });

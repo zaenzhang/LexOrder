@@ -1,6 +1,7 @@
 import "./fixtures/browser-dom";
 import { afterEach, expect, spyOn, test } from "bun:test";
 import type { ChronologyView } from "@legalwork/types/lexorder-chronology";
+import type { ChronologyManagerSnapshot } from "@legalwork/types/lexorder-chronology-manager";
 import type { CiteCheckReport } from "@legalwork/types/lexorder-cite-check";
 import type { EvidenceView } from "@legalwork/types/lexorder-evidence";
 import type { SmsMessage } from "../src/lexorder/sms/client";
@@ -16,15 +17,35 @@ const { createLegalworkServerClient } = await import("../src/app/lib/legalwork-s
 const { CaseToolReturnBar, CaseToolsController } = await import("../src/lexorder/case-tools-controller");
 const { CaseToolsPage } = await import("../src/lexorder/case-tools-page");
 const { CaseToolCards } = await import("../src/lexorder/case-tool-cards");
-const { caseToolCardsId, requestCaseTool, restoreCaseToolFocus, useCaseTools } = await import("../src/lexorder/case-tools");
+const { caseToolCardsId, caseToolOrigin, requestCaseTool, restoreCaseToolFocus, useCaseTools } = await import("../src/lexorder/case-tools");
 const { caseToolWorkspaceFromPath, projectViewFromPath, workspaceCaseToolRoute } = await import("../src/react-app/shell/workspace-routes");
 const { setLocale } = await import("../src/i18n");
 const { ShellConfigProvider } = await import("../src/react-app/shell/shell-config");
 const { createDefaultPlatform, PlatformProvider } = await import("../src/react-app/kernel/platform");
 const { TooltipProvider } = await import("../src/components/ui/tooltip");
 const { ReloadCoordinatorProvider } = await import("../src/react-app/shell/reload-coordinator");
+const chronologyProjection = await import("../src/lexorder/chronology/tauri/fact-chronology-data");
 
 const cleanups: (() => void | Promise<void>)[] = [];
+
+test("return focus survives a retained pane moving again before the next paint", async () => {
+  const pane = document.createElement("div"), trigger = document.createElement("button");
+  trigger.id = "synthetic-retained-pane-trigger";
+  Object.defineProperty(trigger, "getClientRects", { value: () => ({ length: 1 }) });
+  pane.append(trigger); document.body.append(pane);
+  cleanups.push(() => pane.remove());
+  let moved = false;
+  trigger.addEventListener("focus", () => {
+    if (moved) return;
+    moved = true;
+    queueMicrotask(() => { trigger.blur(); pane.remove(); document.body.append(pane); });
+  });
+  restoreCaseToolFocus(caseToolOrigin(trigger.id));
+  await new Promise(resolve => setTimeout(resolve, 100));
+  expect(moved).toBe(true);
+  expect(document.activeElement).toBe(trigger);
+});
+
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
   useCaseTools.setState({ request: null, active: null, file: null, entries: [] });
@@ -40,6 +61,22 @@ function chronology(): ChronologyView {
     events: [{ id: "a".repeat(64), date: { precision: "day", text: "2026年12月1日", start: "2026-12-01", end: null }, event: eventText,
       source: { path: sourcePath, sha256: "b".repeat(64), page: null, section: 1, sectionLabel: "", paragraph: 1, start: 0, end: eventText.length, quote: eventText, extraction: "native", complete: true },
       decision: "pending", note: "", extractedAt: "2026-12-08T09:00:00Z", reviewedAt: null, generatedByAi: false }] }, sources: [{ path: sourcePath, currentSha256: "b".repeat(64) }], exports: [] };
+}
+function chronologyManager(view: ChronologyView): ChronologyManagerSnapshot {
+  const events = view.record.events, pending = events.filter(event => event.decision === "pending").length;
+  return {
+    caseId: workspace.id, revision: 1, recordRevision: view.record.revision,
+    primary: { caseId: workspace.id, revision: 1, primaryChronologyId: workspace.id, archivedChronologyIds: [], unresolvedCounts: {},
+      timelines: [{ chronologyId: workspace.id, title: "合成全案事实库", revision: view.record.revision, updatedAt: view.record.updatedAt,
+        allCounts: { total: events.length, dated: events.filter(event => event.date.start).length, undated: events.filter(event => !event.date.start).length,
+          pending, needsReview: pending, confirmed: events.filter(event => event.decision === "included").length,
+          disputed: 0, rejected: events.filter(event => event.decision === "excluded").length, key: 0, materialCount: 1, materialVersionCount: 1 } }] },
+    views: { caseId: workspace.id, chronologyId: workspace.id, revision: 1, views: [], outsideCount: events.length },
+    materials: [{ name: "合成签收单.txt", path: sourcePath, material: { materialId: sourcePath, versionId: "b".repeat(64), sha256: "b".repeat(64) },
+      currentSha256: "b".repeat(64), inclusion: "included", readState: "read", generation: 1, eventCount: events.length, coverage: [] }],
+    reviews: [], drafts: 0, spreads: { [workspace.id]: { times: events.flatMap(event => event.date.start ? [Date.parse(event.date.start)] : []), undated: events.filter(event => !event.date.start).length } },
+    capabilities: { focusPick: false }, unavailableMaterials: [],
+  };
 }
 function report(): CiteCheckReport {
   return { id: reportId, status: "checked", checkedAt: "2026-12-08T09:00:00Z", asOf: "2026-12-08", source: "text",
@@ -82,6 +119,26 @@ async function waitFor(check: () => boolean, message: string) {
     if (Date.now() >= deadline) throw new Error(message);
     await act(async () => { await settle(); });
   }
+}
+async function openAllChronology(host: HTMLElement) {
+  await waitFor(() => Boolean(host.querySelector('[data-card="primary"] button[title="合成全案事实库"]')), "Chronology manager did not load its actual whole-case card");
+  const manager = useCaseTools.getState().active;
+  if (!manager || manager.tool !== "chronology") throw new Error("Missing chronology manager entry");
+  expect(manager.scope.chronologyViewId).toBeUndefined();
+  expect(new URL(host.querySelector("[data-route]")?.textContent ?? "", client.baseUrl).searchParams.has("timeline")).toBe(false);
+  const card = host.querySelector<HTMLButtonElement>('[data-card="primary"] button[title="合成全案事实库"]');
+  if (!card) throw new Error("Missing whole-case chronology button");
+  await act(async () => { card.focus(); card.click(); await settle(); });
+  await waitFor(() => useCaseTools.getState().active?.scope.chronologyViewId === "all"
+    && [...host.querySelectorAll("button")].some(button => button.textContent?.trim() === eventText), "Whole-case detail did not open its saved event");
+  expect(useCaseTools.getState().active?.origin.returnAction?.id).toBe(manager.id);
+  expect(useCaseTools.getState().active?.origin.href).toBe(workspaceCaseToolRoute(workspace.id, "chronology", manager.scope));
+  return { manager, card };
+}
+async function returnToToolDirectory() {
+  const active = useCaseTools.getState().active;
+  if (active?.tool === "chronology" && active.origin.returnAction?.tool === "chronology") await click("返回时间线管理");
+  await click("返回原位置");
 }
 
 function BrowserRouteScene() {
@@ -191,10 +248,10 @@ test("chronology opens as a real page, retains its event while showing files, an
     throw new Error("Unexpected request " + url.pathname);
   });
   cleanups.push(() => fetch.mockRestore());
-  requestCaseTool("chronology", { ...context, sessionId: "session-a" }, { href: "/home?project=case-a", triggerId: "home-chronology" });
+  requestCaseTool("chronology", { ...context, sessionId: "session-a", chronologyViewId: "all" }, { href: "/home?project=case-a", triggerId: "home-chronology" });
   const host = await mount("/home?project=case-a");
   await act(async () => { await settle(); });
-  expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/tools/chronology?session=session-a");
+  expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/tools/chronology?session=session-a&timeline=all");
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   await click(eventText);
   // The transplanted Tauri event drawer is a non-modal Sheet portal. Opening a
@@ -332,12 +389,85 @@ test("an unbound home action can be cancelled without creating sessions or chang
   expect(fetch).not.toHaveBeenCalled();
 });
 
+test("switching other warmed tool workspaces never reprojects hidden chronology, while drafts and explicit refresh remain live", async () => {
+  setLocale("zh");
+  let saved = chronology();
+  const writes: string[] = [];
+  const evidence: EvidenceView = { list: { version: 1, revision: 1, updatedAt: "2026-12-08T09:00:00Z", items: [], pageNumberPosition: "center" }, sources: [], latestBundle: null };
+  const projection = spyOn(chronologyProjection, "toFactEvent");
+  const fetch = spyOn(globalThis, "fetch").mockImplementation(async (resource, init) => {
+    const request = new Request(resource, init), url = new URL(request.url);
+    if (request.method !== "GET") { writes.push(request.method + " " + url.pathname); throw new Error("Switching retained tools must not write a draft"); }
+    if (url.pathname.endsWith("/chronology/manager")) return Response.json(chronologyManager(saved));
+    if (url.pathname.endsWith("/chronology")) return Response.json(saved);
+    if (url.pathname.endsWith("/ocr/settings")) return Response.json({ engines: [] });
+    if (url.pathname.endsWith("/evidence")) return Response.json(evidence);
+    if (url.pathname.endsWith("/evidence/export")) return Response.json(null);
+    if (url.pathname.endsWith("/sms/inbox")) return Response.json({ messages: [] });
+    if (url.pathname.endsWith("/deadline/candidates")) return Response.json({ candidates: [], registered: [] });
+    if (url.pathname.endsWith("/service-records")) return Response.json({ records: [] });
+    if (url.pathname.endsWith("/legal-context")) return Response.json({ context: { version: 1, forum: "cn-mainland", governingLaw: ["cn-mainland"], comparative: [], asOf: null, history: [] }, calculationsNeedingReview: [] });
+    throw new Error("Unexpected request " + url.pathname);
+  });
+  cleanups.push(() => { projection.mockRestore(); fetch.mockRestore(); });
+  const host = await mountBrowserRoute("/workspace/case-a/tools", false);
+  const openTool = async (tool: "chronology" | "evidence" | "sms") => {
+    const card = document.getElementById(`${caseToolCardsId(context, true)}-${tool}`);
+    if (!card) throw new Error("Missing actual directory tool card: " + tool);
+    await act(async () => { card.click(); await settle(); });
+    await waitFor(() => Boolean(host.querySelector(`[data-case-tool-workspace="${tool}"]`)), "Tool route did not mount: " + tool);
+    if (tool === "chronology") await openAllChronology(host);
+    await act(async () => { await settle(); });
+  };
+  const changeText = async (target: HTMLTextAreaElement, value: string) => {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")?.set;
+    if (!setter) throw new Error("Missing native textarea setter");
+    await act(async () => { setter.call(target, value); target.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: value })); await settle(); });
+  };
+  await openTool("chronology"); await click(eventText);
+  const note = document.querySelector<HTMLTextAreaElement>('textarea[aria-label="律师备注"]');
+  if (!note) throw new Error("Missing actual chronology draft field");
+  await changeText(note, "合成未保存备注：切换其他工具仍保留。");
+  expect(useCaseTools.getState().active?.scope.chronologyViewId).toBe("all");
+  expect(projection.mock.calls.length).toBeGreaterThan(0);
+  await returnToToolDirectory(); await openTool("evidence");
+  await returnToToolDirectory(); await openTool("sms");
+  const sms = host.querySelector<HTMLTextAreaElement>('[data-case-tool-workspace="sms"] textarea');
+  if (!sms) throw new Error("Missing warmed SMS input");
+  await changeText(sms, "【合成法院】尚未解析的短信草稿。");
+  const warmed = projection.mock.calls.length;
+  expect(warmed).toBeGreaterThan(0);
+  expect(host.querySelector('[data-case-tool-workspace="chronology"]')).toBeNull();
+  for (const tool of ["evidence", "sms", "evidence"] satisfies ("evidence" | "sms")[]) {
+    await returnToToolDirectory(); await openTool(tool);
+  }
+  expect(projection.mock.calls.length).toBe(warmed);
+  await returnToToolDirectory(); await openTool("sms");
+  expect(host.querySelector('[data-case-tool-workspace="sms"] textarea')).toBe(sms);
+  expect(sms.value).toBe("【合成法院】尚未解析的短信草稿。");
+  await returnToToolDirectory(); await openTool("chronology");
+  expect(document.querySelector('textarea[aria-label="律师备注"]')).toBe(note);
+  expect(note.value).toBe("合成未保存备注：切换其他工具仍保留。");
+  const beforeRefresh = projection.mock.calls.length;
+  const updatedText = "2026年12月2日完成合成核验。";
+  saved = { ...saved, record: { ...saved.record, revision: 2, events: [...saved.record.events, { ...saved.record.events[0], id: "d".repeat(64), event: updatedText }] } };
+  await click("材料"); await click("刷新");
+  await waitFor(() => projection.mock.calls.some(call => call[0].event === updatedText), "Explicit refresh did not project the newly read event");
+  expect(projection.mock.calls.length).toBeGreaterThan(beforeRefresh);
+  await click("时间线");
+  expect([...host.querySelectorAll("button")].some(button => button.textContent?.trim() === updatedText)).toBe(true);
+  expect(document.querySelector('textarea[aria-label="律师备注"]')).toBe(note);
+  expect(note.value).toBe("合成未保存备注：切换其他工具仍保留。");
+  expect(writes).toEqual([]);
+});
+
 test("the same case retains a chronology review draft and an SMS input across actual tool cards and browser back", async () => {
   setLocale("zh");
   const saved = chronology(), writes: string[] = [];
   const fetch = spyOn(globalThis, "fetch").mockImplementation(async (resource, init) => {
     const request = new Request(resource, init), url = new URL(request.url);
     if (request.method !== "GET") { writes.push(request.method + " " + url.pathname); throw new Error("Switching tools must not save or parse a draft"); }
+    if (url.pathname.endsWith("/chronology/manager")) return Response.json(chronologyManager(saved));
     if (url.pathname.endsWith("/chronology")) return Response.json(saved);
     if (url.pathname.endsWith("/ocr/settings")) return Response.json({ engines: [] });
     if (url.pathname.endsWith("/sms/inbox")) return Response.json({ messages: [] });
@@ -353,6 +483,7 @@ test("the same case retains a chronology review draft and an SMS input across ac
     if (!card) throw new Error("Missing actual directory tool card: " + tool);
     await act(async () => { card.click(); await settle(); });
     await waitFor(() => Boolean(host.querySelector(`[data-case-tool-workspace="${tool}"]`)), "Tool route did not mount: " + tool);
+    if (tool === "chronology") await openAllChronology(host);
     await waitFor(() => tool === "sms" ? Boolean(host.querySelector('[data-case-tool-workspace="sms"] textarea'))
       : [...document.querySelectorAll("button")].some(button => button.textContent?.trim() === eventText), "Tool content did not finish loading: " + tool);
   };
@@ -366,34 +497,40 @@ test("the same case retains a chronology review draft and an SMS input across ac
     });
   };
   await openTool("chronology"); await click(eventText);
-  const chronologyId = useCaseTools.getState().active?.id, note = document.querySelector<HTMLTextAreaElement>('textarea[aria-label="律师备注"]');
+  const chronologyId = useCaseTools.getState().active?.id, managerId = useCaseTools.getState().active?.origin.returnAction?.id,
+    note = document.querySelector<HTMLTextAreaElement>('textarea[aria-label="律师备注"]');
+  expect(managerId).toBeNumber(); expect(managerId).not.toBe(chronologyId);
   if (!note) throw new Error("Missing actual chronology note input");
   const draftNote = "合成跨工具未保存律师备注：仍需核对签收数量。";
   await changeText(note, draftNote);
   expect(note.value).toBe(draftNote);
   expect(document.body.textContent).toContain("修改尚未保存，请保存修改或选择取舍动作。");
-  await click("返回原位置"); await openTool("sms");
+  await returnToToolDirectory(); await openTool("sms");
   const smsId = useCaseTools.getState().active?.id, sms = host.querySelector<HTMLTextAreaElement>('[data-case-tool-workspace="sms"] textarea');
   if (!sms) throw new Error("Missing actual SMS text input");
   const smsDraft = "【合成法院】尚未解析的短信输入，切换工具后保留。";
   await changeText(sms, smsDraft);
   expect(button("解析短信").disabled).toBe(false);
-  await click("返回原位置"); await openTool("chronology");
+  await returnToToolDirectory(); await openTool("chronology");
   await waitFor(() => Boolean(document.querySelector('textarea[aria-label="律师备注"]')), "Returning to chronology did not restore its open review drawer");
   expect(useCaseTools.getState().active?.id).toBe(chronologyId);
   expect(document.querySelector<HTMLTextAreaElement>('textarea[aria-label="律师备注"]')?.value).toBe(draftNote);
-  await click("返回原位置"); await openTool("sms");
+  await returnToToolDirectory(); await openTool("sms");
   expect(useCaseTools.getState().active?.id).toBe(smsId);
   expect(host.querySelector<HTMLTextAreaElement>('[data-case-tool-workspace="sms"] textarea')?.value).toBe(smsDraft);
   expect(button("解析短信").disabled).toBe(false);
   await act(async () => { window.history.back(); await settle(); });
   await waitFor(() => host.querySelector("[data-route]")?.textContent === "/workspace/case-a/tools", "Browser back did not restore the tool directory");
   await act(async () => { window.history.back(); await settle(); });
-  await waitFor(() => Boolean(host.querySelector('[data-case-tool-workspace="chronology"]')), "Browser back did not restore the saved chronology workspace entry");
+  await waitFor(() => useCaseTools.getState().active?.id === managerId, "Browser back did not first restore the retained chronology manager");
+  expect(host.querySelector('[data-card="primary"]')).not.toBeNull();
+  expect(document.querySelector('[data-slot="sheet-content"][data-open]')).toBeNull();
+  await act(async () => { window.history.back(); await settle(); });
+  await waitFor(() => useCaseTools.getState().active?.id === chronologyId, "Browser back did not restore the saved whole-case detail entry");
   await waitFor(() => Boolean(document.querySelector('textarea[aria-label="律师备注"]')), "Browser back did not restore the chronology review drawer");
   expect(useCaseTools.getState().active?.id).toBe(chronologyId);
   expect(document.querySelector<HTMLTextAreaElement>('textarea[aria-label="律师备注"]')?.value).toBe(draftNote);
-  expect(useCaseTools.getState().entries.map(entry => entry.id).sort()).toEqual([chronologyId, smsId].sort());
+  expect(useCaseTools.getState().entries.map(entry => entry.id).sort()).toEqual([managerId, chronologyId, smsId].sort());
   expect(writes).toEqual([]);
 });
 
@@ -455,6 +592,7 @@ for (const hash of [false, true]) {
     const fetch = spyOn(globalThis, "fetch").mockImplementation(async input => {
       const url = new URL(String(input));
       if (url.pathname.endsWith("/ocr/settings")) return Response.json({ engines: [] });
+      if (url.pathname.endsWith("/chronology/manager")) return Response.json(chronologyManager(view));
       const receipt = view.exports.find(receipt => url.pathname.endsWith("/chronology/exports/" + receipt.id));
       if (receipt) return Response.json(receipt);
       if (url.pathname.endsWith("/chronology")) return Response.json(view);
@@ -467,6 +605,7 @@ for (const hash of [false, true]) {
     await act(async () => { await settle(); });
     const triggerId = useCaseTools.getState().active?.origin.triggerId;
     expect(useCaseTools.getState().active?.origin.href).toBe(origin);
+    const { manager, card } = await openAllChronology(host);
     const receipts = [...host.querySelectorAll<HTMLButtonElement>('section[aria-label="大事记导出回执"] button')];
     expect(receipts).toHaveLength(2);
     for (const receipt of receipts) {
@@ -476,6 +615,11 @@ for (const hash of [false, true]) {
       await act(async () => { await settle(); });
       expect(document.activeElement).toBe(receipt);
     }
+    await click("返回时间线管理");
+    await act(async () => { await settle(); });
+    expect(useCaseTools.getState().active?.id).toBe(manager.id);
+    expect(host.querySelector("[data-route]")?.textContent).toBe("/workspace/case-a/tools/chronology");
+    expect(document.activeElement).toBe(card);
     await click("返回原位置");
     await act(async () => { await settle(); });
     expect(host.querySelector("[data-route]")?.textContent).toBe(origin);

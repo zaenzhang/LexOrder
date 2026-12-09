@@ -34,11 +34,12 @@ import "./fact-chronology.css";
 const factColumns: Array<{ column: FactSortColumn | null; label: "date" | "event" | "source" | "review" }> = [
   { column: "date", label: "date" }, { column: "title", label: "event" }, { column: null, label: "source" }, { column: "status", label: "review" },
 ];
-export function TauriChronology({ scope, view, active, busy, extracting, notice, error, ocrLabel,
+export function TauriChronology({ scope, view, active, busy, extracting, notice, error, ocrLabel, eventScope, title, initialLanding, initialEventId,
   onRefresh, onExtract, onStop, onReview, onCreate, onStructure, onExport, onOpenExport, onOpenFile,
 }: {
   scope: ChronologyScope; view: ChronologyView; active: boolean; busy: boolean; extracting: boolean;
   notice: string | null; error: string | null; ocrLabel?: string;
+  eventScope?: ReadonlySet<string>; title?: string; initialLanding?: "review" | "undated" | "outside" | "key"; initialEventId?: string;
   onRefresh(): void; onExtract(paths: string[]): Promise<void>; onStop(): void;
   onReview(eventId: string, input: ChronologyReviewInput): Promise<ChronologyView>;
   onCreate(input: ChronologyCreateInput): Promise<ChronologyView>;
@@ -48,9 +49,9 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
   onOpenFile(entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string): void;
 }) {
   const { t } = useWorkbenchLanguage(), terms = chronologyTerms(chronologyLocale());
-  const [tab, setTab] = useState("timeline"), [filters, setFilters] = useState(emptyFactFilters);
+  const [tab, setTab] = useState(initialLanding === "review" ? "review" : "timeline"), [filters, setFilters] = useState(() => ({ ...emptyFactFilters, undated: initialLanding === "undated", key: initialLanding === "key" }));
   const [sort, setSort] = useState<FactSort>({ column: "date", direction: "ascending" });
-  const [factId, setFactId] = useState<string>(), [timelineSelection, setTimelineSelection] = useState<string>();
+  const [factId, setFactId] = useState<string | undefined>(initialEventId), [timelineSelection, setTimelineSelection] = useState<string>();
   const [cluster, setCluster] = useState<FactEvent[]>(), clusterOpener = useRef<HTMLElement | null>(null);
   const [dialog, setDialog] = useState<"extract" | "create" | "organize" | null>(null);
   const [paths, setPaths] = useState<string[]>([]), [picker, setPicker] = useState(false);
@@ -59,7 +60,7 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
   const [drafts, setDrafts] = useState<Record<string, EventDraft>>({});
   const opener = useRef<HTMLElement | null>(null), search = useRef<HTMLInputElement | null>(null), outputId = useId();
   const record = view.record, sourceHashes = new Map(view.sources.map(source => [source.path, source.currentSha256]));
-  const records = record.events.filter(event => showOriginals || !chronologyDetails(event).replacementIds.length);
+  const records = record.events.filter(event => (showOriginals || !chronologyDetails(event).replacementIds.length) && (!eventScope || eventScope.has(event.id)));
   const events = records.map(event => toFactEvent(event, sourceHashes)), factIndex = new Map(record.events.map(event => [event.id, event]));
   const names = new Map(events.flatMap(event => event.sources.map(source => [source.docId, source.docId] satisfies [string, string])));
   const visible = filterFactEvents(events, filters, sort, { documentLabel: id => names.get(id), typeLabel: eventTypeName });
@@ -83,7 +84,7 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
   });
   const selectRelated = (id: string) => { if (!records.some(event => event.id === id)) setShowOriginals(true); setFactId(id); };
   return <UnderstudySurface className="lw-tauri-chronology gallery-palette fact-demo-theme flex min-w-0 flex-col gap-5">
-    <PageHeader className="gallery-workbench-heading" title={t("Case chronology", "本案时间线", "Sachverhaltschronologie")}
+    <PageHeader className="gallery-workbench-heading" title={title ?? t("Case chronology", "本案时间线", "Sachverhaltschronologie")}
       meta={<span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <span>{t(`${events.length} events`, `${events.length} 条事件`, `${events.length} Ereignisse`)}</span>
         <Button variant="outline" size="xs" onClick={() => setTab("docs")}><FileText />{t(`${names.size} linked documents`, `${names.size} 份关联原件`, `${names.size} verknüpfte Dokumente`)}</Button>

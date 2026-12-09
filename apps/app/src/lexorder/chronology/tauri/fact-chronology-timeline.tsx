@@ -315,7 +315,8 @@ export function ChronologyTimeline({
     const chart = plot.current
     if (!node || !chart) return
     const measure = () => {
-      setWidth(Math.max(1, node.clientWidth))
+      if (!node.isConnected || node.clientWidth === 0) return
+      setWidth(node.clientWidth)
       setPlotInset(chart.offsetWidth - chart.clientWidth)
     }
     measure()

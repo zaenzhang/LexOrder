@@ -404,8 +404,7 @@ export function SessionPage(props: SessionPageProps) {
   const [wikiPickerPane, setWikiPickerPane] = useState<string | null>(null);
   const hasMainView = Boolean(props.mainView || props.projectsPage || props.projectPage);
   const routedCaseTool = caseToolWorkspaceFromPath(location.pathname);
-  const toolWorkspaceActive = Boolean(routedCaseTool);
-  const materialWorkspace = toolWorkspaceActive || props.projectPage === "reviews";
+  const materialWorkspace = props.projectPage === "tools" || props.projectPage === "reviews";
   const { config: shellConfig } = useShellConfig();
   const queryClient = useQueryClient();
   const sidebarOpen = useUiStateStore((state) => state.sidebarOpen);
@@ -1295,7 +1294,7 @@ export function SessionPage(props: SessionPageProps) {
     onDelete={props.onDeleteSession ? id => { setSessionActionId(id); setDeleteOpen(true); } : undefined}
     onArchive={props.onArchiveSession}
   /> : view === "tools" ? props.legalworkServerClient && props.runtimeWorkspaceId ? <CaseToolsPage
-    key={props.selectedWorkspaceId} client={props.legalworkServerClient} workspaceId={props.runtimeWorkspaceId} projectId={props.selectedWorkspaceId} active={active} onAskSmsAssistant={props.onAskSmsAssistant}
+    key={props.selectedWorkspaceId} client={props.legalworkServerClient} workspaceId={props.runtimeWorkspaceId} projectId={props.selectedWorkspaceId} projectName={props.selectedWorkspaceDisplay.displayName || props.selectedWorkspaceDisplay.name} active={active} onAskSmsAssistant={props.onAskSmsAssistant}
   /> : <p className="p-6">{t("projects.connecting")}</p> : view === "calendar" ? props.projectCalendarView : view === "tasks" ? renderProjectTasks(false, inWorkspace) : view === "home" ? (
     props.legalworkServerClient && props.runtimeWorkspaceId ? <ProjectHome
       key={props.selectedWorkspaceId}

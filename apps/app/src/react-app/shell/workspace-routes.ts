@@ -100,12 +100,18 @@ export function caseToolWorkspaceFromPath(pathname: string): CaseToolWorkspace |
 
 export function workspaceCaseToolRoute(workspaceId: string, tool: CaseToolWorkspace, context: {
   sessionId?: string; reportId?: string; document?: { path: string; expectedSha256?: string }; smsId?: string; candidateId?: string;
+  chronologyViewId?: string; chronologyShow?: "review" | "undated" | "outside" | "key"; chronologyEventId?: string;
 } = {}) {
   const search = new URLSearchParams();
   if (context.sessionId) search.set("session", context.sessionId);
   if (context.reportId) search.set("report", context.reportId);
   if (context.smsId) search.set("sms", context.smsId);
   if (context.candidateId) search.set("candidate", context.candidateId);
+  if (tool === "chronology" && context.chronologyViewId) {
+    search.set("timeline", context.chronologyViewId);
+    if (context.chronologyShow) search.set("show", context.chronologyShow);
+    if (context.chronologyEventId) search.set("event", context.chronologyEventId);
+  }
   if (context.document) {
     search.set("file", context.document.path);
     if (context.document.expectedSha256) search.set("sha256", context.document.expectedSha256);
