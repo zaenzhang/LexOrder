@@ -270,7 +270,7 @@ export async function calculateCnDeadline(input: CnDeadlineInput, store: Calcula
   const steps: DeadlineStep[] = [
     { label: "确认触发事实", date: triggerDate, note: rule.trigger },
     ...(options?.serviceMethod === "electronic" && options.electronicServiceConfirmed
-      ? [{ label: "电子送达生效日", date: triggerDate, note: "使用调用方按适用规定或送达凭证确认的日期" }] : []),
+      ? [{ label: "电子送达生效日", date: triggerDate, note: "使用你按适用规定或送达凭证确认的日期" }] : []),
     ...(arbitration ? [{ label: "依裁决作出日选择规则版本", date: validityDate, note: `选用「${rule.name}」` }] : []),
     ...period.steps,
     ...warnings.filter(warning => !period.steps.some(step => step.note === warning || step.label === warning)).map(note => ({ label: "需人工核对", note })),

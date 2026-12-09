@@ -112,8 +112,13 @@ export function assertSmsDeadlineFacts(snapshot: DeadlineMatterSnapshot, ruleId:
   const name = snapshot.serviceRecord?.documentName ?? "";
   const judgment = /^民事(?:一审)?判决书$/u.test(name) || (civilCase || /民事/.test(instance)) && name === "判决书";
   const complaint = /^(?:民事)?起诉状副本$/u.test(name) && (civilCase || name.startsWith("民事"));
-  if (!firstInstance || !(ruleId === "civil-judgment-appeal-15d" && judgment || ruleId === "civil-defense-15d" && complaint)) {
-    throw new ApiError(422, "lexorder_deadline_sms_facts", "请结合本案文书、审级及送达事实核对适用规则，再重新计算短信期限。");
+  const missingFacts = [
+    ...(firstInstance ? [] : ["案件信息中的审级须为民事一审，或案号为“民初”案号"]),
+    ...(ruleId === "civil-judgment-appeal-15d" && judgment || ruleId === "civil-defense-15d" && complaint ? []
+      : [`送达文书须为起诉状副本或民事一审判决书，本条送达记录为“${name || "未填写"}”`]),
+  ];
+  if (missingFacts.length) {
+    throw new ApiError(422, "lexorder_deadline_sms_facts", `短信期限暂时无法自动计算：${missingFacts.join("；")}。请在案件信息或送达记录中更正后重新计算。`, { missingFacts });
   }
 }
 

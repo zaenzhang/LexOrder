@@ -207,7 +207,8 @@ async function calculateDeliveryCandidate(
   } }, await calendarStore(config), { serviceRecordId, sms: true }); }
   catch (error) {
     if (!(error instanceof ApiError) || error.status !== 422) throw error;
-    return { ...basedDraft, notes: [...notes, error.message] };
+    // The preface describes a finished calculation; on a refusal only the reason is shown.
+    return { ...basedDraft, notes: [error.message] };
   }
   if (result.status !== "calculated") return { ...basedDraft, notes: [...notes, result.message, ...result.missingFacts] };
   const provenance = { basis: result.receipt.trace, sourceLinks: result.receipt.sources, notes: [...notes, ...result.warnings] };
