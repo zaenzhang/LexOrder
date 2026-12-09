@@ -40,6 +40,7 @@ const de = {
   "lexorder.missing_forum.message": "This matter has no forum yet",
   "lexorder.missing_forum.apply": "Set to {region}",
   "lexorder.missing_forum.failed": "Could not set the forum. Try again.",
+  "lexorder.practice_region_notice": "Your practice region is now {region}; this matter still follows {forum}.",
   "lexorder.jurisdiction_profile.description": "Practice region {region}. Switching takes effect at once. Items of other regions are only hidden, not deleted, and return when you switch back. Existing matters keep their own forum.",
   "lexorder.jurisdiction_profile.enabled": "Enabled for this region",
   "lexorder.jurisdiction_profile.hidden": "Hidden (from other regions)",
