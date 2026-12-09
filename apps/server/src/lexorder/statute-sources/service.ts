@@ -12,9 +12,10 @@ import type { ServerConfig } from "../../types.js";
 import { readJson, writeJson } from "../json-store.js";
 import { lexorderSettingsPath } from "../settings-path.js";
 import { statuteIndex, statuteFile } from "../statute-schema.js";
-import { tarMarkdown, zipMarkdown, type MarkdownEntry } from "./archive.js";
+import { tarMarkdown, zipMarkdown, type ArchiveSelect, type MarkdownEntry } from "./archive.js";
 import { mergeStatuteParts, NotArticleStructuredError, parseStatuteMarkdown, type ParsedStatute } from "./markdown.js";
-import { lawrefbookSource, sourceMarkdownPath } from "./registry.js";
+import { lawrefbookSource, prebuiltPath, sourceMarkdownPath, type StatuteSource } from "./registry.js";
+import { installPrebuiltCases } from "../case-library/install.js";
 
 const execFileAsync = promisify(execFile);
 const httpUrl = z.url({ protocol: /^https?$/ });
@@ -31,42 +32,52 @@ const sourceStatusSchema = z.object({
   failures: z.array(z.object({ path: z.string(), reason: z.string() })),
   skipped: z.array(z.object({ path: z.string(), reason: z.string() })).default([]),
   hasLibrary: z.boolean(), error: z.string().nullable(),
+  /** Data version from a prebuilt manifest, such as manifest.version. */
+  version: z.string().nullable().default(null),
+  importedCases: z.int().nonnegative().default(0),
 });
 export type StatuteSourceStatus = z.infer<typeof sourceStatusSchema>;
-type State = { status: StatuteSourceStatus; controller?: AbortController; completion?: Promise<void> };
+/** statutes and cases of one source install and report separately, with the same download machinery. */
+export type SourceKind = "statutes" | "cases";
+type State = { status: StatuteSourceStatus; source: StatuteSource; kind: SourceKind; controller?: AbortController; completion?: Promise<void> };
 type Config = Pick<ServerConfig, "configPath">;
 export type LocalStatuteUpload = { name: string; bytes: Uint8Array };
 
 const states = new Map<string, Promise<State>>();
-const sourcePath = (config: Config) => lexorderSettingsPath(config, `statutes/${lawrefbookSource.id}`);
-const statusPath = (config: Config) => lexorderSettingsPath(config, `statute-sources/${lawrefbookSource.id}.json`);
+export const installedSourcePath = (config: Config, source: StatuteSource, kind: SourceKind = "statutes") =>
+  lexorderSettingsPath(config, `${kind}/${source.id}`);
+const sourcePath = (config: Config, state: Pick<State, "source" | "kind">) => installedSourcePath(config, state.source, state.kind);
+const statusPath = (config: Config, state: Pick<State, "source" | "kind">) =>
+  lexorderSettingsPath(config, `${state.kind === "cases" ? "case" : "statute"}-sources/${state.source.id}.json`);
 
-function emptyStatus(downloadUrl = lawrefbookSource.downloadUrl): StatuteSourceStatus {
-  return { sourceId: lawrefbookSource.id, downloadUrl, phase: "idle", processed: 0, total: 0,
+function emptyStatus(source: StatuteSource, downloadUrl = source.downloadUrl): StatuteSourceStatus {
+  return { sourceId: source.id, downloadUrl, phase: "idle", processed: 0, total: 0,
     downloadedBytes: 0, totalBytes: null, importedStatutes: 0, importedArticles: 0,
-    commit: null, importedAt: null, failures: [], skipped: [], hasLibrary: false, error: null };
+    commit: null, importedAt: null, failures: [], skipped: [], hasLibrary: false, error: null, version: null, importedCases: 0 };
 }
 
-async function stateFor(config: Config): Promise<State> {
-  const key = statusPath(config);
+async function stateFor(config: Config, source: StatuteSource, kind: SourceKind): Promise<State> {
+  const key = statusPath(config, { source, kind });
   const existing = states.get(key);
   if (existing) return existing;
   const loading = (async (): Promise<State> => {
     const saved = sourceStatusSchema.safeParse(await readJson(key));
-    const status = saved.success ? saved.data : emptyStatus();
-    const installed = sourceStatusSchema.safeParse(await readJson(join(sourcePath(config), "source.json")));
+    const status = saved.success ? saved.data : emptyStatus(source);
+    const installed = sourceStatusSchema.safeParse(await readJson(join(sourcePath(config, { source, kind }), "source.json")));
     status.hasLibrary = installed.success;
     if (installed.success && status.phase !== "idle") {
       status.importedStatutes = installed.data.importedStatutes;
       status.importedArticles = installed.data.importedArticles;
       status.importedAt = installed.data.importedAt;
       status.commit = installed.data.commit;
+      status.version = installed.data.version;
+      status.importedCases = installed.data.importedCases;
     }
     if (status.phase === "downloading" || status.phase === "importing") {
       status.phase = "error";
       status.error = "The previous import was interrupted. Start the download or local import again.";
     }
-    return { status };
+    return { status, source, kind };
   })();
   states.set(key, loading);
   try { return await loading; }
@@ -74,20 +85,24 @@ async function stateFor(config: Config): Promise<State> {
 }
 
 async function persist(config: Config, state: State): Promise<void> {
-  await writeJson(statusPath(config), state.status);
+  await writeJson(statusPath(config, state), state.status);
 }
 
-export async function getStatuteSourceStatus(config: Config): Promise<StatuteSourceStatus> {
-  return (await stateFor(config)).status;
+export async function getStatuteSourceStatus(
+  config: Config, source = lawrefbookSource, kind: SourceKind = "statutes",
+): Promise<StatuteSourceStatus> {
+  return (await stateFor(config, source, kind)).status;
 }
 
 async function restoreInstalled(config: Config, state: State): Promise<void> {
-  const installed = sourceStatusSchema.safeParse(await readJson(join(sourcePath(config), "source.json")));
+  const installed = sourceStatusSchema.safeParse(await readJson(join(sourcePath(config, state), "source.json")));
   state.status.hasLibrary = installed.success;
   state.status.importedStatutes = installed.success ? installed.data.importedStatutes : 0;
   state.status.importedArticles = installed.success ? installed.data.importedArticles : 0;
   state.status.importedAt = installed.success ? installed.data.importedAt : null;
   state.status.commit = installed.success ? installed.data.commit : null;
+  state.status.version = installed.success ? installed.data.version : null;
+  state.status.importedCases = installed.success ? installed.data.importedCases : 0;
 }
 
 /** All generated paths stay under the server's own import/data folders. */
@@ -97,10 +112,10 @@ async function removeOwnedTree(path: string, parent: string): Promise<void> {
   await rm(target, { recursive: true, force: true });
 }
 
-async function install(config: Config, stage: string): Promise<void> {
-  const target = sourcePath(config), parent = dirname(target);
+async function install(config: Config, state: State, stage: string): Promise<void> {
+  const target = sourcePath(config, state), parent = dirname(target);
   const backupRoot = lexorderSettingsPath(config, "statute-source-imports");
-  const backup = join(backupRoot, `${lawrefbookSource.id}-${randomUUID()}.previous`);
+  const backup = join(backupRoot, `${state.kind}-${state.source.id}-${randomUUID()}.previous`);
   await mkdir(parent, { recursive: true });
   await mkdir(backupRoot, { recursive: true });
   const exists = await stat(target).then(() => true, error => {
@@ -149,17 +164,17 @@ async function* readFolderEntries(entries: { path: string; absolute: string }[],
   }
 }
 
-async function pinnedDownload(url: string, signal: AbortSignal): Promise<{ url: string; commit: string | null }> {
+async function pinnedDownload(source: StatuteSource, url: string, signal: AbortSignal): Promise<{ url: string; commit: string | null }> {
   const embedded = /\/([a-f0-9]{40,64})(?:[/?#]|$)/iu.exec(url)?.[1];
   if (embedded) return { url, commit: embedded.toLowerCase() };
-  if (url !== lawrefbookSource.downloadUrl) return { url, commit: null };
+  if (url !== source.downloadUrl) return { url, commit: null };
   try {
-    const response = await fetch(`${lawrefbookSource.repositoryApi}/commits/${lawrefbookSource.branch}`, {
+    const response = await fetch(`${source.repositoryApi}/commits/${source.branch}`, {
       signal, headers: { Accept: "application/vnd.github+json", "User-Agent": "Lexorder" },
     });
     if (response.ok) {
       const data = z.object({ sha: z.string().regex(/^[a-f0-9]{40,64}$/iu) }).parse(await response.json());
-      return { url: `https://codeload.github.com/LawRefBook/Laws/tar.gz/${data.sha}`, commit: data.sha };
+      return { url: `${source.repository.replace("https://github.com/", "https://codeload.github.com/")}/tar.gz/${data.sha}`, commit: data.sha };
     }
   } catch (error) { if (signal.aborted) throw error; }
   // The codeload archive itself also supplies its commit in a PAX header.
@@ -167,7 +182,7 @@ async function pinnedDownload(url: string, signal: AbortSignal): Promise<{ url: 
 }
 
 async function downloadArchive(url: string, destination: string, state: State, signal: AbortSignal): Promise<string | null> {
-  const pinned = await pinnedDownload(url, signal);
+  const pinned = await pinnedDownload(state.source, url, signal);
   const response = await fetch(pinned.url, { signal });
   if (!response.ok || !response.body) throw new Error(`Statute download failed (HTTP ${response.status})`);
   const size = Number(response.headers.get("content-length"));
@@ -251,12 +266,87 @@ async function convertEntries(
     importedArticles: converted.reduce((sum, statute) => sum + statute.articles.length, 0),
     importedAt: new Date().toISOString(), hasLibrary: true, phase: "ready" });
   await writeJson(join(stage, "index.json"), statuteIndex.parse({
-    schemaVersion: 1, jurisdiction: lawrefbookSource.jurisdiction, statutes: indexEntries,
+    schemaVersion: 1, jurisdiction: state.source.jurisdiction, statutes: indexEntries,
   }));
   await writeJson(join(stage, "source.json"), installed);
   signal.throwIfAborted();
-  await install(config, stage);
+  await install(config, state, stage);
   state.status = installed;
+}
+
+const reportList = z.array(z.union([z.string(), z.object({ path: z.string(), reason: z.string().optional() })]))
+  .transform(items => items.map(item => typeof item === "string" ? { path: item, reason: "" } : { path: item.path, reason: item.reason ?? "" }));
+const importReport = z.object({ sourceCommit: z.string().nullable().optional(), skipped: reportList.default([]), failures: reportList.default([]) });
+export const prebuiltManifest = z.object({ version: z.string().min(1) });
+const safeName = /^[^\\/:*?"<>|]+\.json$/u;
+
+/** Prebuilt files are already in the app's format: validate each against the schema, then install as-is. */
+async function installPrebuiltStatutes(
+  config: Config, state: State, stage: string, entries: AsyncIterable<MarkdownEntry> | Iterable<MarkdownEntry>, signal: AbortSignal,
+): Promise<void> {
+  let indexText: string | undefined, reportText: string | undefined, manifestText: string | undefined;
+  const written = new Set<string>();
+  for await (const entry of entries) {
+    signal.throwIfAborted();
+    state.status.processed += 1;
+    const name = entry.path.slice("statutes/".length);
+    if (entry.path === "manifest.json") manifestText = entry.text;
+    else if (name === "index.json") indexText = entry.text;
+    else if (name === "import-report.json") reportText = entry.text;
+    else if (entry.path.startsWith("statutes/") && safeName.test(name)) {
+      await writeFile(join(stage, name), entry.text);
+      written.add(name);
+    }
+  }
+  if (!indexText) throw new Error("The download has no statutes/index.json");
+  const index = statuteIndex.parse(JSON.parse(indexText));
+  const report = reportText ? importReport.parse(JSON.parse(reportText)) : { skipped: [], failures: [] };
+  state.status.skipped.push(...report.skipped);
+  state.status.failures.push(...report.failures);
+  const statutes: typeof index.statutes = [];
+  for (const entry of index.statutes) {
+    signal.throwIfAborted();
+    try {
+      if (!written.has(entry.file)) throw new Error("File missing from the download");
+      const file = statuteFile.parse(JSON.parse(await readFile(join(stage, entry.file), "utf8")));
+      if (file.id !== entry.id || file.versionId !== entry.versionId || file.articles.length !== entry.articleCount) {
+        throw new Error("File does not match its index entry");
+      }
+      statutes.push(entry);
+    } catch (error) {
+      state.status.failures.push({ path: `statutes/${entry.file}`, reason: error instanceof Error ? error.message : String(error) });
+    }
+  }
+  if (!statutes.length) throw new Error("No statute articles could be imported from this source");
+  await writeJson(join(stage, "index.json"), statuteIndex.parse({ ...index, statutes }));
+  const version = manifestText ? prebuiltManifest.safeParse(JSON.parse(manifestText)).data?.version ?? null : null;
+  const installed = sourceStatusSchema.parse({ ...state.status, importedStatutes: statutes.length,
+    importedArticles: statutes.reduce((sum, statute) => sum + statute.articleCount, 0), version,
+    importedAt: new Date().toISOString(), hasLibrary: true, phase: "ready" });
+  await writeJson(join(stage, "source.json"), installed);
+  signal.throwIfAborted();
+  await install(config, state, stage);
+  state.status = installed;
+}
+
+function archiveSelect(state: State): ArchiveSelect {
+  if (state.kind === "cases") return name => prebuiltPath("cases", name);
+  return state.source.format === "prebuilt-json" ? name => prebuiltPath("statutes", name) : name => sourceMarkdownPath(name);
+}
+
+async function convert(
+  config: Config, state: State, stage: string, entries: AsyncIterable<MarkdownEntry> | Iterable<MarkdownEntry>, signal: AbortSignal,
+): Promise<void> {
+  if (state.kind === "cases") {
+    const result = await installPrebuiltCases(stage, entries, signal, () => { state.status.processed += 1; });
+    const installed = sourceStatusSchema.parse({ ...state.status, importedCases: result.count, version: result.version,
+      importedAt: new Date().toISOString(), hasLibrary: true, phase: "ready" });
+    await writeJson(join(stage, "source.json"), installed);
+    signal.throwIfAborted();
+    await install(config, state, stage);
+    state.status = installed;
+  } else if (state.source.format === "prebuilt-json") await installPrebuiltStatutes(config, state, stage, entries, signal);
+  else await convertEntries(config, state, stage, entries, signal);
 }
 
 async function runImport(
@@ -272,7 +362,7 @@ async function runImport(
     state.status.total = prepared.total;
     state.status.phase = "importing";
     await persist(config, state);
-    await convertEntries(config, state, stage, prepared.entries, signal);
+    await convert(config, state, stage, prepared.entries, signal);
   } catch (error) {
     await restoreInstalled(config, state);
     state.status.phase = signal.aborted ? "cancelled" : "error";
@@ -284,8 +374,10 @@ async function runImport(
   }
 }
 
-async function begin(config: Config, phase: "downloading" | "importing", downloadUrl?: string): Promise<{ state: State; started: boolean }> {
-  const state = await stateFor(config);
+async function begin(
+  config: Config, source: StatuteSource, kind: SourceKind, phase: "downloading" | "importing", downloadUrl?: string,
+): Promise<{ state: State; started: boolean }> {
+  const state = await stateFor(config, source, kind);
   if (state.controller) return { state, started: false };
   state.status = { ...state.status, phase, processed: 0, total: 0, downloadedBytes: 0, totalBytes: null,
     failures: [], skipped: [], error: null, downloadUrl: downloadUrl ?? state.status.downloadUrl };
@@ -295,8 +387,10 @@ async function begin(config: Config, phase: "downloading" | "importing", downloa
   return { state, started: true };
 }
 
-export async function startStatuteSourceDownload(config: Config, input: z.infer<typeof StatuteDownloadInputSchema>): Promise<StatuteSourceStatus> {
-  const { state, started } = await begin(config, "downloading", input.downloadUrl);
+export async function startStatuteSourceDownload(
+  config: Config, input: z.infer<typeof StatuteDownloadInputSchema>, source = lawrefbookSource, kind: SourceKind = "statutes",
+): Promise<StatuteSourceStatus> {
+  const { state, started } = await begin(config, source, kind, "downloading", input.downloadUrl);
   const controller = state.controller;
   if (!started || !controller) return state.status;
   state.completion = runImport(config, state, controller.signal, async temporary => {
@@ -304,8 +398,9 @@ export async function startStatuteSourceDownload(config: Config, input: z.infer<
     state.status.commit = await downloadArchive(state.status.downloadUrl, archive, state, controller.signal);
     let total = 0;
     const onCommit = (commit: string) => { state.status.commit = commit; };
-    for await (const _entry of tarMarkdown(archive, controller.signal, false, onCommit)) total += 1;
-    return { entries: tarMarkdown(archive, controller.signal, true, onCommit), total };
+    const select = archiveSelect(state);
+    for await (const _entry of tarMarkdown(archive, controller.signal, false, onCommit, select)) total += 1;
+    return { entries: tarMarkdown(archive, controller.signal, true, onCommit, select), total };
   }).catch(error => {
     state.status.phase = "error";
     state.status.error = error instanceof Error ? error.message : String(error);
@@ -315,20 +410,30 @@ export async function startStatuteSourceDownload(config: Config, input: z.infer<
 
 export async function importStatuteSource(
   config: Config, input: z.infer<typeof StatuteImportInputSchema> | { files: LocalStatuteUpload[] },
+  source = lawrefbookSource, kind: SourceKind = "statutes",
 ): Promise<StatuteSourceStatus> {
-  const { state, started } = await begin(config, "importing");
+  const { state, started } = await begin(config, source, kind, "importing");
   const controller = state.controller;
   if (!started || !controller) return state.status;
   state.completion = runImport(config, state, controller.signal, async temporary => {
     state.status.commit = null;
     const onCommit = (commit: string) => { state.status.commit = commit; };
+    const select = archiveSelect(state);
     if ("files" in input) {
       const zip = input.files.length === 1 && /\.zip$/iu.test(input.files[0].name) ? input.files[0] : undefined;
       if (zip) {
         const archive = join(temporary, "source.zip");
         await writeFile(archive, zip.bytes);
-        const entries = await zipMarkdown(archive, controller.signal, onCommit);
+        const entries = await zipMarkdown(archive, controller.signal, onCommit, select);
         return { entries, total: entries.length };
+      }
+      const tar = input.files.length === 1 && /\.(?:tar\.gz|tgz)$/iu.test(input.files[0].name) ? input.files[0] : undefined;
+      if (tar) {
+        const archive = join(temporary, "source.tar.gz");
+        await writeFile(archive, tar.bytes);
+        let total = 0;
+        for await (const _entry of tarMarkdown(archive, controller.signal, false, onCommit, select)) total += 1;
+        return { entries: tarMarkdown(archive, controller.signal, true, onCommit, select), total };
       }
       const entries = input.files.flatMap(file => {
         const path = sourceMarkdownPath(file.name);
@@ -340,11 +445,12 @@ export async function importStatuteSource(
     const info = await stat(localPath);
     if (info.isDirectory()) {
       state.status.commit = await commitForFolder(localPath);
+      if (state.kind === "cases" || source.format === "prebuilt-json") throw new ApiError(400, "lexorder_statute_import", "Choose the downloaded ZIP or tar.gz archive");
       const entries = await folderEntries(localPath, controller.signal);
       return { entries: readFolderEntries(entries, controller.signal), total: entries.length };
     }
     if (!info.isFile() || !/\.zip$/iu.test(localPath)) throw new ApiError(400, "lexorder_statute_import", "Choose a ZIP archive or a source folder");
-    const entries = await zipMarkdown(localPath, controller.signal, onCommit);
+    const entries = await zipMarkdown(localPath, controller.signal, onCommit, select);
     return { entries, total: entries.length };
   }).catch(error => {
     state.status.phase = "error";
@@ -353,19 +459,19 @@ export async function importStatuteSource(
   return state.status;
 }
 
-export async function cancelStatuteSource(config: Config): Promise<StatuteSourceStatus> {
-  const state = await stateFor(config);
+export async function cancelStatuteSource(config: Config, source = lawrefbookSource, kind: SourceKind = "statutes"): Promise<StatuteSourceStatus> {
+  const state = await stateFor(config, source, kind);
   state.controller?.abort();
   await state.completion;
   return state.status;
 }
 
-export async function deleteStatuteSource(config: Config): Promise<StatuteSourceStatus> {
-  const state = await stateFor(config);
+export async function deleteStatuteSource(config: Config, source = lawrefbookSource, kind: SourceKind = "statutes"): Promise<StatuteSourceStatus> {
+  const state = await stateFor(config, source, kind);
   state.controller?.abort();
   await state.completion;
-  await removeOwnedTree(sourcePath(config), lexorderSettingsPath(config, "statutes"));
-  state.status = emptyStatus(state.status.downloadUrl);
+  await removeOwnedTree(sourcePath(config, state), lexorderSettingsPath(config, kind));
+  state.status = emptyStatus(source, state.status.downloadUrl);
   await persist(config, state);
   return state.status;
 }

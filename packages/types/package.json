@@ -13,6 +13,7 @@
     "./lexorder-resource-catalog": "./src/lexorder-resource-catalog.ts",
     "./lexorder-statute-sources": "./src/lexorder-statute-sources.ts",
     "./lexorder-jurisdiction-profile": "./src/lexorder-jurisdiction-profile.ts",
+    "./lexorder-case-library": "./src/lexorder-case-library.ts",
     "./lexorder-org-defaults": "./src/lexorder-org-defaults.ts",
     ".": {
       "types": "./src/index.ts",
