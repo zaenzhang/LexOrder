@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { t } from "@/i18n";
 import { onSyncPoke, useSyncEventsLive } from "@/react-app/kernel/sync-events";
 import { claimEvidenceQueryKey, getClaimEvidence, putClaimEvidence } from "./claim-evidence-client";
 
@@ -22,7 +23,7 @@ export type ClaimEvidencePanelProps = {
   active?: boolean;
   /** Pass the saved catalog revision, not the revision of an unsaved evidence editor. */
   evidenceRevision?: number;
-  onOpenFile?: (entry: LegalworkWorkspaceDirectoryEntry) => void;
+  onOpenFile?: (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => void;
 };
 type EditorState = {
   base: ClaimEvidenceView;
@@ -119,8 +120,11 @@ function RelationFields({ row, claims, evidence, busy, showClaim, change, remove
     </div>
     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--lw-text-secondary)]">
       <span>{formatClaimEvidenceLocator(locator)}</span>
-      {onOpenFile && sourcePath && <Button type="button" variant="ghost" size="xs" disabled={busy} onClick={() => onOpenFile({ kind: "file", name: sourcePath.split("/").at(-1) ?? sourcePath, path: sourcePath })}><FileText />打开原件</Button>}
+      {onOpenFile && sourcePath && <Button id={`claim-evidence-source-${relation.id}`} type="button" variant="ghost" size="xs" disabled={busy || !relation.evidenceSnapshot.sha256}
+        onClick={() => { const sha256 = relation.evidenceSnapshot.sha256; if (sha256) onOpenFile({ kind: "file", name: sourcePath.split("/").at(-1) ?? sourcePath, path: sourcePath,
+          sourceLocator: { expectedSha256: sha256, page: locator.pageStart, locationNote: locator.paragraph } }, `claim-evidence-source-${relation.id}`); }}><FileText />{t("lexorder.evidence.open_source")}</Button>}
     </div>
+    {!relation.evidenceSnapshot.sha256 && <p role="status" className="text-xs text-muted-foreground">{t("lexorder.source.unverified_version")}</p>}
     {row.evidenceStatus === "removed" && <p role="status" className="text-xs text-[var(--lw-text-secondary)]">此证据已移出目录；历史关系和原件位置仍保留，可重新选择证据或移除关系。</p>}
     {row.evidenceStatus === "replaced" && <p role="status" className="break-all text-xs text-[var(--lw-text-secondary)]">此证据的文件路径已变化，关系仍指向 {sourcePath}。请核对原件页或段；若需改用新文件，移除此关系后重新挂接。</p>}
   </fieldset>;

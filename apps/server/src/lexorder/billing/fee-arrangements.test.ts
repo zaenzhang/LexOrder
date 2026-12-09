@@ -43,7 +43,7 @@ function assessment(arrangementId: string, expectedRevision: number, overrides: 
 test("P8: reading a new matter returns empty billing without creating metadata", async () => {
   const root = await matter();
   expect(await readBillingState(root)).toEqual({
-    version: 1, revision: 0, arrangements: [], receivables: [], fapiao: [], payments: [],
+    version: 1, revision: 0, arrangements: [], arrangementHistory: [], terminations: [], credits: [], receivables: [], fapiao: [], payments: [],
   });
   expect(await readdir(root)).toEqual([]);
 });

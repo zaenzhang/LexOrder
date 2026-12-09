@@ -12,6 +12,7 @@ import { isMissingFile, projectLexorderPath, readJson, writeJson } from "../json
 import { readMatterFacts } from "../matter/store.js";
 import { jurisdictionProvider } from "../jurisdiction-provider.js";
 import { JurisdictionResourceSnapshotSchema } from "../resource-catalog-schema.js";
+import { assertEvidenceCatalogIdentity } from "../evidence/bundle-map.js";
 import { applyDocxStyle, DEFAULT_DOCX_STYLE_ID, documentResourceId } from "./apply-style.js";
 import { getMissingRequiredFields, renderDocxTemplate, type DraftValues } from "./render.js";
 import { listDocumentTemplateResources, loadStyle, loadTemplate, type DraftTemplate } from "./resources.js";
@@ -36,9 +37,11 @@ export const documentDraftSchema = z.strictObject({
 
 export const documentRestyleSchema = z.strictObject({
   sourcePath: z.string().trim().min(1).max(4096),
+  expectedSha256: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   resourceVersion,
   styleVersion: contentVersion,
   styleId,
+  evidenceCatalogExportId: z.string().min(1).max(200).regex(/^[A-Za-z0-9][A-Za-z0-9._-]*$/u).optional(),
 });
 
 type MatterFacts = Awaited<ReturnType<typeof readMatterFacts>>;
@@ -266,7 +269,7 @@ export async function generateDocumentDraft(workspace: WorkspaceRoots, request: 
 }
 
 export async function restyleDocument(workspace: WorkspaceRoots, request: unknown): Promise<DocumentResult> {
-  const { sourcePath, styleId: selectedStyle, resourceVersion, styleVersion } = documentRestyleSchema.parse(request);
+  const { sourcePath, expectedSha256, styleId: selectedStyle, resourceVersion, styleVersion, evidenceCatalogExportId } = documentRestyleSchema.parse(request);
   if (extname(sourcePath).toLowerCase() !== ".docx") {
     throw new ApiError(400, "lexorder_docx_type", "请选择扩展名为 .docx 的文书。");
   }
@@ -275,10 +278,12 @@ export async function restyleDocument(workspace: WorkspaceRoots, request: unknow
   const [original, style] = await Promise.all([readDocx(source.path), loadStyle(jurisdictionProvider.resourcePath(scope, "styles"), selectedStyle)]);
   requireVersion(styleVersion, style.version);
   if (!original) throw new ApiError(404, "lexorder_docx_missing", "在案件文件夹中找不到这份文书。");
+  if (expectedSha256 !== undefined && sha256(original) !== expectedSha256) throw new ApiError(409, "source_changed", "The source version changed. No styled copy was created.");
+  if (evidenceCatalogExportId !== undefined) await assertEvidenceCatalogIdentity(workspace, evidenceCatalogExportId, source.path);
 
   let styled: Awaited<ReturnType<typeof applyDocxStyle>>;
   try {
-    styled = await applyDocxStyle(original, style);
+    styled = await applyDocxStyle(original, style, { keepTableRowsTogether: evidenceCatalogExportId !== undefined });
   } catch {
     throw new ApiError(422, "lexorder_docx_unreadable", "无法读取这份 DOCX，请先用 Word 或 WPS 将它另存为 DOCX 后重试。");
   }

@@ -29,16 +29,16 @@ Use this map when you know what you want to do but not where to start. The assis
 | Project > 办案工具 > 受理机关 / 案件信息 > 程序类型 | Record the institution and applicable rules; distinguish commercial arbitration from labor arbitration | [Arbitration guide (Chinese)](18-arbitration.md) |
 | Project > 办案工具 > 整理证据目录 | Save evidence order and export matching Word/Excel catalogs and a numbered PDF; download earlier catalogs from their saved map | [Evidence catalog](evidence-catalog.md) |
 | Evidence catalog > Claims and evidence / Word/WPS to PDF | View one relationship table by claim or evidence; convert local Word files to a separate PDF on Windows | [Evidence catalog](evidence-catalog.md) |
-| Project > 办案工具 > 生成事实时间线 | Extract dated candidates with source locations, retain date precision, make per-event choices and export Word | [Evidence catalog](evidence-catalog.md) |
+| Project > Matter tools > Build factual chronology | Compare source assertions on the timeline, record or edit events, link/merge/split with history, and reopen fixed Word/CSV outputs | [Evidence catalog](evidence-catalog.md) |
 | 办案工具 / 会话工具菜单 > 材料脱敏 | 批量选择材料，左右核对，逐处勾选并统一代称，生成或还原副本 | [材料脱敏与还原](13-redaction.md) |
 | Project Home > deadlines, delivery and matter feed; 办案工具 > drafting and SMS | Calculate and confirm candidates, create saved drafts, review messages and inspect recorded changes | [Mainland matter tools](lexorder-mainland.md), [Matter tools](case-tools.md) |
 | 办案工具 / chat tool menu > 核对文书引文; Review library > Import pack | Verify session citations and import reusable review prompts | [Mainland matter tools](lexorder-mainland.md) |
-| 办案工具 / chat tool menu > 核对文书引文 > Open citation workbench | Compare saved document text, record lawyer assessments and notes, and export Word or Excel checklists | [Citation workbench](16-engine-workbench.md) |
+| Matter tools / chat tool menu > Check document citations > Citation workbench | Reopen a checked original, compare Findings and Sources, bind fixed source passages, save independent judgments and export Word/CSV | [Citation workbench](16-engine-workbench.md), [Matter tools](case-tools.md) |
 | Back Office > More > Case ledger | Browse and filter project records, import CSV or Excel, and export the filtered ledger | [Mainland matter tools](lexorder-mainland.md) |
 | Create project > Template | Choose which quick actions and project details are available | [Projects](projects-sharing.md) |
 | Project Home / Create project > Customize fields | Edit field names, types, quick actions and record selection rules | [Projects](projects-sharing.md) |
 | Project Files | Local files and linked storage, with import and document panels | [Files](files-documents.md), [Storage](connected-storage.md) |
-| Project > Fees and invoices | Review fee arrangements, receivables, invoice records and payments; return to the original finance-ledger filters | [Matter billing](lexorder-mainland.md) |
+| Project > Fees and invoices | Inspect agreement versions, record termination or receivable credits and reversals, export bills after credits, review tax/cash records, and return to the original ledger filters | [Matter billing](lexorder-mainland.md) |
 | Project Files > Import materials | Preserve chat records, screenshots, email and permitted connected-app messages in this matter | [Files](files-documents.md) |
 | Project Chats | Conversations belonging to one project | [Chats](workspaces-chats.md) |
 | Tasks / Inbox and Project Tasks | Work with an owner, status, due date and attachments | [Tasks](tasks-intake.md) |

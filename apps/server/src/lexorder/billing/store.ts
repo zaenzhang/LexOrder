@@ -7,7 +7,7 @@ const billingPath = (root: string) => projectLexorderPath(root, "lexorder", "bil
 export async function readBillingState(root: string): Promise<BillingState> {
   const saved = await readJson(await billingPath(root));
   return saved === undefined
-    ? { version: 1, revision: 0, arrangements: [], receivables: [], fapiao: [], payments: [] }
+    ? BillingStateSchema.parse({ version: 1, revision: 0, arrangements: [], receivables: [], fapiao: [], payments: [] })
     : BillingStateSchema.parse(saved);
 }
 

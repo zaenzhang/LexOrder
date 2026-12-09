@@ -1,9 +1,11 @@
 import type { CalendarItem } from "@legalwork/types/calendar";
+import { MatterFeedEventSchema as eventSchema, type MatterFeedEvent, type MatterFeedResponse } from "@legalwork/types/lexorder-watch";
 import { z } from "zod";
 import { addDays, dayInZone, zonedInstant } from "../../calendar/dates.js";
 import { occurrences } from "../../calendar/ical.js";
 import { calendarVisible, datedTasks } from "../../calendar/service.js";
 import { calendarStore, type CalendarStore } from "../../calendar/store.js";
+import { calendarDefaultTimeZone } from "../../calendar/time-zone.js";
 import { projectSyncStore } from "../../project-sync-store.js";
 import type { ServerConfig, WorkspaceInfo } from "../../types.js";
 import { listCaseDates } from "../deadlines/candidates.js";
@@ -18,24 +20,7 @@ export const upcomingDays = 7;
 const recentDays = 30;
 const dayMs = 86_400_000;
 
-const eventSchema = z.object({
-  id: z.string(),
-  workspaceId: z.string().nullable(),
-  kind: z.enum(["deadline", "sms", "service", "calendar", "external", "legal-context"]),
-  title: z.string(),
-  occurredAt: z.iso.datetime({ offset: true }),
-  detail: z.string().optional(),
-  status: z.literal("draft"),
-  basis: z.array(z.string()),
-  sourceLinks: z.array(z.string()),
-  notes: z.array(z.string()),
-});
-export type MatterFeedEvent = z.infer<typeof eventSchema>;
-export type MatterFeedResponse = {
-  events: MatterFeedEvent[];
-  lastCheckedAt: string | null;
-  notes: string[];
-};
+export type { MatterFeedEvent, MatterFeedResponse } from "@legalwork/types/lexorder-watch";
 export type TodayEntry = {
   id: string;
   workspaceId: string | null;
@@ -161,12 +146,15 @@ export function deadlineWatchEvent(entry: Awaited<ReturnType<typeof readWatchDea
     detail: `期限 ${entry.date}`,
     basis: ["原生日历中的临近或逾期期限"],
     sourceLinks: calendarSourceLinks(entry.item),
+    source: { kind: "calendar", workspaceId: entry.workspaceId, calendarItemId: entry.item.id,
+      start: entry.date, timeZone: entry.item.timeZone },
     notes: entry.notes,
   });
 }
 
 type StoredSms = Awaited<ReturnType<typeof listCourtSms>>[number];
-function smsWatchEvent(workspaceId: string | null, { sms, receivedAt, notes }: StoredSms): MatterFeedEvent {
+function smsWatchEvent(workspaceId: string | null, { sms, receivedAt, notes }: StoredSms,
+  candidates: Awaited<ReturnType<typeof listCourtSmsCandidates>> = []): MatterFeedEvent {
   return draftFeedEvent({
     id: `sms:${sms.sourceId}`,
     workspaceId,
@@ -175,7 +163,10 @@ function smsWatchEvent(workspaceId: string | null, { sms, receivedAt, notes }: S
       : sms.hearing ? "收到开庭短信" : sms.delivery ? "收到送达短信" : "收到法院短信",
     detail: [sms.court, sms.caseNumber].filter(Boolean).join(" · ") || undefined,
     occurredAt: receivedAt,
-    basis: [`短信来源编号 ${sms.sourceId}`, ...sms.basis],
+    basis: sms.basis,
+    ...(workspaceId ? { source: { kind: "sms", workspaceId, sourceId: sms.sourceId,
+      candidates: candidates.filter(item => item.workspaceId === workspaceId && item.sourceIds.includes(sms.sourceId))
+        .map(item => ({ id: item.id, kind: item.kind })) } satisfies MatterFeedEvent["source"] } : {}),
     sourceLinks: sms.sourceLinks,
     notes: [...new Set([...notes, ...sms.notes])],
   });
@@ -195,12 +186,13 @@ export function trackingWatchEvent(workspaceId: string, record: RecordSnapshot) 
     detail: tracking.tracks[0]?.description ?? tracking.message,
     basis: ["快递查询结果", tracking.basis],
     sourceLinks: [tracking.sourceUrl],
+    source: { kind: "service", workspaceId, recordId: record.id },
     notes: tracking.deliveryStatus === "signed" ? ["物流显示已签收，送达记录中的签收日仍需依据送达材料核对。"] : [],
   });
 }
 
 function serviceWatchEvents(workspaceId: string, record: RecordSnapshot) {
-  const common: Pick<MatterFeedEvent, "workspaceId" | "kind" | "detail" | "basis" | "sourceLinks" | "notes"> = {
+  const common: Pick<MatterFeedEvent, "workspaceId" | "kind" | "detail" | "basis" | "sourceLinks" | "notes" | "source"> = {
     workspaceId,
     kind: "service",
     detail: [record.serviceDate && `送达 ${record.serviceDate}`, record.signedDate && `签收 ${record.signedDate}`]
@@ -208,6 +200,7 @@ function serviceWatchEvents(workspaceId: string, record: RecordSnapshot) {
     basis: ["案件送达记录", record.basis],
     sourceLinks: record.sourceUrl ? [record.sourceUrl] : [],
     notes: record.notes ? [record.notes] : [],
+    source: { kind: "service", workspaceId, recordId: record.id },
   };
   const created = draftFeedEvent({
     ...common, id: `service:${workspaceId}:${record.id}:created`,
@@ -246,7 +239,9 @@ function calendarWatchEvents(store: Awaited<ReturnType<typeof calendarStore>>, w
         title: `${changed} · ${revision.title || "未命名事项"}`,
         occurredAt: revision.updatedAt,
         detail,
-        basis: [`原生日历修订 ${revision.revision}`],
+        basis: [],
+        ...(!item.deletedAt ? { source: { kind: "calendar", workspaceId, calendarItemId: item.id,
+          start: revision.start, previousStart: prior?.start, timeZone: revision.timeZone } satisfies MatterFeedEvent["source"] } : {}),
         sourceLinks: calendarSourceLinks(revision),
       })];
     });
@@ -309,6 +304,7 @@ async function readContextEvents(workspace: WorkspaceInfo) {
           ? "法院地未变，准据法、参考法域、受理机关或法律基准日等设置已更新。请打开案件法域查看当前设置。"
           : `法院地由「${label(change.from)}」改为「${label(change.to)}」。既有期限和文书保留，请核对受影响的记录。`,
         basis: [],
+        source: { kind: "legal-context", workspaceId: workspace.id },
       })),
       notes: [],
     };
@@ -320,12 +316,15 @@ async function readContextEvents(workspace: WorkspaceInfo) {
 async function matterOverview(
   config: ServerConfig, workspace: WorkspaceInfo, now: number, today: string, through: string, includeCandidates = false,
 ) {
-  const [sms, records, state, calendar, legalContext] = await Promise.all([
+  const [sms, records, state, calendar, legalContext, smsCandidates, timeZone] = await Promise.all([
     listCourtSms(workspace),
     listServiceRecords(workspace.path),
     watchStatePath(workspace.path).then(readWatchState),
     readWatchDeadlines(config, workspace, today, through),
     readContextEvents(workspace),
+    listCourtSmsCandidates(workspace),
+    // A feed must not guess a court zone when this case has no unique configured zone.
+    calendarDefaultTimeZone(workspace, "deadline").catch(() => null),
   ]);
   const reminders = new Map(state.events.filter(event => event.kind === "deadline").map(event => [event.id, event]));
   const active = calendar.entries.filter(entry => watchDateKey(entry.date) >= addDays(today, -recentDays)).map(entry => {
@@ -342,10 +341,11 @@ async function matterOverview(
     feed: {
       events: recentWatchEvents([
         ...state.events.filter(event => event.kind !== "deadline"), ...active, ...calendarEvents,
-        ...sms.map(record => smsWatchEvent(workspace.id, record)), ...serviceEvents, ...legalContext.events,
+        ...sms.map(record => smsWatchEvent(workspace.id, record, smsCandidates)), ...serviceEvents, ...legalContext.events,
       ], now),
       lastCheckedAt: state.lastCheckedAt,
       notes: [...state.notes, ...legalContext.notes],
+      timeZone,
     },
     deadlines: calendar.entries.map(({ item: _item, ...entry }): TodayEntry => entry),
     candidates: includeCandidates && calendar.store ? await readTodayCandidates(workspace, through, calendar.store) : [],

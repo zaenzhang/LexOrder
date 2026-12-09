@@ -109,6 +109,7 @@ const bundledDeclarations: readonly { id: string; digest: string; applicability:
   { id: "workflow-cn-cite-check", digest: "8683ff92ea0507e38b3748e01df93d39a9ce9e6ef87c47c97e168e5b5e9c3ff0", applicability: { kind: "general", codes: [] } },
   { id: "cn-evidence-catalog", digest: "7c53d0786ed6681cab6723e7c2b42c84058f4071be523b6e9209803152257110", applicability: { kind: "general", codes: [] } },
   { id: "cn-evidence-catalog", digest: "af7bbce58d47e0f54c7b9d981f8cc2b6e65271cdbf5d1cb2ecdb9c465b44cbb5", applicability: { kind: "general", codes: [] } },
+  { id: "cn-evidence-catalog", digest: "7ab88227ae1162252494bbb1cd1dedcf988ef7573022b325f9854a2dc4563527", applicability: { kind: "general", codes: [] } },
   { id: "manual-full-text-import", digest: "02838d942ec2fc14d95d064a4892e2215b5e60653466ecb4b7c7a51a72c3af85", applicability: { kind: "general", codes: [] } },
   { id: "legalwork-help", digest: "5b58723e5d2b362129602fff0ecafeb145eb283060864f54fa095709d6a3f69d", applicability: { kind: "general", codes: [] } },
   // Reviewed native small-matter report preparation and separate content/support roots.

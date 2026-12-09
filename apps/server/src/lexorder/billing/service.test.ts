@@ -11,6 +11,7 @@ import type { FeeArrangementInput } from "./schema.js";
 import { exportBillingInvoice } from "./service.js";
 import { writeBillingSettings } from "./settings.js";
 import { readBillingState } from "./store.js";
+import { creditBillingReceivable } from "./adjustments.js";
 
 const roots: string[] = [];
 afterEach(async () => {
@@ -69,6 +70,20 @@ test("P8: exporting an actual DOCX uses selected receivables, escapes text and d
   expect(await readBillingState(root)).toEqual(before);
   expect(before.payments).toEqual([]);
   expect(before.fapiao).toEqual([]);
+});
+
+test("Word bill applies only credits effective on its date and retains original gross context", async () => {
+  const { root, config, workspace } = await fixture();
+  const id = await receivable(root);
+  await writeBillingSettings(config, { firmName: "Synthetic firm", accountName: "Synthetic payee", bankName: "Synthetic bank", bankAccount: "QA-ACCOUNT" });
+  const state = await creditBillingReceivable(root, { id: randomUUID(), expectedRevision: 2, receivableId: id, amount: "10.00", occurredOn: "2026-03-04", reason: "Synthetic credit" });
+  const later = await exportBillingInvoice(config, workspace, { ...request([id]), date: "2026-03-04" });
+  const xml = strFromU8(unzipSync(Buffer.from(later.base64, "base64"))["word/document.xml"]);
+  expect(xml).toContain("50.00");
+  expect(xml).toContain("原应收 60.00；已冲减 10.00");
+  const prior = await exportBillingInvoice(config, workspace, request([id]));
+  expect(strFromU8(unzipSync(Buffer.from(prior.base64, "base64"))["word/document.xml"])).not.toContain("已冲减");
+  expect(await readBillingState(root)).toEqual(state);
 });
 
 test("P8: duplicate, voided and other-matter receivable selections cannot be exported", async () => {

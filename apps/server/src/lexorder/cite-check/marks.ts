@@ -12,6 +12,7 @@ import {
   type CiteCheckMarkActor,
   type CiteCheckMarkRevision,
   type CiteCheckMarksSnapshot,
+  type CiteCheckActorIdentity,
 } from "./workbench-schema.js";
 
 const identitySchema = z.strictObject({ documentId: z.string().regex(/^[a-f0-9]{64}$/u), reportId: z.uuid() });
@@ -73,6 +74,7 @@ async function saveMark(
   rowId: string,
   input: CiteCheckLawyerMarkInput,
   actor: CiteCheckMarkActor,
+  actorIdentity?: CiteCheckActorIdentity,
 ): Promise<CiteCheckMarksSnapshot> {
   const parsed = CiteCheckLawyerMarkInputSchema.safeParse(input);
   if (!parsed.success) {
@@ -107,9 +109,9 @@ async function saveMark(
   }
 
   const at = new Date().toISOString();
-  const mark: CiteCheckLawyerMark = { rowId, ...after, revision: revision + 1, updatedAt: at, actor };
+  const mark: CiteCheckLawyerMark = { rowId, ...after, revision: revision + 1, updatedAt: at, actor, actorIdentity };
   const change: CiteCheckMarkRevision = {
-    id: randomUUID(), rowId, revision: mark.revision, at, actor, before, after,
+    id: randomUUID(), rowId, revision: mark.revision, at, actor, actorIdentity, before, after,
   };
   const snapshot: CiteCheckMarksSnapshot = {
     documentId, reportId: patch.reportId,
@@ -135,7 +137,7 @@ export type CiteCheckMarksAccess = {
   read(documentId: string, reportId: string): Promise<CiteCheckMarksSnapshot>;
   save(
     documentId: string, report: CiteCheckReport, rowId: string,
-    input: CiteCheckLawyerMarkInput, actor: CiteCheckMarkActor,
+    input: CiteCheckLawyerMarkInput, actor: CiteCheckMarkActor, actorIdentity?: CiteCheckActorIdentity,
   ): Promise<CiteCheckMarksSnapshot>;
 };
 
@@ -163,7 +165,7 @@ export async function withCiteCheckMarks<T>(
     };
     const marks: CiteCheckMarksAccess = {
       read: (documentId, reportId) => enqueue(() => readSnapshot(path, documentId, reportId)),
-      save: (documentId, report, rowId, input, actor) => enqueue(() => saveMark(path, documentId, report, rowId, input, actor)),
+      save: (documentId, report, rowId, input, actor, actorIdentity) => enqueue(() => saveMark(path, documentId, report, rowId, input, actor, actorIdentity)),
     };
     try { return await action(marks); }
     finally {

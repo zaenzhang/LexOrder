@@ -2,6 +2,7 @@ import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import type {
   BillingCaseView, BillingFileDownload, BillingPaymentInput, BillingReconcileInput, BillingSettings, BillingState,
   FapiaoActionInput, FapiaoRequestInput, FeeAssessmentInput, FeeQuote, SaveFeeArrangement,
+  CreditReceivable, TerminateFeeArrangement, VoidReceivableCredit,
 } from "@legalwork/types/lexorder-billing";
 
 export const billingQueryKey = (client: LegalworkServerClient, ...parts: string[]) =>
@@ -16,6 +17,12 @@ export const getBillingCase = (client: LegalworkServerClient, workspaceId: strin
   client.lexorder<BillingCaseView>(casePath(workspaceId), { signal });
 export const saveFeeArrangement = (client: LegalworkServerClient, workspaceId: string, body: SaveFeeArrangement) =>
   client.lexorder<BillingState>(casePath(workspaceId) + "/arrangements", { method: "POST", body });
+export const terminateFeeArrangement = (client: LegalworkServerClient, workspaceId: string, body: TerminateFeeArrangement) =>
+  client.lexorder<BillingState>(casePath(workspaceId) + "/arrangements/terminate", { method: "POST", body });
+export const creditReceivable = (client: LegalworkServerClient, workspaceId: string, body: CreditReceivable) =>
+  client.lexorder<BillingState>(casePath(workspaceId) + "/receivables/credit", { method: "POST", body });
+export const voidReceivableCredit = (client: LegalworkServerClient, workspaceId: string, body: VoidReceivableCredit) =>
+  client.lexorder<BillingState>(casePath(workspaceId) + "/receivables/credit/void", { method: "POST", body });
 export const quoteFee = (client: LegalworkServerClient, workspaceId: string, body: FeeAssessmentInput) =>
   client.lexorder<FeeQuote>(casePath(workspaceId) + "/quote", { method: "POST", body });
 export const assessFee = (client: LegalworkServerClient, workspaceId: string, body: FeeAssessmentInput) =>

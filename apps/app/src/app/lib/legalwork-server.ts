@@ -943,6 +943,7 @@ export type LegalworkWorkspaceFileStat = {
 };
 
 export type LegalworkWorkspaceDirectoryEntry = {
+  sourceLocator?: import("@legalwork/types/file-source").SourceLocator;
   /** Only present when the server could inspect the directory. */
   empty?: boolean;
   name: string;

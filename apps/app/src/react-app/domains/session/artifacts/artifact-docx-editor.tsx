@@ -2,6 +2,8 @@ import { LEXORDER_AI_AUTHOR, LEXORDER_REVIEWER_NAME } from "@/app/lexorder-brand
 import { docxPreviewSchema, docxSuggestSchema, docxTemplateSchema, documentNavigationTargetSchema, type DocumentNavigationTarget } from "@legalwork/types/office-editor";
 import { wordPagePreview } from "./docx-visual-feedback";
 import { wordParagraphTarget, wordWritingLocations } from "./docx-agent-locations";
+import { locateWordSource } from "./docx-source-location";
+import type { SourceLocator } from "@legalwork/types/file-source";
 import { findTextInPmParagraph } from "@eigenpal/docx-editor-core/prosemirror/paraText";
 import { executeWordBatch } from "./docx-agent-batch";
 import { readWordDocument } from "./docx-agent-read";
@@ -95,6 +97,8 @@ type ArtifactDocxEditorProps = {
   baseUpdatedAt?: number | null;
   onRestore?: (baseUpdatedAt: number | null) => void;
   autosave?: boolean;
+  sourceLocator?: SourceLocator;
+  onSourceLocated?: (located: boolean) => void;
   onAutosaveError?: (error: string | null) => void;
 };
 
@@ -217,7 +221,7 @@ export function ArtifactDocxEditor(props: ArtifactDocxEditorProps) {
   return <LiveDocxEditor {...props} content={restored?.buffer ?? props.content} recovered={!!restored} />;
 }
 
-function LiveDocxEditor({ name, content, author, readOnly = false, interactionLocked = false, onSave, onDirtyChange, apiRef, recoveryKey, baseUpdatedAt = null, recovered, autosave = false, onAutosaveError }: ArtifactDocxEditorProps & { recovered: boolean }) {
+function LiveDocxEditor({ name, content, author, readOnly = false, interactionLocked = false, onSave, onDirtyChange, apiRef, recoveryKey, baseUpdatedAt = null, recovered, autosave = false, onAutosaveError, sourceLocator, onSourceLocated }: ArtifactDocxEditorProps & { recovered: boolean }) {
   const visible = useDocumentVisibility();
   const visibleRef = useRef(visible); visibleRef.current = visible;
   const colorMode = useThemeColorMode();
@@ -869,6 +873,11 @@ function LiveDocxEditor({ name, content, author, readOnly = false, interactionLo
               if (view.isDestroyed || ready.current) return;
               lastDocument.current = editorRef.current?.getDocument() ?? null;
               ready.current = true;
+              if (sourceLocator) {
+                const match = locateWordSource(view.state.doc, sourceLocator);
+                if (match) editorRef.current?.highlightRange(match.from, match.to);
+                onSourceLocated?.(Boolean(match));
+              }
               setChangeCount(extractTrackedChanges(view.state).entries.length);
               askAboutFonts();
               if (recovered) { dirty.current = true; onDirtyChange?.(true); automaticSave.changed(); }

@@ -320,7 +320,7 @@ export default Plugin.define({
 
       editor.add(nativeTool(ctx, {
         name: "lexorder_chronology",
-        description: "读取、从当前案件材料提取、逐条取舍并导出中文 Word 大事记草稿。年月和年份不得补日，来源页码不明时保留文本段；按律师指示采用或排除。助手实质起草或改写事件说明、备注时传 generatedByAi:true。来源变化、待取舍或空范围只提示，不作为出件门槛。",
+        description: "读取、从本案材料提取、记录和编辑事实时间线，按律师指示逐条取舍、关联合并拆分，导出 Word 或 CSV。分别保留计划、已发生、陈述与性质待核；年月和年份不得补日，各份出处保留自己的日期、引文和版本。助手实质起草或改写事件、备注或结构时传 generatedByAi:true。读取当前修订后保存，保留原记录、人工决定及出件历史。",
         schema: ChronologyToolInputSchema,
         permission: "domain",
         execute: (input, context) => toolResult(async () => {
@@ -333,19 +333,22 @@ export default Plugin.define({
                 revision: input.revision,
                 paths: input.paths,
               }, context, 300_000);
-            case "review":
-              return request("PUT", path + "/events/" + encodeURIComponent(input.eventId), {
-                revision: input.revision,
-                decision: input.decision,
-                event: input.event,
-                note: input.note,
-                generatedByAi: input.generatedByAi,
-              }, context, 300_000);
-            case "export":
-              return request("POST", path + "/export", {
-                revision: input.revision,
-                selection: input.selection,
-              }, context, 300_000);
+            case "material":
+              return request("POST", path + "/material", { path: input.path }, context, 300_000);
+            case "create": {
+              const { action: _action, ...body } = input;
+              return request("POST", path + "/events", body, context, 300_000);
+            }
+            case "structure":
+              return request("POST", path + "/structure", input.input, context, 300_000);
+            case "review": {
+              const { action: _action, eventId, ...body } = input;
+              return request("PUT", path + "/events/" + encodeURIComponent(eventId), body, context, 300_000);
+            }
+            case "export": {
+              const { action: _action, ...body } = input;
+              return request("POST", path + "/export", body, context, 300_000);
+            }
           }
         }),
       }));

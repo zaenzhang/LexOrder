@@ -130,6 +130,8 @@ export function CaseToolsController(props: Props) {
   const location = useLocation();
   const request = useCaseTools(state => state.request);
   const active = useCaseTools(state => state.active);
+  const [sourceFocusId, setSourceFocusId] = useState<string>();
+  useEffect(() => setSourceFocusId(undefined), [active?.id]);
   useLayoutEffect(() => {
     if (!active || active.blocked || resolveCaseToolWorkspace(active.scope, props)) return;
     useCaseTools.setState(state => state.active?.id === active.id ? { active: { ...state.active, open: false, blocked: true } } : state);
@@ -150,16 +152,17 @@ export function CaseToolsController(props: Props) {
     // outgoing popup must not finish the action and discard the queued file.
     if (!open && current?.id === active?.id && current?.open) finishCaseTool(navigate);
   };
-  const openFile = (entry: LegalworkWorkspaceDirectoryEntry) => {
+  const openFile = (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => {
     if (!active) return;
-    if (!requestCaseToolFile(active.scope, entry, active.id)) return;
+    if (!requestCaseToolFile(active.scope, entry, active.id, focusTargetId)) return;
+    setSourceFocusId(focusTargetId);
     navigate(caseToolRoute(active.tool, active.scope));
   };
   const shared = active ? { client: active.scope.client, workspaceId: active.scope.workspaceId, open: active.open, onOpenChange: close, onOpenFile: openFile } : null;
   return <>
     {request && <Preparation key={request.id} request={request} {...props} />}
     {active && shared && !active.blocked && <div key={active.id}>
-      {active.tool === "evidence" && <EvidenceButton {...shared} convertOffice={window.__LEGALWORK_ELECTRON__?.invokeDesktop ? desktopBridge.lexorderOfficeToPdf : undefined} />}
+      {active.tool === "evidence" && <EvidenceButton {...shared} initialFocusId={sourceFocusId} convertOffice={window.__LEGALWORK_ELECTRON__?.invokeDesktop ? desktopBridge.lexorderOfficeToPdf : undefined} />}
       {active.tool === "draft" && <DraftingTemplatePicker {...shared} onGenerated={result => useCaseTools.setState(state => state.active?.id === active.id && !state.active.blocked ? ({ active: { ...state.active, scope: { ...state.active.scope, document: { path: result.relativePath, expectedSha256: result.sha256 } } } }) : state)} />}
       {active.tool === "redaction" && <RedactionButton {...shared} sessionId={active.scope.sessionId} />}
       {active.tool === "sms" && <SmsInboxButton {...shared} initialSmsId={active.scope.smsId} initialCandidateId={active.scope.candidateId} initialText={active.scope.smsText} showServiceRecords

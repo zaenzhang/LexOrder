@@ -2,16 +2,19 @@ import { createContext, useContext } from "react";
 import { create } from "zustand";
 import type { LegalworkServerClient, LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
 import { workspaceCaseToolRoute, workspaceReviewsRoute, workspaceSessionRoute, workspaceViewRoute } from "@/react-app/shell/workspace-routes";
+import { caseToolCopy } from "./case-tool-copy";
 
 export type CaseTool = "evidence" | "chronology" | "redaction" | "draft" | "cite" | "sms" | "review";
-export const caseTools: { id: CaseTool; title: string; description: string; kind: "grid" | "redline" | "summary" }[] = [
-  { id: "evidence", title: "整理证据目录", description: "编排材料，导出目录和 PDF 合订本", kind: "grid" },
-  { id: "chronology", title: "生成事实时间线", description: "对照出处整理事件，导出大事记", kind: "summary" },
-  { id: "redaction", title: "材料脱敏", description: "核对个人信息，生成统一代称副本", kind: "redline" },
-  { id: "draft", title: "起草法律文书", description: "选择模板和版式，保存本案草稿", kind: "redline" },
-  { id: "cite", title: "核对文书引文", description: "选择本案会话，留存同版核引报告", kind: "summary" },
-  { id: "sms", title: "整理法院短信", description: "核实来源和日期，登记本案日历", kind: "grid" },
+const caseToolDefinitions: { id: CaseTool; kind: "grid" | "redline" | "summary" }[] = [
+  { id: "evidence", kind: "grid" }, { id: "chronology", kind: "summary" },
+  { id: "redaction", kind: "redline" }, { id: "draft", kind: "redline" },
+  { id: "cite", kind: "summary" }, { id: "sms", kind: "grid" },
 ];
+export const caseTools = caseToolDefinitions.map(tool => ({
+  ...tool,
+  get title() { return caseToolCopy(tool.id).title; },
+  get description() { return caseToolCopy(tool.id).description; },
+}));
 export type CaseToolContext = {
   projectId?: string;
   serverUrl?: string;
@@ -31,7 +34,7 @@ export type CaseToolOrigin = { href: string; triggerId?: string; fileFocusKey?: 
 export type CaseToolRequest = { id: number; tool: CaseTool; context: CaseToolContext; origin: CaseToolOrigin };
 export type CaseToolScope = CaseToolContext & { projectId: string; workspaceId: string; client: LegalworkServerClient };
 export type ActiveCaseTool = CaseToolRequest & { scope: CaseToolScope; open: boolean; blocked?: boolean; entered?: boolean };
-type ScopedFile = { id: number; scope: CaseToolScope; entry: LegalworkWorkspaceDirectoryEntry; focusTargetId?: string };
+type ScopedFile = { id: number; scope: CaseToolScope; entry: LegalworkWorkspaceDirectoryEntry; focusTargetId?: string; actionId?: number };
 type State = {
   request: CaseToolRequest | null;
   active: ActiveCaseTool | null;
@@ -71,7 +74,8 @@ export function openCaseTool(request: CaseToolRequest, scope: CaseToolScope) {
 export function requestCaseToolFile(scope: CaseToolScope, entry: LegalworkWorkspaceDirectoryEntry, actionId?: number, focusTargetId?: string) {
   const active = useCaseTools.getState().active;
   if (actionId !== undefined && (!active || active.blocked || active.id !== actionId || !sameCaseToolScope(scope, { projectId: active.scope.projectId, workspaceId: active.scope.workspaceId, client: active.scope.client }))) return false;
-  useCaseTools.setState(state => ({ file: { id: ++sequence, scope, entry, focusTargetId }, active: state.active ? { ...state.active, open: isCaseToolWorkspace(state.active.tool) } : null }));
+  const fixed = { ...entry, ...(entry.sourceLocator ? { sourceLocator: structuredClone(entry.sourceLocator) } : {}) };
+  useCaseTools.setState(state => ({ file: { id: ++sequence, scope, entry: fixed, focusTargetId, actionId }, active: state.active ? { ...state.active, open: isCaseToolWorkspace(state.active.tool) } : null }));
   return true;
 }
 export function isCaseToolWorkspace(tool: CaseTool): tool is "chronology" | "cite" { return tool === "chronology" || tool === "cite"; }
@@ -80,7 +84,7 @@ export function caseToolRoute(tool: CaseTool, scope: CaseToolScope) {
   if (tool === "review") return workspaceReviewsRoute(scope.projectId, scope.reviewId);
   return scope.sessionId ? workspaceSessionRoute(scope.projectId, scope.sessionId) : workspaceViewRoute(scope.projectId, "tools");
 }
-export function caseToolTitle(tool: CaseTool) { return tool === "review" ? "表格审阅" : caseTools.find(item => item.id === tool)?.title; }
+export function caseToolTitle(tool: CaseTool) { return caseToolCopy(tool).title; }
 export async function readCaseToolDocument(client: LegalworkServerClient, workspaceId: string, path: string) {
   const file = await client.downloadWorkspaceFile(workspaceId, path);
   const hash = await crypto.subtle.digest("SHA-256", file.data);

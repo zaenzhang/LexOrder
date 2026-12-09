@@ -31,10 +31,10 @@ function withVisit(state: unknown, visit: TabVisit | null) {
 }
 
 /** One history for routes and tabs. Background updates and layout changes are not visits. */
-export function connectPanelNavigationHistory(scope: string, store: Pick<StoreApi<PanelTabStore>, "getState" | "subscribe">, host: PanelHistoryHost) {
+export function connectPanelNavigationHistory(scope: string, store: Pick<StoreApi<PanelTabStore>, "getState" | "subscribe">, host: PanelHistoryHost, options: { restore?: boolean } = {}) {
   const entry = host.current();
   const saved = navigationTab(entry.state, scope);
-  if (saved) store.getState().restoreNavigationTab(scope, saved.tab, saved.paneId);
+  if (saved && options.restore !== false) store.getState().restoreNavigationTab(scope, saved.tab, saved.paneId);
   let previous = store.getState().sessions[scope];
   let last = focusedVisit(scope, previous);
   host.replace(withVisit(entry.state, last));

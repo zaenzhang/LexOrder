@@ -12,6 +12,7 @@ import { correspondenceChronologyReader } from "./correspondence.js";
 import { readChronologyExports } from "./export-history.js";
 import {
   ChronologyExtractInputSchema, ChronologyRecordSchema, ChronologyReviewInputSchema,
+  chronologyDetails, type ChronologyHistory,
   sortChronologyEvents, type ChronologyDocument, type ChronologyEvent, type ChronologyExtractInput,
   type ChronologyRecord, type ChronologyReviewInput, type ChronologyView,
 } from "./schema.js";
@@ -19,6 +20,39 @@ import {
 const MAX_FILE_BYTES = 64 * 1024 * 1024;
 const MAX_BATCH_BYTES = 256 * 1024 * 1024;
 const recordPath = (workspace: WorkspaceRoots) => projectLexorderPath(workspace.path, "lexorder", "chronology.json");
+export const localChronologyActor: ChronologyHistory["actor"] = { kind: "client", role: "local", sessionId: null };
+
+function historyFor(record: ChronologyRecord, action: ChronologyHistory["action"], reason: string, before: ChronologyEvent[], after: ChronologyEvent[], actor: ChronologyHistory["actor"]) {
+  if ((record.history?.length ?? 0) >= 10000) throw new ApiError(422, "lexorder_chronology_history_limit", "时间线历史已达到本案记录上限；本次未覆盖记录，请先归档历史。");
+  return [...(record.history ?? []), { revision: record.revision + 1, at: new Date().toISOString(), action, reason, before, after, actor }];
+}
+
+/** All structured writes share one optimistic revision and one before/after journal. Sources are never rewritten. */
+export async function mutateChronology(workspace: WorkspaceRoots, revision: number, action: ChronologyHistory["action"], reason: string,
+  change: (record: ChronologyRecord) => { before: ChronologyEvent[]; after: ChronologyEvent[] }, actor = localChronologyActor,
+  token?: { id: string; hash: string }): Promise<ChronologyView> {
+  const record = await withFileWriteLock(await recordPath(workspace), async () => {
+    const current = await readChronologyRecord(workspace);
+    if (token) {
+      const previous = current.events.find(event => event.id === token.id);
+      if (previous) {
+        if (previous.details?.creationHash !== token.hash) throw new ApiError(409, "lexorder_chronology_request_conflict", "这次操作编号已用于另一份内容，请核对已有记录。");
+        return current;
+      }
+    }
+    requireChronologyRevision(current, revision);
+    const delta = change(current);
+    if (!delta.after.length) return current;
+    const events = new Map(current.events.map(event => [event.id, event]));
+    for (const event of delta.after) events.set(event.id, event);
+    if (events.size > 2000) throw new ApiError(413, "lexorder_chronology_size", "当前案件最多保存 2000 条事件及原记录，本次未覆盖已有内容。");
+    const updated = ChronologyRecordSchema.parse({ ...current, revision: current.revision + 1, updatedAt: new Date().toISOString(),
+      events: sortChronologyEvents([...events.values()]), history: historyFor(current, action, reason, delta.before, delta.after, actor) });
+    await writeJson(await recordPath(workspace), updated);
+    return updated;
+  });
+  return viewFor(workspace, record);
+}
 
 export async function readChronologyRecord(workspace: WorkspaceRoots): Promise<ChronologyRecord> {
   try {
@@ -47,7 +81,8 @@ export function requireChronologyRevision(record: ChronologyRecord, revision: nu
 }
 
 async function sourceStates(workspace: WorkspaceRoots, record: ChronologyRecord): Promise<ChronologyView["sources"]> {
-  const paths = [...new Set([...record.documents.map(document => document.path), ...record.events.map(event => event.source.path)])];
+  const paths = [...new Set([...record.documents.map(document => document.path), ...record.events.flatMap(event => chronologyDetails(event).assertions
+    .flatMap(item => "kind" in item.source ? [item.source.path, item.source.transcript.path] : [item.source.path]))])];
   const result: ChronologyView["sources"] = [];
   let remaining = MAX_BATCH_BYTES;
   for (const path of paths) {
@@ -97,6 +132,7 @@ export async function extractChronology(
   input: ChronologyExtractInput,
   preparation: DocumentPreparation,
   signal: AbortSignal,
+  actor = localChronologyActor,
 ): Promise<ChronologyView> {
   const parsed = ChronologyExtractInputSchema.safeParse(input);
   if (!parsed.success) throw new ApiError(400, "lexorder_chronology_input", "请选择材料并使用当前大事记修订号。", { issues: parsed.error.issues });
@@ -165,6 +201,7 @@ export async function extractChronology(
     const updated = ChronologyRecordSchema.parse({
       ...current, revision: current.revision + 1, updatedAt: new Date().toISOString(),
       events: sortChronologyEvents([...events.values()]), documents: [...materialRecords.values()],
+      history: historyFor(current, "extract", sources.map(source => source.reference).join("\n").slice(0, 2000), [], candidates.filter(event => !current.events.some(old => old.id === event.id)), actor),
     });
     signal.throwIfAborted();
     await writeJson(await recordPath(workspace), updated);
@@ -174,27 +211,25 @@ export async function extractChronology(
 }
 
 export async function reviewChronologyEvent(
-  workspace: WorkspaceRoots, eventId: string, input: ChronologyReviewInput,
+  workspace: WorkspaceRoots, eventId: string, input: ChronologyReviewInput, actor = localChronologyActor,
 ): Promise<ChronologyView> {
   const parsed = ChronologyReviewInputSchema.safeParse(input);
   if (!parsed.success) throw new ApiError(400, "lexorder_chronology_review_input", "请检查大事记取舍、事件说明和备注。", { issues: parsed.error.issues });
-  const record = await withFileWriteLock(await recordPath(workspace), async () => {
-    const current = await readChronologyRecord(workspace);
-    requireChronologyRevision(current, parsed.data.revision);
+  return mutateChronology(workspace, parsed.data.revision, "review", parsed.data.note ?? "", current => {
     const event = current.events.find(item => item.id === eventId);
     if (!event) throw new ApiError(404, "lexorder_chronology_event", "找不到这条大事记，请刷新后重试。");
     const { decision, note, generatedByAi, event: description } = parsed.data;
+    const previousDetails = chronologyDetails(event);
+    const updates = new Map(parsed.data.assertions?.map(item => [item.id, item]));
+    if ([...updates.keys()].some(id => !previousDetails.assertions.some(item => item.id === id))) throw new ApiError(409, "lexorder_chronology_source", "所选来源不属于这条事件，本次未改写原文。");
+    const details = { ...previousDetails, ...parsed.data.metadata,
+      assertions: previousDetails.assertions.map(item => updates.has(item.id) ? { ...item, ...updates.get(item.id) } : item) };
     const next: ChronologyEvent = {
       ...event, decision, event: description ?? event.event, note: note ?? event.note,
       reviewedAt: decision === "pending" ? null : new Date().toISOString(),
       generatedByAi: event.generatedByAi || Boolean(generatedByAi),
+      date: parsed.data.date ?? event.date, details,
     };
-    const updated = ChronologyRecordSchema.parse({
-      ...current, revision: current.revision + 1, updatedAt: new Date().toISOString(),
-      events: current.events.map(item => item.id === eventId ? next : item),
-    });
-    await writeJson(await recordPath(workspace), updated);
-    return updated;
-  });
-  return viewFor(workspace, record);
+    return { before: [event], after: [next] };
+  }, actor);
 }

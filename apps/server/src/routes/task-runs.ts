@@ -194,8 +194,14 @@ export function registerTaskRunRoutes(options: Options) {
       bytes = await readFile(source.path); path = resolveWorkspaceFile(workspace, await realpath(source.path)).reference;
       filename = basename(source.path); contentType = mimes[extname(filename).toLowerCase()] ?? "application/octet-stream";
     } else {
-      const workbench = await readCiteWorkbench(workspace.path, ctx.params.sessionId);
-      const report = workbench.result?.report.id === input.reportId ? workbench : await readStoredCiteCheck(workspace, ctx.params.sessionId, input.reportId);
+      let report: unknown;
+      try {
+        const workbench = await readCiteWorkbench(workspace, ctx.params.sessionId, input.reportId);
+        report = workbench.result?.report.id === input.reportId ? workbench : await readStoredCiteCheck(workspace, ctx.params.sessionId, input.reportId);
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.code !== "lexorder_cite_workbench_report") throw error;
+        report = await readStoredCiteCheck(workspace, ctx.params.sessionId, input.reportId);
+      }
       bytes = new TextEncoder().encode(JSON.stringify(report, null, 2));
       filename = `cite-check-${input.reportId}.json`; contentType = "application/json";
     }
