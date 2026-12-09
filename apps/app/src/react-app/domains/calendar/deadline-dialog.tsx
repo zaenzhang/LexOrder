@@ -65,8 +65,9 @@ export function DeadlineDialog(props: { client: LegalworkServerClient; workspace
   const [saving, setSaving] = useState(false), [deleting, setDeleting] = useState(false);
   const [revision, setRevision] = useState(item?.revision ?? 0);
   const [status, setStatus] = useState(item?.status ?? "active"), [verified, setVerified] = useState(item?.verified ?? false);
-  const originalReminder = item ? item.reminders.length ? String(item.reminders[0]) : "none" : "1440";
-  const [reminder, setReminder] = useState(originalReminder), [assignee, setAssignee] = useState(item?.assigneeUserId ?? UNASSIGNED);
+  // Lexorder: a calculated deadline carries several reminders (7, 3 and 1 day); each one is shown and changed on its own.
+  const originalReminders = item ? item.reminders.map(String) : ["1440"];
+  const [reminderList, setReminderList] = useState(originalReminders), [assignee, setAssignee] = useState(item?.assigneeUserId ?? UNASSIGNED);
   const members = useTaskMembers({ client, workspaceId });
   const assigneeItems = [{ value: UNASSIGNED, label: t("calendar.unassigned"), primary: t("calendar.unassigned"), detail: undefined }, ...taskMemberOptions(members.data ?? [])];
   if (assignee !== UNASSIGNED && !assigneeItems.some(option => option.value === assignee)) {
@@ -78,7 +79,7 @@ export function DeadlineDialog(props: { client: LegalworkServerClient; workspace
   const [syncing, setSyncing] = useState(false);
   const busy = saving || deleting || uploading || starting || syncing;
   const unsavedChanges = Boolean(item && (title.trim() !== item.title || description !== item.description || dateChanged
-    || status !== item.status || verified !== item.verified || reminder !== originalReminder
+    || status !== item.status || verified !== item.verified || reminderList.join() !== originalReminders.join()
     || (assignee === UNASSIGNED ? null : assignee) !== item.assigneeUserId
     || source !== originalSource || links !== undefined
     || JSON.stringify(attachmentPaths) !== JSON.stringify(item.attachmentPaths)
@@ -87,14 +88,18 @@ export function DeadlineDialog(props: { client: LegalworkServerClient; workspace
     { value: "none", label: t("calendar.reminder_none") }, { value: "0", label: t("calendar.at_start") },
     { value: "60", label: t("calendar.reminder_hour") }, { value: "1440", label: t("calendar.reminder_day") }, { value: "10080", label: t("calendar.reminder_week") },
   ];
-  if (!reminderItems.some(option => option.value === originalReminder)) reminderItems.push({ value: originalReminder, label: t("calendar.minutes_before", { count: Number(originalReminder) }) });
+  for (const value of originalReminders) {
+    if (reminderItems.some(option => option.value === value)) continue;
+    const minutes = Number(value);
+    reminderItems.push({ value, label: minutes % 1440 ? t("calendar.minutes_before", { count: minutes }) : t("calendar.days_before", { count: minutes / 1440 }) });
+  }
   const statusItems = [{ value: "active", label: t("calendar.active") }, { value: "completed", label: t("calendar.completed") }];
   if (item?.status === "cancelled") statusItems.push({ value: "cancelled", label: t("calendar.cancelled") });
   const save = async (close = true) => {
     if (busy || !title.trim() || !day || (needsReason && !reason.trim())) return;
     setSaving(true);
     try {
-      const reminders = reminder === "none" ? [] : [Number(reminder)];
+      const reminders = [...new Set(reminderList.map(Number))];
       const owner = assignee === UNASSIGNED ? null : assignee;
       const body = item ? { backOfficeLinks: links, revision,
         ...(title.trim() !== item.title ? { title: title.trim() } : {}), ...(description !== item.description ? { description } : {}),
@@ -105,7 +110,7 @@ export function DeadlineDialog(props: { client: LegalworkServerClient; workspace
         ...(day !== item.start?.slice(0, 10) ? { start: day, end: null } : {}), ...(timeZone !== item.timeZone ? { timeZone } : {}),
         ...(needsReason ? { reason: reason.trim() } : {}),
         ...(item.provenance.kind === "manual" && source !== originalSource ? { source } : {}),
-        ...(reminder !== originalReminder ? { reminders } : {}) }
+        ...(reminderList.join() !== originalReminders.join() ? { reminders } : {}) }
         : { id: newId, backOfficeLinks: links, attachmentPaths, sessionIds, title: title.trim(), description, start: day, timeZone, kind: "deadline", source, assigneeUserId: owner, reminders };
       const result = await client.calendarWrite(workspaceId, item ? `/${item.id}` : "", body, item ? "PATCH" : "POST");
       if (result.item) { setRevision(result.item.revision); setLinks(undefined); if (item) setItem(result.item); }
@@ -155,7 +160,10 @@ export function DeadlineDialog(props: { client: LegalworkServerClient; workspace
             {item && <PropertyChip label={t("calendar.status")} value={status} disabled={busy} items={statusItems.map(option => ({ ...option, leading: option.value === "completed" ? <CircleCheck className="size-3.5 text-green-11" /> : <Circle className="size-3.5 text-muted-foreground" /> }))}
               onChange={value => { if (value === "active" || value === "completed" || value === "cancelled") setStatus(value); }} />}
             <DueDateChip value={day} disabled={advanced || busy} onChange={value => setDay(value ?? "")} />
-            <PropertyChip label={t("calendar.reminder")} value={reminder} disabled={busy} items={reminderItems.map(option => ({ ...option, leading: <Bell className="size-3.5 text-muted-foreground" /> }))} onChange={setReminder} />
+            {(reminderList.length ? reminderList : ["none"]).map((value, index) => <PropertyChip key={index} label={t("calendar.reminder")} value={value} disabled={busy}
+              items={reminderItems.map(option => ({ ...option, leading: <Bell className="size-3.5 text-muted-foreground" /> }))}
+              onChange={next => setReminderList(current => next === "none" ? current.filter((_, at) => at !== index)
+                : current.length ? current.map((kept, at) => at === index ? next : kept) : [next])} />)}
             {Boolean(members.data?.length || item?.assigneeUserId) && <PropertyChip label={t("calendar.assignee")} value={assignee} disabled={busy}
               items={assigneeItems.map(option => ({ ...option, leading: <AssigneeMark name={option.value === UNASSIGNED ? null : option.primary} /> }))} onChange={setAssignee} />}
 
