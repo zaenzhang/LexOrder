@@ -1,4 +1,5 @@
 import type { MatterFacts } from "@legalwork/types/lexorder-matter";
+import { formatLocalDateTime } from "../local-time.js";
 import {
   chronologyDateConflict, chronologyDateLabel, chronologyDetails, chronologySourceLabel, chronologyTerms,
   type ChronologyAssertion, type ChronologyEvent, type ChronologyHistory,
@@ -118,12 +119,13 @@ export function chronologyWordInput(matter: MatterFacts, events: ChronologyEvent
   const parties = matter.parties.map(party => party.type === "person" ? party.name : party.organizationName).join("; ");
   const actions: Record<ChronologyHistory["action"], string> = { extract: t("提取候选", "Candidates extracted", "Kandidaten extrahiert"), create: t("手工记录", "Manual record", "Manueller Eintrag"),
     review: t("修改与取舍", "Edit and decision", "Bearbeitung und Entscheidung"), merge: t("合并", "Merge", "Zusammenführung"), split: t("拆分", "Split", "Teilung"), link: t("关联", "Link", "Verknüpfung") };
+  const when = (value: string) => locale === "zh" ? formatLocalDateTime(value) : value;
   const options: ChronologyWordOptions = { locale, createdAt,
     introduction: [t("案号：", "Case number: ", "Aktenzeichen: ") + (matter.caseNumber || missing) + "; " + t("法院：", "Court: ", "Gericht: ") + (matter.court || missing),
       t("当事人：", "Parties: ", "Parteien: ") + (parties || missing) + "; " + t("案由：", "Cause: ", "Gegenstand: ") + (matter.cause || missing),
-      t("代理律师：", "Lawyer: ", "Rechtsanwalt: ") + (matter.lawyer || missing), t("大事记修订：", "Chronology revision: ", "Chronologierevision: ") + revision + "; " + createdAt,
+      t("代理律师：", "Lawyer: ", "Rechtsanwalt: ") + (matter.lawyer || missing), t("大事记修订：", "Chronology revision: ", "Chronologierevision: ") + revision + "; " + when(createdAt),
       t("草稿，供律师复核。日期保留原文精度；发言、计划与推测不自动证明内容已发生。", "Draft for lawyer review. Source precision is preserved; statements, plans and inferences do not establish that the events occurred.", "Entwurf zur anwaltlichen Prüfung. Datumsgenauigkeit bleibt erhalten; Aussagen, Pläne und Annahmen belegen keinen Eintritt."), ...warnings],
-    audit: history.map(entry => ({ title: `r${entry.revision} ${actions[entry.action]} ${entry.at}`, paragraphs: historyParagraphs(entry, locale) })),
+    audit: history.map(entry => ({ title: `r${entry.revision} ${actions[entry.action]} ${when(entry.at)}`, paragraphs: historyParagraphs(entry, locale) })),
   };
   return { title: t("案件大事记（草稿）", "Fact chronology (draft)", "Sachverhaltschronologie (Entwurf)"), rows, options };
 }

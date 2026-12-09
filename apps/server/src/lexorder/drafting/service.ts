@@ -11,6 +11,7 @@ import { readAigcLabel } from "../aigc-label/readback.js";
 import { isMissingFile, projectLexorderPath, readJson, writeJson } from "../json-store.js";
 import { readMatterFacts } from "../matter/store.js";
 import { jurisdictionProvider } from "../jurisdiction-provider.js";
+import { compactLocalDate } from "../local-time.js";
 import { JurisdictionResourceSnapshotSchema } from "../resource-catalog-schema.js";
 import { assertEvidenceCatalogIdentity } from "../evidence/bundle-map.js";
 import { applyDocxStyle, DEFAULT_DOCX_STYLE_ID, documentResourceId } from "./apply-style.js";
@@ -183,6 +184,18 @@ async function readDocx(path: string) {
   }
 }
 
+/** "文书/民事答辩状（买卖合同纠纷）-澄川食品-20261209.docx"; a taken name gets "-2", "-3" and so on. */
+async function readableDraftPath(workspace: WorkspaceRoots, templateTitle: string, matter: MatterFacts) {
+  const party = matter.parties[0];
+  const partyName = party ? party.type === "person" ? party.name : party.organizationName : "";
+  const base = [templateTitle, partyName.slice(0, 20), compactLocalDate(new Date())]
+    .map(part => part.replace(/[\u0000-\u001f<>:"/\\|?*]/g, "").trim()).filter(Boolean).join("-");
+  for (let number = 1; ; number++) {
+    const relativePath = documentFolder + "/" + base + (number > 1 ? "-" + number : "") + ".docx";
+    if (!await readDocx(resolveWorkspaceFile(workspace, relativePath).path)) return relativePath;
+  }
+}
+
 async function saveDocx(workspace: WorkspaceRoots, relativePath: string, bytes: Uint8Array) {
   const { path } = resolveWorkspaceFile(workspace, relativePath);
   await mkdir(dirname(path), { recursive: true });
@@ -221,10 +234,11 @@ export async function generateDocumentDraft(workspace: WorkspaceRoots, request: 
       throw new ApiError(409, "lexorder_draft_id_reused", "这份草稿的输入已经变更，请为新草稿分配编号。");
     }
 
-    const relativePath = documentFolder + "/" + input.templateId + "-" + input.draftId + ".docx";
-    const current = await readDocx(resolveWorkspaceFile(workspace, relativePath).path);
+    // A retry reuses the saved path; a new draft is named after its template, matter and date.
+    let relativePath = receipt?.result.relativePath;
+    const current = relativePath ? await readDocx(resolveWorkspaceFile(workspace, relativePath).path) : undefined;
     if (current) {
-      if (receipt?.result.relativePath === relativePath && receipt.result.sha256 === sha256(current)) return receipt.result;
+      if (receipt?.result.sha256 === sha256(current)) return receipt.result;
       throw new ApiError(409, "lexorder_draft_exists", "案件中已有同名文件或草稿已被修改，请为新草稿分配编号。");
     }
 
@@ -244,13 +258,14 @@ export async function generateDocumentDraft(workspace: WorkspaceRoots, request: 
       throw new ApiError(422, "lexorder_draft_missing_fields", "请补齐文书必填字段。", { missingFields });
     }
 
+    relativePath ??= await readableDraftPath(workspace, template.title, matter);
     const contentSnapshotSha256 = sha256(canonicalJson({ template: template.version, style: style.version, values, resourceVersion: scope.revision }));
     if (receipt && receipt.contentSnapshotSha256 !== contentSnapshotSha256) {
       throw new ApiError(409, "lexorder_draft_inputs_changed", "案件预填信息或模板已经变更，请为新草稿分配编号。");
     }
     let rendered: Uint8Array;
     try {
-      rendered = await renderDocxTemplate(document, values);
+      rendered = await renderDocxTemplate(document, values, template.variant ? "【待补】" : "");
     } catch (error) {
       throw new ApiError(422, "lexorder_draft_render_failed", error instanceof Error ? error.message : "无法填充文书模板。");
     }

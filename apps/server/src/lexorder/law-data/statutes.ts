@@ -63,11 +63,12 @@ export function readPackStatute(path: string, entry: StatuteIndexEntry): Promise
 export type StatuteTextHit = { statuteId: string; title: string; label: string | null; text: string };
 
 /** Articles (or paragraphs of unnumbered documents) containing every term, newest versions first. */
-export function searchPackStatuteText(path: string, terms: readonly string[], limit: number): Promise<StatuteTextHit[]> {
+export function searchPackStatuteText(path: string, terms: readonly string[], limit: number, region = ""): Promise<StatuteTextHit[]> {
   return withPack(path, db => {
     const match = textMatch(terms, "articles_fts", "k.id", "a.text");
     return db.all(`select s.id, s.title, a.label, a.text from article_keys k join articles a using (statute_id, seq)
-      join statutes s on s.id = k.statute_id where ${match.sql} order by s.published_on desc limit ?`, [...match.values, limit])
+      join statutes s on s.id = k.statute_id where ${match.sql} and (? = '' or instr(coalesce(s.region, ''), ?) > 0)
+      order by s.published_on desc limit ?`, [...match.values, region, region, limit])
       .map(row => ({ statuteId: String(row.id), title: String(row.title), label: text(row.label) ?? null, text: String(row.text) }));
   });
 }

@@ -15,10 +15,11 @@ import {
   type CorrespondenceEvidenceInput, type CorrespondenceImportResult, type CorrespondenceOriginal,
   type CorrespondenceRecord,
 } from "./schema.js";
+import { formatLocalDateTime } from "../local-time.js";
 import { isCalendarAttachmentMime, mailDateNote, parseMailDate } from "./runtime.js";
 
 export type TranscriptPdfRenderer = (html: string) => Promise<Uint8Array>;
-export type CorrespondenceImportOptions = { renderTranscriptPdf?: TranscriptPdfRenderer };
+export type CorrespondenceImportOptions = { renderTranscriptPdf?: TranscriptPdfRenderer; timeZone?: string };
 export type ImportFile = { relativeName: string; bytes: Uint8Array };
 export type PreparedImport = {
   files: ImportFile[];
@@ -99,7 +100,8 @@ function sourceLabel(record: CorrespondenceRecord): string {
   ].filter(Boolean).join("；");
 }
 
-function transcript(title: string, prepared: PreparedImport, createdAt: string) {
+function transcript(title: string, prepared: PreparedImport, createdAt: string, timeZone?: string) {
+  const generatedAt = formatLocalDateTime(createdAt, timeZone);
   const notes = ["整理稿为草稿；发言人、时间和内容均须对照原文件复核。排序保留导入顺序，不推定跨文件先后。", ...prepared.notes];
   const mail = prepared.mail;
   const header = mail ? [
@@ -108,7 +110,7 @@ function transcript(title: string, prepared: PreparedImport, createdAt: string) 
     `邮件头时间：${mail.dateText || "未提供"}`, `Message-ID：${mail.messageId ?? "未提供"}`,
   ] : [];
   const markdown = [
-    `# ${markdownText(title)}（整理稿·草稿）`, "", `生成时间：${createdAt}`, "",
+    `# ${markdownText(title)}（整理稿·草稿）`, "", `生成时间：${generatedAt}`, "",
     ...header.map(value => markdownText(value)), "", ...notes.map(value => `- ${markdownText(value)}`), "",
     ...prepared.records.flatMap((record, index) => [
       `## ${index + 1}. ${markdownText(record.speaker ?? "发言人未识别")}`, "",
@@ -126,8 +128,16 @@ function transcript(title: string, prepared: PreparedImport, createdAt: string) 
     if (!stored || file.mediaType !== "image/png" && file.mediaType !== "image/jpeg") return "";
     return `<section class="source-page"><h2>原图 ${index + 1}（原图分页.pdf 第 ${index + 1} 页）</h2><p class="source">${escapeHtml(file.path)}<br>SHA-256 ${file.sha256}</p><img alt="原图 ${index + 1}" src="data:${file.mediaType};base64,${Buffer.from(stored.bytes).toString("base64")}"></section>`;
   }).join("");
-  const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>${escapeHtml(title)}（草稿）</title><style>@page{size:A4;margin:18mm}body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;line-height:1.55;font-size:10pt;color:#111}h1{font-size:18pt}h2{font-size:12pt}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit}.source,.note{font-size:9pt;overflow-wrap:anywhere}.source-page{break-before:page}.source-page img{display:block;max-width:100%;max-height:230mm;object-fit:contain}article{border-top:1px solid #ccc;padding-top:8pt}h2{break-after:avoid}a{color:inherit}</style></head><body><h1>${escapeHtml(title)}（整理稿·草稿）</h1><p>生成时间：${createdAt}</p>${header.map(value => `<p>${escapeHtml(value)}</p>`).join("")}<ul>${notes.map(value => `<li>${escapeHtml(value)}</li>`).join("")}</ul>${records}${images}</body></html>`;
+  const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>${escapeHtml(title)}（草稿）</title><style>@page{size:A4;margin:18mm}body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;line-height:1.55;font-size:10pt;color:#111}h1{font-size:18pt}h2{font-size:12pt}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit}.source,.note{font-size:9pt;overflow-wrap:anywhere}.source-page{break-before:page}.source-page img{display:block;max-width:100%;max-height:230mm;object-fit:contain}article{border-top:1px solid #ccc;padding-top:8pt}h2{break-after:avoid}a{color:inherit}</style></head><body><h1>${escapeHtml(title)}（整理稿·草稿）</h1><p>生成时间：${generatedAt}</p>${header.map(value => `<p>${escapeHtml(value)}</p>`).join("")}<ul>${notes.map(value => `<li>${escapeHtml(value)}</li>`).join("")}</ul>${records}${images}</body></html>`;
   return { markdown, html };
+}
+
+function pdfFailureReason(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  if (message === "pdf_budget") return "生成的 PDF 超过大小限制";
+  if (message === "pdf_pages") return "生成的 PDF 页数超出范围";
+  if (error instanceof Error && error.name === "TimeoutError") return "PDF 排版超时";
+  return "PDF 排版组件没有正常返回";
 }
 
 async function validatePdf(bytes: Uint8Array): Promise<void> {
@@ -261,7 +271,7 @@ export async function persistCorrespondenceImport(
     if (prepared.records.reduce((length, record) => length + record.text.length, 0) > 4_000_000) {
       throw new ApiError(413, "lexorder_correspondence_text", "本次消息文字合计超过四百万字符，请按时间段分批导入。");
     }
-    const content = transcript(input.title, prepared, createdAt);
+    const content = transcript(input.title, prepared, createdAt, options.timeZone);
     const files = [...prepared.files,
       { relativeName: "整理稿（草稿）.md", bytes: Buffer.from(content.markdown) },
       { relativeName: "整理稿（草稿）.html", bytes: Buffer.from(content.html) },
@@ -275,8 +285,9 @@ export async function persistCorrespondenceImport(
         files.push({ relativeName: "整理稿（草稿）.pdf", bytes: pdf });
         prepared.evidenceCandidates.unshift(evidenceCandidate(`${importId}:transcript`, transcriptPdfPath,
           `${input.title}（整理稿·草稿）`, `原文及附件见 ${manifestPath}；整理稿需对照原件复核。`));
-      } catch {
-        prepared.notes.push("整理稿 PDF 生成未完成，原文件及 HTML/Markdown 整理稿仍已保存。可打开 HTML 打印为 PDF 后从证据目录选择；不要把整理稿当作原件。");
+      } catch (error) {
+        console.warn("[lexorder/correspondence] Transcript PDF was not generated", error);
+        prepared.notes.push(`整理稿 PDF 生成未完成（原因：${pdfFailureReason(error)}）。原文件及 HTML/Markdown 整理稿仍已保存。可打开 HTML 打印为 PDF 后从证据目录选择；不要把整理稿当作原件。`);
       }
     } else {
       prepared.notes.push("当前服务没有 PDF 排版器；HTML/Markdown 整理稿已保存。可打开 HTML 打印为 PDF 后从证据目录选择，图片和已有 PDF 可直接加入。");

@@ -184,3 +184,10 @@ export function cnProviderModelDrafts(id?: string) {
     outputLimit: "",
   }] : [];
 }
+
+/** models.dev entries for the same services as the templates above; the list hides them so each service appears once. */
+const cnDuplicateProviderIds = new Set([
+  "deepseek", "moonshotai", "moonshotai-cn", "zhipuai", "alibaba-cn", "siliconflow", "siliconflow-cn",
+]);
+
+export const isCnDuplicateProviderId = (id: string) => cnDuplicateProviderIds.has(id.trim().toLowerCase());

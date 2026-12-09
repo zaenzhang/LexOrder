@@ -54,8 +54,8 @@ export function CiteManuscriptIntake({ open, busy, readback = false, canImport, 
         <summary className="cursor-pointer">{t("Use an existing case document", "使用已入卷文书")}</summary>
         <ul className="my-2 grid max-h-48 gap-1 overflow-y-auto">
           {documents.map(document => <li key={document.id}>
-            <GalleryButton className="h-auto w-full justify-start whitespace-normal text-start" disabled={busy || readback}
-              onClick={() => onMaterial(document)}>{document.name} · V{document.version}</GalleryButton>
+            <GalleryButton className="h-auto! min-h-(--control-height) w-full justify-start whitespace-normal py-1.5 text-start [overflow-wrap:anywhere]" disabled={busy || readback}
+              title={document.name} onClick={() => onMaterial(document)}>{document.name.split("/").at(-1)} · V{document.version}</GalleryButton>
           </li>)}
         </ul>
       </details>}

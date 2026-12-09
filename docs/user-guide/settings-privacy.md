@@ -6,7 +6,7 @@ Open **Settings** using the gear at the bottom left, directly above your account
 
 | Section | Purpose |
 | --- | --- |
-| Account (when enabled) | Optional third-party Eigenwelt firm sign-in and organization context; hidden in the default Lexorder distribution. |
+| Account (when enabled) | Optional third-party Eigenwelt firm sign-in and organization context; hidden in the default Lexorder distribution, including on the Settings overview. |
 | AI Providers | Connect, inspect, replace or disconnect model credentials; choose the download source under 下载与离线导入 and manage OCR services and local models. |
 | Billing settings | Existing billing preferences and Firm billing and payment account. Matter billing stays on Project Home. |
 | Tabular Review | Default review mode, models and minimum answer probability for new reviews. |
@@ -17,7 +17,7 @@ Open **Settings** using the gear at the bottom left, directly above your account
 | Notifications | Task arrivals, due/overdue reminders, notification scope and system/badge delivery. |
 | Tool Permissions | Which tool actions may proceed automatically or require approval, across workspaces. |
 | Customization | App language, task suggestions and display of reasoning. Appearance, project defaults, branding and new-window choices depend on the build. |
-| Secrets | Browser passwords and environment variables for services and integrations, plus Lexorder engine installation and usage status. |
+| Secrets | Browser passwords and environment variables for services and integrations, plus Lexorder engine installation and usage status. The engine card shows status only for a project; in the Assistant workspace it asks you to choose a project. |
 | Privacy | Data destinations and save locations, alongside online model-catalog updates. |
 | Advanced | The Enable Lexorder engine switch and the advanced options available in this build. |
 | Updates | Version/channel, update checks, download and install/restart controls. |
@@ -27,7 +27,7 @@ Open **Settings** using the gear at the bottom left, directly above your account
 
 ## Matter resources and service settings
 
-Customization contains appearance, language, project metadata template, workspace window behavior, task suggestions, Show costs and Show reasoning. **Common practice region** supplies resources outside a matter; confirm a new matter's forum and choose governing law separately.
+Customization contains appearance, language, project metadata template, workspace window behavior, task suggestions, Show costs and Show reasoning. **Common practice region** supplies resources outside a matter, and lists what the region turns on or hides in a full-width list below the region selector; confirm a new matter's forum and choose governing law separately.
 
 | Action | Entry |
 | --- | --- |

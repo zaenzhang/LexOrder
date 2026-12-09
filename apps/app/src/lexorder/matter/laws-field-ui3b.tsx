@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { t } from "@/i18n";
 import {
   JURISDICTION_OPTIONS, jurisdictionLabel, normalizeJurisdictionCode,
 } from "@legalwork/types/lexorder-multi-jurisdiction";
@@ -34,7 +35,7 @@ export function LawsField({ title, description, selected, onChange, entered, onE
     onEnter("");
   };
   return <fieldset className="space-y-3" disabled={disabled} aria-describedby={id + "-description"}>
-    <legend className="text-sm font-medium">{title}（可多选，已选 {selected.length} 项）</legend>
+    <legend className="text-sm font-medium">{title}{t("lexorder.laws_field.count", { count: String(selected.length) })}</legend>
     <p id={id + "-description"} className="text-xs leading-relaxed text-muted-foreground">{description}</p>
     <div className="grid gap-3 sm:grid-cols-2">
       {options.map(option => {
@@ -49,19 +50,19 @@ export function LawsField({ title, description, selected, onChange, entered, onE
               // Only this direct removal action moves focus; background updates never do.
               if (!checked && custom) customInput.current?.focus();
             }} />
-          <span className="min-w-0 break-words">{option.label}</span>
+          <span className="min-w-0 break-words">{custom ? option.label : t("lexorder.jurisdiction." + option.value)}</span>
         </Label>;
       })}
     </div>
     <div className="space-y-2">
-      <Label htmlFor={id + "-custom"}>其他法域</Label>
+      <Label htmlFor={id + "-custom"}>{t("lexorder.laws_field.custom_label")}</Label>
       <div className="flex gap-2">
         <Input ref={customInput} id={id + "-custom"} value={entered} maxLength={120} disabled={disabled}
-          placeholder="输入法域名称或代码，例如巴西法或 BR"
+          placeholder={t("lexorder.laws_field.custom_placeholder")}
           onChange={event => onEnter(event.target.value)} onKeyDown={event => {
             if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); add(); }
           }} />
-        <Button type="button" variant="outline" disabled={disabled || !entered.trim()} onClick={add}>添加</Button>
+        <Button type="button" variant="outline" disabled={disabled || !entered.trim()} onClick={add}>{t("lexorder.laws_field.add")}</Button>
       </div>
     </div>
   </fieldset>;

@@ -9,6 +9,8 @@ export type ConnectedCalendar = {
 };
 export type CalendarDisplayOccurrence = CalendarOccurrence & {
   connectedEvent?: ConnectorCalendarEvent & { calendar: ConnectedCalendar };
+  /** Lexorder: the entry's own zone while the grid shows it on this computer's clock. */
+  ownTimeZone?: string;
 };
 type CalendarReader = Pick<LegalworkServerClient, "connectorSavedStatus" | "callExtensionAction">;
 

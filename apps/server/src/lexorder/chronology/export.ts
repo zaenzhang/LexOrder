@@ -1,9 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, open, rename, rm } from "node:fs/promises";
+import { mkdir, open, rename, rm, stat } from "node:fs/promises";
 import { dirname } from "node:path";
 import { ApiError } from "../../errors.js";
+import { withFileWriteLock } from "../../file-write-lock.js";
 import { resolveWorkspaceFile, type WorkspaceRoots } from "../../project-storage-paths.js";
 import { markGeneratedDocx } from "../drafting/service.js";
+import { compactLocalDate } from "../local-time.js";
 import { readMatterFacts } from "../matter/store.js";
 import { readChronology, requireChronologyRevision } from "./store.js";
 import { resolveManagerExport } from "./manager-store.js";
@@ -64,18 +66,27 @@ export async function exportChronologyWord(workspace: WorkspaceRoots, input: Chr
   if (format === "docx") { const labeled = markGeneratedDocx(bytes, contentId); bytes = labeled.bytes; labelStatus = ChronologyExportReceiptSchema.shape.labelStatus.parse(labeled.labelStatus); }
   if (labelStatus === "not-written") warnings.push("标识未写入");
   if (bytes.byteLength > 64 * 1024 * 1024) throw new ApiError(413, "lexorder_chronology_export_size", "本次导出超过 64 MiB，请缩小范围；已有文件保留。");
-  const reference = `文书/大事记-r${view.record.revision}-${exportId}.${format === "csv" ? "csv" : "docx"}`;
-  const target = resolveWorkspaceFile(workspace, reference);
-  const temporary = reference + ".tmp";
+  // Named by date and revision; the receipt keeps the stable export id.
+  const extension = format === "csv" ? "csv" : "docx";
+  const baseName = `文书/大事记-${compactLocalDate(createdAt)}-第${view.record.revision}版`;
+  const temporary = `文书/.大事记-${exportId}.${extension}.tmp`;
+  let reference = "";
   let created = false;
   try {
-    await mkdir(dirname(target.path), { recursive: true, mode: 0o700 });
+    await mkdir(dirname(resolveWorkspaceFile(workspace, temporary).path), { recursive: true, mode: 0o700 });
     const staging = resolveWorkspaceFile(workspace, temporary);
     const handle = await open(staging.path, "wx", 0o600);
     created = true;
     try { await handle.writeFile(bytes); }
     finally { await handle.close(); }
-    await rename(resolveWorkspaceFile(workspace, temporary).path, resolveWorkspaceFile(workspace, reference).path);
+    // Choosing a free name and taking it must not interleave with another export.
+    await withFileWriteLock(resolveWorkspaceFile(workspace, "文书/.大事记命名").path, async () => {
+      reference = `${baseName}.${extension}`;
+      for (let number = 2; await stat(resolveWorkspaceFile(workspace, reference).path).then(() => true, () => false); number++) {
+        reference = `${baseName}-${number}.${extension}`;
+      }
+      await rename(resolveWorkspaceFile(workspace, temporary).path, resolveWorkspaceFile(workspace, reference).path);
+    });
   } catch (error) {
     if (error instanceof ApiError) throw error;
     throw new ApiError(503, "lexorder_chronology_export_write", `大事记 ${formatName} 未能写入案件文件夹，请检查权限和可用空间后重试；原材料和历史导出保留。`);
@@ -85,6 +96,7 @@ export async function exportChronologyWord(workspace: WorkspaceRoots, input: Chr
       catch { /* Leave an inaccessible temporary file for recovery; preserve the original error. */ }
     }
   }
+  const target = resolveWorkspaceFile(workspace, reference);
   const receipt = ChronologyExportReceiptSchema.parse({
     id: exportId, eventIds: events.map(event => event.id),
     ...(topic ? { topicScope: topic.scope } : {}),

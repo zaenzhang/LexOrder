@@ -312,6 +312,8 @@ GitHub compare 返回的文件数组在本次只有前 300 项，且后部统计
 
 8. **期限条目的多个提醒（2026-12-10）。** `apps/app/src/react-app/domains/calendar/deadline-dialog.tsx` 原来只读写第一个提醒，现改为每个提醒一个选项、单独可改，并新增 `calendar.days_before` 文案。合并上游时保留提醒列表的读写。
 
+9. **缺陷修复第 2 至 5 批涉及的上游文件（2026-12-10）。** 日历：`react-app/domains/calendar/` 下的 `calendar-format.ts`、`calendar-view.tsx`、`connected-calendars.ts`、`deadline-dialog.tsx`、`upcoming-deadlines.tsx`（条目自身时区的时刻、手工条目的类型和时刻、手工开庭进入“即将到来的期限”）。设置与连接：`settings/pages/general-view.tsx`（账户入口随订阅开关、去掉重复句号）、`settings/pages/personalisation-view.tsx`、`connections/provider-auth/provider-auth-modal.tsx`（内地服务商置顶并隐藏重复项）。会话：`session/chat/session-page.tsx`、`session/surface/composer/tool-menu.tsx`、`session/panel/workspace-files-panel.tsx`（文件仍在准备时自动重查）。其他：`react-app/design-system/panel-chrome.tsx`（标题最小宽度）、`apps/server/src/content-search.ts`（导入记录不作为正文检索）。合并上游时保留这些改动。
+
 ## 6. 维护约定与复核结果
 
 以后每次同步保存明确的基线、fork head 和上游 head，重新用完整树枚举，逐个核对本表；按业务／类型／生命周期重放最少接点，保留 fork 命名空间。若函数或文件移动，应更新实际宿主锚点和 registration 条目；不要把旧源码行号当作永久插入点。新增文件、上游修改文件和未改依赖接口分别统计。

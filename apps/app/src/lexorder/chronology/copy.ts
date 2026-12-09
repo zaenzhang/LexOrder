@@ -32,3 +32,10 @@ export function cc(key: ChronologyCopyKey, values: Record<string, string | numbe
   return labels[key][index].replace(/\{(\w+)\}/gu, (_match, field: string) => String(values[field] ?? ""));
 }
 export function issueText(value: string) { return value === "classification_pending" || value === "multiple_dates" ? cc(value) : value; }
+
+/** Receipt times read as Chinese dates in Beijing time rather than following the system region. */
+export function chronologyTime(value: string): string {
+  const locale = chronologyLocale();
+  if (locale !== "zh") return new Date(value).toLocaleString(locale);
+  return new Intl.DateTimeFormat("zh-CN", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Shanghai" }).format(new Date(value)) + "（北京时间）";
+}

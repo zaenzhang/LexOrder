@@ -3,6 +3,7 @@ import { ApiError } from "../../errors.js";
 import { addRoute, type RequestContext, type Route } from "../../routes/registry.js";
 import type { ServerConfig, TokenScope, WorkspaceInfo } from "../../types.js";
 import { importMail, reextractMail } from "./import.js";
+import { matterTimeZone } from "../matter-time-zone.js";
 import { addCorrespondenceEvidence, listMailImports, listWechatImports, readCorrespondenceImport } from "./materials.js";
 import { correspondenceRendering, createMailService, mailApiError } from "./service.js";
 import { mailMcpAvailability } from "./runtime-config.js";
@@ -96,20 +97,20 @@ export function registerCorrespondenceRoutes(options: Options) {
   };
   caseRoute("POST", "mail/eml", async (ctx, selected) => {
     const result = await importMail(selected, await input(ctx, MailImportInputSchema, CORRESPONDENCE_MAX_REQUEST_BYTES),
-      correspondenceRendering(config, ctx.request.signal));
+      { ...correspondenceRendering(config, ctx.request.signal), timeZone: await matterTimeZone(config, ctx.actor, selected) });
     options.onMaterialChange();
     return result;
   });
   caseRoute("GET", "mail/imports", (ctx, selected) => listMailImports(selected, ctx.url.searchParams.get("cursor")));
   caseRoute("POST", "mail/reextract", async (ctx, selected) => {
     const { importId } = await input(ctx, z.strictObject({ importId: CorrespondenceImportIdSchema }));
-    const result = await reextractMail(selected, importId, correspondenceRendering(config, ctx.request.signal));
+    const result = await reextractMail(selected, importId, { ...correspondenceRendering(config, ctx.request.signal), timeZone: await matterTimeZone(config, ctx.actor, selected) });
     options.onMaterialChange();
     return result;
   });
   caseRoute("POST", "wechat/import", async (ctx, selected) => {
     const result = await importWechat(selected, await input(ctx, WechatImportInputSchema, CORRESPONDENCE_MAX_REQUEST_BYTES), {
-      ...correspondenceRendering(config, ctx.request.signal), ocr: options.ocr,
+      ...correspondenceRendering(config, ctx.request.signal), timeZone: await matterTimeZone(config, ctx.actor, selected), ocr: options.ocr,
       ocrEngineId: options.ocrEngineId, signal: ctx.request.signal,
     });
     options.onMaterialChange();
@@ -118,7 +119,7 @@ export function registerCorrespondenceRoutes(options: Options) {
   caseRoute("GET", "wechat/imports", (ctx, selected) => listWechatImports(selected, ctx.url.searchParams.get("cursor")));
   caseRoute("POST", "wechat/reextract", async (ctx, selected) => {
     const result = await reextractWechat(selected, await input(ctx, WechatReextractInputSchema), {
-      ...correspondenceRendering(config, ctx.request.signal), ocr: options.ocr,
+      ...correspondenceRendering(config, ctx.request.signal), timeZone: await matterTimeZone(config, ctx.actor, selected), ocr: options.ocr,
       ocrEngineId: options.ocrEngineId, signal: ctx.request.signal,
     });
     options.onMaterialChange();
