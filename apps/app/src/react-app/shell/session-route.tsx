@@ -2486,7 +2486,7 @@ export function SessionRoute() {
     const search = new URLSearchParams({ billingTab: "receivables", financeCurrency: context.currency, financeReturn: context.returnTo });
     navigate(workspaceViewRoute(workspace.id, "billing") + "?" + search.toString());
   };
-  const askSmsAssistant = async ({ rawText, workspaceId }: { rawText: string; workspaceId?: string }) => {
+  const askSmsAssistant = async ({ rawText, workspaceId, prompt }: { rawText: string; workspaceId?: string; prompt?: string }) => {
     const workspace = projectPickerWorkspaces.find(item => item.preset !== "wiki" && item.preset !== "main-assistant" &&
       (workspaceId ? workspaceServerId(item) === workspaceId || item.id === workspaceId : item.id === selectedWorkspaceId));
     if (!workspace) {
@@ -2494,7 +2494,7 @@ export function SessionRoute() {
       return;
     }
     const id = await handleCreateChatInWorkspace(workspace.id);
-    if (id) useComposerStateStore.getState().setDraft(id,
+    if (id) useComposerStateStore.getState().setDraft(id, prompt ??
       `请按 cn-court-sms 技能识别以下法院短信，给出供我核对的字段和依据。短信原文如下。\n\n${rawText}`);
   };
   const initialCalendarItem = useMemo(() => {

@@ -1,0 +1,18 @@
+/** Requests a case tool places in a new chat's input box; the lawyer reads, edits and sends them. */
+export const tidyChronologyRequest = [
+  "请用 lexorder_chronology 整理本案的事实时间线，只处理“待取舍”的事件：",
+  "1. 把只有半句的原文片段改写成一句完整的话，写清谁、在何时、做了什么；不确定的地方照原文保留，不要补充原文没有的事实。",
+  "2. 补上事件类型和人物；性质、是否有争议、是否关键、可信度和待核问题保持原值。",
+  "3. 内容相同的事件用“同一事实”关联起来，不要合并，也不要删除。",
+  "4. 不改原文引文、日期和出处；每条仍传 decision: pending，采用或排除由我决定；改过的事件传 generatedByAi: true。",
+  "先读取时间线，事件多时分批保存。完成后告诉我改了几条、关联了几组，以及哪些条目你拿不准。",
+].join("\n");
+
+export const draftProofPurposeRequest = [
+  "请为本案证据清单起草证明目的：",
+  "1. 用 lexorder_evidence_list 读取清单，用 lexorder_matter_facts 读取案由和当事人，用 lexorder_claim_evidence 读取诉讼请求；读不到请求时先问我。",
+  "2. 只给还没有证明目的的证据各写一句，说明这份证据证明什么事实、支持哪项请求；已经填写的不要改。",
+  "3. 需要看内容才能判断的证据，先读原件；读不了的留空并告诉我。",
+  "4. 不改证据的顺序、名称和来源；按读取到的修订保存为清单草稿，你起草的条目传 generatedByAi: true。",
+  "完成后列出你起草的证明目的，供我逐条修改。",
+].join("\n");

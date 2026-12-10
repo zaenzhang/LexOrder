@@ -23,7 +23,7 @@ export function CaseToolsPage({ client, workspaceId, projectId, projectName, act
   client: LegalworkServerClient; workspaceId: string; projectId: string;
   projectName?: string;
   active?: boolean;
-  onAskSmsAssistant?: (input: { sourceId: string; rawText: string; workspaceId?: string }) => void;
+  onAskSmsAssistant?: (input: { sourceId: string; rawText: string; workspaceId?: string; prompt?: string }) => void;
 }) {
   const location = useLocation();
   const profile = useJurisdictionProfile(client, { workspaceId });

@@ -16,7 +16,7 @@ import { caseToolRoute, caseToolRouteInput, caseToolTitle, isBoundCaseToolContex
 export const OPEN_TRIAL_PRACTICE_EVENT = "lexorder:open-trial-practice";
 type Props = {
   workspaces: RouteWorkspace[]; baseUrl: string; token: string; hostToken?: string;
-  onAskSmsAssistant: (input: { sourceId: string; rawText: string; workspaceId: string }) => void;
+  onAskSmsAssistant: (input: { sourceId: string; rawText: string; workspaceId: string; prompt?: string }) => void;
 };
 export function resolveCaseToolWorkspace(context: CaseToolContext, props: Pick<Props, "workspaces" | "baseUrl" | "token" | "hostToken">) {
   return props.workspaces.find(workspace => {
