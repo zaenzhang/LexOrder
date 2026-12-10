@@ -58,6 +58,10 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 | 设置归位、AI 提供商、计费设置、隐私、集成分类、已安装、环境变量与高级 | [设置与隐私](references/lw-settings-privacy.md) |
 | 收费数据在哪里、下载中文账单、已请求下载、账单留档、换机账务 | [25 收费数据与导出](references/25-billing-data-and-exports.md) |
 | 外部助手、WorkBuddy、DeepSeek Harness、AutoClaw、OpenClaw、让其他助手或 MCP 工具使用律迹、复制配置、技能文件夹、交办给内置助手 | [30 连接外部助手](references/30-external-assistants.md) |
+| 律迹由哪几部分组成、三个仓库、桌面应用与本地服务端、是否需要订阅、旧版引擎是否必需 | [27 律迹的组成](references/27-architecture.md) |
+| 下载法规和案例、设置里的法规库、律迹数据包、检查更新、地方性法规按省安装、常用办案地区、数据包校验失败 | [28 下载法律数据包](references/28-law-data.md) |
+| 团队平台、平台地址、登录律所账号、自建平台部署、成员与邀请、团队数据同步 | [29 连接自建团队平台](references/29-team-platform.md) |
+| 最近更新了什么、新版本变化、trial.5、.doc 或 .wps 读不了 | [31 近期更新](references/31-whats-new.md) |
 
 ## 通用功能问题路由
 
