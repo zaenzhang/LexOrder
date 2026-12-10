@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MatterFactsSchema } from "./lexorder-matter.js";
+import { MatterFactsSchema } from "@legalwork/types/lexorder-matter";
 
 const text = z.string().trim();
 const revision = z.int().nonnegative();
