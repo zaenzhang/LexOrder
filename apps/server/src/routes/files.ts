@@ -15,6 +15,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "nod
 import { Readable } from "node:stream";
 import { recordAudit } from "../audit.js";
 import { announceSyncChange } from "../app-sync-events.js";
+import { queueAutomaticChronology } from "../lexorder/chronology/automatic.js";
 import { keepWorkspaceCopy } from "../file-storage/working-copy.js";
 import { providerError, storagePath } from "../file-storage/common.js";
 import { ApiError } from "../errors.js";
@@ -989,6 +990,7 @@ export function registerFileRoutes(options: RegisterFileRoutesOptions): void {
           const revision = fileRevision(after);
 
           recordWorkspaceFileEvent(workspace.id, { type: "write", path: entry.path, revision });
+          if (!before) queueAutomaticChronology(workspace, [entry.path]);
 
           await recordAudit(workspace.path, {
             id: shortId(),
@@ -1171,6 +1173,7 @@ export function registerFileRoutes(options: RegisterFileRoutesOptions): void {
     const result = await importProjectFile(workspaceFileRoot(workspace, path), path, bytes);
     await capture?.();
     recordWorkspaceFileEvent(workspace.id, { type: "write", path });
+    queueAutomaticChronology(workspace, [path]);
     await recordAudit(workspace.path, { id: shortId(), workspaceId: workspace.id, actor: ctx.actor ?? { type: "remote" }, action: "workspace.file.write", target: resolveProjectFile(workspace, path), summary: source.data ? `Copied saved file from project ${source.data.projectId}: ${source.data.path}` : "Imported a local file", timestamp: Date.now() });
     return jsonResponse({ ok: true, ...result }, 201);
   });
@@ -1339,6 +1342,7 @@ export function registerFileRoutes(options: RegisterFileRoutesOptions): void {
     catch (error) { throw providerError(error); }
     await capture?.();
     recordWorkspaceFileEvent(workspace.id, { type: "write", path: target });
+    queueAutomaticChronology(workspace, [target]);
     await recordAudit(workspace.path, {
       id: shortId(), workspaceId: workspace.id, actor: ctx.actor ?? { type: "remote" },
       action: "workspace.file.write", target: resolveProjectFile(workspace, target), summary: `Copied ${source} to ${target}`, timestamp: Date.now(),
@@ -1402,6 +1406,7 @@ export function registerFileRoutes(options: RegisterFileRoutesOptions): void {
       const after = await stat(absPath);
       const revision = fileRevision(after);
       recordWorkspaceFileEvent(workspace.id, { type: "write", path: relativePath, revision });
+      if (!before) queueAutomaticChronology(workspace, [relativePath]);
       await recordAudit(workspace.path, {
         id: shortId(),
         workspaceId: workspace.id,

@@ -34,7 +34,7 @@ The manual date entry is available without a calculation skill. **Entered manual
 
 ## Dates to review (待核对)
 
-Lexorder collects dates it has found in a matter but that are not on its calendar yet: hearings, evidence periods, defence periods, appeal periods, fee payment dates and periods it cannot classify. They come from court SMS saved in **整理法院短信**, from results of **计算期限** that you have not registered, and from future-dated entries in the matter's **大事记** (Chronology), including entries extracted from imported material. You do not need to open the SMS tool to see them.
+Lexorder collects dates it has found in a matter but that are not on its calendar yet: hearings, evidence periods, defence periods, appeal periods, fee payment dates and periods it cannot classify. They come from court SMS saved in **整理法院短信**, from results of **计算期限** that you have not registered, and from future-dated entries in the matter's **大事记** (Chronology), including entries extracted from imported material. New material added to the matter is read into the chronology automatically, so its dates appear here without opening the chronology first; scans and images that need OCR are not read automatically. You do not need to open the SMS tool to see them.
 
 - On Project Home, **待核对** appears at the top of the page whenever the matter has such dates or has ignored rows. It is hidden when there are neither.
 - In **Calendar**, the button **待核对 N** shows how many dates are waiting, for this project or, in the combined calendar, for all local matters. Choose it to open the same list; the combined list names the matter on each row.
