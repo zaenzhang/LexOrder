@@ -10,7 +10,8 @@ import { setWikiProperty, wikiPageRelations, wikiPropertyFields, wikiPropertyTyp
 import { WikiPagePropertyPicker } from "./wiki-page-property-picker";
 import { WikiPropertyValue as PropertyValue } from "./wiki-property-value";
 
-export type WikiPropertiesEditorProps = { readOnly?: boolean; content: string; pages: WikiPage[]; path: string; onChange: (content: string) => void; onSource: () => void; onOpen: (path: string) => void };
+/** secondaryFields stay behind "show all", like identifiers: the page says them in words elsewhere. */
+export type WikiPropertiesEditorProps = { readOnly?: boolean; content: string; pages: WikiPage[]; path: string; onChange: (content: string) => void; onSource: () => void; onOpen: (path: string) => void; secondaryFields?: readonly string[] };
 const propertyKinds: WikiPropertyType[] = ["text", "number", "boolean", "date", "list", "page", "pages"];
 
 function PropertyIcon({ kind, name }: { kind: WikiPropertyType | "complex"; name: string }) {
@@ -100,7 +101,7 @@ export function WikiPropertiesEditor(props: WikiPropertiesEditorProps) {
     catch (error) { setError(error instanceof Error ? error.message : String(error)); return false; }
   };
   const fields = parsed.fields.filter(field => field.key !== "title");
-  const compact = fields.filter(field => !["id", "demo_fixture", "synthetic"].includes(field.key) && !field.key.endsWith("_id")).slice(0, 4);
+  const compact = fields.filter(field => !["id", "demo_fixture", "synthetic"].includes(field.key) && !field.key.endsWith("_id") && !props.secondaryFields?.includes(field.key)).slice(0, 4);
   const visible = expanded ? fields : compact;
   return <section className="wiki-properties wiki-properties-editor" aria-labelledby={heading}>
     <h2 id={heading} className="sr-only">{t("wiki.properties")}</h2>

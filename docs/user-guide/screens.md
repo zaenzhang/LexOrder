@@ -51,7 +51,7 @@ Use this map when you know what you want to do but not where to start. The assis
 | Project > Case tools > Start a tabular review; Project Tabular Review | Open the same saved-review workspace, ask questions across documents and inspect cited answers; source documents open beside the table | [Tabular Review](reviews.md) |
 | Project Dashboards and dashboard files | Save previews, copy to projects or wikis, rename, export and reopen dashboards | [Dashboards](dashboards.md) |
 | Wiki, Settings > Agent access, source file tabs | Maintain reusable knowledge; control agent approval; open source documents in separate viewer tabs | [Wiki](wiki.md) |
-| Wiki: Legal Research / Rechtliche Recherche, starter picker, area and jurisdiction indexes | Create a research wiki automatically or through Add wiki; automatically prepare legal findings and sources; review drafts or allow background filing | [Legal research knowledge base](wiki.md#your-legal-research-knowledge-base) |
+| Wiki: Research notes home, jurisdiction list, new note form, Save to research notes, templates and methods | Keep findings by jurisdiction and area; switch jurisdiction; save an answer or a decision as a note; review drafts or allow background filing | [Research notes](wiki.md#research-notes) |
 | Recorder / Recordings | Capture audio, import recordings and inspect transcripts | [Audio](audio.md) |
 | Evaluations | Compare model performance against benchmark tasks and judging criteria | [Evaluations](evaluations.md) |
 

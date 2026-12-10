@@ -43,6 +43,9 @@ import { WikiAssetPane } from "./wiki-asset-pane";
 import { importWikiFiles, type WikiImportFile } from "./wiki-file-import";
 import { WikiPageHeader } from "./wiki-page-header";
 import { LegalResourcesDialog } from "@/lexorder/legal-resources-dialog";
+import { ResearchNoteFacts } from "@/lexorder/research-notes/research-note-facts";
+import { ResearchNotesHome } from "@/lexorder/research-notes/research-notes-home";
+import { RESEARCH_HOME_PATH, researchNoteProperties } from "@/lexorder/research-notes/research-notes-model";
 import "./wiki.css";
 
 const MarkdownEditor = lazy(() => import("./wiki-markdown-editor").then((module) => ({ default: module.WikiMarkdownEditor })));
@@ -168,7 +171,9 @@ const researchWikiLanguage = wiki?.purpose === "legal-research" && draft
   : null;
   const backlinks = useMemo(() => wikiBacklinks(pages, path), [pages, path]);
   const linkTargets = useMemo(() => [...pages.map(page => ({ path: page.path, title: page.title })), ...assets.map(asset => ({ path: asset.path, title: asset.path.split("/").at(-1) ?? asset.path }))], [pages, assets]);
-  const pageTitles = useMemo(() => Object.fromEntries(pages.map(page => [page.path, page.title])), [pages]);
+  // The research wiki's home is the notes overview, whatever its page is titled.
+  const researchHome = wiki?.purpose === "legal-research" && pages.some(page => page.path === RESEARCH_HOME_PATH);
+  const pageTitles = useMemo(() => ({ ...Object.fromEntries(pages.map(page => [page.path, page.title])), ...(researchHome ? { [RESEARCH_HOME_PATH]: t("research_notes.home") } : {}) }), [pages, researchHome]);
   // The research wiki's AGENTS.md instructs the assistant; readers do not need it in the tree.
   const files = useMemo(() => [...pages.map((page) => page.path), ...assets.map((asset) => asset.path)].filter((path) => !(wiki?.purpose === "legal-research" && path === "AGENTS.md")), [pages, assets, wiki?.purpose]);
   const folders = useMemo(() => [...new Set([...(snapshot.data?.folders ?? []), ...files.flatMap((path) => { const parts = path.split("/"); return parts.slice(0, -1).map((_, index) => parts.slice(0, index + 1).join("/")); })])].filter(folder => !(folder === "Views" || folder.startsWith("Views/")) || files.some(file => file.startsWith(`${folder}/`))).sort(), [snapshot.data?.folders, files]);
@@ -228,7 +233,7 @@ const researchWikiLanguage = wiki?.purpose === "legal-research" && draft
     if (navigationOnly || tabOnly) {
       if (!nextPath) { if (tabOnly) props.onCloseTab?.(); return; }
       if (navigationOnly) { setPath(nextPath); setSurface("page"); }
-      requestPanelTab(wikiPanelTab(props.serverUrl, wikiId, { kind: "page", path: nextPath, anchor, mode: nextMode }, pages.find((page) => page.path === nextPath)?.title ?? nextPath.split("/").at(-1)?.replace(/\.md$/i, "") ?? nextPath));
+      requestPanelTab(wikiPanelTab(props.serverUrl, wikiId, { kind: "page", path: nextPath, anchor, mode: nextMode }, researchHome && nextPath === RESEARCH_HOME_PATH ? t("research_notes.title") : pages.find((page) => page.path === nextPath)?.title ?? nextPath.split("/").at(-1)?.replace(/\.md$/i, "") ?? nextPath));
       return;
     }
     closeNarrowNavigation(); setPath(nextPath); setPageAnchor(anchor); setSurface("page"); setPageError(null);
@@ -237,6 +242,13 @@ const researchWikiLanguage = wiki?.purpose === "legal-research" && draft
   const chooseWiki = (id: string, selected?: WikiVault) => {
     const next = selected ?? list.data?.items.find(item => item.id === id);
     if (next && props.onSelectWiki) { props.onSelectWiki(next); return; } setWikiId(id); setPath(""); setPageAnchor(""); setSurface("page"); setSearch(""); setDebouncedSearch(""); setPageError(null); };
+  const openedResearchHome = useRef(false);
+  useEffect(() => {
+    // Entering the research wiki shows its notes, not an empty workspace.
+    if (!navigationOnly || !researchHome || !inWikiWorkspace || openedResearchHome.current) return;
+    openedResearchHome.current = true;
+    if (!props.tab) openPage(RESEARCH_HOME_PATH);
+  });
   const openSettings = (tab: "general" | "sharing" | "agents" = "general") => { setSettingsTab(tab); setSettings(true); };
   const run = async (operation: () => Promise<void>) => {
     setBusy(true);
@@ -401,10 +413,10 @@ const researchWikiLanguage = wiki?.purpose === "legal-research" && draft
         {!navigationOnly ? <main className="wiki-main">
           {snapshot.error ? <EmptyWiki message={wikiError(snapshot.error)} action={<Button variant="outline" onClick={() => void snapshot.refetch()}>{t("wiki.retry")}</Button>} /> : snapshot.isLoading ? <WikiLoading /> : surface === "graph" ? <WikiGraphPane pages={pages} focus={path || null} onOpen={openPage} client={props.client} serverUrl={props.serverUrl} wikiId={wikiId} /> : <>
             {writable && draft?.error ? <div role="alert" className="wiki-notice wiki-error-notice"><span>{draft.error} {t("wiki.draft_preserved")}</span><Button size="sm" variant="outline" onClick={() => void drafts.save(wikiId, path)}>{t("wiki.retry")}</Button><Button size="sm" variant="outline" onClick={() => { if (!props.client || !wiki) return; void run(async () => { const copyPath = `${path.replace(/\.md$/i, "")}-draft-${Date.now()}.md`; await props.client?.writeWikiPage(wiki.id, { path: copyPath, content: draft.content }); drafts.remove(wiki.id, path); openPage(copyPath); refresh(); }); }}>{t("wiki.save_copy")}</Button><Button size="sm" variant="ghost" onClick={() => { if (window.confirm(t("wiki.discard_confirm"))) void run(() => drafts.load(wikiId, path, true)); }}>{t("wiki.reload_saved")}</Button></div> : null}
-            {pageError ? <EmptyWiki message={pageError} action={<Button variant="outline" onClick={() => { setHistoryPath(path); setHistory(true); }}>{t("wiki.history")}</Button>} /> : documentLoading && !draft ? <WikiLoading /> : draft ? <>
+            {researchHome && path === RESEARCH_HOME_PATH && wiki && props.client ? <ResearchNotesHome client={props.client} wiki={wiki} pages={pages} workspaceId={props.workspaceId} onOpen={openPage} /> : pageError ? <EmptyWiki message={pageError} action={<Button variant="outline" onClick={() => { setHistoryPath(path); setHistory(true); }}>{t("wiki.history")}</Button>} /> : documentLoading && !draft ? <WikiLoading /> : draft ? <>
               <ViewHostProvider client={props.client} owner={{ kind: "wiki", id: wikiId }} openSource={openPage}><div ref={editorRegion} className={cn("wiki-page-content", writable && "wiki-editor-content", backlinks.length > 0 && "wiki-page-with-backlinks")} key={`${wikiId}:${path}`} onKeyDownCapture={(event) => { if ((event.metaKey || event.ctrlKey) && event.key === "s") { event.preventDefault(); if (writable) void drafts.save(wikiId, path); } }}>
                 {researchWikiLanguage === "en" && <ContentLanguageNote contentLanguage={researchWikiLanguage} className="mb-1 block" />}
-        <WikiPageHeader key={`${wikiId}:${path}`} toolbarRef={setToolbarTarget} navigation={wiki && !inWikiWorkspace ? <div className="wiki-page-navigation"><span>{wiki.name}</span><a href={`#${wikiWorkspaceRoute(wiki.workspaceId)}`} onClick={event => { event.preventDefault(); usePanelTabStore.getState().openTab(workspacePanelKey(wiki.workspaceId), wikiPanelTab(props.serverUrl, wiki.id, { kind: "page", path, anchor: pageAnchor }, currentPage?.title ?? path)); props.onOpenWiki(wiki); }}>{t("wiki.open_in_wiki")}<ArrowUpRight size={14} /></a></div> : undefined} content={writable ? draft.content : draft.baseline} fallbackTitle={currentPage?.title ?? path.replace(/\.md$/i, "").split("/").at(-1) ?? ""} pages={pages} path={path} readOnly={!writable} onChange={content => drafts.change(wikiId, path, content)} onSource={() => setViewModeRequest({ mode: "source" })} onOpen={openPage} />
+        <WikiPageHeader key={`${wikiId}:${path}`} toolbarRef={setToolbarTarget} navigation={wiki && !inWikiWorkspace ? <div className="wiki-page-navigation"><span>{wiki.name}</span><a href={`#${wikiWorkspaceRoute(wiki.workspaceId)}`} onClick={event => { event.preventDefault(); usePanelTabStore.getState().openTab(workspacePanelKey(wiki.workspaceId), wikiPanelTab(props.serverUrl, wiki.id, { kind: "page", path, anchor: pageAnchor }, currentPage?.title ?? path)); props.onOpenWiki(wiki); }}>{t("wiki.open_in_wiki")}<ArrowUpRight size={14} /></a></div> : undefined} content={writable ? draft.content : draft.baseline} fallbackTitle={currentPage?.title ?? path.replace(/\.md$/i, "").split("/").at(-1) ?? ""} pages={pages} path={path} readOnly={!writable} onChange={content => drafts.change(wikiId, path, content)} onSource={() => setViewModeRequest({ mode: "source" })} onOpen={openPage} secondaryFields={wiki?.purpose === "legal-research" ? researchNoteProperties : undefined} details={wiki?.purpose === "legal-research" && currentPage ? <ResearchNoteFacts client={props.client} page={currentPage} /> : undefined} />
                 {writable ? <Suspense fallback={<WikiLoading />}><MarkdownEditor toolbarMenuItems={<DropdownMenuItem onClick={() => { setHistoryPath(path); setHistory(true); }}><History />{t("wiki.history")}</DropdownMenuItem>} toolbarTarget={toolbarTarget} externalFrontmatter value={draft.content} baseline={draft.baseline} onChange={(content) => drafts.change(wikiId, path, content)} imageUpload={uploadImage} imagePreview={imagePreview} viewModeRequest={viewModeRequest} linkTargets={linkTargets} onOpenLink={openEditorLink} /></Suspense> : <>
                   <WikiPreview content={draft.baseline} path={path} anchor={pageAnchor} pages={pages} files={files} onOpen={openPage} onMissing={(target) => { if (writable) setNewPage(target.split("#")[0]); else toast.error(t("wiki.missing_link")); }} onAsset={(assetPath) => void run(() => openAsset(assetPath))} imagePreview={imagePreview} />
                 </>}

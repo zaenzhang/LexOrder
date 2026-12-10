@@ -115,7 +115,7 @@ export function registerWikiRoutes(options: Options): WikiStore {
     ensureWritable(config);
     const input = z.object({ language: z.enum(["en", "de", "zh-Hans"]), country: z.string().refine(value => value === "OTHER" || legalResearchCountries.includes(value)).optional() }).strict().safeParse(await readJsonBodyLimited(ctx.request, 1024));
     if (!input.success) throw new ApiError(400, "invalid_wiki_language", "Choose a supported research wiki language.");
-    const result = await store.ensureLegalResearch(input.data.language, input.data.country);
+    const result = await store.ensureLegalResearch(input.data.language);
     if (result.created) options.onWorkspacesChanged?.();
     if ((result.created || result.updated) && result.wiki) change(result.wiki.id);
     return jsonResponse(result);

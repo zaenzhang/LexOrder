@@ -63,11 +63,13 @@ export function upsertRuntimeSession(sessions: RouteSession[], update: { session
   return [...sessions, session];
 }
 
-/** The server stores English names for the two workspaces it creates itself; show them in the interface language unless renamed. */
+const builtInResearchNames = ["Legal Research", "Rechtliche Recherche", "Research notes", "Recherchenotizen", "研究笔记"];
+
+/** The server names the two workspaces it creates itself; show them in the interface language unless renamed. */
 function builtInWorkspaceName(workspace: { preset?: string | null; name?: string | null; displayName?: string | null }) {
   if (workspace.displayName?.trim()) return undefined;
   if (workspace.preset === "main-assistant" && workspace.name === "Assistant") return t("assistant.title");
-  if (workspace.preset === "wiki" && workspace.name === "Legal Research") return t("wiki.research_starter");
+  if (workspace.preset === "wiki" && builtInResearchNames.includes(workspace.name ?? "")) return t("wiki.research_starter");
   return undefined;
 }
 
