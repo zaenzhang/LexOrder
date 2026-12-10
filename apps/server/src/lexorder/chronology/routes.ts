@@ -9,7 +9,7 @@ import { enableAutomaticChronology } from "./automatic.js";
 import { exportChronologyWord } from "./export.js";
 import { verifyChronologyExport } from "./export-history.js";
 import { createChronologyEvent, structureChronology, readChronologyMaterial } from "./workbench.js";
-import { extractChronology, readChronology, reviewChronologyEvent } from "./store.js";
+import { adoptClearChronologyEvents, extractChronology, readChronology, reviewChronologyEvent } from "./store.js";
 import { ChronologyCreateInputSchema, ChronologyStructureInputSchema, ChronologyExportInputSchema, ChronologyExtractInputSchema, ChronologyReviewInputSchema, type ChronologyHistory } from "./schema.js";
 import { ChronologyManagerEventsInputSchema, ChronologyManagerTopicPutSchema, ChronologyManagerTopicDeleteSchema, ChronologyManagerScopeSchema, ChronologyManagerAckSchema, ChronologyManagerRegisterMaterialsSchema } from "./manager-schema.js";
 import { readChronologyManager, chronologyManagerEvents, putChronologyTopic, deleteChronologyTopic, scopeChronologyMaterials, acknowledgeChronologyReview, registerChronologyMaterials } from "./manager.js";
@@ -67,6 +67,9 @@ export function registerChronologyRoutes(options: ChronologyRouteOptions): void 
   ));
   route("PUT", "/events/:eventId", async (ctx, workspace) => reviewChronologyEvent(
     workspace, ctx.params.eventId, await input(ctx, ChronologyReviewInputSchema), actor(ctx),
+  ));
+  route("POST", "/events/adopt-clear", async (ctx, workspace) => adoptClearChronologyEvents(
+    workspace, (await input(ctx, z.strictObject({ revision: z.int().nonnegative() }))).revision, actor(ctx),
   ));
   route("POST", "/events", async (ctx, workspace) => createChronologyEvent(workspace, await input(ctx, ChronologyCreateInputSchema), options.preparation, ctx.request.signal, actor(ctx)));
   route("POST", "/material", async (ctx, workspace) => readChronologyMaterial(workspace, (await input(ctx, z.strictObject({ path: z.string().min(1) }))).path, options.preparation, ctx.request.signal));

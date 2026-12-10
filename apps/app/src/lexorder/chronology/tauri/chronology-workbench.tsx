@@ -15,7 +15,7 @@ import { UnderstudyDialogContent, UnderstudyStatus, UnderstudySurface, Understud
 import { useWorkbenchLanguage } from "@/lexorder/tauri-workbench/workbench-language";
 import type { LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
 import {
-  chronologyDateLabel, chronologyDetails, chronologyTerms,
+  chronologyDateLabel, chronologyDetails, chronologyTerms, isClearChronologyEvent,
   type ChronologyAutomatic, type ChronologyCreateInput, type ChronologyExportReceipt, type ChronologyReviewInput, type ChronologyStructureInput, type ChronologyView,
 } from "@legalwork/types/lexorder-chronology";
 import { ChronologyTimeline } from "./fact-chronology-timeline";
@@ -37,13 +37,14 @@ const factColumns: Array<{ column: FactSortColumn | null; label: "date" | "event
 ];
 const skipCopy = { needs_ocr: "skipNeedsOcr", excluded: "skipExcluded", too_large: "skipTooLarge", cap: "skipCap", unreadable: "skipUnreadable", busy: "skipBusy" } satisfies Record<ChronologyAutomatic["skipped"][number]["reason"], ChronologyCopyKey>;
 export function TauriChronology({ scope, view, active, busy, extracting, notice, error, ocrLabel, eventScope, title, initialLanding, initialEventId,
-  onRefresh, onExtract, onStop, onReview, onCreate, onStructure, onExport, onOpenExport, onOpenFile,
+  onRefresh, onExtract, onStop, onReview, onAdoptClear, onCreate, onStructure, onExport, onOpenExport, onOpenFile,
 }: {
   scope: ChronologyScope; view: ChronologyView; active: boolean; busy: boolean; extracting: boolean;
   notice: string | null; error: string | null; ocrLabel?: string;
   eventScope?: ReadonlySet<string>; title?: string; initialLanding?: "review" | "undated" | "outside" | "key"; initialEventId?: string;
   onRefresh(): void; onExtract(paths: string[]): Promise<void>; onStop(): void;
   onReview(eventId: string, input: ChronologyReviewInput): Promise<ChronologyView>;
+  onAdoptClear(count: number): Promise<void>;
   onCreate(input: ChronologyCreateInput): Promise<ChronologyView>;
   onStructure(input: ChronologyStructureInput): Promise<ChronologyView>;
   onExport(selection: "included" | "active", format: "docx" | "csv", includeOriginals: boolean): Promise<void>;
@@ -55,7 +56,7 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
   const [sort, setSort] = useState<FactSort>({ column: "date", direction: "ascending" });
   const [factId, setFactId] = useState<string | undefined>(initialEventId), [timelineSelection, setTimelineSelection] = useState<string>();
   const [cluster, setCluster] = useState<FactEvent[]>(), clusterOpener = useRef<HTMLElement | null>(null);
-  const [dialog, setDialog] = useState<"extract" | "create" | "organize" | null>(null);
+  const [adoptAsk, setAdoptAsk] = useState(false), [dialog, setDialog] = useState<"extract" | "create" | "organize" | null>(null);
   const [paths, setPaths] = useState<string[]>([]), [picker, setPicker] = useState(false);
   const [picked, setPicked] = useState<string[]>([]), [organizing, setOrganizing] = useState(false);
   const [showOriginals, setShowOriginals] = useState(false), [includeOriginals, setIncludeOriginals] = useState(false);
@@ -74,6 +75,7 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
   const latest = view.exports.at(-1);
   const automatic = view.automatic ?? { extracted: [], skipped: [] }, autoPaths = new Set(automatic.extracted.map(item => item.path));
   const autoPending = record.events.filter(event => event.decision === "pending" && autoPaths.has(event.source.path)).length;
+  const clearCount = eventScope ? 0 : record.events.filter(event => isClearChronologyEvent(event, record.events)).length;
   const showFact = (id: string, trigger?: HTMLElement) => {
     if (trigger) opener.current = trigger;
     setFactId(id);
@@ -94,6 +96,7 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
         <Button variant="outline" size="xs" onClick={() => setTab("docs")}><FileText />{t(`${names.size} linked documents`, `${names.size} 份关联原件`, `${names.size} verknüpfte Dokumente`)}</Button>
       </span>} actions={<>
         {reviewQueue.length > 0 && <GalleryButton variant="primary" onClick={() => setTab("review")}>{t(`${reviewQueue.length} to review`, `${reviewQueue.length} 条待复核`, `${reviewQueue.length} zu prüfen`)}</GalleryButton>}
+        {clearCount > 0 && <GalleryButton disabled={busy} onClick={() => setAdoptAsk(true)}>{cc("adoptClear", { n: clearCount })}</GalleryButton>}
         <GalleryButton disabled={busy} onClick={() => setDialog("extract")}><PlusIcon />{t("Add documents", "添加材料", "Material hinzufügen")}</GalleryButton>
         <GalleryButton disabled={busy} onClick={() => setDialog("create")}>{t("Record event", "记录事件", "Ereignis erfassen")}</GalleryButton>
         <GalleryButton disabled={busy || !events.length} onClick={() => void onExport("included", "csv", includeOriginals)}>{cc("exportCsv")}</GalleryButton>
@@ -202,6 +205,13 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
     {cluster && <Dialog open={active} onOpenChange={open => { if (active && !open) setCluster(undefined); }}><UnderstudyDialogContent keepMounted finalFocus={active ? () => clusterOpener.current?.isConnected ? clusterOpener.current : search.current ?? false : false}>
       <DialogTitle>{t("Events in this interval", "同一区间的事件", "Ereignisse in diesem Zeitraum")}</DialogTitle><DialogDescription>{t("Choose an event to review its details.", "选择一个事件核对详情。", "Ein Ereignis zur Prüfung auswählen.")}</DialogDescription>
       <ul className="max-h-72 overflow-auto">{cluster.map(event => <li key={event.id}><Button variant="link" className="h-auto whitespace-normal text-start" onClick={() => { setCluster(undefined); showFact(event.id); }}>{event.title}</Button></li>)}</ul>
+    </UnderstudyDialogContent></Dialog>}
+    {adoptAsk && <Dialog open={active} onOpenChange={open => { if (!open && !busy) setAdoptAsk(false); }}><UnderstudyDialogContent className="lw-tauri-chronology sm:max-w-md">
+      <DialogTitle>{cc("adoptClearAsk", { n: clearCount })}</DialogTitle>
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" disabled={busy} onClick={() => setAdoptAsk(false)}>{cc("cancel")}</Button>
+        <Button disabled={busy} onClick={() => void onAdoptClear(clearCount).then(() => setAdoptAsk(false)).catch(() => setAdoptAsk(false))}>{cc("adopt2")}</Button>
+      </div>
     </UnderstudyDialogContent></Dialog>}
     {dialog && <Dialog open={active} onOpenChange={open => { if (active && !open && !busy) setDialog(null); }}><UnderstudyDialogContent keepMounted finalFocus={active ? undefined : false} className="lw-tauri-chronology max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
       <DialogTitle>{dialog === "extract" ? t("Add documents", "添加材料", "Material hinzufügen") : dialog === "create" ? t("Record event", "记录事件", "Ereignis erfassen") : cc("relationships")}</DialogTitle>

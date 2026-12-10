@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LegalworkServerClient, LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import type { ChronologyCreateInput, ChronologyExportReceipt, ChronologyExportResult, ChronologyReviewInput, ChronologyStructureInput, ChronologyView } from "@legalwork/types/lexorder-chronology";
-import { chronologyQueryKey, exportChronology, extractChronology, getChronology, reviewChronology, verifyChronologyExport, createChronology, structureChronology } from "./chronology-client";
+import { chronologyQueryKey, exportChronology, extractChronology, getChronology, reviewChronology, adoptClearChronology, verifyChronologyExport, createChronology, structureChronology } from "./chronology-client";
 import { cc, chronologyLocale } from "./copy";
 import { TauriChronology } from "./tauri/chronology-workbench";
 import { chronologyManagerKey, getChronologyManager, getManagerEvents } from "./chronology-manager-client";
@@ -67,6 +67,11 @@ function ChronologyWorkspace({ client, workspaceId, onOpenFile, onExported, acti
     try { const next = await reviewChronology(scope, eventId, input); await keepView(next); setNotice(cc("saved")); return next; }
     catch (failure) { setError(errorText(failure)); throw failure; } finally { finish(); }
   };
+  const adoptClear = async (n: number) => {
+    if (!view.data || !start("review")) throw new Error(cc("busy"));
+    try { await keepView(await adoptClearChronology(scope, view.data.record.revision)); setNotice(cc("adoptClearDone", { n })); }
+    catch (failure) { setError(errorText(failure)); throw failure; } finally { finish(); }
+  };
   const applyStructure = async (input: ChronologyStructureInput) => {
     if (!start("review")) throw new Error(cc("busy"));
     try { const next = await structureChronology(scope, input); await keepView(next); setNotice(cc("saved")); return next; }
@@ -105,7 +110,7 @@ function ChronologyWorkspace({ client, workspaceId, onOpenFile, onExported, acti
     <TauriChronology scope={scope} view={view.data} active={active} busy={busy} extracting={operation === "extract"}
     eventScope={eventScope} title={topic?.name} initialLanding={landing} initialEventId={initialEventId}
     notice={notice} error={error ?? (view.error ? errorText(view.error) : null)} ocrLabel={ocr.data?.engines.find(item => item.id === ocr.data?.defaultEngineId)?.label}
-    onRefresh={refresh} onExtract={extract} onStop={() => controller.current?.abort()} onReview={review}
+    onRefresh={refresh} onExtract={extract} onStop={() => controller.current?.abort()} onReview={review} onAdoptClear={adoptClear}
     onCreate={create} onStructure={applyStructure} onExport={exportWord} onOpenExport={openExport} onOpenFile={onOpenFile} />
   </>;
 }

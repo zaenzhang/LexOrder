@@ -152,6 +152,15 @@ export function chronologyDateConflict(event: ChronologyEvent): boolean {
   return ranges.some((a, index) => ranges.slice(index + 1).some(b => a.end < b.start || b.end < a.start));
 }
 
+/** Conservative: a full day, a complete non-OCR source, no open issue beyond the pending classification, no dispute, relation, date conflict or twin. */
+export function isClearChronologyEvent(event: ChronologyEvent, all: readonly ChronologyEvent[]): boolean {
+  const details = chronologyDetails(event);
+  return event.decision === "pending" && event.date.precision === "day" && event.source.complete && event.source.extraction !== "ocr"
+    && details.issues.every(issue => issue === "classification_pending") && !details.disputed && details.relations.length === 0
+    && !chronologyDateConflict(event)
+    && !all.some(other => other.id !== event.id && other.decision !== "excluded" && other.date.start === event.date.start && other.event === event.event);
+}
+
 export const ChronologyHistorySchema = z.strictObject({
   revision, at: z.iso.datetime(), action: z.enum(["extract", "create", "review", "merge", "split", "link"]), reason: text.max(2000),
   actor: z.strictObject({ kind: z.enum(["client", "agent"]), role: text.max(100), sessionId: z.string().nullable() }),
