@@ -14,7 +14,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-173C47?style=flat-square&labelColor=263238" alt="MIT License"></a>
   <a href="https://github.com/zaenzhang/LexOrder/actions/workflows/docs-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/zaenzhang/LexOrder/docs-pages.yml?branch=main&style=flat-square&label=docs&labelColor=263238" alt="Documentation deployment status"></a>
-  <a href="#install-in-three-steps"><img src="https://img.shields.io/badge/status-developer_preview-BA894A?style=flat-square&labelColor=263238" alt="Developer preview"></a>
+  <a href="#install-with-one-prompt"><img src="https://img.shields.io/badge/status-developer_preview-BA894A?style=flat-square&labelColor=263238" alt="Developer preview"></a>
   <a href="docs/user-guide/skills-workflows.md"><img src="https://img.shields.io/badge/extend-skills_%2B_MCP-497E78?style=flat-square&labelColor=263238" alt="Skills and MCP extensions"></a>
 </p>
 
@@ -35,7 +35,20 @@
 
 <!-- demo-gif -->
 
-## Install in three steps
+## Install with one prompt
+
+Copy this to any agent that can act on your computer (Codex, Claude Code, Cursor, WorkBuddy, OpenClaw, …). It works out your system, downloads the installer from Releases, starts LexOrder and connects to it if you want:
+
+~~~text
+Please install and start the LexOrder desktop app for me. LexOrder is an open-source legal workspace; nothing needs to be compiled:
+1. Work out my system, open https://github.com/zaenzhang/LexOrder/releases/latest and download the matching installer: lexorder-win-x64-<version>.exe for Windows 10/11 x64, lexorder-mac-arm64-<version>.dmg for an Apple silicon Mac. There is no installer for other systems yet; tell me if that is my case and do not fall back to building from source.
+2. Check the download against SHA256SUMS.txt from the same page and tell me the result.
+3. Run the installer and start LexOrder. The installer is unsigned: when the system shows a security prompt, stop and tell me what to click (Windows: More info → Run anyway; Mac: System Settings → Privacy & Security → Open Anyway). I will click it myself. Do not bypass security prompts or change system settings for me.
+4. Once it is running, tell me the next two steps: connect a model in the first-run guide (it can be skipped), and install the statute and case packs from the statute library page in Settings.
+5. If you support MCP, ask me whether to connect LexOrder to you. If yes, ask me to open the external assistants page in LexOrder's Settings, turn on the switch that lets other assistants on this computer use LexOrder, press the copy-configuration button and send you the result; add it unchanged to your own MCP configuration (name it lexorder, keep every path), reload, and call lexorder_cases to confirm you can see my cases. If Settings has no external assistants page, this version does not include it yet; just tell me.
+~~~
+
+Doing it by hand takes three steps:
 
 | ① Download | ② Connect a model | ③ Get the law data |
 | :---: | :---: | :---: |
@@ -48,21 +61,6 @@
 - **macOS**: open the app once and dismiss the warning, then go to **System Settings → Privacy & Security** and choose **Open Anyway** at the bottom. If the button is missing, run `xattr -dr com.apple.quarantine /Applications/Lexorder.app` in Terminal. There is no Intel build yet.
 
 LexOrder is a developer preview. See [distribution and signing status](docs/lexorder/brand-and-distribution.md).
-
-</details>
-
-<details>
-<summary><strong>Let your assistant download and install it (prompt to copy)</strong></summary>
-
-Send this to an assistant that can run commands on your computer, such as Codex, Claude Code, Cursor, WorkBuddy or OpenClaw:
-
-~~~text
-Please install the LexOrder desktop app for me:
-1. Open https://github.com/zaenzhang/LexOrder/releases/latest and pick the installer for my system: lexorder-win-x64-<version>.exe for Windows 10/11 x64, lexorder-mac-arm64-<version>.dmg for an Apple silicon Mac. There is no installer for other systems; tell me if that is my case.
-2. Download it to my Downloads folder, check it against SHA256SUMS.txt from the same page, and tell me the result.
-3. Open the installer, then stop and tell me what to click. The installer is unsigned: on Windows I will choose More info → Run anyway; on a Mac I will choose Open Anyway under System Settings → Privacy & Security.
-Do not bypass any system security prompt for me and do not change system settings.
-~~~
 
 </details>
 
@@ -79,7 +77,12 @@ flowchart LR
 
 **① Turn it on in LexOrder**: **Settings → External assistants (外部助手)** → switch on **允许本机的其他助手使用律迹** → choose **复制配置** on your assistant's row, then **打开技能文件夹**.
 
-**② Send your assistant the prompt**: open the matching item below, copy it, and replace the bracketed parts with what you just copied.
+**② Send the configuration to your assistant**: the prompt above already covers this in its step 5. For a version written for one tool, open the list:
+
+<details>
+<summary><strong>Prompts per tool (WorkBuddy, DeepSeek Harness, AutoClaw, OpenClaw, Claude Code, Codex, Cursor and others)</strong></summary>
+
+Copy the one for your tool and replace the bracketed placeholders with what you copied.
 
 <details>
 <summary><strong>WorkBuddy</strong></summary>
@@ -193,6 +196,8 @@ If a call answers "请先打开律迹，并在 设置 → 外部助手 中打开
 
 </details>
 
+</details>
+
 **③ Use it**:
 
 ~~~text
@@ -249,6 +254,14 @@ No subscription, no telemetry. Model requests go straight to the providers you c
 | [Getting started](docs/user-guide/getting-started.md)<br>[Guided practice (Chinese)](https://zaenzhang.github.io/LexOrder/docs/26-trial-practice) | [User guide](docs/user-guide/index.md)<br>[Troubleshooting](docs/user-guide/troubleshooting.md) | [What's new (Chinese)](https://zaenzhang.github.io/LexOrder/docs/31-whats-new)<br>[Releases](https://github.com/zaenzhang/LexOrder/releases) | [Run and build from source](docs/lexorder/build-from-source.en.md)<br>[Contribution guide](CONTRIBUTING.md) |
 
 Check generated documents, deadline candidates and citation results against the source materials.
+
+## Questions about deploying or using it
+
+Add me on WeChat, or open an [issue](https://github.com/zaenzhang/LexOrder/issues).
+
+<p align="center">
+  <img src="media/readme/wechat-qr.png" width="200" alt="WeChat QR code">
+</p>
 
 ## Build LexOrder with us
 

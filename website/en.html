@@ -48,6 +48,7 @@
   <script src="./assets/site/workflow-demo.en.js?v=deferred-runtime" defer></script>
   <script src="./assets/site/language-link.js" defer></script>
   <script src="./assets/site/live-trial.js" defer></script>
+  <script src="./assets/site/copy-prompt.js" defer></script>
 </head>
 <body>
 <header class="lex-inner-nav lex-home-nav">
@@ -390,6 +391,17 @@
     <a class="lex-gold-action" href="https://github.com/zaenzhang/LexOrder/releases/latest" target="_blank" rel="noopener">Download the installer ↗</a>
     <a href="#demo">Try the sample matter ↗</a>
   </div>
+  <section class="lex-install-prompt" aria-labelledby="lex-install-prompt-title">
+    <h3 id="lex-install-prompt-title">Or let your agent install it</h3>
+    <p>Copy this to any agent that can act on your computer. It downloads the installer, starts LexOrder and connects to it if you want.</p>
+    <pre id="lex-install-prompt-text" tabindex="0">Please install and start the LexOrder desktop app for me. LexOrder is an open-source legal workspace; nothing needs to be compiled:
+1. Work out my system, open https://github.com/zaenzhang/LexOrder/releases/latest and download the matching installer: lexorder-win-x64-*.exe for Windows 10/11 x64, lexorder-mac-arm64-*.dmg for an Apple silicon Mac. There is no installer for other systems yet; tell me if that is my case and do not fall back to building from source.
+2. Check the download against SHA256SUMS.txt from the same page and tell me the result.
+3. Run the installer and start LexOrder. The installer is unsigned: when the system shows a security prompt, stop and tell me what to click (Windows: More info → Run anyway; Mac: System Settings → Privacy &amp; Security → Open Anyway). I will click it myself. Do not bypass security prompts or change system settings for me.
+4. Once it is running, tell me the next two steps: connect a model in the first-run guide (it can be skipped), and install the statute and case packs from the statute library page in Settings.
+5. If you support MCP, ask me whether to connect LexOrder to you. If yes, ask me to open the external assistants page in LexOrder's Settings, turn on the switch that lets other assistants on this computer use LexOrder, press the copy-configuration button and send you the result; add it unchanged to your own MCP configuration (name it lexorder, keep every path), reload, and call lexorder_cases to confirm you can see my cases. If Settings has no external assistants page, this version does not include it yet; just tell me.</pre>
+    <button type="button" class="lex-download-outline" data-copy-target="lex-install-prompt-text"><span data-copy-idle>Copy prompt</span><span data-copy-done hidden>Copied</span></button>
+  </section>
 </dialog>
 <dialog class="lex-download-dialog" id="lex-live-trial" aria-labelledby="lex-live-trial-title" data-lenis-prevent>
   <form method="dialog">
