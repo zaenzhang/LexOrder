@@ -16,7 +16,7 @@ LexOrder 源码仓库现已公开：<https://github.com/zaenzhang/LexOrder>。�
 
 本发行没有预设公开的客服邮箱或工单服务。产品帮助优先使用应用内帮助和中文 `lexorder-help`；启动失败或排错时，可使用已有日志导出功能将诊断保存到本地。通过取得安装包的既有私下渠道联系项目维护者，并自行核对分享内容。
 
-使用真实第三方 Eigenwelt 服务时，该服务的账户、OAuth 名称、联系方式及服务条款仍归属于该提供者，不改称律迹自有服务。订阅及使用遥测默认关闭。
+律迹的团队服务由律所自建的开源 [lexorder-platform](https://github.com/zaenzhang/lexorder-platform) 提供，法律数据来自 [lexorder-law-data](https://github.com/zaenzhang/lexorder-law-data)，见 [architecture.md](architecture.md)。仍连接上游 Eigenwelt 托管服务时，该服务的账户、OAuth 名称、联系方式及服务条款归属于该提供者，不改称律迹自有服务。订阅及使用遥测默认关闭。
 
 ## 来源与权利声明
 

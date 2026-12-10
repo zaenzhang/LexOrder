@@ -99,9 +99,26 @@ See [feature availability](docs/user-guide/feature-availability.md) for platform
 
 - **Case-centered work.** Keep materials, conversations, and work products together in accessible project folders.
 - **Your providers.** Connect your own model providers, compatible endpoints, or local model services, and choose models for each task.
-- **Flexible deployment.** Run the desktop app and server locally, or connect to a self-hosted server using its URL and token.
+- **Flexible deployment.** Run the desktop app and server locally, or connect to a self-hosted server using its URL and token. Firms can self-host a team platform.
 - **Documented data destinations.** Cloud models, remote OCR, cloud transcription, research services, and connectors receive the content required by your configuration. See [data destinations](https://zaenzhang.github.io/LexOrder/docs/10-destinations).
-- **Usage telemetry and subscription features are disabled by default.** See [lexorder-flags.ts](packages/types/src/lexorder-flags.ts).
+- **No subscription, no telemetry.** Upstream plans, subscriptions and usage analytics are disabled by default. See [lexorder-flags.ts](packages/types/src/lexorder-flags.ts).
+
+## Three repositories
+
+| Repository | What it holds | When you need it |
+| --- | --- | --- |
+| **[LexOrder](https://github.com/zaenzhang/LexOrder)** (this one) | The desktop app and the local server it starts. All case work happens here. | Always |
+| **[lexorder-law-data](https://github.com/zaenzhang/lexorder-law-data)** | Mainland China statutes (32,213), cases (7,098) and 9 reference tables, released as versioned data packs | Install from the statute library page in **Settings**. See [law data packs](docs/user-guide/law-data-and-team-platform.md#law-data-packs) |
+| **[lexorder-platform](https://github.com/zaenzhang/lexorder-platform)** | An open-source, self-hosted team backend: accounts, firms, members and invites, desktop sign-in, and team data sync. Deployed with Docker Compose. | For firms working together. See [self-hosted team platform](docs/user-guide/law-data-and-team-platform.md#self-hosted-team-platform) |
+
+~~~text
+LexOrder desktop ── local server ── project folders + installed statute library
+      │                  │
+      │                  └─ downloads packs ─▶ lexorder-law-data (public GitHub Release)
+      └─ sign-in and team sync (optional) ─▶ the firm's own lexorder-platform
+~~~
+
+Model requests go straight to the providers you configure; they never pass through the team platform.
 
 ## Get started
 
@@ -139,6 +156,8 @@ pnpm dev
 | `packages/types` | Shared types and contracts |
 | `docs/user-guide-zh` / `docs/user-guide` | Chinese and English user guides |
 | `docs-site` | Chinese documentation site build and deployment |
+
+See [docs/lexorder/architecture.md](docs/lexorder/architecture.md) (Chinese) for the architecture and the interfaces between the three repositories.
 
 Run checks appropriate to your change:
 
