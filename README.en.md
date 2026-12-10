@@ -41,7 +41,7 @@ Built on [LegalWork](https://github.com/eigenweltlabs/legalwork) and OpenCode, i
   <strong>Case files</strong> → <strong>Evidence</strong> → <strong>Review &amp; draft</strong> → <strong>Citation checks</strong> → <strong>Export &amp; retain</strong>
 </p>
 
-Start with the step your case needs. The [guided practice matter](https://zaenzhang.github.io/LexOrder/26-trial-practice) walks through actual files, review reports, and registration receipts; its instructions are currently in Chinese.
+Start with the step your case needs. The [guided practice matter](https://zaenzhang.github.io/LexOrder/docs/26-trial-practice) walks through actual files, review reports, and registration receipts; its instructions are currently in Chinese.
 
 ## Built around everyday legal work
 
@@ -50,7 +50,7 @@ Start with the step your case needs. The [guided practice matter](https://zaenzh
     <td width="50%" valign="top">
       <h3>01 · Cases &amp; evidence</h3>
       <p>Organize files, case details, and jurisdiction in a project. Prepare evidence catalogs, claims-to-evidence links, chronologies, and PDF bundles.</p>
-      <a href="https://zaenzhang.github.io/LexOrder/04-evidence">Explore evidence workflows →</a>
+      <a href="https://zaenzhang.github.io/LexOrder/docs/04-evidence">Explore evidence workflows →</a>
     </td>
     <td width="50%" valign="top">
       <h3>02 · Drafting &amp; review</h3>
@@ -62,12 +62,12 @@ Start with the step your case needs. The [guided practice matter](https://zaenzh
     <td width="50%" valign="top">
       <h3>03 · Sources &amp; citations</h3>
       <p>Choose sources for the case's jurisdiction. Check statutes, article numbers, and quotations, with source locations and unresolved items available for review.</p>
-      <a href="https://zaenzhang.github.io/LexOrder/07-cite-check">Explore citation checks →</a>
+      <a href="https://zaenzhang.github.io/LexOrder/docs/07-cite-check">Explore citation checks →</a>
     </td>
     <td width="50%" valign="top">
       <h3>04 · Deadlines &amp; case administration</h3>
       <p>Calculate and register deadlines, organize court messages and service records, and continue with the actions you have confirmed.</p>
-      <a href="https://zaenzhang.github.io/LexOrder/03-deadlines">Explore deadline tools →</a>
+      <a href="https://zaenzhang.github.io/LexOrder/docs/03-deadlines">Explore deadline tools →</a>
     </td>
   </tr>
   <tr>
@@ -93,14 +93,14 @@ Start with the step your case needs. The [guided practice matter](https://zaenzh
 | Check citations | Verification reports, source locations, statute versions, and unresolved items |
 | Handle deadlines and service | Calculation details, proposed dates, confirmed registrations, and action receipts |
 
-See [feature availability](docs/user-guide/feature-availability.md) for platform and configuration requirements. Mainland China workflows are covered in the [Chinese manual](https://zaenzhang.github.io/LexOrder/). Check generated documents, proposed deadlines, and citation results against the original materials.
+See [feature availability](docs/user-guide/feature-availability.md) for platform and configuration requirements. Mainland China workflows are covered in the [Chinese manual](https://zaenzhang.github.io/LexOrder/docs/). Check generated documents, proposed deadlines, and citation results against the original materials.
 
 ## Local first. Your choice of models.
 
 - **Case-centered work.** Keep materials, conversations, and work products together in accessible project folders.
 - **Your providers.** Connect your own model providers, compatible endpoints, or local model services, and choose models for each task.
 - **Flexible deployment.** Run the desktop app and server locally, or connect to a self-hosted server using its URL and token.
-- **Documented data destinations.** Cloud models, remote OCR, cloud transcription, research services, and connectors receive the content required by your configuration. See [data destinations](https://zaenzhang.github.io/LexOrder/10-destinations).
+- **Documented data destinations.** Cloud models, remote OCR, cloud transcription, research services, and connectors receive the content required by your configuration. See [data destinations](https://zaenzhang.github.io/LexOrder/docs/10-destinations).
 - **Usage telemetry and subscription features are disabled by default.** See [lexorder-flags.ts](packages/types/src/lexorder-flags.ts).
 
 ## Get started
@@ -110,7 +110,7 @@ See [feature availability](docs/user-guide/feature-availability.md) for platform
 
 | You want to… | Start here |
 | --- | --- |
-| Use LexOrder for the first time | [Getting started](docs/user-guide/getting-started.md) · [Chinese guided practice](https://zaenzhang.github.io/LexOrder/26-trial-practice) |
+| Use LexOrder for the first time | [Getting started](docs/user-guide/getting-started.md) · [Chinese guided practice](https://zaenzhang.github.io/LexOrder/docs/26-trial-practice) |
 | Find a feature or solve a problem | [User guide](docs/user-guide/index.md) · [Troubleshooting](docs/user-guide/troubleshooting.md) |
 | Connect models or services | [Models](docs/user-guide/models-fusion.md) · [Integrations](docs/user-guide/integrations.md) |
 | Run, build, or contribute | [Local development](#develop-locally) · [Contribution guide](CONTRIBUTING.md) |

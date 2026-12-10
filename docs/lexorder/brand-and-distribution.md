@@ -4,7 +4,7 @@
 
 ## 获取与核验
 
-LexOrder 源码仓库现已公开：<https://github.com/zaenzhang/LexOrder>。中文使用手册发布在 <https://zaenzhang.github.io/LexOrder/>，随文档变更自动更新；发布配置见 [文档站说明](../../docs-site/README.md)。旧版源码保留在独立的 `zaenzhang/LexOrder-legacy` 仓库。
+LexOrder 源码仓库现已公开：<https://github.com/zaenzhang/LexOrder>。中文使用手册发布在 <https://zaenzhang.github.io/LexOrder/docs/>，随文档变更自动更新；发布配置见 [文档站说明](../../docs-site/README.md)。旧版源码保留在独立的 `zaenzhang/LexOrder-legacy` 仓库。
 
 当前仓库仍没有配置公开的 Lexorder 安装包下载源。请使用项目维护者通过既有渠道提供的本发行安装包。不要用上游 LegalWork 的安装包、校验和或签名声明替代本发行的产物。
 

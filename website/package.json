@@ -1,0 +1,8 @@
+{
+  "name": "lexorder-original-website",
+  "private": true,
+  "scripts": {
+    "build": "python localize.py",
+    "dev": "node preview.mjs"
+  }
+}
