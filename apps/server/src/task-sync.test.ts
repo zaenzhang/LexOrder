@@ -524,10 +524,15 @@ describe("task-sync", () => {
     await connect(config);
     const quiet = fakePlatform();
     expect(await heard(config, () => runTaskSync(config, { platform: quiet.platform }))).not.toContain("tasks");
-    const busy = fakePlatform({
-      pages: [{ tasks: [{ ...remoteTask({ id: "44444444-4444-4444-8444-444444444444" }), notes: [], submission: null }], nextCursor: null, hidden: [] }],
-    });
-    expect(await heard(config, () => runTaskSync(config, { platform: busy.platform }))).toContain('{"tasks":true}');
+    const page = { tasks: [{ ...remoteTask({ id: "44444444-4444-4444-8444-444444444444" }), notes: [], submission: null }], nextCursor: null, hidden: [] };
+    const busy = fakePlatform({ pages: [page] });
+    expect(await heard(config, () => runTaskSync(config, { platform: busy.platform }))).toContain('"tasks":true');
+    // The next round lists the same (newest) task again, unchanged, later: nothing to announce.
+    const again = fakePlatform({ pages: [page] });
+    expect(await heard(config, () => runTaskSync(config, { platform: again.platform }))).not.toContain("tasks");
+    // A hidden id this machine does not hold (or no longer holds) changes nothing either.
+    const unknown = fakePlatform({ pages: [{ tasks: [], nextCursor: null, hidden: ["55555555-5555-4555-8555-555555555555"] }] });
+    expect(await heard(config, () => runTaskSync(config, { platform: unknown.platform }))).not.toContain("tasks");
   });
 });
 
@@ -576,6 +581,30 @@ describe("task-sync: signing out", () => {
     await connect(config);
     await runTaskSync(config, { platform: fakePlatform().platform });
     expect(store.signedOutBefore()).toBe(false);
+  });
+
+  test("with nothing to send, it asks the firm for nothing but lets the running round end before the tasks go", async () => {
+    const { config, store } = await makeConfig();
+    await connect(config);
+    store.applyRemoteTask({ ...remoteTask({ id: "44444444-4444-4444-8444-444444444444" }), notes: [], submission: null }, ORG);
+    const late = { ...remoteTask({ id: "66666666-6666-4666-8666-666666666666" }), notes: [], submission: null };
+    let pulling = () => {};
+    const started = new Promise<void>((resolve) => { pulling = resolve; });
+    const background: TaskSyncPlatform = { ...fakePlatform().platform, pullTasks: async (client) => {
+      pulling();
+      // Stopped by the sign-out, it still hands over the page that was on its way.
+      await new Promise((resolve) => client.signal?.addEventListener("abort", resolve, { once: true }));
+      await Bun.sleep(20);
+      return { tasks: [late], nextCursor: null, hidden: [] };
+    } };
+    const round = runTaskSync(config, { platform: background });
+    await started;
+    const { platform, calls } = fakePlatform();
+
+    expect(await signOutOfFirmTasks(config, { platform })).toEqual({ ok: true, removed: 2 });
+    expect(calls).toEqual([]);
+    expect(store.listTasks().tasks).toEqual([]);
+    await round;
   });
 
   test("with no firm connected there is nothing to remove", async () => {

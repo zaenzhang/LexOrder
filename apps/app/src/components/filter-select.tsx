@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 export function FilterSelect(props: {
   icon: LucideIcon;
   compact?: boolean;
+  disabled?: boolean;
   active?: boolean;
   visible?: boolean;
   label: string;
@@ -18,7 +19,7 @@ export function FilterSelect(props: {
   const visible = props.visible ?? true;
   const [open, setOpen] = useState(false);
   useEffect(() => { if (!visible) setOpen(false); }, [visible]);
-  return <Select open={visible && open} onOpenChange={setOpen} disabled={!visible} value={props.value} items={props.options} onValueChange={value => { if (visible && value !== null) props.onChange(value); }}>
+  return <Select open={visible && open} onOpenChange={setOpen} disabled={!visible || props.disabled} value={props.value} items={props.options} onValueChange={value => { if (visible && value !== null) props.onChange(value); }}>
     <SelectTrigger size="sm" aria-label={props.label} title={props.options.find(option => option.value === props.value)?.label}
       className={cn("h-7 min-w-0 max-w-full gap-1.5 rounded-lg border-transparent bg-transparent px-2 text-xs text-foreground hover:bg-muted/60 data-[size=sm]:h-7", props.active && "border-primary/30 bg-primary/10 text-primary hover:bg-primary/15")}>
       <Icon aria-hidden className="size-3.5 text-muted-foreground" />

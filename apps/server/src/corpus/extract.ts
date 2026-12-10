@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { JobOrigin } from "../background-work/scheduler.js";
 import { readFile, realpath, stat } from "node:fs/promises";
 import { extname } from "node:path";
 import { unzipSync } from "fflate";
@@ -43,7 +44,9 @@ export function officeText(bytes: Uint8Array, extension: string) {
 export type CorpusText = { text: string; pages: EvidencePage[]; complete: boolean; extraction: "native" | "ocr"; hash: string; preparationPath?: string; issue?: string };
 /** Thrown instead of starting OCR when the caller allows native text only. */
 export class CorpusNeedsOcrError extends Error {}
-export async function extractCorpusText(workspace: string | WorkspaceRoots, path: string, preparation: DocumentPreparation, signal: AbortSignal, options: { retry?: boolean; nativeOnly?: boolean } = {}): Promise<CorpusText> {
+/** `origin`: who waits for OCR this read may start. Agent tools wait inside a chat turn ("interactive", the
+ * default); content search prepares documents the user asked for ("user"). `nativeOnly`: never start OCR. */
+export async function extractCorpusText(workspace: string | WorkspaceRoots, path: string, preparation: DocumentPreparation, signal: AbortSignal, options: { retry?: boolean; nativeOnly?: boolean; origin?: JobOrigin } = {}): Promise<CorpusText> {
   signal.throwIfAborted();
   const roots = typeof workspace === "string" ? { path: workspace } : workspace;
   const location = resolveWorkspaceFile(roots, path);
@@ -75,7 +78,7 @@ export async function extractCorpusText(workspace: string | WorkspaceRoots, path
   if (needsOcr && options.nativeOnly) throw new CorpusNeedsOcrError("This file needs OCR.");
   if (needsOcr) {
     try {
-      const evidence = await prepareReviewEvidence({ workspace: roots.path, contentPath: location.root, path: location.relativePath, preparation, signal, force: options.retry ?? false, onProgress: async () => {} });
+      const evidence = await prepareReviewEvidence({ workspace: roots.path, contentPath: location.root, path: location.relativePath, preparation, signal, force: options.retry ?? false, origin: options.origin ?? "interactive", onProgress: async () => {} });
       pages = evidence.pages; preparationPath = evidence.preparationPath; complete = evidence.complete; extraction = "ocr";
     } catch (error) {
       signal.throwIfAborted();
