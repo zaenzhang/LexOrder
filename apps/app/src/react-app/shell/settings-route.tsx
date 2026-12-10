@@ -69,7 +69,8 @@ import { createProviderAuthStore, useProviderAuthStoreSnapshot, EIGENWELT_PROVID
 import ProviderAuthModal from "@/react-app/domains/connections/provider-auth/provider-auth-modal";
 import { SyncProviderSetup } from "@/react-app/domains/connections/provider-auth/sync-provider-setup";
 import ConnectionsModals from "@/react-app/domains/connections/modals";
-import { AiSettingsView } from "@/react-app/domains/settings/pages/ai-view";
+import { AiSettingsView, type ProviderConnectionTest } from "@/react-app/domains/settings/pages/ai-view";
+import { testProviderConnection } from "@/app/lib/provider-connection-test";
 import { EigenweltAccountView } from "@/react-app/domains/settings/pages/eigenwelt-account-view";
 import { AssistantSettingsView } from "@/react-app/domains/settings/pages/assistant-view";
 import { HubDownloadSection } from "@/react-app/domains/settings/pages/hub-download-section";
@@ -806,7 +807,7 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
       if (!result) throw new Error(t("app.error_connect_first"));
       const status = result.providers[providerId];
       if (status?.lastError) throw new Error(status.lastError);
-      if (status?.availableModels) {
+      if (status?.availableModels && providers.find((item) => item.id === providerId)?.editableAsCustom) {
         await handleEditCustomProvider(providerId, true);
       } else if (status?.pendingReload) {
         toast.info(t("provider_auth.models_waiting"));
@@ -818,7 +819,7 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
     } finally {
       setRefreshingProviderModels(false);
     }
-  }, [providerAuthStore, refreshingProviderModels, handleEditCustomProvider]);
+  }, [providerAuthStore, refreshingProviderModels, handleEditCustomProvider, providers]);
 
   const debugViewProps = useDebugViewModel({
     developerMode,
@@ -1155,6 +1156,33 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
       setLocalProviderBusy(false);
     }
   }, [local, legalworkClient, reloadCoordinator, runtimeWorkspaceId, selectedWorkspaceEndpoint]);
+
+  const [providerTests, setProviderTests] = useState<Record<string, ProviderConnectionTest>>({});
+  const handleTestProvider = useCallback(async (providerId: string) => {
+    const provider = providers.find((item) => item.id === providerId);
+    const preferred = local.prefs.defaultModel;
+    const modelID = preferred?.providerID === providerId ? preferred.modelID : Object.keys(provider?.models ?? {})[0];
+    if (!opencodeClient || !modelID) return;
+    setProviderTests((previous) => ({ ...previous, [providerId]: { state: "testing" } }));
+    const result = await testProviderConnection(opencodeClient, { providerID: providerId, modelID }, selectedWorkspaceRoot || undefined);
+    setProviderTests((previous) => ({
+      ...previous,
+      [providerId]: result.ok ? { state: "ok" } : { state: "failed", reason: result.reason === "timeout" ? t("lexorder.provider_test.timeout") : result.reason },
+    }));
+  }, [local.prefs.defaultModel, opencodeClient, providers, selectedWorkspaceRoot]);
+
+  // A provider connected in the dialog is checked once when the dialog closes, so the member sees whether the key works.
+  const providerIdsBeforeDialog = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (providerAuthSnapshot.providerAuthModalOpen) {
+      providerIdsBeforeDialog.current ??= new Set(providerConnectedIds);
+      return;
+    }
+    const before = providerIdsBeforeDialog.current;
+    providerIdsBeforeDialog.current = null;
+    if (!before) return;
+    for (const id of providerConnectedIds) if (!before.has(id)) void handleTestProvider(id);
+  }, [providerAuthSnapshot.providerAuthModalOpen, providerConnectedIds, handleTestProvider]);
 
   const handleDisconnectProvider = useCallback(async (providerId: string) => {
     const resolved = providerId.trim();
@@ -1992,6 +2020,8 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
             onReplaceProviderKey={handleReplaceProviderKey}
             onEditProvider={handleEditCustomProvider}
             onRefreshProvider={handleRefreshProvider}
+            providerTests={providerTests}
+            onTestProvider={handleTestProvider}
             canDisconnectProvider={(source) => source !== "env"}
             firmProviders={(firmChatProviders ?? []).map((provider) => ({
               id: orgChatEngineId(provider),

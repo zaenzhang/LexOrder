@@ -33,6 +33,15 @@ type ConnectedProvider = {
 /** One of the firm's chat providers, by its engine id; `key` says whose key it uses. */
 type FirmChatProvider = { id: string; name: string; key: "firm" | "member" | "oauth"; connected: boolean };
 
+export type ProviderConnectionTest = { state: "testing" } | { state: "ok" } | { state: "failed"; reason: string };
+
+function ProviderTestLine({ test }: { test?: ProviderConnectionTest }) {
+  if (!test) return null;
+  if (test.state === "testing") return <p className="text-xs text-dls-secondary">{t("lexorder.provider_test.testing")}</p>;
+  if (test.state === "ok") return <p className="text-xs text-emerald-600">{t("lexorder.provider_test.ok")}</p>;
+  return <p className="text-xs text-red-600">{t("lexorder.provider_test.failed", { reason: test.reason || t("lexorder.provider_test.no_reply") })}</p>;
+}
+
 export type AiSettingsViewProps = {
   busy: boolean;
   providerAuthBusy: boolean;
@@ -51,6 +60,9 @@ export type AiSettingsViewProps = {
   /** Edit a user-defined custom provider (only shown for `source === "custom"`). */
   onEditProvider?: (providerId: string) => void | Promise<void>;
   onRefreshProvider?: (providerId: string) => void | Promise<void>;
+  /** The latest connection check of each provider, by id. */
+  providerTests: Record<string, ProviderConnectionTest>;
+  onTestProvider: (providerId: string) => void | Promise<void>;
   canDisconnectProvider: (source?: ConnectedProvider["source"]) => boolean;
   firmProviders: FirmChatProvider[];
   /** Sign in to one of the firm's providers with the member's own account (ChatGPT, for OpenAI). */
@@ -139,6 +151,7 @@ export function AiSettingsView(props: AiSettingsViewProps) {
                   ) : null}
                 </div>
                 {firm ? <FirmItemNote /> : <p className="text-xs text-dls-secondary">{provider.configurationReadOnly ? t("provider_auth.authored_readonly") : providerSourceLabel(provider.source) ?? provider.id}</p>}
+                <ProviderTestLine test={props.providerTests[provider.id]} />
               </div>
             </div>
             {/* The firm's key is not the member's to disconnect. */}
@@ -148,6 +161,12 @@ export function AiSettingsView(props: AiSettingsViewProps) {
               props.canDisconnectProvider(provider.source)
             ) ? (
               <ProviderActionsMenu name={provider.name} disabled={props.busy || props.providerAuthBusy || props.disconnectingProviderId !== null}>
+                <DropdownMenuItem
+                  onClick={() => void props.onTestProvider(provider.id)}
+                  disabled={props.providerTests[provider.id]?.state === "testing"}
+                >
+                  {t("lexorder.provider_test.action")}
+                </DropdownMenuItem>
                 {provider.source === "env" && props.onReplaceProviderKey ? (
                   <DropdownMenuItem
                     onClick={() => void props.onReplaceProviderKey?.(provider.id)}
