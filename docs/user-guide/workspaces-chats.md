@@ -36,7 +36,7 @@ Project menus provide the actions available in this context, including renaming 
 
 Open **Settings → Customization → Project metadata templates** to choose the default for new projects or edit your templates. Built-in names and suggested field labels follow the interface language. In Chinese, the general presets appear as **法律案件**, **内部项目**, **合同与交易** and **研究与分析**. Switching language does not save a new default, restore a deleted template, rename custom labels, or rewrite existing field values and choices. New projects copy the chosen template; only unchanged preset choices are translated when making that copy.
 
-The general presets do not select a country or legal jurisdiction. **民商事案件** provides metadata fields for mainland China; confirm the matter's forum separately. A preferred region does not automatically replace your template or its explicit default.
+The general presets do not select a country or legal jurisdiction. **民商事案件** is for mainland China matters and adds no detail fields of its own: enter the case number, cause, court and parties once under **案件信息** (Case information) on the project home, where the saved values are shown; confirm the matter's forum separately. A preferred region does not automatically replace your template or its explicit default.
 
 ## Conversations
 

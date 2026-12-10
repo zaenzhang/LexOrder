@@ -162,14 +162,10 @@ export function defaultProjectTemplates(locale: Locale = "en"): ProjectMetadataT
     mainlandCivilProjectTemplate()];
 }
 
-/** A new optional preset; saved catalogs and their explicitly chosen default are left intact. */
+/** A new optional preset; saved catalogs and their explicitly chosen default are left intact.
+ *  It carries no fields: the case number, cause, court, instance, parties and lawyer are entered once, in 案件信息. */
 export function mainlandCivilProjectTemplate(): ProjectMetadataTemplate {
-  const text = (id: string, label: string): ProjectField => ({ id, label, labelSource: "custom", type: "text", value: null });
-  return { id: "lexorder_civil_commercial", name: "民商事案件", nameSource: "suggested", fields: [
-    text("cn_case_number", "案号"), text("cn_cause_of_action", "案由"),
-    text("cn_client", "委托人"), text("cn_opposing_party", "对方当事人"),
-    text("cn_court", "受理法院"), text("cn_instance", "审级"), text("cn_responsible", "承办律师"),
-  ] };
+  return { id: "lexorder_civil_commercial", name: "民商事案件", nameSource: "suggested", fields: [] };
 }
 
 
