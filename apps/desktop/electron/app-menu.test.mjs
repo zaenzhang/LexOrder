@@ -91,6 +91,17 @@ test("numbered tab accelerators route to the invoking window on every platform",
   }
 });
 
+test("the menu follows the language the renderer reports and still opens by id", () => {
+  const f = fixture("win32");
+  assert.equal(f.menu.setLanguage("zh"), "zh");
+  const labels = f.getInstalled().items.map((item) => item.label);
+  assert.equal(labels.join(","), "文件,编辑,视图,窗口,帮助");
+  const edit = f.getInstalled().items.find((item) => item.id === "Edit");
+  assert.equal(edit.submenu.items.find((item) => item.role === "copy").label, "复制");
+  assert.equal(f.menu.popup(f.window, "Edit", { x: 0, y: 44 }), true);
+  assert.equal(f.menu.setLanguage("fr"), "en");
+});
+
 test("menu popups reject invalid names, geometry, destroyed windows and other platforms", () => {
   const f = fixture("win32");
   assert.equal(f.menu.popup(f.window, "Unknown", { x: 0, y: 44 }), false);

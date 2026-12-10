@@ -316,6 +316,8 @@ GitHub compare 返回的文件数组在本次只有前 300 项，且后部统计
 
 10. **待入日历清单（2026-12-10）。** `apps/server/src/routes/lexorder.ts` 注册 `pending-dates` 路由，短信解析和归案后调用 `addStatedHearings`；`apps/app/src/react-app/domains/workspace/project-home.tsx` 在“即将到来的期限”下方放清单；`apps/app/src/react-app/domains/calendar/calendar-view.tsx` 的页头加“待入日历 N”按钮。写明时刻的开庭自动加入由 `pending-dates/service.ts` 的 `AUTO_ADD_STATED_HEARINGS` 控制。
 
+11. **顶部菜单随界面语言（2026-12-10）。** `apps/desktop/electron/app-menu.mjs` 加中、英、德标签表和 `setLanguage`，顶层菜单按 id 查找；`apps/desktop/electron/main.mjs` 和 `packages/types/src/desktop-ipc.ts` 加 `__setApplicationMenuLanguage`；`apps/app/src/react-app/shell/app-menu.tsx` 在启动和切换语言时上报，`window-menubar.tsx` 的按钮文字改用翻译。另：`session/surface/session-surface.tsx` 把技能的标题和内容摘要传给工具菜单，`shell/route-workspaces.ts` 在显示时把内置的 Assistant、Legal Research 工作区换成当前语言的名称。
+
 ## 6. 维护约定与复核结果
 
 以后每次同步保存明确的基线、fork head 和上游 head，重新用完整树枚举，逐个核对本表；按业务／类型／生命周期重放最少接点，保留 fork 命名空间。若函数或文件移动，应更新实际宿主锚点和 registration 条目；不要把旧源码行号当作永久插入点。新增文件、上游修改文件和未改依赖接口分别统计。
