@@ -365,6 +365,7 @@ function MaterialRow({ row, phase, busy, canRead, on, order }: { row: ManagerMat
   const done = progress(row)
   let status: { text: string; tone: "neutral" | "info" | "success" | "warning" }
   if (row.inclusion === "excluded") status = { text: label("chronology.inclusion.excluded", "Left out", "不参与"), tone: "neutral" }
+  else if (row.currentSha256 === null) status = { text: t("Could not be read", "读取失败"), tone: "warning" }
   else if (row.inclusion === "superseded") status = { text: label("chronology.inclusion.superseded", "Superseded", "已有新版本"), tone: "neutral" }
   else if (row.readState === "skipped_notice") status = { text: label("chronology.readState.skipped_notice", "Standard notice, skipped", "格式告知书，已跳过"), tone: "neutral" }
   else if (row.noText || phase === "skipped") status = { text: t("No readable text · skipped", "无可读文字，已跳过"), tone: "warning" }
