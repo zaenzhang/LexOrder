@@ -15,7 +15,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-173C47?style=flat-square&labelColor=263238" alt="MIT License"></a>
   <a href="https://github.com/zaenzhang/LexOrder/actions/workflows/docs-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/zaenzhang/LexOrder/docs-pages.yml?branch=main&style=flat-square&label=docs&labelColor=263238" alt="Documentation deployment status"></a>
   <a href="#开始使用"><img src="https://img.shields.io/badge/status-developer_preview-BA894A?style=flat-square&labelColor=263238" alt="Developer preview"></a>
-  <a href="https://zaenzhang.github.io/LexOrder/lw-skills-workflows"><img src="https://img.shields.io/badge/extend-skills_%2B_MCP-497E78?style=flat-square&labelColor=263238" alt="Skills and MCP extensions"></a>
+  <a href="https://zaenzhang.github.io/LexOrder/docs/lw-skills-workflows"><img src="https://img.shields.io/badge/extend-skills_%2B_MCP-497E78?style=flat-square&labelColor=263238" alt="Skills and MCP extensions"></a>
 </p>
 
 <p align="center">
@@ -23,8 +23,8 @@
 </p>
 
 <p align="center">
-  <a href="https://zaenzhang.github.io/LexOrder/"><strong>使用手册</strong></a> ·
-  <a href="https://zaenzhang.github.io/LexOrder/00-quick-start">快速上手</a> ·
+  <a href="https://zaenzhang.github.io/LexOrder/docs/"><strong>使用手册</strong></a> ·
+  <a href="https://zaenzhang.github.io/LexOrder/docs/00-quick-start">快速上手</a> ·
   <a href="#本地开发">从源码运行</a> ·
   <a href="https://github.com/zaenzhang/LexOrder/issues">反馈与建议</a>
 </p>
@@ -41,7 +41,7 @@
   <strong>案件材料</strong> → <strong>证据整理</strong> → <strong>审阅与起草</strong> → <strong>引文核对</strong> → <strong>导出留档</strong>
 </p>
 
-从其中任何一步开始，按案件需要继续。使用[五步演练](https://zaenzhang.github.io/LexOrder/26-trial-practice)时，可以逐项查看真实生成的文件、核对报告和登记回执。
+从其中任何一步开始，按案件需要继续。使用[五步演练](https://zaenzhang.github.io/LexOrder/docs/26-trial-practice)时，可以逐项查看真实生成的文件、核对报告和登记回执。
 
 ## 为日常办案准备的能力
 
@@ -50,36 +50,36 @@
     <td width="50%" valign="top">
       <h3>01 · 案卷与证据</h3>
       <p>在项目中组织文件、案件信息和法域；制作证据目录，整理主张与证据关系、大事记及 PDF 合订本。</p>
-      <a href="https://zaenzhang.github.io/LexOrder/04-evidence">查看证据整理 →</a>
+      <a href="https://zaenzhang.github.io/LexOrder/docs/04-evidence">查看证据整理 →</a>
     </td>
     <td width="50%" valign="top">
       <h3>02 · 起草与审阅</h3>
       <p>从模板起草法律文书，用表格审阅提取多份材料的要点，再回到文档编辑器检查与修订。</p>
-      <a href="https://zaenzhang.github.io/LexOrder/05-drafting">查看文书工作流 →</a>
+      <a href="https://zaenzhang.github.io/LexOrder/docs/05-drafting">查看文书工作流 →</a>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <h3>03 · 法律资料与引文</h3>
       <p>结合案件法域使用资料与检索来源，核对法规、条号和文书引文，保留来源定位与待核事项。</p>
-      <a href="https://zaenzhang.github.io/LexOrder/07-cite-check">查看引文核对 →</a>
+      <a href="https://zaenzhang.github.io/LexOrder/docs/07-cite-check">查看引文核对 →</a>
     </td>
     <td width="50%" valign="top">
       <h3>04 · 期限与案件管理</h3>
       <p>辅助计算和登记案件期限，整理法院短信、送达记录与案件台账；在确认具体事项后继续办理。</p>
-      <a href="https://zaenzhang.github.io/LexOrder/03-deadlines">查看期限与费用 →</a>
+      <a href="https://zaenzhang.github.io/LexOrder/docs/03-deadlines">查看期限与费用 →</a>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <h3>05 · 你的模型与数据</h3>
       <p>自行选择模型提供商与兼容接口，按需要配置本地或远程 OCR、转写等服务，并了解材料的数据去向。</p>
-      <a href="https://zaenzhang.github.io/LexOrder/02-models">配置模型与服务 →</a>
+      <a href="https://zaenzhang.github.io/LexOrder/docs/02-models">配置模型与服务 →</a>
     </td>
     <td width="50%" valign="top">
       <h3>06 · 可组合的工作方式</h3>
       <p>用技能、工作流、插件和 MCP 连接器补充能力，按接入条件连接 Office、存储、邮件与协作服务。</p>
-      <a href="https://zaenzhang.github.io/LexOrder/lw-skills-workflows">了解技能与工作流 →</a>
+      <a href="https://zaenzhang.github.io/LexOrder/docs/lw-skills-workflows">了解技能与工作流 →</a>
     </td>
   </tr>
 </table>
@@ -93,14 +93,14 @@
 | 检查文书引文 | 核对报告、原文定位、法规版本信息与待核清单 |
 | 处理期限与送达事项 | 计算依据、候选期限、确认后的登记记录与办理回执 |
 
-具体入口、平台限制和配置条件见[功能可用性](https://zaenzhang.github.io/LexOrder/lw-feature-availability)与[界面覆盖表](https://zaenzhang.github.io/LexOrder/lw-screens)。文书、候选期限和核引结果需要结合原始材料复核。
+具体入口、平台限制和配置条件见[功能可用性](https://zaenzhang.github.io/LexOrder/docs/lw-feature-availability)与[界面覆盖表](https://zaenzhang.github.io/LexOrder/docs/lw-screens)。文书、候选期限和核引结果需要结合原始材料复核。
 
 ## 本地优先，自选模型
 
 - **以案件为中心。** 在可访问的项目文件夹中组织材料、对话和成果。
 - **模型由你选择。** 连接自己的提供商、兼容接口或本地模型服务，按任务选择合适的模型。
 - **部署方式可选。** 在本机运行桌面应用及服务端，或通过服务器 URL 和令牌连接自托管服务端。
-- **数据去向可查。** 使用云模型、远程 OCR、云转写、检索或连接器时，相应内容按配置发送到该服务；详见[数据去向](https://zaenzhang.github.io/LexOrder/10-destinations)。
+- **数据去向可查。** 使用云模型、远程 OCR、云转写、检索或连接器时，相应内容按配置发送到该服务；详见[数据去向](https://zaenzhang.github.io/LexOrder/docs/10-destinations)。
 - **默认发行关闭使用遥测和订阅功能。** 对应开关位于 [lexorder-flags.ts](packages/types/src/lexorder-flags.ts)。
 
 ## 开始使用
@@ -110,9 +110,9 @@
 
 | 你是…… | 从这里开始 |
 | --- | --- |
-| 第一次使用的法律工作者 | [快速上手](https://zaenzhang.github.io/LexOrder/00-quick-start) → [五步演练](https://zaenzhang.github.io/LexOrder/26-trial-practice) |
-| 正在查找某个功能 | [按问题找正文](https://zaenzhang.github.io/LexOrder/00-index) · [常见问题](https://zaenzhang.github.io/LexOrder/23-faq) |
-| 准备配置模型或外部服务 | [模型设置](https://zaenzhang.github.io/LexOrder/02-models) · [集成说明](https://zaenzhang.github.io/LexOrder/lw-integrations) |
+| 第一次使用的法律工作者 | [快速上手](https://zaenzhang.github.io/LexOrder/docs/00-quick-start) → [五步演练](https://zaenzhang.github.io/LexOrder/docs/26-trial-practice) |
+| 正在查找某个功能 | [按问题找正文](https://zaenzhang.github.io/LexOrder/docs/00-index) · [常见问题](https://zaenzhang.github.io/LexOrder/docs/23-faq) |
+| 准备配置模型或外部服务 | [模型设置](https://zaenzhang.github.io/LexOrder/docs/02-models) · [集成说明](https://zaenzhang.github.io/LexOrder/docs/lw-integrations) |
 | 希望运行、构建或参与开发 | [本地开发](#本地开发) · [贡献指南](CONTRIBUTING.md) |
 
 ## 本地开发
@@ -167,7 +167,7 @@ LexOrder 基于 [LegalWork by Eigenwelt Labs](https://github.com/eigenweltlabs/l
 本项目采用 [MIT License](LICENSE)。上游版权及第三方许可保留在 [LICENSE](LICENSE) 和 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES/) 中。
 
 <p align="center">
-  <a href="https://zaenzhang.github.io/LexOrder/">阅读使用手册</a> ·
+  <a href="https://zaenzhang.github.io/LexOrder/docs/">阅读使用手册</a> ·
   <a href="README.en.md">Read in English</a> ·
   <a href="#readme-top">返回顶部 ↑</a>
 </p>
