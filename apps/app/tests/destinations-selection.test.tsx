@@ -85,6 +85,6 @@ test("a valid selected model still reads its own destination without borrowing a
   const local = await render({ providerID: "synthetic-provider", modelID: "synthetic-model" });
   expect(local.requests).toHaveBeenCalledTimes(1);
   expect(local.requests.mock.calls[0][0]).toBe("/destinations?workspaceId=synthetic-case&providerId=synthetic-provider&modelId=synthetic-model&variantId=");
-  expect(local.host.textContent).toContain("模型目的地待核");
+  expect(local.host.textContent).toContain("发送去向未确认");
   expect(local.host.textContent).not.toContain("configured.example.invalid");
 });
