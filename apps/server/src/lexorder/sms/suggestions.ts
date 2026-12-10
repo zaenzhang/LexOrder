@@ -131,7 +131,7 @@ function mergeCandidate(inbox: Inbox, input: {
     sourceId: !previous || changed ? sms.sourceId : previous.sourceId, sourceIds, status: "draft", kind: input.kind,
     title: input.title, date: input.date, location, basis, sourceLinks,
     // Period notes belong to the SMS card and to their own drafts, not to every candidate.
-    notes: unique([...sms.notes.filter(note => !note.startsWith("短信载明期限")), ...(input.notes ?? [])]),
+    notes: unique([...sms.notes.filter(note => !note.startsWith("短信载明")), ...(input.notes ?? [])]),
     updatedAt: now, history, version: (previous?.version ?? 0) + (!previous || changed ? 1 : 0),
     registeredVersion: previous?.registeredVersion, calendarItemId: previous?.calendarItemId,
     serviceRecordId: input.serviceRecordId, deadlineCandidate: input.deadlineCandidate ?? previous?.deadlineCandidate,
