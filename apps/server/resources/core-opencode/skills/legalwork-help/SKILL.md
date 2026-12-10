@@ -46,7 +46,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | 核引工作屏、文书原文定位、PDF 页码、律师标记与修订、Word/Excel 核引清单、环境变量中的引擎状态或高级设置手动启停 | [16-engine-workbench.md](references/16-engine-workbench.md) |
 | 律迹引擎、插件状态、案卷搬机、本机重建 | [engine.md](references/engine.md) |
 | 引擎模型执行配置、Goose、案件移除与重新登记 | [engine-connection.md](references/engine-connection.md) |
-| 法院短信、送达、快递鸟与快递 100、物流凭据清除或自动查询案件授权 | [08-sms-service.md](references/08-sms-service.md) |
+| 法院短信、按案号自动归案、撤销归案、送达、快递鸟与快递 100、物流凭据清除或自动查询案件授权 | [08-sms-service.md](references/08-sms-service.md) |
 | 案件台账与返回原位置、已登记期限、案件动态、元典开放平台监测与案件授权 | [09-ledger-watch.md](references/09-ledger-watch.md) |
 | 中文 OCR、高精度本地识别、PaddleOCR/MinerU 本机服务、虚构样张与字符准确率对比 | [12-ocr.md](references/12-ocr.md) |
 | 材料脱敏、个人信息隐藏、统一代称与脱敏副本还原 | [13-redaction.md](references/13-redaction.md) |

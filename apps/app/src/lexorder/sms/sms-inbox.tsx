@@ -14,7 +14,8 @@ import { currentLocale, t } from "@/i18n";
 import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system/surface-motion";
 import { calendarValueDay } from "@/react-app/domains/calendar/calendar-format";
 import { formatP6Date, P6Error, P6Loading, P6Notes, p6QueryKey, P6SourceLink, P6Sources, p6Text } from "../p6-ui";
-import { assignSms, getSmsInbox, parseSms, registerSms, reviewSms, type ParsedCourtSms, type SmsCandidate, type SmsMessage } from "./client";
+import { ConfirmModal } from "@/react-app/design-system/modals/confirm-modal";
+import { assignSms, getSmsInbox, parseSms, registerSms, reviewSms, unassignSms, type ParsedCourtSms, type SmsCandidate, type SmsMessage } from "./client";
 import { ServiceRecordsPanel } from "./service-records-panel";
 
 type RequestAssistant = (input: { sourceId: string; rawText: string; workspaceId: string }) => void;
@@ -32,26 +33,38 @@ const assignmentCopy = {
   zh: {
     title: "核实短信所属案件", description: "确认后在所选案件新建助手会话并填入短信原文，仍由你点击发送。",
     suggested: "匹配到的案件", confirm: "确认并打开助手", chooseFirst: "尚未归案，请先核对并选择所属案件。",
-    assigned: "原短信及候选已归入此案。如需调整归属，请先返回原记录核查，历史记录和已登记日历不会搬到其他案件。",
+    assigned: "原短信及候选已归入此案。如果归错了案件，可点“撤销归案”后重新选择。",
     loadFailed: "无法读取可选案件", confirmFailed: "归案结果未确认，请重新读取短信后重试。",
     review: "按本案资料重新核算", reviewing: "正在重新核算…", reviewFailed: "重新核算未完成", stale: "本案资料已变化，登记前需重新核算。",
     openCalendar: "打开日历项",
+    autoAssigned: (name: string) => `已按案号自动归到「${name}」`,
+    unassign: "撤销归案", unassigning: "正在撤销…", unassignFailed: "未能撤销归案",
+    unassignTitle: "撤销归案？", unassignConfirm: "撤销归案", unassignRemoves: "将从本案移除：",
+    unassignBody: "这条短信会回到“未归案”，可以再归到其他案件。同时移除只由这条短信产生的期限草稿、送达记录和自动加入且尚未保留的开庭日程；其他短信也载明的日期会保留。已加入日历或已保留的日期不会删除，需先在日历中删除。",
   },
   en: {
     title: "Confirm the SMS matter", description: "Create a chat in the selected matter and fill in the original SMS. You still choose when to send it.",
     suggested: "Matched matter", confirm: "Confirm and open assistant", chooseFirst: "The SMS is unassigned. Check and select its matter first.",
-    assigned: "The original SMS and candidates belong to this matter. Check the original record before correcting ownership; history and registered calendar items will not move to another matter.",
+    assigned: "The original SMS and candidates belong to this matter. If it is the wrong matter, click “Undo assignment” and choose again.",
     loadFailed: "Could not read the available matters", confirmFailed: "The assignment was not confirmed. Reload the SMS and try again.",
     review: "Recalculate from this matter", reviewing: "Recalculating…", reviewFailed: "Could not recalculate", stale: "Matter details changed. Recalculate before registering.",
     openCalendar: "Open calendar item",
+    autoAssigned: (name: string) => `Assigned to “${name}” by case number`,
+    unassign: "Undo assignment", unassigning: "Undoing…", unassignFailed: "Could not undo the assignment",
+    unassignTitle: "Undo assignment?", unassignConfirm: "Undo assignment", unassignRemoves: "Removed from this matter:",
+    unassignBody: "The SMS returns to the unassigned list and can be assigned to another matter. Drafts, service records and untouched automatic hearings that only this SMS produced are removed; dates other SMS also state stay. Dates you added to or kept on the calendar are not deleted: remove them from the calendar first.",
   },
   de: {
     title: "Zugehörige Akte bestätigen", description: "In der gewählten Akte einen Chat erstellen und die ursprüngliche SMS einfügen. Sie entscheiden weiterhin, wann sie gesendet wird.",
     suggested: "Erkannte Akte", confirm: "Bestätigen und Assistent öffnen", chooseFirst: "Die SMS ist noch keiner Akte zugeordnet. Bitte erst die zugehörige Akte prüfen und auswählen.",
-    assigned: "SMS und Vorschläge gehören bereits zu dieser Akte. Vor einer Korrektur den ursprünglichen Eintrag prüfen; Verlauf und registrierte Kalendereinträge werden nicht verschoben.",
+    assigned: "SMS und Vorschläge gehören bereits zu dieser Akte. Bei falscher Akte „Zuordnung aufheben“ wählen und neu zuordnen.",
     loadFailed: "Verfügbare Akten konnten nicht gelesen werden", confirmFailed: "Die Zuordnung wurde nicht bestätigt. SMS neu laden und erneut versuchen.",
     review: "Mit dieser Akte neu berechnen", reviewing: "Wird neu berechnet…", reviewFailed: "Neuberechnung fehlgeschlagen", stale: "Aktenangaben wurden geändert. Vor der Registrierung neu berechnen.",
     openCalendar: "Kalendereintrag öffnen",
+    autoAssigned: (name: string) => `Anhand des Aktenzeichens „${name}“ zugeordnet`,
+    unassign: "Zuordnung aufheben", unassigning: "Wird aufgehoben…", unassignFailed: "Zuordnung konnte nicht aufgehoben werden",
+    unassignTitle: "Zuordnung aufheben?", unassignConfirm: "Zuordnung aufheben", unassignRemoves: "Aus dieser Akte entfernt:",
+    unassignBody: "Die SMS kehrt in die nicht zugeordneten Nachrichten zurück und kann einer anderen Akte zugeordnet werden. Entwürfe, Zustellungsnachweise und unveränderte automatisch eingetragene Termine, die nur diese SMS erzeugt hat, werden entfernt; Termine, die auch andere SMS nennen, bleiben. In den Kalender übernommene oder behaltene Termine werden nicht gelöscht: zuerst im Kalender entfernen.",
   },
 };
 
@@ -133,6 +146,32 @@ function CaseSelection({ client, message, onAssigned, onConfirm, active }: {
     {matters.isPending && <P6Loading>{t("common.loading")}</P6Loading>}
     {matters.isError && <P6Error title={c.loadFailed} error={matters.error} retry={() => void matters.refetch()} />}
     {assign.isError && <P6Error title={p6Text("lexorder.p6.sms.assign_failed")} error={assign.error} />}
+  </div>;
+}
+
+function UnassignButton({ client, message, workspaceId, onAssigned }: {
+  client: LegalworkServerClient;
+  message: SmsMessage;
+  workspaceId: string;
+  onAssigned: (messages: SmsMessage[]) => void;
+}) {
+  const c = assignmentCopy[currentLocale()];
+  const [open, setOpen] = useState(false);
+  const sourceId = message.sms.sourceId;
+  const removed = message.candidates.filter(candidate => candidate.sourceIds.every(id => id === sourceId)).map(candidate => candidate.title);
+  const unassign = useMutation({
+    mutationFn: () => unassignSms(client, sourceId, workspaceId),
+    onSuccess: data => { setOpen(false); onAssigned(data.messages); },
+  });
+  return <div className="space-y-2">
+    <Button type="button" size="sm" variant="outline" onClick={() => { unassign.reset(); setOpen(true); }}>{c.unassign}</Button>
+    <ConfirmModal open={open} title={c.unassignTitle} confirmLabel={unassign.isPending ? c.unassigning : c.unassignConfirm}
+      cancelLabel={t("common.cancel")} pending={unassign.isPending} onConfirm={() => unassign.mutate()} onCancel={() => setOpen(false)}
+      message={<span className="space-y-2">
+        <span className="block">{c.unassignBody}</span>
+        {removed.length > 0 && <span className="block">{c.unassignRemoves}{removed.join("；")}</span>}
+        {unassign.isError && <span role="alert" className="block text-destructive">{c.unassignFailed} · {unassign.error.message}</span>}
+      </span>} />
   </div>;
 }
 
@@ -246,9 +285,12 @@ function SmsMessageCard({ client, message, currentWorkspaceId, onAssigned, onReg
       {sms.delivery?.url && <P6SourceLink url={sms.delivery.url} label={p6Text("lexorder.p6.sms.delivery_link")} />}
       <P6Notes notes={[...message.match.notes, ...sms.notes, ...message.notes]} />
       {message.workspaceId
-        ? <p className="break-words text-[var(--lw-text-secondary)]">
-          {p6Text("lexorder.p6.sms.chosen_case")}{assignedCase?.name ? " · " + assignedCase.name : ""}
-        </p>
+        ? <div className="space-y-2">
+          <p className="break-words text-[var(--lw-text-secondary)]">
+            {assignedCase?.exact ? c.autoAssigned(assignedCase.name) : <>{p6Text("lexorder.p6.sms.chosen_case")}{assignedCase?.name ? " · " + assignedCase.name : ""}</>}
+          </p>
+          <UnassignButton client={client} message={message} workspaceId={message.workspaceId} onAssigned={onAssigned} />
+        </div>
         : <CaseSelection client={client} message={message} onAssigned={onAssigned} active={visible} />}
       {message.candidates.length > 0 && <ul className="space-y-2">
         {message.candidates.map(candidate => <CandidateCard client={client} candidate={candidate} smsId={sms.sourceId} key={candidate.id} onRegistered={onRegistered} onOpenCalendar={onOpenCalendar} />)}
@@ -318,7 +360,7 @@ export function SmsInbox({ client, workspaceId, onAskAssistant, onOpenCalendar, 
   // A saved SMS can add a hearing to the calendar and new dates to "待核对".
   const refresh = () => { void queryClient.invalidateQueries({ queryKey: p6QueryKey(client) }); void queryClient.invalidateQueries({ queryKey: ["calendar"] }); };
   const parse = useMutation({
-    mutationFn: (raw: string) => parseSms(client, raw, workspaceId, true),
+    mutationFn: (raw: string) => parseSms(client, raw, workspaceId),
     onSuccess: (data, submittedText) => {
       setActive(data.messages);
       setText(current => current === submittedText ? "" : current);
