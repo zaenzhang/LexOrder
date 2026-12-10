@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse as parseToml } from "smol-toml";
 import { z } from "zod";
-import { LegalJurisdictionSchema } from "@legalwork/types/lexorder-legal-context";
+import { LegalJurisdictionSchema } from "../schema.js";
 import { practiceData } from "../resources.js";
 import { jurisdictionProvider } from "../jurisdiction-provider.js";
 
