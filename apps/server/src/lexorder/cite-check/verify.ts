@@ -3,7 +3,7 @@ import type { CiteCheckCitation, CiteCheckVerification } from "@legalwork/types/
 import { ApiError } from "../../errors.js";
 import { jurisdictionProvider } from "../jurisdiction-provider.js";
 
-import { loadStatuteCatalog, statuteAliases, statuteNameKey, type StatuteIndexEntry, type CatalogStatute } from "../statute-catalog.js";
+import { loadStatuteCatalog, statuteAliases, statuteNameKey, statuteVersionKey, type StatuteIndexEntry, type CatalogStatute } from "../statute-catalog.js";
 import { inheritedEffectiveNote, repealNote, unstatedEffectiveNote, type statuteArticle } from "../statute-schema.js";
 
 type IndexEntry = StatuteIndexEntry;
@@ -86,7 +86,8 @@ function selectVersion(
 
   const effective = entries.filter(entry => statusOnDate(entry, asOf) === "current");
   if (effective.length === 1) return effective[0];
-  if (effective.length > 1) {
+  // Overlaps are resolved only between versions of one statute; same-named texts of different regions stay ambiguous.
+  if (effective.length > 1 && effective.every(entry => statuteVersionKey(entry) === statuteVersionKey(effective[0]))) {
     // A text published after the date was not the text in force then, even when it carries an earlier commencement date.
     const published = effective.filter(entry => entry.publishedOn <= asOf);
     const candidates = published.length ? published : effective;
@@ -94,6 +95,8 @@ function selectVersion(
     // Texts taking effect on the same day: the latest published one is in force.
     const [latest, next] = [...candidates].sort((a, b) => b.publishedOn.localeCompare(a.publishedOn));
     if (candidates.every(entry => entry.effectiveFrom === latest.effectiveFrom) && latest.publishedOn !== next.publishedOn) return latest;
+  }
+  if (effective.length > 1) {
     notes.push("库内多个版本的施行区间重叠，请核对版本。");
     return;
   }
