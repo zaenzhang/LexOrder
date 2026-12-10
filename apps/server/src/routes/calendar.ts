@@ -29,7 +29,6 @@ import { scheduleProjectSync } from "../project-sync.js";
 import { calendarSubscription, changeCalendarSubscription } from "../calendar/subscriptions.js";
 import { calculateMatterSkillDeadline, assertMatterDeadlineReceiptCurrent, isMatterDeadlineReceipt, matterDeadlineReceiptReviewer, receiptCalendarItem } from "../lexorder/deadlines/matter-service.js";
 import { withDeadlineMatter } from "../lexorder/deadlines/matter-context.js";
-import { showDeadlineSkill } from "../lexorder/jurisdiction-activation.js";
 
 export function registerCalendarRoutes(options: {
   preparation: DocumentPreparation;
@@ -82,7 +81,8 @@ export function registerCalendarRoutes(options: {
     sessions: (await options.listSessions(workspace, ctx.url.searchParams.get("search")?.slice(0, 255))).filter(session => resolve(session.directory) === resolve(workspace.path)).map(({ id, title }) => ({ id, title })) }));
   route("POST", "/calculate", async (ctx, workspace) => {
     const input = z.strictObject({ skill: z.string(), input: z.unknown() }).parse(await body(ctx));
-    return { calculation: await calculateMatterSkillDeadline(workspace, input.skill, input.input, await calendarStore(config), name => showDeadlineSkill(config, name)) };
+    // Loaded on use: a static import closes a cycle that stops the calendar draft routes from loading.
+    return { calculation: await calculateMatterSkillDeadline(workspace, input.skill, input.input, await calendarStore(config), async name => (await import("../lexorder/jurisdiction-activation.js")).showDeadlineSkill(config, name)) };
   });
   route("POST", "/run", async (ctx, workspace) => {
     const input = z.object({ skill: z.string().min(1), input: z.record(z.string(), z.unknown()) }).parse(await body(ctx));
