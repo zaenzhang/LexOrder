@@ -12,7 +12,7 @@ for (const [name, value] of Object.entries({
   HTMLElement: dom.HTMLElement, HTMLInputElement: dom.HTMLInputElement,
   HTMLTextAreaElement: dom.HTMLTextAreaElement, HTMLButtonElement: dom.HTMLButtonElement,
   Node: dom.Node, Element: dom.Element, Document: dom.Document, DocumentFragment: dom.DocumentFragment,
-  Text: dom.Text, SVGElement: dom.SVGElement, ShadowRoot: dom.ShadowRoot,
+  Text: dom.Text, SVGElement: dom.SVGElement, ShadowRoot: dom.ShadowRoot, NodeFilter: dom.NodeFilter,
   Event: dom.Event, MouseEvent: dom.MouseEvent, CustomEvent: dom.CustomEvent,
   FocusEvent: dom.FocusEvent, InputEvent: dom.InputEvent, KeyboardEvent: dom.KeyboardEvent, PointerEvent: dom.PointerEvent,
   MutationObserver: dom.MutationObserver, ResizeObserver: dom.ResizeObserver,
@@ -89,7 +89,7 @@ async function submit(form: HTMLFormElement | null) {
 
 const catalog: DraftingCatalog = {
   resourceVersion: "synthetic-resource-v1",
-  templates: [{ id: "synthetic-template", version: "template-v1", title: "合成文书模板", description: "", fields: [
+  templates: [{ id: "synthetic-template", kind: "civil-complaint", version: "template-v1", title: "合成文书模板", description: "", fields: [
     { key: "party", type: "text", label: "合成人名", required: true, description: "", example: "" },
     { key: "facts", type: "multiline", label: "合成事实", required: true, description: "", example: "" },
   ] }],
@@ -103,7 +103,8 @@ const result: DocumentDraftResult = {
 async function chooseTemplate(host: HTMLElement) {
   const selector = host.querySelector<HTMLButtonElement>('[role="combobox"]');
   if (!selector) throw new Error("Missing real template selector");
-  await act(async () => { selector.click(); await settle(); });
+  // The template field is a search box: the arrow key opens its list.
+  await act(async () => { selector.click(); selector.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })); selector.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })); await settle(); });
   const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(item => item.textContent === "合成文书模板");
   if (!option) throw new Error("Missing template option");
   await act(async () => { option.focus(); option.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); await settle(); });
@@ -180,7 +181,7 @@ test("hiding the SMS workspace cancels only the assistant handoff, retaining the
   expect(requests).toEqual([]); expect(document.activeElement === other).toBe(true);
   await api.render(true);
   expect(field("法院短信原文", api.host)).toBe(raw); expect(raw.value).toBe("尚未提交的新短信。");
-  expect(api.host.textContent).toContain("已归到案件"); expect(requests).toEqual([]);
+  expect(api.host.textContent).toContain("自动归到"); expect(requests).toEqual([]);
 });
 
 test("service edits survive workspace switches and a save completed on another page does not steal focus", async () => {
@@ -190,8 +191,12 @@ test("service edits survive workspace switches and a save completed on another p
   const save = spyOn(services, "saveServiceRecord").mockImplementation(() => saved.promise);
   disposals.push(() => { readSms.mockRestore(); read.mockRestore(); save.mockRestore(); });
   const api = await mount(active => <SmsWorkspaceContent client={client} workspaceId={workspaceId} active={active} showServiceRecords />);
-  const section = [...api.host.querySelectorAll("details")].find(node => node.querySelector("summary")?.textContent === "核实送达记录");
-  if (!section) throw new Error("Missing service records section"); section.open = true;
+  // Service records live on their own tab, which stays mounted.
+  const tab = [...api.host.querySelectorAll<HTMLElement>('[role="tab"]')].at(-1);
+  if (!tab) throw new Error("Missing service records tab");
+  await act(async () => { tab.click(); await settle(); });
+  const section = [...api.host.querySelectorAll<HTMLElement>('[role="tabpanel"]')].find(node => node.textContent?.includes("新增送达"));
+  if (!section) throw new Error("Missing service records section");
   await click("新增送达", section);
   const name = field("文书名称", section); await fill(name, "合成送达文书");
   await api.render(false); await api.render(true);
