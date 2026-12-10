@@ -19,7 +19,7 @@ import {
   ClaimEvidenceViewSchema,
   deriveClaimEvidenceViews,
 } from "@legalwork/types/lexorder-claims";
-import { ChronologyToolInputSchema } from "@legalwork/types/lexorder-chronology";
+import { ChronologyToolInputSchema, ChronologyViewSchema } from "@legalwork/types/lexorder-chronology";
 import {
   RedactionApplyRequestSchema, RedactionPreviewRequestSchema, RedactionRestoreRequestSchema,
 } from "../lexorder/redaction/schema.js";
@@ -64,6 +64,17 @@ async function request(method: "GET" | "POST" | "PUT", path: string, data?: unkn
   });
   const result: unknown = await response.json();
   return { ok: response.ok, referenceData: result };
+}
+
+/** The whole timeline with its history comes back from every call; an assistant editing event by event would fill its
+ *  context with copies. It gets the record without history, and after a review only the event it changed. */
+async function chronologyRequest(call: ReturnType<typeof request>, changedEventId?: string) {
+  const result = await call, view = ChronologyViewSchema.safeParse(result.referenceData);
+  if (!result.ok || !view.success) return result;
+  const { history: _history, ...record } = view.data.record;
+  return { ok: true, referenceData: changedEventId
+    ? { record: { revision: record.revision, events: record.events.filter(event => event.id === changedEventId) } }
+    : { record, sources: view.data.sources } };
 }
 
 async function casePath(context: OpenCodeContext) {
@@ -327,23 +338,23 @@ export default Plugin.define({
           const path = await casePath(context) + "/chronology";
           switch (input.action) {
             case "read":
-              return request("GET", path, undefined, context, 300_000);
+              return chronologyRequest(request("GET", path, undefined, context, 300_000));
             case "extract":
-              return request("POST", path + "/extract", {
+              return chronologyRequest(request("POST", path + "/extract", {
                 revision: input.revision,
                 paths: input.paths,
-              }, context, 300_000);
+              }, context, 300_000));
             case "material":
               return request("POST", path + "/material", { path: input.path }, context, 300_000);
             case "create": {
               const { action: _action, ...body } = input;
-              return request("POST", path + "/events", body, context, 300_000);
+              return chronologyRequest(request("POST", path + "/events", body, context, 300_000));
             }
             case "structure":
-              return request("POST", path + "/structure", input.input, context, 300_000);
+              return chronologyRequest(request("POST", path + "/structure", input.input, context, 300_000));
             case "review": {
               const { action: _action, eventId, ...body } = input;
-              return request("PUT", path + "/events/" + encodeURIComponent(eventId), body, context, 300_000);
+              return chronologyRequest(request("PUT", path + "/events/" + encodeURIComponent(eventId), body, context, 300_000), eventId);
             }
             case "export": {
               const { action: _action, ...body } = input;
