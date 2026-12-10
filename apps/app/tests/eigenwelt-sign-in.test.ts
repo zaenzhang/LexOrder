@@ -202,7 +202,7 @@ test.each(languages)("server expiry displays the customer restart instructions i
   await expect(expired).rejects.toBeInstanceOf(EigenweltSignInTimeoutError);
   await expect(expired).rejects.toThrow(message);
   expect(fixture.store.getSnapshot().providerAuthError).toBe(message);
-  expect(message).toContain("LegalWork");
+  expect(message).toContain("Lexorder");
   expect(message).not.toContain("Provider");
 });
 
