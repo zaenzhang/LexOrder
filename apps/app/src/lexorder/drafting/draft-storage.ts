@@ -28,7 +28,8 @@ const selectionSchema: z.ZodType<DraftSelection> = z.strictObject({
 });
 
 function storageKey(scope: DraftStorageScope, templateId?: string): string {
-  const identity = [scope.serverUrl, scope.credentialScope, scope.workspaceId];
+  // The case alone: the local server's port and the credential scope change at every launch, which orphaned every draft.
+  const identity = [scope.workspaceId];
   return templateId === undefined ? `lexorder:drafting:selection:${JSON.stringify(identity)}`
     : `lexorder:drafting:draft:${JSON.stringify([...identity, templateId])}`;
 }
