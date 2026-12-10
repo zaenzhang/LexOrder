@@ -117,6 +117,8 @@ export function extractChronologyCandidates(path: string, document: CorpusText, 
             && mentions.slice(1).every(item => extractChronologyDate(item[0]).precision === "unknown");
           const date: ChronologyDate = mentions.length === 1 || leading ? first
             : { precision: "unknown", text: mentions.map(item => item[0]).join("；").slice(0, 500), start: null, end: null };
+          // A bare table cell such as “9月12日” or an amount that only looks like a date says nothing that happened.
+          if (date.precision === "unknown" && quote.trim() === match[0]) continue;
           // Native text and OCR space the same sentence differently, so the two readings are compared without whitespace.
           const duplicateKey = JSON.stringify([page.page, sectionLabel(page.text), date.start, date.end, `${date.text}
 ${quote}`.replace(/\s+/gu, "")]);
