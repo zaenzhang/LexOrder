@@ -19,6 +19,10 @@ export const LawDataPackSchema = z.object({
   counts: z.record(z.string(), z.unknown()).default({}),
   region: z.string().optional(),
   regionCode: z.string().optional(),
+  /** Digest of the pack's logical content, the same for two releases whose data did not change. */
+  contentSha256: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  /** The release in which the content last changed; older catalogs leave it out and `version` stands for it. */
+  updatedIn: z.string().min(1).optional(),
 });
 export type LawDataPack = z.infer<typeof LawDataPackSchema>;
 
@@ -26,6 +30,8 @@ export const LawDataCatalogSchema = z.object({
   schemaVersion: z.literal(1),
   version: z.string().min(1),
   jurisdiction: z.string().optional(),
+  /** Release notes of this version. Only an https address is kept; anything else is dropped. */
+  notesUrl: z.url({ protocol: /^https$/ }).optional().catch(undefined),
   sources: z.array(z.object({ id: z.string(), repository: z.string(), license: z.string().optional(), use: z.string().optional() }).loose()).default([]),
   packs: z.array(LawDataPackSchema),
   /** One practice pack per jurisdiction: profile, deadline rules, calendars, templates, directories, curated statutes. */
@@ -47,12 +53,35 @@ export const LawDataInstalledSchema = z.object({
 export type LawDataInstalled = z.infer<typeof LawDataInstalledSchema>;
 
 export const LawDataJobSchema = z.object({
-  phase: z.enum(["downloading", "verifying", "indexing", "error", "cancelled"]),
+  /** `done` stays after a successful install until the pack is installed again or removed. */
+  phase: z.enum(["downloading", "verifying", "indexing", "done", "error", "cancelled"]),
   downloadedBytes: z.number().int().nonnegative(),
   totalBytes: z.number().int().nonnegative(),
   error: z.string().nullable(),
+  /** The version a `done` job installed. */
+  version: z.string().optional(),
 });
 export type LawDataJob = z.infer<typeof LawDataJobSchema>;
+
+/** An installed pack, bundled practice packs included, whose catalog entry has content newer than the installed version. */
+export const LawDataUpdateSchema = z.object({
+  id: z.string(), kind: LawDataPackSchema.shape.kind, title: z.string(),
+  jurisdiction: z.string().optional(), region: z.string().optional(),
+  installed: z.string(),
+  /** The catalog version an update installs. */
+  available: z.string(),
+});
+export type LawDataUpdate = z.infer<typeof LawDataUpdateSchema>;
+
+/** What the sidebar notice reads: the cached catalog against installed packs, refreshed in the background once a day. */
+export const LawDataStatusSchema = z.object({
+  catalogVersion: z.string().nullable(),
+  notesUrl: z.string().nullable(),
+  /** A background catalog download is running; asking again shortly gets its result. */
+  refreshing: z.boolean(),
+  updates: z.array(LawDataUpdateSchema),
+});
+export type LawDataStatus = z.infer<typeof LawDataStatusSchema>;
 
 export const LawDataViewSchema = z.object({
   catalogUrl: z.string(),
@@ -64,6 +93,7 @@ export const LawDataViewSchema = z.object({
   regions: z.array(z.string().regex(/^\d{2}$/)),
   /** Local packs suggested from those regions and the provinces of matters' forum courts. */
   suggested: z.array(z.string()),
+  updates: z.array(LawDataUpdateSchema),
 });
 export type LawDataView = z.infer<typeof LawDataViewSchema>;
 

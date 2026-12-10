@@ -50,8 +50,8 @@ export const CaseDocumentSchema = CaseIndexEntrySchema.omit({ file: true }).exte
 });
 export type CaseDocument = z.infer<typeof CaseDocumentSchema>;
 
-/** Summary rows returned by search; the full text comes from the read endpoint. */
-export const CaseSummarySchema = CaseIndexEntrySchema.omit({ file: true, sha256: true });
+/** Summary rows returned by search; the full text comes from the read endpoint. `partial` marks a row that matches only some of the words. */
+export const CaseSummarySchema = CaseIndexEntrySchema.omit({ file: true, sha256: true }).extend({ partial: z.boolean().optional() });
 export type CaseSummary = z.infer<typeof CaseSummarySchema>;
 
 export const CaseSearchQuerySchema = z.strictObject({
@@ -66,6 +66,8 @@ export const CaseSearchQuerySchema = z.strictObject({
   article: z.string().trim().max(40).optional(),
   offset: z.coerce.number().int().nonnegative().default(0),
   limit: z.coerce.number().int().min(1).max(100).default(20),
+  /** With two or more words, also return cases that match at least half of them, after the full matches. */
+  partial: z.union([z.boolean(), z.enum(["1", "true", "0", "false"]).transform(value => value === "1" || value === "true")]).optional(),
 });
 export type CaseSearchQuery = z.input<typeof CaseSearchQuerySchema>;
 

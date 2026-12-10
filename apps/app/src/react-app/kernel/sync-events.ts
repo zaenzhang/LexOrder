@@ -1,6 +1,7 @@
 import { getReactQueryClient } from "../infra/query-client";
 import { syncBackOfficeCache } from "../infra/reset-back-office-cache";
 import { useEffect, useRef } from "react";
+import type { QueryClient } from "@tanstack/react-query";
 import { create } from "zustand";
 import type { SyncPoke } from "@legalwork/types/sync-events";
 
@@ -23,6 +24,27 @@ export function onSyncPoke(listener: (poke: SyncPoke) => void): () => void {
   return () => {
     listeners.delete(listener);
   };
+}
+
+/** What reads installed law data: statutes, cases and the practice pack's rules, templates, directories and lists. */
+const LAW_DATA_QUERY_ROOTS = [
+  "lexorder-statute-search", "lexorder-statute-read", "lexorder-statute-regions", "lexorder-statute-view", "lexorder-cases",
+  "lexorder-arbitration-institutions", "lexorder-resource-catalog", "lexorder-skill-catalog", "lexorder-review-packs",
+  "lexorder-legal-context", "lexorder-research-notes", "lexorder-jurisdiction-profile", "lexorder-law-data",
+];
+
+/** Deadline rules come from the practice pack; other calendar entries (connected calendars) do not. */
+const invalidateLawDataDeadlines = (queryClient: QueryClient) => queryClient.invalidateQueries({
+  queryKey: ["calendar"], predicate: query => query.queryKey.includes("lexorder-deadlines"),
+});
+
+/**
+ * A law data pack was installed, updated or removed: re-read what shows its content. The `lawData` sync event does
+ * this; without a live line the settings page calls it after its own change.
+ */
+export function invalidateLawDataQueries(queryClient: QueryClient): void {
+  for (const root of LAW_DATA_QUERY_ROOTS) void queryClient.invalidateQueries({ queryKey: [root] });
+  void invalidateLawDataDeadlines(queryClient);
 }
 
 const RETRY_MS = 1_000;
@@ -76,8 +98,10 @@ export function useSyncEvents(client: LegalworkServerClient | null): void {
               ...(poke.queues || poke.resync ? ["session-message-queue"] : []),
               ...(poke.sessions || poke.resync ? ["scheduled-tasks", "scheduled-task"] : []),
               ...(poke.sandbox || poke.policy || poke.reload || poke.resync ? ["sandbox-default", "session-sandbox"] : []),
+              ...(poke.lawData || poke.resync ? LAW_DATA_QUERY_ROOTS : []),
             ];
-            for (const root of roots) void getReactQueryClient().invalidateQueries({ queryKey: [root] });
+            for (const root of new Set(roots)) void getReactQueryClient().invalidateQueries({ queryKey: [root] });
+            if (poke.lawData && !roots.includes("calendar")) void invalidateLawDataDeadlines(getReactQueryClient());
             for (const listener of listeners) listener(poke);
           }, stop.signal);
         } catch {

@@ -22,6 +22,18 @@ Release 2026.12.11 holds 32,213 statutes (6,717 national, 25,496 local regulatio
 
 Each install downloads the pack, checks its checksum and builds a local full-text index. You can cancel at any time; the existing library keeps working. Use **Check for updates** to fetch a newer release.
 
+### Update to a new release
+
+LexOrder checks the data repository for a new release about once a day in the background. If an installed pack, including the practice data that came with LexOrder, has changed content in the new release, a **Statute library update** card with the release number appears at the bottom of the sidebar. It lists the packs that changed. Packs that were only renumbered in a release are not listed.
+
+1. Click the card. It opens **Settings > Statute library**.
+2. The packs that changed show **Installed** with the old version and **update available**. Click **Update** on each pack you want.
+3. When a pack is done, its row shows **Updated to** and the version.
+
+Click **Release notes** next to the latest data version to read what changed in the release. Click **Dismiss** (the **X**) on the card to hide it. It returns when the next release has changes for your packs.
+
+Updates take effect at once: open statute and case searches, deadline rules, templates and directories read the new data without restarting LexOrder. Copies already saved in your own library are not changed. This includes templates and review packs you imported. Import them again if you want the new version.
+
 After installing, statute lookups and citation checks read the installed packs first, then the bundled library, and pick the version in force on the check date. Some data is community-sourced and not verified line by line, so check the official text before you cite it. Sources are listed in the data repository's [README](https://github.com/zaenzhang/lexorder-law-data#readme).
 
 ## Self-hosted team platform

@@ -6,7 +6,9 @@ import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
 import { LawDataCatalogSchema, LawDataInstalledSchema } from "../schema.js";
-import type { LawDataCatalog, LawDataInstalled, LawDataJob, LawDataPack, LawDataView, LawDataSettingsSchema } from "@legalwork/types/lexorder-law-data";
+import type {
+  LawDataCatalog, LawDataInstalled, LawDataJob, LawDataPack, LawDataStatus, LawDataUpdate, LawDataView, LawDataSettingsSchema,
+} from "@legalwork/types/lexorder-law-data";
 import { z } from "zod";
 import { ApiError } from "../../errors.js";
 import { withFileWriteLock } from "../../file-write-lock.js";
@@ -15,11 +17,13 @@ import { readJson, writeJson } from "../json-store.js";
 import { readLegalContext } from "../legal-context-store.js";
 import { lexorderSettingsPath } from "../settings-path.js";
 import { tarTextFiles } from "./archive.js";
+import { lawDataChanged } from "./changes.js";
 import { usePracticeData } from "../resources.js";
 import { indexCasePack, indexStatutePack } from "./indexes.js";
 import { bundledPracticePacks, extractPracticePack, practiceSchemaVersion, replacesBundled } from "./practice.js";
 
 export const defaultCatalogUrl = "https://github.com/zaenzhang/lexorder-law-data/releases/latest/download/catalog.json";
+/** Reading needs the settings folder; installing and removing take the whole config to tell the app windows. */
 type Config = Pick<ServerConfig, "configPath"> & Partial<Pick<ServerConfig, "workspaces">>;
 const StateSchema = z.object({
   catalogUrl: z.string().optional(),
@@ -27,12 +31,14 @@ const StateSchema = z.object({
   installed: z.array(LawDataInstalledSchema).default([]),
 });
 type State = z.infer<typeof StateSchema>;
-const CachedCatalogSchema = z.object({ url: z.string(), catalog: LawDataCatalogSchema });
+/** A cache without `fetchedAt` (written before it was recorded) counts as stale. */
+const CachedCatalogSchema = z.object({ url: z.string(), catalog: LawDataCatalogSchema, fetchedAt: z.string().optional() });
 
 export const lawDataDir = (config: Pick<ServerConfig, "configPath">) => lexorderSettingsPath(config, "law-data");
 const statePath = (config: Pick<ServerConfig, "configPath">) => join(lawDataDir(config), "state.json");
 const catalogPath = (config: Pick<ServerConfig, "configPath">) => join(lawDataDir(config), "catalog.json");
 const jobs = new Map<string, { job: LawDataJob; controller: AbortController }>();
+const activePhases: readonly LawDataJob["phase"][] = ["downloading", "verifying", "indexing"];
 let catalogError: string | null = null;
 
 async function readState(config: Pick<ServerConfig, "configPath">): Promise<State> {
@@ -76,14 +82,20 @@ async function cachedCatalog(config: Pick<ServerConfig, "configPath">) {
   return cached.success ? cached.data : null;
 }
 
+/** Downloads the catalog and caches it with the time it was fetched. */
+async function fetchCatalog(config: Pick<ServerConfig, "configPath">, url: string, signal?: AbortSignal): Promise<LawDataCatalog> {
+  const response = await fetch(url, { signal, headers: { Accept: "application/json", "User-Agent": "Lexorder" } });
+  if (!response.ok) throw new Error(`数据目录暂时无法下载（HTTP ${response.status}）。请稍后重试，或从本地文件导入。`);
+  const catalog = LawDataCatalogSchema.parse(await response.json());
+  for (const pack of [...catalog.packs, ...catalog.practice]) pack.url = new URL(pack.url, url).href;
+  await writeJson(catalogPath(config), { url, catalog, fetchedAt: new Date().toISOString() });
+  return catalog;
+}
+
 export async function refreshLawDataCatalog(config: Pick<ServerConfig, "configPath">, signal?: AbortSignal): Promise<LawDataCatalog> {
   const url = (await readState(config)).catalogUrl ?? defaultCatalogUrl;
   try {
-    const response = await fetch(url, { signal, headers: { Accept: "application/json", "User-Agent": "Lexorder" } });
-    if (!response.ok) throw new Error(`数据目录暂时无法下载（HTTP ${response.status}）。请稍后重试，或从本地文件导入。`);
-    const catalog = LawDataCatalogSchema.parse(await response.json());
-    for (const pack of [...catalog.packs, ...catalog.practice]) pack.url = new URL(pack.url, url).href;
-    await writeJson(catalogPath(config), { url, catalog });
+    const catalog = await fetchCatalog(config, url, signal);
     catalogError = null;
     return catalog;
   } catch (error) {
@@ -106,19 +118,89 @@ async function suggestedPacks(config: Config, state: State, catalog: LawDataCata
   return locals.filter(pack => pack.regionCode && codes.has(pack.regionCode)).map(pack => pack.id);
 }
 
-export async function readLawData(config: Config): Promise<LawDataView> {
-  const state = await readState(config);
-  const cached = await cachedCatalog(config);
-  const catalog = cached?.url === (state.catalogUrl ?? defaultCatalogUrl) ? cached.catalog : null;
+/** Installed packs as the settings page lists them: downloads in use, then the practice packs that came with the installer. */
+function installedPacks(state: State): LawDataInstalled[] {
   const installed = state.installed.filter(item => item.kind !== "practice" || replacesBundled(item.version, item.jurisdiction ?? ""));
   const bundled = bundledPracticePacks().filter(pack => !installed.some(item => item.id === pack.id)).map((pack): LawDataInstalled => ({
     id: pack.id, kind: "practice", title: pack.id, version: pack.version, file: "", size: 0, sha256: "",
     installedAt: new Date(0).toISOString(), counts: pack.counts, jurisdiction: pack.jurisdiction, bundled: true,
   }));
+  return [...installed, ...bundled];
+}
+
+/**
+ * Installed packs whose catalog entry changed after the installed version. `updatedIn` names the release in which a
+ * pack's content last changed, so a release that only renumbered it is not offered; versions compare as text.
+ * A practice pack this version cannot read is never offered.
+ */
+export function lawDataUpdates(installed: readonly LawDataInstalled[], catalog: LawDataCatalog | null): LawDataUpdate[] {
+  if (!catalog) return [];
+  const packs = [...catalog.packs, ...catalog.practice];
+  return installed.flatMap(item => {
+    const pack = packs.find(entry => entry.id === item.id && entry.kind === item.kind);
+    if (!pack || pack.kind === "practice" && (pack.schemaVersion !== practiceSchemaVersion || !pack.jurisdiction)) return [];
+    if (!((pack.updatedIn ?? pack.version) > item.version)) return [];
+    return [{
+      id: pack.id, kind: pack.kind, title: pack.title, jurisdiction: pack.jurisdiction ?? catalog.jurisdiction ?? item.jurisdiction,
+      region: pack.region, installed: item.version, available: pack.version,
+    }];
+  });
+}
+
+async function currentCatalog(config: Pick<ServerConfig, "configPath">, state: State) {
+  const cached = await cachedCatalog(config);
+  return cached?.url === (state.catalogUrl ?? defaultCatalogUrl) ? cached : null;
+}
+
+export async function readLawData(config: Config): Promise<LawDataView> {
+  const state = await readState(config);
+  const catalog = (await currentCatalog(config, state))?.catalog ?? null;
+  const installed = installedPacks(state);
   return {
     catalogUrl: state.catalogUrl ?? defaultCatalogUrl, catalog, catalogError,
-    installed: [...installed, ...bundled], jobs: Object.fromEntries([...jobs].map(([id, entry]) => [id, entry.job])),
-    regions: state.regions, suggested: await suggestedPacks(config, state, catalog),
+    installed, jobs: Object.fromEntries([...jobs].map(([id, entry]) => [id, entry.job])),
+    regions: state.regions, suggested: await suggestedPacks(config, state, catalog), updates: lawDataUpdates(installed, catalog),
+  };
+}
+
+const catalogMaxAgeMs = 24 * 60 * 60 * 1000;
+const quietRetryMs = 60 * 60 * 1000;
+/** Background catalog downloads of the status check, per settings folder: the one running, and when a failed one may retry. */
+const quietRefreshes = new Map<string, { running: Promise<void> | null; retryAt: number }>();
+
+/**
+ * Downloads the catalog for the status check. A failure says nothing to anyone: it does not touch the error the
+ * settings page shows, and the next attempt waits an hour.
+ */
+function refreshCatalogQuietly(config: Pick<ServerConfig, "configPath">, url: string): void {
+  const key = lawDataDir(config);
+  const entry = quietRefreshes.get(key) ?? { running: null, retryAt: 0 };
+  if (entry.running || Date.now() < entry.retryAt) return;
+  quietRefreshes.set(key, entry);
+  entry.running = fetchCatalog(config, url, AbortSignal.timeout(60_000)).then(() => { entry.retryAt = 0; }, (error: unknown) => {
+    entry.retryAt = Date.now() + quietRetryMs;
+    console.warn("[lexorder] Background law data catalog check failed", error instanceof Error ? error.message : error);
+  }).finally(() => { entry.running = null; });
+}
+
+/** Waits for a background catalog download of the status check, if one is running. For tests. */
+export async function settleLawDataStatus(config: Pick<ServerConfig, "configPath">): Promise<void> {
+  await quietRefreshes.get(lawDataDir(config))?.running;
+}
+
+/**
+ * Cached catalog against installed packs, for the sidebar notice. A cache older than a day (or from before fetch
+ * times were recorded) starts one background download; the answer says so and is not held up by it.
+ */
+export async function readLawDataStatus(config: Pick<ServerConfig, "configPath">): Promise<LawDataStatus> {
+  const state = await readState(config);
+  const cached = await currentCatalog(config, state);
+  const fetchedAt = Date.parse(cached?.fetchedAt ?? "");
+  if (!(Date.now() - fetchedAt < catalogMaxAgeMs)) refreshCatalogQuietly(config, state.catalogUrl ?? defaultCatalogUrl);
+  const catalog = cached?.catalog ?? null;
+  return {
+    catalogVersion: catalog?.version ?? null, notesUrl: catalog?.notesUrl ?? null,
+    refreshing: Boolean(quietRefreshes.get(lawDataDir(config))?.running), updates: lawDataUpdates(installedPacks(state), catalog),
   };
 }
 
@@ -168,7 +250,7 @@ async function extractReference(gz: string, destination: string, signal: AbortSi
   for await (const entry of tarTextFiles(gz, signal, select)) await writeFile(join(destination, entry.path), entry.text);
 }
 
-async function runInstall(config: Config, pack: LawDataPack, job: LawDataJob, signal: AbortSignal): Promise<void> {
+async function runInstall(config: ServerConfig, pack: LawDataPack, job: LawDataJob, signal: AbortSignal): Promise<void> {
   const root = lawDataDir(config);
   const temporary = join(root, "tmp", randomUUID());
   await mkdir(temporary, { recursive: true });
@@ -195,7 +277,10 @@ async function runInstall(config: Config, pack: LawDataPack, job: LawDataJob, si
     });
     applyPracticeData(config);
     if (previous && previous !== file) await removeStale(config);
-    jobs.delete(pack.id);
+    // The result stays on the pack's row until it is installed again or removed.
+    job.phase = "done";
+    job.version = pack.version;
+    lawDataChanged(config);
   } catch (error) {
     job.phase = signal.aborted ? "cancelled" : "error";
     job.error = signal.aborted ? null : error instanceof Error ? error.message : String(error);
@@ -212,9 +297,9 @@ export async function removeStale(config: Pick<ServerConfig, "configPath">): Pro
     rm(join(lawDataDir(config), name), { recursive: true, force: true }).catch(() => undefined)));
 }
 
-export async function installLawDataPack(config: Config, id: string): Promise<LawDataView> {
+export async function installLawDataPack(config: ServerConfig, id: string): Promise<LawDataView> {
   const running = jobs.get(id);
-  if (running && !["error", "cancelled"].includes(running.job.phase)) return readLawData(config);
+  if (running && activePhases.includes(running.job.phase)) return readLawData(config);
   const catalog = await refreshLawDataCatalog(config);
   const pack = [...catalog.packs, ...catalog.practice].find(item => item.id === id);
   if (!pack) throw new ApiError(404, "lexorder_law_data_pack", "The data catalog has no such package", { id });
@@ -233,12 +318,17 @@ export async function cancelLawDataPack(config: Config, id: string): Promise<Law
   return readLawData(config);
 }
 
-export async function deleteLawDataPack(config: Config, id: string): Promise<LawDataView> {
+export async function deleteLawDataPack(config: ServerConfig, id: string): Promise<LawDataView> {
   jobs.get(id)?.controller.abort();
   jobs.delete(id);
-  await updateState(config, state => { state.installed = state.installed.filter(item => item.id !== id); });
+  let removed = false;
+  await updateState(config, state => {
+    removed = state.installed.some(item => item.id === id);
+    state.installed = state.installed.filter(item => item.id !== id);
+  });
   applyPracticeData(config);
   await removeStale(config);
+  if (removed) lawDataChanged(config);
   return readLawData(config);
 }
 
@@ -246,8 +336,8 @@ export async function deleteLawDataPack(config: Config, id: string): Promise<Law
  * Called with jurisdiction activation: once national statutes are installed, suggested provinces that are
  * missing install too. A failed catalog fetch leaves everything as it was.
  */
-export async function alignLawDataPacks(config: Config): Promise<void> {
-  if (!jobs.size) await rm(join(lawDataDir(config), "tmp"), { recursive: true, force: true });
+export async function alignLawDataPacks(config: ServerConfig): Promise<void> {
+  if (![...jobs.values()].some(entry => activePhases.includes(entry.job.phase))) await rm(join(lawDataDir(config), "tmp"), { recursive: true, force: true });
   // A practice pack downloaded earlier goes once an updated installer brings the same or a newer version.
   await updateState(config, state => {
     state.installed = state.installed.filter(item => item.kind !== "practice" || replacesBundled(item.version, item.jurisdiction ?? ""));

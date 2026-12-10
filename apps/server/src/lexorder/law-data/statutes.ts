@@ -1,5 +1,6 @@
 import type { StatuteIndexEntry, CatalogStatute } from "../statute-catalog.js";
 import { textMatch, withPack } from "./indexes.js";
+import { onLawDataChange } from "./changes.js";
 
 const isoDate = /^\d{4}-\d{2}-\d{2}$/u;
 const officialValidity = ["有效", "已修改", "已废止", "尚未生效"] as const;
@@ -11,6 +12,18 @@ const isOfficialValidity = (value: unknown): value is OfficialValidity => offici
 const text = (value: unknown) => typeof value === "string" && value ? value : undefined;
 
 const cache = new Map<string, Promise<StatuteIndexEntry[]>>();
+onLawDataChange(() => cache.clear());
+
+const effectiveToBases = ["source", "curated", "repeal", "next-version"] as const;
+const isEffectiveToBasis = (value: unknown): value is (typeof effectiveToBases)[number] => effectiveToBases.some(item => item === value);
+/** Columns that older installed packs do not have; a missing one reads as null. */
+const optionalColumns: Record<string, string> = {
+  effective_to_basis: "effective_to_basis",
+  repealed_by: "repealed_by",
+  extra: `case when json_valid(extra) then json_extract(extra, '$.originalEffectiveFrom') end as original_effective_from,
+    case when json_valid(extra) then json_extract(extra, '$.headingsSource.from') end as headings_from,
+    case when json_valid(extra) then json_extract(extra, '$.headingsSource.basis') end as headings_basis`,
+};
 
 /** Every version in a statute pack as catalog entries. Rows without valid dates are left out. */
 export function packStatutes(path: string): Promise<StatuteIndexEntry[]> {
@@ -18,19 +31,29 @@ export function packStatutes(path: string): Promise<StatuteIndexEntry[]> {
   if (cached) return cached;
   const loading = withPack(path, db => {
     const version = String(db.get("select value from meta where key = 'version'")?.value ?? "");
+    const columns = new Set(db.all("pragma table_info(statutes)").map(row => String(row.name)));
+    const optional = Object.entries(optionalColumns).flatMap(([column, sql]) => columns.has(column) ? [`, ${sql}`] : []).join("");
     return db.all(`select id, title, short_name, level, region, office, issuer, published_on, effective_from, effective_from_basis,
-      effective_to, validity, structure, official_url, source_id, source_url, status, article_count from statutes`).flatMap(row => {
+      effective_to, validity, structure, official_url, source_id, source_url, status, article_count${optional} from statutes`).flatMap(row => {
       const id = String(row.id), title = String(row.title), publishedOn = String(row.published_on);
       const stated = text(row.effective_from);
       const effectiveFrom = stated ?? publishedOn;
       const effectiveTo = text(row.effective_to);
       if (!isoDate.test(publishedOn) || !isoDate.test(effectiveFrom) || (effectiveTo && !isoDate.test(effectiveTo))) return [];
       const raw = isOfficialValidity(row.validity) ? row.validity : undefined;
+      const ends = effectiveTo && effectiveTo > effectiveFrom ? effectiveTo : undefined;
+      const originalEffectiveFrom = text(row.original_effective_from), repealedBy = text(row.repealed_by);
+      const headings = { from: text(row.headings_from), basis: text(row.headings_basis) };
       const entry: StatuteIndexEntry = {
         id, title, shortName: text(row.short_name) ?? title, citationTitle: `《${title}》`,
         publisher: text(row.office) ?? text(row.issuer) ?? "", publishedOn, effectiveFrom,
-        effectiveFromBasis: stated && row.effective_from_basis !== "publication" ? "stated" : "publication",
-        versionId: id, effectiveTo: effectiveTo && effectiveTo > effectiveFrom ? effectiveTo : undefined,
+        effectiveFromBasis: !stated || row.effective_from_basis === "publication" ? "publication"
+          : row.effective_from_basis === "inherited" ? "inherited" : "stated",
+        versionId: id, effectiveTo: ends,
+        ...ends && isEffectiveToBasis(row.effective_to_basis) ? { effectiveToBasis: row.effective_to_basis } : {},
+        ...ends && repealedBy ? { repealedBy } : {},
+        ...originalEffectiveFrom && isoDate.test(originalEffectiveFrom) ? { originalEffectiveFrom } : {},
+        ...headings.from && headings.basis ? { headingsSource: { from: headings.from, basis: headings.basis } } : {},
         validity: raw ? validityOf[raw] : undefined, officialValidity: raw, level: text(row.level), region: text(row.region),
         structure: row.structure === "unnumbered" ? "unnumbered" : "articles",
         sourceId: text(row.source_id), profileVersion: version, status: row.status === "draft" ? "draft" : "community",

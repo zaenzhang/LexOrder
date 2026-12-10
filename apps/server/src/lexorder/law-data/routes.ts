@@ -4,7 +4,8 @@ import { ApiError } from "../../errors.js";
 import { addRoute, type Route } from "../../routes/registry.js";
 import type { ServerConfig } from "../../types.js";
 import {
-  applyPracticeData, cancelLawDataPack, deleteLawDataPack, installedLawData, installLawDataPack, readLawData, refreshLawDataCatalog, writeLawDataSettings,
+  applyPracticeData, cancelLawDataPack, deleteLawDataPack, installedLawData, installLawDataPack, readLawData, readLawDataStatus, refreshLawDataCatalog,
+  writeLawDataSettings,
 } from "./packs.js";
 import { listStatuteRegions, listStatutes, readStatute, searchBundledStatuteText, StatuteListSchema, StatuteReadSchema } from "../statute-library.js";
 import { searchPackStatuteText } from "./statutes.js";
@@ -31,6 +32,8 @@ export function registerLawDataRoutes(routes: Route[], config: ServerConfig): vo
     if (view.catalog || view.catalogError) return response(view);
     return response(await refreshLawDataCatalog(config).then(() => readLawData(config), () => readLawData(config)));
   });
+  // The sidebar's new-version notice: never fetches in the request, never reports a failed background check.
+  addRoute(routes, "GET", "/lexorder/law-data/status", "host", async () => response(await readLawDataStatus(config)));
   addRoute(routes, "POST", "/lexorder/law-data/catalog", "host", async () => {
     await refreshLawDataCatalog(config);
     return response(await readLawData(config));

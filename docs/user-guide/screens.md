@@ -10,6 +10,7 @@ Use this map when you know what you want to do but not where to start. The assis
 | Connect a model → Usual practice region → Choose WPS or Word | Optional provider setup, explicit personal region saving and device editor choice; followed by the normal tool permissions | [First setup](getting-started.md#set-up-the-app) |
 | Save logins for the in-app browser | Save your own logins for legal research websites so you and your agent can use them | [Research databases](integrations.md#research-databases) |
 | Help above Settings | Open a blank chat, reopen the practice matter, review initial setup or reach the support person on duty when signed in | [Practice and setup](getting-started.md#reopen-the-practice-matter-or-setup), [Support](troubleshooting.md#get-support-in-chat) |
+| Statute library update card at the bottom of the sidebar | See which installed law data packs changed in a new release and open Settings > Statute library to update them | [Update to a new release](law-data-and-team-platform.md#update-to-a-new-release) |
 | Home / New Chat | Start an assistant conversation, attach inputs and choose a model | [Chats](workspaces-chats.md) |
 | Project > Case tools | Open the seven dedicated tool workspaces; keep working inputs and scroll positions during same-matter switching in this window; save before refreshing, closing or leaving the matter | [Case tools](case-tools.md) |
 | Help > 打开五步演练 | Explicitly reopen five exercises backed by saved files, citation versions and calendar receipts | [Five-step practice](../user-guide-zh/26-trial-practice.md) |

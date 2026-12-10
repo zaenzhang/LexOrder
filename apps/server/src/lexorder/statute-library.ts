@@ -10,11 +10,12 @@ import { lexorderSettingsPath } from "./settings-path.js";
 import { practiceData } from "./resources.js";
 import { jurisdictionProvider, type JurisdictionResolution } from "./jurisdiction-provider.js";
 
-import { loadStatuteCatalog, statuteAliases, statuteNameKey, type CatalogStatute, type StatuteIndexEntry } from "./statute-catalog.js";
+import { loadStatuteCatalog, statuteAliases, statuteNameKey, statuteVersionKey, type CatalogStatute, type StatuteIndexEntry } from "./statute-catalog.js";
 import { packStatutes, readPackStatute } from "./law-data/statutes.js";
-import { metadata, statuteIndex, unstatedEffectiveNote } from "./statute-schema.js";
+import { inheritedEffectiveNote, metadata, repealNote, statuteIndex, unstatedEffectiveNote } from "./statute-schema.js";
 import type { statuteArticle } from "./statute-schema.js";
 import { loadCiteCheckLibrary } from "./cite-check/verify.js";
+import { onLawDataChange } from "./law-data/changes.js";
 
 export const StatuteLookupSchema = z.strictObject({
   law: z.string().trim().min(1).max(500).describe("Use a full title or a short name such as 民法典 or 民诉法解释."),
@@ -64,11 +65,15 @@ type LookupResult =
   | { status: "document"; statute: z.infer<typeof metadata>; paragraphs: string[]; citation: string; sourceKind: SourceKind; notes: string[] };
 type SourceKind = "bundled" | "community" | "verified";
 
-/** Notes that make a superseded or not yet effective version obvious to the reader. */
-function versionNotes(statute: Pick<z.infer<typeof metadata>, "officialValidity" | "effectiveFromBasis">): string[] {
+type VersionFacts = Pick<z.infer<typeof metadata>, "officialValidity" | "effectiveFromBasis" | "publishedOn" | "effectiveTo" | "repealedBy">;
+
+/** Notes that make a superseded, repealed or not yet effective version, or one with uncertain dates, obvious to the reader on `date`. */
+export function versionNotes(statute: VersionFacts, date: string, { repeal = true } = {}): string[] {
   return [
     ...statute.officialValidity && statute.officialValidity !== "有效" ? [`数据源标注该版本“${statute.officialValidity}”，请确认是否仍应引用。`] : [],
     ...statute.effectiveFromBasis === "publication" ? [unstatedEffectiveNote] : [],
+    ...statute.effectiveFromBasis === "inherited" ? [inheritedEffectiveNote(statute.publishedOn)] : [],
+    ...repeal && statute.repealedBy && statute.effectiveTo ? [repealNote(statute.effectiveTo, statute.repealedBy, date)] : [],
   ];
 }
 
@@ -86,7 +91,8 @@ export async function lookupStatute(
   const paths = [...libraries.map(item => item.path), ...(directory ? [directory] : [])];
   const library = await loadCiteCheckLibrary(paths);
   const timeZone = resolved.profiles.find(profile => profile.timeZone)?.timeZone;
-  const date = asOf ?? resolved.context?.asOf ?? new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
+  const now = new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
+  const date = asOf ?? resolved.context?.asOf ?? now;
   const versions = library.versionsFor(law).filter(entry => entry.effectiveFrom <= date && (!entry.effectiveTo || date < entry.effectiveTo));
   const selected = [...versions].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom) || b.publishedOn.localeCompare(a.publishedOn))[0];
   if (!selected) return { status: "law_not_found", message: "法规库未收录该日期的版本", law };
@@ -96,7 +102,7 @@ export async function lookupStatute(
     ? statute.publishedOn + " 公布，施行日期未在数据源标明" : statute.effectiveFrom + " 施行";
   if (statute.structure === "unnumbered") {
     return { status: "document", statute: metadata.parse(statute), paragraphs: statute.paragraphs ?? [], sourceKind,
-      citation: `${statute.citationTitle}（${dates}；无条号文件）`, notes: versionNotes(statute) };
+      citation: `${statute.citationTitle}（${dates}；无条号文件）`, notes: versionNotes(statute, now) };
   }
   if (article === undefined) return { status: "article_not_found", message: "该法规按条编排，请提供条号", law: statute.title, article: "" };
 
@@ -110,7 +116,7 @@ export async function lookupStatute(
   return {
     status: "found", statute: metadata.parse(statute), sourceKind, article: entry,
     citation: `${statute.citationTitle}${entry.label}（${dates}；条文版本 ${entry.versionId}）`,
-    notes: versionNotes(statute),
+    notes: versionNotes(statute, now),
   };
 }
 
@@ -133,6 +139,7 @@ export async function verifyStatuteQuote(
 const inRegion = (region: string | undefined, scope: string) => !scope || (scope === "national" ? !region : region === scope);
 
 let bundledText: Promise<{ statuteId: string; title: string; label: string | null; text: string; region?: string }[]> | undefined;
+onLawDataChange(() => { bundledText = undefined; });
 
 /** Keyword search over the current versions shipped with the app, for a lawyer who has not downloaded a statute pack. */
 export async function searchBundledStatuteText(terms: readonly string[], limit: number, region = "") {
@@ -196,7 +203,24 @@ export async function listStatuteRegions(config: ServerConfig) {
   return { regions: [...new Set(catalog.entries.flatMap(entry => entry.region ? [entry.region] : []))] };
 }
 
-/** A whole statute: its metadata and every article in order, or the paragraphs of a document without article numbers. */
+type Ending = "replaced" | "repealed" | "ended";
+
+/** When a version applies, as seen on `date`, and how it ends: replaced by a newer version, repealed, or otherwise no longer in force. */
+function periodOf(statute: CatalogStatute, versions: readonly StatuteIndexEntry[], date: string) {
+  const to = statute.effectiveTo;
+  const ending: Ending | undefined = !to ? undefined : statute.repealedBy || statute.effectiveToBasis === "repeal" ? "repealed"
+    : statute.effectiveToBasis === "next-version" || versions.some(item => item.id !== statute.id && item.effectiveFrom === to) ? "replaced" : "ended";
+  return {
+    from: statute.effectiveFrom, fromBasis: statute.effectiveFromBasis ?? "stated", started: statute.effectiveFrom <= date,
+    ...to && ending ? { to, ending, ended: to <= date, ...statute.repealedBy ? { repealedBy: statute.repealedBy } : {} } : {},
+    ...statute.basis ? { basis: statute.basis } : {},
+  };
+}
+
+/**
+ * A whole statute: its metadata and every article in order, or the paragraphs of a document without article numbers, with when it
+ * applies and every version of the same statute (same name and region), newest first. The data's own notes are internal and left out.
+ */
 export async function readStatute(config: ServerConfig, { id }: z.infer<typeof StatuteReadSchema>) {
   const { catalog, paths } = await readableCatalog(config);
   let entry = catalog.entries.find(item => item.id === id);
@@ -204,21 +228,37 @@ export async function readStatute(config: ServerConfig, { id }: z.infer<typeof S
   for (const path of paths.filter(item => item.endsWith(".sqlite"))) {
     if (entry) break;
     const shadowed = (await packStatutes(path)).find(item => item.id === id);
-    if (shadowed) entry = catalog.entries.find(item => statuteNameKey(item.title) === statuteNameKey(shadowed.title) && item.publishedOn === shadowed.publishedOn);
+    if (shadowed) entry = catalog.entries.find(item => statuteVersionKey(item) === statuteVersionKey(shadowed) && item.publishedOn === shadowed.publishedOn);
   }
   if (!entry) throw new ApiError(404, "lexorder_statute_not_found", "法规库中没有这部法规，可能已被删除或更新。");
   const statute = await catalog.readVersion(entry);
   const chaptersOf = (articles: CatalogStatute["articles"]) => new Map(articles.flatMap((article): [string, string][] => article.chapter ? [[article.label, article.chapter]] : []));
   let chapters = chaptersOf(statute.articles);
-  // Bundled texts record no headings; an installed pack's copy of the same version may.
+  let headingsSource = statute.headingsSource;
+  // A text without headings may borrow them from an installed pack's copy of the same version.
   for (const path of paths.filter(item => item.endsWith(".sqlite"))) {
     if (chapters.size) break;
-    const same = (await packStatutes(path)).find(item => statuteNameKey(item.title) === statuteNameKey(entry.title) && item.publishedOn === entry.publishedOn);
-    if (same) chapters = chaptersOf((await readPackStatute(path, same)).articles);
+    const same = (await packStatutes(path)).find(item => statuteVersionKey(item) === statuteVersionKey(entry) && item.publishedOn === entry.publishedOn);
+    if (same) {
+      chapters = chaptersOf((await readPackStatute(path, same)).articles);
+      headingsSource = same.headingsSource;
+    }
   }
+  const date = today();
+  const key = statuteVersionKey(entry);
+  const versions = catalog.entries.filter(item => statuteVersionKey(item) === key)
+    .sort((a, b) => b.publishedOn.localeCompare(a.publishedOn) || b.effectiveFrom.localeCompare(a.effectiveFrom));
+  const why = headingsSource?.basis.replace(/[。.]$/u, "");
+  const headingsNote = chapters.size && headingsSource?.from ? [`编章目录取自 ${headingsSource.from}${why ? `（${why}）` : ""}。`] : [];
   return {
-    statute: { ...statuteSummary(entry, today()), citationTitle: statute.citationTitle, effectiveFromBasis: statute.effectiveFromBasis },
-    sourceKind: sourceKindOf(statute), notes: versionNotes(statute),
+    statute: { ...statuteSummary(entry, date), citationTitle: statute.citationTitle, effectiveFromBasis: statute.effectiveFromBasis,
+      period: periodOf(statute, versions, date) },
+    // The period line already names a repeal.
+    sourceKind: sourceKindOf(statute), notes: [...versionNotes(statute, date, { repeal: false }), ...headingsNote],
+    versions: versions.map(item => {
+      const { id: versionId, publishedOn, effectiveFrom, effectiveTo, status } = statuteSummary(item, date);
+      return { id: versionId, publishedOn, effectiveFrom, effectiveTo, status, selected: item === entry };
+    }),
     articles: statute.articles.map(article => {
       const chapter = chapters.get(article.label);
       return { label: article.label, text: article.text, ...(chapter ? { headings: chapter.split(/\s+\/\s+/u) } : {}) };

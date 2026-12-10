@@ -20,10 +20,11 @@ export type SqliteHandle = {
   exec: (sql: string) => void;
 };
 
-export async function openSqlite(path: string): Promise<SqliteHandle> {
+/** `readonly` opens an existing file without write access and never creates one. */
+export async function openSqlite(path: string, options: { readonly?: boolean } = {}): Promise<SqliteHandle> {
   if (typeof process.versions.bun === "string") {
     const { Database } = await import("bun:sqlite");
-    const db = new Database(path, { create: true });
+    const db = options.readonly ? new Database(path, { readonly: true }) : new Database(path, { create: true });
     return {
       close: () => db.close(),
       run: (sql, params = []) => {
@@ -37,7 +38,7 @@ export async function openSqlite(path: string): Promise<SqliteHandle> {
     };
   }
   const { DatabaseSync } = await import("node:sqlite");
-  const db = new DatabaseSync(path);
+  const db = new DatabaseSync(path, { readOnly: options.readonly === true });
   return {
     close: () => db.close(),
     run: (sql, params = []) => {

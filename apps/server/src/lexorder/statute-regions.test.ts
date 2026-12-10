@@ -1,11 +1,12 @@
 import { afterAll, expect, test } from "bun:test";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ServerConfig } from "../types.js";
 import { openSqlite } from "../runtime-db.js";
 import { indexStatutePack } from "./law-data/indexes.js";
 import { lawDataDir } from "./law-data/packs.js";
+import { practiceData } from "./resources.js";
 import { searchPackStatuteText } from "./law-data/statutes.js";
 import { listStatuteRegions, listStatutes, readStatute, StatuteListSchema } from "./statute-library.js";
 
@@ -67,5 +68,7 @@ test("a pack's chapters and sections reach the reader, and a bundled text borrow
   const bundled = await readStatute(config, { id: code.id });
   expect(bundled.sourceKind).toBe("bundled");
   expect(bundled.articles[0].headings).toEqual(["第一编 总则", "第一章 基本规定"]);
-  expect(bundled.articles[1].headings).toBeUndefined();
+  // Practice data from 2026.12.12 carries its own headings; the text then keeps them and borrows nothing.
+  const own = JSON.parse(await readFile(join(practiceData("cn-mainland"), "statutes", "民法典.json"), "utf8")) as { articles: { chapter?: string }[] };
+  expect(bundled.articles[1].headings).toEqual(own.articles[1].chapter ? own.articles[1].chapter.split(" / ") : undefined);
 });

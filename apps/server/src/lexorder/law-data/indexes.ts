@@ -36,9 +36,12 @@ export function textMatch(terms: readonly string[], fts: string, id: string, tex
   return { sql: parts.map(part => part.sql).join(" and ") || "1", values: parts.map(part => part.value) };
 }
 
-/** Opens a pack for one call and closes it, so a newer version can replace the file on Windows. */
+/**
+ * Opens a pack for one call and closes it, so a newer version can replace the file on Windows. Read-only: a pack
+ * removed by an update in the meantime fails to open instead of coming back as an empty file.
+ */
 export async function withPack<T>(path: string, read: (db: SqliteHandle) => T): Promise<T> {
-  const db = await openSqlite(path);
+  const db = await openSqlite(path, { readonly: true });
   try { return read(db); }
   finally { db.close(); }
 }

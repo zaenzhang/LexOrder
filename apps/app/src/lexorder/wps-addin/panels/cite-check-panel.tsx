@@ -153,7 +153,7 @@ function CiteCheckPanelScope({ client, workspaceId, sessionId, onReadSnapshot, o
         throw new Error(`当前正文有 ${snapshot.text.length.toLocaleString("zh-CN")} 个字符，超过每次 ${CITE_CHECK_MAX_TEXT.toLocaleString("zh-CN")} 个字符的限额。请拆分文档后核对；本次未截取或提交正文。`);
       }
       const input = CiteCheckInputSchema.safeParse({ kind: "text", text: snapshot.text, source: hostSource(snapshot), ...(asOf ? { asOf } : {}) });
-      if (!input.success || input.data.kind !== "text") throw new Error("请填写有效的版本核对日期，或留空先用案件日期，再用北京时间当天。");
+      if (!input.success || input.data.kind !== "text") throw new Error("请填写有效的行为或事实发生日，或留空。");
       const result = await submitCiteCheck(scope, input.data);
       if (!alive.current) return;
       setView({ report: result, snapshot: null });
@@ -231,10 +231,10 @@ function CiteCheckPanelScope({ client, workspaceId, sessionId, onReadSnapshot, o
     {!ready && <p role="status" className="text-sm text-muted-foreground">请先选择案件和一个实际对话。</p>}
     <form className="grid gap-3" onSubmit={event => { event.preventDefault(); void checkCurrentBody(); }}>
       <div className="grid gap-2">
-        <Label htmlFor={`${id}-date`}>版本核对日期（可选）</Label>
+        <Label htmlFor={`${id}-date`}>行为或事实发生日（可选）</Label>
         <Input id={`${id}-date`} type="date" value={asOf} disabled={operation !== null}
           aria-describedby={`${id}-date-hint`} onChange={event => setAsOf(event.target.value)} />
-        <p id={`${id}-date-hint`} className="text-xs text-muted-foreground">留空先用案件的资料核对日期；案件未设置时，使用北京时间当天。每次最多核对 {CITE_CHECK_MAX_TEXT.toLocaleString("zh-CN")} 个字符。</p>
+        <p id={`${id}-date-hint`} className="text-xs text-muted-foreground">按这一天施行的法规版本核对。留空时用案件的资料核对日期，没有则用今天。每次最多核对 {CITE_CHECK_MAX_TEXT.toLocaleString("zh-CN")} 个字符。</p>
       </div>
       <Button type="submit" disabled={!ready || operation !== null}>{operation === "checking" ? "正在核对…" : "核对当前正文"}</Button>
     </form>
