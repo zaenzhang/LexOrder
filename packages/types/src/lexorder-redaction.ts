@@ -1,5 +1,5 @@
 /** LW-P7B-R: offsets are UTF-16 indices in a single extracted segment. */
-export type RedactionKind = "person" | "organization" | "resident_id" | "mobile" | "landline" | "bank_card" | "credit_code" | "passport" | "plate" | "email" | "address";
+export type RedactionKind = "person" | "organization" | "resident_id" | "mobile" | "landline" | "bank_card" | "credit_code" | "passport" | "plate" | "email" | "wechat" | "address";
 export type RedactionConfidence = "high" | "medium" | "low";
 export type RedactionDetectionSource = "pattern" | "dictionary" | "model";
 export type RedactionFormat = "text" | "docx" | "pdf";
