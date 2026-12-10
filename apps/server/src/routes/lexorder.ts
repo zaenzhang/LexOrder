@@ -585,7 +585,11 @@ export function registerLexorderRoutes(options: RouteOptions) {
     restyleDocument(workspace, await input(ctx, documentRestyleSchema)));
   workspaceRoute("GET", "drafting-lookups", async (_ctx, workspace) => readDraftingLookups(workspace));
 
-workspaceRoute("GET", "review-packs", async () => listReviewPacks(config));
+// Only the review sets the matter's region names are offered; a region without any gets an empty list.
+workspaceRoute("GET", "review-packs", async (ctx, workspace) => {
+  const [list, profile] = await Promise.all([listReviewPacks(config), effectiveJurisdictionProfile(config, ctx.actor, workspace)]);
+  return { packs: list.packs.filter(pack => profile.practice.reviewPacks?.includes(pack.id)) };
+});
 workspaceRoute("GET", "review-packs/:packId", async ctx => readReviewPack(ctx.params.packId ?? ""));
 workspaceRoute("POST", "review-packs/import", async ctx => {
   const request = await input(ctx, LexorderReviewPackImportSchema);

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ApiError } from "../../errors.js";
 import { addRoute, type RequestContext, type Route } from "../../routes/registry.js";
+import { refreshWatchTimeZone } from "../watch/feed.js";
 import type { ServerConfig, TokenScope } from "../../types.js";
 import { getNotifySettings, patchNotifySettings, sendNotifyTest } from "./index.js";
 import { NotifySettingsPatchSchema, NotifyTestInputSchema } from "./store.js";
@@ -33,7 +34,7 @@ export function registerLexorderNotifyRoutes(options: NotifyRouteOptions) {
       return response;
     });
   };
-  register("GET", "settings", () => getNotifySettings(options.config));
+  register("GET", "settings", async () => { await refreshWatchTimeZone(options.config); return getNotifySettings(options.config); });
   register("PUT", "settings", async ctx => patchNotifySettings(options.config, await body(ctx, NotifySettingsPatchSchema)));
   register("POST", "test", async ctx => {
     const { platform, expectedRevision } = await body(ctx, NotifyTestInputSchema);
