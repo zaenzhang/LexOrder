@@ -183,7 +183,8 @@ export function SystemOneSettingsSection({
               {t("systemone.loading")}
             </p>
           ) : (
-            settings.providers.map((provider) => (
+            // Lexorder has no Eigenwelt subscription: its service appears once a firm connects it.
+            settings.providers.filter((provider) => lexorderFlags.subscription || !provider.managed || provider.status !== "disconnected").map((provider) => (
               <LayoutSectionItem key={provider.id} className="gap-0">
                 <div className="flex w-full items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
@@ -254,7 +255,7 @@ export function SystemOneSettingsSection({
               </LayoutSectionItem>
             ))
           )}
-          {settings && !selectedProvider ? (
+          {settings && !selectedProvider && (lexorderFlags.subscription || settings.providers.some((provider) => !provider.managed)) ? (
             <SettingsNotice>{t("systemone.missing")}</SettingsNotice>
           ) : null}
         </>

@@ -109,6 +109,11 @@ function MatterFactsEditor({ initial, client, workspaceId, close, active }: Case
   };
   const caseCourt = courtForCaseNumber(values.caseNumber, allCourts);
   const knownCourt = allCourts.find(court => court.name === values.court.trim());
+  // Once the court directory has loaded: an empty court takes the one the case number names, and the region follows the court.
+  useEffect(() => {
+    const court = knownCourt ?? (values.court.trim() ? undefined : caseCourt);
+    if (court && !region) chooseCourt(court);
+  }, [lookups]);
   const knownLevel = knownCourt?.level && ["supreme", "high", "intermediate", "basic", "specialized"].includes(knownCourt.level)
     ? t("lexorder.facts.court_level." + knownCourt.level) : "";
   const causes = causeOptions(lookups?.causes.causes ?? []);

@@ -169,7 +169,8 @@ const researchWikiLanguage = wiki?.purpose === "legal-research" && draft
   const backlinks = useMemo(() => wikiBacklinks(pages, path), [pages, path]);
   const linkTargets = useMemo(() => [...pages.map(page => ({ path: page.path, title: page.title })), ...assets.map(asset => ({ path: asset.path, title: asset.path.split("/").at(-1) ?? asset.path }))], [pages, assets]);
   const pageTitles = useMemo(() => Object.fromEntries(pages.map(page => [page.path, page.title])), [pages]);
-  const files = useMemo(() => [...pages.map((page) => page.path), ...assets.map((asset) => asset.path)], [pages, assets]);
+  // The research wiki's AGENTS.md instructs the assistant; readers do not need it in the tree.
+  const files = useMemo(() => [...pages.map((page) => page.path), ...assets.map((asset) => asset.path)].filter((path) => !(wiki?.purpose === "legal-research" && path === "AGENTS.md")), [pages, assets, wiki?.purpose]);
   const folders = useMemo(() => [...new Set([...(snapshot.data?.folders ?? []), ...files.flatMap((path) => { const parts = path.split("/"); return parts.slice(0, -1).map((_, index) => parts.slice(0, index + 1).join("/")); })])].filter(folder => !(folder === "Views" || folder.startsWith("Views/")) || files.some(file => file.startsWith(`${folder}/`))).sort(), [snapshot.data?.folders, files]);
   const searchFiles = useMemo(() => [...new Set([...(searchResult.data?.items.map((page) => page.path) ?? []), ...files.filter((path) => path.toLowerCase().includes(debouncedSearch.trim().toLowerCase()))])], [searchResult.data, files, debouncedSearch]);
   const sharingError = sharingActionError?.wikiId === wikiId ? sharingActionError.message : wiki?.pendingSharing ? wiki.syncStatus.error ?? t("wiki.sharing_pending") : null;

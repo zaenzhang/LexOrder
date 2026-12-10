@@ -622,7 +622,7 @@ export function SessionSurface(props: SessionSurfaceProps) {
   // available" label stays tied to `modelUnavailable` alone; an empty
   // selection has no model to flag.
   const onboardingNeeded = Boolean(props.assistantOnboarding?.state.needed);
-  const showOnboarding = props.assistantOnboarding && (onboardingNeeded || props.assistantOnboarding.state.sessionId === props.sessionId);
+  const showOnboarding = props.assistantOnboarding && !noModelNoticeVisible && (onboardingNeeded || props.assistantOnboarding.state.sessionId === props.sessionId);
   const modelSendBlocked =
     Boolean(props.modelUnavailable) ||
     noModelNoticeVisible ||

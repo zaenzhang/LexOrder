@@ -19,8 +19,8 @@ export function classifyIntakeText(text: string): IntakeTextKind {
 /** Dropped mail files go through the mail import; everything else is copied into the matter. */
 export const isMailFile = (name: string) => /\.eml$/i.test(name);
 
-/** A file name for pasted text, by local time and safe on Windows: 粘贴的文字（2026年12月10日14时30分05秒）.txt */
+/** A file name for pasted text, by local time and safe on Windows: 粘贴的文字 2026-12-10 143005.txt */
 export function pastedTextFileName(now: Date) {
   const pad = (value: number) => String(value).padStart(2, "0");
-  return `粘贴的文字（${now.getFullYear()}年${pad(now.getMonth() + 1)}月${pad(now.getDate())}日${pad(now.getHours())}时${pad(now.getMinutes())}分${pad(now.getSeconds())}秒）.txt`;
+  return `粘贴的文字 ${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.txt`;
 }

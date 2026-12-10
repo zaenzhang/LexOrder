@@ -129,6 +129,7 @@ import {
 } from "./session-management-store";
 import { cn } from "@/lib/utils";
 import { WorkspaceIcon } from "../../../design-system/workspace-icon";
+import { lexorderBrandText } from "@/app/lexorder-brand-messages";
 import { UnreadDot, SessionInboxIndicators, SessionStatusIndicator, isSessionActivityStatus, type SessionStatusIndicatorProps } from "@/components/chat/session-inbox-indicators";
 import { DEFAULT_SHELL_CONFIG, useShellConfig } from "../../../shell/shell-config";
 import { allProjectSessions, SessionProjectHover } from "./session-project-hover";
@@ -663,7 +664,7 @@ function AppSidebarContent(props: AppSidebarProps) {
   const sidebarBrandLogoSrc = customSidebarBrandLogo || legalworkMarkDark;
   const showSidebarBrandName = customSidebarBrandName.length > 0 || !customSidebarBrandLogo;
   const sidebarBrandName = showSidebarBrandName
-    ? (customSidebarBrandName || DEFAULT_SHELL_CONFIG.sidebarBrandName)
+    ? (customSidebarBrandName && customSidebarBrandName !== DEFAULT_SHELL_CONFIG.sidebarBrandName ? customSidebarBrandName : lexorderBrandText("builtInSkillBadge"))
     : "";
   const sidebarBrandAlt = sidebarBrandName || DEFAULT_SHELL_CONFIG.sidebarBrandName;
 
@@ -929,7 +930,7 @@ function WorkspaceHeader({
       )}
       onClick={(event) => {
         onClick?.(event);
-        if (!event.defaultPrevented) void ctx.onOpenWorkspace(workspace.id);
+        if (!event.defaultPrevented) void ctx.onOpenProjectPage(workspace.id, "home");
       }}
       onDoubleClick={() => ctx.onOpenProjectWindow?.(workspace.id, "home")}
     >

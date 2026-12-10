@@ -75,9 +75,6 @@ export function ResearchSourcesSection({ client, workspaceId }: { client: Legalw
     <LayoutSectionHeader>
       <LayoutSectionTitle>{copy.title}</LayoutSectionTitle>
       <LayoutSectionDescription>{copy.loginHint}</LayoutSectionDescription>
-      {query.data && <LayoutSectionDescription>
-        {copy.versions}：{query.data.versions.mainlandSources}；{copy.checked}：{query.data.versions.researchProvidersCheckedAt}
-      </LayoutSectionDescription>}
     </LayoutSectionHeader>
     <ResourceScopeSelect value={selection} recommended={recommended} workspaceId={workspaceId} onChange={setSelection} />
     {(scopePending || query.isPending && !scopeError) && <p role="status" className="text-sm text-muted-foreground">{t("common.loading")}</p>}
@@ -85,12 +82,14 @@ export function ResearchSourcesSection({ client, workspaceId }: { client: Legalw
       {copy.loadError}
       <Button type="button" size="sm" variant="outline" onClick={() => void refresh()}>{t("common.refresh")}</Button>
     </div>}
-    {query.data && <section aria-label={copy.gaps} className="space-y-2 text-xs text-muted-foreground">
+    {query.data && <details className="space-y-2 text-xs text-muted-foreground">
+      <summary className="cursor-pointer">{copy.gaps}</summary>
+      <p>{copy.versions}：{query.data.versions.mainlandSources}；{copy.checked}：{query.data.versions.researchProvidersCheckedAt}</p>
       <p>{copy.statutes}：{query.data.statutes.length}；{copy.templates}：{query.data.templates.length}；{copy.styles}：{query.data.styles.length}。</p>
       {query.data.citations.map(profile => <p key={profile.jurisdiction}>{jurisdictionLabel(profile.jurisdiction)}：{profile.level === "original-text" ? copy.original : profile.level === "format-only" ? copy.format : copy.unavailable}{profile.version ? `（${profile.version === "bundled" ? copy.bundled : profile.version}）` : ""}</p>)}
       {query.data.gaps.map(note => <p key={note}>{note}</p>)}
       <p>{copy.connectedHint}</p>
-    </section>}
+    </details>}
     {query.data && <Input
       type="search"
       aria-label={t("lexorder.research_sources_filter")}

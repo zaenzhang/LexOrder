@@ -384,7 +384,11 @@ const en = {
   "settings.tab_description_appearance": "Choose the display language for the app.",
   "timeWorkspace.desktopDocumentHelp": "On macOS, grant Accessibility access to include the name of a local document when its app provides one.",
   "timesheets.no_model": "Choose a connected model to generate suggestions.",
-  "whats_new.title": "What's new"
+  "whats_new.title": "What's new",
+  "systemone.title": "结构化判定模型",
+  "systemone.add_short": "添加判定模型",
+  "workspace.open_workspace": "打开案件首页",
+  "projects.more_settings": "更多设置",
 };
 
 const zh: Record<keyof typeof en, string> = {
@@ -765,7 +769,11 @@ const zh: Record<keyof typeof en, string> = {
   "settings.tab_description_appearance": "调整律迹在桌面、系统主题和应用外观方面的显示效果。",
   "timeWorkspace.desktopDocumentHelp": "在 macOS 上，授予辅助功能权限后，可在应用提供时包含本地文档的名称。",
   "timesheets.no_model": "请选择一个已连接的模型来生成建议。",
-  "whats_new.title": "新功能"
+  "whats_new.title": "新功能",
+  "systemone.title": "Structured decision models",
+  "systemone.add_short": "Add decision model",
+  "workspace.open_workspace": "Open project home",
+  "projects.more_settings": "More settings",
 };
 
 const de: Record<keyof typeof en, string> = {
@@ -1146,7 +1154,11 @@ const de: Record<keyof typeof en, string> = {
   "settings.tab_description_appearance": "Wählen Sie die Anzeigesprache der App.",
   "timeWorkspace.desktopDocumentHelp": "Unter macOS kann Lexorder mit Bedienungshilfen-Zugriff den Namen eines lokalen Dokuments erfassen, wenn die aktive App ihn bereitstellt.",
   "timesheets.no_model": "Wählen Sie in Lexorder ein verbundenes Chatmodell für die Vorschläge.",
-  "whats_new.title": "Neu in Lexorder"
+  "whats_new.title": "Neu in Lexorder",
+  "systemone.title": "Strukturierte Entscheidungsmodelle",
+  "systemone.add_short": "Entscheidungsmodell hinzufügen",
+  "workspace.open_workspace": "Projektstartseite öffnen",
+  "projects.more_settings": "Weitere Einstellungen",
 };
 
 export const LEXORDER_TRANSLATION_OVERRIDES: Record<Language, Readonly<Record<string, string>>> = { en, zh, de };

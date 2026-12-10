@@ -26,5 +26,5 @@ test("other text, and long documents that mention a case number, are saved as te
 test("mail files and pasted text names", () => {
   expect(isMailFile("虚构来函.EML")).toBe(true);
   expect(isMailFile("虚构合同.pdf")).toBe(false);
-  expect(pastedTextFileName(new Date(2027, 0, 5, 9, 3, 7))).toBe("粘贴的文字（2027年01月05日09时03分07秒）.txt");
+  expect(pastedTextFileName(new Date(2027, 0, 5, 9, 3, 7))).toBe("粘贴的文字 2027-01-05 090307.txt");
 });

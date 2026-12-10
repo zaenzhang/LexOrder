@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { ChevronDown } from "lucide-react";
 import { LegalworkServerError, type LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/sonner";
@@ -112,9 +114,13 @@ export function PendingDatesPanel({ client, workspaceId, className }: { client: 
   if (query.isPending || (query.isError && unsupported(query.error)) || (query.data?.count === 0 && query.data.ignored === 0 && !query.data.unavailable.length)) return null;
   return <section aria-label={t("lexorder.pending_dates.title")} className={className}>
     <Surface className="overflow-hidden rounded-xl border-border/60 shadow-none">
-      <SectionHeading className="items-center border-b border-border/50 px-4 py-3" title={t("lexorder.pending_dates.title")}
-        action={query.data && <Badge variant="secondary">{query.data.count}</Badge>} />
-      <div className="max-h-[45vh] overflow-y-auto px-4">
+      <Collapsible defaultOpen={(query.data?.count ?? 0) <= 3}>
+      <CollapsibleTrigger className="group block w-full text-left">
+        <SectionHeading className="items-center px-4 py-3" title={t("lexorder.pending_dates.title")}
+          action={<span className="flex items-center gap-2">{query.data && <Badge variant="secondary">{query.data.count}</Badge>}
+            <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground transition-transform group-data-panel-open:rotate-180" /></span>} />
+      </CollapsibleTrigger>
+      <CollapsibleContent className="max-h-[45vh] overflow-y-auto border-t border-border/50 px-4">
         {query.isError ? <div role="alert" className="flex items-center justify-between gap-3 py-3 text-xs">
           <span>{t("lexorder.pending_dates.load_failed")}</span>
           <Button size="sm" variant="ghost" onClick={() => void query.refetch()}>{t("workspace_files.try_again")}</Button>
@@ -124,7 +130,8 @@ export function PendingDatesPanel({ client, workspaceId, className }: { client: 
           {query.data.items.length > 0 && <PendingDatesList client={client} items={query.data.items} showMatter={!workspaceId} />}
           {query.data.ignored > 0 && <div className="py-3"><IgnoredNote client={client} workspaceId={workspaceId} ignored={query.data.ignored} /></div>}
         </>}
-      </div>
+      </CollapsibleContent>
+      </Collapsible>
     </Surface>
   </section>;
 }

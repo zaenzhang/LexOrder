@@ -146,11 +146,15 @@ export function CaseToolsController(props: Props) {
   }, [active, location.pathname, location.search]);
   return request ? <Preparation key={request.id} request={request} {...props} /> : null;
 }
+/** The bar belongs to the case it was opened in and to the page it came from; elsewhere it is noise. */
+export const caseToolBarBelongs = (pathname: string, projectId: string, originHref: string) =>
+  pathname.startsWith(`/workspace/${encodeURIComponent(projectId)}/`) || pathname === originHref.split("?")[0];
 export function CaseToolReturnBar() {
   const navigate = useNavigate();
   const location = useLocation();
   const active = useCaseTools(state => state.active);
   if (!active) return null;
+  if (!caseToolBarBelongs(location.pathname, active.scope.projectId, active.origin.href)) return null;
   const workspace = isCaseToolWorkspace(active.tool);
   const atTool = location.pathname === caseToolRoute(active.tool, active.scope).split("?")[0];
   // The store publishes the opened action before the router commits its page.

@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import type { AssistantIcon } from "@legalwork/types/main-assistant";
 import { AssistantAvatar } from "./assistant-appearance";
-import { BriefcaseBusiness, Timer, BookOpen, CalendarDays, Check, Clock, Files, FlaskConical, FolderOpen, GripVertical, House, Inbox, LayoutGrid, ListTodo, Loader2, MessageSquare, Mic, PenLine, Pin, SquarePen, Table2, TableProperties, Upload, Users, Workflow, X } from "lucide-react";
+import { BriefcaseBusiness, Timer, BookOpen, CalendarDays, Check, Clock, Files, FlaskConical, FolderOpen, GripVertical, House, LayoutGrid, ListTodo, Loader2, MessageSquare, Mic, PenLine, Pin, SquarePen, Table2, TableProperties, Upload, Users, Workflow, X } from "lucide-react";
 import { LazyMotion, Reorder, domMax, useDragControls } from "motion/react";
 import { toast } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,7 @@ export const SIDEBAR_ITEMS = {
   projectFiles: { label: "projects.files", icon: Files },
   projectSessions: { label: "sidebar.collapse_sessions", icon: MessageSquare },
   navNewChat: { label: "projects.new_chat", icon: SquarePen },
-  navTasks: { label: "sidebar.tasks", icon: Inbox },
+  navTasks: { label: "sidebar.tasks", icon: ListTodo },
   navWorkflows: { label: "sidebar.workflows", icon: Workflow },
   navRecorder: { label: "recorder.nav_label", icon: Mic },
   navWikis: { label: "wiki.title", icon: BookOpen },
