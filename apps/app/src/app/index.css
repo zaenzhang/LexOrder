@@ -617,6 +617,20 @@ select:disabled {
     transform: scale(1) translateY(0);
   }
 }
+/* A placeholder stays hidden for the first moments, so a page that loads at once does not flash one. */
+@keyframes lw-skeleton-wait {
+  from, to {
+    opacity: 0;
+  }
+}
+[data-slot="skeleton"] {
+  animation: lw-skeleton-wait 400ms backwards;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="skeleton"] {
+    animation: lw-skeleton-wait 400ms backwards, pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 400ms infinite;
+  }
+}
 @keyframes lw-fade-in {
   from {
     opacity: 0;
