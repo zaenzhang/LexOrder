@@ -9,7 +9,7 @@ const values = {
   HTMLElement: window.HTMLElement, Element: window.Element, Node: window.Node,
   HTMLInputElement: window.HTMLInputElement, HTMLButtonElement: window.HTMLButtonElement,
   Document: window.Document, DocumentFragment: window.DocumentFragment, Text: window.Text,
-  SVGElement: window.SVGElement, ShadowRoot: window.ShadowRoot,
+  SVGElement: window.SVGElement, ShadowRoot: window.ShadowRoot, NodeFilter: window.NodeFilter,
   Event: window.Event, MouseEvent: window.MouseEvent, CustomEvent: window.CustomEvent,
   FocusEvent: window.FocusEvent, InputEvent: window.InputEvent, KeyboardEvent: window.KeyboardEvent, PointerEvent: window.PointerEvent,
   ResizeObserver: window.ResizeObserver, requestAnimationFrame: window.requestAnimationFrame.bind(window),

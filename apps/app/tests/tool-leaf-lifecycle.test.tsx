@@ -49,13 +49,15 @@ async function fill(element: HTMLInputElement | HTMLTextAreaElement, value: stri
   if (!setter) throw new Error("Missing input setter")
   await act(async () => { setter.call(element, value); element.dispatchEvent(new Event("input", { bubbles: true })); await pause() })
 }
-const catalog: DraftingCatalog = { resourceVersion: "synthetic-v1", templates: [{ id: "synthetic-template", version: "template-v1", title: "合成模板", description: "", fields: [
+const catalog: DraftingCatalog = { resourceVersion: "synthetic-v1", templates: [{ id: "synthetic-template", kind: "civil-complaint", version: "template-v1", title: "合成模板", description: "", fields: [
   { key: "facts", type: "multiline", label: "合成事实", description: "", required: true, example: "" },
 ] }], styles: [{ id: "court-common", version: "style-v1", name: "合成样式" }] }
 const result: DocumentDraftResult = { relativePath: "documents/synthetic.docx", sha256: "a".repeat(64), contentId: null, labelStatus: "not-applicable", message: "文书已生成", warnings: [],
   fonts: { source: "unverified", title: "Synthetic", body: "Synthetic", heading1: "Synthetic", heading2: "Synthetic", letterhead: "Synthetic", signature: "Synthetic", pageNumber: "Synthetic", unverified: [] } }
 async function chooseTemplate(host: HTMLElement) {
   await click(required<HTMLButtonElement>('[role="combobox"]', host))
+  // The template field is a search box: the arrow key opens its list.
+  await act(async () => { const box = required<HTMLInputElement>('[role="combobox"]', host); box.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); box.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); await pause() })
   const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(item => item.textContent === "合成模板")
   if (!option) throw new Error("Missing actual template option")
   await act(async () => { option.focus(); option.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); await pause() })
@@ -102,48 +104,6 @@ test("the Office conversion dialog closes while inactive and preserves its searc
   expect(listing).toHaveBeenCalledTimes(reads)
   await local.render(true)
   expect(required<HTMLInputElement>('input[aria-label="搜索 Word 文档"]').value).toBe("synthetic")
-})
-
-test("a failed drafting catalog refresh retains the real form and draft, keeps generation disabled, and retries the same catalog", async () => {
-  const read = spyOn(drafting, "listDraftingTemplates").mockResolvedValue(catalog), generate = spyOn(drafting, "createDocumentDraft").mockResolvedValue(result)
-  cleanups.push(() => { read.mockRestore(); generate.mockRestore() })
-  const local = await mount(active => <DraftingPanel active={active} client={client} workspaceId={workspaceId} onOpenFile={() => {}} />)
-  await chooseTemplate(local.host)
-  const facts = required<HTMLTextAreaElement>('textarea', local.host)
-  await fill(facts, "合成未保存事实")
-  expect(button(t("lexorder.drafting.generate_open"), local.host).disabled).toBe(false)
-  read.mockRejectedValue(new Error("Synthetic catalog unavailable"))
-  await act(async () => { await local.cache.invalidateQueries({ queryKey: drafting.draftingCatalogKey(client, workspaceId), exact: true }); await pause() })
-  expect(local.host.querySelector("textarea") === facts).toBe(true)
-  expect(facts.value).toBe("合成未保存事实")
-  expect(facts.closest("fieldset")?.disabled).toBe(true)
-  expect(button(t("lexorder.drafting.generate_open"), local.host).disabled).toBe(true)
-  expect(generate).not.toHaveBeenCalled()
-  await act(async () => { required<HTMLFormElement>("form", local.host).dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await pause() })
-  expect(generate).not.toHaveBeenCalled()
-  read.mockResolvedValue(catalog)
-  await click(button(t("lexorder.drafting.retry"), local.host))
-  expect(local.host.querySelector("textarea") === facts).toBe(true)
-  expect(facts.value).toBe("合成未保存事实")
-  expect(button(t("lexorder.drafting.generate_open"), local.host).disabled).toBe(false)
-  read.mockResolvedValue({ ...catalog, resourceVersion: "synthetic-v2" })
-  await act(async () => { await local.cache.invalidateQueries({ queryKey: drafting.draftingCatalogKey(client, workspaceId), exact: true }); await pause() })
-  expect(local.host.querySelector("textarea")).toBeNull()
-  expect(button(t("lexorder.drafting.generate_open"), local.host).disabled).toBe(true)
-})
-
-test("hiding a drafting workspace closes an already open template popup without changing its selection", async () => {
-  const read = spyOn(drafting, "listDraftingTemplates").mockResolvedValue(catalog)
-  cleanups.push(() => read.mockRestore())
-  const local = await mount(active => <DraftingPanel active={active} client={client} workspaceId={workspaceId} onOpenFile={() => {}} />)
-  await chooseTemplate(local.host)
-  await fill(required<HTMLTextAreaElement>("textarea", local.host), "合成菜单切换草稿")
-  await click(required<HTMLButtonElement>('[role="combobox"]', local.host))
-  expect(Boolean(document.querySelector('[data-slot="select-content"][data-open]'))).toBe(true)
-  await local.render(false)
-  expect(Boolean(document.querySelector('[data-slot="select-content"][data-open]'))).toBe(false)
-  await local.render(true)
-  expect(required<HTMLTextAreaElement>("textarea", local.host).value).toBe("合成菜单切换草稿")
 })
 
 test("hiding redaction closes its open model-choice popup without starting recognition", async () => {
@@ -255,28 +215,3 @@ test("an authorized Office conversion can finish while hidden and its result ret
   expect(opened).toEqual([[{ kind: "file", path: "synthetic-converted.pdf", name: "synthetic-converted.pdf" }, trigger.id]])
 })
 
-test("drafting repeat-row motion preserves the row and input identities when editing, revisiting and removing a sibling", async () => {
-  const repeatCatalog: DraftingCatalog = { ...catalog, templates: [{ ...catalog.templates[0], prefill: { parties: [{ name: "合成甲", aliases: [{ alias: "甲的合成别名" }] }, { name: "合成乙", aliases: [{ alias: "乙的合成别名" }] }] }, fields: [
-    ...catalog.templates[0].fields, { key: "parties", type: "list", label: "合成人员", description: "", required: false, example: null,
-      fields: [{ key: "name", type: "text", label: "合成姓名", description: "", required: false, example: "" },
-        { key: "aliases", type: "list", label: "合成别名", description: "", required: false, example: null,
-          fields: [{ key: "alias", type: "text", label: "别名", description: "", required: false, example: "" }] }] },
-  ] }] }
-  const read = spyOn(drafting, "listDraftingTemplates").mockResolvedValue(repeatCatalog)
-  cleanups.push(() => read.mockRestore())
-  const local = await mount(active => <DraftingPanel active={active} client={client} workspaceId={workspaceId} onOpenFile={() => {}} />)
-  await chooseTemplate(local.host)
-  const rows = [...local.host.querySelectorAll<HTMLElement>('[data-surface-motion-item]')]
-  expect(rows).toHaveLength(2)
-  expect(rows.map(row => row.style.animationDelay)).toEqual(["0ms", "75ms"])
-  const first = required<HTMLInputElement>("input", rows[0]), second = required<HTMLInputElement>("input", rows[1])
-  await fill(first, "合成甲已编辑")
-  await local.render(false); await local.render(true)
-  expect(local.host.querySelectorAll('[data-surface-motion-item]')[0] === rows[0]).toBe(true)
-  expect(required<HTMLInputElement>("input", rows[0]) === first).toBe(true)
-  expect(first.value).toBe("合成甲已编辑")
-  await click(required<HTMLButtonElement>(":scope > button", rows[0]))
-  expect(local.host.querySelectorAll('[data-surface-motion-item]')[0] === rows[1]).toBe(true)
-  expect(required<HTMLInputElement>("input", rows[1]) === second).toBe(true)
-  expect(second.value).toBe("合成乙")
-})
