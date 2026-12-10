@@ -23,14 +23,16 @@ const SCAN_PAGE = 1000;
 const LINK_HOSTS = [".baidu.com", ".baidupcs.com"];
 const CDN_HOSTS = [...LINK_HOSTS, ".bcebos.com", ".bdstatic.com"];
 
+/** File IDs can exceed 2^53, so they are read as strings before JSON parsing (see `parseIds`). */
+const fileId = z.string().regex(/^\d+$/);
 const item = z.object({
-  fs_id: z.number(), path: z.string(), server_filename: z.string(),
+  fs_id: fileId, path: z.string(), server_filename: z.string(),
   isdir: z.number().default(0), size: z.number().default(0), server_mtime: z.number().optional(),
 });
 type BaiduItem = z.infer<typeof item>;
 const listing = z.object({ list: z.array(item).default([]) });
 const searchPage = z.object({ list: z.array(item).default([]), has_more: z.union([z.number(), z.boolean()]).optional() });
-const metas = z.object({ list: z.array(z.object({ fs_id: z.number(), dlink: z.string().optional() })).default([]) });
+const metas = z.object({ list: z.array(z.object({ fs_id: fileId, dlink: z.string().optional() })).default([]) });
 const precreate = z.object({ uploadid: z.string().optional(), return_type: z.number().optional(), block_list: z.array(z.number()).default([]) });
 const created = z.object({ path: z.string().optional() });
 
@@ -64,8 +66,12 @@ function errorCode(body: unknown): number {
   const parsed = status.safeParse(body);
   return parsed.success ? parsed.data.errno || parsed.data.error_code || 0 : 0;
 }
+/** Quote numeric `fs_id` values so JSON.parse cannot round them. */
+function parseIds(text: string): unknown {
+  try { return JSON.parse(text.replace(/("fs_id"\s*:\s*)(\d+)/g, '$1"$2"')); } catch { return null; }
+}
 async function baiduJson<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
-  const body: unknown = await response.json().catch(() => null);
+  const body = parseIds(await response.text().catch(() => ""));
   const code = errorCode(body);
   if (code) throw failure(code);
   if (!response.ok) throw httpFailure(response.status);
@@ -137,11 +143,15 @@ export async function baiduNetdiskAdapter(config: OAuthConfig, token: AccessToke
     try { return await find(value) ?? null; }
     catch (error) { if (error instanceof ApiError && error.status === 404) return null; throw error; }
   };
+  const current = async (value: string) => {
+    const file = await findOrNull(value);
+    return file ? info(file) : null;
+  };
   const open = async (value: string) => {
     const file = await find(value);
     if (!file) throw missing();
     if (file.isdir) throw new ApiError(400, "invalid_storage_path", "Choose a file, not a folder.");
-    const result = await call("multimedia", { method: "filemetas", fsids: JSON.stringify([file.fs_id]), dlink: "1" }, metas);
+    const result = await call("multimedia", { method: "filemetas", fsids: `[${file.fs_id}]`, dlink: "1" }, metas);
     const link = result.list.find((meta) => meta.fs_id === file.fs_id)?.dlink;
     if (!link) throw invalid();
     let url = downloadUrl(link, LINK_HOSTS);
@@ -177,7 +187,7 @@ export async function baiduNetdiskAdapter(config: OAuthConfig, token: AccessToke
   const upload = async (value: string, source: Buffer | string, condition: WriteCondition) => {
     netdiskPath(value, false);
     const target = absolute(value);
-    checkCondition(await findOrNull(value).then((file) => (file ? info(file) : null)), condition);
+    checkCondition(await current(value), condition);
     const size = await sourceSize(source);
     if (!size) throw new ApiError(400, "storage_empty_file", "Baidu Netdisk does not accept empty files.");
     const blocks: string[] = [];
@@ -202,6 +212,8 @@ export async function baiduNetdiskAdapter(config: OAuthConfig, token: AccessToke
       index += 1;
     }
     if (total !== size) throw changed();
+    // Recheck just before committing, so an edit made during a long upload is not overwritten.
+    if (condition.version) checkCondition(await current(value), condition);
     const result = await call("file", { method: "create" }, created, { ...fields, uploadid: prepared.uploadid });
     if (result.path && result.path.toLowerCase() !== target.toLowerCase())
       throw new ApiError(409, "storage_conflict", "Baidu Netdisk saved the file under a different name because one already existed.");
@@ -230,10 +242,7 @@ export async function baiduNetdiskAdapter(config: OAuthConfig, token: AccessToke
       return found && (!kind || found.kind === kind) ? found : null;
     },
     searchCapabilities: async () => ({ modes: ["name"], pagination: true, scope: "subtree" }), search,
-    async stat(value) {
-      const file = await findOrNull(value);
-      return file ? info(file) : null;
-    },
+    stat: current,
     async read(value) {
       const { response, file } = await open(value);
       return { ...info(file), data: await collectStream(response.body!) };
