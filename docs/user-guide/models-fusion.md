@@ -82,6 +82,8 @@ Reasoning and other model behavior controls depend on the selected model. Only u
 
 Fusion asks additional models for candidate answers and lets the main agent synthesize their work. Use the **Fusion** control beside the composer to enable it and select up to three candidate models. Configure default choices through the Fusion settings associated with AI Providers. The main conversation model remains responsible for the final answer.
 
+The combined reply can drop or change details that one model got right. Open each candidate under the reply to read its full answer, and check anything that matters against the source files. Every selected model runs the whole task, so a Fusion question uses several times the usual amount.
+
 Fusion is intended for substantial work; ordinary follow-ups may stay with the main agent. With no Fusion models selected, the app reports the missing setup and sends the message normally. Multiple candidate runs can increase time and cost. This documentation makes no universal accuracy or cost-savings guarantee: evaluate the result for your task.
 
 ## Data and usage
