@@ -130,12 +130,13 @@ export async function createDateCandidate(root: string, raw: DateCandidateInput)
 }
 
 /** Removes a pending candidate. The calculation receipt and any calendar item stay. */
-export async function deleteDateCandidate(root: string, workspaceId: string, candidateId: string, store: CalendarStore): Promise<void> {
+/** `fromSms` is set only when a court SMS leaves its matter and takes its own unregistered drafts with it. */
+export async function deleteDateCandidate(root: string, workspaceId: string, candidateId: string, store: CalendarStore, fromSms = false): Promise<void> {
   const path = await candidatePath(root);
   return withFileWriteLock(path, async () => {
     const candidates = await readCandidates(path);
     const candidate = findCandidate(candidates, workspaceId, candidateId);
-    if (candidate.sourceKind === "sms") throw new ApiError(409, "lexorder_candidate_sms", "这条候选来自法院短信，请在本案短信记录中核对。");
+    if (candidate.sourceKind === "sms" && !fromSms) throw new ApiError(409, "lexorder_candidate_sms", "这条候选来自法院短信，请在本案短信记录中核对。");
     const registered = nativeItem(store, workspaceId, candidate.calendarItemId ?? nativeId(candidate.dedupeKey));
     if (candidate.calendarItemId || registered && linkedTo(candidate, registered)) {
       throw new ApiError(409, "lexorder_deadline_already_registered", "这条期限已经登记，请在本案日历中处理。");
