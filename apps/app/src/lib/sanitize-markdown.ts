@@ -32,12 +32,12 @@ function filterStyle(style: string) {
     .join(";");
 }
 
-const purifier = DOMPurify();
+// Without a DOM (tests rendering on the server) DOMPurify cannot sanitize or take hooks; tests stub the shared instance.
+const purifier = DOMPurify.isSupported ? DOMPurify() : DOMPurify;
 
 // Remote media in chat would load as soon as the message renders, telling the
 // sender the chat was opened and from where. Local, data: and app-protocol
 // sources keep working.
-// Without a DOM (server-side rendering in tests) DOMPurify has no hooks and sanitizes nothing.
 purifier.addHook?.("afterSanitizeAttributes", (node) => {
   for (const attribute of ["src", "srcset", "poster"]) {
     const value = node.getAttribute(attribute);
