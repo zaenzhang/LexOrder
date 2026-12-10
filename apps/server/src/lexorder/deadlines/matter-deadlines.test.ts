@@ -168,6 +168,20 @@ test("crossed case/rule requests stop before creating candidates or calculated c
   expect(result.registered).toEqual([]);
 });
 
+test("the rules offered for a matter are its forum's own: a table, a calculation skill, or nothing, never another region's", async () => {
+  const f = await fixture();
+  const rules = (id: string) => f.request("GET", `/lexorder/workspace/${id}/deadline/rules`);
+  const cn = await rules(f.cn.id);
+  expect(cn).toMatchObject({ forum: "cn-mainland", skill: "cn-civil-deadlines", jurisdiction: "cn-mainland" });
+  expect(z.array(z.object({ id: z.string() })).parse(cn.rules).map(rule => rule.id)).toContain(cnFacts.ruleId);
+  // German procedure with Chinese governing law: no table, the forum's skill, and no mainland rule.
+  expect(await rules(f.de.id)).toEqual({ forum: "DE", skill: "de-civil-deadlines", rules: [] });
+  await writeLegalContext(f.de.path, { forum: "FR", governingLaw: ["cn-mainland"], comparative: [] });
+  expect(await rules(f.de.id)).toEqual({ forum: "FR", skill: null, rules: [] });
+  await writeLegalContext(f.de.path, { forum: null, governingLaw: [], comparative: [] });
+  expect(await rules(f.de.id)).toEqual({ forum: null, skill: null, rules: [] });
+});
+
 test("changing a personal default or comparison law does not invalidate either matter's procedural receipts", async () => {
   const f = await fixture();
   const candidate = DateCandidateSchema.parse((await f.request("POST", `/lexorder/workspace/${f.cn.id}/deadline/calculate`, cnFacts)).candidate);
