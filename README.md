@@ -7,8 +7,8 @@
 <h1 align="center">开源法律 AI 工作台</h1>
 
 <p align="center">
-  <strong>装在律师自己电脑上的办案软件：整理材料、排时间线、核引文、算期限。</strong><br>
-  数据在本机 · 模型自己选 · 支持多个法域 · 能接进 WorkBuddy 等工具
+  <strong>律师用的桌面办案软件，装在自己电脑上。</strong><br>
+  整理材料、排时间线、核对引文、计算期限
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@
 
 ---
 
-**LexOrder（律迹）** 是给律师用的开源桌面软件。一个案件一个文件夹，材料、证据、文书和期限都放在里面；模型用你自己的；每个结果都标着出处，可以点回原文核对。在 [LegalWork](https://github.com/eigenweltlabs/legalwork) 和 OpenCode 的基础上开发。
+**LexOrder（律迹）** 是开源的律师办案软件。每个案件对应一个文件夹，材料、证据、文书和期限放在一起。模型接口由你自己配置。生成的内容会注明出自哪份材料，方便回到原文核对。基于 [LegalWork](https://github.com/eigenweltlabs/legalwork) 和 OpenCode 开发。
 
 ## 安装
 
@@ -48,9 +48,9 @@
 
 手动安装分三步：
 
-| ① 下载安装 | ② 连接模型 | ③ 下载法规 |
+| 下载安装 | 连接模型 | 下载法规 |
 | :---: | :---: | :---: |
-| 不用编译。在 [Releases](https://github.com/zaenzhang/LexOrder/releases/latest) 下载<br>Windows：`lexorder-win-x64-<版本>.exe`<br>Mac（Apple 芯片）：`lexorder-mac-arm64-<版本>.dmg`<br>双击安装，然后启动 | 首次启动按引导选一个模型<br>也可以跳过，先用内置的演练案件<br>[模型设置](https://zaenzhang.github.io/LexOrder/docs/02-models) | **设置 → 法规库** 点 **安装**<br>32,213 件法规、7,098 篇案例<br>[图文步骤](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
+| 在 [Releases](https://github.com/zaenzhang/LexOrder/releases/latest) 下载<br>Windows：`lexorder-win-x64-<版本>.exe`<br>Mac（Apple 芯片）：`lexorder-mac-arm64-<版本>.dmg`<br>双击安装，然后启动 | 首次启动按引导选一个模型<br>也可以跳过，先用内置的演练案件<br>[模型设置](https://zaenzhang.github.io/LexOrder/docs/02-models) | **设置 → 法规库** 点 **安装**<br>32,213 件法规、7,098 篇案例<br>[图文步骤](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
 
 <details>
 <summary>安装包没有签名，第一次打开被系统拦下怎么办</summary>
@@ -71,9 +71,9 @@
 | DeepSeek、百炼、智谱、月之暗面、火山方舟、千帆、混元、硅基流动<br>ChatGPT 登录、Azure、Google Vertex<br>任何兼容 OpenAI 的接口<br>Ollama 等本地模型 | 技能 · 工作流 · 插件 · MCP 连接器<br>直接导入 ChatGPT、Claude 插件<br>GitHub、文件夹、ZIP 导入 | 每案分设法院地、准据法、比较法<br>中国内地规则和数据完整<br>另有德、英、欧盟、法、日、新、美、奥等预设<br>（覆盖程度不同，香港为占位） | WorkBuddy、DeepSeek Harness、AutoClaw、OpenClaw<br>Claude Code、Codex、Cursor<br>WPS、Word 加载项<br>飞书、钉钉、企业微信 |
 | [模型](https://zaenzhang.github.io/LexOrder/docs/02-models) | [技能与工作流](https://zaenzhang.github.io/LexOrder/docs/lw-skills-workflows) · [集成](https://zaenzhang.github.io/LexOrder/docs/lw-integrations) | [多法域](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync) | [外部助手](https://zaenzhang.github.io/LexOrder/docs/30-external-assistants) |
 
-## 接进你在用的 AI 助手
+## 在其他 AI 助手里使用
 
-在 WorkBuddy、DeepSeek Harness、AutoClaw、OpenClaw、Claude Code、Codex、Cursor 里，可以直接让律迹查法条、算期限、读案卷。一共 26 个工具，通过 MCP 提供。
+律迹通过 MCP 提供 26 个工具。WorkBuddy、DeepSeek Harness、AutoClaw、OpenClaw、Claude Code、Codex 和 Cursor 可以用它们查法条、算期限、读案卷。
 
 ```mermaid
 flowchart LR
@@ -82,9 +82,9 @@ flowchart LR
   C --> D["查法条和案例 · 算期限和诉讼费<br/>读案卷 · 起草文书 · 交办工作"]
 ```
 
-**① 在律迹里打开开关**：**设置 → 外部助手** → 打开 **允许本机的其他助手使用律迹** → 点你的助手那一行的 **复制配置**，再点 **打开技能文件夹**。
+**在律迹里打开**：**设置 → 外部助手** → 打开 **允许本机的其他助手使用律迹** → 点你的助手那一行的 **复制配置**，再点 **打开技能文件夹**。
 
-**② 把配置发给你的助手**：用上面那段通用提示词即可，它的第 5 步就是接入。想要按工具写好的版本，点开下面：
+**把配置交给助手**：安装提示词的第 5 步已经包含这一步。也可以用下面按工具分开的版本。
 
 <details>
 <summary><strong>按工具分开的提示词（WorkBuddy、DeepSeek Harness、AutoClaw、OpenClaw、Claude Code、Codex、Cursor 等）</strong></summary>
@@ -205,7 +205,7 @@ flowchart LR
 
 </details>
 
-**③ 然后就可以这样说**：
+**接好之后可以这样问**：
 
 ~~~text
 用律迹查民法典第 577 条的原文和版本。
@@ -254,7 +254,7 @@ flowchart LR
 | 桌面应用和本地服务端 | 开源法律数据 | 开源团队后端，Docker Compose 部署 |
 | 必需 | 在设置里下载 | 多人协作时部署 |
 
-不收订阅费，不收集使用数据。模型请求从你的电脑直接发给你配置的提供商。详见[律迹由哪几部分组成](https://zaenzhang.github.io/LexOrder/docs/27-architecture)和[数据去向](https://zaenzhang.github.io/LexOrder/docs/10-destinations)。
+律迹本身免费，不收集使用数据。模型请求从你的电脑直接发送给你配置的提供商。详见[律迹由哪几部分组成](https://zaenzhang.github.io/LexOrder/docs/27-architecture)和[数据去向](https://zaenzhang.github.io/LexOrder/docs/10-destinations)。
 
 ## 文档
 
