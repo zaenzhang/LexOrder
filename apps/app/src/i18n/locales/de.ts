@@ -4352,6 +4352,7 @@ const de = {
   "common.path": "Pfad",
   "common.question": "Frage",
   "common.refresh": "Aktualisieren",
+  "common.delete": "Löschen",
   "common.remove": "Entfernen",
   "common.reset": "Zurücksetzen",
   "common.save": "Speichern",
