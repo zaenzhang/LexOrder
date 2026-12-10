@@ -1,6 +1,4 @@
-import { CaseSearchQuerySchema } from "@legalwork/types/lexorder-case-library";
-import { EvidenceListWriteSchema } from "@legalwork/types/lexorder-evidence";
-import { MatterFactsPatchSchema } from "@legalwork/types/lexorder-matter";
+import { CaseSearchQuerySchema, EvidenceListWriteSchema, MatterFactsPatchSchema } from "./schema.js";
 import { z } from "zod";
 import { CnDeadlineRequestSchema } from "./deadlines/service.js";
 import { LegalContextUpdateSchema } from "./multi-jurisdiction-schema.js";

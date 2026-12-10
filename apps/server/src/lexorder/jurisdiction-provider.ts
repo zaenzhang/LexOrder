@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { z } from "zod";
-import { JurisdictionPracticeSchema } from "@legalwork/types/lexorder-jurisdiction-profile";
+import { JurisdictionPracticeSchema } from "./schema.js";
 import { ApiError } from "../errors.js";
 import { readLegalContext } from "./legal-context-store.js";
 import { caseJurisdictions, normalizeJurisdictionCode } from "./multi-jurisdiction-schema.js";

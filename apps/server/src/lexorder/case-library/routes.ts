@@ -1,4 +1,4 @@
-import { CaseSearchQuerySchema } from "@legalwork/types/lexorder-case-library";
+import { CaseSearchQuerySchema } from "../schema.js";
 import { ApiError } from "../../errors.js";
 import { addRoute, type Route } from "../../routes/registry.js";
 import type { ServerConfig } from "../../types.js";

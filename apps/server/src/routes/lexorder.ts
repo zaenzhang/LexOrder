@@ -20,7 +20,6 @@ import { researchNotesSeed } from "../lexorder/research-notes.js";
 import {
   alignJurisdictionActivation, readJurisdictionActivation, recordReviewPackImport, setJurisdictionActivation,
 } from "../lexorder/jurisdiction-activation.js";
-import { JurisdictionActivationToggleSchema } from "@legalwork/types/lexorder-jurisdiction-profile";
 import { NewMatterLegalContextInitializationSchema } from "../lexorder/org-defaults-schema.js";
 import { readCaseCard } from "../lexorder/matter/case-card.js";
 import { registerLexorderImAppRoutes } from "../lexorder/notify/apps/routes.js";
@@ -47,7 +46,7 @@ import {
 } from "../lexorder/redaction/schema.js";
 import type { DestinationsView } from "@legalwork/types/lexorder-destinations";
 import type { DestinationContext } from "../lexorder/destinations.js";
-import { RescheduleDateCandidateInputSchema, LexorderReviewPackImportSchema, CITE_CHECK_MAX_REQUEST_BYTES, CiteCheckInputSchema, CiteCheckMarkInputSchema, ExpressTrackingInputSchema, ServiceRecordInputSchema, ServiceRecordPatchSchema, EvidenceListWriteSchema, MatterFactsPatchSchema, type LegalContext, type LegalContextView } from "../lexorder/schema.js";
+import { RescheduleDateCandidateInputSchema, LexorderReviewPackImportSchema, CITE_CHECK_MAX_REQUEST_BYTES, CiteCheckInputSchema, CiteCheckMarkInputSchema, ExpressTrackingInputSchema, ServiceRecordInputSchema, ServiceRecordPatchSchema, EvidenceListWriteSchema, MatterFactsPatchSchema, JurisdictionActivationToggleSchema, type LegalContext, type LegalContextView } from "../lexorder/schema.js";
 import { announceSyncChange } from "../app-sync-events.js";
 import { calendarVisible } from "../calendar/service.js";
 import { calculateCourtFee, CourtFeeInputSchema } from "../lexorder/calc/court-fee.js";

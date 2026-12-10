@@ -1,4 +1,4 @@
-import { LawDataSettingsSchema } from "@legalwork/types/lexorder-law-data";
+import { LawDataSettingsSchema } from "../schema.js";
 import { z } from "zod";
 import { ApiError } from "../../errors.js";
 import { addRoute, type Route } from "../../routes/registry.js";

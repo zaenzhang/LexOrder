@@ -1,6 +1,6 @@
 import { realpath } from "node:fs/promises";
 import { z } from "zod";
-import { SourceLocatorSchema } from "@legalwork/types/file-source";
+import { SourceLocatorSchema } from "./schema.js";
 import { sourceHash } from "../reviews/evidence.js";
 import { ApiError } from "../errors.js";
 import { resolveWorkspaceFile, type WorkspaceRoots } from "../project-storage-paths.js";
