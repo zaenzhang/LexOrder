@@ -125,8 +125,8 @@ function CiteDetail({ matterId, detail, activeHint, position, count, busy, error
           <p className="cite-proof-location px-4 py-2">{detail.needsSource === false ? ct("本处仅提及程序规则，无实质主张需与法源比对。") : ct("此修订未固定法源原文。")}</p>
         </section>}
       {onShowSource && <GalleryButton type="button" disabled={busy} onClick={onShowSource}>{ct("在法源中查看")}</GalleryButton>}
-      {detail.machineReading && <section className="cite-proof" aria-label={ct("Goose 核查结果")}>
-        <div className="cite-proof-brief"><h3>{ct("Goose 核查 ·") + " "}{ct(citeSupport[detail.machineReading.state])}</h3>
+      {detail.machineReading && <section className="cite-proof" aria-label={ct("助手核查结果")}>
+        <div className="cite-proof-brief"><h3>{ct("助手核查 ·") + " "}{ct(citeSupport[detail.machineReading.state])}</h3>
           <p>{detail.machineReading.note}</p>
           {detail.machineReading.quote && <blockquote>{detail.machineReading.quote}</blockquote>}
           <p className="cite-proof-location">{detail.machineReading.model}{" " + ct("· 核引 V")}{detail.machineReading.sourceRevision}{" " + ct("· 人工处理：")}{ct(citeDecision[entry.decision.state])}</p>
@@ -632,7 +632,7 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
     <h1 className="sr-only">{t("Cite check", "文书核引")}</h1>
     {!showIndex && <div className="cite-host-toolbar">
       {indexMode && dockDocument && data?.canWrite && <GalleryButton disabled={busy || Boolean(scanStatus) || !scopedRows.length}
-        onClick={() => setGoose(true)}>{t("Check with Goose", "Goose 批量核引")}</GalleryButton>}
+        onClick={() => setGoose(true)}>{t("Check with Goose", "助手批量核引")}</GalleryButton>}
       {!showIndex && dockPdf && <Button ref={restoreDocument} size="sm" variant={dockOpen ? "secondary" : "outline"}
         aria-controls="cite-document-dock" aria-expanded={dockOpen}
         onClick={() => setDockHidden(value => !value)}>

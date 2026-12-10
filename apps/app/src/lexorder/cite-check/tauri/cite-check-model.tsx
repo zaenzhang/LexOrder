@@ -50,7 +50,7 @@ export function CiteModel({ matterId, detail }: { matterId: string; detail: Cita
 
   return <section aria-label={ct("核引辅助分析")} className="grid gap-2 rounded-md border p-3">
     <div className="flex flex-wrap gap-2">
-      {detail.canWrite && detail.current && !detail.needsRecheck && <GalleryButton onClick={() => setReview(true)}>{ct("用 Goose 核查这条引用")}</GalleryButton>}
+      {detail.canWrite && detail.current && !detail.needsRecheck && <GalleryButton onClick={() => setReview(true)}>{ct("用助手核查这条引用")}</GalleryButton>}
       <GalleryButton onClick={refreshReceipts}>{ct("读取辅助分析回执")}</GalleryButton>
     </div>
     {review && <CiteGooseBatch matterId={matterId} manuscript={detail.manuscript.document} rows={[{ id, revision, authority: detail.entry.authority }]}
@@ -61,7 +61,7 @@ export function CiteModel({ matterId, detail }: { matterId: string; detail: Cita
     {runs?.map(run => <article key={run.id} className="grid gap-1 rounded-md border p-2" aria-label={ct("核引模型回执")}>
       <UnderstudyStatus className="justify-self-start">{states[run.state]}</UnderstudyStatus>
       <p>{run.receipt?.provider ?? run.origin} · {run.model}</p>
-      {run.receipt?.sessionId && <p>{ct("Goose 会话") + " "}{run.receipt.sessionId}</p>}
+      {run.receipt?.sessionId && <p>{ct("助手会话") + " "}{run.receipt.sessionId}</p>}
       {run.receipt?.batchUsage && <p>{ct("整批用量 · 输入") + " "}{run.receipt.batchUsage.inputTokens}{" " + ct("tokens · 输出") + " "}{run.receipt.batchUsage.outputTokens} tokens</p>}
       {run.receipt?.error && <p role="alert">{errors[run.receipt.error] ?? run.receipt.error}</p>}
       {run.receipt?.sentCharacters != null && <p>{ct("实发") + " "}{run.receipt.sentCharacters}{" " + ct("字符")}</p>}
