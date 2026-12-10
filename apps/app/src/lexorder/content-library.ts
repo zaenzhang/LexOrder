@@ -13,7 +13,7 @@ export function workflowDisplayName(name: string): string {
 }
 
 const bundledSkillNamesZh: Record<string, string> = {
-  "cn-chronology": "案件大事记", "cn-citation-format": "法规和案例引证", "cn-cite-check": "引文核对", "cn-civil-deadlines": "中国内地案件期限",
+  "cn-chronology": "事实时间线", "cn-citation-format": "法规和案例引证", "cn-cite-check": "引文核对", "cn-civil-deadlines": "中国内地案件期限",
   "cn-court-sms": "法院短信与送达", "cn-evidence-catalog": "证据目录与合订本", "cn-legal-drafting": "法律文书起草", "cn-transcript": "笔录整理",
   "cn-wechat-evidence": "微信聊天材料整理", "lexorder-cn-case": "法条查引与案件信息", "lexorder-help": "律迹使用帮助", "legalwork-help": "律迹使用帮助",
   "de-civil-deadlines": "德国民事期限", "ew-civil-deadlines": "英格兰和威尔士民事期限", "us-federal-civil-deadlines": "美国联邦民事期限",
