@@ -1,5 +1,7 @@
 # TS 与 Rust 引擎的人工对照
 
+> 历史记录：这是迁移期间 TS 与旧 Rust 引擎的对照记录。律迹现在不以 Rust 引擎为核心，当前架构见 [architecture.md](architecture.md)。
+
 LW-P10B 提供 `scripts/lexorder/engine-compare.mjs`。它读取 LW-P10S 的合成样本，调用现有 TS 实现与老仓库的 Rust 纯函数，生成 Markdown 分歧表及同名 JSON 明细。**本次只交付脚本，没有运行对照、测试或 Rust 构建。**
 
 报告的 `status` 固定为 `draft`。程序输出相同不代表法律结论已经核实；样本中的依据、官方来源和不确定事项仍须由律师复核。报告保留这些样本字段，不自行补写法律依据。

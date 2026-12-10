@@ -99,9 +99,26 @@
 
 - **以案件为中心。** 在可访问的项目文件夹中组织材料、对话和成果。
 - **模型由你选择。** 连接自己的提供商、兼容接口或本地模型服务，按任务选择合适的模型。
-- **部署方式可选。** 在本机运行桌面应用及服务端，或通过服务器 URL 和令牌连接自托管服务端。
+- **部署方式可选。** 在本机运行桌面应用及服务端，或通过服务器 URL 和令牌连接自托管服务端；律所协作可自建团队平台。
 - **数据去向可查。** 使用云模型、远程 OCR、云转写、检索或连接器时，相应内容按配置发送到该服务；详见[数据去向](https://zaenzhang.github.io/LexOrder/docs/10-destinations)。
-- **默认发行关闭使用遥测和订阅功能。** 对应开关位于 [lexorder-flags.ts](packages/types/src/lexorder-flags.ts)。
+- **没有订阅，没有遥测。** 默认发行关闭上游的套餐、订阅和使用统计，对应开关位于 [lexorder-flags.ts](packages/types/src/lexorder-flags.ts)。
+
+## 三个仓库，各管一件事
+
+| 仓库 | 内容 | 什么时候需要 |
+| --- | --- | --- |
+| **[LexOrder](https://github.com/zaenzhang/LexOrder)**（本仓库） | 桌面应用和随它启动的本地服务端，全部办案功能都在这里 | 始终需要 |
+| **[lexorder-law-data](https://github.com/zaenzhang/lexorder-law-data)** | 中国内地法律法规 32,213 件、案例 7,098 篇、参考表 9 张，按版本发布为数据包 | 在 **设置 → 法规库** 一键下载，见[下载法律数据包](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
+| **[lexorder-platform](https://github.com/zaenzhang/lexorder-platform)** | 律所自建的开源团队后端：账号、律所成员与邀请、桌面端登录、团队数据同步，Docker Compose 部署 | 多人协作时，见[连接自建团队平台](https://zaenzhang.github.io/LexOrder/docs/29-team-platform) |
+
+~~~text
+律迹桌面应用 ── 本地服务端 ── 本机项目文件夹 + 已安装的法规库
+      │                 │
+      │                 └─ 下载数据包 ─▶ lexorder-law-data（GitHub Release，公开）
+      └─ 登录与团队同步（可选）─▶ 律所自建的 lexorder-platform
+~~~
+
+模型请求直接发给你配置的提供商，不经过团队平台。各部分的关系见[律迹由哪几部分组成](https://zaenzhang.github.io/LexOrder/docs/27-architecture)。
 
 ## 开始使用
 
@@ -113,6 +130,8 @@
 | 第一次使用的法律工作者 | [快速上手](https://zaenzhang.github.io/LexOrder/docs/00-quick-start) → [五步演练](https://zaenzhang.github.io/LexOrder/docs/26-trial-practice) |
 | 正在查找某个功能 | [按问题找正文](https://zaenzhang.github.io/LexOrder/docs/00-index) · [常见问题](https://zaenzhang.github.io/LexOrder/docs/23-faq) |
 | 准备配置模型或外部服务 | [模型设置](https://zaenzhang.github.io/LexOrder/docs/02-models) · [集成说明](https://zaenzhang.github.io/LexOrder/docs/lw-integrations) |
+| 需要法规和案例数据 | [下载法律数据包](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
+| 为律所部署团队服务 | [连接自建团队平台](https://zaenzhang.github.io/LexOrder/docs/29-team-platform) · [lexorder-platform](https://github.com/zaenzhang/lexorder-platform) |
 | 希望运行、构建或参与开发 | [本地开发](#本地开发) · [贡献指南](CONTRIBUTING.md) |
 
 ## 本地开发
@@ -139,6 +158,8 @@ pnpm dev
 | `packages/types` | 共享类型与契约 |
 | `docs/user-guide-zh` / `docs/user-guide` | 中文与英文使用手册 |
 | `docs-site` | 中文文档站的构建与发布配置 |
+
+架构和三个仓库之间的接口见 [docs/lexorder/architecture.md](docs/lexorder/architecture.md)。
 
 按改动范围运行相关检查：
 

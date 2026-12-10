@@ -165,5 +165,11 @@
   "律迹以本地案件项目为基础，将文件、对话、表格审阅、文书起草与任务管理集中到同一工作区，让各项工作围绕具体案件衔接开展。": "LexOrder brings matter files, conversations, tabular reviews, drafting and tasks into one local workspace, helping lawyers keep their work organized around each matter.",
   "每个案件可分别设置法院地、准据法和比较法，按业务需要切换法域。审阅保留材料出处，任务运行保留输入与产物，便于持续复核。": "Set the forum, governing laws and comparison jurisdictions separately for each matter. Source references and task records support review as the work progresses.",
   "通过插件、技能与工作流复用团队的审阅要求和模板，并通过 MCP 与服务端 API 连接现有系统和工具。模型服务可自行选择，关键判断与定稿由律师确认。": "Extend the workspace with plugins, skills and workflows. Connect existing systems through MCP and server APIs, choose your model services, and keep final decisions with the responsible lawyer.",
-  "律迹在 LegalWork 基础上进行深度本地化改造，面向中文法律实务，支持多法域切换，并整合证据整理、文书审阅与可复用的办案工作流。": "LexOrder builds on LegalWork with extensive localization for Chinese legal practice. It supports switching between jurisdictions and brings evidence organization, document review and reusable legal workflows into one workspace."
+  "律迹在 LegalWork 基础上进行深度本地化改造，面向中文法律实务，支持多法域切换，并整合证据整理、文书审阅与可复用的办案工作流。": "LexOrder builds on LegalWork with extensive localization for Chinese legal practice. It supports switching between jurisdictions and brings evidence organization, document review and reusable legal workflows into one workspace.",
+  "法律数据": "Law data",
+  "在设置中下载开源的法律法规、案例和参考表数据包，查法条与核引直接使用。": "Download open statute, case and reference data packs in Settings for statute lookups and citation checks.",
+  "团队平台": "Team platform",
+  "律所自建开源团队后端，管理账号与成员，同步项目、任务和日历，无需订阅。": "Self-host an open team backend for your firm: accounts, members, and synced projects, tasks and calendars. No subscription.",
+  "开源组成": "Open-source parts",
+  "桌面应用、法律数据和团队平台三个仓库，各自的作用与连接方式。": "The desktop app, law data and team platform repositories, and how they connect."
 }

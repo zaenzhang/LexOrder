@@ -1,5 +1,7 @@
 # Windows x64 律迹引擎样机验收
 
+> 历史记录：这是旧 Rust 引擎的样机验收清单。律迹现在不以 Rust 引擎为核心，当前架构见 [architecture.md](architecture.md)。
+
 本清单供张在干净 Windows x64 电脑上填写。LW-P10B 交付阶段只编写清单，没有执行样机验收，没有填写任何性能测量结果。Windows 构建和安装包由对应打包任务提供。
 
 开始前，集成者先按 [INTEGRATION-P10B.md](integration/INTEGRATION-P10B.md) 接入案件生命周期、状态接口和资料包设置页。若入口尚未接入，相关行填写“待集成”；若安装包尚未交付，填写“待安装包”。不要把未执行项目填成通过。
