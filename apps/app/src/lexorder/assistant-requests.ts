@@ -8,6 +8,13 @@ export const tidyChronologyRequest = [
   "先读取时间线，事件多时分批保存。完成后告诉我改了几条、关联了几组，以及哪些条目你拿不准。",
 ].join("\n");
 
+export const draftDocumentRequest = [
+  "请根据本案材料起草文书：（在这里写文书类型，例如民事起诉状）",
+  "1. 用 lexorder_document_templates 找到对应模板，用 lexorder_matter_facts 读取案件信息，并阅读本案相关材料。",
+  "2. 先列出准备填入模板各栏的内容，每项注明出自哪份材料；材料里没有的栏目留空并标出来，不要编写。",
+  "3. 等我确认或修改后，再用 lexorder_document_draft 生成文书，并告诉我文件路径和需要我核对的地方。",
+].join("\n");
+
 export const draftProofPurposeRequest = [
   "请为本案证据清单起草证明目的：",
   "1. 用 lexorder_evidence_list 读取清单，用 lexorder_matter_facts 读取案由和当事人，用 lexorder_claim_evidence 读取诉讼请求；读不到请求时先问我。",

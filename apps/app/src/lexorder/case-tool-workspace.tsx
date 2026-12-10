@@ -13,7 +13,7 @@ import { useTaskArtifactLink } from "./task-artifact-link";
 import { useWorkbenchLanguage } from "./tauri-workbench/workbench-language";
 import { getCiteWorkbenchHistory } from "./cite-check/workbench-client";
 import { CaseToolWorkspaceMotion } from "./case-tool-workspace-motion";
-import { draftProofPurposeRequest, tidyChronologyRequest } from "./assistant-requests";
+import { draftDocumentRequest, draftProofPurposeRequest, tidyChronologyRequest } from "./assistant-requests";
 
 const ChronologyPanel = lazy(() => import("./chronology/chronology-panel").then(module => ({ default: module.ChronologyPanel })));
 const ChronologyManager = lazy(() => import("./chronology/chronology-manager").then(module => ({ default: module.ChronologyManager })));
@@ -179,7 +179,7 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
       {tool === "evidence" && <EvidenceWorkspaceContent client={client} workspaceId={workspaceId} active={active} onOpenFile={openFile} onAskAssistant={askAssistant && (() => askAssistant(draftProofPurposeRequest))}
         convertOffice={window.__LEGALWORK_ELECTRON__?.invokeDesktop ? desktopBridge.lexorderOfficeToPdf : undefined} />}
       {tool === "redaction" && <RedactionWorkspaceContent client={client} workspaceId={workspaceId} sessionId={action.scope.sessionId} active={active} onOpenFile={openFile} />}
-      {tool === "draft" && <DraftingPanel client={client} workspaceId={workspaceId} active={active} onOpenFile={openFile}
+      {tool === "draft" && <DraftingPanel client={client} workspaceId={workspaceId} active={active} onOpenFile={openFile} onAskAssistant={askAssistant && (() => askAssistant(draftDocumentRequest))}
         onGenerated={result => {
           updateCaseToolEntry(action.id, current => ({ ...current, scope: { ...current.scope, document: { path: result.relativePath, expectedSha256: result.sha256 } } }));
           const current = currentAction();
