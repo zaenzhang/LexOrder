@@ -33,8 +33,6 @@
 
 **LexOrder（律迹）** 是面向法律工作者的开源桌面工作台：把案件材料、证据、文书和期限放进一个项目，用你自己选的模型处理，结果都能回到原文核对。基于 [LegalWork](https://github.com/eigenweltlabs/legalwork) 与 OpenCode。
 
-<!-- demo-gif -->
-
 ## 一段话装好
 
 把下面这段话复制给任何一个能在电脑上操作的 Agent（Codex、Claude Code、Cursor、WorkBuddy、OpenClaw……），它会判断系统、从 Release 下载安装包、启动律迹，再按需接入：
@@ -63,6 +61,15 @@
 当前是开发预览版，签名状态见[发行说明](docs/lexorder/brand-and-distribution.md)。
 
 </details>
+
+## 不绑定模型、工具和工作空间
+
+接什么模型、装什么插件、按哪个法域办案、在哪个平台用，都由你定。律迹可以直接住进 WorkBuddy、DeepSeek Harness、Claude Code、Codex 等国内外主流平台，不用为它硬切工作空间。
+
+| 接口多样 | 插件多样 | 法域多样 | 平台多样 |
+| :---: | :---: | :---: | :---: |
+| DeepSeek、百炼、智谱、月之暗面、火山方舟、千帆、混元、硅基流动<br>ChatGPT 登录、Azure、Google Vertex<br>任何兼容 OpenAI 的接口<br>Ollama 等本地模型 | 技能 · 工作流 · 插件 · MCP 连接器<br>直接导入 ChatGPT、Claude 插件<br>GitHub、文件夹、ZIP 导入 | 每案分设法院地、准据法、比较法<br>中国内地规则和数据完整<br>另有德、英、欧盟、法、日、新、美、奥等预设<br>（覆盖程度不同，香港为占位） | WorkBuddy、DeepSeek Harness、AutoClaw、OpenClaw<br>Claude Code、Codex、Cursor<br>WPS、Word 加载项<br>飞书、钉钉、企业微信 |
+| [模型](https://zaenzhang.github.io/LexOrder/docs/02-models) | [技能与工作流](https://zaenzhang.github.io/LexOrder/docs/lw-skills-workflows) · [集成](https://zaenzhang.github.io/LexOrder/docs/lw-integrations) | [多法域](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync) | [外部助手](https://zaenzhang.github.io/LexOrder/docs/30-external-assistants) |
 
 ## 住进你已经在用的助手
 
@@ -208,17 +215,15 @@ flowchart LR
 
 需要 0.1.0-trial.5 之后的版本。权限、案件范围和数据去向见[连接外部助手](https://zaenzhang.github.io/LexOrder/docs/30-external-assistants)。
 
-## 不绑定模型、工具和工作空间
-
-| 接口多样 | 插件多样 | 法域多样 | 平台多样 |
-| :---: | :---: | :---: | :---: |
-| DeepSeek、百炼、智谱、月之暗面、火山方舟、千帆、混元、硅基流动<br>ChatGPT 登录、Azure、Google Vertex<br>任何兼容 OpenAI 的接口<br>Ollama 等本地模型 | 技能 · 工作流 · 插件 · MCP 连接器<br>直接导入 ChatGPT、Claude 插件<br>GitHub、文件夹、ZIP 导入 | 每案分设法院地、准据法、比较法<br>中国内地规则和数据完整<br>另有德、英、欧盟、法、日、新、美、奥等预设<br>（覆盖程度不同，香港为占位） | WorkBuddy、DeepSeek Harness、AutoClaw、OpenClaw<br>Claude Code、Codex、Cursor<br>WPS、Word 加载项<br>飞书、钉钉、企业微信 |
-| [模型](https://zaenzhang.github.io/LexOrder/docs/02-models) | [技能与工作流](https://zaenzhang.github.io/LexOrder/docs/lw-skills-workflows) · [集成](https://zaenzhang.github.io/LexOrder/docs/lw-integrations) | [多法域](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync) | [外部助手](https://zaenzhang.github.io/LexOrder/docs/30-external-assistants) |
-
 ## 能做什么
 
 <p align="center">
   <strong>案件材料</strong> → <strong>证据整理</strong> → <strong>审阅与起草</strong> → <strong>引文核对</strong> → <strong>期限与留档</strong>
+</p>
+
+<p align="center">
+  <img src="media/readme/cite-check.gif" width="760" alt="核对引文：逐条对照库内法条原文，有出入的地方直接标出来"><br>
+  <sub>核对引文：逐条对照库内法条原文，有出入的地方直接标出来</sub>
 </p>
 
 | | |
