@@ -249,7 +249,7 @@ describe("eigenwelt sign-in", () => {
     // Simulate the browser redirect with the correct state.
     const ok = await fetch(`http://127.0.0.1:${port}/callback?code=test-code&state=${state}`);
     expect(ok.status).toBe(200);
-    expect(await ok.text()).toContain("You're connected");
+    expect(await ok.text()).toContain("已连接");
 
     const result = await waitForEigenweltSignIn(sessionId);
     expect(result).toEqual(EXCHANGE_PAYLOAD);
@@ -568,7 +568,7 @@ test("duplicate loopback callbacks exchange the single-use code once and both sh
   const url = new URL(started.authorizeUrl);
   const callback = `http://127.0.0.1:${url.searchParams.get("port")}/callback?code=same-code&state=${url.searchParams.get("state")}`;
   const responses = await Promise.all([fetch(callback), fetch(callback)]);
-  for (const response of responses) expect(await response.text()).toContain("You're connected");
+  for (const response of responses) expect(await response.text()).toContain("已连接");
   expect(await waitForEigenweltSignIn(started.sessionId)).toEqual(EXCHANGE_PAYLOAD);
   expect(platform.exchangeCalls).toHaveLength(1);
 });
