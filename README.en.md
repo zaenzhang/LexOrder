@@ -235,7 +235,26 @@ Requires a version after 0.1.0-trial.5. See [External assistants](docs/user-guid
 | <img src="docs/user-guide-zh/public/images/annotated/case-info-1.png" width="270" alt="Case information"> | <img src="docs/user-guide-zh/public/images/annotated/law-data-annotated-1.png" width="270" alt="Law data packs"> | <img src="docs/user-guide-zh/public/images/annotated/team-platform-1.png" width="270" alt="Team platform"> |
 | Identifies the court from the case number<br>[guide](docs/user-guide/lexorder-mainland.md) | Installed from Settings; local regulations per province<br>[guide](docs/user-guide/law-data-and-team-platform.md#law-data-packs) | Self-hosted by the firm; sign in with its address<br>[guide](docs/user-guide/law-data-and-team-platform.md#self-hosted-team-platform) |
 
-Also: [evidence catalog and bundles](docs/user-guide/evidence-catalog.md) · [case tools](docs/user-guide/case-tools.md) · [mainland deadlines, drafting, court SMS](docs/user-guide/lexorder-mainland.md) · [tabular review](docs/user-guide/reviews.md). The interface in the screenshots is Chinese; the app also ships in English and other languages.
+### Feature list
+
+| Area | What it does |
+| --- | --- |
+| **Matters** | One folder per matter · case details (number, court, parties) · forum and governing law set per matter · matter ledger and activity · [guide](docs/user-guide/lexorder-mainland.md) |
+| **Materials** | Drop or paste materials and they are filed · PDF, Word, images, `.doc`, `.wps` · OCR · audio transcription · mail and WeChat chat import · redaction · [guide](docs/user-guide/index.md) |
+| **Evidence** | Evidence catalog · paginated PDF bundle · Word and Excel catalogs · claims matched to evidence · [guide](docs/user-guide/evidence-catalog.md) |
+| **Facts** | Fact timeline with the source file and page for each event · cross-checking several sources · chronology · [guide](docs/user-guide/case-tools.md) |
+| **Statutes and cases** | 32,213 statutes and 7,098 cases, available offline · article text and historical versions · filter by region · citation checks with Excel export · [guide](docs/user-guide/statute-library.md) |
+| **Deadlines and fees** | Litigation and arbitration deadlines (60 rules for mainland China, adjusted for public holidays) · court fees and interest · court text messages · service records · calendar and reminders · [guide](docs/user-guide/calendar.md) |
+| **Drafting** | Litigation, arbitration, administrative and enforcement documents from templates · court layouts · built-in editor · use inside Word and WPS\* · [guide](docs/user-guide/files-documents.md) |
+| **Review and research** | Tabular review of contracts and documents · review checklists · entry points to legal databases\* · research wiki · [guide](docs/user-guide/reviews.md) |
+| **Assistant** | Chat inside a matter · skills and workflows · scheduled tasks · evaluations · [guide](docs/user-guide/skills-workflows.md) |
+| **Models** | Chinese and international providers · any OpenAI-compatible endpoint · local models · multi-model comparison (Fusion) · [guide](docs/user-guide/models-fusion.md) |
+| **Extensions** | MCP connectors · plugins (ChatGPT and Claude plugins can be imported) · 26 tools for external AI assistants · [guide](docs/user-guide/external-assistants.md) |
+| **Firm** | Self-hosted team platform: accounts, members, sync\* · time tracking · billing and invoices · back office · [guide](docs/user-guide/law-data-and-team-platform.md) |
+| **Integrations** | Feishu, DingTalk, WeCom\* · group bot notifications\* · firm OA sync\* · Gmail and Outlook\* · calendar subscription\* · [guide](docs/user-guide/integrations.md) |
+| **Data** | Files and data stay on your computer · no usage tracking · [guide](docs/user-guide/settings-privacy.md) |
+
+\* Needs an account or service you configure. Rules and data are most complete for mainland China today; see [feature availability](docs/user-guide/feature-availability.md) for the conditions of each feature. The interface in the screenshots is Chinese; the app also ships in English and other languages.
 
 ## Three repositories
 
