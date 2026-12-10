@@ -65,6 +65,7 @@ Opening a project or changing a filter can reveal items hidden in an aggregate l
 | --- | --- | --- |
 | Overview | Where is the setting I need? | [Settings](settings-privacy.md) |
 | Team platform | How do I sign in to my firm's own team platform? Which account and firm am I signed in to? | [Team platform](settings-privacy.md#team-platform) |
+| External assistants (外部助手) | How do I let WorkBuddy, DeepSeek Harness, AutoClaw or another local assistant use Lexorder? What may it read or save, and in which cases? | [External assistants](external-assistants.md) |
 | AI Providers | How do I connect a chat model, set up Fusion, OCR or JEV? | [Models](models-fusion.md) |
 | 中文 OCR、本机版面解析及高精度识别 | Settings → AI providers → Document recognition providers (OCR) | [中文 OCR](12-ocr.md) |
 | Tabular Review | Which inference mode, models and probability threshold apply to new reviews? | [Tabular Review](reviews.md) |

@@ -7,6 +7,7 @@ Open **Settings** using the gear at the bottom left, directly above your account
 | Section | Purpose |
 | --- | --- |
 | Team platform | Sign in to your firm's self-hosted team platform (lexorder-platform) and see the account and firm you are signed in to. See [Team platform](#team-platform). |
+| External assistants | Let other assistant tools on this computer use Lexorder, choose read-only or read-and-save access and the cases they may reach. See [External assistants](external-assistants.md). |
 | AI Providers | Connect, inspect, replace or disconnect model credentials; choose the download source under 下载与离线导入 and manage OCR services and local models. |
 | Billing settings | Existing billing preferences and Firm billing and payment account. Matter billing stays on Project Home. |
 | Tabular Review | Default review mode, models and minimum answer probability for new reviews. |
