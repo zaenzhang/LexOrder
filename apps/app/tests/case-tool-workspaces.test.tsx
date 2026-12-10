@@ -423,7 +423,11 @@ test("a workbench report route is classified before the saved-draft panel loads,
 });
 
 test("an unbound home action can be cancelled without creating sessions or changing its original return route", async () => {
-  const fetch = spyOn(globalThis, "fetch").mockImplementation(async () => { throw new Error("An unselected action must not call a workspace"); });
+  const fetch = spyOn(globalThis, "fetch").mockImplementation(async input => {
+    // The page behind the picker reads its own project's home starters; the unselected action itself calls nothing.
+    if ((input instanceof Request ? input.url : String(input)).endsWith("/jurisdiction-profile")) return Response.json({ jurisdiction: "cn-mainland", source: "product", timeZone: "Asia/Shanghai", practice: {}, hidden: {} });
+    throw new Error("An unselected action must not call a workspace");
+  });
   cleanups.push(() => fetch.mockRestore());
   requestCaseTool("chronology", {}, { href: "/home", triggerId: "home-chronology" });
   const host = await mount("/home");
@@ -432,7 +436,7 @@ test("an unbound home action can be cancelled without creating sessions or chang
   expect(useCaseTools.getState().request).toBeNull();
   expect(useCaseTools.getState().active).toBeNull();
   expect(host.querySelector("[data-route]")?.textContent).toBe("/home");
-  expect(fetch).not.toHaveBeenCalled();
+  expect(fetch.mock.calls.every(([input]) => (input instanceof Request ? input.url : String(input)).endsWith("/jurisdiction-profile"))).toBe(true);
 });
 
 test("switching other warmed tool workspaces never reprojects hidden chronology, while drafts and explicit refresh remain live", async () => {
