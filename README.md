@@ -33,8 +33,6 @@
 
 **LexOrder（律迹）** 是面向法律工作者的开源桌面工作台：把案件材料、证据、文书和期限放进一个项目，用你自己选的模型处理，结果都能回到原文核对。基于 [LegalWork](https://github.com/eigenweltlabs/legalwork) 与 OpenCode。
 
-<!-- demo-gif -->
-
 ## 一段话装好
 
 把下面这段话复制给任何一个能在电脑上操作的 Agent（Codex、Claude Code、Cursor、WorkBuddy、OpenClaw……），它会判断系统、从 Release 下载安装包、启动律迹，再按需接入：
@@ -219,6 +217,11 @@ flowchart LR
 
 <p align="center">
   <strong>案件材料</strong> → <strong>证据整理</strong> → <strong>审阅与起草</strong> → <strong>引文核对</strong> → <strong>期限与留档</strong>
+</p>
+
+<p align="center">
+  <img src="media/readme/cite-check.gif" width="760" alt="核对引文：逐条对照库内法条原文，有出入的地方直接标出来"><br>
+  <sub>核对引文：逐条对照库内法条原文，有出入的地方直接标出来</sub>
 </p>
 
 | | |

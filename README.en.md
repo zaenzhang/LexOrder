@@ -33,8 +33,6 @@
 
 **LexOrder** is an open-source desktop workspace for legal work. Keep a matter's files, evidence, documents and deadlines in one project, process them with the models you choose, and check every result against the source. Built on [LegalWork](https://github.com/eigenweltlabs/legalwork) and OpenCode.
 
-<!-- demo-gif -->
-
 ## Install with one prompt
 
 Copy this to any agent that can act on your computer (Codex, Claude Code, Cursor, WorkBuddy, OpenClaw, …). It works out your system, downloads the installer from Releases, starts LexOrder and connects to it if you want:
@@ -219,6 +217,11 @@ Requires a version after 0.1.0-trial.5. See [External assistants](docs/user-guid
 
 <p align="center">
   <strong>Case files</strong> → <strong>Evidence</strong> → <strong>Review &amp; draft</strong> → <strong>Citation checks</strong> → <strong>Deadlines &amp; records</strong>
+</p>
+
+<p align="center">
+  <img src="media/readme/cite-check.gif" width="760" alt="Citation check: every quote is compared with the statute text, and differences are marked"><br>
+  <sub>Citation check: every quote is compared with the statute text, and differences are marked</sub>
 </p>
 
 | | |
