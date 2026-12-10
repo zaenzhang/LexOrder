@@ -23,10 +23,11 @@ test("the shell saves the installed credential before navigating and keeps it ou
   if (!script) throw new Error("Shell script missing");
   runInNewContext(script, {
     URLSearchParams,
+    navigator: { languages: ["en-US"], language: "en-US" },
     localStorage: { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => storage.set(key, value) },
     location: { hash: `#office_launch=${connectionToken}`, pathname: `/word-addin/shell-v${WORD_ADDIN_SHELL_VERSION}.html`, search: "", replace: (url: string) => navigation.push(url) },
     history: { replaceState: (_state: unknown, _title: string, url: string) => history.push(url) },
-    document: { getElementById: () => ({ addEventListener() {} }) },
+    document: { documentElement: {}, getElementById: () => ({ addEventListener() {} }) },
     fetch: async (url: string) => {
       expect(storage.get("legalwork.office.launch")).toBe(connectionToken);
       requests.push(url);

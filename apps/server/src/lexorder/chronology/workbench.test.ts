@@ -93,7 +93,7 @@ test("manual structure requires a fixed unique quote, survives retries and links
   const xml = strFromU8(unzipSync(await readFile(join(f.workspace.path, word.relativePath)))["word/document.xml"]);
   expect(xml).toContain("Fact chronology (draft)");
   expect(xml).toContain("Statement");
-  expect(xml).toContain(digest(text));
+  expect(xml).not.toContain(digest(text));
   expect((await readChronology(f.workspace)).exports.map(item => item.id)).toContain(csv.id);
 });
 

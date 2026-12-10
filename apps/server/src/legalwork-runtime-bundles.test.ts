@@ -22,7 +22,7 @@ test("rebuilding settings never rewrites immutable plugin entries or publishes p
     expect(after.map(file => ({ ino: file.ino, mtime: file.mtimeMs, size: file.size }))).toEqual(before.map(file => ({ ino: file.ino, mtime: file.mtimeMs, size: file.size })));
     const first = entries[0]; if (!first) throw new Error("Missing native bundle fixture");
     await writeFile(first, "Corrupted immutable plugin");
-    await expect(writeLegalworkRuntimeConfigFile(config, "matter")).rejects.toThrow("immutable LegalWork plugin bundle");
+    await expect(writeLegalworkRuntimeConfigFile(config, "matter")).rejects.toThrow("immutable Lexorder plugin bundle");
   } finally {
     await closeRuntimeOpencodeConfig(config);
     if (previousDb === undefined) delete process.env.LEGALWORK_RUNTIME_DB; else process.env.LEGALWORK_RUNTIME_DB = previousDb;
