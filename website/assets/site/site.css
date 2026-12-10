@@ -106,6 +106,21 @@ a:focus-visible, button:focus-visible, [role=button]:focus-visible { outline: 2p
 .lex-download-platforms dd { margin: 0; color: #6a5050; font-size: 13px; font-weight: 400; }
 .lex-download-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; font: 600 14px/1.5 var(--lex-sans); }
 .lex-download-actions > a:not(.lex-gold-action) { color: var(--lex-burgundy); text-underline-offset: .22em; }
+.lex-install-prompt { margin-top: 22px; padding-top: 18px; border-top: 1px solid #d8cabb; font: 400 14px/1.7 var(--lex-sans); }
+.lex-install-prompt h3 { margin: 0 0 4px; font: 600 16px/1.5 var(--lex-sans); }
+.lex-install-prompt p { margin: 0 0 10px; color: #6a5050; }
+.lex-install-prompt pre {
+  max-height: 168px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  overflow: auto;
+  border: 1px solid #d8cabb;
+  background: rgba(58, 17, 24, .04);
+  font: 400 12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lex-install-prompt button { cursor: pointer; }
 
 body.lex-inner-page { margin: 0; background: var(--lex-cream); color: var(--lex-burgundy); }
 .lex-inner-width { width: min(1200px, calc(100% - 40px)); margin-inline: auto; }

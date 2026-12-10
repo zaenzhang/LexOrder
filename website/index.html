@@ -48,6 +48,7 @@
   <script src="./assets/site/workflow-demo.js?v=deferred-runtime" defer></script>
   <script src="./assets/site/language-link.js" defer></script>
   <script src="./assets/site/live-trial.js" defer></script>
+  <script src="./assets/site/copy-prompt.js" defer></script>
 </head>
 <body>
 <header class="lex-inner-nav lex-home-nav">
@@ -390,6 +391,17 @@
     <a class="lex-gold-action" href="https://github.com/zaenzhang/LexOrder/releases/latest" target="_blank" rel="noopener">下载安装包 ↗</a>
     <a href="#demo">体验示例案卷 ↗</a>
   </div>
+  <section class="lex-install-prompt" aria-labelledby="lex-install-prompt-title">
+    <h3 id="lex-install-prompt-title">或者，让你的 Agent 来装</h3>
+    <p>把这段话复制给任何一个能在电脑上操作的 Agent，它会下载安装包、启动律迹，再按需接入。</p>
+    <pre id="lex-install-prompt-text" tabindex="0">请帮我把律迹（LexOrder）桌面版装好并启动。律迹是开源的法律工作台，不需要编译：
+1. 判断我的系统，打开 https://github.com/zaenzhang/LexOrder/releases/latest ，下载对应的安装包：Windows 10/11 x64 用 lexorder-win-x64-*.exe，Apple 芯片的 Mac 用 lexorder-mac-arm64-*.dmg。其他系统暂时没有安装包，请直接告诉我，不要改成从源码编译。
+2. 用同一页面的 SHA256SUMS.txt 核对校验值，把结果告诉我。
+3. 运行安装包并启动律迹。安装包没有签名：系统弹出安全提示时停下来，告诉我该点什么（Windows：更多信息 → 仍要运行；Mac：系统设置 → 隐私与安全性 → 仍要打开），由我自己点。不要替我绕过安全提示或修改系统设置。
+4. 启动后告诉我接下来两步：按引导连接一个模型（也可以跳过）；在 设置 → 法规库 安装法规和案例数据包。
+5. 如果你支持 MCP，再问我要不要把律迹接到你这里。要的话，请我在律迹 设置 → 外部助手 打开“允许本机的其他助手使用律迹”，点“复制配置”发给你；你把它原样加入自己的 MCP 配置（名称 lexorder，路径不要改），重新加载后调用 lexorder_cases 确认能看到案件。设置里没有“外部助手”说明这个版本还不带，告诉我即可。</pre>
+    <button type="button" class="lex-download-outline" data-copy-target="lex-install-prompt-text"><span data-copy-idle>复制提示词</span><span data-copy-done hidden>已复制</span></button>
+  </section>
 </dialog>
 <dialog class="lex-download-dialog" id="lex-live-trial" aria-labelledby="lex-live-trial-title" data-lenis-prevent>
   <form method="dialog">

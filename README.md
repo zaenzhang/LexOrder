@@ -14,7 +14,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-173C47?style=flat-square&labelColor=263238" alt="MIT License"></a>
   <a href="https://github.com/zaenzhang/LexOrder/actions/workflows/docs-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/zaenzhang/LexOrder/docs-pages.yml?branch=main&style=flat-square&label=docs&labelColor=263238" alt="Documentation deployment status"></a>
-  <a href="#三步装好"><img src="https://img.shields.io/badge/status-developer_preview-BA894A?style=flat-square&labelColor=263238" alt="Developer preview"></a>
+  <a href="#一段话装好"><img src="https://img.shields.io/badge/status-developer_preview-BA894A?style=flat-square&labelColor=263238" alt="Developer preview"></a>
   <a href="https://zaenzhang.github.io/LexOrder/docs/lw-skills-workflows"><img src="https://img.shields.io/badge/extend-skills_%2B_MCP-497E78?style=flat-square&labelColor=263238" alt="Skills and MCP extensions"></a>
 </p>
 
@@ -35,7 +35,20 @@
 
 <!-- demo-gif -->
 
-## 三步装好
+## 一段话装好
+
+把下面这段话复制给任何一个能在电脑上操作的 Agent（Codex、Claude Code、Cursor、WorkBuddy、OpenClaw……），它会判断系统、从 Release 下载安装包、启动律迹，再按需接入：
+
+~~~text
+请帮我把律迹（LexOrder）桌面版装好并启动。律迹是开源的法律工作台，不需要编译：
+1. 判断我的系统，打开 https://github.com/zaenzhang/LexOrder/releases/latest ，下载对应的安装包：Windows 10/11 x64 用 lexorder-win-x64-<版本>.exe，Apple 芯片的 Mac 用 lexorder-mac-arm64-<版本>.dmg。其他系统暂时没有安装包，请直接告诉我，不要改成从源码编译。
+2. 用同一页面的 SHA256SUMS.txt 核对校验值，把结果告诉我。
+3. 运行安装包并启动律迹。安装包没有签名：系统弹出安全提示时停下来，告诉我该点什么（Windows：更多信息 → 仍要运行；Mac：系统设置 → 隐私与安全性 → 仍要打开），由我自己点。不要替我绕过安全提示或修改系统设置。
+4. 启动后告诉我接下来两步：按引导连接一个模型（也可以跳过）；在 设置 → 法规库 安装法规和案例数据包。
+5. 如果你支持 MCP，再问我要不要把律迹接到你这里。要的话，请我在律迹 设置 → 外部助手 打开“允许本机的其他助手使用律迹”，点“复制配置”发给你；你把它原样加入自己的 MCP 配置（名称 lexorder，路径不要改），重新加载后调用 lexorder_cases 确认能看到案件。设置里没有“外部助手”说明这个版本还不带，告诉我即可。
+~~~
+
+想自己动手，也只有三步：
 
 | ① 下载安装 | ② 连接模型 | ③ 下载法规 |
 | :---: | :---: | :---: |
@@ -48,21 +61,6 @@
 - **macOS**：先双击打开一次并关掉提示，再到 **系统设置 → 隐私与安全性**，在页面底部点 **仍要打开**。没有这个按钮时，在“终端”运行 `xattr -dr com.apple.quarantine /Applications/Lexorder.app`。暂不提供 Intel 芯片版本。
 
 当前是开发预览版，签名状态见[发行说明](docs/lexorder/brand-and-distribution.md)。
-
-</details>
-
-<details>
-<summary><strong>让你的助手替你下载安装（可复制的提示词）</strong></summary>
-
-发给能在电脑上运行命令的助手，例如 Codex、Claude Code、Cursor、WorkBuddy、OpenClaw：
-
-~~~text
-请帮我安装律迹（LexOrder）桌面版：
-1. 打开 https://github.com/zaenzhang/LexOrder/releases/latest ，按我的系统选安装包：Windows 10/11 x64 选 lexorder-win-x64-<版本>.exe，Apple 芯片的 Mac 选 lexorder-mac-arm64-<版本>.dmg。其他系统没有安装包，请直接告诉我。
-2. 下载到“下载”文件夹，用同一页面的 SHA256SUMS.txt 核对校验值，把结果告诉我。
-3. 打开安装包，然后停下来，告诉我接下来在界面上点什么。安装包没有签名：Windows 提示“已保护你的电脑”时由我点 更多信息 → 仍要运行；Mac 第一次打开被拦下时由我到 系统设置 → 隐私与安全性 点 仍要打开。
-不要替我绕过系统的安全提示，也不要修改系统设置。
-~~~
 
 </details>
 
@@ -79,7 +77,12 @@ flowchart LR
 
 **① 在律迹里打开开关**：**设置 → 外部助手** → 打开 **允许本机的其他助手使用律迹** → 点你的助手那一行的 **复制配置**，再点 **打开技能文件夹**。
 
-**② 把提示词发给你的助手**：点开下面对应的一项，复制，把【】换成刚才复制的内容。
+**② 把配置发给你的助手**：用上面那段通用提示词即可，它的第 5 步就是接入。想要按工具写好的版本，点开下面：
+
+<details>
+<summary><strong>按工具分开的提示词（WorkBuddy、DeepSeek Harness、AutoClaw、OpenClaw、Claude Code、Codex、Cursor 等）</strong></summary>
+
+复制对应的一项，把【】换成刚才复制的内容。
 
 <details>
 <summary><strong>WorkBuddy</strong></summary>
@@ -193,6 +196,8 @@ flowchart LR
 
 </details>
 
+</details>
+
 **③ 直接用**：
 
 ~~~text
@@ -249,6 +254,14 @@ flowchart LR
 | [快速上手](https://zaenzhang.github.io/LexOrder/docs/00-quick-start)<br>[五步演练](https://zaenzhang.github.io/LexOrder/docs/26-trial-practice) | [按问题找正文](https://zaenzhang.github.io/LexOrder/docs/00-index)<br>[常见问题](https://zaenzhang.github.io/LexOrder/docs/23-faq) | [近期更新](https://zaenzhang.github.io/LexOrder/docs/31-whats-new)<br>[Releases](https://github.com/zaenzhang/LexOrder/releases) | [从源码运行和构建](docs/lexorder/build-from-source.md)<br>[贡献指南](CONTRIBUTING.md) |
 
 文书、候选期限和核引结果需要结合原始材料复核。
+
+## 部署或使用有疑问
+
+欢迎加我的微信，或者在 [Issues](https://github.com/zaenzhang/LexOrder/issues) 留言。
+
+<p align="center">
+  <img src="media/readme/wechat-qr.png" width="200" alt="微信二维码">
+</p>
 
 ## 一起完善 LexOrder
 
