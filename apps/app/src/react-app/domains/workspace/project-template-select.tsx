@@ -32,6 +32,6 @@ const hasPresetContent = selected?.nameSource === "suggested" || selected?.field
     </SelectContent>
   </Select>
 {hasPresetContent && <ContentLanguageNote contentLanguage={selected?.id === "lexorder_civil_commercial" ? "zh-Hans" : contentLanguage} className="block" />}
-{selected?.id === "lexorder_civil_commercial" && <small className="block text-xs text-muted-foreground">适用于中国内地民商事案件的元数据字段；本案法院地仍需单独确认。</small>}
+{selected?.id === "lexorder_civil_commercial" && <small className="block text-xs text-muted-foreground">案号、案由、法院和当事人在“案件信息”里填写一次；本案法院地仍需单独确认。</small>}
   </>;
 }

@@ -29,6 +29,7 @@ import { ProjectTaskDialog } from "./project-task-dialog";
 import { UpcomingDeadlines } from "../calendar/upcoming-deadlines";
 import { PendingDatesPanel } from "@/lexorder/pending-dates/pending-dates-panel";
 import { MatterIntake, useMatterIntake } from "@/lexorder/intake/matter-intake";
+import { MatterFactsLine } from "@/lexorder/matter/matter-facts-form";
 import { ProjectRecordings } from "./project-recordings";
 import { recordingTranscriptTab } from "../recorder/recording-transcript-tabs";
 import { useRequestPanelTab } from "../session/panel/panel-tab-destination";
@@ -200,7 +201,7 @@ export function ProjectHome(props: {
         </ContextMenuContent>
         </ContextMenu>
 
-        <div className="px-5 pb-4 @min-[720px]/project-page:px-6"><MatterIntake intake={intake} /></div>
+        <div className="px-5 pb-4 @min-[720px]/project-page:px-6"><MatterIntake intake={intake} /><MatterFactsLine client={client} workspaceId={workspaceId} active={props.active} /></div>
         <PendingDatesPanel client={client} workspaceId={workspaceId} />
 
         {props.isRemoteWorkspace ? null : <ProjectSyncNotice client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />}

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ClipboardList, Plus, X } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -15,6 +15,7 @@ import { MatterProcedureFields } from "../arbitration/procedure-fields";
 import { courtForCaseNumber, courtSuggestions, type CourtOption } from "./court-lookup";
 
 type CaseProps = { client: LegalworkServerClient; workspaceId: string };
+const factsKey = ({ client, workspaceId }: CaseProps) => ["lexorder", "matter-facts", client.baseUrl, workspaceId];
 type FactField = Exclude<keyof MatterFacts, "version" | "parties" | "ledgerImport">;
 type PartyRow = { key: number; party: MatterParty };
 
@@ -120,6 +121,7 @@ function MatterFactsEditor({ initial, client, workspaceId, close, active }: Case
 
   const [rows, setRows] = useState<PartyRow[]>(() => initial.parties.map((party, key) => ({ key, party })));
   const nextId = useRef(initial.parties.length);
+  const queryClient = useQueryClient();
   const submit = useMutation({
     mutationFn: async () => {
       const patch: MatterFactsPatch = {};
@@ -133,7 +135,7 @@ function MatterFactsEditor({ initial, client, workspaceId, close, active }: Case
       if (JSON.stringify(parties) !== JSON.stringify(initial.parties)) patch.parties = parties;
       if (Object.keys(patch).length) await putMatterFacts(client, workspaceId, patch);
     },
-    onSuccess: () => { toast.success(t("lexorder.facts_saved")); close(); },
+    onSuccess: () => { toast.success(t("lexorder.facts_saved")); void queryClient.invalidateQueries({ queryKey: factsKey({ client, workspaceId }) }); close(); },
     onError: error => toast.error(t("lexorder.facts_save_error"), { description: error.message }),
   });
   const addParty = () => {
@@ -240,4 +242,14 @@ export function MatterFactsButton({ client, workspaceId, active = true }: CasePr
       {open && <MatterFactsForm key={client.baseUrl + "/" + workspaceId} client={client} workspaceId={workspaceId} close={() => { typed.current = false; setOpen(false); }} active={active} />}
     </DialogContent>
   </Dialog>;
+}
+
+/** The case number, cause and court on the project home, beside the dialog that edits them. */
+export function MatterFactsLine({ client, workspaceId, active }: CaseProps & { active?: boolean }) {
+  const facts = useQuery({ queryKey: factsKey({ client, workspaceId }), queryFn: ({ signal }) => getMatterFacts(client, workspaceId, signal) });
+  const line = facts.data ? [facts.data.caseNumber, facts.data.cause, facts.data.court].filter(Boolean).join(" · ") : "";
+  return <div className="flex min-w-0 items-center gap-2">
+    <MatterFactsButton client={client} workspaceId={workspaceId} active={active} />
+    {line && <span className="min-w-0 truncate text-sm text-muted-foreground">{line}</span>}
+  </div>;
 }
