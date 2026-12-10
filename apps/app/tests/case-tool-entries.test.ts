@@ -70,7 +70,8 @@ test("generic reopening resumes the current saved context and stable entry id wh
   enter("chronology");
   const newOrigin: CaseToolOrigin = { href: "/workspace/project-a/session/session-b", triggerId: "new-origin", practice: true };
   const refreshedClient = createLegalworkServerClient({ baseUrl: client.baseUrl, token: "entry-test", hostToken: "entry-test-host" });
-  const prepared = prepare("cite", {}, "open", newOrigin, scopeFor({}, refreshedClient));
+  // A citation check belongs to its chat, so reopening names the chat.
+  const prepared = prepare("cite", { sessionId: "session-a" }, "open", newOrigin, scopeFor({ sessionId: "session-a" }, refreshedClient));
   expect(resumableCaseTool(prepared.request, prepared.scope)?.id).toBe(first.id);
   expect(openCaseTool(prepared.request, prepared.scope)).toBe(true);
   const resumed = useCaseTools.getState().active;

@@ -140,7 +140,7 @@ describe("subscription expiry recovery", () => {
     } }, "Session failed", "eigenwelt");
     expect(text).toContain(t("ai_plans.title_ended"));
     expect(text).toContain("Example Firm");
-    expect(text).toContain("Restart a plan");
+    expect(text).toContain("restart the optional third-party Eigenwelt plan");
     expect(text).not.toContain(eigenweltSignInExpiredMessage());
     expect(text).not.toContain(eigenweltModelDisabledMessage());
     expect(text).not.toContain("403");
