@@ -74,7 +74,6 @@ jobs:
         with:
           arch: arm64
           qemu: aarch64
-          wait-for-guest: 'true'
           publish-runtime: 'false'
 
       - name: Build the desktop app
