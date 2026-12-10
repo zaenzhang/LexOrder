@@ -39,7 +39,7 @@ export async function calculateMatterCnDeadline(
 }
 
 /** Both the native Agent endpoint and the desktop endpoint consume the same matter checks. */
-export async function calculateMatterSkillDeadline(workspace: DeadlineMatter, skillName: string, raw: unknown, store: CalendarStore): Promise<DeadlineCalculation> {
+export async function calculateMatterSkillDeadline(workspace: DeadlineMatter, skillName: string, raw: unknown, store: CalendarStore, showSkill?: (name: string) => Promise<void>): Promise<DeadlineCalculation> {
   if (skillName === "cn-civil-deadlines") {
     const result = await calculateMatterCnDeadline(workspace, CnDeadlineRequestSchema.parse(raw), store);
     if (result.status !== "calculated") throw new ApiError(422, "lexorder_deadline_" + result.status, result.message, { missingFacts: result.missingFacts });
@@ -53,11 +53,15 @@ export async function calculateMatterSkillDeadline(workspace: DeadlineMatter, sk
     assertDeadlineMatterApplies(snapshot, skill.jurisdiction);
     assertDeadlineProcedure(snapshot);
     await requireSelectedDeadlineSkill(snapshot.forum, skill.name);
-    const result = await calculateWithSkill(workspace, skillName, input).catch((error: unknown) => {
-      // Content of other regions is hidden by the usual practice region; say where to show it again.
-      if (error instanceof ApiError && error.code === "deadline_skill_missing")
-        throw new ApiError(422, error.code, "本案法院地的期限规则当前未显示。请在设置的“常用办案地区”中显示该地区的内容后再计算。");
-      throw error;
+    const result = await calculateWithSkill(workspace, skillName, input).catch(async (error: unknown) => {
+      if (!(error instanceof ApiError) || error.code !== "deadline_skill_missing") throw error;
+      // The usual practice region hides other regions' rules; the matter's forum has already been checked, so show them and calculate.
+      await showSkill?.(skillName);
+      return calculateWithSkill(workspace, skillName, input).catch((again: unknown) => {
+        if (again instanceof ApiError && again.code === "deadline_skill_missing")
+          throw new ApiError(422, again.code, "本案法院地的期限规则当前未显示。请在设置的“常用办案地区”中显示该地区的内容后再计算。");
+        throw again;
+      });
     });
     return store.recordCalculation(workspace.id, { ...result, matterSnapshot: snapshot }, result.codeHash);
   });
