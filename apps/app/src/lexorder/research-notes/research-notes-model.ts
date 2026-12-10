@@ -23,6 +23,11 @@ export function researchJurisdictionName(code: string, locale: Language): string
   return researchJurisdictionLabel(code === "cn-hk" ? "HK" : code === "GB-EW" ? "GB-EAW" : code, locale);
 }
 
+/** The name in lists: keeps "（未细分）" so 美国 is not mistaken for US federal law; folder names use researchJurisdictionName. */
+export function researchJurisdictionChoice(code: string, locale: Language): string {
+  return locale === "zh" ? jurisdictionLabel(code).replace(/（资料待补）$/u, "") : researchJurisdictionName(code, locale);
+}
+
 /** The jurisdiction's own area names first, then the generic areas it does not rename. */
 export function researchAreas(seed: ResearchNotesSeed | undefined): ResearchArea[] {
   const generic = researchLawAreas.map(area => ({ id: area.id, label: t(`research_notes.area_${key(area.id)}`) }));
@@ -51,7 +56,7 @@ export function researchJurisdictionOptions(notes: readonly ResearchNote[], loca
   const count = (code: string) => notes.filter(note => noteInJurisdiction(note, code)).length;
   const label = (name: string, total: number) => total ? `${name} · ${total}` : name;
   return [
-    ...codes.map(code => ({ value: code, label: label(researchJurisdictionName(code, locale), count(code)) })),
+    ...codes.map(code => ({ value: code, label: label(researchJurisdictionChoice(code, locale), count(code)) })),
     { value: ALL_JURISDICTIONS, label: label(t("research_notes.all_jurisdictions"), notes.length) },
   ];
 }

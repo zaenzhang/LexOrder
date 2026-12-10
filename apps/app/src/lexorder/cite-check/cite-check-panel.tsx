@@ -26,6 +26,8 @@ import {
   type CiteCheckInput, type CiteCheckScope,
 } from "./cite-check-client";
 import { CiteCheckReportHistory, CiteCheckReportSource, citeCheckHistoryKey } from "./report-source";
+import type { ResearchNoteDraft } from "../research-notes/research-note-dialog";
+import { SaveResearchNote } from "../research-notes/save-research-note";
 import { isWordDocumentHost } from "@/word-addin/office";
 import { readWordCiteCheckSnapshot } from "@/word-addin/cite-check-snapshot";
 import { matchesCiteCheckHostSnapshot } from "./input-snapshot";
@@ -167,6 +169,13 @@ function QuoteResult({ citation, verification }: Pick<CiteCheckRow, "citation" |
   </>;
 }
 
+function provisionResult({ lawStatus, articleStatus }: CiteCheckRow["verification"]): [string, string] {
+  return [
+    label(lawStatus === "found" ? "law_found" : lawStatus === "unresolved" ? "law_unresolved" : lawStatus),
+    label(articleStatus === "found" ? "article_found" : articleStatus === "unresolved" ? "article_unresolved" : articleStatus),
+  ];
+}
+
 function EditionResult({ version }: { version: CiteCheckRow["verification"]["version"] }) {
   if (!version) return <span className="text-muted-foreground">{label("version_unknown")}</span>;
   return <div className="grid gap-1">
@@ -183,7 +192,46 @@ function EditionResult({ version }: { version: CiteCheckRow["verification"]["ver
   </div>;
 }
 
-function ResultTable({ rows, busy, onMark }: { rows: CiteCheckRow[]; busy: boolean; onMark: (row: CiteCheckRow) => void }) {
+/**
+ * A checked citation as a research note: the reference, the text the material quotes, the library's text and its version.
+ * The law date is the date the report checked versions against. A report checked under one jurisdiction files it there;
+ * one checked under several leaves the choice to the user.
+ */
+export function citationResearchNote(row: CiteCheckRow, report: Extract<CiteCheckReport, { status: "checked" }>): ResearchNoteDraft {
+  const { citation, verification } = row;
+  const { version } = verification;
+  const profiles = report.jurisdictionCoverage?.profiles;
+  // What the table says about the check itself, so a note never reads as checked when the law was not found.
+  const outcome = citation.kind === "statute" ? [...provisionResult(verification), label(verification.quote.status)].join(" · ")
+    : verification.notes.length ? undefined : label("case_unverified");
+  const section = (heading: string, text: string | undefined) => text ? [`## ${heading}`, text] : [];
+  // Same qualifications the result table shows: status on the check date, end date and draft warning.
+  const edition = version && [
+    version.title, label(version.status),
+    ...(version.status !== version.asOfStatus ? [label("version_as_of", { status: label(version.asOfStatus) })] : []),
+    label("effective_from", { date: version.effectiveFrom }),
+    ...(version.effectiveTo ? [label("effective_to", { date: version.effectiveTo })] : []),
+    ...(version.draft ? [label("draft")] : []),
+    version.sourceUrl,
+  ].join(" · ");
+  return {
+    title: formatReference(citation), kind: citation.kind === "statute" ? "legislation-note" : "case-note", lawAsOf: report.asOf,
+    ...(profiles ? { jurisdiction: profiles.length === 1 ? profiles[0].jurisdiction : null } : {}),
+    body: [
+      citation.raw,
+      ...section(label("provision"), outcome),
+      ...section(label("original"), citation.kind === "statute" ? citation.quote : undefined),
+      ...section(label("expected"), verification.quote.expected),
+      ...section(label("version"), edition),
+      ...section(t("research_notes.check_notes"), verification.notes.map(note => `- ${note}`).join("\n")),
+    ].join("\n\n"),
+  };
+}
+
+function ResultTable({ rows, busy, onMark, report, scope }: {
+  rows: CiteCheckRow[]; busy: boolean; onMark: (row: CiteCheckRow) => void;
+  report: Extract<CiteCheckReport, { status: "checked" }>; scope: CiteCheckScope;
+}) {
   const [page, setPage] = useState(0);
   const first = page * rowsPerPage;
   const last = Math.min(first + rowsPerPage, rows.length);
@@ -230,8 +278,7 @@ function ResultTable({ rows, busy, onMark }: { rows: CiteCheckRow[]; busy: boole
             </TableCell>
             <TableCell className={`align-top ${detailText}`}>
               {isCaseNumber ? verification.notes.length === 0 && label("case_unverified") : <>
-                <p>{label(verification.lawStatus === "found" ? "law_found" : verification.lawStatus === "unresolved" ? "law_unresolved" : verification.lawStatus)}</p>
-                <p>{label(verification.articleStatus === "found" ? "article_found" : verification.articleStatus === "unresolved" ? "article_unresolved" : verification.articleStatus)}</p>
+                {provisionResult(verification).map((line, index) => <p key={index}>{line}</p>)}
               </>}
               {verification.notes.length > 0 && <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
                 {verification.notes.map(note => <li key={note}>{note}</li>)}
@@ -243,8 +290,13 @@ function ResultTable({ rows, busy, onMark }: { rows: CiteCheckRow[]; busy: boole
             </TableCell>
             <TableCell className="align-top text-muted-foreground">{verification.relevance}</TableCell>
             <TableCell className="align-top">
-              <Button type="button" size="xs" variant="outline" disabled={busy}
-                aria-label={`${action} · ${location} · ${reference}`} onClick={() => onMark(row)}>{action}</Button>
+              <div className="flex flex-col items-start gap-1.5">
+                <Button type="button" size="xs" variant="outline" disabled={busy}
+                  aria-label={`${action} · ${location} · ${reference}`} onClick={() => onMark(row)}>{action}</Button>
+                {!row.misidentified && <SaveResearchNote client={scope.client} workspaceId={scope.workspaceId} draft={() => citationResearchNote(row, report)}>
+                  {open => <Button type="button" size="xs" variant="ghost" aria-label={`${t("research_notes.save_action")} · ${reference}`} onClick={open}>{t("research_notes.save_action")}</Button>}
+                </SaveResearchNote>}
+              </div>
             </TableCell>
           </TableRow>;
         })}
@@ -488,7 +540,7 @@ function ScopedCiteCheckPanel({ initialText = "", initialDocument, reportId: ini
       </div>}
       {reportQuery.isError && <p role="alert" className="text-sm text-destructive">{label("load_error")}</p>}
       {actionError && <p role="alert" className="text-sm text-destructive">{actionError === "permission_denied" ? t("tool_run.permission_denied") : label(actionError)}</p>}
-      {report?.status === "checked" && <ResultTable key={report.id} rows={report.rows} busy={busy} onMark={row => {
+      {report?.status === "checked" && <ResultTable key={report.id} rows={report.rows} busy={busy} report={report} scope={scope} onMark={row => {
         setActionError(null);
         mark.mutate({ reportId: report.id, row });
       }} />}

@@ -11,6 +11,9 @@ export type ResearchNoteKind = z.infer<typeof ResearchNoteKindSchema>;
  */
 export const ResearchNotesSeedSchema = z.object({
   jurisdiction: z.string().min(1),
+  /** "draft" until a practising lawyer has checked the pages; `notes` says by whom and how they were compiled. */
+  status: z.string().optional(),
+  notes: z.string().optional(),
   /** Built-in search entries the jurisdiction has data for, e.g. "statute-search", "case-library". */
   tools: z.array(z.string()),
   /** Area names as the jurisdiction's practice calls them; ids follow researchLawAreas and may add to it. */

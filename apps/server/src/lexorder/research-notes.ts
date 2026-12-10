@@ -10,6 +10,8 @@ import { normalizeJurisdictionCode } from "./multi-jurisdiction-schema.js";
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const manifestSchema = z.object({
   schemaVersion: z.literal(1),
+  status: z.string().optional(),
+  notes: z.string().optional(),
   tools: z.array(slug).default([]),
   areas: z.array(z.object({ id: slug, label: z.string().min(1) })).default([]),
   pages: z.array(z.object({
@@ -23,20 +25,22 @@ const absent = (error: unknown) => error instanceof Error && "code" in error && 
 
 /**
  * Area names, method pages and note templates of one jurisdiction, from `research-wiki/` in its practice pack.
- * No registered folder, or a pack from before the folder existed, gives empty lists; research notes work without them.
+ * No registered folder, or a pack without the folder's manifest, gives empty lists; research notes work without them.
+ * A manifest that lists a page the pack lacks is a broken pack and fails, so it is not mistaken for no pack.
  */
 export async function researchNotesSeed(jurisdiction: string): Promise<ResearchNotesSeed> {
   const code = normalizeJurisdictionCode(jurisdiction);
   const empty = { jurisdiction: code, tools: [], areas: [], pages: [] };
   const [resource] = jurisdictionProvider.resources(await jurisdictionProvider.forSelection([code]), "researchWiki");
   if (!resource) return empty;
+  const text = await readFile(join(resource.path, "manifest.json"), "utf8").catch(error => { if (absent(error)) return null; throw error; });
+  if (text === null) return empty;
   try {
-    const manifest = manifestSchema.parse(JSON.parse(await readFile(join(resource.path, "manifest.json"), "utf8")));
-    const pages = await Promise.all(manifest.pages.map(async ({ file, ...page }) =>
+    const { status, notes, tools, areas, pages: listed } = manifestSchema.parse(JSON.parse(text));
+    const pages = await Promise.all(listed.map(async ({ file, ...page }) =>
       ({ ...page, content: await readFile(join(resource.path, file), "utf8") })));
-    return ResearchNotesSeedSchema.parse({ jurisdiction: code, tools: manifest.tools, areas: manifest.areas, pages });
+    return ResearchNotesSeedSchema.parse({ jurisdiction: code, status, notes, tools, areas, pages });
   } catch (error) {
-    if (absent(error)) return empty;
     throw new ApiError(500, "lexorder_research_notes_seed", "The research notes data of this jurisdiction cannot be read. Update the practice data in Settings.", {
       detail: error instanceof Error ? error.message : String(error),
     });

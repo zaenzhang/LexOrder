@@ -1,26 +1,31 @@
+import { normalizeJurisdictionCode } from "@legalwork/types/lexorder-multi-jurisdiction";
 import { researchNoteKinds } from "@legalwork/types/lexorder-research-notes";
-import type { WikiPage } from "@legalwork/types/wiki";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { t } from "@/i18n";
 import { useLocale } from "@/i18n/use-locale";
+import { cn } from "@/lib/utils";
 import { useResearchNotesSeed } from "./research-notes-client";
-import { researchAreas, researchJurisdictionName, researchKindLabel, researchNotes } from "./research-notes-model";
+import { researchAreas, researchJurisdictionChoice, researchKindLabel } from "./research-notes-model";
 
-/** A note's classification in words, where the generic property rows would show codes. */
-export function ResearchNoteFacts({ client, page }: { client: LegalworkServerClient | null; page: WikiPage }) {
+const strings = (value: unknown) => typeof value === "string" ? [value] : Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+
+/** A note's classification in words, where the generic property rows would show codes: on a saved note and on one the assistant proposes. */
+export function ResearchNoteFacts({ client, properties, className = "-mt-3 mb-4" }: {
+  client: LegalworkServerClient | null | undefined; properties: Readonly<Record<string, unknown>>; className?: string;
+}) {
   const locale = useLocale();
-  const [note] = researchNotes([page]);
-  const seed = useResearchNotesSeed(client, note?.jurisdictions[0] ?? null);
-  if (!note) return null;
-  const areas = researchAreas(seed.data);
-  const kind = researchNoteKinds.find(value => value === page.properties.knowledge_type);
-  const researched = page.properties.researched_on;
+  const jurisdictions = [...new Set([...strings(properties.jurisdictions), ...strings(properties.jurisdiction)].map(normalizeJurisdictionCode))];
+  const seed = useResearchNotesSeed(client ?? null, jurisdictions[0] ?? null);
+  if (!strings(properties.type).includes("legal-research")) return null;
+  const [area] = [...strings(properties.primary_area), ...strings(properties.areas)];
+  const kind = researchNoteKinds.find(value => value === properties.knowledge_type);
+  const [lawAsOf] = strings(properties.law_as_of), [researched] = strings(properties.researched_on);
   const facts = [
-    ...note.jurisdictions.map(code => researchJurisdictionName(code, locale)),
-    ...note.areas.slice(0, 1).map(id => areas.find(item => item.id === id)?.label ?? id),
+    ...jurisdictions.map(code => researchJurisdictionChoice(code, locale)),
+    ...(area ? [researchAreas(seed.data).find(item => item.id === area)?.label ?? area] : []),
     ...(kind ? [researchKindLabel(kind)] : []),
-    ...(note.lawAsOf ? [t("research_notes.law_as_of", { date: note.lawAsOf })] : []),
-    ...(typeof researched === "string" && researched ? [t("research_notes.researched_on", { date: researched })] : []),
+    lawAsOf ? t("research_notes.law_as_of", { date: lawAsOf }) : t("research_notes.law_as_of_missing"),
+    ...(researched ? [t("research_notes.researched_on", { date: researched })] : []),
   ];
-  return <p className="-mt-3 mb-4 text-sm text-muted-foreground">{facts.join(" · ")}</p>;
+  return <p className={cn("text-sm text-muted-foreground", className)}>{facts.join(" · ")}</p>;
 }

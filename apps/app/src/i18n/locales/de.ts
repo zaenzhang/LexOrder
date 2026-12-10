@@ -9905,6 +9905,11 @@ const de = {
   "research_notes.area_procedure": "Verfahrensrecht und Streitbeilegung",
   "research_notes.area_international": "Völkerrecht und Internationales Privatrecht",
   "research_notes.also_in_matter": "Diese Akte betrifft auch",
+  "research_notes.choose_jurisdiction": "Rechtsordnung wählen",
+  "research_notes.draft": "Entwurf",
+  "research_notes.seed_failed": "Das Recherchematerial dieser Rechtsordnung konnte nicht gelesen werden. Aktualisieren Sie das Datenpaket unter Einstellungen → Gesetzesbibliothek.",
+  "research_notes.law_as_of_missing": "Rechtsstand nicht angegeben",
+  "research_notes.check_notes": "Prüfhinweise",
 } as const;
 
 export default de;

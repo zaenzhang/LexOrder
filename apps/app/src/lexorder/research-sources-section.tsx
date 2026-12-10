@@ -45,7 +45,8 @@ function SourceCapabilities({ capabilities }: { capabilities: ResearchSource["ca
   </dl>;
 }
 
-export function ResearchSourcesSection({ client, workspaceId }: { client: LegalworkServerClient; workspaceId?: string | null }) {
+/** `defaultScope` is the jurisdiction the list starts on; without it, the recommended sources of the matter or region. */
+export function ResearchSourcesSection({ client, workspaceId, defaultScope = "recommended" }: { client: LegalworkServerClient; workspaceId?: string | null; defaultScope?: string }) {
   const location = useLocation();
   const passwords = useQuery({
     queryKey: ["browser-passwords", client.baseUrl, client.credentialScope],
@@ -53,7 +54,7 @@ export function ResearchSourcesSection({ client, workspaceId }: { client: Legalw
   });
   const [params, setParams] = useSearchParams();
   const search = params.get("legalResourceSearch") ?? "";
-  const selection = params.get("legalResourceScope") ?? "recommended";
+  const selection = params.get("legalResourceScope") ?? defaultScope;
   const setSearch = (value: string) => setParams(previous => {
     const next = new URLSearchParams(previous);
     if (value) next.set("legalResourceSearch", value); else next.delete("legalResourceSearch");
@@ -61,7 +62,7 @@ export function ResearchSourcesSection({ client, workspaceId }: { client: Legalw
   }, { replace: true });
   const setSelection = (value: string) => setParams(previous => {
     const next = new URLSearchParams(previous);
-    if (value === "recommended") next.delete("legalResourceScope"); else next.set("legalResourceScope", value);
+    if (value === defaultScope) next.delete("legalResourceScope"); else next.set("legalResourceScope", value);
     return next;
   }, { replace: true });
   const copy = resourceCatalogCopy();

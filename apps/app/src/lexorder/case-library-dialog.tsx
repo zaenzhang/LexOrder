@@ -18,7 +18,8 @@ type Filters = { q: string; category: string; kind: string; court: string; year:
 const emptyFilters: Filters = { q: "", category: "", kind: "", court: "", year: "", law: "", article: "" };
 const pageSize = 20;
 const kinds = ["指导性案例", "参考案例", "公报案例", "典型案例"] as const;
-type Status = { hasLibrary: boolean; count: number; version: string | null };
+/** `jurisdiction` is whose law the installed cases are; notes saved from a case are filed under it. */
+type Status = { hasLibrary: boolean; count: number; version: string | null; jurisdiction?: string | null };
 export type StatuteResult = { status: string; message?: string; citation?: string; sourceKind?: "bundled" | "community" | "verified";
   statute?: { id?: string; title: string; effectiveFromBasis?: "stated" | "publication"; officialValidity?: "有效" | "已修改" | "已废止" | "尚未生效" };
   article?: { label: string; text: string }; paragraphs?: string[]; notes?: string[] };
@@ -114,10 +115,14 @@ function CaseLibrary({ client, initial, onNavigate }: {
   </div>;
 }
 
-/** A case as a case note: where it comes from, what it held and the provisions it applies. The full text stays in the library. */
-function caseResearchNote(item: CaseDocument): ResearchNoteDraft {
+/**
+ * A case as a case note: where it comes from, what it held and the provisions it applies. The full text stays in the
+ * library. The note is about the library's law, whatever the user's own region, and the law as the court applied it.
+ */
+function caseResearchNote(item: CaseDocument, jurisdiction: string | null | undefined): ResearchNoteDraft {
   const statutes = item.relatedStatutes.flatMap(statute => statute.articles.map(article => `- ${statute.law} ${article}`));
-  return { title: item.title, kind: "case-note", body: [
+  return { title: item.title, kind: "case-note", ...(jurisdiction ? { jurisdiction } : {}),
+    ...(item.judgeDate && /^\d{4}-\d{2}-\d{2}$/.test(item.judgeDate) ? { lawAsOf: item.judgeDate } : {}), body: [
     [item.kind, item.refNo, item.court, item.caseNo, item.judgeDate].filter(Boolean).join(" · "),
     ...(item.holding ? [`## ${t("lexorder.cases.holding")}`, item.holding] : []),
     ...(statutes.length ? [`## ${t("lexorder.cases.related_statutes")}`, statutes.join("\n")] : []),
@@ -127,6 +132,7 @@ function caseResearchNote(item: CaseDocument): ResearchNoteDraft {
 function CaseReader({ client, id, onStatuteCases }: { client: LegalworkServerClient; id: string; onStatuteCases: (law: string, article: string) => void }) {
   const query = useQuery({ queryKey: ["lexorder-cases", client.baseUrl, "item", id],
     queryFn: ({ signal }) => client.lexorder<CaseDocument>("/cases/items/" + encodeURIComponent(id), { signal }) });
+  const status = useCaseLibraryStatus(client);
   if (query.isPending) return <p role="status" className="text-sm">{t("common.loading")}</p>;
   if (query.isError) return <p role="alert" className="text-sm text-destructive">{query.error.message}</p>;
   const item = query.data;
@@ -134,7 +140,7 @@ function CaseReader({ client, id, onStatuteCases }: { client: LegalworkServerCli
     <header className="space-y-1">
       <h3 className="text-base font-medium">{item.title}</h3>
       <p className="text-xs text-muted-foreground">{[item.kind, item.refNo, item.court, item.caseNo, item.judgeDate].filter(Boolean).join(" · ")}</p>
-      <SaveResearchNote client={client} draft={() => caseResearchNote(item)}>
+      <SaveResearchNote client={client} draft={() => caseResearchNote(item, status.data?.jurisdiction)}>
         {open => <Button type="button" size="xs" variant="outline" onClick={open}>{t("research_notes.save_action")}</Button>}
       </SaveResearchNote>
     </header>

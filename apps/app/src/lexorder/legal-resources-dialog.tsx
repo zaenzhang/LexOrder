@@ -11,16 +11,19 @@ import { StatuteLibrarySection } from "./statute-library-section";
 import { StatuteSearchDialog } from "./statute-search-dialog";
 import { lexorderSettingsCopy } from "./settings-copy";
 
-/** The URL retains the open resource list while a research connection is managed. */
-export function LegalResourcesDialog({ client, entry, workspaceId }: {
-  client: LegalworkServerClient; entry: string; workspaceId?: string | null;
+/**
+ * The URL retains the open resource list while a research connection is managed. A page that has chosen a jurisdiction,
+ * like the research notes home, passes it, so the list starts on that jurisdiction instead of the matter's or region's.
+ */
+export function LegalResourcesDialog({ client, entry, workspaceId, jurisdiction }: {
+  client: LegalworkServerClient; entry: string; workspaceId?: string | null; jurisdiction?: string | null;
 }) {
   const [params, setParams] = useSearchParams();
   const open = params.get("legalResources") === entry;
   const title = lexorderSettingsCopy().resources;
   // Statute lookup and the case library are offered where the region's data pack brings them: the matter's forum, else the practice region.
-  const profile = useJurisdictionProfile(open ? client : null, { workspaceId });
-  const tools = useResearchNotesSeed(open ? client : null, profile.data?.jurisdiction ?? null).data?.tools ?? [];
+  const profile = useJurisdictionProfile(open && !jurisdiction ? client : null, { workspaceId });
+  const tools = useResearchNotesSeed(open ? client : null, jurisdiction ?? profile.data?.jurisdiction ?? null).data?.tools ?? [];
   return <Dialog open={open} onOpenChange={next => setParams(previous => {
     const updated = new URLSearchParams(previous);
     if (next) updated.set("legalResources", entry);
@@ -42,7 +45,7 @@ export function LegalResourcesDialog({ client, entry, workspaceId }: {
           {tools.includes("statute-search") && <StatuteSearchDialog client={client} />}
           {tools.includes("case-library") && <CaseLibraryDialog client={client} />}
         </div>}
-        <ResearchSourcesSection client={client} workspaceId={workspaceId} />
+        <ResearchSourcesSection client={client} workspaceId={workspaceId} defaultScope={jurisdiction ?? undefined} />
         <details className="space-y-4 rounded-lg border p-4">
           <summary className="cursor-pointer text-sm font-medium">{t("lexorder.legal_resources_advanced")}</summary>
           <p className="mt-3 text-sm text-muted-foreground">{t("lexorder.statutes_source_usage")}</p>

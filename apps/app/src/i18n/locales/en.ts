@@ -9962,4 +9962,9 @@ export default {
   "research_notes.area_procedure": "Procedure and dispute resolution",
   "research_notes.area_international": "International and conflict of laws",
   "research_notes.also_in_matter": "This matter also involves",
+  "research_notes.choose_jurisdiction": "Choose a jurisdiction",
+  "research_notes.draft": "Draft",
+  "research_notes.seed_failed": "This jurisdiction's research material could not be read. Update its data pack in Settings → Statute library.",
+  "research_notes.law_as_of_missing": "Date of the law not recorded",
+  "research_notes.check_notes": "Check notes",
 } as const;
