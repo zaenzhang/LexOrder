@@ -226,10 +226,13 @@ Requires a version after 0.1.0-trial.5. See [External assistants](docs/user-guid
   <strong>Fact timeline</strong>: events are read from every material and laid out on an axis, each traced to its source file and page · <a href="docs/user-guide/case-tools.md">guide</a>
 </p>
 
-| Citation check | Court text message | Evidence catalog |
-| :---: | :---: | :---: |
-| <img src="media/readme/cite-check.gif" width="270" alt="Citation check"> | <img src="media/readme/court-sms.gif" width="270" alt="Court text message"> | <img src="media/readme/evidence-catalog.gif" width="270" alt="Evidence catalog"> |
-| Each quote is compared with the statute text and differences are marked<br>[guide](docs/user-guide/statute-library.md) | Case number, court and hearing time are read and entered in the calendar<br>[guide](docs/user-guide/lexorder-mainland.md) | One click produces the catalog and a paginated PDF bundle<br>[guide](docs/user-guide/evidence-catalog.md) |
+| Citation check | Court text message |
+| :---: | :---: |
+| <img src="media/readme/cite-check.gif" width="410" alt="Citation check"> | <img src="media/readme/court-sms.gif" width="410" alt="Court text message"> |
+| Each quote is compared with the statute text and differences are marked · [guide](docs/user-guide/statute-library.md) | Case number, court and hearing time are read and entered in the calendar · [guide](docs/user-guide/lexorder-mainland.md) |
+| **Evidence catalog** | **Switching jurisdiction** |
+| <img src="media/readme/evidence-catalog.gif" width="410" alt="Evidence catalog"> | <img src="media/readme/jurisdiction-switch.gif" width="410" alt="Switching jurisdiction"> |
+| One click produces the catalog and a paginated PDF bundle · [guide](docs/user-guide/evidence-catalog.md) | Pick another region and the legal sources change with it · [guide](docs/user-guide/index.md) |
 
 | Case information | Law data packs | Team platform |
 | :---: | :---: | :---: |

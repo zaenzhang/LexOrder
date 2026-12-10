@@ -226,10 +226,13 @@ flowchart LR
   <strong>事实时间线</strong>：从全部材料读出事件，排成时间轴，每条都标明出自哪份材料的第几页 · <a href="https://zaenzhang.github.io/LexOrder/docs/04-evidence">手册</a>
 </p>
 
-| 引文核对 | 法院短信 | 证据目录 |
-| :---: | :---: | :---: |
-| <img src="media/readme/cite-check.gif" width="270" alt="引文核对"> | <img src="media/readme/court-sms.gif" width="270" alt="法院短信"> | <img src="media/readme/evidence-catalog.gif" width="270" alt="证据目录"> |
-| 逐条对照法条原文，标出差异<br>[手册](https://zaenzhang.github.io/LexOrder/docs/07-cite-check) | 读出案号、法院和开庭时间，登记到日历<br>[手册](https://zaenzhang.github.io/LexOrder/docs/08-sms-service) | 一键出目录和带页码的 PDF 合订本<br>[手册](https://zaenzhang.github.io/LexOrder/docs/04-evidence) |
+| 引文核对 | 法院短信 |
+| :---: | :---: |
+| <img src="media/readme/cite-check.gif" width="410" alt="引文核对"> | <img src="media/readme/court-sms.gif" width="410" alt="法院短信"> |
+| 逐条对照法条原文，标出差异 · [手册](https://zaenzhang.github.io/LexOrder/docs/07-cite-check) | 读出案号、法院和开庭时间，登记到日历 · [手册](https://zaenzhang.github.io/LexOrder/docs/08-sms-service) |
+| **证据目录** | **切换法域** |
+| <img src="media/readme/evidence-catalog.gif" width="410" alt="证据目录"> | <img src="media/readme/jurisdiction-switch.gif" width="410" alt="切换法域"> |
+| 一键出目录和带页码的 PDF 合订本 · [手册](https://zaenzhang.github.io/LexOrder/docs/04-evidence) | 换一个地区，法规和检索来源跟着换 · [手册](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync) |
 
 | 案件信息 | 法规数据包 | 团队平台 |
 | :---: | :---: | :---: |
