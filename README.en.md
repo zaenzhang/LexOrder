@@ -222,14 +222,19 @@ Requires a version after 0.1.0-trial.5. See [External assistants](docs/user-guid
 </p>
 
 <p align="center">
-  <img src="media/readme/cite-check.gif" width="760" alt="Citation check: every quote is compared with the statute text, and differences are marked"><br>
-  <sub>Citation check: every quote is compared with the statute text, and differences are marked</sub>
+  <img src="media/readme/fact-timeline.gif" width="820" alt="Fact timeline: events read from every material, each traced to its source page"><br>
+  <strong>Fact timeline</strong>: events are read from every material and laid out on an axis, each traced to its source file and page · <a href="docs/user-guide/case-tools.md">guide</a>
 </p>
 
-| | |
-| :---: | :---: |
-| <img src="docs/user-guide-zh/public/images/annotated/case-info-1.png" alt="Case information: the case number fills in the court" width="420"><br>**Case information**: the case number fills in the court · [guide](docs/user-guide/lexorder-mainland.md) | <img src="docs/user-guide-zh/public/images/law-data/c-statute-lookup-577.png" alt="Statute lookup: Article 577 of the Civil Code" width="420"><br>**Statute lookup and citation checks** · [guide](docs/user-guide/statute-library.md) |
-| <img src="docs/user-guide-zh/public/images/annotated/law-data-annotated-1.png" alt="Law data packs in Settings" width="420"><br>**Law data packs**: one click, province by province · [guide](docs/user-guide/law-data-and-team-platform.md#law-data-packs) | <img src="docs/user-guide-zh/public/images/annotated/team-platform-1.png" alt="Team platform sign-in in Settings" width="420"><br>**Team platform**: self-hosted, sign in with its address · [guide](docs/user-guide/law-data-and-team-platform.md#self-hosted-team-platform) |
+| Citation check | Court text message | Evidence catalog |
+| :---: | :---: | :---: |
+| <img src="media/readme/cite-check.gif" width="270" alt="Citation check"> | <img src="media/readme/court-sms.gif" width="270" alt="Court text message"> | <img src="media/readme/evidence-catalog.gif" width="270" alt="Evidence catalog"> |
+| Each quote is compared with the statute text and differences are marked<br>[guide](docs/user-guide/statute-library.md) | Case number, court and hearing time are read and entered in the calendar<br>[guide](docs/user-guide/lexorder-mainland.md) | One click produces the catalog and a paginated PDF bundle<br>[guide](docs/user-guide/evidence-catalog.md) |
+
+| Case information | Law data packs | Team platform |
+| :---: | :---: | :---: |
+| <img src="docs/user-guide-zh/public/images/annotated/case-info-1.png" width="270" alt="Case information"> | <img src="docs/user-guide-zh/public/images/annotated/law-data-annotated-1.png" width="270" alt="Law data packs"> | <img src="docs/user-guide-zh/public/images/annotated/team-platform-1.png" width="270" alt="Team platform"> |
+| The case number fills in the court<br>[guide](docs/user-guide/lexorder-mainland.md) | One click, province by province<br>[guide](docs/user-guide/law-data-and-team-platform.md#law-data-packs) | Self-hosted, sign in with its address<br>[guide](docs/user-guide/law-data-and-team-platform.md#self-hosted-team-platform) |
 
 Also: [evidence catalog and bundles](docs/user-guide/evidence-catalog.md) · [case tools](docs/user-guide/case-tools.md) · [mainland deadlines, drafting, court SMS](docs/user-guide/lexorder-mainland.md) · [tabular review](docs/user-guide/reviews.md). The interface in the screenshots is Chinese; the app also ships in English and other languages.
 
@@ -262,7 +267,7 @@ Check generated documents, deadline candidates and citation results against the 
 
 ## Questions about deploying or using it
 
-Add me on WeChat, or open an [issue](https://github.com/zaenzhang/LexOrder/issues).
+Email me at [zaenzhang@outlook.com](mailto:zaenzhang@outlook.com), add me on WeChat, or open an [issue](https://github.com/zaenzhang/LexOrder/issues).
 
 <p align="center">
   <img src="media/readme/wechat-qr.png" width="200" alt="WeChat QR code">
