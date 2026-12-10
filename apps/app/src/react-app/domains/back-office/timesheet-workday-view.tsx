@@ -21,6 +21,7 @@ import {
   type TimesheetState,
 } from "@legalwork/types/timesheet";
 import { t } from "@/i18n";
+import { viewerTimeZone, zoneDiffers, zoneName } from "@/lexorder/zone-time";
 import { ConnectedCalendarEventDialog } from "../calendar/connected-calendar-event-dialog";
 import { CalendarGrid } from "../calendar/calendar-grid";
 import type { CalendarDisplayOccurrence } from "../calendar/connected-calendars";
@@ -170,7 +171,7 @@ export function WorkdayTimeline({
   }
   const lanes = [...groups.values()];
   if (appointments.length) lanes.unshift({ id: "calendar", title: t("calendar.title"), colorKey: null, color: color(null), items: appointments });
-  return <><CalendarGrid view="day" maxVisibleHours={16} anchor={anchor} start={anchor} timeZone={timeZone} items={items} showProjects={false}
+  return <>{zoneDiffers("Asia/Shanghai") && <span className="text-xs text-muted-foreground">{t("calendar.local_zone_hint", { zone: zoneName(viewerTimeZone()) })}</span>}<CalendarGrid view="day" maxVisibleHours={16} anchor={anchor} start={anchor} timeZone={timeZone} items={items} showProjects={false}
     dayLanes={view === "matters" ? lanes : undefined} headerActions={headerActions}
     minimumEventSize={{ width: 160, height: 44 }}
     label={t("timesheets.workday.timeline")} untimedLabel={t(appointments.some(item => item.allDay) ? "timeWorkspace.allDayAndUntimed" : "timeWorkspace.untimed")}

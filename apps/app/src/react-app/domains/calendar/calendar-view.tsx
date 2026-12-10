@@ -12,6 +12,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { toast } from "@/components/ui/sonner";
 import { SectionHeading } from "@/react-app/design-system/surface";
 import { currentLocale, t } from "@/i18n";
+import { viewerTimeZone, zoneDiffers, zoneName } from "@/lexorder/zone-time";
 import { cn } from "@/lib/utils";
 import { TaskDialog } from "../tasks/task-dialog";
 import { useTaskMembers } from "../tasks/tasks-queries";
@@ -141,6 +142,7 @@ export function CalendarView(props: CalendarViewProps) {
             <Button variant="ghost" size="icon-sm" aria-label={t(view === "day" ? "calendar.next_day" : view === "week" ? "calendar.next_week" : "calendar.next")} onClick={() => setAnchor(moveCalendar(anchor, view, 1))}><ChevronRight /></Button>
             <h2 className="mx-2 text-sm font-medium" aria-live="polite">{title}</h2>
             <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => setAnchor(new Date())}>{t("calendar.today")}</Button>
+            {zoneDiffers("Asia/Shanghai") && <span className="text-xs text-muted-foreground">{t("calendar.local_zone_hint", { zone: zoneName(viewerTimeZone()) })}</span>}
           </div>
           <TabsList aria-label={t("calendar.view")} className="h-8!">
             <TabsTrigger className="px-2.5 text-xs" value="day">{t("calendar.day_view")}</TabsTrigger>
