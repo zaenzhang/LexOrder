@@ -35,6 +35,8 @@ When you send a message with a document from Memory Drive, the composer clears i
 | File type | What to use |
 | --- | --- |
 | Markdown and text | Read or edit in the text/Markdown panel; saved workspace files remain ordinary files. |
+
+A text file such as an imported `.txt` chat record opens with **Autosave** off, so a stray keystroke does not change the original. Your edits are written only when you choose **Save**. Turn **Autosave** on for a file you are drafting yourself; the choice is remembered for that file on this device.
 | Word `.docx` | Use the in-app editor for text, tracked changes and comments; ask the assistant to read, redline, comment, or accept/reject selected changes. |
 | Excel `.xlsx` | Open the workbook in the spreadsheet editor; inspect the relevant sheet/range and verify saved changes. |
 | PowerPoint `.pptx` | Open the presentation in the slide editor; inspect slides and verify the output after edits. |

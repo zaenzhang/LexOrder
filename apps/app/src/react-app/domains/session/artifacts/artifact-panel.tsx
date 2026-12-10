@@ -279,7 +279,7 @@ export function ArtifactPanelView({ loadFile: suppliedLoader, sourcePage, source
   const autosaveKey = JSON.stringify([workspaceId, target.value]);
   const canAutosaveText = writableFile && target.preview === "text" && !hasSaveActions;
   const canAutosave = (target.preview === "word" && isEditableDocument && !hasSaveActions) || canAutosaveText;
-  const autosave = useDocumentPreferences((state) => canAutosave && (canAutosaveText ? state.autosave[autosaveKey] !== false : state.autosave[autosaveKey] === true));
+  const autosave = useDocumentPreferences((state) => canAutosave && state.autosave[autosaveKey] === true);
   const [autosaveError, setAutosaveError] = useState<string | null>(null);
   const onDocumentDirtyChange = useCallback((dirty: boolean) => {
     documentDirtyRef.current = dirty;
