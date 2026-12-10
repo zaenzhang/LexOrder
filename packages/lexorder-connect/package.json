@@ -1,0 +1,19 @@
+{
+  "name": "@lexorder/connect",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP connector that lets other assistant tools on this computer use the running LexOrder app",
+  "scripts": {
+    "build": "bun build src/index.ts --outdir dist --target node --format esm --entry-naming \"[name].mjs\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.6.3"
+  }
+}

@@ -19,4 +19,10 @@ const executable = path.join(resources, "node", process.platform === "win32" ? "
 process.env.LEXORDER_MAIL_MCP_ENTRY = entry;
 process.env.LEXORDER_MAIL_MCP_NODE = executable;
 
+// Settings → 外部助手 shows other assistant tools how to start this connector.
+process.env.LEXORDER_CONNECT_ENTRY = app.isPackaged
+  ? path.join(process.resourcesPath, "lexorder-connect", "index.mjs")
+  : path.resolve(directory, "../../../packages/lexorder-connect/dist/index.mjs");
+process.env.LEXORDER_CONNECT_NODE = executable;
+
 export const lexorderMailMcpRuntime = Object.freeze({ entry, executable });

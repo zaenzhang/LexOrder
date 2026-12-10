@@ -16,6 +16,7 @@
     "./lexorder-case-library": "./src/lexorder-case-library.ts",
     "./lexorder-law-data": "./src/lexorder-law-data.ts",
     "./lexorder-org-defaults": "./src/lexorder-org-defaults.ts",
+    "./lexorder-connect": "./src/lexorder-connect.ts",
     ".": {
       "types": "./src/index.ts",
       "development": "./src/index.ts",

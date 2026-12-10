@@ -46,6 +46,7 @@ if (!existsSync(resolve(repoRoot, "packages/legalwork-ui-mcp/dist/index.mjs"))) 
   throw new Error("Bundled desktop UI control entry missing after build.");
 }
 run(pnpmCmd, ["--filter", "@lexorder/mail-mcp", "build"], repoRoot);
+run(pnpmCmd, ["--filter", "@lexorder/connect", "build"], repoRoot);
 run(nodeCmd, [resolve(__dirname, "prepare-opencode-sdk.mjs")], desktopRoot);
 run(nodeCmd, [resolve(__dirname, "prepare-windows-arm64-speech.mjs")], desktopRoot);
 if (!existsSync(resolve(desktopRoot, "node_modules/@ricky0123/vad-web/dist/silero_vad_legacy.onnx"))) {
