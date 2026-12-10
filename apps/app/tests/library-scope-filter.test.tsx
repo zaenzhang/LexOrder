@@ -10,7 +10,7 @@ afterEach(() => setLocale("en"));
 const settle = async () => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); }); };
 
 test("the nineteen declared jurisdictions have distinct complete labels in all three interface languages", () => {
-  expect(CONTENT_JURISDICTION_OPTIONS.map(option => option.value)).toEqual(["cn-mainland", "cn-hk", "GB-EW", "GB-SCT", "GB-NIR", "GB", "DE", "EU", "FR", "JP", "SG", "US", "US-FED", "US-CA", "US-NY", "US-DE", "AT", "INT", "INT-ECHR"]);
+  expect(CONTENT_JURISDICTION_OPTIONS.map(option => option.value)).toEqual(["cn-mainland", "cn-hk", "DE", "GB-EW", "GB-SCT", "GB-NIR", "GB", "EU", "FR", "JP", "SG", "US", "US-FED", "US-CA", "US-NY", "US-DE", "AT", "INT", "INT-ECHR"]);
   for (const locale of ["zh", "en", "de"] satisfies Array<"zh" | "en" | "de">) {
     setLocale(locale);
     const labels = CONTENT_JURISDICTION_OPTIONS.map(option => contentJurisdictionLabel(option.value));
