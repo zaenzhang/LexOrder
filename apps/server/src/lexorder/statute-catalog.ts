@@ -67,12 +67,13 @@ export async function loadStatuteCatalog(directories: readonly string[]) {
         const directory = locations.get(entry);
         if (!directory) throw new ApiError(500, "lexorder_statute_file", "法规版本未登记。");
         if (directory.endsWith(".sqlite")) return { ...await readPackStatute(directory, entry), effectiveTo: entry.effectiveTo };
-        const value = catalogFile.parse(await readJson(join(directory, entry.file)));
+        const corrupt = new ApiError(500, "lexorder_statute_file", "法规文件无法读取，或与索引记录不一致。");
+        const value = await readJson(join(directory, entry.file)).then(file => catalogFile.parse(file)).catch(() => { throw corrupt; });
         if (value.id !== entry.id || value.title !== entry.title || value.versionId !== entry.versionId || value.publishedOn !== entry.publishedOn
           || value.effectiveFrom !== entry.effectiveFrom || (value.effectiveTo && value.effectiveTo !== entry.effectiveTo)
           || value.sourceUrl !== entry.sourceUrl || value.status !== entry.status || value.validity !== entry.validity
           || value.articles.length !== entry.articleCount) {
-          throw new ApiError(500, "lexorder_statute_file", "法规文件与索引记录不一致。");
+          throw corrupt;
         }
         return { ...value, effectiveTo: entry.effectiveTo };
       })();
