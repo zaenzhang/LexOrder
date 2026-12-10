@@ -19,7 +19,7 @@ export default defineConfig({
   rewrites: { "README.md": "index.md" },
   cleanUrls: true,
   base,
-  head: [["link", { rel: "icon", type: "image/svg+xml", href: `${base}favicon.svg` }]],
+  head: [["link", { rel: "icon", type: "image/png", href: `${base}favicon.png` }]],
   // Pages live outside this folder, so resolve Vue from here and allow serving the sibling docs folder.
   vite: { resolve: { alias: [
     { find: /^vue\/server-renderer$/, replacement: `${vueDir}/server-renderer` },
