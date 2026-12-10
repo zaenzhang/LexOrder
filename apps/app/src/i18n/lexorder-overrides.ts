@@ -7,6 +7,12 @@ import type { Language } from "./index";
  */
 
 const en = {
+  "fusion.intro_headline": "Several models answer; the main model combines them",
+  "fusion.intro_body": "Fusion sends one task to several models at once. You can open each model's answer, and the main model writes a combined reply.",
+  "fusion.intro_main_title": "Compare the answers yourself",
+  "fusion.intro_main_body": "The combined reply can drop or change details. For anything that matters, open each model's answer and check it against the source files.",
+  "fusion.intro_subagents_title": "It costs more",
+  "fusion.intro_subagents_body": "Every selected model runs the whole task, so one question uses several times the usual amount.",
   "lexorder.source.checking": "Checking source version…",
   "lexorder.p6.service.source_missing": "This original service record is unavailable. Return to the case feed, refresh and check.",
   "lexorder.source.verified": "Source version verified",
@@ -392,6 +398,12 @@ const en = {
 };
 
 const zh: Record<keyof typeof en, string> = {
+  "fusion.intro_headline": "多个模型各答一遍，主模型再合成",
+  "fusion.intro_body": "融合会把同一个任务同时交给几个模型。每个模型的原始回答都可以点开看，主模型再写出合成的回复。",
+  "fusion.intro_main_title": "请自己对比各家回答",
+  "fusion.intro_main_body": "合成的回复可能漏掉或改动细节。重要的内容，请点开每个模型的回答，并对照原始材料核对。",
+  "fusion.intro_subagents_title": "用量更高",
+  "fusion.intro_subagents_body": "每个所选模型都会完整跑一遍任务，一次提问的用量是平时的几倍。",
   "lexorder.source.checking": "核对来源版本…",
   "lexorder.p6.service.source_missing": "这条送达原记录当前不可用，请返回案件动态刷新后核对。",
   "lexorder.source.verified": "已核对来源版本",
@@ -777,6 +789,12 @@ const zh: Record<keyof typeof en, string> = {
 };
 
 const de: Record<keyof typeof en, string> = {
+  "fusion.intro_headline": "Mehrere Modelle antworten, das Hauptmodell fasst zusammen",
+  "fusion.intro_body": "Fusion gibt dieselbe Aufgabe gleichzeitig an mehrere Modelle. Jede Antwort lässt sich öffnen, und das Hauptmodell schreibt eine zusammengeführte Antwort.",
+  "fusion.intro_main_title": "Die Antworten selbst vergleichen",
+  "fusion.intro_main_body": "Die zusammengeführte Antwort kann Einzelheiten auslassen oder verändern. Bei Wichtigem jede Modellantwort öffnen und mit den Quelldateien abgleichen.",
+  "fusion.intro_subagents_title": "Höherer Verbrauch",
+  "fusion.intro_subagents_body": "Jedes gewählte Modell bearbeitet die ganze Aufgabe, eine Frage verbraucht also ein Mehrfaches.",
   "lexorder.source.checking": "Quellenversion wird geprüft…",
   "lexorder.p6.service.source_missing": "Dieser ursprüngliche Zustellungseintrag ist nicht verfügbar. Zu den Fallaktivitäten zurückkehren, aktualisieren und prüfen.",
   "lexorder.source.verified": "Quellenversion geprüft",

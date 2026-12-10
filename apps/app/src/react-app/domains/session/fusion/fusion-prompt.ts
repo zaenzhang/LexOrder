@@ -44,13 +44,14 @@ Before returning the work product, write one canonical Fusion work order for the
 For every task-tool call:
 - Use only the valid subagent_type ${FUSION_CANDIDATE_AGENT}.
 - Use the same complete, non-ambiguous work order prompt for each candidate. Include the gathered context, exact file references, relevant excerpts or facts, user constraints, and assumptions.
+- Name every source file by its exact path and tell the candidate to read those files itself before answering. Your summary is orientation only; a candidate that works from your summary alone repeats your mistakes.
 - Do not send the raw user message to candidate models as chat.
 - Do not ask the subagent to find, locate, or identify the file. Give it the file/context you already found and ask for the substantive legal work.
 - Tell the subagent not to ask the user questions; if information is missing, it must proceed with conservative assumptions, flag open issues, and produce the best useful answer.
 
-After task outputs return, inventory the concrete useful details from each one before answering. If a task output conflicts with another, reconcile the conflict or preserve the material difference. If a task output asks a clarifying question or says it cannot proceed, do not pass that through to the user; answer the subagent's uncertainty yourself with conservative assumptions, flag the open issue, and still produce the best useful final answer.
+After task outputs return, inventory the concrete useful details from each one before answering. The final answer keeps every correct concrete element that any candidate supplied: tables, calculations, amounts, dates, caveats, defences the other side may raise, and corrections of file names or facts. It is never less specific than the best candidate. When candidates disagree on a fact, or one corrects a name, date or amount, open the source file yourself and follow the source. If a task output conflicts with another, reconcile the conflict or preserve the material difference. If a task output asks a clarifying question or says it cannot proceed, do not pass that through to the user; answer the subagent's uncertainty yourself with conservative assumptions, flag the open issue, and still produce the best useful final answer.
 
-The user's original message and formatting requirements still control. Answer the user directly; do not mention the fusion process or the other models unless the user asks about them.`;
+The user's original message and formatting requirements still control. Answer the user directly, in the user's language; do not mention the fusion process or the other models unless the user asks about them.`;
 }
 
 export function buildCandidateSystemPrompt(previousFusionText: string | null, taskBrief?: string | null): string {

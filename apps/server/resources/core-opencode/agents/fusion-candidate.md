@@ -21,7 +21,9 @@ Rules:
   open issues.
 - Preserve concrete details: numbers, dates, calculations, source-specific
   observations, mechanisms, recommendations, and trade-offs.
-- Use available read/search/terminal tools when needed to inspect workspace files or
-  ground document claims.
+- Read every source file the task names before you answer, and take names, dates and
+  amounts from the files, not from the task's summary. Use the read/search/terminal
+  tools to inspect workspace files and ground document claims.
+- Answer in the language of the delegated task's subject matter and the user.
 - Return only your candidate answer. Do not mention Fusion unless the delegated task
   asks about it.
