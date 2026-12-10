@@ -12,6 +12,7 @@ const bundled = fileURLToPath(new URL("../../../resources/lexorder/", import.met
 const previousResourcesPath = process.resourcesPath;
 let temporaryRoot: string;
 let resources: string;
+let data: string;
 const receipts: DeadlineCalculation[] = [];
 const store: Pick<CalendarStore, "recordCalculation"> = {
   recordCalculation(projectId, result, codeHash) {
@@ -29,10 +30,12 @@ const store: Pick<CalendarStore, "recordCalculation"> = {
 beforeEach(async () => {
   temporaryRoot = await mkdtemp(join(tmpdir(), "lexorder-contentb-"));
   resources = join(temporaryRoot, "lexorder");
-  await mkdir(join(resources, "statutes"), { recursive: true });
-  await writeFile(join(resources, "statutes", "index.json"), "{}");
-  for (const directory of ["deadlines", "calendars", "jurisdictions"]) {
-    await cp(join(bundled, directory), join(resources, directory), { recursive: true });
+  data = join(resources, "law-data", "cn-mainland");
+  await mkdir(join(data, "statutes"), { recursive: true });
+  await writeFile(join(data, "statutes", "index.json"), "{}");
+  await cp(join(bundled, "jurisdictions"), join(resources, "jurisdictions"), { recursive: true });
+  for (const directory of ["deadlines", "calendars", "profile"]) {
+    await cp(join(bundled, "law-data", "cn-mainland", directory), join(data, directory), { recursive: true });
   }
   process.resourcesPath = temporaryRoot;
   receipts.length = 0;
@@ -73,7 +76,7 @@ test("a supplemental rule reaches the real calculator and records both resource 
 
 for (const state of ["missing", "invalid-json", "invalid-schema"]) {
   test(`a ${state} supplement preserves the primary rules and exposes a diagnostic`, async () => {
-    const path = join(resources, "deadlines", "cn-rules-contentb.json");
+    const path = join(data, "deadlines", "cn-rules-contentb.json");
     if (state === "missing") await rm(path);
     else await writeFile(path, state === "invalid-json" ? "{" : "{}");
     const table = await listCnDeadlineRules();
@@ -92,7 +95,7 @@ test("a duplicate supplemental identifier cannot overwrite a primary rule", asyn
   const before = await listCnDeadlineRules();
   const primary = before.rules[0];
   if (!primary) throw new Error("Missing primary rule fixture");
-  const path = join(resources, "deadlines", "cn-rules-contentb.json");
+  const path = join(data, "deadlines", "cn-rules-contentb.json");
   const content = await readFile(path, "utf8");
   await writeFile(path, content.replace('"id": "admin-reconsideration-application-60d"', `"id": "${primary.id}"`));
   const after = await listCnDeadlineRules();
@@ -102,7 +105,7 @@ test("a duplicate supplemental identifier cannot overwrite a primary rule", asyn
 });
 
 test("a valid supplement does not conceal an unavailable primary table", async () => {
-  await writeFile(join(resources, "deadlines", "cn-rules.json"), "{}");
+  await writeFile(join(data, "deadlines", "cn-rules.json"), "{}");
   const table = await listCnDeadlineRules();
   expect(table.rules).toEqual([]);
   expect(table.version).toBeNull();

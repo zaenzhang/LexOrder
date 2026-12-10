@@ -124,12 +124,12 @@ function memoryReceipts() {
 }
 
 async function alignedCalendar(tsResult, input, imports) {
-  const { lexorderResources } = await imports.resources();
+  const { practiceData } = await imports.resources();
   const years = [...tsResult.coveredYears].sort((a, b) => a - b);
   if (!years.length || years.some((year, index) => index > 0 && year !== years[index - 1] + 1)) {
     throw new Error("TS 已加载日历年份有空缺，无法组成连续的 Rust 日历；不得补造缺失年份。");
   }
-  const files = await Promise.all(years.map(year => readSmall(join(lexorderResources(), "calendars", `cn-mainland-${year}.json`))));
+  const files = await Promise.all(years.map(year => readSmall(join(practiceData("cn-mainland"), "calendars", `cn-mainland-${year}.json`))));
   const calendars = files.map(text => JSON.parse(text));
   const makeup = input.options?.makeupWorkdayCounts ?? tsResult.rule.parameters?.makeupWorkdayCounts ?? true;
   return {
