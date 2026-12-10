@@ -26,6 +26,8 @@ type CaseProps = {
   workspaceId: string;
   onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => void;
   convertOffice?: OfficeConverter;
+  /** Opens a new case chat with the proof-purpose request in its input box. */
+  onAskAssistant?: () => void;
 };
 type EditorState = {
   savedList: EvidenceList;
@@ -51,7 +53,7 @@ function requestError(error: unknown, key: string): string {
   return error instanceof Error ? `${t(key)}: ${error.message}` : t(key);
 }
 
-function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, viewUpdatedAt, refreshing, refresh, active }: CaseProps & {
+function EvidenceEditor({ client, workspaceId, onOpenFile, onAskAssistant, convertOffice, view, viewUpdatedAt, refreshing, refresh, active }: CaseProps & {
   active: boolean;
   view: EvidenceView;
   viewUpdatedAt: number;
@@ -254,6 +256,7 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
           }}>
             <RefreshCw className={refreshing ? "animate-spin" : undefined} />{t("lexorder.evidence.refresh_sources")}
           </Button>
+          {onAskAssistant && <Button type="button" size="sm" variant="ghost" disabled={busy || dirty} onClick={onAskAssistant}>请助手起草证明目的</Button>}
           <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setPicker(true)}>
             <Plus />{t("lexorder.evidence.add_files")}
           </Button>
