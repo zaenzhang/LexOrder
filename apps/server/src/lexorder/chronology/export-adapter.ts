@@ -35,13 +35,10 @@ function extractionLabel(value: ChronologySource["extraction"], locale: Locale) 
 }
 function assertionFields(item: ChronologyAssertion, locale: Locale, includeQuote: boolean): Array<[string, string]> {
   const t = copy(locale), terms = chronologyTerms(locale), source = item.source;
-  const identity = [chronologySourceLabel(source, locale), `SHA-256: ${source.sha256}`,
+  const identity = [chronologySourceLabel(source, locale),
     t("读取方式：", "Extraction: ", "Extraktion: ") + extractionLabel(source.extraction, locale),
     t("读取完整：", "Reading complete: ", "Vollständig gelesen: ") + yesNo(source.complete, locale),
-    ...("kind" in source ? [t("通信批次：", "Import: ", "Import: ") + source.importId,
-      t("通信记录：", "Communication record: ", "Kommunikationsdatensatz: ") + source.recordId,
-      t("整理稿：", "Transcript: ", "Transkript: ") + source.transcript.path,
-      t("整理稿摘要（SHA-256）：", "Transcript digest (SHA-256): ", "Transkriptprüfwert (SHA-256): ") + source.transcript.sha256]
+    ...("kind" in source ? [t("整理稿：", "Transcript: ", "Transkript: ") + source.transcript.path]
       : [t("文本定位：", "Text locator: ", "Textstelle: ") + `${source.section}/${source.paragraph}, UTF-16 ${source.start}–${source.end}`,
         ...(source.sectionLabel ? [t("原文段标签：", "Source section label: ", "Quellabschnitt: ") + source.sectionLabel] : [])]),
     ...(includeQuote ? [t("逐字引句：", "Verbatim quotation: ", "Wörtliches Zitat: ") + source.quote] : []),
@@ -67,12 +64,11 @@ function eventFields(event: ChronologyEvent, locale: Locale): Array<[string, str
 }
 function historyParagraphs(entry: ChronologyHistory, locale: Locale) {
   const t = copy(locale), paragraphs = [t("操作者：", "Actor: ", "Bearbeiter: ") + `${entry.actor.kind === "agent" ? t("助手", "Agent", "Assistent") : t("客户端", "Client", "Client")} (${entry.actor.role})`,
-    ...(entry.actor.sessionId ? [t("会话编号：", "Session ID: ", "Sitzungs-ID: ") + entry.actor.sessionId] : []),
     t("理由：", "Reason: ", "Begründung: ") + entry.reason];
   const before = new Map(entry.before.map(event => [event.id, event])), after = new Map(entry.after.map(event => [event.id, event]));
   for (const id of new Set([...before.keys(), ...after.keys()])) {
     const previous = before.get(id), next = after.get(id);
-    paragraphs.push(t("记录编号：", "Record ID: ", "Datensatz-ID: ") + id);
+    paragraphs.push(t("记录：", "Record: ", "Datensatz: ") + (next ?? previous)?.event);
     if (!next) { paragraphs.push(t("本次后不再列入当前快照；原记录：", "No longer in this snapshot; original: ", "Nicht mehr in diesem Stand; Ursprung: ") + previous?.event); continue; }
     const prior = new Map(previous ? eventFields(previous, locale) : []);
     for (const [label, value] of eventFields(next, locale)) {
@@ -84,11 +80,11 @@ function historyParagraphs(entry: ChronologyHistory, locale: Locale) {
       const old = oldAssertions.get(assertion.id), oldFields = new Map(old ? assertionFields(old, locale, true) : []);
       const changes = assertionFields(assertion, locale, true).filter(([label, value]) => oldFields.get(label) !== value);
       if (!changes.length) continue;
-      paragraphs.push(t("来源断言编号：", "Source assertion ID: ", "Quellenaussage-ID: ") + assertion.id);
+      paragraphs.push(t("来源：", "Source: ", "Quelle: ") + chronologySourceLabel(assertion.source, locale));
       for (const [label, value] of changes) if (value || old) paragraphs.push(old
         ? `${label}: ${t("修改前", "Before", "Vorher")} ${oldFields.get(label) || "—"}\n${t("修改后", "After", "Nachher")} ${value || "—"}` : `${label}: ${value}`);
     }
-    for (const id of oldAssertions.keys()) if (!chronologyDetails(next).assertions.some(item => item.id === id)) paragraphs.push(t("此快照移除的来源断言：", "Source assertion removed from this snapshot: ", "Aus diesem Stand entfernte Quellenaussage: ") + id);
+    for (const [id, old] of oldAssertions) if (!chronologyDetails(next).assertions.some(item => item.id === id)) paragraphs.push(t("此快照移除的来源：", "Source removed from this snapshot: ", "Aus diesem Stand entfernte Quelle: ") + chronologySourceLabel(old.source, locale));
   }
   return paragraphs;
 }
@@ -107,8 +103,7 @@ export function chronologyWordInput(matter: MatterFacts, events: ChronologyEvent
         ...(chronologyDateConflict(event) ? [t("来源日期存在不重合区间，请逐来源核对。", "Source dates do not overlap; compare each assertion.", "Quelldaten überschneiden sich nicht; jede Aussage prüfen.")] : []),
         ...(event.generatedByAi ? [t("助手生成，待人工复核", "AI-generated; requires human review", "KI-generiert; manuell prüfen")] : [])],
       sources: details.assertions.map(assertion => ({ label: chronologySourceLabel(assertion.source, locale), dates: [chronologyDateLabel(assertion.date, locale)], quotes: [assertion.source.quote],
-        notes: [t("记录编号：", "Record ID: ", "Datensatz-ID: ") + event.id, t("来源断言编号：", "Source assertion ID: ", "Quellenaussage-ID: ") + assertion.id,
-          ...assertionFields(assertion, locale, false).map(([label, value]) => `${label}: ${value || "—"}`),
+        notes: [...assertionFields(assertion, locale, false).map(([label, value]) => `${label}: ${value || "—"}`),
           t("提取时间：", "Extracted at: ", "Extrahiert am: ") + event.extractedAt,
           t("复核时间：", "Reviewed at: ", "Geprüft am: ") + (event.reviewedAt ?? missing),
           ...(details.originIds.length ? [t("原记录：", "Original records: ", "Ursprungseinträge: ") + details.originIds.join("; ")] : []),

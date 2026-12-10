@@ -18,8 +18,6 @@ export function CiteCheckReportSource({ report }: { report: CiteCheckReport }) {
     <p>报告编号：{report.id}</p>
     {!snapshot ? <p>旧报告未记录输入版本，不能据此认定当前文书已经核对。请对需要使用的文书重新核对。</p> : <>
       <p>核对来源：{citeCheckSourceLabel(snapshot.source)}</p>
-      <p>案件：{snapshot.workspaceId} · 对话：{snapshot.sessionId}</p>
-      <p className="[overflow-wrap:anywhere]">输入版本（SHA-256）：{snapshot.sha256}</p>
       {snapshot.source.kind === "project_file" && <p>
         本案文件：{snapshot.source.path}。此报告对应读取时的保存版本，文件后续修改不会更新报告。
       </p>}
