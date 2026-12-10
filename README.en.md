@@ -33,6 +33,15 @@
 
 **LexOrder** is an open-source desktop workspace for legal work. Keep a matter's files, evidence, documents and deadlines in one project, process them with the models you choose, and check every result against the source. Built on [LegalWork](https://github.com/eigenweltlabs/legalwork) and OpenCode.
 
+## Not tied to one model, tool or workspace
+
+You choose the model, the extensions, the jurisdictions of each matter and the platform you work in. LexOrder can live inside mainstream platforms you already use, in China and abroad, such as WorkBuddy, DeepSeek Harness, Claude Code and Codex, so you never have to switch workspaces for it.
+
+| Many interfaces | Many extensions | Many jurisdictions | Many platforms |
+| :---: | :---: | :---: | :---: |
+| DeepSeek, Bailian, Zhipu, Moonshot, Volcano Ark, Qianfan, Hunyuan, SiliconFlow<br>ChatGPT sign-in, Azure, Google Vertex<br>Any OpenAI-compatible endpoint<br>Local models such as Ollama | Skills · workflows · plugins · MCP connectors<br>Import ChatGPT and Claude plugins<br>Import from GitHub, a folder or a ZIP | Forum, governing laws and comparative laws per matter<br>Full rules and data for mainland China<br>Presets for DE, UK, EU, FR, JP, SG, US, AT and more<br>(coverage differs; Hong Kong is a placeholder) | WorkBuddy, DeepSeek Harness, AutoClaw, OpenClaw<br>Claude Code, Codex, Cursor<br>WPS and Word add-ins<br>Feishu, DingTalk, WeCom |
+| [Models](docs/user-guide/models-fusion.md) | [Skills and workflows](docs/user-guide/skills-workflows.md) · [Integrations](docs/user-guide/integrations.md) | [Jurisdictions (Chinese)](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync) | [External assistants](docs/user-guide/external-assistants.md) |
+
 ## Install with one prompt
 
 Copy this to any agent that can act on your computer (Codex, Claude Code, Cursor, WorkBuddy, OpenClaw, …). It works out your system, downloads the installer from Releases, starts LexOrder and connects to it if you want:
@@ -205,13 +214,6 @@ Hand "build the fact timeline for this case" to LexOrder's built-in assistant an
 ~~~
 
 Requires a version after 0.1.0-trial.5. See [External assistants](docs/user-guide/external-assistants.md) for access levels, case scope and where data goes.
-
-## Not tied to one model, tool or workspace
-
-| Many interfaces | Many extensions | Many jurisdictions | Many platforms |
-| :---: | :---: | :---: | :---: |
-| DeepSeek, Bailian, Zhipu, Moonshot, Volcano Ark, Qianfan, Hunyuan, SiliconFlow<br>ChatGPT sign-in, Azure, Google Vertex<br>Any OpenAI-compatible endpoint<br>Local models such as Ollama | Skills · workflows · plugins · MCP connectors<br>Import ChatGPT and Claude plugins<br>Import from GitHub, a folder or a ZIP | Forum, governing laws and comparative laws per matter<br>Full rules and data for mainland China<br>Presets for DE, UK, EU, FR, JP, SG, US, AT and more<br>(coverage differs; Hong Kong is a placeholder) | WorkBuddy, DeepSeek Harness, AutoClaw, OpenClaw<br>Claude Code, Codex, Cursor<br>WPS and Word add-ins<br>Feishu, DingTalk, WeCom |
-| [Models](docs/user-guide/models-fusion.md) | [Skills and workflows](docs/user-guide/skills-workflows.md) · [Integrations](docs/user-guide/integrations.md) | [Jurisdictions (Chinese)](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync) | [External assistants](docs/user-guide/external-assistants.md) |
 
 ## What it does
 
