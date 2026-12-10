@@ -46,7 +46,7 @@ test("the original chart adapter preserves partial dates, unknown legacy nature 
   expect(chronologyDetails(event).nature).toBe("uncertain");
   expect(projected.sources[0].offset).toBeNull(); expect(projected.sources[0].original).toBe(event.source);
   const unknown = toFactDate({ precision: "unknown", text: "次日（未定基准）", start: null, end: null });
-  expect(unknown.range).toBeNull(); expect(unknown.label).toBe("次日（未定基准）");
+  expect(unknown.range).toBeNull(); expect(unknown.label).toBe("Date unverified"); expect(unknown.text).toBe("次日（未定基准）");
   const first = chronologyDetails(event).assertions[0];
   const merged = toFactEvent({ ...event, details: { ...chronologyDetails(event), assertions: [first,
     { ...first, id: "e".repeat(64), date: { precision: "day", text: "2026年12月1日", start: "2026-12-01", end: null } }] } }, hashes());

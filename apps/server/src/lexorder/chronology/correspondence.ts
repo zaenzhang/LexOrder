@@ -2,11 +2,11 @@ import { createHash } from "node:crypto";
 import { open } from "node:fs/promises";
 import { ApiError } from "../../errors.js";
 import { resolveWorkspaceFile, type WorkspaceRoots } from "../../project-storage-paths.js";
-import { readCorrespondenceImport } from "../mail/materials.js";
+import { readCorrespondenceImportByFolder } from "../mail/materials.js";
 import type { CorrespondenceImportResult } from "../mail/schema.js";
 import { chronologyDetails, type ChronologyDocument, type ChronologyEvent } from "./schema.js";
 
-const transcriptPath = /^(?:微信导入|邮件导入)\/((?:wechat|mail)-[a-f0-9]{64})\/整理稿（草稿）\.(?:md|html|pdf)$/u;
+const transcriptPath = /^((?:微信导入|邮件导入)\/[^/]+)\/整理稿（草稿）\.(?:md|html|pdf)$/u;
 const maxFileBytes = 64 * 1024 * 1024;
 const timeWarning = "此条记录的是通信发言或邮件内容。消息时间不证明内容所述交付、送达或其他事实发生于该日；仍需律师对照原件核对。";
 
@@ -68,7 +68,7 @@ export function correspondenceChronologyReader(workspace: WorkspaceRoots, signal
   return async (path: string, extractedAt: string): Promise<{ events: ChronologyEvent[]; document: ChronologyDocument } | null> => {
     const matched = transcriptPath.exec(path);
     if (!matched) return null;
-    const imported = await readCorrespondenceImport(workspace, matched[1]);
+    const imported = await readCorrespondenceImportByFolder(workspace, matched[1]);
     const transcript = imported.generatedFiles.find(file => file.path === path);
     if (!transcript || ![imported.transcriptPath, imported.htmlPath, imported.transcriptPdfPath].includes(path)) {
       throw new ApiError(409, "lexorder_chronology_correspondence_source", "整理稿不属于这次通信导入的已保存版本，请核对来源清单。");

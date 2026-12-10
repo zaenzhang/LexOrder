@@ -58,16 +58,18 @@ export async function readTrialPractice(config: ServerConfig, workspace: Workspa
     const view = await readEvidenceView(workspace), map = view.latestBundle;
     if (!map) { evidence.message = "按清单核对五份材料，导出同一批次的 Word 目录、Excel 目录和 PDF 合订本。无需模型或 Office。"; return; }
     const files = [[map.catalogPath, evidenceExportNames.word], [map.pdfPath, evidenceExportNames.pdf], [map.excelPath, evidenceExportNames.excel]];
+    // One export folder directly under 证据导出 holds the page map and all three files.
+    const folder = resolveWorkspaceFile(workspace, map.mapPath).relativePath.slice(0, -evidenceExportNames.map.length - 1);
     const present = await Promise.all(files.map(async ([path, label]) => {
       if (!path || !label) return false;
       const file = resolveWorkspaceFile(workspace, path);
       const available = await exists(path);
       if (available) evidence.results.push({ kind: "file", label, path: file.reference, exportId: map.exportId });
-      return file.relativePath === `证据导出/${map.exportId}/${label}` && available;
+      return /^证据导出\/[^/]+$/u.test(folder) && file.relativePath === `${folder}/${label}` && available;
     }));
     const current = map.listRevision === view.list.revision && view.sources.every(source => source.status === "current");
     evidence.status = present.every(Boolean) && current ? "done" : "needs-review";
-    evidence.message = evidence.status === "done" ? `已保存同批次 ${map.pageCount} 页合订本及目录，可分别打开核对。批次 ${map.exportId}。`
+    evidence.message = evidence.status === "done" ? `已保存同批次 ${map.pageCount} 页合订本及目录，可分别打开核对。保存在 ${folder}。`
       : "已有导出，但清单、源材料或输出文件已变化。可重开保留的结果；核对后重新生成同一批次目录与合订本。";
   });
 

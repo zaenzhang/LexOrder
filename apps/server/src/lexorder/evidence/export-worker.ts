@@ -12,13 +12,12 @@ import { renderEvidenceCatalogXlsx } from "./catalog-xlsx.js";
 import { assertEvidenceOutputBytes } from "./export-budget.js";
 import { snapshotEvidenceSources } from "./sources.js";
 
-export type EvidenceWorkerInput = { workspace: WorkspaceRoots; list: EvidenceList; exportId: string; createdAt: string };
+export type EvidenceWorkerInput = { workspace: WorkspaceRoots; list: EvidenceList; exportId: string; createdAt: string; folder: string };
 
-async function publishExport(workspace: WorkspaceRoots, map: EvidenceBundleMap, pdf: Uint8Array, catalog: Uint8Array, excel: Uint8Array) {
+async function publishExport(workspace: WorkspaceRoots, map: EvidenceBundleMap, folder: string, pdf: Uint8Array, catalog: Uint8Array, excel: Uint8Array) {
   const mapJson = JSON.stringify(map, null, 2) + "\n";
   assertEvidenceOutputBytes(pdf.byteLength, catalog.byteLength, excel.byteLength, Buffer.byteLength(mapJson, "utf8"));
   const parent = resolveWorkspaceFile(workspace, "证据导出").path;
-  const folder = `证据导出/${map.exportId}`;
   const temporary = `证据导出/.${map.exportId}.tmp`;
   const target = resolveWorkspaceFile(workspace, folder).path;
   const staging = resolveWorkspaceFile(workspace, temporary).path;
@@ -51,7 +50,7 @@ async function publishExport(workspace: WorkspaceRoots, map: EvidenceBundleMap, 
   }
 }
 
-async function run({ workspace, list, exportId, createdAt }: EvidenceWorkerInput, progress: (value: EvidenceExportProgress) => void) {
+async function run({ workspace, list, exportId, createdAt, folder }: EvidenceWorkerInput, progress: (value: EvidenceExportProgress) => void) {
   const matter = await readMatterFacts(workspace.path).catch((error: unknown) => {
     if (error instanceof ApiError) throw error;
     throw new ApiError(503, "lexorder_evidence_matter", "案件基本信息无法读取，请检查案件记录后重新导出。原材料和历史导出保留。");
@@ -60,10 +59,10 @@ async function run({ workspace, list, exportId, createdAt }: EvidenceWorkerInput
     progress({ stage: "reading", completed, total: list.items.length });
   });
   const bundle = await buildEvidencePdf(sources, list.pageNumberPosition, createdAt, { includeSeparators: list.includeSeparators, progress });
-  const map = createEvidenceBundleMap(workspace, list, matter, bundle, createdAt, exportId);
+  const map = createEvidenceBundleMap(workspace, list, matter, bundle, createdAt, exportId, folder);
   const catalog = renderEvidenceCatalog(map);
   if (catalog.warnings.length) map.warnings = catalog.warnings;
-  await publishExport(workspace, map, bundle.bytes, catalog.bytes, renderEvidenceCatalogXlsx(map));
+  await publishExport(workspace, map, folder, bundle.bytes, catalog.bytes, renderEvidenceCatalogXlsx(map));
 }
 
 const port = parentPort;

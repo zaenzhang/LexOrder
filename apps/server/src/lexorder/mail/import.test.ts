@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { importMail, reextractMail } from "./import.js";
 import { listMailImports, readCorrespondenceImport, sha256 } from "./materials.js";
+import { compactLocalDate } from "../local-time.js";
 
 const temporary: string[] = [];
 afterEach(async () => {
@@ -38,7 +39,8 @@ test("concurrent EML imports publish one immutable batch and preserve subsequent
   if (!first) throw new Error("Expected a synthetic mail import");
   expect(new Set(results.map(result => result.importId)).size).toBe(1);
   expect(renders).toBe(1);
-  expect(await readdir(join(current.contentPath, "邮件导入"))).toEqual([first.importId]);
+  expect(first.folder).toBe(`邮件导入/Synthetic case mail-${compactLocalDate(first.createdAt)}`);
+  expect(await readdir(join(current.contentPath, "邮件导入"))).toEqual([first.folder.slice("邮件导入/".length)]);
   const original = first.originals.find(item => item.role === "message");
   if (!original) throw new Error("Expected the preserved synthetic EML");
   expect(await readFile(join(current.contentPath, original.path))).toEqual(raw);
@@ -112,7 +114,7 @@ test("re-extraction refuses a same-length EML mutation and leaves the stored met
   await expect(reextractMail(current, imported.importId)).rejects.toMatchObject({ status: 409, code: "lexorder_mail_original_changed" });
   expect(await readFile(metadataPath)).toEqual(before);
   expect(await readFile(join(current.contentPath, original.path))).toEqual(modified);
-  expect(await readdir(join(current.contentPath, "邮件导入"))).toEqual([imported.importId]);
+  expect(await readdir(join(current.contentPath, "邮件导入"))).toEqual([imported.folder.slice("邮件导入/".length)]);
 });
 
 test("re-extraction reports a missing EML without removing the remaining transcript or import history", async () => {

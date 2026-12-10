@@ -18,7 +18,7 @@ const actor: ChronologyHistory["actor"] = { kind: "client", role: "automatic", s
 const OUTPUT = /^(?:文书|证据导出)(?:\/|$)|(?:^|\/)\./u;
 // Mail and WeChat imports keep originals and three renderings; only the Markdown transcript is read, through its import record.
 const IMPORT = /^(?:微信导入|邮件导入)\//u;
-const TRANSCRIPT = /^(?:微信导入|邮件导入)\/(?:wechat|mail)-[a-f0-9]{64}\/整理稿（草稿）\.md$/u;
+const TRANSCRIPT = /^(?:微信导入|邮件导入)\/[^/]+\/整理稿（草稿）\.md$/u;
 
 /** Whether a matter file is material for automatic reading. Outputs, import internals and unsupported types are left out silently. */
 export function automaticChronologyMaterial(relativePath: string): boolean {
