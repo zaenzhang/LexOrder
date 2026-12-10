@@ -17,6 +17,8 @@
        ├─ 法规库：随包 JSON + 已安装的数据包 ◀── lexorder-law-data Release（HTTPS 下载）
        ├─ 模型请求 ──▶ 用户自己配置的提供商
        └─ 登录 / 团队同步（可选）──▶ lexorder-platform
+
+本机的外部助手（可选）── lexorder-connect (MCP/stdio) ──▶ 本地服务端 /lexorder/connect
 ```
 
 ## 桌面端与团队平台
@@ -24,7 +26,13 @@
 - 服务端用 `EIGENWELT_PLATFORM_URL` 决定平台地址（`apps/server/src/eigenwelt-endpoints.ts`），未设置时是上游的 `https://platform.eigenweltlabs.com`。设成自定义地址后只接受这一个地址。
 - 桌面端启动服务端时，环境变量来自 `%APPDATA%\legalwork\env.json`（即 **设置 → 环境变量**，不屏蔽 `EIGENWELT_` 前缀），再叠加桌面进程自身的环境。
 - lexorder-platform 第一期实现与上游兼容的接口：`/desktop/connect` 浏览器登录、`/api/desktop/exchange|refresh|revoke`（PKCE、轮换刷新令牌）、Ed25519 访问令牌，以及原样挂载 `@teameigenweltlabs/data-service-core` 的同步路由（含 `/api/sync/events`）。`/api/desktop/models` 返回空列表，模型网关在第二期。
-- 待办：`lexorderFlags.subscription` 为 `false` 时设置页不显示 **账户**（`settings-page.tsx`），因此默认发行还没有登录入口。计划在设置里加“团队服务器地址”输入框和不依赖订阅开关的登录入口。
+- 登录入口在 **设置 → 团队平台**（`apps/app/src/lexorder/team-platform-section.tsx`，服务端 `apps/server/src/lexorder/team-platform.ts`）：保存平台地址并发起浏览器登录，不依赖 `lexorderFlags.subscription`，改地址不需要重启。环境变量方式仍可用。
+
+## 外部助手
+
+- `packages/lexorder-connect` 是 MCP（stdio）连接程序，随桌面版安装。外部助手启动它，它每次调用时读 `<config>/lexorder/connect-discovery.json` 里的本机地址和本次运行的令牌，所以外部工具的配置里不存密钥。
+- 服务端网关在 `/lexorder/connect`（`apps/server/src/lexorder/connect/`），提供 26 个工具；默认关闭，可设只读和案件范围。交办的工作在案件里以普通对话运行，执行它的助手只有办案工具。
+- 使用说明见手册[30 · 连接外部助手](https://zaenzhang.github.io/LexOrder/docs/30-external-assistants)。
 
 ## 桌面端与法律数据
 

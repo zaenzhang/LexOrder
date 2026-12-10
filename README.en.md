@@ -101,6 +101,7 @@ See [feature availability](docs/user-guide/feature-availability.md) for platform
 - **Your providers.** Connect your own model providers, compatible endpoints, or local model services, and choose models for each task.
 - **Flexible deployment.** Run the desktop app and server locally, or connect to a self-hosted server using its URL and token. Firms can self-host a team platform.
 - **Documented data destinations.** Cloud models, remote OCR, cloud transcription, research services, and connectors receive the content required by your configuration. See [data destinations](https://zaenzhang.github.io/LexOrder/docs/10-destinations).
+- **Works with your other assistants.** Turn on **Settings → External assistants** and MCP clients on the same computer (WorkBuddy, DeepSeek Harness, AutoClaw, OpenClaw, Claude Code and others) can use 26 LexOrder case tools, optionally read-only and limited to selected cases. See [External assistants](docs/user-guide/external-assistants.md).
 - **No subscription, no telemetry.** Upstream plans, subscriptions and usage analytics are disabled by default. See [lexorder-flags.ts](packages/types/src/lexorder-flags.ts).
 
 ## Three repositories
@@ -116,6 +117,8 @@ LexOrder desktop ── local server ── project folders + installed statute 
       │                  │
       │                  └─ downloads packs ─▶ lexorder-law-data (public GitHub Release)
       └─ sign-in and team sync (optional) ─▶ the firm's own lexorder-platform
+
+Other assistants on this computer (optional) ── MCP connector ─▶ the running LexOrder app
 ~~~
 
 Model requests go straight to the providers you configure; they never pass through the team platform.

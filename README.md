@@ -101,6 +101,7 @@
 - **模型由你选择。** 连接自己的提供商、兼容接口或本地模型服务，按任务选择合适的模型。
 - **部署方式可选。** 在本机运行桌面应用及服务端，或通过服务器 URL 和令牌连接自托管服务端；律所协作可自建团队平台。
 - **数据去向可查。** 使用云模型、远程 OCR、云转写、检索或连接器时，相应内容按配置发送到该服务；详见[数据去向](https://zaenzhang.github.io/LexOrder/docs/10-destinations)。
+- **其他助手也能用。** 在 **设置 → 外部助手** 打开开关后，本机的 WorkBuddy、DeepSeek Harness、AutoClaw、OpenClaw 等助手可以通过 MCP 使用律迹的 26 个办案工具，可限定只读和案件范围；见[连接外部助手](https://zaenzhang.github.io/LexOrder/docs/30-external-assistants)。
 - **没有订阅，没有遥测。** 默认发行关闭上游的套餐、订阅和使用统计，对应开关位于 [lexorder-flags.ts](packages/types/src/lexorder-flags.ts)。
 
 ## 三个仓库，各管一件事
@@ -116,6 +117,8 @@
       │                 │
       │                 └─ 下载数据包 ─▶ lexorder-law-data（GitHub Release，公开）
       └─ 登录与团队同步（可选）─▶ 律所自建的 lexorder-platform
+
+本机的其他助手（可选）── MCP 连接程序 ─▶ 正在运行的律迹
 ~~~
 
 模型请求直接发给你配置的提供商，不经过团队平台。各部分的关系见[律迹由哪几部分组成](https://zaenzhang.github.io/LexOrder/docs/27-architecture)。
@@ -137,6 +140,7 @@
 | 需要法规和案例数据 | [下载法律数据包](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
 | 为律所部署团队服务 | [连接自建团队平台](https://zaenzhang.github.io/LexOrder/docs/29-team-platform) · [lexorder-platform](https://github.com/zaenzhang/lexorder-platform) |
 | 想让 WorkBuddy、DeepSeek Harness 等本机助手使用律迹 | [连接外部助手](https://zaenzhang.github.io/LexOrder/docs/30-external-assistants) |
+| 想知道最近改了什么 | [近期更新](https://zaenzhang.github.io/LexOrder/docs/31-whats-new) · [Releases](https://github.com/zaenzhang/LexOrder/releases) |
 | 希望运行、构建或参与开发 | [本地开发](#本地开发) · [贡献指南](CONTRIBUTING.md) |
 
 ## 本地开发
