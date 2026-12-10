@@ -30,7 +30,8 @@ export function LawDataSection({ client }: { client: LegalworkServerClient }) {
   const pending = action.isPending || query.isPending;
   const packs = catalog?.packs ?? [];
   const locals = packs.filter(pack => pack.regionCode);
-  const main = packs.filter(pack => !pack.regionCode);
+  // Practice packs come with the installer; they are listed first so a newer release can be picked up.
+  const main = [...(catalog?.practice ?? []), ...packs.filter(pack => !pack.regionCode)];
   const suggested = locals.filter(pack => view?.suggested.includes(pack.id) && !view.installed.some(item => item.id === pack.id));
   const row = (pack: LawDataPack, local = false) => {
     const installed = view?.installed.find(item => item.id === pack.id);
@@ -56,7 +57,7 @@ export function LawDataSection({ client }: { client: LegalworkServerClient }) {
         {(!installed || installed.version !== pack.version) && <Button type="button" size="sm" disabled={pending}
           onClick={() => action.mutate({ path: `/law-data/packs/${pack.id}/install`, method: "POST" })}>
           {t(installed ? "lexorder.law_data.update" : "lexorder.law_data.install")}</Button>}
-        {installed && <Button type="button" size="sm" variant="outline" disabled={pending}
+        {installed && !installed.bundled && <Button type="button" size="sm" variant="outline" disabled={pending}
           onClick={() => action.mutate({ path: `/law-data/packs/${pack.id}`, method: "DELETE" })}>{t("common.delete")}</Button>}
         {local && pack.regionCode && <label className="flex items-center gap-2 text-xs">
           <Checkbox checked={regions.includes(pack.regionCode)} disabled={pending} onCheckedChange={checked => action.mutate({

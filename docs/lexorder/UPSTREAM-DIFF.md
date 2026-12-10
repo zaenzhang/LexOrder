@@ -318,7 +318,7 @@ GitHub compare 返回的文件数组在本次只有前 300 项，且后部统计
 
 11. **顶部菜单随界面语言（2026-12-10）。** `apps/desktop/electron/app-menu.mjs` 加中、英、德标签表和 `setLanguage`，顶层菜单按 id 查找；`apps/desktop/electron/main.mjs` 和 `packages/types/src/desktop-ipc.ts` 加 `__setApplicationMenuLanguage`；`apps/app/src/react-app/shell/app-menu.tsx` 在启动和切换语言时上报，`window-menubar.tsx` 的按钮文字改用翻译。另：`session/surface/session-surface.tsx` 把技能的标题和内容摘要传给工具菜单，`shell/route-workspaces.ts` 在显示时把内置的 Assistant、Legal Research 工作区换成当前语言的名称。
 
-12. **全国法院名录（2026-12-10）。** `apps/server/src/routes/lexorder.ts` 在短信预览解析处调用 `normalizeSmsCourt`。数据文件 `apps/server/resources/lexorder/court-code-table-2015.json` 由 `scripts/lexorder/build-court-code-table.py` 从最高人民法院 2015 年《各级法院代字表》生成，文件内记有来源地址和原件 SHA-256；`courts.json` 中人工核实的条目优先。
+12. **全国法院名录（2026-12-10）。** `apps/server/src/routes/lexorder.ts` 在短信预览解析处调用 `normalizeSmsCourt`。数据文件 `court-code-table-2015.json`（现在 zaenzhang/lexorder-law-data 的 `jurisdictions/cn-mainland/`，随办案资料包带入）由该仓库的 `scripts/build_court_code_table.py` 从最高人民法院 2015 年《各级法院代字表》生成，文件内记有来源地址和原件 SHA-256；`courts.json` 中人工核实的条目优先。
 
 12 月 10 日“从材料到日历”及同批修改触及的上游文件（待下次完整复核时并入第 3 节各表）：
 

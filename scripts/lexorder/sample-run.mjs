@@ -36,15 +36,15 @@ async function fingerprints() {
     "scripts/lexorder/sample-run.mjs", "apps/server/package.json", "packages/types/package.json",
     ...Object.values(modules).map(path => relative(repositoryRoot, fileURLToPath(new URL(path, import.meta.url))).split(sep).join("/")),
     "apps/server/src/lexorder/deadlines/cn-periods.ts",
-    "apps/server/resources/lexorder/deadlines/cn-rules.json",
-    "apps/server/resources/lexorder/calendars/cn-mainland-2025.json",
-    "apps/server/resources/lexorder/calendars/cn-mainland-2026.json",
-    "apps/server/resources/lexorder/calendars/cn-mainland-2027.json",
-    "apps/server/resources/lexorder/jurisdictions/cn-mainland/profile.toml",
-    "apps/server/resources/lexorder/jurisdictions/cn-mainland/citation.toml",
-    "apps/server/resources/lexorder/jurisdictions/cn-mainland/case-number.toml",
+    "apps/server/resources/lexorder/law-data/cn-mainland/deadlines/cn-rules.json",
+    "apps/server/resources/lexorder/law-data/cn-mainland/calendars/cn-mainland-2025.json",
+    "apps/server/resources/lexorder/law-data/cn-mainland/calendars/cn-mainland-2026.json",
+    "apps/server/resources/lexorder/law-data/cn-mainland/calendars/cn-mainland-2027.json",
+    "apps/server/resources/lexorder/law-data/cn-mainland/profile/profile.toml",
+    "apps/server/resources/lexorder/law-data/cn-mainland/profile/citation.toml",
+    "apps/server/resources/lexorder/law-data/cn-mainland/profile/case-number.toml",
   ];
-  const statutes = "apps/server/resources/lexorder/statutes";
+  const statutes = "apps/server/resources/lexorder/law-data/cn-mainland/statutes";
   /** @type {Fingerprint[]} */
   const issues = [];
   try {
