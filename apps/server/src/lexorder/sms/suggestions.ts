@@ -468,7 +468,20 @@ function movedEventEnd(start: string | null, end: string | null, newStart: strin
   return Number.isFinite(duration) && duration > 0 ? new Date(Date.parse(newStart) + duration).toISOString() : null;
 }
 
-export async function registerCourtSmsCandidate(config: ServerConfig, workspace: WorkspaceInfo, candidateId: string) {
+/** An undone automatic entry returns to the proposals; the calendar entry stays in the trash under the same identity. */
+export async function unregisterCourtSmsCandidate(workspace: Pick<Case, "path">, candidateId: string) {
+  const path = await caseInboxPath(workspace);
+  return withFileWriteLock(path, async () => {
+    const inbox = await readInbox(path);
+    const candidate = inbox.candidates.find(item => item.id === candidateId);
+    if (!candidate) throw new ApiError(404, "lexorder_sms_candidate_missing", "找不到短信候选。");
+    candidate.registeredVersion = undefined;
+    await writeJson(path, inbox);
+  });
+}
+
+export async function registerCourtSmsCandidate(config: ServerConfig, workspace: WorkspaceInfo, candidateId: string,
+  automatic?: { titleSuffix: string; reason: string }) {
   if (!await calendarVisible(config, workspace)) throw new ApiError(403, "calendar_not_shared", "此案件的日历未共享。");
   const path = await caseInboxPath(workspace);
   return withFileWriteLock(path, async () => {
@@ -498,8 +511,8 @@ export async function registerCourtSmsCandidate(config: ServerConfig, workspace:
       const origin = "来自法院短信，原文见本案“整理法院短信”。";
       const description = candidate.location ? `开庭地点 ${candidate.location}\n${origin}` : origin;
       const input = {
-        title: candidate.title.slice(0, 1000), description: description.slice(0, 20000),
-        kind: "event", start: candidate.date, timeZone: CN_DEADLINE_TIME_ZONE, source, reason: "律师从法院短信登记。",
+        title: (candidate.title + (automatic?.titleSuffix ?? "")).slice(0, 1000), description: description.slice(0, 20000),
+        kind: "event", start: candidate.date, timeZone: CN_DEADLINE_TIME_ZONE, source, reason: automatic?.reason ?? "律师从法院短信登记。",
       };
       if (!previous) store.create(workspace.id, input, undefined, undefined, candidate.id);
       else if (known && candidate.registeredVersion !== candidate.version && (previous.start !== candidate.date || previous.description !== input.description)) {

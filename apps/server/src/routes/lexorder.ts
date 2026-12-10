@@ -88,6 +88,8 @@ import { createCourtSmsMatterMatcher } from "../lexorder/sms/match.js";
 import { parseCourtSms } from "../lexorder/sms/parser.js";
 import { assignCourtSms, ingestCourtSms, listUnassignedCourtSms, readCourtSmsInbox, registerCourtSmsCandidate, reviewCourtSmsCandidate } from "../lexorder/sms/suggestions.js";
 import { readLexorderToday, readMatterFeed } from "../lexorder/watch/feed.js";
+import { addStatedHearings } from "../lexorder/pending-dates/service.js";
+import { registerPendingDateRoutes } from "../lexorder/pending-dates/routes.js";
 
 
 import { z } from "zod";
@@ -199,14 +201,14 @@ function registerP6Routes(options: RouteOptions) {
     if (input.workspaceId) caseById(workspaces, input.workspaceId);
     const result = await ingestCourtSms(config, workspaces, { ...input, account: p6Account(ctx) });
     p6Changed();
-    return result;
+    return { messages: await addStatedHearings(config, workspaces, result.messages) };
   });
   register("POST", "/sms/assign", "collaborator", async ctx => {
     const input = await body(ctx, z.strictObject({ sourceId, workspaceId }));
     const workspaces = await caseList(ctx);
     const result = await assignCourtSms(config, workspaces, caseById(workspaces, input.workspaceId), input.sourceId, p6Account(ctx));
     p6Changed();
-    return result;
+    return { messages: await addStatedHearings(config, workspaces, result.messages) };
   });
   register("POST", "/sms/register", "collaborator", async ctx => {
     const input = await body(ctx, z.strictObject({ workspaceId, candidateId: z.uuid() }));
@@ -751,6 +753,7 @@ registerCorrespondenceRoutes({
   });
   registerClaimEvidenceRoutes(options);
   registerChronologyRoutes(options);
+  registerPendingDateRoutes(options);
   registerFileSourceRoutes(options);
   registerLexorderEngineRoutes(options);
 }

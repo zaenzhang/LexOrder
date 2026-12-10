@@ -315,7 +315,8 @@ export function SmsInbox({ client, workspaceId, onAskAssistant, onOpenCalendar, 
     enabled: visible,
     retry: false,
   });
-  const refresh = () => { void queryClient.invalidateQueries({ queryKey: p6QueryKey(client) }); };
+  // A saved SMS can add a hearing to the calendar and new dates to "待入日历".
+  const refresh = () => { void queryClient.invalidateQueries({ queryKey: p6QueryKey(client) }); void queryClient.invalidateQueries({ queryKey: ["calendar"] }); };
   const parse = useMutation({
     mutationFn: (raw: string) => parseSms(client, raw, workspaceId, true),
     onSuccess: (data, submittedText) => {
@@ -330,6 +331,7 @@ export function SmsInbox({ client, workspaceId, onAskAssistant, onOpenCalendar, 
   const onAssigned = (messages: SmsMessage[]) => {
     const changed = new Map(messages.map(message => [message.sms.sourceId, message]));
     setActive(current => current.map(message => changed.get(message.sms.sourceId) ?? message));
+    void queryClient.invalidateQueries({ queryKey: ["calendar"] });
     queryClient.setQueryData<{ messages: SmsMessage[] }>(p6QueryKey(client, "sms", workspaceId ?? "all"), current =>
       current && { messages: current.messages.map(message => changed.get(message.sms.sourceId) ?? message) }
     );

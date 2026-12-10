@@ -27,6 +27,7 @@ import { ProjectMetadata } from "./project-metadata";
 import { ProjectNoteDialog } from "./project-note-dialog";
 import { ProjectTaskDialog } from "./project-task-dialog";
 import { UpcomingDeadlines } from "../calendar/upcoming-deadlines";
+import { PendingDatesPanel } from "@/lexorder/pending-dates/pending-dates-panel";
 import { ProjectRecordings } from "./project-recordings";
 import { recordingTranscriptTab } from "../recorder/recording-transcript-tabs";
 import { useRequestPanelTab } from "../session/panel/panel-tab-destination";
@@ -253,7 +254,10 @@ export function ProjectHome(props: {
 
         <div className="grid grid-cols-1 items-stretch gap-4 @min-[640px]/project-page:grid-cols-2">
           <div className="min-w-0">{props.tasksView}</div>
-          <UpcomingDeadlines onViewAll={props.onViewAllDeadlines} client={client} workspaceId={workspaceId} projectId={props.projectId} projectName={props.name} />
+          <div className="flex min-w-0 flex-col gap-4">
+            <UpcomingDeadlines onViewAll={props.onViewAllDeadlines} client={client} workspaceId={workspaceId} projectId={props.projectId} projectName={props.name} />
+            <PendingDatesPanel client={client} workspaceId={workspaceId} />
+          </div>
         </div>
 
         <MatterFeedPanel client={client} workspaceId={workspaceId} projectId={props.projectId} projectName={props.name} />
