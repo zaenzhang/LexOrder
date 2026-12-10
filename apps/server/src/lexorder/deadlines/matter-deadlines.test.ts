@@ -12,6 +12,7 @@ import { registerCalendarRoutes } from "../../routes/calendar.js";
 import { registerLexorderRoutes } from "../../routes/lexorder.js";
 import { matchRoute, type RequestContext, type Route } from "../../routes/registry.js";
 import type { ServerConfig, WorkspaceInfo } from "../../types.js";
+import { globalSkillsDir } from "../../workspace-files.js";
 import { writeLegalContext } from "../legal-context-store.js";
 import { DateCandidateSchema, type LegalJurisdiction } from "../schema.js";
 import { writeMatterFacts } from "../matter/store.js";
@@ -126,6 +127,14 @@ test("the installed procedure profile controls new deadlines while old calculati
     if (previous) Object.defineProperty(process, "resourcesPath", previous);
     else Reflect.deleteProperty(process, "resourcesPath");
   }
+});
+
+test("a matter whose forum differs from the practice region still calculates: the hidden deadline rules are shown again", async () => {
+  const f = await fixture();
+  const calculate = () => f.request("POST", `/workspace/${f.de.id}/calendar/calculate`, { skill: "de-civil-deadlines", input: deFacts });
+  await calculate();
+  await rm(join(globalSkillsDir(), "de-civil-deadlines"), { recursive: true });
+  expect(DeadlineCalculationSchema.parse((await calculate()).calculation).deadlineDay).toBe("2026-10-12");
 });
 
 test("CN desktop and Agent endpoints share the case rules, while a DE case with Chinese governing law retains German procedure", async () => {

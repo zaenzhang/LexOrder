@@ -117,6 +117,12 @@ async function showSkill(config: ServerConfig, name: string) {
   }
 }
 
+/** A matter's forum decides its deadline rules, so a deadline skill the practice region hides is shown again when a matter needs it. */
+export async function showDeadlineSkill(config: ServerConfig, name: string) {
+  if (config.readOnly || !DEADLINE_SKILLS.some(skill => skill.name === name)) return;
+  await withFileWriteLock(statePath(config), () => showSkill(config, name));
+}
+
 /** Hiding moves the folder out of the skill library; showing moves it back, edits included. */
 async function hideSkill(config: ServerConfig, name: string) {
   if (await exists(skillDir(name))) await moveDirectory(skillDir(name), hiddenSkillDir(config, name));
