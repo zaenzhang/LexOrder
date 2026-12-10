@@ -4,7 +4,7 @@ Lexorder runs an assistant against the files, models and connected services you 
 
 This manual is bundled with the app. Ask the assistant a question about Lexorder to use the `legalwork-help` skill. Start with the [screen map](screens.md) to find the right surface. The generated [screen inventory](screens.json), live UI, account access, permissions and enabled integrations establish what is available in your session.
 
-The default Lexorder distribution uses local projects and your own model providers. Third-party Eigenwelt account, subscription and managed-service instructions apply only when those features are enabled for your installation. They do not describe a Lexorder-operated subscription or support service.
+The default Lexorder distribution uses local projects and your own model providers, with no subscription. Law data comes from the open [lexorder-law-data](https://github.com/zaenzhang/lexorder-law-data) repository, and firms can self-host the open [lexorder-platform](https://github.com/zaenzhang/lexorder-platform) for accounts and team sync; see [Law data packs and the team platform](law-data-and-team-platform.md). Third-party Eigenwelt account, subscription and managed-service instructions elsewhere in this guide describe the upstream hosted service and apply only when those features are enabled for your installation.
 
 ## Find the right topic
 
@@ -12,6 +12,7 @@ The default Lexorder distribution uses local projects and your own model provide
 | --- | --- |
 | How do I use and configure my Personal Assistant? | [Personal Assistant](assistant.md) |
 | How do I get started? | [Getting started](getting-started.md) |
+| How do I download statutes and cases, or connect to my firm's own team server? | [Law data packs and the team platform](law-data-and-team-platform.md) |
 | What does each screen do, and where is it? | [Screen map](screens.md) |
 | How do folders, workspaces, chats and connected services work? | [Workspaces and chats](workspaces-chats.md) |
 | How do I manage clients, matters and the Back Office data model? | [Back Office](back-office.md) |
@@ -23,7 +24,7 @@ The default Lexorder distribution uses local projects and your own model provide
 | How do I make a Chinese evidence catalog and matching PDF bundle? | [Evidence catalog](evidence-catalog.md) |
 | 如何批量脱敏材料、统一代称并还原副本？ | [材料脱敏与还原](13-redaction.md) |
 | Where are Lexorder's mainland deadlines, drafting, citation checks, SMS and ledger tools? | [Mainland matter tools](lexorder-mainland.md) |
-| 律迹引擎如何安装、查看状态、搬机和重建？ | [律迹引擎](engine.md) |
+| 律迹引擎（可选的旧组件）如何安装、查看状态、搬机和重建？ | [律迹引擎](engine.md) |
 | How do I set an arbitration institution, use commercial or labor arbitration templates, and check rule versions? | [Arbitration guide (Chinese)](18-arbitration.md) |
 | How do I connect cloud storage or a network share? | [Connected storage](connected-storage.md) |
 | How do I create, import, edit or share a reusable workflow? | [Skills and workflows](skills-workflows.md) |

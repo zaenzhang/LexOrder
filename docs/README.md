@@ -1,6 +1,6 @@
 # LexOrder documentation
 
-中文：[在线使用手册](https://zaenzhang.github.io/LexOrder/)、[手册源码](user-guide-zh/README.md)、[按问题查阅](user-guide-zh/00-index.md)。[文档站说明](../docs-site/README.md)记录构建和发布方式。
+中文：[在线使用手册](https://zaenzhang.github.io/LexOrder/docs/)、[手册源码](user-guide-zh/README.md)、[按问题查阅](user-guide-zh/00-index.md)。[文档站说明](../docs-site/README.md)记录构建和发布方式。
 
 Start with the [user guide](user-guide/index.md) and [screen map](user-guide/screens.md) for product questions. They explain this app version's screens, controls and prerequisites. [The documentation audit](documentation-audit.md) identifies the source inspected and records coverage and validation limits.
 
