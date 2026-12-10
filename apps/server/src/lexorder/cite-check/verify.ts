@@ -4,7 +4,7 @@ import { ApiError } from "../../errors.js";
 import { jurisdictionProvider } from "../jurisdiction-provider.js";
 
 import { loadStatuteCatalog, statuteAliases, statuteNameKey, type StatuteIndexEntry, type CatalogStatute } from "../statute-catalog.js";
-import { unstatedEffectiveNote, type statuteArticle } from "../statute-schema.js";
+import { inheritedEffectiveNote, repealNote, unstatedEffectiveNote, type statuteArticle } from "../statute-schema.js";
 
 type IndexEntry = StatuteIndexEntry;
 type Statute = CatalogStatute;
@@ -57,7 +57,7 @@ function statusOnDate(entry: IndexEntry, date: string): Version["status"] {
   return entry.validity === "historical" ? "unknown" : "current";
 }
 
-/** The nine laws that Article 1260 of the Civil Code repealed on its commencement. */
+/** The nine laws that Article 1260 of the Civil Code repealed on its commencement. A fallback for data that records no end date for them. */
 const CIVIL_CODE_REPEALED = /^中华人民共和国(?:婚姻法|继承法|民法通则|收养法|担保法|合同法|物权法|侵权责任法|民法总则)$/u;
 const CIVIL_CODE_COMMENCED = "2021-01-01";
 const repealedByCivilCode = (entry: IndexEntry) => !entry.effectiveTo && CIVIL_CODE_REPEALED.test(entry.title);
@@ -87,11 +87,14 @@ function selectVersion(
   const effective = entries.filter(entry => statusOnDate(entry, asOf) === "current");
   if (effective.length === 1) return effective[0];
   if (effective.length > 1) {
+    // Texts taking effect on the same day: the latest published one is in force.
+    const [latest, next] = [...effective].sort((a, b) => b.publishedOn.localeCompare(a.publishedOn));
+    if (effective.every(entry => entry.effectiveFrom === latest.effectiveFrom) && latest.publishedOn !== next.publishedOn) return latest;
     notes.push("库内多个版本的施行区间重叠，请核对版本。");
     return;
   }
 
-  const ordered = [...entries].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom));
+  const ordered = [...entries].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom) || b.publishedOn.localeCompare(a.publishedOn));
   const previous = ordered.find(entry => entry.effectiveFrom <= asOf);
   if (previous && ordered.some(entry => entry.effectiveFrom > asOf)) {
     notes.push("库内已收录版本的施行区间未覆盖核对日期。");
@@ -444,6 +447,9 @@ export async function verifyCitation(
     }
   }
 
+  // A bundled index may leave out what its file records about the version's dates.
+  const facts = entry === selected ? version : await library.readVersion(entry);
+  const fromBasis = facts.effectiveFromBasis ?? entry.effectiveFromBasis, repealedBy = facts.repealedBy || entry.repealedBy;
   result.version = {
     id: entry.versionId,
     title: entry.title,
@@ -451,7 +457,8 @@ export async function verifyCitation(
     publisher: entry.publisher,
     publishedOn: entry.publishedOn,
     effectiveFrom: entry.effectiveFrom,
-    effectiveFromBasis: entry.effectiveFromBasis,
+    // The report records only stated and publication dates; an inherited date is explained in the notes.
+    effectiveFromBasis: fromBasis === "inherited" ? undefined : fromBasis,
     effectiveTo: entry.effectiveTo ?? (repealedByCivilCode(entry) ? CIVIL_CODE_COMMENCED : undefined),
     status: reportedStatus(entry, today),
     asOfStatus: reportedStatus(entry, asOf),
@@ -461,8 +468,10 @@ export async function verifyCitation(
     officialValidity: entry.officialValidity,
   };
   result.notes.push(...scopeNotes);
+  if (repealedBy && entry.effectiveTo) result.notes.push(`《${entry.title}》${repealNote(entry.effectiveTo, repealedBy, today)}`);
   if (repealedByCivilCode(entry)) result.notes.push(`《${entry.title}》已自2021年1月1日起废止，依据《中华人民共和国民法典》第一千二百六十条；此后发生的事实请改引《民法典》的相应条文。`);
-  if (entry.effectiveFromBasis === "publication") result.notes.push(unstatedEffectiveNote);
+  if (fromBasis === "publication") result.notes.push(unstatedEffectiveNote);
+  if (fromBasis === "inherited") result.notes.push(inheritedEffectiveNote(entry.publishedOn));
   if (unnumbered) result.articleStatus = "not_applicable";
   else if (citation.article !== undefined) result.articleStatus = article ? "found" : "article_not_found";
   return result;

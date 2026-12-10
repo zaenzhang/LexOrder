@@ -5,11 +5,13 @@ import type { ServerConfig } from "../../types.js";
 import { statuteNameKey } from "../statute-catalog.js";
 import { installedLawData } from "../law-data/packs.js";
 import { textMatch, withPack } from "../law-data/indexes.js";
+import { onLawDataChange } from "../law-data/changes.js";
 
 type Config = Pick<ServerConfig, "configPath">;
-/** `pack` is the installed cases pack (SQLite) of the law-data release. */
-type Loaded = { cases: CaseIndexEntry[]; byId: Map<string, CaseIndexEntry>; pack: string };
-const loaded = new Map<string, Promise<Loaded>>();
+/** `pack` is a cases pack (SQLite) of the law-data release; `folded` holds each case's ranked fields in search form. */
+export type CaseLibrary = { cases: CaseIndexEntry[]; byId: Map<string, CaseIndexEntry>; folded: Map<string, string[]>; pack: string };
+const loaded = new Map<string, Promise<CaseLibrary>>();
+onLawDataChange(() => loaded.clear());
 
 const digits: Record<string, number> = { 零: 0, 〇: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
 const units: Record<string, number> = { 十: 10, 百: 100, 千: 1000 };
@@ -31,14 +33,13 @@ export function articleKey(article: string): string {
 }
 
 const lawKey = (law: string) => statuteNameKey(law).replace(/[（(].*?[）)]$/u, "");
+const fold = (text: string) => text.normalize("NFKC").toLowerCase();
+/** Points a word adds when it appears in a case's title, holding, keywords or cause (the order of `CaseLibrary.folded`). */
+const fieldWeights = [3, 2, 2, 1];
 
 /** The in-memory index holds metadata and holdings only; full text stays on disk until a case is opened. */
-async function library(config: Config): Promise<Loaded | null> {
-  const [pack] = await installedLawData(config, "cases");
-  if (!pack) return null;
-  const cached = loaded.get(pack.path);
-  if (cached) return cached;
-  const loading = withPack(pack.path, db => {
+export function loadCaseLibrary(path: string): Promise<CaseLibrary> {
+  return withPack(path, db => {
     const related = new Map<string, Map<string, string[]>>();
     for (const row of db.all("select case_id, law, article from case_statutes order by rowid")) {
       const laws = related.get(String(row.case_id)) ?? new Map<string, string[]>();
@@ -56,8 +57,17 @@ async function library(config: Config): Promise<Loaded | null> {
       relatedStatutes: [...related.get(String(row.id)) ?? []].map(([law, articles]) => ({ law, articles })),
       charCount: Number(row.char_count) || undefined, file: `${String(row.id)}.json`,
     }));
-    return { cases, byId: new Map(cases.map(item => [item.id, item])), pack: pack.path };
+    const folded = new Map(cases.map(item => [item.id, [item.title, item.holding, item.keywords.join("、"), item.cause ?? ""].map(fold)]));
+    return { cases, byId: new Map(cases.map(item => [item.id, item])), folded, pack: path };
   });
+}
+
+async function library(config: Config): Promise<CaseLibrary | null> {
+  const [pack] = await installedLawData(config, "cases");
+  if (!pack) return null;
+  const cached = loaded.get(pack.path);
+  if (cached) return cached;
+  const loading = loadCaseLibrary(pack.path);
   loaded.set(pack.path, loading);
   loading.catch(() => loaded.delete(pack.path));
   return loading;
@@ -73,30 +83,57 @@ const missing = () => new ApiError(404, "lexorder_case_library_missing", "案例
 export async function searchCases(config: Config, query: z.output<typeof CaseSearchQuerySchema>): Promise<CaseSearchResult> {
   const data = await library(config);
   if (!data) throw missing();
-  const terms = (query.q ?? "").normalize("NFKC").toLowerCase().split(/\s+/u).filter(Boolean);
+  return searchCaseLibrary(data, query);
+}
+
+/**
+ * Search one loaded library; the evaluation script calls this with a pack that is not installed. Each word is looked up in the
+ * full text on its own. Cases matching more words come first, then those with the words in their title, holding, keywords or
+ * cause, then guiding cases and newer judgments. Every word must match unless `partial` is set: with two or more words, cases
+ * matching at least half of them follow the full matches, marked `partial`.
+ */
+export async function searchCaseLibrary(data: CaseLibrary, query: z.output<typeof CaseSearchQuerySchema>): Promise<CaseSearchResult> {
+  const words = [...new Set((query.q ?? "").toLowerCase().split(/\s+/u).filter(Boolean))];
   const law = query.law ? lawKey(query.law) : undefined;
   const article = query.article ? articleKey(query.article) : undefined;
-  const fullText = !terms.length ? null : await withPack(data.pack, db => {
-    const match = textMatch(terms, "case_fts", "t.id", "t.text");
-    return new Set(db.all(`select case_id from case_text t where ${match.sql}`, match.values).map(row => String(row.case_id)));
+  const needed = query.partial && words.length >= 2 ? Math.ceil(words.length / 2) : words.length;
+  // Each word is looked up on its own, words the full-text index covers (three or more characters) first; later words only
+  // among the cases that can still reach `needed`. Case numbers print brackets full-width, so a word is also tried that way.
+  const matched = new Map<string, number>();
+  if (words.length) await withPack(data.pack, db => [...words].sort((a, b) => Number(b.length >= 3) - Number(a.length >= 3))
+    .forEach((word, step) => {
+      const forms = [...new Set([word, fold(word), fold(word).replace(/\(/gu, "（").replace(/\)/gu, "）")])]
+        .map(form => textMatch([form], "case_fts", "t.id", "t.text"));
+      const left = words.length - step;
+      const viable = left < needed ? JSON.stringify([...matched].filter(([, count]) => count + left >= needed).map(([id]) => id)) : null;
+      const rows = db.all(`select case_id from case_text t where (${forms.map(form => form.sql).join(" or ")})${
+        viable ? " and t.case_id in (select value from json_each(?))" : ""}`, [...forms.flatMap(form => form.values), ...viable ? [viable] : []]);
+      for (const row of rows) matched.set(String(row.case_id), (matched.get(String(row.case_id)) ?? 0) + 1);
+    }));
+  const folded = words.map(fold);
+  const base = data.cases.flatMap(item => {
+    if ((query.subCategory && item.subCategory !== query.subCategory)
+      || (query.kind && item.kind !== query.kind)
+      || (query.court && !(item.court ?? "").includes(query.court))
+      || (query.region && !(item.region ?? "").includes(query.region))
+      || (query.year && !(item.judgeDate ?? "").startsWith(String(query.year)))
+      || (law && !item.relatedStatutes.some(statute => lawKey(statute.law).includes(law)
+        && (!article || statute.articles.some(value => articleKey(value) === article))))) return [];
+    const count = matched.get(item.id) ?? 0;
+    if (count < needed) return [];
+    const fields = data.folded.get(item.id) ?? [];
+    const points = folded.reduce((total, word) => total + fields.reduce((sum, field, index) => field.includes(word) ? sum + fieldWeights[index] : sum, 0), 0);
+    return [{ item, count, points }];
   });
-  const base = data.cases.filter(item =>
-    (!query.subCategory || item.subCategory === query.subCategory)
-    && (!query.kind || item.kind === query.kind)
-    && (!query.court || (item.court ?? "").includes(query.court))
-    && (!query.region || (item.region ?? "").includes(query.region))
-    && (!query.year || (item.judgeDate ?? "").startsWith(String(query.year)))
-    && (!law || item.relatedStatutes.some(statute => lawKey(statute.law).includes(law)
-      && (!article || statute.articles.some(value => articleKey(value) === article))))
-    && (!fullText || fullText.has(item.id)));
   const counts = new Map<string, number>();
-  for (const item of base) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
-  const matches = query.category ? base.filter(item => item.category === query.category) : base;
-  // Guiding cases first, then the most recent judgments.
-  matches.sort((a, b) => Number(b.isGuiding) - Number(a.isGuiding) || (b.judgeDate ?? "").localeCompare(a.judgeDate ?? ""));
+  for (const { item } of base) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+  const matches = query.category ? base.filter(({ item }) => item.category === query.category) : base;
+  matches.sort((a, b) => b.count - a.count || b.points - a.points || Number(b.item.isGuiding) - Number(a.item.isGuiding)
+    || (b.item.judgeDate ?? "").localeCompare(a.item.judgeDate ?? ""));
   return {
     total: matches.length, offset: query.offset,
-    items: matches.slice(query.offset, query.offset + query.limit).map(summary),
+    items: matches.slice(query.offset, query.offset + query.limit)
+      .map(({ item, count }) => count < words.length ? { ...summary(item), partial: true } : summary(item)),
     facets: { categories: [...counts].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count) },
   };
 }

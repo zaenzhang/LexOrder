@@ -206,3 +206,44 @@ test("general statute lookup preserves bundled draft, consolidation and paragrap
   expect(result.article.text).toContain(laborQuote);
   expect(result.article.text).not.toContain(repealedQuote);
 });
+
+test("texts taking effect on the same day resolve to the latest published one; equal publication dates stay ambiguous", async () => {
+  const earlier = version([article({ text: "第三十二条旧文。" })], { id: "fixture-earlier", versionId: "fixture-earlier-version", publishedOn: "2025-07-01" });
+  const later = version([article({ text: "第三十二条新文。" })], { id: "fixture-later", versionId: "fixture-later-version", publishedOn: "2025-08-01" });
+  const result = await verifyCitation(citation({ paragraph: undefined, quote: "新文" }), await fixtureLibrary([earlier, later]), asOf);
+  expect(result.version?.id).toBe(later.versionId);
+  expect(result.quote.status).toBe("matches");
+  expect(result.notes.join("\n")).not.toContain("重叠");
+
+  const twin = version([article()], { id: "fixture-twin", versionId: "fixture-twin-version", publishedOn: "2025-08-01" });
+  const ambiguous = await verifyCitation(citation(), await fixtureLibrary([later, twin]), asOf);
+  expect(ambiguous.version).toBeUndefined();
+  expect(ambiguous.notes).toContain("库内多个版本的施行区间重叠，请核对版本。");
+});
+
+test("a repealed version names its repeal; an inherited date is explained and not reported as stated", async () => {
+  const repealed = version([article()], {
+    title: "虚构旧星港法", shortName: "虚构旧星港法", citationTitle: "《虚构旧星港法》", effectiveFrom: "2001-01-01", effectiveTo: "2021-01-01",
+    effectiveToBasis: "repeal", repealedBy: "《虚构星港法》第九十九条", validity: "historical",
+  });
+  const result = await verifyCitation(citation({ law: "虚构旧星港法", quote: undefined }), await fixtureLibrary([repealed]), "2020-06-01", asOf);
+  expect(result.version).toMatchObject({ effectiveTo: "2021-01-01", asOfStatus: "current", status: "historical" });
+  expect(result.notes).toContain("《虚构旧星港法》已于 2021-01-01 废止（《虚构星港法》第九十九条）。");
+
+  const inherited = version([article()], { title: "虚构港务条例", shortName: "虚构港务条例", citationTitle: "《虚构港务条例》",
+    publishedOn: "2017-11-04", effectiveFrom: "1999-01-01", effectiveFromBasis: "inherited" });
+  const later = await verifyCitation(citation({ law: "虚构港务条例", quote: undefined }), await fixtureLibrary([inherited]), asOf);
+  expect(later.version?.effectiveFromBasis).toBeUndefined();
+  expect(later.notes).toContain("此为 2017-11-04 公布的文本，施行日期沿用原法，更早时点的条文可能不同。");
+});
+
+test("the Civil Code fallback applies only to a repealed law without a recorded end date", async () => {
+  const contract = (overrides: Partial<Statute>) => version([article()], { title: "中华人民共和国合同法", shortName: "合同法",
+    citationTitle: "《中华人民共和国合同法》", publishedOn: "1999-03-15", effectiveFrom: "1999-10-01", ...overrides });
+  const fallback = await verifyCitation(citation({ law: "合同法", quote: undefined }), await fixtureLibrary([contract({})]), asOf);
+  expect(fallback.notes.join("\n")).toContain("依据《中华人民共和国民法典》第一千二百六十条");
+  const recorded = await verifyCitation(citation({ law: "合同法", quote: undefined }), await fixtureLibrary([contract({
+    effectiveTo: "2021-01-01", repealedBy: "《中华人民共和国民法典》第一千二百六十条", validity: "historical" })]), asOf);
+  expect(recorded.notes).toContain("《中华人民共和国合同法》已于 2021-01-01 废止（《中华人民共和国民法典》第一千二百六十条）。");
+  expect(recorded.notes.join("\n")).not.toContain("此后发生的事实");
+});

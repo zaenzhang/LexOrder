@@ -16,7 +16,11 @@ import { StatuteSourceBadge } from "./statute-source-badge";
 type Hit = { statuteId: string; title: string; label: string | null; text: string };
 type Summary = { id: string; title: string; level?: string; region?: string; publishedOn: string;
   officialValidity?: "有效" | "已修改" | "已废止" | "尚未生效"; status: "current" | "historical" | "not_yet_effective" };
-type StatuteText = { statute: Summary & { citationTitle: string; effectiveFromBasis?: "stated" | "publication" };
+/** When a version applies: `started` and `ended` are as of today; `basis` says in plain words where the dates come from. */
+type Period = { from: string; fromBasis: "stated" | "publication" | "inherited"; started: boolean; basis?: string;
+  to?: string; ending?: "replaced" | "repealed" | "ended"; ended?: boolean; repealedBy?: string };
+type Version = { id: string; publishedOn: string; effectiveFrom: string; status: Summary["status"]; selected: boolean };
+type StatuteText = { statute: Summary & { citationTitle: string; period: Period }; versions: Version[];
   sourceKind: "bundled" | "community" | "verified"; notes: string[]; articles: { label: string; text: string; headings?: string[] }[]; paragraphs: string[] };
 type Found = { kind: "article"; result: StatuteResult } | { kind: "hits"; statutes: { total: number; items: Summary[] }; items: Hit[] };
 type Reading = { id: string; label?: string | null };
@@ -63,6 +67,24 @@ function statuteMeta(statute: Summary) {
     t("lexorder.statute_search.published", { date: statute.publishedOn })].filter(Boolean).join(" · ");
 }
 
+/** One line such as "2018-10-26 施行 · 2024-07-01 起被新版本替代". */
+function periodText(period: Period) {
+  const key = (name: string) => `lexorder.statute_search.period.${name}`;
+  const start = period.fromBasis === "publication" ? t(key("published_only"))
+    : t(key(!period.started ? "starts" : period.fromBasis === "inherited" ? "inherited" : "from"), { date: period.from });
+  if (!period.to || !period.ending) return start;
+  const by = period.repealedBy ? t(key("by"), { by: period.repealedBy }) : "";
+  return `${start} · ${t(key(period.ended ? period.ending : `${period.ending}_upcoming`), { date: period.to })}${by}`;
+}
+
+/** Versions are told apart by publication date, and by commencement where two share one. */
+function versionLabel(version: Version, versions: Version[]) {
+  const shared = versions.some(other => other !== version && other.publishedOn === version.publishedOn);
+  return [t("lexorder.statute_search.published", { date: version.publishedOn }),
+    shared && t("lexorder.statute_search.period.from", { date: version.effectiveFrom }),
+    t(`lexorder.statute_search.status.${version.status}`)].filter(Boolean).join(" · ");
+}
+
 function ReadButton({ onClick }: { onClick: () => void }) {
   return <Button type="button" variant="outline" size="xs" onClick={onClick}>{t("lexorder.statute_search.read_whole")}</Button>;
 }
@@ -101,7 +123,7 @@ export function StatuteSearchDialog({ client }: { client: LegalworkServerClient 
         </Select>}
         <Button type="submit" disabled={!draft.trim() || found.isFetching}>{t("lexorder.statute_search.submit")}</Button>
       </form>
-      {reading ? <StatuteReader key={reading.id} client={client} reading={reading} onBack={() => setReading(null)} />
+      {reading ? <StatuteReader key={reading.id} client={client} reading={reading} onBack={() => setReading(null)} onOpen={setReading} />
         : <div className="min-h-0 flex-1 space-y-3 overflow-y-auto text-sm">
         {query !== "" && found.isPending && <p role="status">{t("common.loading")}</p>}
         {found.isError && <p role="alert" className="text-destructive">{found.error.message}</p>}
@@ -144,8 +166,10 @@ export function StatuteSearchDialog({ client }: { client: LegalworkServerClient 
   </Dialog>;
 }
 
-/** A whole statute with its contents, the opened article highlighted and a citation to copy. */
-function StatuteReader({ client, reading, onBack }: { client: LegalworkServerClient; reading: Reading; onBack: () => void }) {
+/** A whole statute with its period, its other versions, its contents, the opened article highlighted and a citation to copy. */
+function StatuteReader({ client, reading, onBack, onOpen }: {
+  client: LegalworkServerClient; reading: Reading; onBack: () => void; onOpen: (reading: Reading) => void;
+}) {
   const read = useQuery({ queryKey: ["lexorder-statute-read", client.baseUrl, reading.id],
     queryFn: ({ signal }) => client.lexorder<StatuteText>("/statutes/read?" + new URLSearchParams({ id: reading.id }), { signal }) });
   const [selected, setSelected] = useState(reading.label ?? null);
@@ -182,10 +206,23 @@ function StatuteReader({ client, reading, onBack }: { client: LegalworkServerCli
       {data && <>
         <h4 className="font-medium">{data.statute.citationTitle}</h4>
         <p className="text-xs text-muted-foreground">{statuteMeta(data.statute)}</p>
+        <p className="text-xs text-muted-foreground" title={data.statute.period.basis}>{periodText(data.statute.period)}</p>
         <div className="flex flex-wrap items-center gap-2">
-          <StatuteSourceBadge kind={data.sourceKind} effectiveFromBasis={data.statute.effectiveFromBasis} officialValidity={data.statute.officialValidity} />
+          {/* The period line already says when only a publication date is known. */}
+          <StatuteSourceBadge kind={data.sourceKind} officialValidity={data.statute.officialValidity} />
           <Button type="button" variant="outline" size="xs" onClick={() => void copy(data.statute.citationTitle + (selected ?? ""))}>
             {t("lexorder.statute_search.copy_citation")}</Button>
+          {data.versions.length > 1 && <span className="flex items-center gap-1 text-xs text-muted-foreground">
+            {t("lexorder.statute_search.versions", { count: data.versions.length })}
+            <Select value={data.versions.find(version => version.selected)?.id ?? null}
+              items={data.versions.map(version => ({ value: version.id, label: versionLabel(version, data.versions) }))}
+              onValueChange={value => { if (typeof value === "string") onOpen({ id: value, label: selected }); }}>
+              <SelectTrigger size="sm" aria-label={t("lexorder.statute_search.versions", { count: data.versions.length })} className="text-xs">
+                <SelectValue /></SelectTrigger>
+              <SelectContent>{data.versions.map(version => <SelectItem key={version.id} value={version.id}>
+                {versionLabel(version, data.versions)}</SelectItem>)}</SelectContent>
+            </Select>
+          </span>}
         </div>
         {data.notes.map((note, index) => <p key={index} className="text-xs text-muted-foreground">{note}</p>)}
       </>}

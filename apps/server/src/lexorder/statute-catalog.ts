@@ -20,6 +20,9 @@ export function statuteNameKey(title: string): string {
   return title.normalize("NFKC").replace(/[\s《》〈〉]/gu, "").replace(/^中华人民共和国/u, "");
 }
 
+/** Versions of one statute share a name and a region; a national statute has no region. */
+export const statuteVersionKey = (entry: { title: string; region?: string }) => `${statuteNameKey(entry.title)}\0${entry.region ?? ""}`;
+
 /** Bundled directories come first, so an identical law/publication keeps its bundled text. A root may also be an installed .sqlite pack. */
 export async function loadStatuteCatalog(directories: readonly string[]) {
   const entries: StatuteIndexEntry[] = [];
@@ -35,16 +38,17 @@ export async function loadStatuteCatalog(directories: readonly string[]) {
         throw new ApiError(500, "lexorder_statute_index", "法规索引含有重复版本或无效施行区间。");
       }
       ids.add(entry.id);
-      const key = `${statuteNameKey(entry.title)}\0${entry.publishedOn}`;
+      const key = `${statuteVersionKey(entry)}\0${entry.publishedOn}`;
       if (seen.has(key) && seen.get(key) !== directory) continue;
       seen.set(key, directory);
       entries.push(entry);
       locations.set(entry, directory);
     }
   }
+  // Versions without a recorded end date end where the next version of the same statute begins.
   const byTitle = new Map<string, StatuteIndexEntry[]>();
   for (const entry of entries) {
-    const key = statuteNameKey(entry.title);
+    const key = statuteVersionKey(entry);
     const versions = byTitle.get(key) ?? [];
     versions.push(entry);
     byTitle.set(key, versions);

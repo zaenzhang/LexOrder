@@ -206,6 +206,11 @@
       "source": "apps/app/src/lexorder/law-data-section.tsx"
     },
     {
+      "id": "lexorder-law-data-notice",
+      "guide": "law-data-and-team-platform.md",
+      "source": "apps/app/src/react-app/domains/session/sidebar/sidebar-law-data-badge.tsx"
+    },
+    {
       "id": "lexorder-common-region",
       "guide": "lexorder-mainland.md",
       "source": "apps/app/src/lexorder/default-legal-context-section.tsx"
