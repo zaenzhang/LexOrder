@@ -7,14 +7,14 @@
 <h1 align="center">An open-source AI workspace for legal work</h1>
 
 <p align="center">
-  <strong>Turn case materials into work you can review.</strong><br>
-  Local first · Your models · Many jurisdictions · Plugins &amp; MCP · Works inside WorkBuddy and other assistants
+  <strong>Desktop software for lawyers: organise materials, build timelines, check citations, compute deadlines.</strong><br>
+  Data stays on your computer · Bring your own model · Multiple jurisdictions · Plugs into the AI tools you use
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-173C47?style=flat-square&labelColor=263238" alt="MIT License"></a>
   <a href="https://github.com/zaenzhang/LexOrder/actions/workflows/docs-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/zaenzhang/LexOrder/docs-pages.yml?branch=main&style=flat-square&label=docs&labelColor=263238" alt="Documentation deployment status"></a>
-  <a href="#install-with-one-prompt"><img src="https://img.shields.io/badge/status-developer_preview-BA894A?style=flat-square&labelColor=263238" alt="Developer preview"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/status-developer_preview-BA894A?style=flat-square&labelColor=263238" alt="Developer preview"></a>
   <a href="docs/user-guide/skills-workflows.md"><img src="https://img.shields.io/badge/extend-skills_%2B_MCP-497E78?style=flat-square&labelColor=263238" alt="Skills and MCP extensions"></a>
 </p>
 
@@ -31,11 +31,11 @@
 
 ---
 
-**LexOrder** is an open-source desktop workspace for legal work. Keep a matter's files, evidence, documents and deadlines in one project, process them with the models you choose, and check every result against the source. Built on [LegalWork](https://github.com/eigenweltlabs/legalwork) and OpenCode.
+**LexOrder** is open-source desktop software for lawyers. Each matter is a folder holding its files, evidence, documents and deadlines. You bring the model. Every result shows where it came from, so you can click back to the source and check it. Built on [LegalWork](https://github.com/eigenweltlabs/legalwork) and OpenCode.
 
-## Install with one prompt
+## Install
 
-Copy this to any agent that can act on your computer (Codex, Claude Code, Cursor, WorkBuddy, OpenClaw, …). It works out your system, downloads the installer from Releases, starts LexOrder and connects to it if you want:
+The easiest way: send this to the AI assistant on your computer (Codex, Claude Code, Cursor, WorkBuddy or OpenClaw all work) and let it download, install and start LexOrder for you.
 
 ~~~text
 Please install and start the LexOrder desktop app for me. LexOrder is an open-source legal workspace; nothing needs to be compiled:
@@ -46,7 +46,7 @@ Please install and start the LexOrder desktop app for me. LexOrder is an open-so
 5. If you support MCP, ask me whether to connect LexOrder to you. If yes, ask me to open the external assistants page in LexOrder's Settings, turn on the switch that lets other assistants on this computer use LexOrder, press the copy-configuration button and send you the result; add it unchanged to your own MCP configuration (name it lexorder, keep every path), reload, and call lexorder_cases to confirm you can see my cases. If Settings has no external assistants page, this version does not include it yet; just tell me.
 ~~~
 
-Doing it by hand takes three steps:
+Or do it yourself in three steps:
 
 | ① Download | ② Connect a model | ③ Get the law data |
 | :---: | :---: | :---: |
@@ -62,18 +62,18 @@ LexOrder is a developer preview. See [distribution and signing status](docs/lexo
 
 </details>
 
-## Not tied to one model, tool or workspace
+## Swap the model, plugins, jurisdiction or platform
 
-You choose the model, the extensions, the jurisdictions of each matter and the platform you work in. LexOrder can live inside mainstream platforms you already use, in China and abroad, such as WorkBuddy, DeepSeek Harness, Claude Code and Codex, so you never have to switch workspaces for it.
+Pick the model provider, the plugins, the jurisdiction for each matter and the tool you work in. If you already use WorkBuddy, DeepSeek Harness, Claude Code or Codex, stay there and connect LexOrder to it.
 
-| Many interfaces | Many extensions | Many jurisdictions | Many platforms |
+| Model providers | Plugins | Jurisdictions | Platforms |
 | :---: | :---: | :---: | :---: |
 | DeepSeek, Bailian, Zhipu, Moonshot, Volcano Ark, Qianfan, Hunyuan, SiliconFlow<br>ChatGPT sign-in, Azure, Google Vertex<br>Any OpenAI-compatible endpoint<br>Local models such as Ollama | Skills · workflows · plugins · MCP connectors<br>Import ChatGPT and Claude plugins<br>Import from GitHub, a folder or a ZIP | Forum, governing laws and comparative laws per matter<br>Full rules and data for mainland China<br>Presets for DE, UK, EU, FR, JP, SG, US, AT and more<br>(coverage differs; Hong Kong is a placeholder) | WorkBuddy, DeepSeek Harness, AutoClaw, OpenClaw<br>Claude Code, Codex, Cursor<br>WPS and Word add-ins<br>Feishu, DingTalk, WeCom |
 | [Models](docs/user-guide/models-fusion.md) | [Skills and workflows](docs/user-guide/skills-workflows.md) · [Integrations](docs/user-guide/integrations.md) | [Jurisdictions (Chinese)](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync) | [External assistants](docs/user-guide/external-assistants.md) |
 
-## Lives inside the assistant you already use
+## Connect it to the AI assistant you use
 
-No need to move to a new workspace. WorkBuddy, DeepSeek Harness, AutoClaw, OpenClaw, Claude Code, Codex, Cursor and other assistants call 26 LexOrder case tools over MCP.
+From WorkBuddy, DeepSeek Harness, AutoClaw, OpenClaw, Claude Code, Codex or Cursor you can ask LexOrder to look up statutes, compute deadlines and read case files. It offers 26 tools over MCP.
 
 ```mermaid
 flowchart LR
@@ -205,7 +205,7 @@ If a call answers "请先打开律迹，并在 设置 → 外部助手 中打开
 
 </details>
 
-**③ Use it**:
+**③ Then just ask**:
 
 ~~~text
 Use LexOrder to show Article 577 of the Civil Code with its version.
@@ -215,7 +215,7 @@ Hand "build the fact timeline for this case" to LexOrder's built-in assistant an
 
 Requires a version after 0.1.0-trial.5. See [External assistants](docs/user-guide/external-assistants.md) for access levels, case scope and where data goes.
 
-## What it does
+## Features
 
 <p align="center">
   <strong>Case files</strong> → <strong>Evidence</strong> → <strong>Review &amp; draft</strong> → <strong>Citation checks</strong> → <strong>Deadlines &amp; records</strong>
@@ -255,9 +255,9 @@ flowchart LR
 | Desktop app and local server | Open law data | Open team backend, Docker Compose |
 | Always | One click in Settings | Self-host for a firm |
 
-No subscription, no telemetry. Model requests go straight to the providers you configure. See [law data and the team platform](docs/user-guide/law-data-and-team-platform.md).
+No subscription fee and no usage tracking. Model requests go from your computer straight to the providers you configure. See [law data and the team platform](docs/user-guide/law-data-and-team-platform.md).
 
-## Where next
+## Documentation
 
 | First time | Find a feature | What changed | Contribute |
 | :---: | :---: | :---: | :---: |
@@ -265,13 +265,13 @@ No subscription, no telemetry. Model requests go straight to the providers you c
 
 Check generated documents, deadline candidates and citation results against the source materials.
 
-## Questions about deploying or using it
+## Contact
 
-Email me at [zaenzhang@outlook.com](mailto:zaenzhang@outlook.com) or open an [issue](https://github.com/zaenzhang/LexOrder/issues).
+For questions about deploying or using LexOrder, email [zaenzhang@outlook.com](mailto:zaenzhang@outlook.com) or open an [issue](https://github.com/zaenzhang/LexOrder/issues).
 
-## Build LexOrder with us
+## Contributing
 
-Contributions to workflows, documentation, jurisdiction resources, and bug fixes are welcome.
+Bug reports, fixes, documentation and jurisdiction data are all welcome.
 
 - Open an [issue](https://github.com/zaenzhang/LexOrder/issues) with your use case, version, and reproducible steps.
 - Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md), then send a focused pull request to `main`.
