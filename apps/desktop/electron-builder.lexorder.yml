@@ -36,6 +36,10 @@ extraResources:
     to: lexorder-mail-mcp
     filter:
       - "*.mjs"
+  - from: ../../packages/lexorder-connect/dist
+    to: lexorder-connect
+    filter:
+      - "*.mjs"
 mac:
   identity: null
   extendInfo:
