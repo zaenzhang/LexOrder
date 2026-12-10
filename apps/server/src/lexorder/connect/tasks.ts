@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import type { ConnectSettings } from "@legalwork/types/lexorder-connect";
 import { announceSyncChange } from "../../app-sync-events.js";
 import { readDelegationResult } from "../../assistant-delegation-result.js";
 import { createAssistantEngineClient } from "../../assistant-engine.js";
@@ -50,7 +49,7 @@ export function createConnectTasks(config: ServerConfig) {
 
   return {
     async start(
-      workspace: WorkspaceInfo, input: { prompt: string; title?: string }, settings: ConnectSettings,
+      workspace: WorkspaceInfo, input: { prompt: string; title?: string },
       visible: (workspaceId: string) => WorkspaceInfo | undefined,
     ): Promise<ConnectResult> {
       if (config.readOnly || config.projectStorageMigrating || config.managedEngineStarting)
@@ -84,9 +83,9 @@ export function createConnectTasks(config: ServerConfig) {
         scope: "collaborator", scheduledProjects: [workspace.id],
       }));
       const taskId = randomUUID();
+      // No model is named: the chat runs on the app's default model, like a new chat there.
       const action = dispatchQueueAction({
         kind: "prompt", id: "msg_connect_" + taskId.replaceAll("-", ""), agent: CONNECT_TASK_AGENT,
-        ...(settings.taskModel ? { model: { providerID: settings.taskModel.providerID, id: settings.taskModel.modelID } } : {}),
         text: "[外部助手交办]\n\n" + input.prompt,
         metadata: { lexorderConnectTask: { taskId, workspaceId: workspace.id } },
       });
