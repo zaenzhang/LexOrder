@@ -27,10 +27,11 @@ export function ProviderIcon(props: ProviderIconProps) {
   const isEigenwelt = hasProviderFamily("eigenwelt");
 
   const fallbackLetters = (() => {
-    if (normalizedId === "openrouter") return "OR";
-    if (normalizedId === "deepseek") return "DS";
-    if (normalizedId === "google") return "GO";
-    if (normalizedId.length >= 2) return normalizedId.substring(0, 2).toUpperCase();
+    const id = normalizedId.replace(/^lexorder-/, "").replace(/^[^a-z0-9]+/, "");
+    if (id === "openrouter") return "OR";
+    if (id === "deepseek") return "DS";
+    if (id === "google") return "GO";
+    if (id.length >= 2) return id.substring(0, 2).toUpperCase();
     return "AI";
   })();
 

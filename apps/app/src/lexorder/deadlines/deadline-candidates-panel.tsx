@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Calculator, ChevronRight, RefreshCw, Trash2 } from "lucide-react";
+import { ChevronRight, RefreshCw, Trash2 } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import type { DateCandidate, DeadlineStep, RegisteredDeadline } from "@legalwork/types/lexorder-dates";
 import type { LegalContextView } from "@legalwork/types/lexorder-legal-context";
@@ -217,9 +217,6 @@ export function DeadlineCandidatesPanel({ client, workspaceId, active, onOpenSms
     <Surface className="overflow-hidden border-border/60 shadow-none">
       <SectionHeading className="items-center border-b border-border/50 px-4 py-3" title={t("lexorder.deadline.title")} action={
         <div className="flex items-center gap-2">
-          <Button type="button" variant="outline" size="sm" aria-expanded={manualOpen} aria-controls={manualId} onClick={() => setManualOpen(open => !open)}>
-            <Calculator aria-hidden />{t("lexorder.deadline.manual_calculate")}
-          </Button>
           <Button type="button" variant="ghost" size="icon-sm" disabled={query.isFetching}
             onClick={() => { void query.refetch(); }} aria-label={t("common.refresh")} title={t("common.refresh")}>
             <RefreshCw aria-hidden />

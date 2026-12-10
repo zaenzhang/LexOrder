@@ -173,7 +173,7 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
       {tool === "evidence" && <EvidenceWorkspaceContent client={client} workspaceId={workspaceId} active={active} onOpenFile={openFile}
         convertOffice={window.__LEGALWORK_ELECTRON__?.invokeDesktop ? desktopBridge.lexorderOfficeToPdf : undefined} />}
       {tool === "redaction" && <RedactionWorkspaceContent client={client} workspaceId={workspaceId} sessionId={action.scope.sessionId} active={active} onOpenFile={openFile} />}
-      {tool === "draft" && <DraftingPanel client={client} workspaceId={workspaceId} active={active} onOpenFile={openFile} onCancel={() => finishCaseTool(navigate)}
+      {tool === "draft" && <DraftingPanel client={client} workspaceId={workspaceId} active={active} onOpenFile={openFile}
         onGenerated={result => {
           updateCaseToolEntry(action.id, current => ({ ...current, scope: { ...current.scope, document: { path: result.relativePath, expectedSha256: result.sha256 } } }));
           const current = currentAction();

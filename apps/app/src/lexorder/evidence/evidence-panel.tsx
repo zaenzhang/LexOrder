@@ -244,8 +244,8 @@ function EvidenceEditor({ client, workspaceId, onOpenFile, convertOffice, view, 
     <div role="tabpanel" id={sectionId + "-catalog"} aria-labelledby={sectionId + "-catalog-tab"} hidden={section !== "catalog"}>
     <form ref={form} className="space-y-5" aria-busy={busy} onSubmit={event => { event.preventDefault(); void save(); }}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">{t("lexorder.evidence.saved_revision", { revision: state.savedList.revision })}
-          {dirty ? ` · ${t("lexorder.evidence.unsaved")}` : ""}</p>
+        <p className="text-xs text-muted-foreground">{[state.savedList.revision > 0 && t("lexorder.evidence.saved_revision", { revision: state.savedList.revision }),
+          dirty && t("lexorder.evidence.unsaved")].filter(Boolean).join(" · ")}</p>
         <div className="flex flex-wrap items-center gap-1">
           <OfficeConvertButton client={client} workspaceId={workspaceId} onOpenFile={onOpenFile} convertOffice={convertOffice} active={active && section === "catalog"} />
           <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => {

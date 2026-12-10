@@ -10,7 +10,7 @@ const fileSizeFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigi
 
 export function formatFileSize(bytes: number) {
   if (Math.abs(bytes) < 1024) {
-    return `${bytes} ${bytes === 1 ? "byte" : "bytes"}`;
+    return `${bytes} B`;
   }
 
   let value = bytes / 1024;

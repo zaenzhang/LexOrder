@@ -53,7 +53,12 @@ export async function calculateMatterSkillDeadline(workspace: DeadlineMatter, sk
     assertDeadlineMatterApplies(snapshot, skill.jurisdiction);
     assertDeadlineProcedure(snapshot);
     await requireSelectedDeadlineSkill(snapshot.forum, skill.name);
-    const result = await calculateWithSkill(workspace, skillName, input);
+    const result = await calculateWithSkill(workspace, skillName, input).catch((error: unknown) => {
+      // Content of other regions is hidden by the usual practice region; say where to show it again.
+      if (error instanceof ApiError && error.code === "deadline_skill_missing")
+        throw new ApiError(422, error.code, "本案法院地的期限规则当前未显示。请在设置的“常用办案地区”中显示该地区的内容后再计算。");
+      throw error;
+    });
     return store.recordCalculation(workspace.id, { ...result, matterSnapshot: snapshot }, result.codeHash);
   });
 }
