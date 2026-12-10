@@ -31,6 +31,10 @@ Windows x64 使用 `node scripts/lexorder/package-trial.mjs --version 0.1.0-tria
 
 该轮完成 LW-3T-R1 的 1 阻塞 / 4 应修，以及 R2 的 3 应改 / 1 建议；接入 P2、P4、P5、P5C、P6。完整范围、逐项审查状态和该版产物身份保留在 [VERIFICATION.md](VERIFICATION.md)，后续出包不重写这份历史记录。当时 main 已 fetch 并无冲突地合入五个云端提交，保留待提交合并和本地修改，未 commit、push、运行测试、上传或外发。后续本地行为验证以验收账本为准。
 
+## 发布说明
+
+GitHub Release 的描述面向使用者，写法和各版本的正文见 [release-notes/](release-notes/README.md)。
+
 ## 交付内容与手工核对
 
 交付目录包含安装器、first-trial-guide.md、VERSION.json、SHA256SUMS.txt 和固定文件清单的 trial-case；给张的源码及执行记录位于同级 source-review。安装器未签名，自动更新源为空。保持首轮五份材料原顺序，只编辑名称/证明目的，保存并重开后导出；第二轮把来源文件 05-交付现场示意（合成）.png 移至第二位，再核对 1–2、3、4–6、7、8。其他添加/移除/排序练习放在两轮之后。

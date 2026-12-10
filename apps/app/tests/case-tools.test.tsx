@@ -154,7 +154,7 @@ test("real suggestion cards retain general prompts and share six tools with the 
   await act(async () => general.click());
   expect(prompts).toHaveLength(1);
   await act(async () => root.render(<CaseToolCards context={{ projectId: "case-a" }} directory />));
-  expect([...host.querySelectorAll(".case-tool-grid")].map(grid => grid.children.length)).toEqual([3, 3, 1]);
+  expect([...host.querySelectorAll(".case-tool-grid")].map(grid => grid.children.length)).toEqual([3, 3, 2]);
   expect(projectViewFromPath(workspaceViewRoute("case-a", "tools"))).toBe("tools");
 });
 
@@ -168,7 +168,7 @@ for (const [locale, heading, title] of [
   cleanups.push(async () => { await act(async () => root.unmount()); host.remove(); setLocale(previous); });
   await act(async () => root.render(<CaseToolCards context={{ projectId: "synthetic-matter" }} directory />));
   expect(host.textContent).toContain(heading);
-  expect([...host.querySelectorAll(".case-tool-grid")].map(grid => grid.children.length)).toEqual([3, 3, 1]);
+  expect([...host.querySelectorAll(".case-tool-grid")].map(grid => grid.children.length)).toEqual([3, 3, 2]);
   const button = [...host.querySelectorAll<HTMLButtonElement>("button")].find(item => item.textContent?.includes(title));
   if (!button) throw new Error("Missing localized evidence action");
   await act(async () => button.click());

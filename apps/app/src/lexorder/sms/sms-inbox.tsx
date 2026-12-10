@@ -17,6 +17,7 @@ import { formatP6Date, P6Error, P6Loading, P6Notes, p6QueryKey, P6SourceLink, P6
 import { ConfirmModal } from "@/react-app/design-system/modals/confirm-modal";
 import { assignSms, getSmsInbox, parseSms, registerSms, reviewSms, unassignSms, type ParsedCourtSms, type SmsCandidate, type SmsMessage } from "./client";
 import { ServiceRecordsPanel } from "./service-records-panel";
+import { useManualDeadlineRequest } from "../case-tools";
 
 type RequestAssistant = (input: { sourceId: string; rawText: string; workspaceId: string }) => void;
 type OpenCalendar = (input: { workspaceId: string; itemId: string; day: string; smsId: string; candidateId: string }) => void;
@@ -429,6 +430,15 @@ export function SmsWorkspaceContent({ client, workspaceId, onAskAssistant, onOpe
   const [visited, setVisited] = useState<string[]>(["sms"]);
   const [manualRequest, setManualRequest] = useState(0);
   useEffect(() => { if (initialSmsId || initialCandidateId) setTab("sms"); }, [initialSmsId, initialCandidateId]);
+  const openCalculator = () => {
+    setTab("deadlines"); setVisited(current => current.includes("deadlines") ? current : [...current, "deadlines"]);
+    setManualRequest(count => count + 1);
+  };
+  const calculatorRequested = useManualDeadlineRequest(state => state.pending);
+  useEffect(() => {
+    if (!calculatorRequested || !active || !children) return;
+    useManualDeadlineRequest.setState({ pending: false }); openCalculator();
+  }, [calculatorRequested, active]);
   return <section aria-label={p6Text("lexorder.p6.sms.title")} className="min-w-0 space-y-4">
     <Tabs value={tab} onValueChange={value => {
       if (typeof value !== "string") return;
@@ -440,10 +450,7 @@ export function SmsWorkspaceContent({ client, workspaceId, onAskAssistant, onOpe
           {showServiceRecords && workspaceId && <TabsTrigger value="service">{t("lexorder.sms.tab_services")}</TabsTrigger>}
           {children && <TabsTrigger value="deadlines">{t("lexorder.sms.tab_deadlines")}</TabsTrigger>}
         </TabsList>
-        {children && <Button type="button" variant="outline" size="sm" onClick={() => {
-          setTab("deadlines"); setVisited(current => current.includes("deadlines") ? current : [...current, "deadlines"]);
-          setManualRequest(count => count + 1);
-        }}><Calculator aria-hidden />{t("lexorder.deadline.manual_calculate")}</Button>}
+        {children && <Button type="button" variant="outline" size="sm" onClick={openCalculator}><Calculator aria-hidden />{t("lexorder.deadline.manual_calculate")}</Button>}
       </div>
       <TabsContent value="sms" keepMounted>
         <SmsInbox key={JSON.stringify([client.baseUrl, client.credentialScope, workspaceId])}
