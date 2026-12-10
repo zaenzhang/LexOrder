@@ -217,7 +217,7 @@ export type SessionPageSurfaceProps = Omit<
 >;
 
 export type SessionPageProps = {
-  onAskSmsAssistant?: (input: { sourceId: string; rawText: string; workspaceId?: string }) => void;
+  onAskSmsAssistant?: (input: { sourceId: string; rawText: string; workspaceId?: string; prompt?: string }) => void;
   timeWorkspaceId?: string;
   selectEmbeddedWorkspace?: (workspace: WorkspaceInfo | null) => void;
   selectedSessionId: string | null;

@@ -10,11 +10,13 @@ import { ChronologyFilePicker } from "./chronology-file-picker";
 import { acknowledgeChronologyItem, chronologyManagerKey, deleteChronologyTopic, getChronologyManager, getManagerEvents, putChronologyTopic, registerChronologyMaterials, setChronologyMaterialScope } from "./chronology-manager-client";
 
 /** The original Goose manager, connected to the owning case's saved fact base. */
-export function ChronologyManager({ scope, active, caseTitle = "", onOpen, onOpenFile }: {
+export function ChronologyManager({ scope, active, caseTitle = "", onOpen, onOpenFile, onAskAssistant }: {
   scope: ChronologyScope; active: boolean;
   caseTitle?: string;
   onOpen(target: ChronologyTarget, triggerId?: string): void;
   onOpenFile(entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string): void;
+  /** Opens a new case chat with the tidy-up request in its input box. */
+  onAskAssistant?(): void;
 }) {
   const { t } = useWorkbenchLanguage(), cache = useQueryClient();
   const key = chronologyManagerKey(scope);
@@ -84,6 +86,7 @@ export function ChronologyManager({ scope, active, caseTitle = "", onOpen, onOpe
       readStatus={<div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" disabled={busy} onClick={() => setPicker(true)}>{t("Choose matter materials", "从本案选择材料", "Aktenmaterialien auswählen")}</Button>
         <Button size="sm" variant="ghost" disabled={busy || query.isFetching} onClick={() => void query.refetch()}>{t("Refresh", "刷新", "Aktualisieren")}</Button>
+        {onAskAssistant && <Button size="sm" variant="ghost" disabled={busy} onClick={onAskAssistant}>{t("Ask the assistant to tidy", "请助手整理", "Assistent ordnen lassen")}</Button>}
         {busy && reading.current && <Button size="sm" variant="ghost" onClick={() => reading.current?.abort()}>{t("Stop reading", "停止读取", "Lesen stoppen")}</Button>}
       </div>}
       on={{

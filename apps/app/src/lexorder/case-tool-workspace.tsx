@@ -13,6 +13,7 @@ import { useTaskArtifactLink } from "./task-artifact-link";
 import { useWorkbenchLanguage } from "./tauri-workbench/workbench-language";
 import { getCiteWorkbenchHistory } from "./cite-check/workbench-client";
 import { CaseToolWorkspaceMotion } from "./case-tool-workspace-motion";
+import { draftProofPurposeRequest, tidyChronologyRequest } from "./assistant-requests";
 
 const ChronologyPanel = lazy(() => import("./chronology/chronology-panel").then(module => ({ default: module.ChronologyPanel })));
 const ChronologyManager = lazy(() => import("./chronology/chronology-manager").then(module => ({ default: module.ChronologyManager })));
@@ -119,7 +120,7 @@ function CitationWorkspace({ action, active, onOpenFile, navigate }: { action: A
 type WorkspaceProps = {
   action: ActiveCaseTool; tool: CaseToolWorkspace; active: boolean;
   caseTitle?: string;
-  onAskSmsAssistant?: (input: { sourceId: string; rawText: string; workspaceId?: string }) => void;
+  onAskSmsAssistant?: (input: { sourceId: string; rawText: string; workspaceId?: string; prompt?: string }) => void;
 };
 
 /** Router updates reach this small boundary, rather than every retained tool. */
@@ -144,6 +145,11 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
     if (visible.current) requestCaseToolFile(action.scope, entry, action.id, focusTargetId);
   };
   const currentAction = () => { const current = useCaseTools.getState().active; return visible.current && current?.id === action.id && !current.blocked ? current : null; };
+  // A request for the assistant leaves the tool and opens a new case chat with the text in its input box, unsent.
+  const askAssistant = onAskSmsAssistant && ((prompt: string) => {
+    const current = currentAction(); if (!current) return;
+    setActiveCaseTool({ ...current, open: false }); onAskSmsAssistant({ sourceId: "", rawText: "", workspaceId, prompt });
+  });
   const openSms = (input: { workspaceId: string; smsId: string }) => {
     const current = currentAction();
     if (!current || input.workspaceId !== workspaceId) return;
@@ -160,7 +166,7 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
     <div className={manager ? "h-full min-h-0 min-w-0" : "lw-project-page-content lw-project-page-top @container min-w-0 space-y-5 pb-8"}>
     <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">{t("Loading tool…", "正在载入工具…", "Werkzeug wird geladen…")}</p>}>
       <CaseToolWorkspaceMotion active={active} fill={manager}>
-      {manager && <ChronologyManager scope={action.scope} caseTitle={caseTitle} active={active} onOpenFile={openFile} onOpen={(target, triggerId) => {
+      {manager && <ChronologyManager scope={action.scope} caseTitle={caseTitle} active={active} onOpenFile={openFile} onAskAssistant={askAssistant && (() => askAssistant(tidyChronologyRequest))} onOpen={(target, triggerId) => {
         const current = currentAction(); if (!current || target.chronologyId !== workspaceId) return;
         requestCaseTool("chronology", { ...current.scope, chronologyViewId: target.viewId ?? "all", chronologyShow: target.show, chronologyEventId: target.eventId }, {
           href: caseToolRoute("chronology", current.scope), triggerId, returnAction: current,
@@ -170,7 +176,7 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
         viewId={action.scope.chronologyViewId === "all" ? undefined : action.scope.chronologyViewId} landing={action.scope.chronologyShow} initialEventId={action.scope.chronologyEventId}
         onExported={result => artifacts.recordArtifact({ kind: "export", path: result.relativePath, revision: String(result.revision) })} />}
       {tool === "cite" && <CitationWorkspace action={action} active={active} onOpenFile={openFile} navigate={navigate} />}
-      {tool === "evidence" && <EvidenceWorkspaceContent client={client} workspaceId={workspaceId} active={active} onOpenFile={openFile}
+      {tool === "evidence" && <EvidenceWorkspaceContent client={client} workspaceId={workspaceId} active={active} onOpenFile={openFile} onAskAssistant={askAssistant && (() => askAssistant(draftProofPurposeRequest))}
         convertOffice={window.__LEGALWORK_ELECTRON__?.invokeDesktop ? desktopBridge.lexorderOfficeToPdf : undefined} />}
       {tool === "redaction" && <RedactionWorkspaceContent client={client} workspaceId={workspaceId} sessionId={action.scope.sessionId} active={active} onOpenFile={openFile} />}
       {tool === "draft" && <DraftingPanel client={client} workspaceId={workspaceId} active={active} onOpenFile={openFile}
