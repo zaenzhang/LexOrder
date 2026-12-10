@@ -48,14 +48,15 @@ export function packStatutes(path: string): Promise<StatuteIndexEntry[]> {
 /** One version's text. Documents without article numbers keep their paragraphs in `paragraphs`. */
 export function readPackStatute(path: string, entry: StatuteIndexEntry): Promise<CatalogStatute> {
   return withPack(path, db => {
-    const rows = db.all("select number, sub_number, label, text from articles where statute_id = ? order by seq", [entry.id]);
+    const rows = db.all("select number, sub_number, label, chapter, text from articles where statute_id = ? order by seq", [entry.id]);
     const { file: _file, articleCount: _count, aliases: _aliases, ...metadata } = entry;
     if (entry.structure === "unnumbered") return { ...metadata, schemaVersion: 1, articles: [], paragraphs: rows.map(row => String(row.text)) };
     return { ...metadata, schemaVersion: 1, articles: rows.flatMap(row => {
       const number = Number(row.number);
       if (!Number.isInteger(number) || number < 1) return [];
-      const sub = Number(row.sub_number);
-      return [{ number, ...(sub > 0 ? { subNumber: sub } : {}), label: String(row.label ?? `第${number}条`), text: String(row.text), versionId: entry.versionId }];
+      const sub = Number(row.sub_number), chapter = text(row.chapter);
+      return [{ number, ...(sub > 0 ? { subNumber: sub } : {}), label: String(row.label ?? `第${number}条`), ...(chapter ? { chapter } : {}),
+        text: String(row.text), versionId: entry.versionId }];
     }) };
   });
 }
@@ -67,8 +68,9 @@ export function searchPackStatuteText(path: string, terms: readonly string[], li
   return withPack(path, db => {
     const match = textMatch(terms, "articles_fts", "k.id", "a.text");
     return db.all(`select s.id, s.title, a.label, a.text from article_keys k join articles a using (statute_id, seq)
-      join statutes s on s.id = k.statute_id where ${match.sql} and (? = '' or instr(coalesce(s.region, ''), ?) > 0)
-      order by s.published_on desc limit ?`, [...match.values, region, region, limit])
+      join statutes s on s.id = k.statute_id where ${match.sql}
+      and (? = '' or coalesce(s.region, '') = (case when ? = 'national' then '' else ? end))
+      order by s.published_on desc limit ?`, [...match.values, region, region, region, limit])
       .map(row => ({ statuteId: String(row.id), title: String(row.title), label: text(row.label) ?? null, text: String(row.text) }));
   });
 }

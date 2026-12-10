@@ -143,7 +143,7 @@ export function getSettingsTabLabel(tab: SettingsTab) {
     case "tabular-review":
       return t("review.title");
     case "account":
-      return t("settings.tab_account");
+      return t(lexorderFlags.subscription ? "settings.tab_account" : "lexorder.team_platform_title");
     case "assistant":
       return t("assistant.title");
     case "personalisation":
@@ -208,7 +208,7 @@ export function getSettingsTabDescription(tab: SettingsTab) {
     case "ai":
       return t("settings.tab_description_ai");
     case "account":
-      return t("settings.tab_description_account");
+      return t(lexorderFlags.subscription ? "settings.tab_description_account" : "lexorder.team_platform_description");
     case "assistant":
       return t("assistant.settings_description");
     case "personalisation":
@@ -280,6 +280,7 @@ export function getGlobalSettingsTabs(developerMode: boolean): SettingsTab[] {
   const tabs: SettingsTab[] = ["ai", "assistant", "notifications", "tabular-review", "time-tracking", "billing", "extensions", "personalisation", "safety", "shell", "statutes", "environment", "preferences", "updates"];
   // Office add-ins install into local desktop apps, so the tab is desktop-only.
   if (lexorderFlags.subscription) tabs.unshift("account");
+  else tabs.splice(tabs.indexOf("environment"), 0, "account");
   const desktopTabIndex = lexorderFlags.subscription ? 3 : 2;
   if (isDesktopRuntime()) tabs.splice(desktopTabIndex, 0, "office-addins");
   // Recorder models/settings are desktop-only (local transcription engine).

@@ -6,7 +6,7 @@ Open **Settings** using the gear at the bottom left, directly above your account
 
 | Section | Purpose |
 | --- | --- |
-| Account (when enabled) | Optional third-party Eigenwelt firm sign-in and organization context; hidden in the default Lexorder distribution, including on the Settings overview. |
+| Team platform | Sign in to your firm's self-hosted team platform (lexorder-platform) and see the account and firm you are signed in to. See [Team platform](#team-platform). |
 | AI Providers | Connect, inspect, replace or disconnect model credentials; choose the download source under 下载与离线导入 and manage OCR services and local models. |
 | Billing settings | Existing billing preferences and Firm billing and payment account. Matter billing stays on Project Home. |
 | Tabular Review | Default review mode, models and minimum answer probability for new reviews. |
@@ -40,9 +40,23 @@ Customization contains appearance, language, project metadata template, workspac
 
 View engine status in **Secrets → Lexorder engine**. **高级设置** opens **Advanced → Enable Lexorder engine** for manual control. An unset server preference defaults to enabled and preserves an explicit saved disable; actual installation and an on-demand matter connection are still required.
 
-## Account and firm-managed controls
+## Team platform
 
-The default Lexorder distribution uses local projects and your own providers under **AI Providers**. Where third-party Eigenwelt integration is explicitly enabled, open **Account** to sign in and inspect that service's current firm. A saved account can be reconnecting rather than fully disconnected. Use the displayed error and refresh controls before entering credentials again. If sign-out reports unsent project changes, resolve them first.
+Open in Lexorder: [Team platform](legalwork://app/settings/account).
+
+If your firm runs its own team platform, sign in to it here. Working alone needs no sign-in.
+
+1. Ask your administrator for the platform address, for example `https://team.example.com`.
+2. Open **Settings → Team platform**, enter the address under **Platform address** and click **Sign in**.
+3. The platform's sign-in page opens in your browser. Sign in, choose your firm, then return to Lexorder. The page shows your name and the firm.
+
+To leave, click **Sign out**. To use another platform, sign out first, then change the address. No restart is needed.
+
+If the platform cannot be reached, check the address and your network. The address must start with `https://` (plain `http://` works only for a platform on this computer). If you close the browser tab or click **Cancel**, sign in again. If sign-out reports changes that have not reached the firm yet, wait for them to sync or choose to sign out anyway.
+
+## Firm-managed controls
+
+The default Lexorder distribution uses local projects and your own providers under **AI Providers**. A saved team platform sign-in can be reconnecting rather than fully disconnected.
 
 Firm policies can supply models, connectors or settings and can lock individual controls. A disabled control with a firm-policy note requires an administrator change; replacing a personal key does not override it. Signing into the firm, connecting a personal model provider and signing into file storage are separate operations.
 

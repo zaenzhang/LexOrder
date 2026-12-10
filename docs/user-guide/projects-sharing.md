@@ -62,6 +62,17 @@ Filters constrain new selections. If someone later becomes inactive, changes typ
 | Dashboards | Open saved live dashboards or snapshot reports. |
 | Back Office tab | Choose **+ > Back Office** in the workspace tab bar to use the directory in your workspace. |
 
+### Add material to a matter (放进来)
+
+At the top of **Project Home**, the **放进来** area takes anything about the matter without asking what it is. Press Ctrl+V anywhere on the page (when you are not typing in a field), choose **粘贴** to paste what you copied, drag files onto the page, or choose **选择文件**. Lexorder decides what it is:
+
+- A court SMS (a court name in 【】, a case number such as （2026）浙0110民初123号, or words such as 开庭, 送达 or 传票) is filed in this matter, and its dates appear under **待核对**. If the SMS names a different case number from the matter's, it is still filed here and the message says so; check it, and use **撤销归案** in **整理法院短信** if it belongs elsewhere.
+- A chat transcript (several lines that each start with a speaker and a date and time) is imported like **Files > Import materials > Chat records and screenshots**.
+- Any other text is saved in the matter as a text file named **粘贴的文字（date and time）.txt**.
+- A dropped `.eml` file is imported as an email; other files are added to the matter's files.
+
+While it works, a thin bar under the area shows progress and its buttons are disabled; a short message then says what happened, for example **已归入本案，找到 2 个日期** or **已保存到本案**. Dates read from new material appear under **待核对** by themselves a few seconds later. Scans and images that need OCR are not read automatically. In a project stored on another computer, files cannot be added this way; pasted text still works.
+
 On **Project Home**, expand **Scheduled tasks** below **Project details**. Select a task to open its schedule and run history in **Scheduled**.
 
 On **Project Home**, open **Personalization** to review the project's instructions. When you ask the assistant to change them, it saves the update directly. Clearing the project instructions restores the global defaults.

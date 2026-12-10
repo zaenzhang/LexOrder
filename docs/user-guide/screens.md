@@ -26,6 +26,7 @@ Use this map when you know what you want to do but not where to start. The assis
 | Back Office > Data model > object > Settings | Choose which fields appear immediately in short creation forms | [Short forms](back-office.md#choose-the-fields-in-short-forms) |
 | Back Office > record > History | Inspect changes, compare previous values, check attribution and download signed history | [Back Office history](back-office.md#history-and-verification) |
 | Project Home | Link matters, clients, people or organisations directly; see clients via linked matters, notes and upcoming deadlines | [Projects](projects-sharing.md) |
+| Project Home > 放进来 and 待核对 | Paste a court SMS, chat or text, or drop files, without choosing a type; review the dates found | [Add material to a matter](projects-sharing.md#add-material-to-a-matter-放进来) |
 | Project > 办案工具 > 受理机关 / 案件信息 > 程序类型 | Record the institution and applicable rules; distinguish commercial arbitration from labor arbitration | [Arbitration guide (Chinese)](18-arbitration.md) |
 | Project > Case tools > Prepare evidence catalog | Use the fixed workspace to save evidence order and export matching Word/Excel catalogs and a numbered PDF; download earlier catalogs from their saved map | [Evidence catalog](evidence-catalog.md) |
 | Evidence catalog > Claims and evidence / Word/WPS to PDF | View one relationship table by claim or evidence; convert local Word files to a separate PDF on Windows | [Evidence catalog](evidence-catalog.md) |
@@ -44,7 +45,7 @@ Use this map when you know what you want to do but not where to start. The assis
 | Project Files > Import materials | Preserve chat records, screenshots, email and permitted connected-app messages in this matter | [Files](files-documents.md) |
 | Project Chats | Conversations belonging to one project | [Chats](workspaces-chats.md) |
 | Tasks / Inbox and Project Tasks | Work with an owner, status, due date and attachments | [Tasks](tasks-intake.md) |
-| Calendar and Project Calendar | See tasks, deadlines and connected events; open **待核对** to add or ignore dates found in court SMS, calculations and the timeline; scroll through weeks and read event details | [Calendar](calendar.md) |
+| Calendar and Project Calendar | See tasks, deadlines and connected events; use the **待核对** list above the calendar to add or ignore dates found in court SMS, calculations and the timeline, across all matters; scroll through weeks and read event details | [Calendar](calendar.md) |
 | Scheduled | Run a prompt at a chosen time or repeatedly | [Scheduled tasks](scheduled-tasks.md) |
 | Workflows | Maintain workflows, review prompt sets and skills | [Workflows](skills-workflows.md) |
 | Project > Case tools > Start a tabular review; Project Tabular Review | Open the same saved-review workspace, ask questions across documents and inspect cited answers; source documents open beside the table | [Tabular Review](reviews.md) |
@@ -63,7 +64,7 @@ Opening a project or changing a filter can reveal items hidden in an aggregate l
 | Screen | Questions it answers | Guide |
 | --- | --- | --- |
 | Overview | Where is the setting I need? | [Settings](settings-privacy.md) |
-| Account | Which firm am I signed into? What plan, models and usage are available? | [Settings](settings-privacy.md) |
+| Team platform | How do I sign in to my firm's own team platform? Which account and firm am I signed in to? | [Team platform](settings-privacy.md#team-platform) |
 | AI Providers | How do I connect a chat model, set up Fusion, OCR or JEV? | [Models](models-fusion.md) |
 | 中文 OCR、本机版面解析及高精度识别 | Settings → AI providers → Document recognition providers (OCR) | [中文 OCR](12-ocr.md) |
 | Tabular Review | Which inference mode, models and probability threshold apply to new reviews? | [Tabular Review](reviews.md) |

@@ -340,7 +340,8 @@ function unassignedView(message: SavedMessage, match: (sms: ParsedCourtSms) => S
 }
 
 export async function ingestCourtSms(config: ServerConfig, workspaces: readonly Case[], input: {
-  text: string; workspaceId?: string; account: string; reviewAssignment?: boolean;
+  /** `assignHere`: pasted inside a matter, so it is filed in `workspaceId` whatever its case number says. */
+  text: string; workspaceId?: string; account: string; reviewAssignment?: boolean; assignHere?: boolean;
 }): Promise<{ messages: SmsMessageView[] }> {
   const incoming = parseCourtSms(input.text).map(normalizeSmsCourt);
   const path = intakePath(config, input.account);
@@ -356,7 +357,7 @@ export async function ingestCourtSms(config: ServerConfig, workspaces: readonly 
       if (messages.has(sms.sourceId)) continue;
       const unassigned = intake.messages.find(message => message.rawText === sms.rawText);
       const match = matchSms(sms, input.workspaceId);
-      const workspace = bySource.get(sms.sourceId) ?? (input.reviewAssignment ? undefined : workspaces.find(item => item.id === match.workspaceId));
+      const workspace = bySource.get(sms.sourceId) ?? (input.reviewAssignment ? undefined : workspaces.find(item => item.id === (input.assignHere ? input.workspaceId : match.workspaceId)));
       const receivedAt = unassigned?.receivedAt ?? new Date().toISOString();
       const message = { rawText: sms.rawText, receivedAt, notes: [] };
       if (workspace) {

@@ -179,6 +179,14 @@ test("an SMS whose case number matches one matter is saved there without a choic
   expect(held?.match.notes).toContain("案号相同但法院名称不一致，请核对后选择。");
 });
 
+test("an SMS pasted inside a matter is filed in that matter even when its case number names another one", async () => {
+  const { config, workspace, other } = await fixture();
+  const [saved] = (await ingestCourtSms(config, [workspace, other], { account: "synthetic", workspaceId: other.id, assignHere: true, text: periodSms })).messages;
+  expect(saved?.workspaceId).toBe(other.id);
+  expect(saved?.match.candidates.find(candidate => candidate.workspaceId === other.id)?.exact).toBe(false);
+  expect((await listCourtSms(workspace)).length).toBe(0);
+});
+
 test("撤销归案 returns the SMS to the intake, removes its automatic hearing and drafts, and it can then be assigned elsewhere", async () => {
   const { config, workspace, other, save } = await fixture();
   const [message] = await save(hearingSms);

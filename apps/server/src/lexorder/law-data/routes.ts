@@ -6,7 +6,7 @@ import type { ServerConfig } from "../../types.js";
 import {
   cancelLawDataPack, deleteLawDataPack, installedLawData, installLawDataPack, readLawData, refreshLawDataCatalog, writeLawDataSettings,
 } from "./packs.js";
-import { listStatutes, readStatute, searchBundledStatuteText, StatuteListSchema, StatuteReadSchema } from "../statute-library.js";
+import { listStatuteRegions, listStatutes, readStatute, searchBundledStatuteText, StatuteListSchema, StatuteReadSchema } from "../statute-library.js";
 import { searchPackStatuteText } from "./statutes.js";
 
 const SearchSchema = z.object({
@@ -57,6 +57,7 @@ export function registerLawDataRoutes(routes: Route[], config: ServerConfig): vo
   });
   addRoute(routes, "GET", "/lexorder/statutes/list", "client", async ctx =>
     response(await listStatutes(config, queryInput(StatuteListSchema, ctx.url, "lexorder_statute_list"))));
+  addRoute(routes, "GET", "/lexorder/statutes/regions", "client", async () => response(await listStatuteRegions(config)));
   addRoute(routes, "GET", "/lexorder/statutes/read", "client", async ctx =>
     response(await readStatute(config, queryInput(StatuteReadSchema, ctx.url, "lexorder_statute_read"))));
 }

@@ -15,6 +15,7 @@ import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useOrgPolicyForbids } from "@/react-app/domains/connections/org-policy";
 import { useShellConfig, type ShellNavKey, type ShellWindowNavKey } from "../../../shell/shell-config";
+import { PendingDatesCount } from "@/lexorder/pending-dates/pending-dates-panel";
 import { SupportMenu } from "./support-menu";
 import { AssistantAvatar } from "./assistant-appearance";
 import { SIDEBAR_ITEMS } from "./sidebar-customization";
@@ -100,6 +101,7 @@ export function MainActionRail({ client, workspaceId, actions, onOpenSettings, s
               {Icon ? <Icon className="size-[18px]" strokeWidth={1.6} /> : <AssistantAvatar icon={assistant?.profile?.icon} />}
               {assistant?.unread && <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-green-9" role="img" aria-label={t("assistant.unread_activity")} title={t("assistant.unread_activity")} />}
               {key === "navTasks" && unreadTasks > 0 && !action.active && <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-primary" />}
+              {key === "navCalendar" && client && <PendingDatesCount client={client} className="absolute -right-0.5 -top-0.5" />}
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={10}>{label}</TooltipContent>
           </Tooltip>

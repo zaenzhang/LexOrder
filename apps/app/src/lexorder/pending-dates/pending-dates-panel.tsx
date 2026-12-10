@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CalendarPlus } from "lucide-react";
 import { LegalworkServerError, type LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/sonner";
@@ -105,20 +103,25 @@ function IgnoredNote({ client, workspaceId, ignored }: { client: LegalworkServer
   </p>;
 }
 
-/** Lexorder: the matter's own list at the top of the project home. Hidden while nothing is waiting or ignored. */
-export function PendingDatesPanel({ client, workspaceId }: { client: LegalworkServerClient; workspaceId: string }) {
+/**
+ * Lexorder: the list at the top of a matter's home, or across all matters (each row naming its matter) on the calendar.
+ * Hidden while nothing is waiting or ignored.
+ */
+export function PendingDatesPanel({ client, workspaceId, className }: { client: LegalworkServerClient; workspaceId?: string; className?: string }) {
   const query = useQuery(pendingDatesQuery(client, workspaceId));
-  if (query.isPending || (query.isError && unsupported(query.error)) || (query.data?.count === 0 && query.data.ignored === 0)) return null;
-  return <section aria-label={t("lexorder.pending_dates.title")}>
+  if (query.isPending || (query.isError && unsupported(query.error)) || (query.data?.count === 0 && query.data.ignored === 0 && !query.data.unavailable.length)) return null;
+  return <section aria-label={t("lexorder.pending_dates.title")} className={className}>
     <Surface className="overflow-hidden rounded-xl border-border/60 shadow-none">
       <SectionHeading className="items-center border-b border-border/50 px-4 py-3" title={t("lexorder.pending_dates.title")}
         action={query.data && <Badge variant="secondary">{query.data.count}</Badge>} />
-      <div className="px-4">
+      <div className="max-h-[45vh] overflow-y-auto px-4">
         {query.isError ? <div role="alert" className="flex items-center justify-between gap-3 py-3 text-xs">
           <span>{t("lexorder.pending_dates.load_failed")}</span>
           <Button size="sm" variant="ghost" onClick={() => void query.refetch()}>{t("workspace_files.try_again")}</Button>
         </div> : <>
-          {query.data.items.length > 0 && <PendingDatesList client={client} items={query.data.items} showMatter={false} />}
+          {query.data.unavailable.length > 0 && <p role="status" className="py-3 text-xs text-muted-foreground">
+            {t("lexorder.pending_dates.unavailable", { projects: query.data.unavailable.join("、") })}</p>}
+          {query.data.items.length > 0 && <PendingDatesList client={client} items={query.data.items} showMatter={!workspaceId} />}
           {query.data.ignored > 0 && <div className="py-3"><IgnoredNote client={client} workspaceId={workspaceId} ignored={query.data.ignored} /></div>}
         </>}
       </div>
@@ -126,29 +129,12 @@ export function PendingDatesPanel({ client, workspaceId }: { client: LegalworkSe
   </section>;
 }
 
-/** Lexorder: the unhandled count on the calendar; opens the same list for this matter or all matters. */
-export function PendingDatesButton({ client, workspaceId }: { client: LegalworkServerClient; workspaceId?: string }) {
-  const [open, setOpen] = useState(false);
-  const query = useQuery(pendingDatesQuery(client, workspaceId));
-  const data = query.data;
-  if (!data || (data.count === 0 && !open)) return null;
-  return <>
-    <Button variant="outline" onClick={() => setOpen(true)}>
-      <CalendarPlus />{t("lexorder.pending_dates.count", { count: data.count })}
-    </Button>
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t("lexorder.pending_dates.title")}</DialogTitle>
-          <DialogDescription>{t("lexorder.pending_dates.description")}</DialogDescription>
-        </DialogHeader>
-        {data.unavailable.length > 0 && <p role="status" className="rounded-lg bg-muted/40 p-3 text-xs text-muted-foreground">
-          {t("lexorder.pending_dates.unavailable", { projects: data.unavailable.join("、") })}</p>}
-        <div className={cn("max-h-[60vh] overflow-y-auto", data.count === 0 && "py-6 text-center text-sm text-muted-foreground")}>
-          {data.count === 0 ? t("lexorder.pending_dates.empty") : <PendingDatesList client={client} items={data.items} showMatter={!workspaceId} />}
-        </div>
-        {data.ignored > 0 && <p className="text-xs text-muted-foreground">{t("lexorder.pending_dates.ignored", { count: data.ignored })}</p>}
-      </DialogContent>
-    </Dialog>
-  </>;
+/** Lexorder: how many rows wait across all matters, as a small count on the calendar's navigation entry. Hidden at zero. */
+export function PendingDatesCount({ client, className }: { client: LegalworkServerClient; className?: string }) {
+  const count = useQuery(pendingDatesQuery(client)).data?.count;
+  if (!count) return null;
+  return <span role="img" aria-label={t("lexorder.pending_dates.count", { count })} title={t("lexorder.pending_dates.count", { count })}
+    className={cn("min-w-4 rounded-full bg-primary px-1 text-center text-[10px] font-medium leading-4 tabular-nums text-primary-foreground", className)}>
+    {count > 99 ? "99+" : count}
+  </span>;
 }

@@ -320,6 +320,18 @@ GitHub compare 返回的文件数组在本次只有前 300 项，且后部统计
 
 12. **全国法院名录（2026-12-10）。** `apps/server/src/routes/lexorder.ts` 在短信预览解析处调用 `normalizeSmsCourt`。数据文件 `apps/server/resources/lexorder/court-code-table-2015.json` 由 `scripts/lexorder/build-court-code-table.py` 从最高人民法院 2015 年《各级法院代字表》生成，文件内记有来源地址和原件 SHA-256；`courts.json` 中人工核实的条目优先。
 
+12 月 10 日“从材料到日历”及同批修改触及的上游文件（待下次完整复核时并入第 3 节各表）：
+
+- `apps/server/src/routes/files.ts`：导入、复制、新建文件后调用 `queueAutomaticChronology`，把新材料自动读入大事记。
+- `apps/server/src/corpus/extract.ts`：`extractCorpusText` 增加 `nativeOnly` 选项，自动读入时不启动 OCR。
+- `apps/server/src/routes/lexorder.ts`：短信解析接受 `assignHere`，登记团队平台地址路由。
+- `apps/server/src/eigenwelt-endpoints.ts`：已保存的团队平台地址优先于环境变量。
+- `apps/app/src/react-app/domains/workspace/project-home.tsx`、`project-files-dropzone.tsx`、`use-project-file-import.ts`：案件首页的“放进来”入口和拖入转交。
+- `apps/app/src/react-app/domains/calendar/calendar-view.tsx`、`domains/session/sidebar/main-action-rail.tsx`：日历页内嵌待核对清单，日历图标显示待核对数量。
+- `apps/app/src/react-app/shell/settings-route.tsx`、`domains/settings/shell/settings-page.tsx`、`domains/settings/pages/general-view.tsx`：关闭订阅时“账户”页改为“团队平台”。
+- `packages/types/src/content-applicability.ts`：三个随包技能的内容摘要更新。
+- `apps/server/resources/core-opencode/skills/legalwork-help/SKILL.md`、`docs/user-guide/*.md`、三份界面语言表：对应说明和文案。
+
 ## 6. 维护约定与复核结果
 
 以后每次同步保存明确的基线、fork head 和上游 head，重新用完整树枚举，逐个核对本表；按业务／类型／生命周期重放最少接点，保留 fork 命名空间。若函数或文件移动，应更新实际宿主锚点和 registration 条目；不要把旧源码行号当作永久插入点。新增文件、上游修改文件和未改依赖接口分别统计。

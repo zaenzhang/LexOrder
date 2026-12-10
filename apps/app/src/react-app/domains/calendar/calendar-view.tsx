@@ -26,7 +26,7 @@ import { CalendarSubscriptionDialog } from "./calendar-subscription-dialog";
 import type { CalendarDisplayOccurrence } from "./connected-calendars";
 import { ConnectedCalendarControls, ConnectedCalendarEventDialog } from "./connected-calendar-controls";
 import { useCalendarVisibility } from "./calendar-visibility";
-import { PendingDatesButton } from "@/lexorder/pending-dates/pending-dates-panel";
+import { PendingDatesPanel } from "@/lexorder/pending-dates/pending-dates-panel";
 
 type CalendarViewProps = CalendarContext & {
   projectId?: string; projectName?: string; projects?: CalendarSource[];
@@ -127,13 +127,13 @@ export function CalendarView(props: CalendarViewProps) {
   return <div className="@container/calendar flex h-full min-h-0 flex-col bg-background">
     <div className="flex h-full min-h-0 flex-col gap-4 px-4 py-5 @min-[720px]/calendar:px-6">
       <SectionHeading size="page" className="shrink-0 [&_h1]:text-xl" title={t("calendar.title")} description={!props.workspaceId ? t("calendar.all_projects_short") : undefined} action={<>
-        {props.client && <PendingDatesButton client={props.client} workspaceId={props.workspaceId} />}
         <Button size="sm" variant="ghost" onClick={()=>setDeadlineTable(true)}>{t("native.deadlines")}</Button>
         <Button variant="outline" disabled={!props.client} onClick={() => setSubscriptionOpen(true)}><Link2 />{t("calendar.subscribe")}</Button>
         {canCreate && <Button disabled={!props.client} onClick={() => create()}><Plus />{t("calendar.add")}</Button>}
         <Tooltip><TooltipTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t("common.refresh")} disabled={query.isFetching || connectedLoading} onClick={refresh} />}><RefreshCw className={cn((query.isFetching || connectedLoading) && "animate-spin")} /></TooltipTrigger><TooltipContent>{t("common.refresh")}</TooltipContent></Tooltip>
         {props.workspaceId && <DropdownMenu><DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t("calendar.more_actions")} />}><MoreHorizontal /></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem disabled={records.isPending || records.isError} onClick={() => setTrashOpen(true)}><Trash2 />{t("calendar.trash")}</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
       </>} />
+      {props.client && <PendingDatesPanel client={props.client} workspaceId={props.workspaceId} className="shrink-0" />}
       <Tabs value={view} onValueChange={value => { if (value === "day" || value === "week" || value === "month" || value === "agenda") setView(value); }} className="min-h-0 flex-1 gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-1">

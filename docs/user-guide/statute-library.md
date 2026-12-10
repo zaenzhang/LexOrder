@@ -27,9 +27,11 @@ To read an article, open **Wiki → Legal resources (法律资料) → Find a st
 
 To search by keyword, type the words, for example `违约责任`; several words separated by spaces must all appear in the same article. Matching articles are grouped by statute. With a statute pack installed, the search covers the installed packs, including historical versions. Without one, it covers the current statutes bundled with the app. When nothing is found, try another keyword or choose **Go to settings to download (去设置下载)** to install the national pack.
 
+Once a regional pack is installed, a **Scope (范围)** list appears next to the search box: choose **All (全部)**, **National laws and regulations (全国性法律法规)** or one province or city to search only its local regulations. Statutes bundled with the app count as national.
+
 To find a statute by name, type only its name or short name, for example `民法典`. Statutes whose name matches are listed first, each with its level, region, validity (现行有效, 历史版本 or 尚未施行) and publication date.
 
-To read a whole statute, choose **Read the whole statute (查看整部法律)** next to a listed statute, a keyword hit or a single article. The reader shows a **Contents (目录)** list: chapter headings where the text has them, otherwise the article numbers. Choose an entry to jump to it; the article you opened is highlighted. **Copy citation (复制引用)** copies a citation such as 《中华人民共和国民法典》第五百七十七条 for the highlighted article. Choose **Back to results (返回搜索结果)** to return to the search.
+To read a whole statute, choose **Read the whole statute (查看整部法律)** next to a listed statute, a keyword hit or a single article. The reader shows a **Contents (目录)** list. For statutes from an installed pack it is grouped by 编, 分编, 章 and 节; choose a heading to expand its articles, and the headings also appear in the text. Statutes bundled with the app have no recorded headings unless the national pack contains the same version; otherwise the list shows headings found in the text, or the article numbers. Choose an entry to jump to it; the article you opened is highlighted. **Copy citation (复制引用)** copies a citation such as 《中华人民共和国民法典》第五百七十七条 for the highlighted article. Choose **Back to results (返回搜索结果)** to return to the search.
 
 If the data pack card in **Settings → Statute library** shows that the pack status could not be read, choose **Refresh (刷新)**; if it still fails, restart Lexorder.
 

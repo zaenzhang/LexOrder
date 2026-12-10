@@ -70,8 +70,9 @@ export function getSmsInbox(client: LegalworkServerClient, workspaceId?: string,
   return client.lexorder<InboxResponse>("/sms/inbox" + filter, { signal });
 }
 
-export function parseSms(client: LegalworkServerClient, text: string, workspaceId?: string) {
-  return client.lexorder<InboxResponse>("/sms/parse", { method: "POST", body: { text, workspaceId } });
+/** `assignHere`: pasted inside the matter, so it is filed there without matching by case number. */
+export function parseSms(client: LegalworkServerClient, text: string, workspaceId?: string, assignHere?: boolean) {
+  return client.lexorder<InboxResponse>("/sms/parse", { method: "POST", body: { text, workspaceId, assignHere } });
 }
 
 export function assignSms(client: LegalworkServerClient, sourceId: string, workspaceId: string) {

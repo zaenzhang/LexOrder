@@ -51,6 +51,8 @@ export const statuteArticle = z.object({
   subNumber: z.int().positive().optional(),
   label: z.string().min(1),
   text: z.string().min(1),
+  /** Headings above the article, outermost first, such as 第三章 法律责任 / 第一节 一般规定. Only release packs record them. */
+  chapter: z.string().optional(),
   versionId: z.string().min(1),
   status: z.enum(["draft", "community", "verified"]).optional(),
   notes: z.array(z.string()).optional(),

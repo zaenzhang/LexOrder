@@ -8,8 +8,8 @@ import { readJson, writeJson } from "./json-store.js";
 import { lexorderSettingsPath } from "./settings-path.js";
 import { jurisdictionProvider, type JurisdictionResolution } from "./jurisdiction-provider.js";
 
-import { loadStatuteCatalog, statuteAliases, statuteNameKey, type StatuteIndexEntry } from "./statute-catalog.js";
-import { packStatutes } from "./law-data/statutes.js";
+import { loadStatuteCatalog, statuteAliases, statuteNameKey, type CatalogStatute, type StatuteIndexEntry } from "./statute-catalog.js";
+import { packStatutes, readPackStatute } from "./law-data/statutes.js";
 import { metadata, statuteIndex, unstatedEffectiveNote } from "./statute-schema.js";
 import type { statuteArticle } from "./statute-schema.js";
 import { loadCiteCheckLibrary } from "./cite-check/verify.js";
@@ -127,7 +127,10 @@ export async function verifyStatuteQuote(
   return { ...result, matches, message: matches ? "引文与所收录条文一致" : "该条原文中找不到这段引文" };
 }
 
-let bundledText: Promise<{ statuteId: string; title: string; label: string | null; text: string; region: string }[]> | undefined;
+/** Region scope of a search: "" is every statute, "national" those without a region, anything else one region's local statutes. */
+const inRegion = (region: string | undefined, scope: string) => !scope || (scope === "national" ? !region : region === scope);
+
+let bundledText: Promise<{ statuteId: string; title: string; label: string | null; text: string; region?: string }[]> | undefined;
 
 /** Keyword search over the current versions shipped with the app, for a lawyer who has not downloaded a statute pack. */
 export async function searchBundledStatuteText(terms: readonly string[], limit: number, region = "") {
@@ -136,10 +139,10 @@ export async function searchBundledStatuteText(terms: readonly string[], limit: 
     const catalog = await loadStatuteCatalog([path]);
     const current = catalog.entries.filter(entry => !entry.effectiveTo && entry.validity !== "historical");
     return (await Promise.all(current.map(async entry => (await catalog.readVersion(entry)).articles.map(article =>
-      ({ statuteId: entry.id, title: entry.title, label: article.label, text: article.text, region: entry.region ?? "" }))))).flat();
+      ({ statuteId: entry.id, title: entry.title, label: article.label, text: article.text, region: entry.region }))))).flat();
   })();
   bundledText.catch(() => { bundledText = undefined; });
-  return (await bundledText).filter(row => row.region.includes(region) && terms.every(term => row.text.includes(term)))
+  return (await bundledText).filter(row => inRegion(row.region, region) && terms.every(term => row.text.includes(term)))
     .slice(0, limit).map(({ region: _region, ...hit }) => hit);
 }
 
@@ -175,11 +178,17 @@ export async function listStatutes(config: ServerConfig, { q, region, offset, li
   const key = statuteNameKey(q);
   const names = (entry: StatuteIndexEntry) => [entry.title, entry.shortName, ...(entry.aliases ?? []), ...(statuteAliases[entry.id] ?? [])].map(statuteNameKey);
   const date = today();
-  const items = catalog.entries.filter(entry => (entry.region ?? "").includes(region) && names(entry).some(name => name.includes(key)))
+  const items = catalog.entries.filter(entry => inRegion(entry.region, region) && names(entry).some(name => name.includes(key)))
     .map(entry => ({ exact: names(entry).includes(key) ? 0 : 1, summary: statuteSummary(entry, date) }))
     .sort((a, b) => a.exact - b.exact || Number(a.summary.status !== "current") - Number(b.summary.status !== "current")
       || b.summary.publishedOn.localeCompare(a.summary.publishedOn));
   return { total: items.length, items: items.slice(offset, offset + limit).map(item => item.summary) };
+}
+
+/** Regions with local statutes installed, in pack order (by region code). */
+export async function listStatuteRegions(config: ServerConfig) {
+  const { catalog } = await readableCatalog(config);
+  return { regions: [...new Set(catalog.entries.flatMap(entry => entry.region ? [entry.region] : []))] };
 }
 
 /** A whole statute: its metadata and every article in order, or the paragraphs of a document without article numbers. */
@@ -194,9 +203,20 @@ export async function readStatute(config: ServerConfig, { id }: z.infer<typeof S
   }
   if (!entry) throw new ApiError(404, "lexorder_statute_not_found", "法规库中没有这部法规，可能已被删除或更新。");
   const statute = await catalog.readVersion(entry);
+  const chaptersOf = (articles: CatalogStatute["articles"]) => new Map(articles.flatMap((article): [string, string][] => article.chapter ? [[article.label, article.chapter]] : []));
+  let chapters = chaptersOf(statute.articles);
+  // Bundled texts record no headings; an installed pack's copy of the same version may.
+  for (const path of paths.filter(item => item.endsWith(".sqlite"))) {
+    if (chapters.size) break;
+    const same = (await packStatutes(path)).find(item => statuteNameKey(item.title) === statuteNameKey(entry.title) && item.publishedOn === entry.publishedOn);
+    if (same) chapters = chaptersOf((await readPackStatute(path, same)).articles);
+  }
   return {
     statute: { ...statuteSummary(entry, today()), citationTitle: statute.citationTitle, effectiveFromBasis: statute.effectiveFromBasis },
     sourceKind: sourceKindOf(statute), notes: versionNotes(statute),
-    articles: statute.articles.map(article => ({ label: article.label, text: article.text })), paragraphs: statute.paragraphs ?? [],
+    articles: statute.articles.map(article => {
+      const chapter = chapters.get(article.label);
+      return { label: article.label, text: article.text, ...(chapter ? { headings: chapter.split(/\s+\/\s+/u) } : {}) };
+    }), paragraphs: statute.paragraphs ?? [],
   };
 }
