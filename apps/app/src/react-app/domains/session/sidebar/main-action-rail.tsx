@@ -112,7 +112,8 @@ export function MainActionRail({ client, workspaceId, actions, onOpenSettings, s
         <SupportMenu client={client} workspaceId={workspaceId} onAsk={() => navigate("/home", { state: { askLegalWork: true } })}
           onOpenTrial={() => navigate(`/welcome?trial=1&returnProject=${encodeURIComponent(workspaceId)}`)}
           onOpenPractice={() => navigate(`/welcome?practice=1&returnProject=${encodeURIComponent(workspaceId)}`)}
-          onOpenSetup={() => navigate(`/welcome?setup=1&returnProject=${encodeURIComponent(workspaceId)}`)} />
+          onOpenSetup={() => navigate(`/welcome?setup=1&returnProject=${encodeURIComponent(workspaceId)}`)}
+          onOpenSupportLogs={() => navigate("/settings/updates")} />
         <Tooltip>
           <TooltipTrigger render={<Button ref={settingsButtonRef} variant="ghost" size="icon" className={cn("size-9 rounded-lg text-muted-foreground hover:bg-foreground/10 hover:text-foreground active:bg-foreground/15", settingsActive && "bg-sidebar-accent text-foreground")} aria-label={t("status.settings")} aria-pressed={settingsActive} onClick={openSettings} />}>
             <Settings className="size-[18px]" strokeWidth={1.6} />
