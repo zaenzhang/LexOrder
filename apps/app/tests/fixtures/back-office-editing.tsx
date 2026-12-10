@@ -306,7 +306,7 @@ try {
     object={{ ...object, fields: [nameField, linkList] }} records={[previewRecord]} editable finance userId="owner" width={400}
     onWidthChange={() => {}} onClose={() => {}} onOpen={() => {}} onSave={onSave} />);
   assert.match(host.textContent ?? "", /Reference filesFirst file\nSecond fileRead-only in this version/);
-  assert.match(host.textContent ?? "", /Review detailsUnsupported field\. Update LegalWork to view or edit it\./);
+  assert.match(host.textContent ?? "", /Review detailsUnsupported field\. Update Lexorder to view or edit it\./);
   assert.equal(host.querySelector('[aria-label="Edit Reference files"]'), null);
   assert.equal(host.querySelector('[aria-label="Edit Review details"]'), null);
   assert.ok(host.querySelector('[aria-label="Edit Links"]'));

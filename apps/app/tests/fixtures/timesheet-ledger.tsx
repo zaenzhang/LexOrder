@@ -1153,7 +1153,7 @@ try {
   const addTimerPerson = button("Add person");
   assert.ok(addTimerPerson);
   await act(async () => addTimerPerson.click());
-  const participantInputs = document.querySelectorAll<HTMLInputElement>(".bo-time-participant input");
+  const participantInputs = document.querySelectorAll<HTMLInputElement>(".bo-time-participant input:not([aria-hidden=\"true\"]):not([type=\"hidden\"])");
   assert.equal(participantInputs.length, 3);
   await input(participantInputs[0], "21");
   assert.equal(participantInputs[2].value, "30");
@@ -1500,7 +1500,7 @@ try {
   const values = () => [...rulesPanel.querySelectorAll("dd")].map(item => item.textContent);
   assert.equal(values().length, 4);
   assert.equal(values()[0], "12 min");
-  assert.match(rulesPanel.textContent ?? "", /LegalWork defaults/);
+  assert.match(rulesPanel.textContent ?? "", /Lexorder defaults/);
   await input(serviceDate, "2025-01-01");
   assert.notEqual(values()[0], "12 min", "the displayed rule follows the selected service date");
 
