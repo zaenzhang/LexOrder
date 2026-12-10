@@ -528,12 +528,8 @@ export default function ProviderAuthModal(props: ProviderAuthModalProps) {
   const filteredEntries = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     if (!query) return entries;
-    return entries.filter((entry) => {
-      const methodText = entry.methods
-        .map((method) => method.label || (method.type === "oauth" ? "OAuth" : t("providers.api_key_label")))
-        .join(" ");
-      return `${entry.name} ${entry.id} ${methodText}`.toLowerCase().includes(query);
-    });
+    // Name and ID only: most entries carry an "OpenAI-compatible" method label, which made "openai" match them all.
+    return entries.filter((entry) => `${entry.name} ${entry.id}`.toLowerCase().includes(query));
   }, [entries, searchQuery]);
 
   const oauthInstructions = oauthSession?.authorization.instructions?.trim() ?? "";
