@@ -5,7 +5,7 @@ import { LexorderSkillCatalogSchema, LexorderSkillCatalogEntrySchema, type Lexor
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Markdown } from "@/components/ui/markdown";
+import { MarkdownBlock } from "@/components/markdown/markdown";
 import { currentLocale, t } from "@/i18n";
 import { onSyncPoke } from "@/react-app/kernel/sync-events";
 import { IntegrationLibraryRow } from "@/react-app/domains/settings/pages/integration-library";
@@ -84,7 +84,7 @@ export function LexorderContentCatalog({ client, workspaceId, kind, scope, query
     <Dialog open={selected !== undefined} onOpenChange={open => { if (!open && !install.isPending) setSelectedName(null); }}>
       <DialogContent className="flex max-h-[88dvh] min-h-0 flex-col sm:max-w-2xl">
         <DialogHeader><DialogTitle>{selected ? localizedBundledContent(selected)?.title ?? selected.title : ""}</DialogTitle><DialogDescription>{c.original} · {selected ? c[selected.state] : ""}</DialogDescription></DialogHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain text-sm"><Markdown>{selected ? readWorkflowDocument(selected.content).body : ""}</Markdown></div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain"><MarkdownBlock text={selected ? readWorkflowDocument(selected.content).body : ""} /></div>
         <p className="text-xs text-muted-foreground">{scope === "global" ? c.global : c.project}</p>
         {selected?.state === "modified" || selected?.state === "legacy" ? <p className="text-xs text-muted-foreground">{c.preservation}</p> : null}
         {install.isError ? <p role="alert" className="text-sm text-destructive">{install.error.message}</p> : null}
