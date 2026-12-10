@@ -2,7 +2,7 @@
 
 用 VitePress 把 `docs/user-guide-zh/` 下的 Markdown 生成为带侧边目录和中文搜索的文档站。文档内容只改 `docs/user-guide-zh/`，这里只放站点配置。
 
-线上地址：<https://zaenzhang.github.io/LexOrder/>。
+线上地址：<https://zaenzhang.github.io/LexOrder/docs/>。
 
 ## 本地预览
 
