@@ -13,7 +13,7 @@ import { FixedMaterialSelection, type SelectedPassage } from "./fixed-material-s
 import { citeDecision, citeKind, citeLookup, citePin, citeSupport, editCiteField, emptyCiteFields, isCasePage, locatorField, resetCiteReading, type CitationDetail, type CitationLocator, type CiteEntry, type CiteFields, type CiteIdentity } from "./cite-check-types"
 import { errorMessage, type Material } from "./personal"
 
-export const emptyIdentity: CiteIdentity = { kind: "CASE", publisher: "", jurisdiction: "中国内地", url: "", basis: "" }
+export const emptyIdentity: CiteIdentity = { kind: "CASE", publisher: "", jurisdiction: "", url: "", basis: "" }
 
 function Choice<T extends string>({ label, options, value, onChange }: {
   label: string; options: Partial<Record<T, string>>; value: T; onChange(value: T): void

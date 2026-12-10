@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "@/components/ui/sonner";
 import { t } from "@/i18n";
+import { useJurisdictionProfile } from "../jurisdiction-profile-client";
 import { useProjectFileImport } from "@/react-app/domains/workspace/use-project-file-import";
 import { fileBase64 } from "../correspondence/client";
 import { importEml } from "../mail/client";
@@ -27,6 +28,7 @@ export function useMatterIntake({ client, workspaceId, projectId, isRemoteWorksp
   const { canImport, copyFiles } = useProjectFileImport({ projectId, workspaceId, isRemoteWorkspace });
   const [progress, setProgress] = useState<number | null>(null);
   const busy = useRef(false);
+  const smsRegion = useJurisdictionProfile(client, { workspaceId }).data?.practice.projectEntries?.includes("sms") ?? false;
   const area = useRef<HTMLDivElement>(null);
 
   const refresh = () => {
@@ -54,7 +56,9 @@ export function useMatterIntake({ client, workspaceId, projectId, isRemoteWorksp
   };
 
   const fileText = async (text: string) => {
-    const kind = classifyIntakeText(text);
+    // Court SMS filing exists only where the matter's region lists it; elsewhere such text is filed as text.
+    const classified = classifyIntakeText(text);
+    const kind = classified === "sms" && !smsRegion ? "text" : classified;
     setProgress(45);
     if (kind === "sms") {
       const messages = (await parseSms(client, text, workspaceId, true)).messages.filter(message => message.workspaceId === workspaceId);

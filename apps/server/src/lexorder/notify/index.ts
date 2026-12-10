@@ -4,7 +4,7 @@ import { ApiError } from "../../errors.js";
 import { withFileWriteLock, withFileWriteLocks } from "../../file-write-lock.js";
 import { wallTime } from "../../scheduled-tasks/schedule.js";
 import type { ServerConfig, WorkspaceInfo } from "../../types.js";
-import { watchTimeZone } from "../watch/feed.js";
+import { refreshWatchTimeZone } from "../watch/feed.js";
 import { collectNotificationDigest, formatNotificationDigest } from "./digest.js";
 import { sendDingtalkNotification } from "./dingtalk.js";
 import { sendFeishuNotification } from "./feishu.js";
@@ -101,7 +101,7 @@ export function createLexorderDailyNotifier(config: ServerConfig, options: {
   return async (signal: AbortSignal): Promise<void> => {
     if (signal.aborted || config.readOnly || config.projectStorageMigrating || running) return;
     const now = Date.now();
-    const local = wallTime(new Date(now).toISOString(), watchTimeZone);
+    const local = wallTime(new Date(now).toISOString(), await refreshWatchTimeZone(config));
     const today = local.slice(0, 10);
     if (local.slice(11, 16) < "09:00") return;
     running = true;

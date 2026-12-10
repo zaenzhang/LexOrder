@@ -27,7 +27,7 @@ export type NotifyChannelView = {
 
 export type NotifySettingsView = {
   revision: number;
-  timeZone: "Asia/Shanghai";
+  timeZone: string;
   dailyTime: "09:00";
   upcomingDays: number;
   channels: NotifyChannelView[];

@@ -515,7 +515,7 @@
     },
     {
       "name": "lexorder_arbitration_institutions",
-      "description": "查询本地仲裁机构目录及劳动人事争议仲裁制度说明，返回官方来源、版本日期、核对日期与待核事项；guidance 不是实际受案委员会。",
+      "description": "查询中国内地仲裁机构目录及劳动人事争议仲裁制度说明，返回官方来源、版本日期、核对日期与待核事项；guidance 不是实际受案委员会。",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -529,6 +529,30 @@
             "enum": [
               "commercial",
               "labor-personnel"
+            ]
+          },
+          "jurisdiction": {
+            "type": "string",
+            "enum": [
+              "cn-mainland",
+              "cn-hk",
+              "DE",
+              "GB-EW",
+              "GB-SCT",
+              "GB-NIR",
+              "GB",
+              "EU",
+              "FR",
+              "JP",
+              "SG",
+              "US",
+              "US-FED",
+              "US-CA",
+              "US-NY",
+              "US-DE",
+              "AT",
+              "INT",
+              "INT-ECHR"
             ]
           }
         },

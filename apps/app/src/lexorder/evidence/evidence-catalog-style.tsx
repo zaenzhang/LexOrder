@@ -15,13 +15,14 @@ export function EvidenceCatalogStyle({ client, workspaceId, path, exportId, disa
   onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => void;
   active?: boolean;
 }) {
-  const [open, setOpen] = useState(false), [styleId, setStyleId] = useState<string | null>("court-common");
+  const [open, setOpen] = useState(false), [chosenStyle, setStyleId] = useState<string | null>(null);
   const triggerId = useId(), cache = useQueryClient();
   // This popup owns cancellation; a drafting workspace may use the same catalog concurrently.
   const queryKey = [...draftingCatalogKey(client, workspaceId), "evidence-style"];
   const catalog = useQuery({ queryKey, queryFn: ({ signal }) => listDraftingTemplates(client, workspaceId, signal), enabled: active && open, retry: false });
   useEffect(() => { if (!active || !open) void cache.cancelQueries({ queryKey, exact: true }); }, [active, open, client.baseUrl, client.credentialScope, workspaceId, cache]);
-  const styles = catalog.data?.styles ?? [], selected = styles.find(style => style.id === styleId);
+  // Starts on the first style the matter's region brings.
+  const styles = catalog.data?.styles ?? [], styleId = chosenStyle ?? styles[0]?.id ?? null, selected = styles.find(style => style.id === styleId);
   const apply = useMutation({ mutationFn: async (id: string) => {
     const style = catalog.data?.styles.find(item => item.id === id);
     if (!style || !catalog.data) throw new Error(t("lexorder.drafting.style"));

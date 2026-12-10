@@ -191,7 +191,7 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
           if (current) navigate(caseToolRoute("draft", current.scope), { replace: true, state: { caseToolEntryId: current.id } });
         }} />}
       {tool === "sms" && <SmsWorkspaceContent client={client} workspaceId={workspaceId} active={active} initialSmsId={action.scope.smsId} initialCandidateId={action.scope.candidateId}
-        initialText={action.scope.smsText} showServiceRecords showSms={showSms} onAskAssistant={onAskSmsAssistant ? input => {
+        initialText={action.scope.smsText} showServiceRecords={showSms} showSms={showSms} onAskAssistant={onAskSmsAssistant ? input => {
           const current = currentAction(); if (!current) return;
           setActiveCaseTool({ ...current, open: false }); onAskSmsAssistant(input);
         } : undefined}

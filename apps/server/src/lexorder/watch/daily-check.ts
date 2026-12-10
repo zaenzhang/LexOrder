@@ -8,7 +8,7 @@ import { readMatterFacts } from "../matter/store.js";
 import { listServiceRecords, updateServiceTracking } from "../service-records/store.js";
 import {
   deadlineWatchEvent, draftFeedEvent, readWatchDeadlines, readWatchState, recentWatchEvents,
-  trackingWatchEvent, upcomingDays, watchDateKey, watchStatePath, watchTimeZone, type MatterFeedEvent,
+  trackingWatchEvent, upcomingDays, watchDateKey, watchStatePath, refreshWatchTimeZone, type MatterFeedEvent,
 } from "./feed.js";
 import { yuandianWatchClient } from "./yuandian.js";
 import { readWatchAuthorization } from "./authorization.js";
@@ -134,7 +134,7 @@ export function createLexorderDailyCheck(config: ServerConfig, options: {
   return async (signal: AbortSignal): Promise<void> => {
     if (signal.aborted || config.readOnly || config.projectStorageMigrating || running) return;
     const startedAt = new Date().toISOString();
-    const local = wallTime(startedAt, watchTimeZone);
+    const local = wallTime(startedAt, await refreshWatchTimeZone(config));
     const today = local.slice(0, 10);
     // ScheduledTaskRunner supplies one heartbeat per minute, including after reopening the app.
     if (local.slice(11, 16) < "09:00" || (completedDay && completedDay >= today)) return;

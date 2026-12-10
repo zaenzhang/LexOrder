@@ -167,7 +167,7 @@ export const CONNECT_TOOLS: readonly ConnectTool[] = [
   }),
   tool({
     name: "lexorder_arbitration_institutions",
-    description: "查询本地仲裁机构目录及劳动人事争议仲裁制度说明，返回官方来源、版本日期、核对日期与待核事项；guidance 不是实际受案委员会。",
+    description: "查询中国内地仲裁机构目录及劳动人事争议仲裁制度说明，返回官方来源、版本日期、核对日期与待核事项；guidance 不是实际受案委员会。",
     access: "read",
     schema: ArbitrationInstitutionFilterSchema,
     run: (input, io) => io.call("GET", "/lexorder/arbitration-institutions" + query(input)),

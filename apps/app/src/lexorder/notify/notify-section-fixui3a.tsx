@@ -1,3 +1,4 @@
+import { zoneName } from "../zone-time";
 import { t } from "@/i18n";
 import { useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -50,9 +51,8 @@ const topicOptions: { key: keyof NotifyTopics; label: string }[] = [
 
 type ChannelEdits = Omit<NotifyChannelPatch, "platform">;
 
-const deliveryTime = new Intl.DateTimeFormat("zh-CN", {
-  timeZone: "Asia/Shanghai", dateStyle: "medium", timeStyle: "short",
-});
+// Shown in this computer's own time.
+const deliveryTime = new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" });
 
 function webhookHost(value: string): string | null {
   try { return new URL(value).host; } catch { return null; }
@@ -66,7 +66,7 @@ function DeliveryStatus({ delivery }: { delivery: NotifyDeliveryView }) {
   return <div role={delivery.status === "failed" ? "alert" : "status"}
     className="space-y-1 text-sm text-[var(--lw-text-secondary)]">
     <p>{delivery.kind === "test" ? "测试消息" : "每日推送"}：{labels[delivery.status]}
-      {Number.isNaN(date.getTime()) ? "" : ` · ${deliveryTime.format(date)}（北京时间）`}</p>
+      {Number.isNaN(date.getTime()) ? "" : ` · ${deliveryTime.format(date)}`}</p>
     <p>{delivery.message}</p>
   </div>;
 }
@@ -295,8 +295,8 @@ function NotifySettings({ client, platform }: { client: LegalworkServerClient; p
       <LayoutSectionDescription>将期限临近、开庭提醒和案件动态发送到你设置的群聊。每个平台可以单独选择内容和启用状态。</LayoutSectionDescription>
       <LayoutSectionDescription>
         {query.data
-          ? `每天北京时间 ${query.data.dailyTime} 起检查今天及未来 ${query.data.upcomingDays} 天的提醒。`
-          : "每日提醒按北京时间安排。"}
+          ? `每天${zoneName(query.data.timeZone)} ${query.data.dailyTime} 起检查今天及未来 ${query.data.upcomingDays} 天的提醒。`
+          : "每日提醒按常用办案地区的时间安排。"}
         律迹服务器需保持运行；桌面退出或服务器离线期间不会即时推送。
       </LayoutSectionDescription>
     </LayoutSectionHeader>

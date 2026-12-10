@@ -3,9 +3,10 @@ import { addDays, dayInZone } from "../../calendar/dates.js";
 import { occurrences } from "../../calendar/ical.js";
 import { wallTime } from "../../scheduled-tasks/schedule.js";
 import type { ServerConfig, WorkspaceInfo } from "../../types.js";
+import { DEFAULT_TIME_ZONE } from "../local-time.js";
 import { listCourtSmsCandidates } from "../sms/suggestions.js";
 import {
-  readMatterFeed, readWatchDeadlines, upcomingDays, watchDateKey, watchTimeZone,
+  readMatterFeed, readWatchDeadlines, upcomingDays, watchDateKey, watchTimeZone, refreshWatchTimeZone,
   type MatterFeedEvent,
 } from "../watch/feed.js";
 
@@ -34,7 +35,7 @@ export async function collectNotificationDigest(
   config: ServerConfig, workspaces: readonly WorkspaceInfo[], topics: NotifyTopics,
   now: number, signal: AbortSignal,
 ): Promise<NotificationDigest> {
-  const today = dayInZone(new Date(now).toISOString(), watchTimeZone);
+  const today = dayInZone(new Date(now).toISOString(), await refreshWatchTimeZone(config));
   const through = addDays(today, upcomingDays);
   const digest: NotificationDigest = { today, through, reminders: [], updates: [], unreadableCases: 0 };
   const unique = [...new Map(workspaces.map(workspace => [workspace.path, workspace])).values()];
@@ -103,7 +104,7 @@ function shortText(value: string, characters: number) {
 }
 
 function reminderDate(value: string) {
-  return value.length === 10 ? `${value}（全天）` : wallTime(value, watchTimeZone).slice(0, 16).replace("T", " ");
+  return value.length === 10 ? `${value}（全天）` : wallTime(value, watchTimeZone()).slice(0, 16).replace("T", " ");
 }
 
 function updateKind(event: MatterFeedEvent): string {
@@ -130,7 +131,7 @@ export function formatNotificationDigest(
   const count = reminders.length + updates.length;
   const headline = [
     `律迹 · ${digest.today} 案件提醒`,
-    `已登记日期：${digest.today} 至 ${digest.through}；时间为北京时间，全天日期不换算。`,
+    `已登记日期：${digest.today} 至 ${digest.through}；时间为${watchTimeZone() === DEFAULT_TIME_ZONE ? "北京时间" : watchTimeZone()}，全天日期不换算。`,
     `期限 ${reminders.filter(item => item.kind === "deadlines").length} 项 · 开庭 ${reminders.filter(item => item.kind === "hearings").length} 项 · 新动态 ${updates.length} 条`,
   ];
   const lines: string[] = [];

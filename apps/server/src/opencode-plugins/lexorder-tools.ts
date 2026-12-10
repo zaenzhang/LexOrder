@@ -262,7 +262,7 @@ export default Plugin.define({
       }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_arbitration_institutions",
-        description: "查询本地仲裁机构目录及劳动人事争议仲裁制度说明，返回官方来源、版本日期、核对日期与待核事项；guidance 不是实际受案委员会。",
+        description: "查询中国内地仲裁机构目录及劳动人事争议仲裁制度说明，返回官方来源、版本日期、核对日期与待核事项；guidance 不是实际受案委员会。",
         schema: ArbitrationInstitutionFilterSchema,
         permission: "domain",
         execute: (input, context) => toolResult(() => {
