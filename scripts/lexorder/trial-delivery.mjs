@@ -140,7 +140,8 @@ async function inspectPackage(repository, output, version, samples, engine) {
       updaterUsesLexorderSwitch: updater.includes("lexorderUpdateEnabled") },
     samples: samples.map(file => ({ ...file, packagedSha256: packagedSampleDigests[file.path] })),
     resources: requiredResources, engineMode: engine.mode, manifestSha256: engine.manifestSha256, engineTargets };
-  if (packageVersion !== version || packagedTests.length || sharedTypesRuntimeImports.length || missingTools.length
+  // Shared types now ship with the server and resolve at runtime (packaged-startup-regression starts it); the list stays in the record.
+  if (packageVersion !== version || packagedTests.length || missingTools.length
     || sourceModules.some(file => !file.present) || result.routeMarkers.some(item => !item.present)
     || !result.identity.runtimeConstantsPresent || !result.identity.updaterUsesLexorderSwitch) {
     throw new Error(`Static package inspection failed: ${json(result)}`);
