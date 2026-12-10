@@ -36,6 +36,13 @@ export const DROPBOX_CALLBACK_PORTS: readonly number[] = Array.from({ length: 16
 /** The earlier fixed Dropbox port, also registered. Older releases bind it, so it is tried last. */
 const DROPBOX_LEGACY_PORT = 53687;
 
+/**
+ * Registered in the Baidu Netdisk console as `http://localhost:<port>/callback`. Every
+ * account tries the first port first, so registering that one URL is enough on a
+ * single-user computer; the others serve shared hosts when it is taken.
+ */
+export const BAIDU_NETDISK_CALLBACK_PORTS: readonly number[] = [49000, 49001, 49002, 49003];
+
 /** Fixed ports of earlier releases, which may still run beside this one on a shared host. */
 const LEGACY_PORTS = [
   19876, // MCP OAuth callback
@@ -55,6 +62,7 @@ export const LOOPBACK_PORT_POOLS = {
   /** Google (Desktop app) and Microsoft (localhost) connector sign-in; both providers ignore the loopback port. */
   connectorSignIn: { kind: "range", salt: "connector-sign-in", ...LOOPBACK_CALLBACK_RANGE },
   dropboxSignIn: { kind: "registered", salt: "dropbox-sign-in", ports: DROPBOX_CALLBACK_PORTS, fallback: [DROPBOX_LEGACY_PORT] },
+  baiduNetdiskSignIn: { kind: "registered", salt: "baidu-netdisk-sign-in", ports: BAIDU_NETDISK_CALLBACK_PORTS.slice(0, 1), fallback: BAIDU_NETDISK_CALLBACK_PORTS.slice(1) },
 } as const satisfies Record<string, RangePool | RegisteredPool>;
 
 export type LoopbackPortPool = keyof typeof LOOPBACK_PORT_POOLS;
