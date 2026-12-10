@@ -216,6 +216,16 @@ async function privateSnapshotPath(root: string, reference: string) {
   if (!/^redaction-originals\/[0-9a-f-]{36}\/[0-9]{3}\.bin$/.test(reference)) throw new ApiError(400, "lexorder_redaction_recovery_path", "还原资料路径不正确。" );
   return projectLexorderPath(root, "lexorder", ...reference.split("/"));
 }
+/** A folder the lawyer can read, named by Beijing date and time; a second batch in the same second gets a suffix. */
+async function createDatedOutputDirectory(workspace: WorkspaceRoots) {
+  const stamp = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai", dateStyle: "short", timeStyle: "medium" })
+    .format(new Date()).replace(/[-:]/gu, "").replace(" ", "-");
+  for (let attempt = 1; ; attempt++) {
+    const outputDirectory = `脱敏副本/${stamp}${attempt > 1 ? "-" + attempt : ""}`;
+    try { return { outputDirectory, path: await createOutputDirectory(workspace, outputDirectory) }; }
+    catch (error) { if (!(error instanceof Error && "code" in error && error.code === "EEXIST") || attempt > 20) throw error; }
+  }
+}
 async function createOutputDirectory(workspace: WorkspaceRoots, relativePath: string) {
   const target = resolveWorkspaceFile(workspace, relativePath);
   await mkdir(dirname(target.path), { recursive: true });
@@ -279,8 +289,8 @@ export async function applyRedaction(workspace: WorkspaceRoots, raw: RedactionAp
         const entries = validateMappingEntries(proposed.entries.filter(item => keep.has(item.id)).map(item => ({ ...item,
           replacement: changed.has(item.id) ? overrides.get(item.id) ?? item.replacement : item.replacement })));
         signal.throwIfAborted();
-        const outputDirectory = `脱敏副本/${input.previewId}`;
-        writtenDirectories.push(await createOutputDirectory(workspace, outputDirectory));
+        const { outputDirectory, path: createdDirectory } = await createDatedOutputDirectory(workspace);
+        writtenDirectories.push(createdDirectory);
         const privateDirectory = await projectLexorderPath(workspace.path, "lexorder", "redaction-originals", input.previewId);
         await mkdir(dirname(privateDirectory), { recursive: true, mode: 0o700 });
         await projectLexorderPath(workspace.path, "lexorder", "redaction-originals", input.previewId);

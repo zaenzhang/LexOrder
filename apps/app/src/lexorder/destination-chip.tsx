@@ -13,7 +13,7 @@ export function DestinationChip(props: DestinationsSectionProps) {
   const destination = query.isError ? null : query.data?.currentModel;
   const label = !model ? "尚未选择模型" : query.isPending ? "正在读取目的地…"
     : query.isError ? "目的地读取失败" : destination?.locality === "local" ? "服务设备本机"
-    : destination?.domain ? "发送至 " + destination.domain : "模型目的地待核";
+    : destination?.domain ? "发送至 " + destination.domain : "发送去向未确认";
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger render={<Button type="button" size="xs" variant="ghost" className="min-w-0 max-w-[min(16rem,100%)]"
       aria-label={label + "，查看完整数据去向"} title={label + "；点击查看完整数据去向"} />}>
