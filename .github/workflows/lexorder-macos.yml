@@ -31,8 +31,14 @@ jobs:
       guest_only: true
       run_tests: false
 
+  portable-assets:
+    uses: ./.github/workflows/ci-portable-assets.yml
+    with:
+      ref: ${{ github.sha }}
+      version: ${{ inputs.version }}
+
   package:
-    needs: sandbox-guest
+    needs: [ sandbox-guest, portable-assets ]
     runs-on: macos-15
     timeout-minutes: 180
     env:
@@ -68,16 +74,19 @@ jobs:
       - uses: oven-sh/setup-bun@v1
         with:
           bun-version: "1.4.4"
+      # Same closure as the alpha builds: a full workspace install leaves the
+      # packager unable to place some dependencies.
       - uses: ./.github/actions/install-dependencies
-        # The alpha workflows package from this filtered closure. A full workspace
-        # install leaves duplicate peer variants that the packager cannot place.
         with:
           filter: |
             @legalwork/desktop...
             legalwork-orchestrator...
             @legalwork/actaport-mcp...
-            legalwork-ui-mcp...
             @lexorder/mail-mcp...
+      - name: Stamp the package version
+        run: |
+          node scripts/release/apply-version.mjs --version "$PACKAGE_VERSION"
+          pnpm install --lockfile-only --no-frozen-lockfile
 
       - uses: ./.github/actions/prepare-sandbox-runtime
         with:
@@ -85,9 +94,16 @@ jobs:
           qemu: aarch64
           publish-runtime: 'false'
 
+      - name: Download the prebuilt renderer
+        uses: actions/download-artifact@v4
+        with:
+          name: portable-desktop-assets
+          path: apps/app
+
       - name: Build the desktop app
         env:
           TARGET: aarch64-apple-darwin
+          LEGALWORK_PREBUILT_UI: '1'
           NODE_OPTIONS: --max-old-space-size=6144
           LEXORDER_UPDATE_FEED_URL: ''
           LEXORDER_RELEASE_REPOSITORY: ''
