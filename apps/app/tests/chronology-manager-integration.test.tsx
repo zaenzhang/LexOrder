@@ -94,6 +94,7 @@ function fixture() {
     if (path === "/lexorder/workspaces/case-a/chronology/manager" && request.method === "GET") return state.delayedManager ? state.delayedManager(request) : Response.json(state.manager)
     if (path === "/lexorder/workspaces/case-a/chronology" && request.method === "GET") return Response.json(state.view)
     if (path.endsWith("/ocr/settings") && request.method === "GET") return Response.json({ engines: [] })
+    if (path === "/lexorder/workspaces/case-a/jurisdiction-profile") return Response.json({ jurisdiction: "cn-mainland", source: "matter", timeZone: "Asia/Shanghai", practice: {}, hidden: {} })
     if (path === "/workspace/case-a/files/list" && request.method === "GET") {
       const directory = url.searchParams.get("path")
       if (directory === "") return Response.json({ path: "", entries: [{ kind: "dir", name: "materials", path: "materials" }], truncated: false })
