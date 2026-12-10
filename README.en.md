@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Turn case materials into work you can review.</strong><br>
-  Local first · Your models · Case workflows · Skills &amp; MCP
+  Local first · Your models · Many jurisdictions · Plugins &amp; MCP · Works inside WorkBuddy and other assistants
 </p>
 
 <p align="center">
@@ -42,6 +42,35 @@ Built on [LegalWork](https://github.com/eigenweltlabs/legalwork) and OpenCode, i
 </p>
 
 Start with the step your case needs. The [guided practice matter](https://zaenzhang.github.io/LexOrder/docs/26-trial-practice) walks through actual files, review reports, and registration receipts; its instructions are currently in Chinese.
+
+## Not tied to one model, tool or workspace
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Many interfaces</h3>
+      <p>Choose your models: presets for DeepSeek, Alibaba Bailian, Zhipu, Moonshot, Volcano Ark, Baidu Qianfan, Tencent Hunyuan and SiliconFlow; ChatGPT sign-in, Azure and Google Vertex; any OpenAI-compatible endpoint; and local models such as Ollama. Outward, LexOrder offers a server HTTP API and MCP.</p>
+      <a href="docs/user-guide/models-fusion.md">Configure models →</a>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Many kinds of extension</h3>
+      <p>Combine skills, workflows, plugins and MCP connectors. Import ChatGPT and Claude plugins directly, or import from a GitHub repository, a folder or a ZIP, and review the permissions each one asks for first.</p>
+      <a href="docs/user-guide/skills-workflows.md">Skills and workflows →</a> · <a href="docs/user-guide/integrations.md">Integrations →</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Many jurisdictions</h3>
+      <p>Each matter records its own forum, governing laws and comparative laws. Mainland China has full deadline rules, citation checks, document templates and law data. Presets also cover Germany, the UK jurisdictions, the EU, France, Japan, Singapore, US federal and several states, Austria and international law, and skills and workflows can be filtered by jurisdiction. Rule coverage differs by jurisdiction; Hong Kong is a placeholder for now.</p>
+      <a href="https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync">Jurisdiction settings (Chinese) →</a>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Lives inside the assistant you already use</h3>
+      <p>You do not have to move to a new workspace. Turn on <strong>Settings → External assistants</strong> and WorkBuddy, DeepSeek Harness, AutoClaw, OpenClaw, Claude Code, Codex, Cursor and other MCP clients can call 26 LexOrder case tools: statute and case lookups, deadlines, case files and drafting. Add-ins bring it into WPS and Word as well.</p>
+      <a href="docs/user-guide/external-assistants.md">External assistants →</a>
+    </td>
+  </tr>
+</table>
 
 ## Built around everyday legal work
 

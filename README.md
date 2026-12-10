@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>围绕案件，把材料变成可复核的工作成果。</strong><br>
-  本地优先 · 自选模型 · 案件工作流 · 技能与 MCP
+  本地优先 · 自选模型 · 多法域 · 插件与 MCP · 可接入 WorkBuddy 等助手
 </p>
 
 <p align="center">
@@ -42,6 +42,35 @@
 </p>
 
 从其中任何一步开始，按案件需要继续。使用[五步演练](https://zaenzhang.github.io/LexOrder/docs/26-trial-practice)时，可以逐项查看真实生成的文件、核对报告和登记回执。
+
+## 不绑定模型、工具和工作空间
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>接口多样</h3>
+      <p>模型自己选：DeepSeek、阿里云百炼、智谱、月之暗面、火山方舟、百度千帆、腾讯混元、硅基流动等国内预设，ChatGPT 登录、Azure、Google Vertex 等托管服务，任何兼容 OpenAI 的接口，以及 Ollama 这类本地模型。对外则有服务端 HTTP API 和 MCP 两条通路。</p>
+      <a href="https://zaenzhang.github.io/LexOrder/docs/02-models">配置模型 →</a>
+    </td>
+    <td width="50%" valign="top">
+      <h3>插件多样</h3>
+      <p>技能、工作流、插件、MCP 连接器四类扩展可以自由组合。能直接导入 ChatGPT 和 Claude 的插件，也能从 GitHub 仓库、文件夹或 ZIP 导入，导入前检查它请求的权限。</p>
+      <a href="https://zaenzhang.github.io/LexOrder/docs/lw-skills-workflows">技能与工作流 →</a> · <a href="https://zaenzhang.github.io/LexOrder/docs/lw-integrations">集成 →</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>法域多样</h3>
+      <p>每个案件分别设置法院地、准据法（可多选）和比较法。中国内地有完整的期限、引注、文书和法规数据；另有德国、英国各法域、欧盟、法国、日本、新加坡、美国联邦与部分州、奥地利和国际法等预设，技能和工作流可按适用法域筛选。各法域的规则覆盖程度不同，中国香港目前为占位。</p>
+      <a href="https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync">多法域设置 →</a>
+    </td>
+    <td width="50%" valign="top">
+      <h3>住进你已经在用的助手</h3>
+      <p>不必为了律迹换一个工作空间。打开 <strong>设置 → 外部助手</strong>，WorkBuddy、DeepSeek Harness、AutoClaw、OpenClaw、Claude Code、Codex、Cursor 等国内外主流平台就能通过 MCP 直接调用律迹的 26 个办案工具：查法条和案例、算期限、读案卷、起草文书。在 WPS、Word 里也可以用加载项。</p>
+      <a href="https://zaenzhang.github.io/LexOrder/docs/30-external-assistants">连接外部助手 →</a>
+    </td>
+  </tr>
+</table>
 
 ## 为日常办案准备的能力
 
