@@ -1,4 +1,3 @@
-import { MAINLAND_JURISDICTION } from "../lexorder/mainland.js";
 import { describeLegalContext } from "../lexorder/jurisdiction-map.js";
 import { MultiJurisdictionCiteCheckReportSchema as CiteCheckReportSchema } from "@legalwork/types/lexorder-multi-cite-check";
 import {
@@ -110,6 +109,24 @@ async function caseDeadlinePath(context: OpenCodeContext) {
   return "workspace/" + encodeURIComponent(id) + "/deadline/";
 }
 
+const MatterDeadlineRulesSchema = z.object({ skill: z.string().nullable(), rules: z.array(z.unknown()) });
+
+/** Which deadline rules the matter's forum has: its rule table, a calculation skill, or none. Other regions' rules are never suggested. */
+async function deadlineReminder(context: OpenCodeContext, forum: string | null): Promise<string> {
+  const none = "本案法院地没有随包的期限规则，期限由律师核对；不要套用其他地区的规则，也不要从界面语言推断法域。";
+  if (!forum) return "本案尚未设置法院地，设置前不计算程序期限；不要从界面语言推断法域。";
+  try {
+    const result = await request("GET", await caseDeadlinePath(context) + "rules", undefined, context);
+    if (!result.ok) return none;
+    const { skill, rules } = MatterDeadlineRulesSchema.parse(result.referenceData);
+    if (rules.length) return "本案法院地的程序期限用 lexorder_deadline_rules 和 lexorder_deadline_calculate；先核对触发事实，依法院地规则处理，不能从实体准据法自动推算。";
+    if (skill) return "本案法院地的程序期限用技能 " + skill + " 计算；先核对触发事实，不要套用其他地区的规则，不能从实体准据法自动推算。";
+    return none;
+  } catch {
+    return none;
+  }
+}
+
 async function practiceRegionReminder(context: OpenCodeContext): Promise<string | null> {
   try {
     const result = await request("GET", "jurisdiction-profile", undefined, context);
@@ -142,9 +159,7 @@ export default Plugin.define({
           const result = await request("GET", matterPath + "/legal-context", undefined, context);
           if (!result.ok) return null;
           const { context: legal } = LegalContextViewSchema.parse(result.referenceData);
-          const message = describeLegalContext(legal) + (legal.forum === MAINLAND_JURISDICTION
-            ? "\n内地程序期限沿用 lexorder_deadline_rules 和 lexorder_deadline_calculate；先核对触发事实，依法院地规则处理，不能从实体准据法自动推算。"
-            : "\n未配置的期限规则由律师核对；不要从界面语言推断法域。");
+          const message = describeLegalContext(legal) + "\n" + await deadlineReminder(context, legal.forum);
           const forum = legal.forumDetails;
           const institution = forum?.kind === "arbitration-institution"
             ? "受理机关记录：仲裁机构；名称=" + JSON.stringify(forum.institutionName ?? "未填")
@@ -365,14 +380,15 @@ export default Plugin.define({
       }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_deadline_rules",
-        description: "查看中国内地期限规则、适用日期、触发事实、条文依据和版本。",
+        description: "查看本案法院地的期限规则、适用日期、触发事实、条文依据和版本；该地区没有规则表时返回空列表和可用的期限技能名。没有案件时列出中国内地规则。",
         schema: z.strictObject({}),
         permission: "domain",
-        execute: (_input, context) => toolResult(() => request("GET", "deadline/rules", undefined, context)),
+        execute: (_input, context) => toolResult(async () =>
+          request("GET", await caseDeadlinePath(context).then(path => path + "rules", () => "deadline/rules"), undefined, context)),
       }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_deadline_calculate",
-        description: "按已确认的触发事实计算中国内地期限并保存候选。律师明确要求时登记到案件日历。",
+        description: "按已确认的触发事实，用 lexorder_deadline_rules 列出的本案法院地规则计算期限并保存候选。律师明确要求时登记到案件日历。",
         schema: deadlineOperation,
         permission: "domain",
         execute: ({ register, candidateId, ...facts }, context) => toolResult(async () => {
@@ -414,7 +430,7 @@ export default Plugin.define({
       }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_document_templates",
-        description: "列出中文法律文书模板和版式。指定 templateId 时返回该模板的字段、案件预填值和起草用 draftId。",
+        description: "列出本案法院地的法律文书模板和版式。指定 templateId 时返回该模板的字段、案件预填值和起草用 draftId。该地区没有模板时返回空列表：告诉用户，不要套用其他地区的模板，可用 lexorder_markdown_draft 起草。",
         schema: z.strictObject({ templateId: z.string().optional() }),
         permission: "domain",
         execute: ({ templateId }, context) => toolResult(async () => {

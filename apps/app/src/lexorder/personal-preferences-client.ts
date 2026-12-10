@@ -35,6 +35,8 @@ export function useSavePersonalLegalPreference(client: LegalworkServerClient | n
       void queries.invalidateQueries({ queryKey: personalLegalPreferenceKey(client) });
       void queries.invalidateQueries({ queryKey: ["lexorder-resource-catalog", client?.baseUrl, client?.credentialScope] });
       void queries.invalidateQueries({ queryKey: ["lexorder-jurisdiction-profile", client?.baseUrl, client?.credentialScope] });
+      // A matter without a forum falls back to the practice region for its profile.
+      void queries.invalidateQueries({ queryKey: ["lexorder-legal-context"] });
     },
   });
 }

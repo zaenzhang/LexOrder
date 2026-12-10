@@ -19,7 +19,7 @@ import { surfaceMotionGroup, surfaceMotionItem } from "@/react-app/design-system
 import { getLegalContext } from "../legal-context-client";
 import { MatterFactsButton } from "../matter/matter-facts-form";
 import { p6Text } from "../p6-ui";
-import { caseDeadlineQuery, deadlineLegalContextKey, deleteDeadlineCandidate, getDeadlineRules, recalculateDeadlineCandidate, registerDeadlineCandidate } from "./deadline-client";
+import { caseDeadlineQuery, deadlineLegalContextKey, deleteDeadlineCandidate, getMatterDeadlineRules, matterDeadlineRulesKey, recalculateDeadlineCandidate, registerDeadlineCandidate } from "./deadline-client";
 import { ManualDeadlineForm } from "./manual-deadline-form";
 
 type CaseProps = { client: LegalworkServerClient; workspaceId: string };
@@ -54,7 +54,7 @@ function RecalculateCandidate({ client, workspaceId, candidate, onOpenSms, activ
   const [triggerDate, setTriggerDate] = useState(candidate.triggerDate);
   const [ruleOpen, setRuleOpen] = useState(false);
   useEffect(() => { if (!active) setRuleOpen(false); }, [active]);
-  const rules = useQuery({ queryKey: ["lexorder-deadline-rules", client.baseUrl, client.credentialScope], queryFn: ({ signal }) => getDeadlineRules(client, signal), enabled: open && candidate.sourceKind !== "sms", retry: false });
+  const rules = useQuery({ queryKey: matterDeadlineRulesKey(client, workspaceId), queryFn: ({ signal }) => getMatterDeadlineRules(client, workspaceId, signal), enabled: open && candidate.sourceKind !== "sms", retry: false });
   const recalculate = useMutation({
     mutationFn: () => recalculateDeadlineCandidate(client, workspaceId, candidate.id, { ruleId, triggerDate }),
     onSuccess: result => {
@@ -188,7 +188,7 @@ function DeadlineRow({ title, due, candidate, calculation, review, action, child
   </li>;
 }
 
-export function DeadlineCandidatesPanel({ client, workspaceId, active, onOpenSms, manualRequest }: CaseProps & { active: boolean; onOpenSms?: OpenSms; manualRequest?: number }) {
+export function DeadlineCandidatesPanel({ client, workspaceId, active, onOpenSms, manualRequest, onAskAssistant }: CaseProps & { active: boolean; onOpenSms?: OpenSms; manualRequest?: number; onAskAssistant?: () => void }) {
   const queryClient = useQueryClient();
   const manualId = useId();
   const [manualOpen, setManualOpen] = useState(false);
@@ -223,7 +223,7 @@ export function DeadlineCandidatesPanel({ client, workspaceId, active, onOpenSms
           </Button>
         </div>
       } />
-      {manualOpen && <ManualDeadlineForm client={client} workspaceId={workspaceId} active={active} id={manualId} onClose={() => setManualOpen(false)} />}
+      {manualOpen && <ManualDeadlineForm client={client} workspaceId={workspaceId} active={active} id={manualId} onClose={() => setManualOpen(false)} onAskAssistant={onAskAssistant} />}
       {context.isError && <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
         <p role="alert" className="text-sm text-destructive">{t("lexorder.deadline.context_failed")}</p>
         <Button type="button" variant="outline" size="sm" disabled={context.isFetching}

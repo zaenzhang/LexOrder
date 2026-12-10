@@ -9,11 +9,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { workspaceViewRoute, type CaseToolWorkspace } from "@/react-app/shell/workspace-routes";
 import { finishCaseTool } from "./case-tools-controller";
 import { caseToolRoute, caseToolTitle, readCaseToolDocument, requestCaseTool, requestCaseToolFile, setActiveCaseTool, updateCaseToolEntry, useCaseTools, type ActiveCaseTool, type CaseToolContext } from "./case-tools";
+import { useJurisdictionProfile } from "./jurisdiction-profile-client";
 import { useTaskArtifactLink } from "./task-artifact-link";
 import { useWorkbenchLanguage } from "./tauri-workbench/workbench-language";
 import { getCiteWorkbenchHistory } from "./cite-check/workbench-client";
 import { CaseToolWorkspaceMotion } from "./case-tool-workspace-motion";
-import { draftDocumentRequest, draftProofPurposeRequest, tidyChronologyRequest } from "./assistant-requests";
+import { calculateDeadlineRequest, draftDocumentRequest, draftProofPurposeRequest, tidyChronologyRequest } from "./assistant-requests";
 
 const ChronologyPanel = lazy(() => import("./chronology/chronology-panel").then(module => ({ default: module.ChronologyPanel })));
 const ChronologyManager = lazy(() => import("./chronology/chronology-manager").then(module => ({ default: module.ChronologyManager })));
@@ -139,6 +140,9 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
   const { t } = useWorkbenchLanguage();
   const { client, workspaceId } = action.scope;
   const manager = tool === "chronology" && !action.scope.chronologyViewId;
+  // Court SMS exists only where the matter's region lists it; elsewhere this workspace is the matter's deadlines.
+  const profile = useJurisdictionProfile(client, { workspaceId });
+  const showSms = profile.data ? Boolean(profile.data.practice.projectEntries?.includes("sms")) : true;
   const visible = useRef(active); visible.current = active;
   const artifacts = useTaskArtifactLink(action.scope);
   const openFile = (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => {
@@ -186,7 +190,7 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
           if (current) navigate(caseToolRoute("draft", current.scope), { replace: true, state: { caseToolEntryId: current.id } });
         }} />}
       {tool === "sms" && <SmsWorkspaceContent client={client} workspaceId={workspaceId} active={active} initialSmsId={action.scope.smsId} initialCandidateId={action.scope.candidateId}
-        initialText={action.scope.smsText} showServiceRecords onAskAssistant={onAskSmsAssistant ? input => {
+        initialText={action.scope.smsText} showServiceRecords showSms={showSms} onAskAssistant={onAskSmsAssistant ? input => {
           const current = currentAction(); if (!current) return;
           setActiveCaseTool({ ...current, open: false }); onAskSmsAssistant(input);
         } : undefined}
@@ -194,7 +198,8 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
           const current = currentAction(); if (!current || input.workspaceId !== workspaceId) return;
           setActiveCaseTool({ ...current, open: false, scope: { ...current.scope, smsId: input.smsId, candidateId: input.candidateId, calendar: { itemId: input.itemId, day: input.day } } });
           navigate(`${workspaceViewRoute(current.scope.projectId, "calendar")}?item=${encodeURIComponent(input.itemId)}&day=${encodeURIComponent(input.day)}`);
-        }}>{(tabActive, manualRequest) => <DeadlineCandidatesPanel client={client} workspaceId={workspaceId} active={tabActive} onOpenSms={openSms} manualRequest={manualRequest} />}</SmsWorkspaceContent>}
+        }}>{(tabActive, manualRequest) => <DeadlineCandidatesPanel client={client} workspaceId={workspaceId} active={tabActive} onOpenSms={openSms} manualRequest={manualRequest}
+          onAskAssistant={askAssistant && (() => askAssistant(calculateDeadlineRequest))} />}</SmsWorkspaceContent>}
       </CaseToolWorkspaceMotion>
     </Suspense>
     {artifacts.status}

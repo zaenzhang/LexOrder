@@ -59,7 +59,7 @@ async function setup(first = candidate(), twoCases = false) {
   const client = createLegalworkServerClient({ baseUrl: "http://synthetic-deadline.invalid" });
   const query = spyOn(deadlineApi, "caseDeadlineQuery").mockImplementation((target, id) => ({ ...nativeQuery(target, id), queryFn: async () => values.get(id) ?? { candidates: [], registered: [] } }));
   const contextRead = spyOn(legalApi, "getLegalContext").mockResolvedValue(context());
-  const rules = spyOn(deadlineApi, "getDeadlineRules").mockResolvedValue({ rules: [{ id: "civil-defense-15d", name: "合成答辩期限" }] });
+  const rules = spyOn(deadlineApi, "getMatterDeadlineRules").mockResolvedValue({ forum: "cn-mainland", skill: "cn-civil-deadlines", rules: [{ id: "civil-defense-15d", name: "合成答辩期限" }] });
   const recalculate = spyOn(deadlineApi, "recalculateDeadlineCandidate").mockImplementation(async (_client, workspaceId, id, facts) => {
     const updated = candidate("a", { triggerDate: facts.triggerDate, due: "2026-12-22", reviewRequired: false, reviewReason: null });
     values.set(workspaceId, { candidates: [updated], registered: values.get(workspaceId)?.registered ?? [] });
@@ -217,4 +217,40 @@ test("Home-rhythm deadline cards retain their candidate editor and registered no
   expect(lists[0]?.children[1] === candidateNodes[0]).toBe(true); expect(lists[1]?.children[1] === registeredNodes[0]).toBe(true);
   expect(lists[0]?.children[1]?.querySelector('input[type="date"]') === date).toBe(true); expect(document.activeElement === date).toBe(true);
   expect(api.recalculate).not.toHaveBeenCalled(); expect(api.register).not.toHaveBeenCalled();
+});
+
+test("the deadline calculator offers only the rules of the matter's forum and reloads them when the forum changes", async () => {
+  setLocale("zh");
+  const client = createLegalworkServerClient({ baseUrl: "http://synthetic-deadline.invalid" });
+  const query = spyOn(deadlineApi, "caseDeadlineQuery").mockImplementation((target, id) => ({ ...nativeQuery(target, id), queryFn: async () => ({ candidates: [], registered: [] }) }));
+  let forum: "DE" | "FR" | "cn-mainland" = "DE";
+  const contextRead = spyOn(legalApi, "getLegalContext").mockImplementation(async () => ({ context: { ...context().context, forum }, calculationsNeedingReview: [] }));
+  const rules = spyOn(deadlineApi, "getMatterDeadlineRules").mockImplementation(async () => forum === "cn-mainland"
+    ? { forum, skill: "cn-civil-deadlines", rules: [{ id: "civil-defense-15d", name: "合成答辩期限" }] }
+    : { forum, skill: forum === "DE" ? "de-civil-deadlines" : null, rules: [] });
+  const cache = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
+  const host = document.createElement("div"); document.body.append(host);
+  const root = createRoot(host);
+  let asked = 0;
+  disposals.push(async () => { await act(async () => { root.unmount(); await settle(); }); cache.clear(); for (const mocked of [query, contextRead, rules]) mocked.mockRestore(); host.remove(); });
+  await act(async () => { root.render(<QueryClientProvider client={cache}><DeadlineCandidatesPanel client={client} workspaceId={cases.a} active manualRequest={1} onAskAssistant={() => { asked++; }} /></QueryClientProvider>); await settle(); });
+  await act(async () => { await settle(); });
+  // German forum: no rule table, so no mainland trigger events; the assistant calculates with the German skill.
+  expect(host.textContent).toContain("德国的期限由助手按该地区的规则计算");
+  expect(host.textContent).not.toContain("选择起算事件");
+  await act(async () => { button("请助手计算期限", host).click(); await settle(); });
+  expect(asked).toBe(1);
+  const switchForum = async (next: typeof forum) => {
+    forum = next;
+    await act(async () => { await cache.invalidateQueries({ queryKey: deadlineApi.deadlineLegalContextKey(client, cases.a) }); await settle(); });
+  };
+  // A forum with neither rules nor a skill says so and offers nothing from another region.
+  await switchForum("FR");
+  expect(host.textContent).toContain("法国尚无期限规则资料");
+  expect(host.textContent).not.toContain("请助手计算期限");
+  expect(host.textContent).not.toContain("选择起算事件");
+  // Saving the matter's forum invalidates its legal context key; the rules follow.
+  await switchForum("cn-mainland");
+  expect(host.textContent).toContain("选择起算事件");
+  expect(host.textContent).not.toContain("尚无期限规则资料");
 });

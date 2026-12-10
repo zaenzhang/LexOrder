@@ -8,19 +8,38 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/sonner";
 import { t } from "@/i18n";
+import { contentJurisdictionLabel } from "../library-applicability";
 import { MatterFactsButton } from "../matter/matter-facts-form";
 import { isUnprocessable, MissingForumNotice } from "../missing-forum-notice";
 import {
-  calculateDeadlineCandidate, caseDeadlineQuery, deadlineServiceMethodSchema, getDeadlineRules,
+  calculateDeadlineCandidate, caseDeadlineQuery, deadlineServiceMethodSchema, getMatterDeadlineRules, matterDeadlineRulesKey,
   type DeadlineServiceMethod,
 } from "./deadline-client";
 
-export function ManualDeadlineForm({ client, workspaceId, active, id, onClose }: {
+/** The matter's forum has no rule table: say so, and offer what that forum does have. Other regions' rules are not offered. */
+function NoRuleTable({ client, workspaceId, id, forum, skill, onAskAssistant, onClose }: {
+  client: LegalworkServerClient; workspaceId: string; id: string; forum: string | null; skill: string | null;
+  onAskAssistant?: () => void; onClose: () => void;
+}) {
+  return <div id={id} role="status" className="space-y-3 border-b border-border/50 p-4 text-sm">
+    {forum
+      ? <p className="text-muted-foreground">{t(skill ? "lexorder.deadline.manual_by_assistant" : "lexorder.deadline.manual_no_rules", { region: contentJurisdictionLabel(forum) })}</p>
+      : <MissingForumNotice client={client} workspaceId={workspaceId} />}
+    <div className="flex flex-wrap gap-2">
+      {forum && skill && onAskAssistant && <Button type="button" size="sm" onClick={onAskAssistant}>{t("lexorder.deadline.manual_ask_assistant")}</Button>}
+      <Button type="button" size="sm" variant="ghost" onClick={onClose}>{t("common.cancel")}</Button>
+    </div>
+  </div>;
+}
+
+export function ManualDeadlineForm({ client, workspaceId, active, id, onClose, onAskAssistant }: {
   client: LegalworkServerClient;
   workspaceId: string;
   active: boolean;
   id: string;
   onClose: () => void;
+  /** Opens a new case chat with a deadline request in its input box. */
+  onAskAssistant?: () => void;
 }) {
   const cache = useQueryClient();
   const [ruleId, setRuleId] = useState("");
@@ -32,8 +51,8 @@ export function ManualDeadlineForm({ client, workspaceId, active, id, onClose }:
   const [serviceOpen, setServiceOpen] = useState(false);
   useEffect(() => { if (!active) { setRuleOpen(false); setServiceOpen(false); } }, [active]);
   const rules = useQuery({
-    queryKey: ["lexorder-deadline-rules", client.baseUrl, client.credentialScope],
-    queryFn: ({ signal }) => getDeadlineRules(client, signal), enabled: active, retry: false,
+    queryKey: matterDeadlineRulesKey(client, workspaceId),
+    queryFn: ({ signal }) => getMatterDeadlineRules(client, workspaceId, signal), enabled: active, retry: false,
   });
   const selectedRule = rules.data?.rules.find(rule => rule.id === ruleId);
   const designated = selectedRule?.parameters?.designatedAmount === true;
@@ -58,6 +77,8 @@ export function ManualDeadlineForm({ client, workspaceId, active, id, onClose }:
   const choices = rules.data?.rules.map(rule => ({ value: rule.id, label: rule.name })) ?? [];
   const methods = deadlineServiceMethodSchema.options.map(value => ({ value, label: t("lexorder.deadline.service." + value) }));
 
+  if (rules.data && !rules.data.rules.length) return <NoRuleTable client={client} workspaceId={workspaceId} id={id}
+    forum={rules.data.forum} skill={rules.data.skill} onAskAssistant={onAskAssistant} onClose={onClose} />;
   return <form id={id} className="space-y-3 border-b border-border/50 p-4" aria-busy={calculation.isPending} onSubmit={event => {
     event.preventDefault();
     if (selectedRule && triggerDate && !calculation.isPending) calculation.mutate();

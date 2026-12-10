@@ -18,7 +18,8 @@ export function CaseToolCards({ context, directory = false, hidden = [], childre
     { id: "drafting", ids: ["draft", "cite"] }, { id: "deadlines", ids: ["sms"] },
   ];
   const groups = allGroups.map(group => ({ ...group, ids: group.ids.filter(tool => !hidden.includes(tool)) }))
-    .filter(group => group.ids.length);
+    // The deadline calculator stays when a region has no court SMS: every matter has deadlines.
+    .filter(group => group.ids.length || group.id === "deadlines");
   const id = caseToolCardsId(context, directory);
   const list = useRef<HTMLDivElement>(null);
   let entranceIndex = 0;
