@@ -1,5 +1,6 @@
 import type { CalendarItem } from "@legalwork/types/calendar";
-import { MatterFeedEventSchema as eventSchema, type MatterFeedEvent, type MatterFeedResponse } from "@legalwork/types/lexorder-watch";
+import { MatterFeedEventSchema as eventSchema } from "../schema.js";
+import type { MatterFeedEvent, MatterFeedResponse } from "@legalwork/types/lexorder-watch";
 import { z } from "zod";
 import { addDays, dayInZone, zonedInstant } from "../../calendar/dates.js";
 import { occurrences } from "../../calendar/ical.js";

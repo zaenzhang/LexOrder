@@ -1,6 +1,7 @@
 import { readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { CaseDocumentSchema, type CaseIndexEntry } from "@legalwork/types/lexorder-case-library";
+import { CaseDocumentSchema } from "../schema.js";
+import type { CaseIndexEntry } from "@legalwork/types/lexorder-case-library";
 import { openSqlite } from "../../runtime-db.js";
 import { exists } from "../../utils.js";
 

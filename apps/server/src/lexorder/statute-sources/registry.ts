@@ -1,4 +1,4 @@
-import { lawrefbookCategories, statuteMarkdownPath } from "@legalwork/types/lexorder-statute-sources";
+import { lawrefbookCategories, statuteMarkdownPath } from "../schema.js";
 import { MAINLAND_JURISDICTION } from "../mainland.js";
 export type StatuteSource = {
   id: string;
