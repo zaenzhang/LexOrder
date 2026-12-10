@@ -389,13 +389,14 @@ export function createProviderAuthStore(options: CreateProviderAuthStoreOptions)
     const target = await resolveLegalworkConfigTarget("read");
     if (target.hasLegalworkTarget && target.legalworkClient && target.legalworkWorkspaceId) {
       const credentials = await target.legalworkClient.listProviderCredentials(target.legalworkWorkspaceId, providerId);
-      const active = credentials.items.find(credential => credential.active);
-      if (active) await target.legalworkClient.disconnectProviderCredential(target.legalworkWorkspaceId, providerId, active.id);
+      // Every saved key goes: removing only the active one lets an older key take over.
+      for (const credential of credentials.items) await target.legalworkClient.disconnectProviderCredential(target.legalworkWorkspaceId, providerId, credential.id);
       return;
     }
     const integrationID = providerIntegrationID(providerId);
-    const active = (await client.credential.list()).find(credential => credential.integrationID === integrationID && credential.active);
-    if (active) await client.credential.remove({ credentialID: active.id });
+    for (const credential of await client.credential.list()) {
+      if (credential.integrationID === integrationID) await client.credential.remove({ credentialID: credential.id });
+    }
   };
 
   const describeProviderError = (error: unknown, fallback: string) => {
@@ -1058,6 +1059,8 @@ export function createProviderAuthStore(options: CreateProviderAuthStoreOptions)
         options.markOpencodeConfigReloadRequired();
       }
 
+      // The cached list still shows the provider as connected; read it again.
+      if (!configDefined) await refreshProviderListQueries(getReactQueryClient());
       const updated = await refreshProviders({ dispose: configDefined });
       if (Array.isArray(updated?.connected) && updated.connected.includes(resolved)) {
         // Still connected (e.g. via an env var we can't unset). Report what we
