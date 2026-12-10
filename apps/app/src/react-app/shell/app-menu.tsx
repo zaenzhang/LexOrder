@@ -2,6 +2,7 @@
 import { useEffect, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { APP_LINK_EVENT, appLinkDestination } from "@/lib/app-link";
+import { useLocale } from "@/i18n/use-locale";
 
 import { useUpdateCheckRequestStore } from "../domains/settings/state/update-check-request";
 import { useUiStateStore } from "./ui-state-store";
@@ -14,6 +15,12 @@ export function AppMenuProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
   const toggleSidebar = useUiStateStore((state) => state.toggleSidebar);
+  const language = useLocale();
+
+  // The native menu is built in the desktop shell, which needs the language.
+  useEffect(() => {
+    void globalThis.window?.__LEGALWORK_ELECTRON__?.invokeDesktop?.("__setApplicationMenuLanguage", language);
+  }, [language]);
 
   useEffect(() => {
     const openAppLink = (event: Event) => {

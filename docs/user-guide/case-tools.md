@@ -18,7 +18,7 @@ In **Prepare evidence catalog**, existing field text stays readable during a sou
 
 Source and result documents open beside the tool. Close the document to return focus to the exact event, reference or output button that opened it. **Return to origin** returns to the original card, chat or file menu. The steps below also include Chinese labels for mainland tools.
 
-If Home has no matter selected, choose one before continuing. Actions already tied to a matter cannot move their document, report or SMS to another matter. A changed connection stops the action and asks you to return and start again.
+If Home has no matter selected, choose one before continuing. Actions already tied to a matter cannot move their document, report or SMS to another matter. A changed connection stops the action and asks you to return and start again; select **Close (关闭)** on that notice to dismiss it without returning.
 
 In **Draft legal document (起草法律文书)**, generate the draft, then choose **Check this draft (核对此份草稿)** in the fixed header to check that exact generated file and saved version. **Return to draft result (返回起草结果)** takes you back to its drafting workspace. Unsaved edits in an external Word or WPS window are not read automatically.
 

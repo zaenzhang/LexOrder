@@ -63,11 +63,20 @@ export function upsertRuntimeSession(sessions: RouteSession[], update: { session
   return [...sessions, session];
 }
 
+/** The server stores English names for the two workspaces it creates itself; show them in the interface language unless renamed. */
+function builtInWorkspaceName(workspace: { preset?: string | null; name?: string | null; displayName?: string | null }) {
+  if (workspace.displayName?.trim()) return undefined;
+  if (workspace.preset === "main-assistant" && workspace.name === "Assistant") return t("assistant.title");
+  if (workspace.preset === "wiki" && workspace.name === "Legal Research") return t("wiki.research_starter");
+  return undefined;
+}
+
 export function mapDesktopWorkspace(workspace: WorkspaceInfo): RouteWorkspace {
   return {
     ...workspace,
     displayNameResolved:
       workspace.displayName?.trim() ||
+      builtInWorkspaceName(workspace) ||
     workspace.name?.trim() ||
       workspace.path?.trim() ||
       t("session.workspace_fallback"),
@@ -77,6 +86,7 @@ export function mapDesktopWorkspace(workspace: WorkspaceInfo): RouteWorkspace {
 export function workspaceLabel(workspace: LegalworkWorkspaceInfo) {
   return (
     workspace.displayName?.trim() ||
+      builtInWorkspaceName(workspace) ||
       workspace.name?.trim() ||
     workspace.path?.trim() ||
     t("session.workspace_fallback")

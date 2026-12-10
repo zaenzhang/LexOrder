@@ -1803,6 +1803,8 @@ export function SessionSurface(props: SessionSurfaceProps) {
     ]);
     const next = [...response.items, ...firm.filter(skill => !response.items.some(own => own.name === skill.name))].map((skill) => ({
       name: skill.name,
+      title: skill.title,
+      contentDigest: skill.contentDigest,
       path: skill.path,
       description: skill.description,
       trigger: skill.trigger,
