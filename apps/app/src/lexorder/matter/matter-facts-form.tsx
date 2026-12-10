@@ -160,7 +160,7 @@ function MatterFactsEditor({ initial, client, workspaceId, close, active }: Case
       onChange={procedureType => setValues(current => ({ ...current, procedureType }))}
     />
     <div className="grid gap-4 sm:grid-cols-2">
-      {lookups && <Label className="grid gap-2 sm:col-span-2">{t("lexorder.facts.court_region")}
+      {lookups && lookups.regions.regions.length > 0 && <Label className="grid gap-2 sm:col-span-2">{t("lexorder.facts.court_region")}
         <Select value={region || "all"} disabled={submit.isPending} open={active && regionOpen} onOpenChange={open => { if (active) setRegionOpen(open); }} onValueChange={value => setRegion(value && value !== "all" ? value : "")}
           items={[{ value: "all", label: t("lexorder.facts.all_regions") }, ...lookups.regions.regions.map(item => ({ value: item.code, label: item.name }))]}>
           <SelectTrigger aria-label={t("lexorder.facts.court_region")} className="w-full"><SelectValue /></SelectTrigger>

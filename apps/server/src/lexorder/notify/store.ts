@@ -132,7 +132,7 @@ export async function getNotifySettings(config: SettingsConfig): Promise<NotifyS
 
 function settingsView(settings: NotifySettings, state: NotifyState): NotifySettingsView {
   return {
-    revision: settings.revision, timeZone: watchTimeZone, dailyTime: "09:00", upcomingDays,
+    revision: settings.revision, timeZone: watchTimeZone(), dailyTime: "09:00", upcomingDays,
     channels: notifyPlatforms.map(platform => {
       const channel = settings.channels[platform];
       const delivery: NotifyDeliveryView | null = state.channels[platform].lastDelivery;

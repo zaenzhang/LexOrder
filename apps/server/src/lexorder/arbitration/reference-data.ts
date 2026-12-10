@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse as parseToml } from "smol-toml";
 import { z } from "zod";
+import { LegalJurisdictionSchema } from "../schema.js";
 import { practiceData } from "../resources.js";
 import { jurisdictionProvider } from "../jurisdiction-provider.js";
 
@@ -43,14 +44,22 @@ export const ArbitrationInstitutionCatalogSchema = z.object({
 });
 
 export const ReferenceQuerySchema = z.strictObject({ query: z.string().trim().max(200).optional() });
-export const ArbitrationInstitutionFilterSchema = ReferenceQuerySchema.extend({ kind: institutionKind.optional() });
+export const ArbitrationInstitutionFilterSchema = ReferenceQuerySchema.extend({
+  kind: institutionKind.optional(),
+  /** The matter's forum. A jurisdiction without a directory gets an empty list; omitted reads mainland China's. */
+  jurisdiction: LegalJurisdictionSchema.optional(),
+});
 
 /** Bundled reference data only: reading it never contacts an institution or transmits matter data. */
 export async function readArbitrationInstitutions(filter: z.infer<typeof ArbitrationInstitutionFilterSchema> = {}) {
-  const { query, kind } = ArbitrationInstitutionFilterSchema.parse(filter);
-  const catalog = ArbitrationInstitutionCatalogSchema.parse(JSON.parse(
-    await readFile(join(practiceData(MAINLAND_JURISDICTION), "arbitration-institutions.json"), "utf8"),
-  ));
+  const { query, kind, jurisdiction } = ArbitrationInstitutionFilterSchema.parse(filter);
+  const text = await readFile(join(practiceData(jurisdiction ?? MAINLAND_JURISDICTION), "arbitration-institutions.json"), "utf8").catch(error => {
+    // Only a forum asked for by name may lack a directory; the default one is part of the installation.
+    if (jurisdiction && error instanceof Error && "code" in error && error.code === "ENOENT") return null;
+    throw error;
+  });
+  if (text === null) return { total: 0, institutions: [] };
+  const catalog = ArbitrationInstitutionCatalogSchema.parse(JSON.parse(text));
   const needle = query?.toLocaleLowerCase("zh-CN");
   return {
     ...catalog,

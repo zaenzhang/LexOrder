@@ -1,5 +1,4 @@
 import { CitationDocumentSessionInputSchema, createCitationDocumentSession } from "../lexorder/cite-check/document-session.js";
-import { registerStatuteSourceRoutes } from "../lexorder/statute-sources/routes.js";
 import { registerCaseLibraryRoutes } from "../lexorder/case-library/routes.js";
 import { registerLawDataRoutes } from "../lexorder/law-data/routes.js";
 import { registerTeamPlatformRoutes } from "../lexorder/team-platform.js";
@@ -528,7 +527,6 @@ export function registerLexorderRoutes(options: RouteOptions) {
     ensureWritable(config);
     return jsonResponse(await writeModelSource(config, await input(ctx, ModelSourceSchema)));
   });
-  registerStatuteSourceRoutes(routes, config);
   registerCaseLibraryRoutes(routes, config);
   registerLawDataRoutes(routes, config);
   registerTeamPlatformRoutes(routes, config);
@@ -586,7 +584,11 @@ export function registerLexorderRoutes(options: RouteOptions) {
     restyleDocument(workspace, await input(ctx, documentRestyleSchema)));
   workspaceRoute("GET", "drafting-lookups", async (_ctx, workspace) => readDraftingLookups(workspace));
 
-workspaceRoute("GET", "review-packs", async () => listReviewPacks(config));
+// Only the review sets the matter's region names are offered; a region without any gets an empty list.
+workspaceRoute("GET", "review-packs", async (ctx, workspace) => {
+  const [list, profile] = await Promise.all([listReviewPacks(config), effectiveJurisdictionProfile(config, ctx.actor, workspace)]);
+  return { packs: list.packs.filter(pack => profile.practice.reviewPacks?.includes(pack.id)) };
+});
 workspaceRoute("GET", "review-packs/:packId", async ctx => readReviewPack(ctx.params.packId ?? ""));
 workspaceRoute("POST", "review-packs/import", async ctx => {
   const request = await input(ctx, LexorderReviewPackImportSchema);

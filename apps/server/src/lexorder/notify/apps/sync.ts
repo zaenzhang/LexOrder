@@ -14,7 +14,7 @@ import { withFileWriteLock } from "../../../file-write-lock.js";
 import type { ServerConfig, WorkspaceInfo } from "../../../types.js";
 import { projectLexorderPath, readJson, writeJson } from "../../json-store.js";
 import { listCourtSmsCandidates } from "../../sms/suggestions.js";
-import { readWatchDeadlines, watchTimeZone } from "../../watch/feed.js";
+import { readWatchDeadlines, refreshWatchTimeZone, watchTimeZone } from "../../watch/feed.js";
 import type { AppCredentials } from "./contracts.js";
 import { createAppConnector } from "./index.js";
 import { appSyncStateSchema, type AppSyncRecord, type StoredAppChannel } from "./schema.js";
@@ -47,7 +47,7 @@ async function readState(path: string) {
   return parsed.data;
 }
 function source(workspace: WorkspaceInfo, item: CalendarItem, occurrence: CalendarOccurrence, kind: "期限" | "开庭"): SyncSource {
-  const zone = occurrence.timeZone || watchTimeZone;
+  const zone = occurrence.timeZone || watchTimeZone();
   const startAt = zonedInstant(occurrence.start, zone);
   let endAt = occurrence.end ? zonedInstant(occurrence.end, zone) : undefined;
   const notes: string[] = [];
@@ -90,7 +90,7 @@ export async function previewAppMatterSync(
 ): Promise<AppMatterSyncPreview> {
   const { channel, credentials } = await requireAppChannel(config, input.platform, input.expectedRevision);
   if (!channel.enabled) throw new ApiError(400, "lexorder_im_disabled", "请先在自建应用设置中启用此连接。");
-  const from = dayInZone(new Date().toISOString(), watchTimeZone), through = addDays(from, 30);
+  const from = dayInZone(new Date().toISOString(), await refreshWatchTimeZone(config)), through = addDays(from, 30);
   const sources = await collectSources(config, workspace, channel, from, through);
   return { platform: input.platform, workspaceId: workspace.id, expectedRevision: input.expectedRevision, from, through,
     targets: syncTargets(credentials, channel),
@@ -117,7 +117,7 @@ async function collectSources(config: ServerConfig, workspace: WorkspaceInfo, ch
     if (item.kind !== "deadline" && item.kind !== "event") continue;
     if (item.kind === "deadline" && !channel.content.deadlines || item.kind === "event" && !channel.content.hearings) continue;
     for (const entry of occurrences(item, workspace.name, addDays(from, -1), addDays(through, 2))) {
-      const date = entry.allDay ? entry.start.slice(0, 10) : dayInZone(entry.start, watchTimeZone);
+      const date = entry.allDay ? entry.start.slice(0, 10) : dayInZone(entry.start, watchTimeZone());
       if (date < from || date > through) continue;
       if (item.kind === "event" && !hearingIds.has(item.id) && !/开庭|庭审|听证|\bhearing\b/iu.test(entry.title)) continue;
       sources.push(source(workspace, item, entry, item.kind === "deadline" ? "期限" : "开庭"));
@@ -134,7 +134,7 @@ export async function syncAppMatter(config: ServerConfig, workspace: WorkspaceIn
 
 async function runAppSync(config: ServerConfig, workspace: WorkspaceInfo, input: AppMatterSyncInput,
   signal?: AbortSignal, selection?: AppItemSyncInput): Promise<AppMatterSyncResult> {
-  const from = dayInZone(new Date().toISOString(), watchTimeZone), through = addDays(from, 30);
+  const from = dayInZone(new Date().toISOString(), await refreshWatchTimeZone(config)), through = addDays(from, 30);
   const budget = AbortSignal.timeout(240000);
   const overall = signal ? AbortSignal.any([signal, budget]) : budget;
   const { channel, credentials } = await requireAppChannel(config, input.platform, input.expectedRevision);

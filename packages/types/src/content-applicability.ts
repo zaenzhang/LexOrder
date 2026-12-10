@@ -116,7 +116,7 @@ const bundledDeclarations: readonly { id: string; digest: string; applicability:
   { id: "docx-edit", digest: "caa5120a1c8ba99a9ebbb7e25c63ec05afca31f183ee9f847ac48c1bea0f6c2b", applicability: { kind: "general", codes: [] } },
   // Current help routers describe navigation and usage, not applicable matter law.
   { id: "legalwork-help", digest: "9f9000adc505722c6b87e0d140f26716f869d681d54c153239c5254f7c186760", applicability: { kind: "general", codes: [] } },
-  { id: "legalwork-help", digest: "081f581ae8b27959e9d5a169997767e1df6540acaa846f026f0e9d4c8fb57127", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-help", digest: "b84d575b48f39a4a839612113cf722d608e09b5c43669bd9454754eb2a5a30c5", applicability: { kind: "general", codes: [] } },
   { id: "lexorder-help", digest: "31e15adf2c63a7de16c3fe9f7eb20fe7bb9767ad61aa47b4edca34699176eff2", applicability: { kind: "general", codes: [] } },
 ];
 const byDigest = new Map(bundledDeclarations.map(entry => [entry.digest, entry]));

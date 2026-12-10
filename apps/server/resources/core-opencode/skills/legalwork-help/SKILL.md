@@ -41,7 +41,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | 中文法律文书、模板分组搜索、表单草稿保留、版式及生成内容标识 | [05-drafting.md](references/05-drafting.md) |
 | 行政诉讼与复议、执行救济、保全及常用程序申请文书 | [contentb-procedure-templates.md](references/contentb-procedure-templates.md) |
 | 中国内地审阅问题集、Wiki 法律资料、本次资料范围、商业数据库登录与返回原事项、外部法规目录、资料源包与选装中文工作流 | [06-reviews-research.md](references/06-reviews-research.md) |
-| 查法条（按名称和条号看原文、按关键词搜法规、按地区范围筛选、章节目录）、设置中的法规库、下载 LawRefBook 开源数据、镜像地址、本地 ZIP 或文件夹导入、版本和解析失败记录 | [statute-library.md](references/statute-library.md) |
+| 查法条（按名称和条号看原文、按关键词搜法规、按地区范围筛选、章节目录）、设置中的法规库、按法域安装和更新律迹数据包、案例库 | [statute-library.md](references/statute-library.md) |
 | 核引选择文书、后台自动保存会话、继续之前的核引、历史法规版本与识别标记 | [07-cite-check.md](references/07-cite-check.md) |
 | 核引工作屏、文书原文定位、PDF 页码、律师标记与修订、Word/Excel 核引清单、环境变量中的引擎状态或高级设置手动启停 | [16-engine-workbench.md](references/16-engine-workbench.md) |
 | 律迹引擎、插件状态、案卷搬机、本机重建 | [engine.md](references/engine.md) |

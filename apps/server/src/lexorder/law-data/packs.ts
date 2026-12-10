@@ -14,7 +14,7 @@ import type { ServerConfig } from "../../types.js";
 import { readJson, writeJson } from "../json-store.js";
 import { readLegalContext } from "../legal-context-store.js";
 import { lexorderSettingsPath } from "../settings-path.js";
-import { tarMarkdown } from "../statute-sources/archive.js";
+import { tarTextFiles } from "./archive.js";
 import { usePracticeData } from "../resources.js";
 import { indexCasePack, indexStatutePack } from "./indexes.js";
 import { bundledPracticePacks, extractPracticePack, practiceSchemaVersion, replacesBundled } from "./practice.js";
@@ -165,7 +165,7 @@ async function download(pack: LawDataPack, job: LawDataJob, temporary: string, s
 async function extractReference(gz: string, destination: string, signal: AbortSignal): Promise<void> {
   await mkdir(destination, { recursive: true });
   const select = (name: string) => /^reference\/[^/]+\.json$/u.test(name) ? basename(name) : null;
-  for await (const entry of tarMarkdown(gz, signal, true, () => undefined, select)) await writeFile(join(destination, entry.path), entry.text);
+  for await (const entry of tarTextFiles(gz, signal, select)) await writeFile(join(destination, entry.path), entry.text);
 }
 
 async function runInstall(config: Config, pack: LawDataPack, job: LawDataJob, signal: AbortSignal): Promise<void> {
