@@ -41,6 +41,7 @@ export function useProjectFileImport({ projectId, workspaceId, isRemoteWorkspace
         for (const key of ["workspace-view-files", "ui-views", "view-file"]) void queryClient.invalidateQueries({ queryKey: [key] });
         return { path: entry.path };
       })));
+      if (files.some(file => /\.(?:doc|wps|dot|wpt)$/iu.test(file.name))) toast.info(t("projects.files_legacy_word"));
       return true;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
