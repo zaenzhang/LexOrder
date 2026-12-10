@@ -26,6 +26,8 @@ import {
   type CiteCheckInput, type CiteCheckScope,
 } from "./cite-check-client";
 import { CiteCheckReportHistory, CiteCheckReportSource, citeCheckHistoryKey } from "./report-source";
+import type { ResearchNoteDraft } from "../research-notes/research-note-dialog";
+import { SaveResearchNote } from "../research-notes/save-research-note";
 import { isWordDocumentHost } from "@/word-addin/office";
 import { readWordCiteCheckSnapshot } from "@/word-addin/cite-check-snapshot";
 import { matchesCiteCheckHostSnapshot } from "./input-snapshot";
@@ -183,7 +185,32 @@ function EditionResult({ version }: { version: CiteCheckRow["verification"]["ver
   </div>;
 }
 
-function ResultTable({ rows, busy, onMark }: { rows: CiteCheckRow[]; busy: boolean; onMark: (row: CiteCheckRow) => void }) {
+/**
+ * A checked citation as a research note: the reference, the text the material quotes, the library's text and its version.
+ * The law date is the date the report checked versions against; a report checked under one jurisdiction files it there.
+ */
+export function citationResearchNote(row: CiteCheckRow, report: Extract<CiteCheckReport, { status: "checked" }>): ResearchNoteDraft {
+  const { citation, verification } = row;
+  const { version } = verification;
+  const profiles = report.jurisdictionCoverage?.profiles ?? [];
+  const section = (heading: string, text: string | undefined) => text ? [`## ${heading}`, text] : [];
+  return {
+    title: formatReference(citation), kind: citation.kind === "statute" ? "legislation-note" : "case-note", lawAsOf: report.asOf,
+    ...(profiles.length === 1 ? { jurisdiction: profiles[0].jurisdiction } : {}),
+    body: [
+      citation.raw,
+      ...section(label("original"), citation.kind === "statute" ? citation.quote : undefined),
+      ...section(label("expected"), verification.quote.expected),
+      ...section(label("version"), version && [version.title, label(version.status), label("effective_from", { date: version.effectiveFrom }), version.sourceUrl].join(" · ")),
+      ...section(t("research_notes.check_notes"), verification.notes.map(note => `- ${note}`).join("\n")),
+    ].join("\n\n"),
+  };
+}
+
+function ResultTable({ rows, busy, onMark, report, scope }: {
+  rows: CiteCheckRow[]; busy: boolean; onMark: (row: CiteCheckRow) => void;
+  report: Extract<CiteCheckReport, { status: "checked" }>; scope: CiteCheckScope;
+}) {
   const [page, setPage] = useState(0);
   const first = page * rowsPerPage;
   const last = Math.min(first + rowsPerPage, rows.length);
@@ -243,8 +270,13 @@ function ResultTable({ rows, busy, onMark }: { rows: CiteCheckRow[]; busy: boole
             </TableCell>
             <TableCell className="align-top text-muted-foreground">{verification.relevance}</TableCell>
             <TableCell className="align-top">
-              <Button type="button" size="xs" variant="outline" disabled={busy}
-                aria-label={`${action} · ${location} · ${reference}`} onClick={() => onMark(row)}>{action}</Button>
+              <div className="flex flex-col items-start gap-1.5">
+                <Button type="button" size="xs" variant="outline" disabled={busy}
+                  aria-label={`${action} · ${location} · ${reference}`} onClick={() => onMark(row)}>{action}</Button>
+                {!row.misidentified && <SaveResearchNote client={scope.client} workspaceId={scope.workspaceId} draft={() => citationResearchNote(row, report)}>
+                  {open => <Button type="button" size="xs" variant="ghost" aria-label={`${t("research_notes.save_action")} · ${reference}`} onClick={open}>{t("research_notes.save_action")}</Button>}
+                </SaveResearchNote>}
+              </div>
             </TableCell>
           </TableRow>;
         })}
@@ -488,7 +520,7 @@ function ScopedCiteCheckPanel({ initialText = "", initialDocument, reportId: ini
       </div>}
       {reportQuery.isError && <p role="alert" className="text-sm text-destructive">{label("load_error")}</p>}
       {actionError && <p role="alert" className="text-sm text-destructive">{actionError === "permission_denied" ? t("tool_run.permission_denied") : label(actionError)}</p>}
-      {report?.status === "checked" && <ResultTable key={report.id} rows={report.rows} busy={busy} onMark={row => {
+      {report?.status === "checked" && <ResultTable key={report.id} rows={report.rows} busy={busy} report={report} scope={scope} onMark={row => {
         setActionError(null);
         mark.mutate({ reportId: report.id, row });
       }} />}

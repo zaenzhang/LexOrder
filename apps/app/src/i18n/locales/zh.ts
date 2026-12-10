@@ -9786,4 +9786,9 @@ export default {
   "research_notes.area_procedure": "程序与争议解决",
   "research_notes.area_international": "国际法与冲突法",
   "research_notes.also_in_matter": "本案还涉及",
+  "research_notes.choose_jurisdiction": "选择法域",
+  "research_notes.draft": "草稿",
+  "research_notes.seed_failed": "这个法域的研究资料没有读出来，可以在 设置 → 法规库 更新数据包。",
+  "research_notes.law_as_of_missing": "未写法律状态日期",
+  "research_notes.check_notes": "核对说明",
 } as const;

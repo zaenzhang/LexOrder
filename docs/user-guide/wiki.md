@@ -28,27 +28,28 @@ When your local LegalWork server is connected, LegalWork creates one personal wi
 
 ### Choose the jurisdiction
 
-The **Jurisdiction** list beside the title contains every jurisdiction LegalWork knows, each with its number of notes, and **All jurisdictions**. Opened from navigation, it starts on your practice region, or your firm's default region if you have not set one. Opened beside a matter's chat with **+ > Wiki page…**, it starts on the matter's forum; other jurisdictions involved in the matter appear under **This matter also involves** for one-click switching. A note below the title says which of these applied. Changing the list only changes what this page shows. It does not change the matter or your settings, and it does not decide which law governs a question.
+The **Jurisdiction** list beside the title contains every jurisdiction LegalWork knows, each with its number of notes, and **All jurisdictions**. Opened from navigation, it starts on your practice region, or your firm's default region if you have not set one; with neither set, it shows **All jurisdictions**. Opened beside a matter's chat with **+ > Wiki page…**, it starts on the matter's forum; other jurisdictions involved in the matter appear under **This matter also involves** for one-click switching. A note below the title says which of these applied. Changing the list only changes what this page shows. It does not change the matter or your settings, and it does not decide which law governs a question.
 
 ### Where to search
 
-**Where to search** lists the research entries for the selected jurisdiction: the statute library and case library where the jurisdiction's practice data provides them, the first registered research databases, and **Legal resources** for the full catalog. A jurisdiction without registered sources shows a short hint instead; add your own under **Legal resources**.
+**Where to search** lists the research entries for the selected jurisdiction: the statute library and case library where the jurisdiction's practice data provides them, the first registered research databases, and **Legal resources** for the full catalog, opened on the selected jurisdiction. A jurisdiction without registered sources shows a short hint instead; add your own under **Legal resources**.
 
 ### Save a note
 
-There are three ways to keep a finding:
+There are four ways to keep a finding:
 
 1. On the home page, choose **New research note**.
 2. Under a finished answer in a chat, choose **Save to research notes**. The answer becomes the note's text and your question its title.
 3. While reading a decision in the case library, choose **Save to research notes**. The note starts with the citation, the holding and the related provisions.
+4. In the results of a citation check (**Case tools > Check document citations**), each citation's **Action** column has **Save to research notes**. The note starts with the quoted text, the library's text, the version and the check notes.
 
-Each opens the same short form: **Title**, **Jurisdiction**, **Area of law**, **Kind** (**Legal issue**, **Case note**, **Legislation note** or **Comparison**) and **Law as of**. The jurisdiction is filled in from the matter or your practice region and can be changed. **Law as of** is the day whose law the conclusion rests on, not the day you write the note; the research date is recorded separately. After **Save**, choose **Open** in the confirmation to continue editing the page. Nothing is saved until you choose **Save**. The buttons are hidden when you have no research notes wiki you can write to.
+Each opens the same short form: **Title**, **Jurisdiction**, **Area of law**, **Kind** (**Legal issue**, **Case note**, **Legislation note** or **Comparison**) and **Law as of**. The jurisdiction is filled in from the matter or your practice region and can be changed; a case-library note starts on the library's jurisdiction and a citation note on the jurisdiction the check used. With neither a matter nor a region set, choose the jurisdiction yourself. **Law as of** is the day whose law the conclusion rests on, not the day you write the note; the research date is recorded separately. It starts on the decision's date, the check's version date or the matter's legal date, and on today only when none applies. When you start from the home page, changing **Kind** changes the outline. After **Save**, choose **Open** in the confirmation to continue editing the page. A note started beside a matter opens in the research notes wiki, where you can write it. Nothing is saved until you choose **Save**. The buttons are hidden when you have no research notes wiki you can write to.
 
 Notes are filed as **jurisdiction > area of law > title**. A note saved for Germany appears when **Germany** is selected; selecting a wider jurisdiction such as **United States** also lists the notes of its states and federal law. **Notes** on the home page lists the selected jurisdiction's notes, newest first, and can be narrowed by area. Area names follow the selected jurisdiction's own terms where its practice data supplies them, and a general catalogue otherwise.
 
 ### Templates and methods
 
-**Templates and methods** always offers the four note kinds as starting outlines. Where the selected jurisdiction's practice data includes research methods or templates, they appear in the same list; open one to read it, and choose **Start a note from this template** on a template. These pages come from the installed [law data](law-data-and-team-platform.md), are marked as drafts there until reviewed, and are not copied into your wiki. Jurisdictions without such pages remain fully usable with the general outlines.
+**Templates and methods** always offers the four note kinds as starting outlines. Where the selected jurisdiction's practice data includes research methods or templates, they appear in the same list; open one to read it, and choose **Start a note from this template** on a template. These pages come from the installed [law data](law-data-and-team-platform.md), carry a **Draft** label until a practising lawyer has reviewed them (the first line of an open page says who compiled it), and are not copied into your wiki. Jurisdictions without such pages remain fully usable with the general outlines.
 
 ### Read and maintain notes
 
