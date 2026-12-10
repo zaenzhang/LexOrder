@@ -22,8 +22,8 @@ export function lexorderHtmlBranding(): Plugin {
           .replace(/<title>[^<]*<\/title>/, "<title>" + LEXORDER_APP_NAME + suffix + "</title>")
           .replace(/\s*<link\b[^>]*\brel="(?:icon|apple-touch-icon)"[^>]*>/g, "")
           .replace("</head>", [
-            '    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />',
-            '    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />',
+            // One frame per tab-icon size at 100-400 % display scaling.
+            '    <link rel="icon" href="/favicon.ico" sizes="16x16 20x20 24x24 32x32 40x40 48x48 64x64" />',
             '    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />',
             "  </head>",
           ].join("\n"));

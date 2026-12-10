@@ -184,6 +184,14 @@ const VERSION_OVERRIDE_HOSTS: ReadonlyArray<{ host: WordAddinHost; xsiType: stri
   { host: "excel", xsiType: "Workbook", idInfix: "Excel." },
 ];
 
+// Office needs 16, 32 and 80 px and uses the others at higher display scaling
+// instead of stretching a smaller icon.
+const RIBBON_ICON_SIZES = [16, 20, 24, 32, 40, 48, 64, 80];
+
+function ribbonIconXml(indent: number): string {
+  return RIBBON_ICON_SIZES.map((size) => `${" ".repeat(indent)}<bt:Image size="${size}" resid="LegalWork.Icon${size}"/>`).join("\n");
+}
+
 function versionOverrideHostXml(xsiType: string, idInfix: string): string {
   return `      <Host xsi:type="${xsiType}">
         <DesktopFormFactor>
@@ -192,9 +200,7 @@ function versionOverrideHostXml(xsiType: string, idInfix: string): string {
               <Group id="LegalWork.${idInfix}Group">
                 <Label resid="LegalWork.GroupLabel"/>
                 <Icon>
-                  <bt:Image size="16" resid="LegalWork.Icon16"/>
-                  <bt:Image size="32" resid="LegalWork.Icon32"/>
-                  <bt:Image size="80" resid="LegalWork.Icon80"/>
+${ribbonIconXml(18)}
                 </Icon>
                 <Control xsi:type="Button" id="LegalWork.${idInfix}OpenPane">
                   <Label resid="LegalWork.OpenPane.Label"/>
@@ -203,9 +209,7 @@ function versionOverrideHostXml(xsiType: string, idInfix: string): string {
                     <Description resid="LegalWork.OpenPane.Tooltip"/>
                   </Supertip>
                   <Icon>
-                    <bt:Image size="16" resid="LegalWork.Icon16"/>
-                    <bt:Image size="32" resid="LegalWork.Icon32"/>
-                    <bt:Image size="80" resid="LegalWork.Icon80"/>
+${ribbonIconXml(20)}
                   </Icon>
                   <Action xsi:type="ShowTaskpane">
                     <TaskpaneId>LegalWork.TaskPane</TaskpaneId>
@@ -267,7 +271,7 @@ export function buildWordAddinManifest(input: {
   <DisplayName DefaultValue="${displayName}"/>
   <Description DefaultValue="The ${displayName} agent in the Office sidebar. Draft, review, and rework documents with your workspaces."/>
   <IconUrl DefaultValue="${base}/word-addin/favicon-32x32.png"/>
-  <HighResolutionIconUrl DefaultValue="${base}/word-addin/apple-touch-icon.png"/>
+  <HighResolutionIconUrl DefaultValue="${base}/word-addin/favicon-64x64.png"/>
 ${supportUrl ? `  <SupportUrl DefaultValue="${xmlEscape(supportUrl)}"/>` : ""}
   <AppDomains>
     <AppDomain>${base}</AppDomain>
@@ -285,9 +289,7 @@ ${versionOverrideHosts}
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="LegalWork.Icon16" DefaultValue="${base}/word-addin/favicon-16x16.png"/>
-        <bt:Image id="LegalWork.Icon32" DefaultValue="${base}/word-addin/favicon-32x32.png"/>
-        <bt:Image id="LegalWork.Icon80" DefaultValue="${base}/word-addin/favicon-80x80.png"/>
+${RIBBON_ICON_SIZES.map((size) => `        <bt:Image id="LegalWork.Icon${size}" DefaultValue="${base}/word-addin/favicon-${size}x${size}.png"/>`).join("\n")}
       </bt:Images>
       <bt:Urls>
         <bt:Url id="LegalWork.Taskpane.Url" DefaultValue="${taskpane}"/>

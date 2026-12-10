@@ -19,7 +19,10 @@ export default defineConfig({
   rewrites: { "README.md": "index.md" },
   cleanUrls: true,
   base,
-  head: [["link", { rel: "icon", type: "image/png", href: `${base}favicon.png` }]],
+  head: [
+    ["link", { rel: "icon", href: `${base}favicon.ico`, sizes: "16x16 20x20 24x24 32x32 40x40 48x48 64x64" }],
+    ["link", { rel: "apple-touch-icon", sizes: "180x180", href: `${base}apple-touch-icon.png` }],
+  ],
   // Pages live outside this folder, so resolve Vue from here and allow serving the sibling docs folder.
   vite: { resolve: { alias: [
     { find: /^vue\/server-renderer$/, replacement: `${vueDir}/server-renderer` },

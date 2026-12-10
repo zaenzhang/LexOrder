@@ -512,22 +512,13 @@ installMainErrorLog(() => app.getPath("logs"));
 // Resolve and cache the app icon (reused for BrowserWindow + mac dock).
 // Packaged builds ship icons via electron-builder config, but for `dev:electron`
 // the Electron default icon is shown without this.
-function resolveAppIconPath({ dark = false } = {}) {
-  // The painted mark sits on a white plate; `dark` swaps in the same flower on
-  // an ink plate. Only the live dock icon can follow the system theme — the
-  // Finder/Launchpad icon is baked into the packaged .icns and cannot.
-  const name = dark ? "icon-dark.png" : "icon.png";
+function resolveAppIconPath({ dark = false, name = dark ? "icon-dark.png" : "icon.png" } = {}) {
+  // `dark` is the Dock's dark-mode plate. Only the live dock icon can follow
+  // the system theme — the Finder/Launchpad icon is baked into the packaged
+  // .icns and cannot.
   const candidates = [
-    // Dev: match Tauri's separate dev icon so the dev app is visibly distinct.
-    ...(isDevMode
-      ? [
-          path.resolve(__dirname, `../resources/icons/dev/${name}`),
-          ...(dark ? [] : [
-            path.resolve(__dirname, "../resources/icons/dev/128x128@2x.png"),
-            path.resolve(__dirname, "../resources/icons/dev/icon-dev.icns"),
-          ]),
-        ]
-      : []),
+    // Dev: a separate (amber) icon set so the dev app is visibly distinct.
+    ...(isDevMode ? [path.resolve(__dirname, `../resources/icons/dev/${name}`)] : []),
     // Repo-relative path to the Electron resource icon set.
     path.resolve(__dirname, `../resources/icons/${name}`),
     // Packaged: electron-builder copies extraResources but we fall back to this
@@ -576,6 +567,17 @@ const APP_ICON_PATH = resolveAppIconPath();
 const APP_ICON_IMAGE = APP_ICON_PATH ? nativeImage.createFromPath(APP_ICON_PATH) : null;
 const APP_ICON_DARK_PATH = resolveAppIconPath({ dark: true });
 const APP_ICON_DARK_IMAGE = APP_ICON_DARK_PATH ? nativeImage.createFromPath(APP_ICON_DARK_PATH) : null;
+// Window, taskbar and tray icons are drawn at 16-48 px. On Windows the .ico
+// lets the system load the frame drawn for that size and display scale; an
+// image made from the 1024 px PNG is shrunk on the fly and looks blurred.
+// Elsewhere the tray loads tray.png together with its @1.25x-@3x files.
+function loadIcon(name) {
+  const iconPath = resolveAppIconPath({ name });
+  const image = iconPath ? nativeImage.createFromPath(iconPath) : null;
+  return image && !image.isEmpty() ? image : null;
+}
+const WINDOW_ICON_IMAGE = (process.platform === "win32" ? loadIcon("icon.ico") : null) ?? APP_ICON_IMAGE;
+const TRAY_ICON_IMAGE = loadIcon(process.platform === "win32" ? "icon.ico" : "tray/tray.png");
 
 // macOS only: the dock icon is the one surface we can repaint at runtime, so
 // the ink-plate variant is used while the system is in dark mode. Falls back
@@ -945,7 +947,7 @@ let startHiddenPending = process.argv.includes("--hidden");
 
 const appTray = new AppTray({
   appName: APP_NAME,
-  icon: APP_ICON_IMAGE,
+  icon: TRAY_ICON_IMAGE,
   onOpen: () => {
     void createMainWindow().then((win) => {
       if (win.isMinimized()) win.restore();
@@ -1824,7 +1826,7 @@ async function openAppWindow(event, route, title = "") {
     title: detachedWindowTitle(title),
     show: false,
     ...windowAppearanceOptions(process.platform, nativeTheme.shouldUseDarkColors, nativeAppearanceMode === "blackout"),
-    ...(APP_ICON_IMAGE && !APP_ICON_IMAGE.isEmpty() ? { icon: APP_ICON_IMAGE } : {}),
+    ...(WINDOW_ICON_IMAGE && !WINDOW_ICON_IMAGE.isEmpty() ? { icon: WINDOW_ICON_IMAGE } : {}),
     webPreferences: {
       backgroundThrottling: false,
       preload: preloadPath,
@@ -3034,7 +3036,7 @@ async function createMainWindow() {
     title: APP_NAME,
     show: false,
     ...windowAppearanceOptions(process.platform, nativeTheme.shouldUseDarkColors, nativeAppearanceMode === "blackout"),
-    ...(APP_ICON_IMAGE && !APP_ICON_IMAGE.isEmpty() ? { icon: APP_ICON_IMAGE } : {}),
+    ...(WINDOW_ICON_IMAGE && !WINDOW_ICON_IMAGE.isEmpty() ? { icon: WINDOW_ICON_IMAGE } : {}),
     webPreferences: {
       // The renderer owns session dispatch + event streams; keep it running
       // while hidden/minimized so background tasks are not interrupted.

@@ -35,14 +35,9 @@ export class AppTray {
    */
   ensure(state) {
     if (!this.tray) {
-      let image = this.icon;
-      try {
-        if (image && !image.isEmpty()) image = image.resize({ width: 18, height: 18 });
-      } catch {
-        image = this.icon;
-      }
-      if (!image || image.isEmpty()) return;
-      this.tray = new Tray(image);
+      // Already tray-sized (main.mjs): resizing would drop the .ico frames and @Nx files.
+      if (!this.icon || this.icon.isEmpty()) return;
+      this.tray = new Tray(this.icon);
       this.tray.setToolTip(this.appName);
       // Windows convention: single click restores the window. On macOS the
       // click opens the context menu (set below) like other menu-bar extras.

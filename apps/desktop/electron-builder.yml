@@ -75,11 +75,15 @@ extraResources:
   # dock can swap to the ink plate when macOS is in dark mode. Without them a
   # packaged build finds no icon at all (`files:` does not pack resources/), so
   # app.dock.setIcon() is never called and the icon never follows the system.
+  # icon.ico and tray/ give Windows windows and every tray their per-size
+  # frames (see loadIcon() in main.mjs).
   - from: resources/icons
     to: icons
     filter:
       - icon.png
       - icon-dark.png
+      - icon.ico
+      - tray/*.png
 asar: true
 # Workspace tools use the bundled Node runtime rather than relaunching Electron.
 electronFuses:
@@ -163,7 +167,8 @@ linux:
   # The scoped package name otherwise becomes @legalworkdesktop, which
   # AppImage rejects as an executable filename.
   executableName: legalwork
-  icon: resources/icons/icon.png
+  # One drawn PNG per size (16-512) instead of letting the build shrink 1024.
+  icon: resources/icons/linux
   extraResources:
     - from: resources/sidecars
       to: sidecars
