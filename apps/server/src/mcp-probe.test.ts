@@ -235,7 +235,7 @@ describe("registerMcpClient", () => {
       redirectUri: mcpOAuthRedirectUri(),
     });
     expect(registration).toEqual({
-      client_name: "LegalWork",
+      client_name: "Lexorder",
       redirect_uris: [mcpOAuthRedirectUri()],
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],

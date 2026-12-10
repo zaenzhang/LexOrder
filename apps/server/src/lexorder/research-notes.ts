@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import { ResearchNoteKindSchema, ResearchNotesSeedSchema, type ResearchNotesSeed } from "@legalwork/types/lexorder-research-notes";
+import { ResearchNoteKindSchema, ResearchNotesSeedSchema } from "./schema.js";
+import type { ResearchNotesSeed } from "@legalwork/types/lexorder-research-notes";
 import { ApiError } from "../errors.js";
 import { jurisdictionProvider } from "./jurisdiction-provider.js";
 import { normalizeJurisdictionCode } from "./multi-jurisdiction-schema.js";
