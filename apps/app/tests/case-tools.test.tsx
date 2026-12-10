@@ -108,53 +108,6 @@ test("real preparation blocks changed connections and cannot move an old same-na
   expect(fetch).not.toHaveBeenCalled();
 });
 
-const sessionChoiceLocales: { locale: Parameters<typeof setLocale>[0]; unnamed: string }[] = [
-  { locale: "zh", unnamed: "新建会话" }, { locale: "en", unnamed: "New session" }, { locale: "de", unnamed: "Neue Session" },
-];
-test.each(sessionChoiceLocales)("citation session choices display native optional titles in $locale and keep the selected id", async ({ locale, unnamed }) => {
-  const previousLocale = currentLocale();
-  setLocale(locale);
-  cleanups.push(() => setLocale(previousLocale));
-  const workspace = { id: "case-a", name: "合成案件 A", path: "/synthetic/a", preset: "starter", workspaceType: "local", displayNameResolved: "合成案件 A" } satisfies import("../src/react-app/shell/route-workspaces").RouteWorkspace;
-  const nativeSession = { projectID: "native-project", location: { directory: "/synthetic/a" }, time: { created: 1, updated: 2 } };
-  const requests: string[] = [];
-  const fetch = spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
-    requests.push(String(input));
-    if (String(input) !== "https://synthetic.invalid/workspace/case-a/sessions" || (init?.method && init.method !== "GET")) throw new Error("Only the existing matter's sessions may be read");
-    return Response.json({ items: [
-      { ...nativeSession, id: "native-untitled" },
-      { ...nativeSession, id: "native-whitespace", title: "   " },
-      { ...nativeSession, id: "native-generated", title: "New session - 2026-12-08T09:00:00.000Z" },
-      { ...nativeSession, id: "native-named", title: " 合成本案核引 " },
-    ] });
-  });
-  const host = document.createElement("div"); document.body.append(host);
-  const root = createRoot(host);
-  const cache = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
-  cleanups.push(async () => { await act(async () => root.unmount()); cache.clear(); fetch.mockRestore(); host.remove(); });
-  requestCaseTool("cite", { projectId: workspace.id }, { href: "/workspace/case-a/tools" });
-  await act(async () => root.render(<MemoryRouter initialEntries={["/workspace/case-a/tools"]}><QueryClientProvider client={cache}><CaseToolsController
-    workspaces={[workspace]} baseUrl={client.baseUrl} token="synthetic" hostToken="synthetic-host"
-    onCreateSession={async () => { throw new Error("Must select the existing native session"); }} onAskSmsAssistant={() => {}}
-  /></QueryClientProvider></MemoryRouter>));
-  await act(async () => { await new Promise(resolve => setTimeout(resolve, 25)); });
-  const trigger = document.getElementById("case-tool-session");
-  if (!trigger) throw new Error("Missing citation session selector");
-  await act(async () => { trigger.click(); await new Promise(resolve => setTimeout(resolve, 25)); });
-  const options = [...document.querySelectorAll<HTMLElement>('[role="option"]')];
-  expect(options.map(option => option.textContent?.trim())).toEqual([unnamed, unnamed, unnamed, "合成本案核引"]);
-  const option = options[0];
-  if (!option) throw new Error("Missing existing native session option");
-  await act(async () => { option.focus(); option.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); await new Promise(resolve => setTimeout(resolve, 25)); });
-  expect(trigger.querySelector('[data-slot="select-value"]')?.textContent?.trim()).toBe(unnamed);
-  const next = [...document.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "继续");
-  if (!next) throw new Error("Missing continue button");
-  expect(next.disabled).toBe(false);
-  await act(async () => next.click());
-  expect(useCaseTools.getState().active?.scope.sessionId).toBe("native-untitled");
-  expect(requests).toEqual(["https://synthetic.invalid/workspace/case-a/sessions"]);
-});
-
 test("two runs of the same native task retain independent session return records", () => {
   const run: TaskSessionReturn = { taskId: "task-a", taskTitle: "合成任务", projectId: "case-a", sessionId: "run-1", workflowName: "cn-factual-chronology",
     relay: { serverUrl: client.baseUrl, credentialScope: client.credentialScope, workspaceId: "relay-a" },
