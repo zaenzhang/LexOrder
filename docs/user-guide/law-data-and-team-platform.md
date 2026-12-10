@@ -26,14 +26,16 @@ After installing, statute lookups and citation checks read the installed packs f
 
 ## Self-hosted team platform
 
-The platform's sign-in entry in the app is not wired up yet: the default build hides **Settings → Account**, and a team server address field is in development. Local work is unaffected.
+Sign in under **Settings → Team platform**. Local work is unaffected if you never sign in.
 
 **Administrators** deploy the platform with Docker Compose on a server with a public IP, two domain names (platform and file storage) and ports 80/443 open. Follow the [deploy steps](https://github.com/zaenzhang/lexorder-platform#部署--deploy) in the platform README, register the first account, create the firm and send invite links to colleagues.
 
 **Members** point LexOrder at the platform:
 
-1. Get the platform address from your administrator, for example `https://team.example.com` (no trailing slash).
-2. Open **Settings → Environment variables**, add `EIGENWELT_PLATFORM_URL` with that address and save. You can also set the same variable in the system environment before starting LexOrder.
-3. Quit and restart LexOrder so the local server picks up the address.
+1. Get the platform address from your administrator, for example `https://team.example.com`.
+2. Open **Settings → Team platform**, enter it under **Platform address** and click **Sign in**.
+3. Sign in in the browser, choose your firm and return to LexOrder. The page then shows your name and firm.
+
+Use **Sign out** to leave, and sign out before changing the address. No restart is needed.
 
 Phase 1 of the platform covers accounts, firms and members, desktop sign-in and team data sync. It returns no models; a model gateway is planned for phase 2. Only content you choose to share in a project's sharing settings is synced. Model keys, passwords and local connection settings are never uploaded.
