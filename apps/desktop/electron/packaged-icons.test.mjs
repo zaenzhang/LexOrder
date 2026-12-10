@@ -13,7 +13,8 @@ const desktopDir = path.resolve(__dirname, "..");
 // the asar. Nothing copied the icons there, so both the light and the dark
 // plate resolved to null and app.dock.setIcon() was never called: the dock kept
 // the static .icns and could not follow the system appearance. Only `dev` swapped.
-const REQUIRED_ICONS = ["icon.png", "icon-dark.png"];
+// icon.ico and the tray set give windows and the tray a frame per size.
+const REQUIRED_ICONS = ["icon.png", "icon-dark.png", "icon.ico", "tray/*.png"];
 
 function readBuilderConfig() {
   return readFileSync(path.join(desktopDir, "electron-builder.yml"), "utf8");
@@ -46,14 +47,14 @@ test("electron-builder copies the runtime app icons into Resources/icons", () =>
     `resources/icons must be copied to "icons" -- resolveAppIconPath() reads process.resourcesPath/icons. Got:\n${block}`,
   );
   for (const icon of REQUIRED_ICONS) {
-    assert.match(block, new RegExp(`^\\s*-\\s*${icon.replace(".", "\\.")}\\s*$`, "m"),
+    assert.match(block, new RegExp(`^\\s*-\\s*${icon.replace(/[.*]/g, "\\$&")}\\s*$`, "m"),
       `${icon} is filtered out of the packaged icons. Got:\n${block}`);
   }
 });
 
 test("the icons the packaged app resolves exist in the repo", () => {
   for (const icon of REQUIRED_ICONS) {
-    const iconPath = path.join(desktopDir, "resources", "icons", icon);
+    const iconPath = path.join(desktopDir, "resources", "icons", icon.replace("*", "tray"));
     assert.ok(existsSync(iconPath), `missing packaged app icon: ${iconPath}`);
   }
 });
