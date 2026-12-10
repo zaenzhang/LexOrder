@@ -172,10 +172,12 @@ function StatuteReader({ client, reading, onBack, onOpen }: {
 }) {
   const read = useQuery({ queryKey: ["lexorder-statute-read", client.baseUrl, reading.id],
     queryFn: ({ signal }) => client.lexorder<StatuteText>("/statutes/read?" + new URLSearchParams({ id: reading.id }), { signal }) });
-  const [selected, setSelected] = useState(reading.label ?? null);
+  const [chosen, setSelected] = useState(reading.label ?? null);
   const blocks = useRef<(HTMLElement | null)[]>([]);
   const data = read.data;
   const items: { label: string | null; text: string; headings?: string[] }[] = data ? data.articles.length ? data.articles : data.paragraphs.map(text => ({ label: null, text })) : [];
+  // An article carried over from another version counts only if this version has it, so the citation never names a missing article.
+  const selected = chosen !== null && items.some(item => item.label === chosen) ? chosen : null;
   const sections = sectionsOf(items);
   const grouped = sections.some(section => section.headings.length);
   const headingsAt = new Map(sections.map((section): [number, Section["headings"]] => [section.indexes[0], section.headings]));

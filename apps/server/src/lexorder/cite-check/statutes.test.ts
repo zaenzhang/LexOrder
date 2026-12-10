@@ -221,6 +221,19 @@ test("texts taking effect on the same day resolve to the latest published one; e
   expect(ambiguous.notes).toContain("库内多个版本的施行区间重叠，请核对版本。");
 });
 
+test("a later text carrying the original commencement date is not used for a date before it was published", async () => {
+  const original = version([article({ text: "第三十二条原文。" })], { id: "fixture-original", versionId: "fixture-original-version",
+    publishedOn: "1999-01-01", effectiveFrom: "1999-01-01", effectiveTo: "2005-06-01", effectiveToBasis: "next-version" });
+  const consolidated = version([article({ text: "第三十二条汇编文。" })], { id: "fixture-consolidated", versionId: "fixture-consolidated-version",
+    publishedOn: "2005-06-01", effectiveFrom: "1999-01-01", effectiveFromBasis: "inherited" });
+  const library = await fixtureLibrary([original, consolidated]);
+  const then = await verifyCitation(citation({ paragraph: undefined, quote: "原文" }), library, "2000-06-01", asOf);
+  expect(then.version?.id).toBe(original.versionId);
+  expect(then.quote.status).toBe("matches");
+  const now = await verifyCitation(citation({ paragraph: undefined, quote: "汇编文" }), library, asOf);
+  expect(now.version?.id).toBe(consolidated.versionId);
+});
+
 test("a repealed version names its repeal; an inherited date is explained and not reported as stated", async () => {
   const repealed = version([article()], {
     title: "虚构旧星港法", shortName: "虚构旧星港法", citationTitle: "《虚构旧星港法》", effectiveFrom: "2001-01-01", effectiveTo: "2021-01-01",

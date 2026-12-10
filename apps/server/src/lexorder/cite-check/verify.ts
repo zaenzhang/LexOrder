@@ -87,9 +87,13 @@ function selectVersion(
   const effective = entries.filter(entry => statusOnDate(entry, asOf) === "current");
   if (effective.length === 1) return effective[0];
   if (effective.length > 1) {
+    // A text published after the date was not the text in force then, even when it carries an earlier commencement date.
+    const published = effective.filter(entry => entry.publishedOn <= asOf);
+    const candidates = published.length ? published : effective;
+    if (candidates.length === 1) return candidates[0];
     // Texts taking effect on the same day: the latest published one is in force.
-    const [latest, next] = [...effective].sort((a, b) => b.publishedOn.localeCompare(a.publishedOn));
-    if (effective.every(entry => entry.effectiveFrom === latest.effectiveFrom) && latest.publishedOn !== next.publishedOn) return latest;
+    const [latest, next] = [...candidates].sort((a, b) => b.publishedOn.localeCompare(a.publishedOn));
+    if (candidates.every(entry => entry.effectiveFrom === latest.effectiveFrom) && latest.publishedOn !== next.publishedOn) return latest;
     notes.push("库内多个版本的施行区间重叠，请核对版本。");
     return;
   }
