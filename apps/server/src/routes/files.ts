@@ -1497,7 +1497,8 @@ export function registerFileRoutes(options: RegisterFileRoutesOptions): void {
         path: relativePath,
         revision,
       });
-      if (!before) queueAutomaticChronology(workspace, [relativePath]);
+      // What the assistant writes is its own work, not case material.
+      if (!before && body.assistant !== true) queueAutomaticChronology(workspace, [relativePath]);
 
       await recordAudit(workspace.path, {
         id: shortId(),

@@ -270,7 +270,7 @@ export function createDocumentRuntime(createHost = () => document.createElement(
         const result = await writeMarkdownChunk({
           workspaceId: project.workspaceId, sessionId, path, content, append, complete,
           exists: async () => (await project.client.statWorkspaceFile(project.workspaceId, path)).exists,
-          save: value => { checkDocumentTask(options); return project.client.writeWorkspaceFile(project.workspaceId, { path, content: value, createOnly: true }); },
+          save: value => { checkDocumentTask(options); return project.client.writeWorkspaceFile(project.workspaceId, { path, content: value, createOnly: true, assistant: true }); },
         });
         const entry = ensure({ ...project, sessionId: workspacePanelKey(project.projectId),
           tab: { id: `file:${path}`, type: "artifact", value: path, label: path.split("/").at(-1)!, preview: "markdown" }, onClose: () => {} });
