@@ -151,7 +151,7 @@ jobs:
             "**Verify downloads:** [SHA256SUMS](https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/SHA256SUMS) · [Verification instructions](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/verify-downloads.md)"
 
           printf -v RELEASE_BODY '%s\n\n%s' "$RELEASE_BODY" \
-            "[Code signing policy](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/CODE_SIGNING_POLICY.md)"
+            "[Code signing policy](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/upstream-code-signing-policy.md)"
 
           draft="${INPUT_DRAFT:-}"
           if [ -z "$draft" ]; then

@@ -6,11 +6,11 @@
 
 LexOrder 源码仓库现已公开：<https://github.com/zaenzhang/LexOrder>。中文使用手册发布在 <https://zaenzhang.github.io/LexOrder/docs/>，随文档变更自动更新；发布配置见 [文档站说明](../../docs-site/README.md)。旧版源码保留在独立的 `zaenzhang/LexOrder-legacy` 仓库。
 
-当前仓库仍没有配置公开的 Lexorder 安装包下载源。请使用项目维护者通过既有渠道提供的本发行安装包。不要用上游 LegalWork 的安装包、校验和或签名声明替代本发行的产物。
+安装包发布在 [GitHub Releases](https://github.com/zaenzhang/LexOrder/releases)。目前的安装包均未签名；Windows 安装包已申请 SignPath Foundation 的开源免费签名，见 [签名政策](../../CODE_SIGNING_POLICY.md) 和 [Windows 签名流程](windows-signing.md)。不要用上游 LegalWork 的安装包、校验和或签名声明替代本发行的产物。
 
 本地打包入口见 [桌面版隔离](isolation.md)，命令为 `pnpm --filter @legalwork/desktop package:lexorder`，生成本地未签名安装包。每次发行都应以实际分发的文件为准核对 SHA256 和系统显示的证书主体；本次品牌修改没有运行打包、签名或公证，也未验证任何发行产物。核验方法见 [下载核验](../verify-downloads.md)。
 
-保留的 [上游签名政策](../../CODE_SIGNING_POLICY.md) 和 [Windows 签名技术文档](../windows-code-signing.md) 记录真实上游账号、主体与流程，不表示 Lexorder 拥有或使用这些证书。不能仅替换名称宣称本发行已经签名。
+保留的 [上游签名政策](../upstream-code-signing-policy.md) 和 [Windows 签名技术文档](../windows-code-signing.md) 记录真实上游账号、主体与流程，不表示 Lexorder 拥有或使用这些证书。不能仅替换名称宣称本发行已经签名。
 
 ## 支持与诊断
 
