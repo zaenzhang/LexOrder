@@ -23,3 +23,8 @@ test("built email and event routes load in Node without workspace TypeScript", a
   assert.equal(typeof connectors.registerConnectorRoutes, "function");
   assert.ok(actions.CONNECTOR_EXTENSION_ACTIONS.some(action => action.extensionId === "gmail" && action.action === "send_draft"));
 });
+
+test("the built embedded server loads in Node without workspace TypeScript", async () => {
+  const server = await import("../apps/server/dist/embedded.js");
+  assert.equal(typeof server.startEmbeddedServer, "function");
+});

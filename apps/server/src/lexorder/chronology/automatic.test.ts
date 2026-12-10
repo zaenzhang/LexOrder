@@ -31,7 +31,8 @@ test("a native-text file written into a matter becomes pending events without an
   await writeFile(join(f.workspace.path, "合成函件.txt"), "2026年11月3日，甲公司向乙公司发出催告函。");
   queueAutomaticChronology(f.workspace, ["合成函件.txt"]);
   let view = await readChronology(f.workspace);
-  for (let wait = 0; wait < 100 && !view.record.events.length; wait++) { await Bun.sleep(50); view = await readChronology(f.workspace); }
+  // Events are saved before the automatic status records the extraction; wait for both.
+  for (let wait = 0; wait < 100 && !(view.record.events.length && view.automatic?.extracted.length); wait++) { await Bun.sleep(50); view = await readChronology(f.workspace); }
   expect(view.record.events).toHaveLength(1);
   expect(view.record.events[0]).toMatchObject({ decision: "pending", date: { start: "2026-11-03" } });
   expect(view.automatic?.extracted).toMatchObject([{ path: "合成函件.txt", eventCount: 1 }]);

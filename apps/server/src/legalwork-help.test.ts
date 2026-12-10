@@ -96,8 +96,8 @@ describe("bundled LegalWork help", () => {
     for (const file of helpFiles.filter((file) => file.path.endsWith(".md"))) {
       for (const match of file.content.matchAll(/\]\(([^)]+)\)/g)) {
         const target = match[1].split("#")[0];
-        // Site-absolute paths are website images that the bundled manual does not carry.
-        if (!target || /^[a-z]+:/i.test(target) || target.startsWith("/")) continue;
+        // Website images are not part of the bundled manual.
+        if (!target || /^[a-z]+:/i.test(target) || target.startsWith("/images/")) continue;
         expect(paths.has(posix.normalize(posix.join(posix.dirname(file.path), target)))).toBe(true);
       }
     }
