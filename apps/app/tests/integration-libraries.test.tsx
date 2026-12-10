@@ -45,7 +45,7 @@ const extensions: SkillsExtensionsStore = {
 };
 
 function renderSkills(kind: "skills" | "workflows" = "skills") {
-  return renderToStaticMarkup(<SkillsView workspaceName="Test" busy={false} showHeader={false} canInstallSkillCreator canUseDesktopTools extensions={extensions} onOpenLink={noop} createSessionAndOpen={noop} kind={kind} />);
+  return renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}><SkillsView workspaceName="Test" busy={false} showHeader={false} canInstallSkillCreator canUseDesktopTools extensions={extensions} onOpenLink={noop} createSessionAndOpen={noop} kind={kind} /></QueryClientProvider>);
 }
 
 test("ordinary skills expose the full library beyond the workflow page size", () => {
@@ -76,7 +76,7 @@ test("plugin skills stay in the Skills library and package details list their ac
     { configObjectId: "search", versionId: null, objectType: "mcp", title: "Patent Studio", path: "opencode.jsonc#mcp.patent-search", updatedAt: null },
     { configObjectId: "bundle", versionId: null, objectType: "bundle", title: "Complete source package", path: ".opencode/imported-plugins/patent-studio", updatedAt: null },
   ] };
-  const html = renderToStaticMarkup(<IntegrationLibraryLayoutContext.Provider value={{ actions: null, search: null, importedPackages: [plugin] }}><SkillsView workspaceName="Test" busy={false} showHeader={false} canInstallSkillCreator canUseDesktopTools extensions={{ ...extensions, skills: () => [...skills, { name: "claim-review", path: "/global/skills/patent-studio-plugin/claim-review", description: "Review claims" }] }} onOpenLink={noop} createSessionAndOpen={noop} /></IntegrationLibraryLayoutContext.Provider>);
+  const html = renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}><IntegrationLibraryLayoutContext.Provider value={{ actions: null, search: null, importedPackages: [plugin] }}><SkillsView workspaceName="Test" busy={false} showHeader={false} canInstallSkillCreator canUseDesktopTools extensions={{ ...extensions, skills: () => [...skills, { name: "claim-review", path: "/global/skills/patent-studio-plugin/claim-review", description: "Review claims" }] }} onOpenLink={noop} createSessionAndOpen={noop} /></IntegrationLibraryLayoutContext.Provider></QueryClientProvider>);
   expect(html.match(/aria-label="Actions for claim-review"/g)).toHaveLength(1);
   expect(html.match(/Plugin: Patent Studio/g)).toHaveLength(1);
   expect(html).toContain("skill-13");
