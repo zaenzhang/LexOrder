@@ -189,7 +189,7 @@ export function eigenweltPaidManifestRevision(manifest: EigenweltPaidManifest | 
 export function buildEigenweltPaidProviderBlock(manifest: EigenweltPaidManifest): NativeProviderDefinition {
   return nativeProviderDefinition({
     package: "@opencode/ai/providers/openai-compatible",
-    name: "Eigenwelt Subscription",
+    name: lexorderFlags.subscription ? "Eigenwelt Subscription" : "团队平台",
     settings: { baseURL: manifest.baseURL },
     headers: {
       Authorization: `Bearer ${manifest.apiKey}`,

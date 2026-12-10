@@ -1,5 +1,7 @@
 import { readEigenweltConnection } from "../eigenwelt-connection-store.js";
 import { eigenweltHasPremiumModels } from "../eigenwelt-auth.js";
+import { eigenweltPlatformUrl } from "../eigenwelt-endpoints.js";
+import { EIGENWELT_BOOTSTRAP_PLATFORM_URL } from "../native-shared-values.js";
 import { readCachedEigenweltPaidManifest } from "../eigenwelt-paid-manifest.js";
 import type { ServerConfig } from "../types.js";
 
@@ -10,6 +12,9 @@ export type SearchProvider = { name: "exa" } | { name: "aws"; url: string; apiKe
 export async function searchProvider(config: ServerConfig, readModel?: () => Promise<SearchModel | undefined>): Promise<SearchProvider> {
   const connection = await readEigenweltConnection(config);
   if (!eigenweltHasPremiumModels(connection.entitlements)) return { name: "exa" };
+  // A firm's own team platform (Settings → 团队平台, or EIGENWELT_PLATFORM_URL) hands out models but
+  // serves no web search: only the hosted platform does.
+  if (eigenweltPlatformUrl() !== EIGENWELT_BOOTSTRAP_PLATFORM_URL.replace(/\/+$/, "")) return { name: "exa" };
   const manifest = await readCachedEigenweltPaidManifest(config);
   if (!manifest) throw new Error("Sign in again to restore your paid web search connection.");
   const url = new URL(manifest.baseURL);
