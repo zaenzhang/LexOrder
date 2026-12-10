@@ -301,6 +301,14 @@ async function applyDelivery(config: ServerConfig, inbox: Inbox, sms: ParsedCour
 function applyPeriods(inbox: Inbox, sms: ParsedCourtSms, workspace: Case, now: string) {
   const calculated = inbox.candidates.filter(candidate => candidate.kind === "deadline" && candidate.date
     && candidate.sourceIds.includes(sms.sourceId));
+  for (const due of sms.dueDates) {
+    const discriminator = `${sms.sourceId}:due:${due.title}`;
+    const dedupeKey = `court-sms:${workspace.id}:deadline:${stableId(discriminator)}`;
+    mergeCandidate(inbox, {
+      workspaceId: workspace.id, kind: "deadline", discriminator, title: due.title, date: due.day,
+      basis: [`短信原文：${due.text}`], notes: ["到期日取自短信原文，请核对通知书后登记。"],
+    }, sms, now, inbox.candidates.find(candidate => candidate.dedupeKey === dedupeKey));
+  }
   for (const period of sms.periods) {
     if (/答辩/u.test(period.text) && calculated.some(candidate => /答辩期/u.test(candidate.title))) continue;
     const discriminator = `${sms.sourceId}:period:${period.text}`;

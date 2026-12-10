@@ -24,6 +24,13 @@ export interface CourtSmsPeriod {
   days: number;
 }
 
+/** A period whose last day the SMS states outright, such as "举证期限至2026年12月21日届满". */
+export interface CourtSmsDueDate {
+  title: string;
+  text: string;
+  day: string;
+}
+
 export interface ParsedCourtSms {
   status: "draft";
   sourceId: string;
@@ -38,6 +45,7 @@ export interface ParsedCourtSms {
   hearing?: CourtSmsHearing;
   delivery?: CourtSmsDelivery;
   periods: CourtSmsPeriod[];
+  dueDates: CourtSmsDueDate[];
   needsAssistant: boolean;
   basis: string[];
   sourceLinks: string[];
@@ -183,6 +191,14 @@ function findPeriods(text: string): CourtSmsPeriod[] {
   return periods.filter((period, index) => period.days > 0 && periods.findIndex(item => item.text === period.text) === index);
 }
 
+function findDueDates(dates: SmsDate[]): CourtSmsDueDate[] {
+  return dates.flatMap(date => {
+    const title = /([\p{Script=Han}]{0,8}?(?:期限|期间))\s*(?:至|到|截至|截止(?:至|到)?|为|是|[:=])?\s*$/u.exec(date.prefix)?.[1];
+    if (!title || hearingSignal.test(date.prefix) || /日内|天内/u.test(date.suffix)) return [];
+    return [{ title, text: (date.prefix + date.day + date.suffix).trim(), day: date.day }];
+  });
+}
+
 function findHearingLocation(text: string): string | undefined {
   const labeled = Array.from(text.matchAll(/(?:(?:开庭|庭审)\s*)?(?:地点|场所|法庭)\s*(?:变更为|改为|调整为|为|:)\s*([^,，。;；!?！？\r\n]{1,120})/gu));
   const name = labeled.at(-1)?.[1]?.replace(/(?:参加|进行)?(?:开庭|庭审)\s*$/u, "").trim();
@@ -284,6 +300,7 @@ export function parseSingleCourtSms(rawText: string): ParsedCourtSms {
   const hearing = findHearing(text, dates);
   const delivery = findDelivery(text, rawText, dates, documentNames, links);
   const periods = findPeriods(text);
+  const dueDates = findDueDates(dates);
   const kind = hearing ? "hearing" : delivery ? "delivery" : "unknown";
   const basis = ["从粘贴的短信原文提取。"];
   const notes: string[] = [];
@@ -308,11 +325,12 @@ export function parseSingleCourtSms(rawText: string): ParsedCourtSms {
   const manyDays = delivery && [deliveryDays(dates, "送达"), deliveryDays(dates, "签收")].some(days => days.length > 1);
   if (manyDays) notes.push("短信载明多个送达或签收日期，请以送达记录核对。");
   else if (delivery && !delivery.servedOn && !delivery.signedOn) notes.push("短信未载明实际送达日或签收日，请以送达记录核对。");
+  for (const due of dueDates) notes.push(`短信载明“${due.title}”至 ${due.day} 届满，已生成待确认的期限。`);
   for (const period of periods) notes.push(`短信载明期限“${period.text}”（${period.days}日），请核对起算日并登记对应期限。`);
   if (delivery && !delivery.url && sourceLinks.length) notes.push("短信链接的用途待核对。");
   return {
     status: "draft", sourceId: createHash("sha256").update(rawText).digest("hex"), rawText,
-    platform, sender, kind, caseNumber, caseNumbers, court, documentNames, hearing, delivery, periods,
+    platform, sender, kind, caseNumber, caseNumbers, court, documentNames, hearing, delivery, periods, dueDates,
     needsAssistant: notes.length > 0, basis, sourceLinks, notes,
   };
 }

@@ -43,3 +43,10 @@ test("a scheduled hearing is still read", () => {
   const sms = parseSingleCourtSms(`${court}，定于2026年12月21日09:30在第三法庭开庭，请准时到庭。`);
   expect(sms.hearing?.startsAt).toBe("2026-12-21T09:30:00+08:00");
 });
+
+test("a period the SMS dates outright becomes a due date", () => {
+  const sms = parseSingleCourtSms(`${court}，定于2026年12月28日14:30在第三法庭开庭，举证期限至2026年12月21日届满。`);
+  expect(sms.dueDates).toEqual([{ title: "举证期限", text: "举证期限至2026-12-21届满", day: "2026-12-21" }]);
+  expect(sms.hearing?.startsAt).toBe("2026-12-28T14:30:00+08:00");
+  expect(parseSingleCourtSms(`${court}，本案举证期限为十五日。`).dueDates).toEqual([]);
+});
