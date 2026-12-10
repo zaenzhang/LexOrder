@@ -2,10 +2,8 @@ import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
-import {
-  ConnectCallSchema, ConnectSettingsSchema,
-  type ConnectActivity, type ConnectDiscovery, type ConnectPlatformId, type ConnectSettings, type ConnectView,
-} from "@legalwork/types/lexorder-connect";
+import { ConnectCallSchema, ConnectSettingsSchema } from "../schema.js";
+import type { ConnectActivity, ConnectDiscovery, ConnectPlatformId, ConnectSettings, ConnectView } from "@legalwork/types/lexorder-connect";
 import { announceSyncChange } from "../../app-sync-events.js";
 import { ApiError, findApiError, formatError } from "../../errors.js";
 import { withFileWriteLock } from "../../file-write-lock.js";

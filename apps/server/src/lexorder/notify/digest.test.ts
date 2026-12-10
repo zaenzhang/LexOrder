@@ -1,4 +1,7 @@
-import { afterEach, expect, mock, spyOn, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, expect, mock, spyOn, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { NotifyTopics } from "@legalwork/types/lexorder-notify";
 import type { ServerConfig, WorkspaceInfo } from "../../types.js";
 import * as feed from "../watch/feed.js";
@@ -10,6 +13,14 @@ const dayMs = 86_400_000;
 const topics: NotifyTopics = { deadlines: true, hearings: true, matterUpdates: true };
 const updatesOnly: NotifyTopics = { deadlines: false, hearings: false, matterUpdates: true };
 
+// Collection reads the firm's region from the server's data folder, so the folder must be writable.
+let root = "";
+beforeAll(async () => {
+  root = await mkdtemp(join(tmpdir(), "lexorder-notify-digest-tests-"));
+});
+afterAll(async () => {
+  await rm(root, { recursive: true, force: true });
+});
 afterEach(() => mock.restore());
 
 function event(id: string, occurredAt = new Date(now - 1000).toISOString()): MatterFeedEvent {
@@ -35,7 +46,7 @@ function workspace(id: string): WorkspaceInfo {
 function config(): ServerConfig {
   return {
     host: "127.0.0.1", port: 0, token: "synthetic-token", hostToken: "synthetic-host-token",
-    configPath: "/synthetic-notify/config.json", approval: { mode: "manual", timeoutMs: 1000 },
+    configPath: join(root, "config.json"), approval: { mode: "manual", timeoutMs: 1000 },
     corsOrigins: [], workspaces: [], authorizedRoots: [], readOnly: false, startedAt: now,
     tokenSource: "generated", hostTokenSource: "generated", logFormat: "json", logRequests: false,
   };

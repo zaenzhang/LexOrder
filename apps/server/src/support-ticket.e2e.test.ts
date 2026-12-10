@@ -1,14 +1,19 @@
-import { expect, spyOn, test } from "bun:test";
+import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { closeEigenweltConnectionForTests, writeEigenweltConnection } from "./eigenwelt-connection-store.js";
-import { EIGENWELT_BOOTSTRAP_PLATFORM_URL, EIGENWELT_DEPLOYMENTS } from "./native-shared-values.js";
+import { EIGENWELT_BOOTSTRAP_PLATFORM_URL, EIGENWELT_DEPLOYMENTS, lexorderFlags } from "./native-shared-values.js";
 import { startServer } from "./server.js";
 import { readStartupSupport } from "./support-ticket.js";
 import type { DesktopSupport, ServerConfig, WorkspaceInfo } from "./types.js";
 import { ensureWikiAgentToken, grantWikiAgentSession } from "./wiki/agent-access.js";
+
+// Eigenwelt support ships behind the disabled subscription flag; these cases cover it switched on.
+const originalSubscription = lexorderFlags.subscription;
+beforeEach(() => { lexorderFlags.subscription = true; });
+afterEach(() => { lexorderFlags.subscription = originalSubscription; });
 
 test("startup support checks the saved account without a running server or readable startup configuration", async () => {
   const root = await mkdtemp(join(tmpdir(), "legalwork-startup-support-"));

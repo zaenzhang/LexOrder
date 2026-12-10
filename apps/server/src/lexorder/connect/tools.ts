@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { ServiceRecordInputSchema } from "@legalwork/types/lexorder-service";
+import { ServiceRecordInputSchema } from "../schema.js";
 import { z } from "zod";
 import type { WorkspaceInfo } from "../../types.js";
 import { ArbitrationInstitutionFilterSchema, ReferenceQuerySchema } from "../arbitration/reference-data.js";
