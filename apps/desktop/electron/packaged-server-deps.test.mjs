@@ -34,6 +34,33 @@ test("packaging catches a server import into an excluded plugin directory", asyn
   }
 });
 
+test("packaging catches a server import of a package the installer does not ship", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "legalwork-server-packages-"));
+  const stage = path.join(root, "stage");
+  const routes = path.join(stage, "server/dist/routes");
+  try {
+    await mkdir(routes, { recursive: true });
+    await mkdir(path.join(stage, "node_modules/zod"), { recursive: true });
+    await writeFile(path.join(stage, "node_modules/zod/package.json"), "{}\n");
+    await writeFile(path.join(routes, "lexorder.js"), [
+      'import { z } from "zod";',
+      'import { readFile } from "node:fs/promises";',
+      'import { Schema } from "@legalwork/types/lexorder-watch";',
+      'export const load = () => import("bun:sqlite");',
+    ].join("\n"));
+    const archive = path.join(root, "app.asar");
+    await createPackage(stage, archive);
+    assert.deepEqual(findMissingServerImports(archive), [{ file: "server/dist/routes/lexorder.js", specifier: "@legalwork/types/lexorder-watch" }]);
+    await mkdir(path.join(stage, "node_modules/@legalwork/types"), { recursive: true });
+    await writeFile(path.join(stage, "node_modules/@legalwork/types/package.json"), "{}\n");
+    const fixedArchive = path.join(root, "fixed.asar");
+    await createPackage(stage, fixedArchive);
+    assert.deepEqual(findMissingServerImports(fixedArchive), []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 // A missing mirror only surfaces after packaging -- the alpha/release workflows
 // go straight from install to build:electron, so catch it here on every PR too.
 test("desktop mirrors every server runtime dependency for the packaged asar", () => {
