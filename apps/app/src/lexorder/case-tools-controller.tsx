@@ -126,6 +126,8 @@ export function CaseToolsController(props: Props) {
   const active = useCaseTools(state => state.active);
   const entries = useCaseTools(state => state.entries);
   useLayoutEffect(() => {
+    // The case list is briefly empty while it reloads; only a loaded list can show that a case is gone.
+    if (!props.workspaces.length) return;
     for (const entry of entries) {
       if (!entry.blocked && !resolveCaseToolWorkspace(entry.scope, props))
         updateCaseToolEntry(entry.id, current => ({ ...current, open: false, blocked: true }));
