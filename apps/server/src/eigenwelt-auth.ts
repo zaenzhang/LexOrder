@@ -54,7 +54,7 @@ export class EigenweltSignInTimeoutError extends Error {
   constructor() {
     super(lexorderFlags.subscription
       ? "This sign-in timed out. If checkout is still open in your browser, finish it first. Then return to LegalWork and restart sign-in. You do not need to repeat a completed checkout."
-      : "This sign-in timed out. Return to LegalWork and restart sign-in.");
+      : "登录超时。请回到 LexOrder 重新登录。");
   }
 }
 
@@ -229,10 +229,13 @@ function generatePkce(): { verifier: string; challenge: string } {
   return { verifier, challenge };
 }
 
-const CALLBACK_HTML = `<!doctype html>
+const CALLBACK_HTML = lexorderFlags.subscription ? `<!doctype html>
 <html><head><meta charset="utf-8"><title>Eigenwelt: connected</title>
 <style>body{font-family:system-ui,sans-serif;background:#fefefe;color:#0e0a07;display:grid;place-items:center;min-height:90vh}main{text-align:center}h1{font-weight:500;letter-spacing:-0.04em}p{color:rgba(14,10,7,.55)}</style>
-</head><body><main><h1>You're connected.</h1><p>Return to LegalWork. You can close this tab.</p></main></body></html>`;
+</head><body><main><h1>You're connected.</h1><p>Return to LegalWork. You can close this tab.</p></main></body></html>` : `<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>已连接团队平台</title>
+<style>body{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:#fefefe;color:#0e0a07;display:grid;place-items:center;min-height:90vh}main{text-align:center}h1{font-weight:500}p{color:rgba(14,10,7,.55)}</style>
+</head><body><main><h1>已连接</h1><p>请回到 LexOrder，这个页面可以关闭。</p></main></body></html>`;
 
 function callbackErrorHtml(message: string): string {
   const safe = message
@@ -240,9 +243,9 @@ function callbackErrorHtml(message: string): string {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
   return `<!doctype html>
-<html><head><meta charset="utf-8"><title>Eigenwelt: sign-in failed</title>
+<html><head><meta charset="utf-8"><title>${lexorderFlags.subscription ? "Eigenwelt: sign-in failed" : "登录没有完成"}</title>
 <style>body{font-family:system-ui,sans-serif;background:#fefefe;color:#0e0a07;display:grid;place-items:center;min-height:90vh}main{max-width:26rem;text-align:center;padding:0 1rem}h1{font-weight:500;letter-spacing:-0.04em}p{color:rgba(14,10,7,.55);line-height:1.5}</style>
-</head><body><main><h1>Sign-in didn&rsquo;t finish.</h1><p>${safe}</p></main></body></html>`;
+</head><body><main><h1>${lexorderFlags.subscription ? "Sign-in didn&rsquo;t finish." : "登录没有完成"}</h1><p>${safe}</p></main></body></html>`;
 }
 
 const ENTITLEMENT_FEATURES = new Set([
