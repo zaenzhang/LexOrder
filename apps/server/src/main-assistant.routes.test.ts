@@ -170,7 +170,7 @@ test("assistant HTTP provisioning, scheduling, source scope, delegation and perm
       assert.equal(byClient.projects[0].id, project.project.id); assert.equal(byClient.projects[0].match, "metadata");
       for (const projectId of ["matter", project.project.id]) {
         assert.equal((await call("/workspace/" + projectId + "/tasks", "POST", { title: "Review escrow", projectId, dueDate: "2099-10-08" })).status, 201);
-        assert.equal((await call("/workspace/" + projectId + "/calendar", "POST", { title: "Escrow filing", kind: "deadline", start: "2099-10-09", source: "Fixture" })).status, 200);
+        assert.equal((await call("/workspace/" + projectId + "/calendar", "POST", { title: "Escrow filing", kind: "deadline", start: "2099-10-09", timeZone: "Europe/Berlin", source: "Fixture" })).status, 200);
       }
       const tasks = await (await call("/assistant/tasks?query=ESCROW&limit=1")).json();
       assert.equal(tasks.items.length, 1); assert.ok(tasks.nextCursor); assert.equal(tasks.items[0].dueDate, "2099-10-08");

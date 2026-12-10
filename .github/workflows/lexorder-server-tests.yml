@@ -1,0 +1,76 @@
+name: LexOrder server tests
+
+# Builds the server and runs its complete test suite on Linux after every
+# change to main, and on pull requests to main.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - website/**
+      - docs-site/**
+      - media/**
+      - README*.md
+      - docs/lexorder/**
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - website/**
+      - docs-site/**
+      - media/**
+      - README*.md
+      - docs/lexorder/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lexorder-server-tests-${{ github.event.pull_request.number || github.ref }}
+  # A newer push to a pull request replaces its run; every commit on main keeps its own result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # Real-engine fixtures belong to the upstream gated job; these tests skip them.
+      LEGALWORK_TEST_OPENCODE_BIN: ''
+      LEGALWORK_TEST_LIBREOFFICE: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.1
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.4.0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: ./.github/actions/install-dependencies
+        with:
+          filter: |
+            @legalwork/app...
+            legalwork-server...
+      - name: Provide the Word-to-PDF renderer for invoice tests
+        run: |
+          if ! command -v soffice >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libreoffice-writer fonts-liberation
+          fi
+      # Sign-in fixtures bind ports of the loopback callback range (apps/server/src/loopback-ports.ts).
+      - name: Reserve sign-in ports for server fixtures
+        run: |
+          reserved="$(cat /proc/sys/net/ipv4/ip_local_reserved_ports)"
+          sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${reserved:+$reserved,}47000-48999"
+      - name: Prepare checksum-pinned Node for worker tests
+        run: node apps/desktop/scripts/prepare-node-runtime.mjs
+      - name: Build the server, its practice pack and native plugins
+        run: pnpm --filter legalwork-server build
+      - name: Check packaged plugins are self-contained
+        run: node apps/server/scripts/check-plugin-bundles.mjs
+      - name: Run server tests
+        run: pnpm --filter legalwork-server test
+      - name: Verify built draft routes load in Node
+        run: pnpm test:drafts:build

@@ -1,7 +1,5 @@
-import {
-  JurisdictionProfileViewSchema,
-  type JurisdictionPractice, type JurisdictionProfileView,
-} from "@legalwork/types/lexorder-jurisdiction-profile";
+import { JurisdictionProfileViewSchema } from "./schema.js";
+import type { JurisdictionPractice, JurisdictionProfileView } from "@legalwork/types/lexorder-jurisdiction-profile";
 import type { Actor, ServerConfig } from "../types.js";
 import { jurisdictionProvider } from "./jurisdiction-provider.js";
 import { readLegalContext } from "./legal-context-store.js";
