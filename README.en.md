@@ -126,7 +126,7 @@ Model requests go straight to the providers you configure; they never pass throu
 ## Get started
 
 > [!NOTE]
-> LexOrder is a developer preview. Features depend on the version, platform, and configured services. See [distribution and signing status](docs/lexorder/brand-and-distribution.md) for signing details.
+> LexOrder is a developer preview. Features depend on the version, platform, and configured services. See [distribution and signing status](docs/lexorder/brand-and-distribution.md) and the [code signing policy](CODE_SIGNING_POLICY.md) for signing details.
 
 **Download:** get `lexorder-win-x64-<version>.exe` (Windows 10/11 x64) from [Releases](https://github.com/zaenzhang/LexOrder/releases/latest) and run it. The installer is not signed yet: when Windows shows "Windows protected your PC", choose **More info → Run anyway**. First start walks you through model, usual region and document editor; you can skip all of them and try the built-in synthetic practice matter. Download statutes and cases under **Settings → Statute library**.
 
