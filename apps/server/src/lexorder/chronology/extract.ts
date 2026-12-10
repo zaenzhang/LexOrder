@@ -111,9 +111,15 @@ export function extractChronologyCandidates(path: string, document: CorpusText, 
           const quote = page.text.slice(start, end);
           const mentions = foundDates.filter(item => item.index >= localStart && item.index + item[0].length <= localEnd);
           if (mentions.length > 100) throw new ApiError(413, "lexorder_chronology_dates", "同一片段提及超过 100 个日期，请拆分材料后再提取。");
-          const date: ChronologyDate = mentions.length === 1 ? extractChronologyDate(match[0])
+          const first = extractChronologyDate(match[0]);
+          // A line that opens with a full date, such as a chat message's timestamp, is dated by it when no later mention is itself a complete date.
+          const leading = first.precision === "day" && match.index === trimmedStart
+            && mentions.slice(1).every(item => extractChronologyDate(item[0]).precision === "unknown");
+          const date: ChronologyDate = mentions.length === 1 || leading ? first
             : { precision: "unknown", text: mentions.map(item => item[0]).join("；").slice(0, 500), start: null, end: null };
-          const duplicateKey = JSON.stringify([page.page, sectionLabel(page.text), date, quote.replace(/\s+/gu, " ")]);
+          // Native text and OCR space the same sentence differently, so the two readings are compared without whitespace.
+          const duplicateKey = JSON.stringify([page.page, sectionLabel(page.text), date.start, date.end, `${date.text}
+${quote}`.replace(/\s+/gu, "")]);
           const previousMethod = alternativeReadings.get(duplicateKey);
           if (previousMethod && previousMethod !== method) continue;
           alternativeReadings.set(duplicateKey, method);
