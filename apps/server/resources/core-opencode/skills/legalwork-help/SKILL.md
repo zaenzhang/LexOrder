@@ -75,6 +75,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | 律所 OA 连接配置、后台律所 OA 案件同步、返回原位置、字段映射、待关联案件、同步记录或冲突 | [21-oa.md](references/21-oa.md) |
 | Browser passwords, inline sign-in card, automatic password filling, account, billing, invoices, PDF downloads, usage credits, top-ups, tax, language, appearance, permissions, secrets or privacy | [settings-privacy.md](references/settings-privacy.md) |
 | Team platform, firm sign-in, platform address, 团队平台, 登录律所平台 | [settings-privacy.md](references/settings-privacy.md#team-platform) |
+| External assistants, WorkBuddy, DeepSeek Harness, AutoClaw, OpenClaw, letting another MCP tool use Lexorder, lexorder-connect, 外部助手 | [external-assistants.md](references/external-assistants.md) |
 | Chat shield icon, sandbox on/off, network settings or application-default inheritance | [settings-privacy.md](references/settings-privacy.md#sandboxing) |
 | Firm infrastructure region, EU/US hosting or account routing | [settings-privacy.md](references/settings-privacy.md#firm-infrastructure-region) |
 | Show costs, prompt or conversation cost, token breakdown, cached input or unavailable model pricing | [settings-privacy.md](references/settings-privacy.md#show-prompt-and-conversation-costs) |

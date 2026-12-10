@@ -49,4 +49,4 @@ docker compose up -d --build
 
 ---
 
-[上一章：下载法律数据包](28-law-data.md) · [总索引](00-index.md) · [回到手册首页](./)
+[上一章：下载法律数据包](28-law-data.md) · [总索引](00-index.md) · [下一章：连接外部助手](30-external-assistants.md)
