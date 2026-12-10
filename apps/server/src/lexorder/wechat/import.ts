@@ -166,7 +166,7 @@ export async function reextractWechat(workspace: WorkspaceRoots, input: WechatRe
   return persistCorrespondenceImport(workspace, { kind: "wechat", title: previous.title, sourceHash: previous.sourceHash,
     derivationVersion: `wechat-ocr-v2:${parsed.requestId}:${JSON.stringify(parsed.languages)}`, previousImportId: previous.importId }, async ({ importId }) => {
     const records: CorrespondenceRecord[] = [];
-    const notes = [`本次为 ${previous.importId} 的补充转录版本，沿用同一批原件及页码。旧整理稿、人工编辑、已核对文字和证据清单均保留。`,
+    const notes = [`本次为 ${previous.folder} 的补充转录版本，沿用同一批原件及页码。旧整理稿、人工编辑、已核对文字和证据清单均保留。`,
       `本次 OCR 材料语言：${parsed.languages.join("、")}。仅重试原版本中待识别的图片，不重做已有转录。`];
     let totalBytes = 0;
     for (const record of previous.records) {

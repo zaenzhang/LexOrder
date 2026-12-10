@@ -84,14 +84,15 @@ async function fixture() {
 }
 
 /** Use the worker's public pure functions under Bun; Node worker execution is a separate acceptance. */
+let exportNumber = 0;
 async function actualEvidenceExport(workspace: WorkspaceInfo) {
   const { list } = await readEvidenceView(workspace);
-  const createdAt = new Date().toISOString(), exportId = randomUUID();
+  const createdAt = new Date().toISOString(), exportId = randomUUID(), relativeFolder = `证据导出/20261210-第${++exportNumber}次`;
   const sources = await snapshotEvidenceSources(workspace, list.items);
   const pdf = await buildEvidencePdf(sources, list.pageNumberPosition, createdAt, { includeSeparators: list.includeSeparators });
-  const map = createEvidenceBundleMap(workspace, list, await readMatterFacts(workspace.path), pdf, createdAt, exportId);
+  const map = createEvidenceBundleMap(workspace, list, await readMatterFacts(workspace.path), pdf, createdAt, exportId, relativeFolder);
   const catalog = renderEvidenceCatalog(map), excel = renderEvidenceCatalogXlsx(map);
-  const folder = resolveWorkspaceFile(workspace, `证据导出/${exportId}`).path;
+  const folder = resolveWorkspaceFile(workspace, relativeFolder).path;
   await mkdir(folder, { recursive: true });
   await Promise.all([
     writeFile(join(folder, evidenceExportNames.pdf), pdf.bytes), writeFile(join(folder, evidenceExportNames.word), catalog.bytes),

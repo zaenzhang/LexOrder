@@ -10,8 +10,7 @@ export function chronologySourceEntry(source: ChronologySource): LegalworkWorksp
       : { ...identity, section: source.section, paragraph: source.paragraph, start: source.start, end: source.end } };
 }
 
-/** The label shown to people: import folders are named by a 64-character hash, which is not meaningful to read. */
+/** The label shown to people; import folders already carry readable names. */
 export function chronologySourceDisplay(source: ChronologySource): string {
-  return chronologySourceLabel(source, chronologyLocale())
-    .replace(/(微信导入|邮件导入)\/(?:wechat|mail)-[a-f0-9]{64}\//u, (_, folder: string) => (folder === "微信导入" ? "聊天记录导入" : "邮件导入") + "/");
+  return chronologySourceLabel(source, chronologyLocale());
 }

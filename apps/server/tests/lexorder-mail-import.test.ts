@@ -131,7 +131,7 @@ test("reextracting the same v2 EML creates a v3 directory and preserves old and 
   const result = await reextractMail(current, previous.importId);
   expect(result.importId).not.toBe(previous.importId);
   expect(result.folder).not.toBe(previous.folder);
-  expect(result.notes.some(note => note.includes(previous.importId))).toBe(true);
+  expect(result.notes.some(note => note.includes(previous.folder))).toBe(true);
   for (const [path, digest] of oldFiles) expect(sha256(await readFile(path))).toBe(digest);
   const explanation = JSON.parse(await readFile(join(current.path, result.folder, "解析说明.json"), "utf8"));
   expect(explanation).toMatchObject({ derivationVersion: mailSource.MAIL_DERIVATION_VERSION, previousImportId: previous.importId });

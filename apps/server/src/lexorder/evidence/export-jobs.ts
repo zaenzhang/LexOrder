@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { rm } from "node:fs/promises";
+import { rm, stat } from "node:fs/promises";
 import { Worker } from "node:worker_threads";
 import type { EvidenceExportJob, EvidenceExportProgress } from "@legalwork/types/lexorder-evidence";
 import { ApiError } from "../../errors.js";
 import { canonicalFilePath } from "../../file-write-lock.js";
 import { resolveWorkspaceFile, type WorkspaceRoots } from "../../project-storage-paths.js";
 import { readJson } from "../json-store.js";
+import { compactLocalDate } from "../local-time.js";
 import { EvidenceBundleMapSchema, EvidenceExportErrorSchema, EvidenceExportProgressSchema } from "../schema.js";
 import { evidenceExportNames } from "./bundle-map.js";
 import type { EvidenceWorkerInput } from "./export-worker.js";
@@ -13,7 +14,7 @@ import { evidenceListPath, readEvidenceExportList } from "./store.js";
 
 type JobState = Exclude<EvidenceExportJob, { status: "complete" }> |
   Omit<Extract<EvidenceExportJob, { status: "complete" }>, "bundle">;
-type Job = { key: string; state: JobState; finishedAt?: number };
+type Job = { key: string; state: JobState; folder?: string; finishedAt?: number };
 const jobs = new Map<string, Job>();
 const maxPending = 4;
 const retentionMs = 24 * 60 * 60 * 1000;
@@ -31,7 +32,7 @@ async function readJob(workspace: WorkspaceRoots, job: Job): Promise<EvidenceExp
   const result = job.state;
   if (result.status !== "complete") return result;
   try {
-    const path = resolveWorkspaceFile(workspace, `证据导出/${result.id}/${evidenceExportNames.map}`).path;
+    const path = resolveWorkspaceFile(workspace, `${job.folder}/${evidenceExportNames.map}`).path;
     const bundle = EvidenceBundleMapSchema.parse(await readJson(path));
     if (bundle.exportId !== result.id || bundle.listRevision !== result.listRevision) throw new Error("Invalid evidence export map");
     return { ...result, bundle };
@@ -92,7 +93,12 @@ async function runExport(job: Job, workspace: WorkspaceRoots, createdAt: string)
   try {
     const list = await readEvidenceExportList(workspace, listRevision);
     job.state = { ...identity, status: "running", progress: { stage: "reading", completed: 0, total: list.items.length } };
-    await runWorker({ workspace, list, exportId: id, createdAt }, progress => {
+    // Exports run one at a time, so the first free "证据导出/20261210-第N次" stays free until this one is published.
+    const base = `证据导出/${compactLocalDate(createdAt)}-第`;
+    let number = 1;
+    while (await stat(resolveWorkspaceFile(workspace, `${base}${number}次`).path).then(() => true, () => false)) number++;
+    job.folder = `${base}${number}次`;
+    await runWorker({ workspace, list, exportId: id, createdAt, folder: job.folder }, progress => {
       job.state = { ...identity, status: "running", progress };
     });
     job.state = { ...identity, status: "complete" };

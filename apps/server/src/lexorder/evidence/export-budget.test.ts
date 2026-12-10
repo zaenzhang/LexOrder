@@ -245,7 +245,8 @@ test("a worker export can be polled and separator budget failure preserves previ
       status: "failed", error: { code: "lexorder_evidence_page_limit" },
     });
     expect(await readEvidenceBundleMap(workspace)).toEqual(previous);
-    expect(await readdir(join(root, "证据导出"))).toEqual([previous.exportId]);
+    expect(previous.mapPath).toMatch(/^证据导出\/\d{8}-第1次\/页码映射\.json$/u);
+    expect(await readdir(join(root, "证据导出"))).toEqual([previous.mapPath.split("/")[1]]);
     expect(await readFile(join(root, previous.pdfPath))).toEqual(previousPdf);
     expect(await readFile(join(root, previous.catalogPath))).toEqual(previousCatalog);
     expect(await readFile(join(root, previous.mapPath))).toEqual(previousMap);
