@@ -26,7 +26,7 @@ export function createRedactionNameModelCatalog(client: OpenCodeClient, location
     const { data: providers } = await client.provider.list({ location }, { signal });
     return models.flatMap(model => {
       const provider = providers.find(item => item.id === model.providerID && item.activation !== "disabled");
-      if (!provider || model.enabled === false || model.status === "deprecated" || !model.capabilities.input.includes("text") || !model.capabilities.output.includes("text")) return [];
+      if (!provider || model.enabled === false || model.status === "deprecated" || !model.capabilities.input.includes("text") || !model.capabilities.output.includes("text") || /embed/iu.test(`${model.family ?? ""} ${model.id}`)) return [];
       const address = endpoint(model, provider), local = isLocal(address);
       const current = currentSession?.model?.providerID === model.providerID && currentSession.model.id === model.id;
       const destination: RedactionDestination = {
