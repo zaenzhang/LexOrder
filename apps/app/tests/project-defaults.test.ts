@@ -40,7 +40,7 @@ test("legacy custom and explicitly empty defaults migrate only into Legal Matter
   const field: ProjectField = { id: "custom", label: "Priority", type: "select", options: ["High", "Low"], value: "High" };
   const migrated = migrateProjectDefaults({ fields: [field] });
   expect(migrated.defaultTemplateId).toBe("legal_matter");
-  expect(migrated.templates).toHaveLength(4);
+  expect(migrated.templates).toHaveLength(5);
   expect(migrated.templates[0].fields).toEqual([{ ...field, value: null }]);
   expect(migrated.templates[1].fields.some((field) => field.id === "objective")).toBe(true);
   expect(migrateProjectDefaults({ fields: [] }).templates[0].fields).toEqual([]);

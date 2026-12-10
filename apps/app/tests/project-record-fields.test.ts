@@ -98,7 +98,7 @@ test("older starter templates gain their role-specific shortcuts while a firm's 
   const catalog = { revision: 3, defaultTemplateId: "internal", templates: previous };
   const shortcuts = (template: typeof templates[number]) => template.fields.flatMap(field =>
     field.type === "backoffice" && field.quickAction ? [field.id] : []);
-  const expected = { internal: ["project_owner"], contracts: ["counterparty", "project_owner"], research: ["project_owner"] };
+  const expected = { internal: ["project_owner"], contracts: ["counterparty", "project_owner"], research: ["project_owner"], lexorder_civil_commercial: [] };
   for (const starters of [templates, upgradeProjectTemplateReferences(catalog).templates]) {
     expect(Object.fromEntries(starters.map(template => [template.id, shortcuts(template)]))).toEqual(expected);
   }
