@@ -13,6 +13,7 @@ The default Lexorder distribution uses local projects and your own model provide
 | How do I use and configure my Personal Assistant? | [Personal Assistant](assistant.md) |
 | How do I get started? | [Getting started](getting-started.md) |
 | How do I download statutes and cases, or connect to my firm's own team server? | [Law data packs and the team platform](law-data-and-team-platform.md) |
+| How do I let WorkBuddy, DeepSeek Harness, AutoClaw or another assistant on this computer use Lexorder? | [External assistants](external-assistants.md) |
 | What does each screen do, and where is it? | [Screen map](screens.md) |
 | How do folders, workspaces, chats and connected services work? | [Workspaces and chats](workspaces-chats.md) |
 | How do I manage clients, matters and the Back Office data model? | [Back Office](back-office.md) |

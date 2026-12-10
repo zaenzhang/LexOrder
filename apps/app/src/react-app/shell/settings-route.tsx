@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { ModelSourceSection } from "@/lexorder/model-source-section";
+import { ConnectSection } from "@/lexorder/connect-section";
 import { TeamPlatformSection } from "@/lexorder/team-platform-section";
 import { BillingSettingsSection } from "@/lexorder/billing/settings-section";
 import { DestinationsSection } from "@/lexorder/destinations-section";
@@ -230,6 +231,7 @@ function parseSettingsPath(pathname: string): {
     case "safety":
     case "shell":
     case "statutes":
+    case "external-assistants":
     case "advanced":
     case "appearance":
     case "environment":
@@ -2186,6 +2188,8 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
         );
       case "statutes":
         return settingsClient ? <StatuteLibrarySection client={settingsClient} /> : null;
+      case "external-assistants":
+        return settingsClient ? <ConnectSection client={settingsClient} /> : null;
       case "shell":
         return <ShellCustomizationView
           client={legalworkClient ?? legalworkServerSnapshot.legalworkServerClient}
