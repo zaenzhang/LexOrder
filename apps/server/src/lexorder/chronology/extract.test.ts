@@ -14,3 +14,9 @@ test("a line that opens with a full date is dated by it, and native and OCR read
   const events = extractChronologyCandidates("聊天.pdf", document, "2026-12-10T00:00:00.000Z");
   expect(events.map((event) => event.date.start)).toEqual(["2026-08-03", "2026-04-18"]);
 });
+
+test("a table cell that holds only a partial date or an amount is not an event", () => {
+  const document: CorpusText = { text: "", pages: [{ page: 1, text: "9月12日\n3518.60\n2024年3月5日，甲公司交付第一批货物。", source: "native", status: "complete" }], complete: true, extraction: "native", hash: "a".repeat(64) };
+  const events = extractChronologyCandidates("ledger.pdf", document, "2026-01-01T00:00:00.000Z");
+  expect(events.map(event => event.date.text)).toEqual(["2024年3月5日"]);
+});
