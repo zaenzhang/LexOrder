@@ -194,6 +194,15 @@ export function citationResearchNote(row: CiteCheckRow, report: Extract<CiteChec
   const { version } = verification;
   const profiles = report.jurisdictionCoverage?.profiles ?? [];
   const section = (heading: string, text: string | undefined) => text ? [`## ${heading}`, text] : [];
+  // Same qualifications the result table shows: status on the check date, end date and draft warning.
+  const edition = version && [
+    version.title, label(version.status),
+    ...(version.status !== version.asOfStatus ? [label("version_as_of", { status: label(version.asOfStatus) })] : []),
+    label("effective_from", { date: version.effectiveFrom }),
+    ...(version.effectiveTo ? [label("effective_to", { date: version.effectiveTo })] : []),
+    ...(version.draft ? [label("draft")] : []),
+    version.sourceUrl,
+  ].join(" · ");
   return {
     title: formatReference(citation), kind: citation.kind === "statute" ? "legislation-note" : "case-note", lawAsOf: report.asOf,
     ...(profiles.length === 1 ? { jurisdiction: profiles[0].jurisdiction } : {}),
@@ -201,7 +210,7 @@ export function citationResearchNote(row: CiteCheckRow, report: Extract<CiteChec
       citation.raw,
       ...section(label("original"), citation.kind === "statute" ? citation.quote : undefined),
       ...section(label("expected"), verification.quote.expected),
-      ...section(label("version"), version && [version.title, label(version.status), label("effective_from", { date: version.effectiveFrom }), version.sourceUrl].join(" · ")),
+      ...section(label("version"), edition),
       ...section(t("research_notes.check_notes"), verification.notes.map(note => `- ${note}`).join("\n")),
     ].join("\n\n"),
   };

@@ -25,6 +25,14 @@ test("a checked citation becomes a legislation note dated by the report's versio
   expect(draft.body).toContain("应当承担继续履行、采取补救措施或者赔偿损失等违约责任");
   expect(draft.body).toContain("https://flk.npc.gov.cn/");
   expect(draft.body).toContain("- 引文有省略");
+  // The saved version keeps the check-date status, end date and draft warning the table shows.
+  const ended: Checked["rows"][number] = { ...row, verification: { ...row.verification, version: {
+    id: "v", title: "中华人民共和国合同法", sourceUrl: "https://flk.npc.gov.cn/", effectiveFrom: "1999-10-01", effectiveTo: "2020-12-31",
+    status: "historical", asOfStatus: "current", draft: true } } };
+  const endedBody = citationResearchNote(ended, report(["cn-mainland"])).body;
+  // Four qualifications beyond title, status, start date and source: check-date status, end date, draft.
+  expect(endedBody).toContain("2020-12-31");
+  expect(endedBody.split("\n").find(line => line.startsWith("中华人民共和国合同法"))?.split(" · ")).toHaveLength(7);
   // Checked against several jurisdictions, the form asks rather than guessing.
   expect(citationResearchNote(row, report(["cn-mainland", "cn-hk"])).jurisdiction).toBeUndefined();
 });
