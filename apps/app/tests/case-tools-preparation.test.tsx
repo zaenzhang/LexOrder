@@ -136,7 +136,7 @@ test("a generic cached citation still verifies its owning session before resumin
     if (url.pathname !== "/workspace/case-a/sessions") throw new Error("Only the owning session list may be read");
     return pending.promise;
   });
-  requestCaseTool("cite", context, origin);
+  requestCaseTool("cite", saved, origin);
   const scene = await mount();
   expect(requests).toEqual(["/workspace/case-a/sessions"]);
   expect(useCaseTools.getState().active).toBeNull();
@@ -202,7 +202,7 @@ test("missing matter or citation session keeps the existing selection dialog", a
   const scene = await mount();
   expect(scene.calls).toHaveBeenCalled(); expect(document.getElementById("case-tool-project")).not.toBeNull();
   expect(continueButton().disabled).toBe(true); expect(useCaseTools.getState().active).toBeNull(); expect(requests).toEqual([]);
-  await act(async () => { requestCaseTool("cite", context, origin); await settle(); });
+  await act(async () => { requestCaseTool("cite", { ...context, reportId: "saved-report" }, origin); await settle(); });
   expect(document.getElementById("case-tool-session")).not.toBeNull(); expect(continueButton().disabled).toBe(true);
   expect(useCaseTools.getState().active).toBeNull(); expect(requests).toEqual(["/workspace/case-a/sessions"]);
 });
