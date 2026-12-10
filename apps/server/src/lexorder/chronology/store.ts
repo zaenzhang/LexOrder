@@ -13,7 +13,7 @@ import { readChronologyExports } from "./export-history.js";
 import { readChronologyMaterialPolicy, requireParticipatingChronologyMaterials } from "./manager-store.js";
 import {
   ChronologyAutomaticSchema, ChronologyExtractInputSchema, ChronologyRecordSchema, ChronologyReviewInputSchema,
-  chronologyDetails, type ChronologyAutomatic, type ChronologyHistory,
+  chronologyDetails, isClearChronologyEvent, type ChronologyAutomatic, type ChronologyHistory,
   sortChronologyEvents, type ChronologyDocument, type ChronologyEvent, type ChronologyExtractInput,
   type ChronologyRecord, type ChronologyReviewInput, type ChronologyView,
 } from "./schema.js";
@@ -258,4 +258,18 @@ export async function reviewChronologyEvent(
     };
     return { before: [event], after: [next] };
   }, actor);
+}
+
+/** Adopts every clear pending event, one ordinary review (and history entry) each, starting from the caller's revision. */
+export async function adoptClearChronologyEvents(
+  workspace: WorkspaceRoots, revision: number, actor = localChronologyActor,
+): Promise<{ adopted: number; view: ChronologyView }> {
+  const record = await readChronologyRecord(workspace);
+  requireChronologyRevision(record, revision);
+  let view = await viewFor(workspace, record), adopted = 0;
+  for (const event of record.events.filter(item => isClearChronologyEvent(item, record.events))) {
+    view = await reviewChronologyEvent(workspace, event.id, { revision: view.record.revision, decision: "included" }, actor);
+    adopted++;
+  }
+  return { adopted, view };
 }

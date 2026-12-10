@@ -26,6 +26,9 @@ export async function extractChronology(scope: ChronologyScope, body: Chronology
 export async function reviewChronology(scope: ChronologyScope, eventId: string, body: ChronologyReviewInput) {
   return ChronologyViewSchema.parse(await scope.client.lexorder(chronologyPath(scope) + "/events/" + encodeURIComponent(eventId), { method: "PUT", body }));
 }
+export async function adoptClearChronology(scope: ChronologyScope, revision: number) {
+  return ChronologyViewSchema.parse((await scope.client.lexorder<{ view: unknown }>(chronologyPath(scope) + "/events/adopt-clear", { method: "POST", body: { revision } })).view);
+}
 export async function createChronology(scope: ChronologyScope, body: ChronologyCreateInput) {
   return ChronologyViewSchema.parse(await scope.client.lexorder(chronologyPath(scope) + "/events", { method: "POST", body }));
 }
