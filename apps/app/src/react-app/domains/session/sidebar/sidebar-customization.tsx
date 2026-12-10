@@ -7,6 +7,7 @@ import { toast } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import legalworkMarkDark from "@/assets/legalwork-mark-dark.svg";
+import { LEXORDER_MARK_32_SRCSET } from "@/app/lexorder-mark";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { DEFAULT_SHELL_CONFIG, useShellConfig, type ShellNavKey, type ChatSectionKey, type ProjectNavKey } from "../../../shell/shell-config";
@@ -117,7 +118,7 @@ function SidebarBrandEditor({ onDone }: { onDone: () => void }) {
     <>
       <div className="group/brand-logo relative size-8 shrink-0">
         <Button variant="ghost" size="icon" className="size-8 overflow-hidden rounded-md p-0" disabled={uploading || locked} aria-label={t("settings.customization.upload_logo")} title={lockedText ?? t("settings.customization.upload_logo")} onClick={() => logoInput.current?.click()}>
-          <img src={config.sidebarBrandLogoDataUrl || legalworkMarkDark} alt="" className="size-8 object-contain" />
+          <img src={config.sidebarBrandLogoDataUrl || legalworkMarkDark} srcSet={config.sidebarBrandLogoDataUrl ? undefined : LEXORDER_MARK_32_SRCSET} alt="" className="size-8 object-contain" />
           <span className={cn("absolute inset-0 flex items-center justify-center bg-background/85 transition-opacity group-hover/brand-logo:opacity-100 group-focus-within/brand-logo:opacity-100", !uploading && "opacity-0", locked && "hidden")}>
             {uploading ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5" />}
           </span>
