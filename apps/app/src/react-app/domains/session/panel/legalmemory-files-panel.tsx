@@ -261,7 +261,7 @@ function LegalMemoryFilesPanelContent({
       const key = folderKey(sourceId, path);
       const state = folders.get(key);
       if (!state) {
-        next.push({ kind: "status", key: `${key}:loading`, depth, label: "Loading…", spinning: true });
+        next.push({ kind: "status", key: `${key}:loading`, depth, label: t("common.loading"), spinning: true });
         return;
       }
       if (state.status === "error") {
@@ -269,7 +269,7 @@ function LegalMemoryFilesPanelContent({
         return;
       }
       if (state.status === "loading" && state.folders.length === 0 && state.files.length === 0) {
-        next.push({ kind: "status", key: `${key}:loading`, depth, label: "Loading…", spinning: true });
+        next.push({ kind: "status", key: `${key}:loading`, depth, label: t("common.loading"), spinning: true });
         return;
       }
       for (const folder of state.folders) {
@@ -282,7 +282,7 @@ function LegalMemoryFilesPanelContent({
         next.push({ kind: "file", key: file.source_object_id, depth, file, searchResult: false });
       }
       if (state.status === "loading") {
-        next.push({ kind: "status", key: `${key}:paging`, depth, label: "Loading…", spinning: true });
+        next.push({ kind: "status", key: `${key}:paging`, depth, label: t("common.loading"), spinning: true });
       } else if (state.files.length < state.total) {
         next.push({
           kind: "more",
