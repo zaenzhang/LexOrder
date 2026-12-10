@@ -2,10 +2,8 @@ import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { z } from "zod";
-import {
-  JurisdictionActivationStateSchema, JurisdictionActivationViewSchema,
-  type JurisdictionActivationKind, type JurisdictionActivationState, type JurisdictionActivationToggle,
-} from "@legalwork/types/lexorder-jurisdiction-profile";
+import { JurisdictionActivationStateSchema, JurisdictionActivationViewSchema } from "./schema.js";
+import type { JurisdictionActivationKind, JurisdictionActivationState, JurisdictionActivationToggle } from "@legalwork/types/lexorder-jurisdiction-profile";
 import { DEADLINE_CODE } from "../calendar/calculator-code.js";
 import { DEADLINE_SKILLS } from "../calendar/deadline-rules.js";
 import { deadlineSkillInstructions, ensureDeadlineSkills } from "../calendar/skills.js";

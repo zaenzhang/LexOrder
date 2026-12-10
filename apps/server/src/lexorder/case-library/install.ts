@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { z } from "zod";
-import { CaseIndexSchema } from "@legalwork/types/lexorder-case-library";
+import { CaseIndexSchema } from "../schema.js";
 import { writeJson } from "../json-store.js";
 import { buildCaseSearchIndex } from "./search-index.js";
 import type { MarkdownEntry } from "../statute-sources/archive.js";

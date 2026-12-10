@@ -20,3 +20,15 @@ export * from "@legalwork/types/lexorder-cite-check";
 export * from "@legalwork/types/lexorder-service";
 
 export * from "@legalwork/types/lexorder-matter-ledger";
+
+// Runtime schemas of the newer LexOrder modules reach the packaged server only through this bundle.
+export { CaseDocumentSchema, CaseIndexSchema, CaseSearchQuerySchema } from "@legalwork/types/lexorder-case-library";
+export { ConnectCallSchema, ConnectSettingsSchema } from "@legalwork/types/lexorder-connect";
+export {
+  JurisdictionActivationStateSchema, JurisdictionActivationToggleSchema, JurisdictionActivationViewSchema, JurisdictionPracticeSchema, JurisdictionProfileViewSchema,
+} from "@legalwork/types/lexorder-jurisdiction-profile";
+export { SourceLocatorSchema } from "@legalwork/types/file-source";
+export { LawDataCatalogSchema, LawDataInstalledSchema, LawDataSettingsSchema } from "@legalwork/types/lexorder-law-data";
+export { ResearchNoteKindSchema, ResearchNotesSeedSchema } from "@legalwork/types/lexorder-research-notes";
+export { lawrefbookCategories, statuteMarkdownPath } from "@legalwork/types/lexorder-statute-sources";
+export { MatterFeedEventSchema } from "@legalwork/types/lexorder-watch";

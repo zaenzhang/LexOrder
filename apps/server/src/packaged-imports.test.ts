@@ -9,12 +9,13 @@ import { Glob } from "bun";
 // The packaged app ships the server without the workspace's @legalwork/types package.
 // Only files the build bundles (package.json "build") may use its values at runtime.
 test("runtime code reaches @legalwork/types only through files the build bundles", async () => {
-  const build: string = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8")).scripts.build;
+  const scripts = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8")).scripts;
+  const build: string = `${scripts.build} ${scripts["build:lexorder-oa"]}`;
   const bundled = new Set(build.match(/src\/[\w/.-]+\.ts/g));
   const pluginBuild = await readFile(new URL("../scripts/build-opencode-plugins.ts", import.meta.url), "utf8");
   const names = pluginBuild.match(/export const pluginNames = \[([\s\S]*?)\];/)?.[1];
   expect(names).toBeDefined();
-  for (const [name] of (names ?? "").matchAll(/"(legalwork-[\w-]+)"/g)) bundled.add(`src/opencode-plugins/${name.slice(1, -1)}.ts`);
+  for (const [name] of (names ?? "").matchAll(/"((?:legalwork|lexorder)-[\w-]+)"/g)) bundled.add(`src/opencode-plugins/${name.slice(1, -1)}.ts`);
   const offending: string[] = [];
   for await (const file of new Glob("src/**/*.ts").scan({ cwd: new URL("..", import.meta.url).pathname })) {
     if (file.endsWith(".test.ts") || bundled.has(file)) continue;

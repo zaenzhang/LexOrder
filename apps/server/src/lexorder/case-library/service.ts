@@ -1,8 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import {
-  CaseDocumentSchema, CaseIndexSchema, type CaseDocument, type CaseIndexEntry, type CaseSearchQuerySchema, type CaseSearchResult,
-} from "@legalwork/types/lexorder-case-library";
+import { CaseDocumentSchema, CaseIndexSchema } from "../schema.js";
+import type { CaseDocument, CaseIndexEntry, CaseSearchQuerySchema, CaseSearchResult } from "@legalwork/types/lexorder-case-library";
 import type { z } from "zod";
 import { ApiError } from "../../errors.js";
 import type { ServerConfig } from "../../types.js";
