@@ -1,4 +1,5 @@
 import type { Part, SessionView as Session } from "@/app/lib/opencode-view";
+import { toolDisplayName } from "@/lexorder/tool-names";
 import { t } from "../../i18n";
 import type {
   ArtifactItem,
@@ -748,7 +749,7 @@ function buildToolTitle(state: any, toolName: string): string {
     return truncateStepText(isPathLike(stateTitle) ? normalizePathToken(stateTitle) : stateTitle, 56);
   }
 
-  const fallback = normalizeStepText(toolName)
+  const fallback = toolDisplayName(toolName) ?? normalizeStepText(toolName)
     .replace(/[_-]+/g, " ")
     .replace(/\s+/g, " ");
   return fallback || t("tool.generic");

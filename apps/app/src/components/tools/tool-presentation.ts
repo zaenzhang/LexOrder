@@ -3,6 +3,7 @@ import { Blocks, BookOpen, Bot, FilePenLine, FilePlus2, FolderSearch, Globe, Hea
 import { isBashToolPart, isEditToolPart, isGlobToolPart, isGrepToolPart, isReadToolPart, isWriteToolPart } from "@/lib/build-in-tools";
 import { codeModeToolLabel, getCodeModeToolNames, getToolActivityLabel, isAppCapabilitiesToolPart, isToolPartInFlight, isToolPermissionDenied } from "@/lib/tool-activity";
 import { t } from "@/i18n";
+import { toolDisplayName } from "@/lexorder/tool-names";
 import { parseFilename, truncateText } from "./path";
 
 type ToolPart = ToolUIPart | DynamicToolUIPart;
@@ -112,6 +113,8 @@ export function getToolHistoryLabel(part: ToolPart): string {
   if (nameOf(part) === "legalwork_review_settings") return t("tool_run.review_settings");
   if (nameOf(part) === "legalwork_review_list") return t("tool_run.review_list");
   if (categoryOf(part) !== "tool") return categoryLabel(categoryOf(part));
+  const named = toolDisplayName(nameOf(part));
+  if (named) return named;
   const name = nameOf(part).replace(/^(?:inapp_|legalwork_)/, "").replace(/[_-]+/g, " ");
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
