@@ -203,7 +203,7 @@
     {
       "id": "lexorder-statute-library",
       "guide": "statute-library.md",
-      "source": "apps/app/src/lexorder/statute-source-card.tsx"
+      "source": "apps/app/src/lexorder/law-data-section.tsx"
     },
     {
       "id": "lexorder-common-region",

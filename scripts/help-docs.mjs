@@ -146,7 +146,7 @@ export function generateHelpScreens(root = repoRoot) {
 { id: "lexorder-case-tools", guide: "case-tools.md", source: "apps/app/src/lexorder/case-tools-page.tsx" },
 { id: "lexorder-onboarding", guide: "getting-started.md", source: "apps/app/src/lexorder/onboarding/setup-steps.tsx" },
 { id: "lexorder-office-choice", guide: "getting-started.md", source: "apps/app/src/react-app/domains/onboarding/office-step.tsx" },
-{ id: "lexorder-statute-library", guide: "statute-library.md", source: "apps/app/src/lexorder/statute-source-card.tsx" },
+{ id: "lexorder-statute-library", guide: "statute-library.md", source: "apps/app/src/lexorder/law-data-section.tsx" },
 { id: "lexorder-common-region", guide: "lexorder-mainland.md", source: "apps/app/src/lexorder/default-legal-context-section.tsx" },
 { id: "lexorder-integration-services", guide: "lexorder-mainland.md", source: "apps/app/src/lexorder/integration-services.tsx" },
 { id: "lexorder-oa-operations", guide: "21-oa.md", source: "apps/app/src/lexorder/oa/oa-operations-page.tsx" },
