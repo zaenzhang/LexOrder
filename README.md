@@ -267,11 +267,7 @@ flowchart LR
 
 ## 部署或使用有疑问
 
-欢迎发邮件到 [zaenzhang@outlook.com](mailto:zaenzhang@outlook.com)、加我的微信，或者在 [Issues](https://github.com/zaenzhang/LexOrder/issues) 留言。
-
-<p align="center">
-  <img src="media/readme/wechat-qr.png" width="200" alt="微信二维码">
-</p>
+欢迎发邮件到 [zaenzhang@outlook.com](mailto:zaenzhang@outlook.com)，或者在 [Issues](https://github.com/zaenzhang/LexOrder/issues) 留言。
 
 ## 一起完善 LexOrder
 
