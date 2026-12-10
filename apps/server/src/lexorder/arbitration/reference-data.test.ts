@@ -100,6 +100,10 @@ beforeEach(async () => {
   await writeFile(join(root, "lexorder", "law-data", "cn-mainland", "statutes", "index.json"), "{}");
   await writeFile(join(root, "lexorder", "law-data", "cn-mainland", "arbitration-institutions.json"), JSON.stringify(catalog()));
   await writeFile(glossaryPath(), glossary + review());
+  await mkdir(join(root, "lexorder", "jurisdictions"), { recursive: true });
+  await writeFile(join(root, "lexorder", "jurisdictions", "index.json"), JSON.stringify({
+    schemaVersion: 1, version: "synthetic", profiles: [{ jurisdiction: "cn-mainland", resources: { profile: "law-data/cn-mainland/profile" } }],
+  }));
   Object.defineProperty(process, "resourcesPath", { configurable: true, value: root });
 });
 

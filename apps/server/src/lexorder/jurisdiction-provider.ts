@@ -150,7 +150,8 @@ export class JurisdictionProvider {
       if (!location) return [];
       // "law-data/<jurisdiction>/…" is that jurisdiction's practice pack, which a downloaded version may replace.
       const [, pack, inside] = /^law-data\/([^/]+)\/(.+)$/u.exec(location) ?? [];
-      const root = !pack ? scope.root : this.resourceRoot ? resolve(scope.root, "law-data", pack) : practiceData(pack);
+      // A scope resolved against another root (a test fixture) keeps its own law-data folder.
+      const root = !pack ? scope.root : scope.root === resolve(lexorderResources()) ? practiceData(pack) : resolve(scope.root, "law-data", pack);
       const path = resolve(root, inside ?? location), child = relative(root, path);
       if (!child || child.startsWith("..") || isAbsolute(child)) {
         throw new ApiError(500, "lexorder_jurisdiction_resource_path", "法域资源路径超出安装目录。");
