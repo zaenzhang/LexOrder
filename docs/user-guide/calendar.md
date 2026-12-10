@@ -32,6 +32,20 @@ To update links, open the deadline, choose **Link records**, and select or desel
 
 The manual date entry is available without a calculation skill. **Entered manually** describes how a date was recorded; it is not a legal verification. Editing an imported or recurring entry preserves advanced properties that the simple dialog does not expose. Do not assume a date edit has rewritten an entire recurring series.
 
+## Dates not yet on the calendar (待入日历)
+
+Lexorder collects dates it has found in a matter but that are not on its calendar yet: hearings, evidence periods, defence periods, appeal periods, fee payment dates and periods it cannot classify. They come from court SMS saved in **整理法院短信**, from results of **计算期限** that you have not registered, and from future-dated entries in the matter's **大事记** (Chronology), including entries extracted from imported material. You do not need to open the SMS tool to see them.
+
+- On Project Home, **待入日历** appears below **即将到来的期限** whenever the matter has such dates. It is hidden when there are none.
+- In **Calendar**, the button **待入日历 N** shows how many dates are waiting, for this project or, in the combined calendar, for all local matters. Choose it to open the same list; the combined list names the matter on each row.
+
+Each row shows the kind (for example **开庭**, **举证期限**, **答辩期**, **上诉期**, **缴费期限**), the date or calculated due date, and the sentence it was found in. Where the start date is unknown the row shows **请核对** instead of a date; check the original and use **计算期限** to calculate the due date. Something that looks like a period but fits no known kind is listed as **核对期限** rather than left out.
+
+- **加入日历** puts the date on the matter's calendar. It is unavailable while the row shows **请核对**.
+- **忽略** hides the row. Importing the same SMS or material again does not bring it back; a later SMS that changes the date shows it again. Ignoring a result of **计算期限** deletes that calculation result. The dialog in Calendar shows how many rows you have ignored.
+
+A hearing whose date and time a court SMS states exactly is added to the calendar straight away, with **（自动加入，请核对）** at the end of its title. It stays in the list marked **自动加入，请核对**: choose **保留** to keep it and remove the mark, or **撤销** to move the entry to the calendar's trash and turn the row back into a proposal. Every other date waits for you to choose **加入日历**.
+
 ## Save an event draft from chat
 
 In a project's chat, open the assistant's **Event draft** card and review the title, dates, times and time zone. Choose **Add to project calendar**. The action saves pending draft edits, adds the event to that project's Calendar and retains its time zone and chat link. **Added to project calendar** confirms the current draft version was saved.

@@ -26,6 +26,7 @@ import { CalendarSubscriptionDialog } from "./calendar-subscription-dialog";
 import type { CalendarDisplayOccurrence } from "./connected-calendars";
 import { ConnectedCalendarControls, ConnectedCalendarEventDialog } from "./connected-calendar-controls";
 import { useCalendarVisibility } from "./calendar-visibility";
+import { PendingDatesButton } from "@/lexorder/pending-dates/pending-dates-panel";
 
 type CalendarViewProps = CalendarContext & {
   projectId?: string; projectName?: string; projects?: CalendarSource[];
@@ -126,6 +127,7 @@ export function CalendarView(props: CalendarViewProps) {
   return <div className="@container/calendar flex h-full min-h-0 flex-col bg-background">
     <div className="flex h-full min-h-0 flex-col gap-4 px-4 py-5 @min-[720px]/calendar:px-6">
       <SectionHeading size="page" className="shrink-0 [&_h1]:text-xl" title={t("calendar.title")} description={!props.workspaceId ? t("calendar.all_projects_short") : undefined} action={<>
+        {props.client && <PendingDatesButton client={props.client} workspaceId={props.workspaceId} />}
         <Button size="sm" variant="ghost" onClick={()=>setDeadlineTable(true)}>{t("native.deadlines")}</Button>
         <Button variant="outline" disabled={!props.client} onClick={() => setSubscriptionOpen(true)}><Link2 />{t("calendar.subscribe")}</Button>
         {canCreate && <Button disabled={!props.client} onClick={() => create()}><Plus />{t("calendar.add")}</Button>}
