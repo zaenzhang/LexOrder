@@ -213,7 +213,7 @@ export function registerConnectRoutes({ routes, config, listCases, ensureWritabl
         return workspace;
       },
       call: (method, path, body) => callRoute(ctx, actor, method, path, body),
-      startTask: (workspace, input) => tasks.start(workspace, input, settings, id => cases.get(id)),
+      startTask: (workspace, input) => tasks.start(workspace, input, id => cases.get(id)),
       taskStatus: taskId => tasks.status(taskId, id => cases.get(id)),
     };
 

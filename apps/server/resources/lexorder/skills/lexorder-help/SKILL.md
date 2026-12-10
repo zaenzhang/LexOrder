@@ -57,6 +57,7 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 | 企业应用入口、首次同步、选择事项同步、本案事项与写入类型及目标、确认同步这一项、刷新预览、结果待核对、结果恢复、飞书消息保存 | [24 企业应用入口与同步](references/24-im-apps-connected.md) |
 | 设置归位、AI 提供商、计费设置、隐私、集成分类、已安装、环境变量与高级 | [设置与隐私](references/lw-settings-privacy.md) |
 | 收费数据在哪里、下载中文账单、已请求下载、账单留档、换机账务 | [25 收费数据与导出](references/25-billing-data-and-exports.md) |
+| 外部助手、WorkBuddy、DeepSeek Harness、AutoClaw、OpenClaw、让其他助手或 MCP 工具使用律迹、复制配置、技能文件夹、交办给内置助手 | [30 连接外部助手](references/30-external-assistants.md) |
 
 ## 通用功能问题路由
 

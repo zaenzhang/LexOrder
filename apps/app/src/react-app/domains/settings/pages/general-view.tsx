@@ -5,6 +5,7 @@ import type { AssistantIcon } from "@legalwork/types/main-assistant";
 import {
   ArrowRight,
   Bell,
+  Cable,
   FileStack,
   FolderLock,
   KeyRound,
@@ -64,6 +65,7 @@ const globalItems = (): SettingsItem[] => [
   { tab: "safety", icon: ShieldCheck, title: t("settings.tab_safety"), desc: t("settings.tab_description_safety") },
   { tab: "shell", icon: Layout, title: t("settings.tab_shell"), desc: t("settings.tab_description_shell") },
   { tab: "statutes", icon: FileStack, title: t("lexorder.statutes_title"), desc: t("lexorder.statutes_overview") },
+  { tab: "external-assistants", icon: Cable, title: t("lexorder.connect.title"), desc: t("lexorder.connect.description") },
   { tab: "environment", icon: KeyRound, title: t("settings.tab_environment"), desc: `${t("settings.tab_description_environment")}` },
   { tab: "preferences", icon: ShieldCheck, title: t("settings.tab_preferences"), desc: t("settings.tab_description_preferences") },
   { tab: "updates", icon: RefreshCcw, title: t("settings.tab_updates"), desc: t("settings.tab_description_updates_short") },

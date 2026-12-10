@@ -68,6 +68,7 @@ const settingGuides = {
   "tabular-review": "reviews.md", extensions: "integrations.md",
   personalisation: "settings-privacy.md", notifications: "tasks-intake.md",
   statutes: "statute-library.md",
+  "external-assistants": "external-assistants.md",
   safety: "settings-privacy.md", shell: "settings-privacy.md",
   environment: "settings-privacy.md", preferences: "settings-privacy.md",
   updates: "troubleshooting.md", "office-addins": "office-addins.md",

@@ -85,7 +85,7 @@ test("stays closed until the lawyer turns it on, and answers every refusal the s
   await expect(send("PUT", "/lexorder/connect", { actor: { type: "remote", scope: "owner" }, body: { enabled: true } })).rejects.toMatchObject({ status: 403 });
 
   const view = await save({ enabled: true });
-  expect(view.settings).toEqual({ enabled: true, access: "write", cases: "all", taskModel: null });
+  expect(view.settings).toEqual({ enabled: true, access: "write", cases: "all" });
   const secret = await token();
   expect(JSON.stringify(view)).not.toContain(secret);
   expect(JSON.parse(await readFile(connectDiscoveryFile(config), "utf8"))).toMatchObject({ version: 1, baseUrl: "http://127.0.0.1:4321", pid: process.pid });

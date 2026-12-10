@@ -136,6 +136,7 @@
 | 准备配置模型或外部服务 | [模型设置](https://zaenzhang.github.io/LexOrder/docs/02-models) · [集成说明](https://zaenzhang.github.io/LexOrder/docs/lw-integrations) |
 | 需要法规和案例数据 | [下载法律数据包](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
 | 为律所部署团队服务 | [连接自建团队平台](https://zaenzhang.github.io/LexOrder/docs/29-team-platform) · [lexorder-platform](https://github.com/zaenzhang/lexorder-platform) |
+| 想让 WorkBuddy、DeepSeek Harness 等本机助手使用律迹 | [连接外部助手](https://zaenzhang.github.io/LexOrder/docs/30-external-assistants) |
 | 希望运行、构建或参与开发 | [本地开发](#本地开发) · [贡献指南](CONTRIBUTING.md) |
 
 ## 本地开发

@@ -7,10 +7,6 @@ export const ConnectSettingsSchema = z.strictObject({
   access: z.enum(["write", "read"]).default("write"),
   /** "all" or the ids of the cases an outside assistant may see. */
   cases: z.union([z.literal("all"), z.array(z.string().min(1).max(200)).max(1000)]).default("all"),
-  /** Model for tasks handed to the built-in assistant; null uses the app default. */
-  taskModel: z.strictObject({
-    providerID: z.string().min(1).max(200), modelID: z.string().min(1).max(200),
-  }).nullable().default(null),
 });
 export type ConnectSettings = z.infer<typeof ConnectSettingsSchema>;
 
