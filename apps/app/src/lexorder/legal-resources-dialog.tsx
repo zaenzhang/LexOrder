@@ -29,7 +29,7 @@ export function LegalResourcesDialog({ client, entry, workspaceId }: {
     <DialogTrigger render={<Button type="button" variant="outline" size="sm">{title}</Button>} />
     <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-3xl">
       <DialogHeader><DialogTitle>{title}</DialogTitle>
-        <DialogDescription>按当前资料地区浏览已有来源、法规、文书格式及核引覆盖。官方 MCP 从集成管理。</DialogDescription>
+        <DialogDescription>{t("lexorder.legal_resources_description")}</DialogDescription>
       </DialogHeader>
       {open && <div className="space-y-6">
         <div className="flex flex-wrap items-center gap-2 rounded-lg border p-4">
@@ -39,7 +39,7 @@ export function LegalResourcesDialog({ client, entry, workspaceId }: {
         </div>
         <ResearchSourcesSection client={client} workspaceId={workspaceId} />
         <details className="space-y-4 rounded-lg border p-4">
-          <summary className="cursor-pointer text-sm font-medium">法规库高级设置</summary>
+          <summary className="cursor-pointer text-sm font-medium">{t("lexorder.legal_resources_advanced")}</summary>
           <p className="mt-3 text-sm text-muted-foreground">{t("lexorder.statutes_source_usage")}</p>
           <StatuteLibrarySection client={client} />
         </details>

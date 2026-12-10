@@ -451,7 +451,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile, active, i
 
     {result && <ResultFiles result={result.value} restored={result.restored} onOpenFile={onOpenFile} workspaceId={workspaceId} active={active} />}
     <div className="shrink-0 space-y-3 border-t pt-3">
-      <p className="text-sm text-[var(--lw-text-secondary)]">保留映射表和恢复材料的脱敏副本仍可还原。请分别保管，只分享已核对的副本。</p>
+      <p className="text-sm text-[var(--lw-text-secondary)]">映射表和恢复材料可以还原原文，请与对外副本分开保管。</p>
       <details className="space-y-3">
         <summary className="cursor-pointer rounded-[var(--lw-radius-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring text-sm font-medium">还原之前生成的材料</summary>
         {options.isPending ? <p role="status" className="text-sm text-[var(--lw-text-secondary)]">正在读取可还原批次…</p>

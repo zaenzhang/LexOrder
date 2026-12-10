@@ -63,6 +63,7 @@ const globalItems = (): SettingsItem[] => [
   },
   { tab: "safety", icon: ShieldCheck, title: t("settings.tab_safety"), desc: t("settings.tab_description_safety") },
   { tab: "shell", icon: Layout, title: t("settings.tab_shell"), desc: t("settings.tab_description_shell") },
+  { tab: "statutes", icon: FileStack, title: t("lexorder.statutes_title"), desc: t("lexorder.statutes_overview") },
   { tab: "environment", icon: KeyRound, title: t("settings.tab_environment"), desc: `${t("settings.tab_description_environment")}` },
   { tab: "preferences", icon: ShieldCheck, title: t("settings.tab_preferences"), desc: t("settings.tab_description_preferences") },
   { tab: "updates", icon: RefreshCcw, title: t("settings.tab_updates"), desc: t("settings.tab_description_updates_short") },
