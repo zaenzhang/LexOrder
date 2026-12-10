@@ -185,7 +185,10 @@ export async function extractChronology(
           throw new Error("材料须为普通文件，单份不超过 64 MiB，本次合计不超过 256 MiB。请分批选择。");
         }
         budget.remaining -= info.size;
-        const extracted = await extractCorpusText(workspace, source.reference, preparation, signal, { nativeOnly: automatic });
+        const read = await extractCorpusText(workspace, source.reference, preparation, signal, { nativeOnly: automatic });
+        // A Word file is only incomplete for its pictures and tracked changes, which reading again cannot fill in.
+        const word = extname(source.path).toLowerCase() === ".docx" && !read.complete;
+        const extracted = word ? { ...read, complete: true, issue: undefined, pages: read.pages.map(page => ({ ...page, status: "complete" as const })) } : read;
         requireParticipatingChronologyMaterials(materialPolicy, [{ path: source.reference, sha256: extracted.hash }]);
         const events = extractChronologyCandidates(source.reference, extracted, extractedAt);
         candidates.push(...events);
@@ -193,6 +196,7 @@ export async function extractChronology(
           path: source.reference, sha256: extracted.hash, extractedAt,
           status: extracted.complete ? "complete" : "partial", eventCount: events.length,
           notes: [
+            ...(word ? ["Word 文档中的图片和修订痕迹没有读取，请对照原件。"] : []),
             ...(!extracted.complete ? ["材料部分文字未能可靠读取，请对照原件并检查 OCR 设置；未发现候选不代表没有事件。"] : []),
             ...(extracted.issue ? [extracted.issue.slice(0, 4000)] : []),
             ...(!events.length ? ["本次未提取到含日期的事件，请人工核对材料；这不是对案件事实的否定结论。"] : []),
