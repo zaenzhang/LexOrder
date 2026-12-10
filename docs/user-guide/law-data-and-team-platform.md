@@ -14,7 +14,7 @@ Model requests go straight to the providers you connect in **Settings → AI pro
 
 Data pack downloads ship with development builds after 2026-12-09. If the statute library page in **Settings** has no LexOrder data packs card, your build does not include it yet.
 
-Release 2026.12.09 holds 32,213 statutes (6,717 national, 25,496 local regulations in 31 provinces), 7,098 cases and 9 reference tables. Packs are gzip SQLite files listed in `catalog.json` with their size and SHA-256.
+Release 2026.12.10 holds 32,213 statutes (6,717 national, 25,496 local regulations in 31 provinces), 7,098 cases, 6 reference tables and the mainland China practice data (deadline rules, holiday calendars, document templates and styles, review libraries, court and arbitration directories, causes of action and 75 curated statutes). Lexorder comes with a copy of the practice data, so deadlines, drafting and citation checks work offline; **Settings > Statute library** can update it when the data repository publishes a newer release. Packs are gzip SQLite files listed in `catalog.json` with their size and SHA-256.
 
 1. Open the statute library page in **Settings**.
 2. Install the national statutes pack first. Then install cases and reference tables if you need them.

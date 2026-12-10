@@ -98,3 +98,6 @@ apps/server/src/help-i18n.generated.ts
 
 # Same-run portable renderer/Office build receipt.
 /apps/app/portable-ui-receipt.json
+
+# Practice packs of zaenzhang/lexorder-law-data, placed by scripts/lexorder/law-data-prepare.mjs
+apps/server/resources/lexorder/law-data/
