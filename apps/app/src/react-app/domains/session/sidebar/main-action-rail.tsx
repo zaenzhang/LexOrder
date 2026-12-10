@@ -21,7 +21,7 @@ import { AssistantAvatar } from "./assistant-appearance";
 import { SIDEBAR_ITEMS } from "./sidebar-customization";
 import { useControlAction, type LegalworkControlAction } from "../../../shell/control/control-provider";
 
-const RAIL_BUTTON_CLASS = "relative h-auto w-11 flex-col gap-0.5 px-0 py-1 cursor-pointer rounded-lg text-muted-foreground hover:bg-foreground/10 hover:text-foreground active:bg-foreground/15";
+const RAIL_BUTTON_CLASS = "relative size-9 cursor-pointer rounded-lg text-muted-foreground hover:bg-foreground/10 hover:text-foreground active:bg-foreground/15";
 const RAIL_BUTTON_ACTIVE_CLASS = "bg-sidebar-accent text-foreground";
 
 type MainRailAction = {
@@ -102,7 +102,6 @@ export function MainActionRail({ client, workspaceId, actions, onOpenSettings, s
               {assistant?.unread && <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-green-9" role="img" aria-label={t("assistant.unread_activity")} title={t("assistant.unread_activity")} />}
               {key === "navTasks" && unreadTasks > 0 && !action.active && <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-primary" />}
               {key === "navCalendar" && client && <PendingDatesCount client={client} className="absolute -right-0.5 -top-0.5" />}
-              <span className="w-full truncate text-center text-[10px] leading-3">{label}</span>
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={10}>{label}</TooltipContent>
           </Tooltip>
