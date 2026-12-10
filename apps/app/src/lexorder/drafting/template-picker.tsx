@@ -222,13 +222,15 @@ function DraftingForm({ catalog, draftScope, pending, disabled, active, submitId
   </form>;
 }
 
-export function DraftingPanel({ client, workspaceId, active = true, onOpenFile, onGenerated, onCancel }: {
+export function DraftingPanel({ client, workspaceId, active = true, onOpenFile, onGenerated, onCancel, onAskAssistant }: {
   client: LegalworkServerClient;
   workspaceId: string;
   active?: boolean;
   onOpenFile: (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => void;
   onGenerated?: (result: DocumentDraftResult) => void;
   onCancel?: () => void;
+  /** Opens a new case chat with the drafting request in its input box. */
+  onAskAssistant?: () => void;
 }) {
   const current = useRef({ active, onOpenFile });
   const submitId = useId();
@@ -295,5 +297,8 @@ export function DraftingPanel({ client, workspaceId, active = true, onOpenFile, 
     </>;
   }
 
-  return <section aria-label={t("lexorder.drafting.new")} className="min-w-0 space-y-4">{content}</section>;
+  return <section aria-label={t("lexorder.drafting.new")} className="min-w-0 space-y-4">
+    {onAskAssistant && <Button type="button" size="sm" variant="ghost" disabled={!active} onClick={onAskAssistant}>请助手根据本案材料起草</Button>}
+    {content}
+  </section>;
 }
