@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from "react";
+import { Fragment, useState, type ReactElement } from "react";
 import { Link } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { CaseDocument, CaseSearchResult } from "@legalwork/types/lexorder-case-library";
@@ -24,8 +24,9 @@ export type StatuteResult = { status: string; message?: string; citation?: strin
   statute?: { id?: string; title: string; effectiveFromBasis?: "stated" | "publication"; officialValidity?: "有效" | "已修改" | "已废止" | "尚未生效" };
   article?: { label: string; text: string }; paragraphs?: string[]; notes?: string[] };
 
+/** With two or more words, cases matching at least half of them follow the full matches. */
 function searchPath(filters: Filters, offset: number, limit = pageSize) {
-  const query = new URLSearchParams({ offset: String(offset), limit: String(limit) });
+  const query = new URLSearchParams({ offset: String(offset), limit: String(limit), partial: "1" });
   for (const [key, value] of Object.entries(filters)) if (value.trim()) query.set(key, value.trim());
   return "/cases/search?" + query;
 }
@@ -93,15 +94,17 @@ function CaseLibrary({ client, initial, onNavigate }: {
     <section className="min-h-0 overflow-y-auto" aria-label={t("lexorder.cases.results")} aria-busy={results.isFetching}>
       {results.isError && <p role="alert" className="text-sm text-destructive">{results.error.message}</p>}
       {data && <p role="status" className="mb-2 text-xs text-muted-foreground">{t("lexorder.cases.total", { count: data.total })}</p>}
-      <ul className="space-y-2">{data?.items.map(item => <li key={item.id}>
-        <button type="button" aria-current={selected === item.id} onClick={() => setSelected(item.id)}
+      <ul className="space-y-2">{data?.items.map((item, index) => <Fragment key={item.id}>
+        {item.partial && !data.items[index - 1]?.partial && <li className="flex items-center gap-2 pt-1 text-xs text-muted-foreground">
+          {t("lexorder.cases.partial_matches")}<span aria-hidden className="h-px flex-1 bg-border" /></li>}
+        <li><button type="button" aria-current={selected === item.id} onClick={() => setSelected(item.id)}
           className="w-full space-y-1 rounded-md border p-3 text-start text-sm hover:bg-muted/50 aria-[current=true]:border-primary">
           <span className="block font-medium">{item.isGuiding && <Badge variant="outline" className="me-1">{t("lexorder.cases.guiding")}</Badge>}{item.title}</span>
           <span className="block text-xs text-muted-foreground">{[item.court, item.caseNo, item.judgeDate].filter(Boolean).join(" · ")}</span>
           {item.holding && <span className="line-clamp-2 block text-xs">{item.holding}</span>}
           {item.keywords.length > 0 && <span className="block text-xs text-muted-foreground">{item.keywords.join("、")}</span>}
-        </button>
-      </li>)}</ul>
+        </button></li>
+      </Fragment>)}</ul>
       {data && data.total > pageSize && <div className="mt-3 flex items-center justify-between gap-2">
         <Button type="button" size="sm" variant="outline" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - pageSize))}>{t("lexorder.cases.previous")}</Button>
         <span className="text-xs text-muted-foreground">{Math.floor(offset / pageSize) + 1} / {Math.ceil(data.total / pageSize)}</span>
