@@ -33,7 +33,7 @@ export type MappingPlan = {
   assignments: Array<{ key: string; entryId: string; replacement: string }>;
 };
 
-const kindSchema = z.enum(["person", "organization", "resident_id", "mobile", "landline", "bank_card", "credit_code", "passport", "plate", "email", "address"]);
+const kindSchema = z.enum(["person", "organization", "resident_id", "mobile", "landline", "bank_card", "credit_code", "passport", "plate", "email", "wechat", "address"]);
 const replacementSchema = z.string().min(1).max(1024)
   .refine(value => value.trim().length > 0 && !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(value), "代称不能为空，不能包含换行或不可见控制字符。");
 const entrySchema: z.ZodType<MappingEntry> = z.strictObject({
@@ -85,6 +85,7 @@ function normalizedValue(seed: MappingSeed): string {
       return normalizeIdentifier(value).replace(/[·.]/g, "");
     case "mobile": return normalizeIdentifier(value).replace(/^\+?86(?=1\d{10}$)/, "");
     case "landline": return normalizeIdentifier(value).replace(/[()]/g, "").replace(/^\+?86(?=0)/, "").replace(/(?:分机|EXT\.?|转)[:：]?/g, "#");
+    case "wechat": return value.toLowerCase();
     case "email": {
       const separator = value.lastIndexOf("@");
       return separator < 0 ? value : value.slice(0, separator + 1) + value.slice(separator + 1).toLowerCase();
@@ -132,8 +133,11 @@ function defaultReplacement(seed: MappingSeed, sequence: number): string {
     case "plate": return value.length > 4 ? mask(2, 2) : `车牌${sequence}`;
     case "email": {
       const separator = value.lastIndexOf("@");
-      return separator > 0 ? `${Array.from(value)[0]}***${value.slice(separator)}` : `邮箱${sequence}`;
+      // The domain usually names the employer, so only its ending stays.
+      const ending = value.slice(separator).match(/\.[^.]+$/u)?.[0] ?? "";
+      return separator > 0 ? `${Array.from(value)[0]}***@***${ending}` : `邮箱${sequence}`;
     }
+    case "wechat": return `微信号${sequence}`;
     case "address": return `〔地址${sequence}〕`;
   }
 }

@@ -202,6 +202,11 @@ export function detectSensitiveValues(text: string): DetectedEntity[] {
     }
   }
 
+  const wechat = /(?:微信号?|微信\s*ID|WeChat(?:\s*ID)?)\s*[:：]?\s*([A-Z][-_A-Z\d]{5,19})(?![-_A-Z\d])/giu;
+  for (const match of value.matchAll(wechat)) {
+    const start = match.index + match[0].lastIndexOf(match[1]);
+    add("wechat", start, start + match[1].length, "medium", ["按“微信号”标签识别，请核对。"]);
+  }
   const passport = /(?<![A-Z\d])(?:[EGDPS]\d{8}|E[A-HJ-NP-Z]\d{7})(?![A-Z\d])/giu;
   for (const match of value.matchAll(passport)) add("passport", match.index, match.index + match[0].length, "medium", ["护照号码格式候选；未查询证件有效性。"]);
   const labelledPassport = /(?:护照(?:号码|号)?|passport(?:\s*(?:no\.?|number))?)\s*[:：#]?\s*([A-Z\d][A-Z\d-]{3,18}[A-Z\d])(?![A-Z\d])/giu;
@@ -228,7 +233,7 @@ export function detectSensitiveValues(text: string): DetectedEntity[] {
   for (const match of value.matchAll(streetAddress)) add("address", match.index, match.index + match[0].length, "low", ["详细地址规则候选，可能需要补全或缩小范围。"]);
 
   const priority: Record<DetectedEntity["kind"], number> = {
-    resident_id: 0, credit_code: 1, email: 2, mobile: 3, landline: 4, bank_card: 5, passport: 6, plate: 7, address: 8, person: 9, organization: 10,
+    resident_id: 0, credit_code: 1, email: 2, mobile: 3, landline: 4, bank_card: 5, passport: 6, plate: 7, wechat: 7, address: 8, person: 9, organization: 10,
   };
   const accepted: DetectedEntity[] = [];
   for (const candidate of candidates.sort((left, right) => priority[left.kind] - priority[right.kind] || (right.end - right.start) - (left.end - left.start) || left.start - right.start)) {

@@ -36,7 +36,7 @@ const candidatePageSize = 50;
 const kindNames: Record<RedactionKind, string> = {
   person: "姓名", organization: "机构名称", resident_id: "身份证号", mobile: "手机号",
   landline: "固定电话", bank_card: "银行卡号", credit_code: "统一社会信用代码",
-  passport: "护照号", plate: "车牌号", email: "邮箱", address: "详细地址",
+  passport: "护照号", plate: "车牌号", email: "邮箱", wechat: "微信号", address: "详细地址",
 };
 const sourceNames = { pattern: "规则识别", dictionary: "案件名单", model: "模型补充" };
 const confidenceNames = { high: "高", medium: "中", low: "低" };
@@ -363,6 +363,7 @@ function RedactionEditor({ client, workspaceId, sessionId, onOpenFile, active, i
                   choices={[{ value: "", label: "自动选择本地 OCR" }, ...options.data.ocrEngines.filter(engine => engine.regions).map(engine => ({ value: engine.id, label: engine.label }))]}
                   onChange={value => { invalidatePreview(); setOcrEngineId(value); }} />}
               </div>
+              {!chosenNameModel && <p className="text-xs text-[var(--lw-text-secondary)]">未选择模型时，只处理案件信息里登记的当事人姓名和名称；材料中出现的其他人名、机构名不会被处理。</p>}
               {chosenNameModel && <><Destination destination={chosenNameModel} purpose="名称识别目的地" />
                 <p className="text-xs text-[var(--lw-text-secondary)]">点击「识别并预览」后，材料文字将发送到上述模型，用于补充姓名和机构名称候选。</p></>}
               {hasPdf && (chosenOcr ? <><Destination destination={chosenOcr} purpose="PDF 页面识别目的地" />
