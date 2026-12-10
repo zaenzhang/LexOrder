@@ -1,5 +1,6 @@
 /** @jsxImportSource react */
 import { lexorderFlags } from "@legalwork/types/lexorder-flags";
+import type { OnboardingStage as OnboardingStep } from "../domains/onboarding/onboarding-steps";
 import {
   useCallback,
   useEffect,
@@ -34,7 +35,8 @@ export type LocalUIState = {
  * capturing; `always` = always hidden from screen shares / recordings.
  */
 export type HideAppMode = "never" | "recording" | "always";
-export type OnboardingStage = "ai" | "region" | "office" | "audio" | "dictation" | "permissions" | "research" | "setup" | "done";
+/** A saved onboarding stage: a step of onboarding-steps.ts, "done", or the legacy "setup" (shown as the office step). */
+export type OnboardingStage = OnboardingStep | "setup" | "done";
 
 export type LocalPreferences = {
   /** Display estimated model costs for prompts and whole conversations. */
@@ -75,17 +77,18 @@ export type LocalPreferences = {
     microsandboxCreateSandbox: boolean;
   };
   /**
-   * Set to true after the user completes the welcome/onboarding flow
-   * (creates or connects their first workspace). When false and the
+   * Set to true once the user leaves the welcome screen. When false and the
    * workspace list is empty, the app redirects to /welcome.
    */
   hasCompletedOnboarding: boolean;
   /**
-   * Resumes after reload. Lexorder: model -> region -> Office -> real tool
-   * permissions. Existing audio/research setup stages remain resumable.
+   * Persisted so a reload or crash resumes the current step. The order is in
+   * domains/onboarding/onboarding-steps.ts; the welcome route starts at "ai"
+   * once the practice matter or the member's own project is open.
+   * "setup" is a legacy value treated as "office".
    */
   onboardingStage: OnboardingStage;
-  /** Explicit setup review returns here, including an unfinished permission step. */
+  /** "Set up again" returns here when cancelled, including to an unfinished step; finishing setup clears it. */
   onboardingReturnStage: OnboardingStage | null;
   /** Device choice only; never proof that an editor or add-in is connected. */
   preferredOfficeEditor: "wps" | "word" | null;
