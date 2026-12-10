@@ -27,20 +27,3 @@ export function WikiResearchIndex({ content, pages, onOpen }: { content: string;
     {visible.map(([id, items]) => <div key={id}><h3 className="mb-2 text-sm font-medium">{label(id)} <span className="text-muted-foreground">({items.length})</span></h3><ul className="space-y-1">{[...items].sort((a, b) => a.title.localeCompare(b.title, locale)).map(page => <li key={page.path}><button className="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted" onClick={() => onOpen(page.path)}>{page.title}</button></li>)}</ul></div>)}
   </section>;
 }
-
-export function ResearchClassification({ content }: { content: string }) {
-  const locale = useLocale() === "de" ? "de" : "en";
-  const { fields } = wikiPropertyFields(content);
-  const values = (key: string) => {
-    const value = fields.find(field => field.key === key)?.value;
-    return typeof value === "string" ? [value] : Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
-  };
-  if (!values("type").includes("legal-research")) return null;
-  const jurisdictions = [...new Set([...values("jurisdictions"), ...values("jurisdiction")])];
-  const areas = [...new Set([...values("primary_area"), ...values("areas")])];
-  return <dl className="mt-3 grid gap-1 text-xs text-muted-foreground">
-    <div><dt className="inline font-medium">{t("research.jurisdiction_filter")}: </dt><dd className="inline">{jurisdictions.map(id => researchJurisdictionLabel(id, locale)).join(", ") || t("research.unclassified")}</dd></div>
-    <div><dt className="inline font-medium">{t("research.area_filter")}: </dt><dd className="inline">{areas.map(id => researchLawAreas.find(area => area.id === id)?.[locale] ?? id).join(", ") || t("research.unclassified")}</dd></div>
-    <div><dt className="inline font-medium">{t("research.law_as_of")}: </dt><dd className="inline">{values("law_as_of").join(", ") || t("research.not_recorded")}</dd><dt className="ml-3 inline font-medium">{t("research.researched_on")}: </dt><dd className="inline">{values("researched_on").join(", ") || t("research.not_recorded")}</dd></div>
-  </dl>;
-}

@@ -10,8 +10,8 @@ export function registerCaseLibraryRoutes(routes: Route[], config: ServerConfig)
   const response = (value: unknown) => Response.json(value, { headers: { "Cache-Control": "no-store" } });
   addRoute(routes, "GET", "/lexorder/cases/status", "client", async () => {
     const [pack] = await installedLawData(config, "cases");
-    if (pack) return response({ hasLibrary: true, count: Number(pack.counts.cases) || 0, version: pack.version, importedAt: pack.installedAt });
-    return response({ hasLibrary: false, count: 0, version: null, importedAt: null });
+    if (pack) return response({ hasLibrary: true, count: Number(pack.counts.cases) || 0, version: pack.version, importedAt: pack.installedAt, jurisdiction: pack.jurisdiction ?? null });
+    return response({ hasLibrary: false, count: 0, version: null, importedAt: null, jurisdiction: null });
   });
   addRoute(routes, "GET", "/lexorder/cases/search", "client", async ctx => {
     const parsed = CaseSearchQuerySchema.safeParse(Object.fromEntries(ctx.url.searchParams));
