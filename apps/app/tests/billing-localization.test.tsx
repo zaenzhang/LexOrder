@@ -75,6 +75,9 @@ async function fixture(initialLocale: "zh" | "en" | "de", settingsOnly = false) 
   const payment = spyOn(api, "recordPayment").mockImplementation(async () => { throw new Error("A refund without an original receipt must not reach the service"); });
   cleanups.push(() => { read.mockRestore(); readSettings.mockRestore(); write.mockRestore(); invoice.mockRestore(); payment.mockRestore(); });
   const client = createLegalworkServerClient({ baseUrl: "https://synthetic-billing.invalid", hostToken: "synthetic-host" });
+  // A mainland matter: its region lists the fee reference, so the guidance notes are shown.
+  const profile = spyOn(client, "lexorder").mockResolvedValue({ jurisdiction: "cn-mainland", source: "matter", timeZone: "Asia/Shanghai", practice: { projectEntries: ["fee-reference"] }, hidden: {} });
+  cleanups.push(() => profile.mockRestore());
   const host = document.createElement("div"); document.body.append(host);
   const root = createRoot(host), queries = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
   cleanups.push(async () => { await act(async () => root.unmount()); queries.clear(); host.remove(); });
