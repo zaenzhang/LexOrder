@@ -122,7 +122,7 @@ export function extractChronologyCandidates(path: string, document: CorpusText, 
           if (date.precision === "unknown" && quote.trim() === match[0]) continue;
           // A party's date of birth in the heading of a pleading is identity, not an event of the case.
           if (mentions.length === 1 && (/^\s*(?:出生|生(?![\p{Script=Han}]))/u.test(sentence[0].slice(match.index + match[0].length))
-            || /(?:出生(?:日期)?|生日)\s*[:：]?\s*$/u.test(sentence[0].slice(0, match.index)))) continue;
+            || /(?:出生(?:日期)?|生日|^\s*生)\s*[:：]?\s*$/u.test(sentence[0].slice(0, match.index)))) continue;
           // Native text and OCR space the same sentence differently, so the two readings are compared without whitespace.
           const duplicateKey = JSON.stringify([page.page, sectionLabel(page.text), date.start, date.end, `${date.text}
 ${quote}`.replace(/\s+/gu, "")]);
