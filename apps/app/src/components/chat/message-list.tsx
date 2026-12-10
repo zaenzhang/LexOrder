@@ -7,6 +7,8 @@ import { EmailDraftToolCard } from "./email-draft-card";
 import { WikiSuggestionCard, useWikiSuggestions } from "@/react-app/domains/wiki/wiki-suggestion-card";
 import { useProjectFiles } from "@/react-app/domains/workspace/project-file-context";
 import { copyMessageWithAttachments } from "@/react-app/domains/session/surface/composer/attachment-clipboard";
+import { SaveResearchNote } from "@/lexorder/research-notes/save-research-note";
+import { researchNoteTitle } from "@/lexorder/research-notes/research-notes-model";
 import { ViewToolCard } from "@/react-app/domains/views/view-tool-card";
 import { useViewGenerations } from "@/react-app/domains/views/use-view-generations";
 import { useRequestOpenTask } from "@/react-app/domains/session/panel/panel-tab-destination";
@@ -33,6 +35,7 @@ import * as React from "react"
 import {
   AlertTriangle,
   ArrowUpRight,
+  BookmarkPlus,
   Check,
   Copy,
   FileIcon,
@@ -404,6 +407,20 @@ function CopyMessageButton({ messages }: CopyMessageButtonProps) {
       </Button>
     </MessageAction>
   )
+}
+
+/** Files a finished answer as a research note; the form asks for its jurisdiction, area and date. */
+function SaveResearchNoteButton({ messages, prompt }: CopyMessageButtonProps & { prompt?: UIMessage }) {
+  const { legalworkClient, workspaceId } = useMessageList();
+  const text = React.useMemo(() => getMessagesText(messages), [messages])
+  if (!text) return null
+  // The question the answer responds to names the note better than the answer's opening words.
+  const title = () => researchNoteTitle(prompt ? cleanUserMessageText(getMessagesText([prompt])) : "") || researchNoteTitle(text)
+  return <SaveResearchNote client={legalworkClient} workspaceId={workspaceId} draft={() => ({ title: title(), kind: "issue", body: text })}>
+    {open => <MessageAction tooltip={t("research_notes.save_action")}>
+      <Button variant="ghost" size="icon" aria-label={t("research_notes.save_action")} onClick={open}><BookmarkPlus /></Button>
+    </MessageAction>}
+  </SaveResearchNote>
 }
 
 type AssistantMessageProps = {
@@ -1006,6 +1023,8 @@ function MessageGroup({
         )}>
           {hasText && <MessageActions className="flex shrink-0 gap-0">
             <CopyMessageButton messages={renderableItems.map((item) => item.message)} />
+            {!isLiveGroup && !readOnly && <SaveResearchNoteButton messages={renderableItems.map((item) => item.message)}
+              prompt={messages.slice(0, items[0]?.index ?? 0).findLast(message => message.role === "user")} />}
             {lastRealItem && !assistantChat && !isStreaming ? (
               <>
                 <MessageAction tooltip={t("message_list.branch_in_new_chat")}>
