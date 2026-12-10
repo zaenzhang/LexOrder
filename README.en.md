@@ -262,7 +262,7 @@ Check generated documents, deadline candidates and citation results against the 
 
 ## Questions about deploying or using it
 
-Add me on WeChat, or open an [issue](https://github.com/zaenzhang/LexOrder/issues).
+Email me at [zaenzhang@outlook.com](mailto:zaenzhang@outlook.com), add me on WeChat, or open an [issue](https://github.com/zaenzhang/LexOrder/issues).
 
 <p align="center">
   <img src="media/readme/wechat-qr.png" width="200" alt="WeChat QR code">
