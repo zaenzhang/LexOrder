@@ -58,7 +58,7 @@ import {
 import {
   CnDeadlineRequestSchema, listCnDeadlineRules,
 } from "../lexorder/deadlines/service.js";
-import { calculateMatterCnDeadline } from "../lexorder/deadlines/matter-service.js";
+import { calculateMatterCnDeadline, listMatterDeadlineRules } from "../lexorder/deadlines/matter-service.js";
 import { scheduleProjectSync } from "../project-sync.js";
 
 import {
@@ -649,6 +649,7 @@ addRoute(routes, "GET", "/lexorder/research-sources", "client", async ctx => {
     requireClientScope(ctx, "viewer");
     return noStore(await listCnDeadlineRules());
   });
+  deadlineRoute("GET", "rules", async (_ctx, workspace) => listMatterDeadlineRules(workspace));
   deadlineRoute("POST", "calculate", async (ctx, workspace, store) => {
     const facts = await input(ctx, CnDeadlineRequestSchema);
     const result = await calculateMatterCnDeadline(workspace, facts, store);

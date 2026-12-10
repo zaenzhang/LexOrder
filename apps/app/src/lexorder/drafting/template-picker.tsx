@@ -293,7 +293,10 @@ export function DraftingPanel({ client, workspaceId, active = true, onOpenFile, 
         ? <DraftingForm key={JSON.stringify([client.baseUrl, client.credentialScope, workspaceId, data.resourceVersion])} catalog={data} draftScope={{ serverUrl: client.baseUrl, credentialScope: client.credentialScope, workspaceId }}
             pending={generate.isPending || catalog.isFetching} disabled={!active || catalog.isError} active={active} submitId={submitId} error={error} onSubmit={generate.mutateAsync} onCancel={onCancel}
             onReload={stale ? () => { generate.reset(); void catalog.refetch(); } : undefined} />
-        : <p role="status" className="text-muted-foreground">{t("lexorder.drafting.empty")}</p>}
+        : data.jurisdictions?.length === 0 ? null
+        : <p role="status" className="text-muted-foreground">{data.jurisdictions
+            ? t("lexorder.drafting.empty_region", { region: data.jurisdictions.map(contentJurisdictionLabel).join(", ") })
+            : t("lexorder.drafting.empty")}</p>}
     </>;
   }
 

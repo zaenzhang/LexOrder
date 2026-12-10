@@ -61,11 +61,25 @@ export async function calculateDeadlineCandidate(client: LegalworkServerClient, 
   return result;
 }
 
-export async function getDeadlineRules(client: LegalworkServerClient, signal?: AbortSignal) {
-  return z.object({ rules: z.array(z.object({
+const MatterDeadlineRulesSchema = z.object({
+  /** The matter's forum; null until it is set. */
+  forum: z.string().nullable(),
+  /** The skill the assistant calculates this forum's deadlines with, when the forum has one. */
+  skill: z.string().nullable(),
+  /** The forum's own rule table; empty when its practice data has none. */
+  rules: z.array(z.object({
     id: z.string(), name: z.string(), trigger: z.string().optional(),
     parameters: z.object({ designatedAmount: z.boolean().optional() }).optional(),
-  })) }).parse(await client.lexorder("/deadline/rules", { signal }));
+  })),
+});
+
+export async function getMatterDeadlineRules(client: LegalworkServerClient, workspaceId: string, signal?: AbortSignal) {
+  return MatterDeadlineRulesSchema.parse(await client.lexorder(`/workspace/${encodeURIComponent(workspaceId)}/deadline/rules`, { signal }));
+}
+
+/** Kept under the matter's legal context key, so a changed forum reloads the rules. */
+export function matterDeadlineRulesKey(client: LegalworkServerClient, workspaceId: string) {
+  return [...deadlineLegalContextKey(client, workspaceId), "deadline-rules"];
 }
 
 export function deadlineLegalContextKey(client: LegalworkServerClient, workspaceId: string) {

@@ -7,6 +7,7 @@ import { ApiError } from "../../errors.js";
 import { jurisdictionProvider } from "../jurisdiction-provider.js";
 import { assertDeadlineMatterApplies, assertDeadlineProcedure, assertCnDeadlineProcedure, assertDeadlineSnapshotCurrent, assertSmsDeadlineFacts,
   readDeadlineMatterSnapshot, deadlineMatterSnapshotReader, withDeadlineMatter, type DeadlineMatter, type DeadlineMatterSource } from "./matter-context.js";
+import { normalizeJurisdictionCode } from "../multi-jurisdiction-schema.js";
 import { calculateCnDeadline, CnDeadlineRequestSchema, listCnDeadlineRules, type CnDeadlineInput } from "./service.js";
 
 async function selectedDeadlineSkill(forum: string) {
@@ -17,6 +18,18 @@ async function selectedDeadlineSkill(forum: string) {
 async function requireSelectedDeadlineSkill(forum: string, skill: string) {
   if (await selectedDeadlineSkill(forum) !== skill)
     throw new ApiError(422, "lexorder_deadline_skill_unavailable", "本案程序法域档案未启用所选期限规则，请核对可用规则。");
+}
+
+/**
+ * What the matter's forum offers for a deadline: its own rule table, the skill the assistant calculates with, or neither.
+ * Another jurisdiction's rules are never listed for the matter.
+ */
+export async function listMatterDeadlineRules(workspace: DeadlineMatter) {
+  const scope = await jurisdictionProvider.forWorkspace(workspace, "procedure");
+  const forum = scope.context.forum ?? null;
+  const table = jurisdictionProvider.resources(scope, "deadlineRules").length ? await listCnDeadlineRules() : null;
+  const own = table !== null && forum !== null && normalizeJurisdictionCode(forum) === table.jurisdiction;
+  return { forum, skill: scope.profiles[0]?.deadlineSkill ?? null, ...(own ? table : { rules: [] }) };
 }
 
 export async function calculateMatterCnDeadline(
