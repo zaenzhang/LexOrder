@@ -16,14 +16,14 @@ Windows x64 使用 `node scripts/lexorder/package-trial.mjs --version 0.1.0-tria
 
 | 本次产物 | 实际记录 |
 | --- | --- |
-| 版本 | 0.1.0-trial.3；Windows x64 NSIS；未签名 |
-| 安装器 | lexorder-win-x64-0.1.0-trial.3.exe |
-| 大小 | 732,211,665 字节 |
-| SHA-256 | `d1b5aa5ffe935403c83cc9b7ca550cae0ab1567c88c981c76c09af5de99cee5b` |
-| 交付目录 | `apps/desktop/dist-electron/lexorder-trial-0.1.0-trial.3/delivery/` |
+| 版本 | 0.1.0-trial.4；Windows x64 NSIS；未签名 |
+| 安装器 | lexorder-win-x64-0.1.0-trial.4.exe |
+| 大小 | 739,824,833 字节 |
+| SHA-256 | `eeb0388315375f5ed933b19a815611534d9af8106abefb8111379ccdcb3bba81` |
+| 交付目录 | `apps/desktop/dist-electron/lexorder-trial-0.1.0-trial.4/delivery/` |
 | 三端 typecheck | app、server、desktop 均退出 0；记录 source-review/typecheck-results.json 和对应日志 |
-| 封包检查 | 静态通过；40 个助手工具、阶段服务和固定 12 文件样例齐全；未执行应用 |
-| 源码状态 | codex/finish-local-20261208@1b2593d7baf59a1ed22b5eccc612634be86698f3；worktree-changes；此命令不提交或推送 |
+| 封包检查 | 静态通过；42 个助手工具、阶段服务和固定 12 文件样例齐全；未执行应用 |
+| 源码状态 | codex/finish-local-20261208@253f9c92261f5fa3a8a00d98aa3590f9451deb78；worktree-changes；此命令不提交或推送 |
 
 <!-- trial-artifact:end -->
 

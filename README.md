@@ -123,7 +123,9 @@
 ## 开始使用
 
 > [!NOTE]
-> 当前处于开发预览阶段。功能随版本、平台和已配置的服务而变化；安装包的获取与签名状态见[发行说明](docs/lexorder/brand-and-distribution.md)。
+> 当前处于开发预览阶段。功能随版本、平台和已配置的服务而变化；签名状态见[发行说明](docs/lexorder/brand-and-distribution.md)。
+
+**下载安装：** 在 [Releases](https://github.com/zaenzhang/LexOrder/releases/latest) 下载 `lexorder-win-x64-<版本>.exe`（Windows 10/11 x64），双击安装。安装包尚未签名，Windows 提示“已保护你的电脑”时点 **更多信息 → 仍要运行**。首次启动按引导选择模型、常用地区和文档编辑器，也可以全部稍后设置，直接用内置的虚构演练案件试用。法规和案例数据在 **设置 → 法规库** 下载。
 
 | 你是…… | 从这里开始 |
 | --- | --- |
