@@ -42,8 +42,11 @@ const appId = env.LEGALWORK_ELECTRON_APP_IDENTIFIER?.trim() || (dev ? LEXORDER_D
 
 if (!env.LEGALWORK_ELECTRON_APP_NAME?.trim()) env.LEGALWORK_ELECTRON_APP_NAME = dev ? LEXORDER_DEV_APP_NAME : LEXORDER_APP_NAME;
 if (!env.LEGALWORK_ELECTRON_APP_IDENTIFIER?.trim()) env.LEGALWORK_ELECTRON_APP_IDENTIFIER = appId;
-if (!env.LEGALWORK_SERVER_CONFIG?.trim()) env.LEGALWORK_SERVER_CONFIG = path.resolve(configRoot, "lexorder", "server.json");
-if (!env.LEGALWORK_ENV_STORE?.trim()) env.LEGALWORK_ENV_STORE = path.resolve(configRoot, "lexorder", "env.json");
+// The vault key in this directory is sealed with the system key of one userData directory, and a development
+// build has its own userData: sharing the directory would leave the installed app unable to open the key.
+const configDirectory = dev ? "lexorder-dev" : "lexorder";
+if (!env.LEGALWORK_SERVER_CONFIG?.trim()) env.LEGALWORK_SERVER_CONFIG = path.resolve(configRoot, configDirectory, "server.json");
+if (!env.LEGALWORK_ENV_STORE?.trim()) env.LEGALWORK_ENV_STORE = path.resolve(configRoot, configDirectory, "env.json");
 if (!env.LEGALWORK_PROJECT_DATA_DIR?.trim()) env.LEGALWORK_PROJECT_DATA_DIR = path.resolve(dataRoot, appId, "Projects");
 
 const legacyDevDataDir = path.resolve(env.HOME ?? env.USERPROFILE ?? home, ".legalwork", "legalwork-orchestrator-dev");
