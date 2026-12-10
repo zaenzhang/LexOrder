@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MatterLedgerFieldsSchema } from "./lexorder-matter-ledger.js";
+import { MatterLedgerFieldsSchema } from "@legalwork/types/lexorder-matter-ledger";
 
 
 export const MatterPartyRoleSchema = z.enum([
