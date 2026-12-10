@@ -7,14 +7,14 @@
 | 仓库 | 内容 | 许可 |
 | --- | --- | --- |
 | [zaenzhang/LexOrder](https://github.com/zaenzhang/LexOrder) | 桌面应用（`apps/desktop`，Electron）、界面（`apps/app`）和本地服务端（`apps/server`）。基于 [eigenweltlabs/legalwork](https://github.com/eigenweltlabs/legalwork)，`upstream` 分支保留上游原样代码，`main` 是律迹的开发。 | MIT |
-| [zaenzhang/lexorder-law-data](https://github.com/zaenzhang/lexorder-law-data) | 中国内地法律法规、案例和参考表。仓库里是可读的 JSON 树；每个版本的 GitHub Release 带 gz SQLite 数据包和 `catalog.json`（大小、sha256、数量）。 | 各来源许可，见其 `docs/sources.md` |
+| [zaenzhang/lexorder-law-data](https://github.com/zaenzhang/lexorder-law-data) | 中国内地法律法规、案例、参考表，以及按法域的办案资料（`jurisdictions/<法域代码>/`：法域档案、期限规则、节假日、文书模板、法院名录、精选法规等）。凡是离线使用、随法域切换的数据都放在这个仓库，主仓库不存。仓库里是可读的 JSON 树；每个版本的 GitHub Release 带 gz SQLite 数据包和 `catalog.json`（大小、sha256、数量）。 | 各来源许可，见其 `docs/sources.md` |
 | [zaenzhang/lexorder-platform](https://github.com/zaenzhang/lexorder-platform) | 开源的团队后端，替代上游闭源的 Eigenwelt 托管平台。一个 Node 进程 + Postgres + S3 兼容存储，Docker Compose 部署。 | MIT |
 
 ```
 桌面应用 (Electron)
   └─ 本地服务端 (apps/server, Node/Bun)
        ├─ 项目文件夹、.legalwork/ 下的案件记录
-       ├─ 法规库：随包 JSON + 已安装的数据包 ◀── lexorder-law-data Release（HTTPS 下载）
+       ├─ 法规库：办案资料包里的精选法规 + 已安装的数据包 ◀── lexorder-law-data Release（HTTPS 下载）
        ├─ 模型请求 ──▶ 用户自己配置的提供商
        └─ 登录 / 团队同步（可选）──▶ lexorder-platform
 
