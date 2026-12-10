@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { z } from "zod";
 import { MAINLAND_JURISDICTION } from "./mainland.js";
 import { practiceData } from "./resources.js";
+import { onLawDataChange } from "./law-data/changes.js";
 import type { ParsedCourtSms } from "./sms/parser.js";
 
 const curatedSchema = z.looseObject({
@@ -17,6 +18,7 @@ type Court = z.infer<typeof curatedSchema>["courts"][number];
 
 const tableFile = "court-code-table-2015.json";
 const tableCourts = new Map<string, Court[]>();
+onLawDataChange(() => tableCourts.clear());
 
 function level(code: string, type: number | null) {
   if (type !== null && type >= 3) return "specialized";

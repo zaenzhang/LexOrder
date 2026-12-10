@@ -106,6 +106,7 @@ import { SidebarContext, useSidebarContext } from "./app-sidebar-provider";
 import { useProjectPersonalisation } from "../../workspace/project-personalisation-modal";
 import type { SidebarContextValue } from "./app-sidebar-provider";
 import { SidebarUpdateBadge } from "./sidebar-update-badge";
+import { SidebarLawDataBadge } from "./sidebar-law-data-badge";
 import { SidebarWorkflowGenerationBadge } from "./sidebar-workflow-generation-badge";
 import { workspaceSessionRoute } from "@/react-app/shell/workspace-routes";
 import {
@@ -855,6 +856,7 @@ function AppSidebarContent(props: AppSidebarProps) {
         </m.div></LazyMotion>
         <div className="shrink-0">
           <SidebarUpdateBadge onOpenUpdatesSettings={() => navigate("/settings/updates")} />
+          {props.accountClient && <SidebarLawDataBadge client={props.accountClient} onOpenLawDataSettings={() => navigate("/settings/statutes")} />}
         </div>
         </>}
         </div>

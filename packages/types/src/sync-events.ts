@@ -25,6 +25,8 @@ const SyncPokeSchema = z.object({
   sandbox: z.boolean().optional(),
   views: z.boolean().optional(),
   queues: z.boolean().optional(),
+  /** Law data packs were installed, updated or removed: statutes, cases and practice files may read differently. */
+  lawData: z.boolean().optional(),
 });
 export type SyncPoke = z.infer<typeof SyncPokeSchema>;
 
