@@ -8,8 +8,8 @@ import { textMatch, withPack } from "../law-data/indexes.js";
 import { onLawDataChange } from "../law-data/changes.js";
 
 type Config = Pick<ServerConfig, "configPath">;
-/** `pack` is a cases pack (SQLite) of the law-data release; `folded` holds each case's ranked fields in search form. */
-export type CaseLibrary = { cases: CaseIndexEntry[]; byId: Map<string, CaseIndexEntry>; folded: Map<string, string[]>; pack: string };
+/** `pack` is a cases pack (SQLite) of the law-data release. */
+export type CaseLibrary = { cases: CaseIndexEntry[]; byId: Map<string, CaseIndexEntry>; pack: string };
 const loaded = new Map<string, Promise<CaseLibrary>>();
 onLawDataChange(() => loaded.clear());
 
@@ -34,8 +34,6 @@ export function articleKey(article: string): string {
 
 const lawKey = (law: string) => statuteNameKey(law).replace(/[（(].*?[）)]$/u, "");
 const fold = (text: string) => text.normalize("NFKC").toLowerCase();
-/** Points a word adds when it appears in a case's title, holding, keywords or cause (the order of `CaseLibrary.folded`). */
-const fieldWeights = [3, 2, 2, 1];
 
 /** The in-memory index holds metadata and holdings only; full text stays on disk until a case is opened. */
 export function loadCaseLibrary(path: string): Promise<CaseLibrary> {
@@ -57,8 +55,7 @@ export function loadCaseLibrary(path: string): Promise<CaseLibrary> {
       relatedStatutes: [...related.get(String(row.id)) ?? []].map(([law, articles]) => ({ law, articles })),
       charCount: Number(row.char_count) || undefined, file: `${String(row.id)}.json`,
     }));
-    const folded = new Map(cases.map(item => [item.id, [item.title, item.holding, item.keywords.join("、"), item.cause ?? ""].map(fold)]));
-    return { cases, byId: new Map(cases.map(item => [item.id, item])), folded, pack: path };
+    return { cases, byId: new Map(cases.map(item => [item.id, item])), pack: path };
   });
 }
 
@@ -88,9 +85,10 @@ export async function searchCases(config: Config, query: z.output<typeof CaseSea
 
 /**
  * Search one loaded library; the evaluation script calls this with a pack that is not installed. Each word is looked up in the
- * full text on its own. Cases matching more words come first, then those with the words in their title, holding, keywords or
- * cause, then guiding cases and newer judgments. Every word must match unless `partial` is set: with two or more words, cases
- * matching at least half of them follow the full matches, marked `partial`.
+ * full text on its own. Cases matching more words come first, then guiding cases and newer judgments. Every word must match
+ * unless `partial` is set: with two or more words, cases matching at least half of them follow the full matches, marked
+ * `partial`. Weighting words found in the title, holding, keywords or cause lowered MRR@10 on the law-data evaluation set
+ * (0.823 to 0.799), so it waits for the lawyer-judged set.
  */
 export async function searchCaseLibrary(data: CaseLibrary, query: z.output<typeof CaseSearchQuerySchema>): Promise<CaseSearchResult> {
   const words = [...new Set((query.q ?? "").toLowerCase().split(/\s+/u).filter(Boolean))];
@@ -110,7 +108,6 @@ export async function searchCaseLibrary(data: CaseLibrary, query: z.output<typeo
         viable ? " and t.case_id in (select value from json_each(?))" : ""}`, [...forms.flatMap(form => form.values), ...viable ? [viable] : []]);
       for (const row of rows) matched.set(String(row.case_id), (matched.get(String(row.case_id)) ?? 0) + 1);
     }));
-  const folded = words.map(fold);
   const base = data.cases.flatMap(item => {
     if ((query.subCategory && item.subCategory !== query.subCategory)
       || (query.kind && item.kind !== query.kind)
@@ -121,14 +118,12 @@ export async function searchCaseLibrary(data: CaseLibrary, query: z.output<typeo
         && (!article || statute.articles.some(value => articleKey(value) === article))))) return [];
     const count = matched.get(item.id) ?? 0;
     if (count < needed) return [];
-    const fields = data.folded.get(item.id) ?? [];
-    const points = folded.reduce((total, word) => total + fields.reduce((sum, field, index) => field.includes(word) ? sum + fieldWeights[index] : sum, 0), 0);
-    return [{ item, count, points }];
+    return [{ item, count }];
   });
   const counts = new Map<string, number>();
   for (const { item } of base) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
   const matches = query.category ? base.filter(({ item }) => item.category === query.category) : base;
-  matches.sort((a, b) => b.count - a.count || b.points - a.points || Number(b.item.isGuiding) - Number(a.item.isGuiding)
+  matches.sort((a, b) => b.count - a.count || Number(b.item.isGuiding) - Number(a.item.isGuiding)
     || (b.item.judgeDate ?? "").localeCompare(a.item.judgeDate ?? ""));
   return {
     total: matches.length, offset: query.offset,

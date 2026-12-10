@@ -19,7 +19,7 @@ const config: ServerConfig = {
   startedAt: 0, tokenSource: "cli", hostTokenSource: "cli", logFormat: "json", logRequests: false,
 };
 
-// A fictional cases pack. Each case says where the search words appear: title, holding, keywords, cause or only the body.
+// A fictional cases pack. The search words appear in different fields: title, holding, keywords or only the body.
 type Fixture = { id: string; title: string; guiding?: boolean; date: string; category?: string; holding?: string; keywords?: string;
   cause?: string; court?: string; caseNo?: string; refNo?: string; body: string };
 const fixtures: Fixture[] = [
@@ -61,15 +61,12 @@ await writeFile(join(directory, "state.json"), JSON.stringify({ installed: [{ id
 const search = (query: CaseSearchQuery) => searchCases(config, CaseSearchQuerySchema.parse(query));
 const ids = async (query: CaseSearchQuery) => (await search(query)).items.map(item => item.id);
 
-test("a two-character word ranks title, then holding, above a newer case that has it only in the body", async () => {
-  expect(await ids({ q: "离婚" })).toEqual(["title", "holding", "body", "all"]);
+test("a two-character word is found in the title, holding, keywords or body", async () => {
+  expect(await ids({ q: "离婚" })).toEqual(["body", "holding", "all", "title"]);
+  expect(await ids({ q: "违约金" })).toEqual(["plain", "keywords"]);
 });
 
-test("a word in the keywords beats the same word only in the body", async () => {
-  expect(await ids({ q: "违约金" })).toEqual(["keywords", "plain"]);
-});
-
-test("equal scores put guiding cases first, then newer judgments", async () => {
+test("guiding cases come first, then newer judgments", async () => {
   expect(await ids({ q: "格式条款" })).toEqual(["guiding", "newer", "older"]);
   expect(await ids({})).toEqual(["guiding", "plain", "newer", "body", "holding", "two", "all", "title", "keywords", "older"]);
 });
@@ -97,7 +94,7 @@ test("partial=1 adds cases matching at least half of the words after the full ma
   expect(await ids({ q: "离婚 财产 抚养", partial: "1", category: "刑事" })).toEqual(["two"]);
   // Two words: one is enough, and cases with both come first.
   expect((await search({ q: "离婚 隐匿", partial: "1" })).items.map(item => [item.id, item.partial]))
-    .toEqual([["title", undefined], ["holding", true], ["body", true], ["all", true]]);
+    .toEqual([["title", undefined], ["body", true], ["holding", true], ["all", true]]);
   // One word has nothing partial to add.
   expect(await ids({ q: "格式条款", partial: "1" })).toEqual(["guiding", "newer", "older"]);
   expect(await ids({ q: "离婚 财产 抚养", partial: "0" })).toEqual(["all"]);
