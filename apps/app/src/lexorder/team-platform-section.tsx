@@ -54,6 +54,9 @@ export function TeamPlatformSection(props: TeamPlatformSectionProps) {
   const address = draft ?? query.data?.url ?? "";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Kept apart from sign-out errors: what follows a saved connection (reloading the engine) can
+  // still fail, and that must not read as "sign-in failed" beside an account that is signed in.
+  const [signInError, setSignInError] = useState<string | null>(null);
   const [pendingSignOut, setPendingSignOut] = useState<number | null>(null);
   // Bumping this token cancels the sign-in wait (the 取消 button, or leaving the page).
   const waitToken = useRef(0);
@@ -64,6 +67,7 @@ export function TeamPlatformSection(props: TeamPlatformSectionProps) {
     const token = ++waitToken.current;
     setBusy(true);
     setError(null);
+    setSignInError(null);
     try {
       const saved = await client.lexorder<TeamPlatform>("/team-platform", { method: "PUT", body: { url: address } });
       queryClient.setQueryData(queryKey, saved);
@@ -72,7 +76,7 @@ export function TeamPlatformSection(props: TeamPlatformSectionProps) {
       await openDesktopUrl(authorizeUrl);
       await props.onWaitSignIn(sessionId, { cancelled: () => waitToken.current !== token });
     } catch (failure) {
-      if (waitToken.current === token) setError(errorLine(failure));
+      if (waitToken.current === token) setSignInError(errorLine(failure));
     } finally {
       if (waitToken.current === token) setBusy(false);
     }
@@ -81,7 +85,7 @@ export function TeamPlatformSection(props: TeamPlatformSectionProps) {
   const cancel = () => {
     ++waitToken.current;
     setBusy(false);
-    setError(t("lexorder.team_platform_cancelled"));
+    setSignInError(t("lexorder.team_platform_cancelled"));
   };
 
   const signOut = async (options?: { force?: boolean }) => {
@@ -101,6 +105,7 @@ export function TeamPlatformSection(props: TeamPlatformSectionProps) {
   };
 
   const errorText = error && <p role="alert" className="text-sm text-destructive">{error}</p>;
+  const signInErrorText = signInError && <p role="alert" className="text-sm text-destructive">{signInError}</p>;
 
   return <LayoutStack>
     <LayoutSection>
@@ -138,7 +143,7 @@ export function TeamPlatformSection(props: TeamPlatformSectionProps) {
             </Button>
             {busy && <Button type="button" variant="ghost" onClick={cancel}>{t("common.cancel")}</Button>}
           </div>
-          {errorText}
+          {signInErrorText}
         </form>
       </LayoutSectionItem>}
     </LayoutSection>
