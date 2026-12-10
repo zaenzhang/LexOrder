@@ -222,16 +222,21 @@ flowchart LR
 </p>
 
 <p align="center">
-  <img src="media/readme/cite-check.gif" width="760" alt="核对引文：逐条对照库内法条原文，有出入的地方直接标出来"><br>
-  <sub>核对引文：逐条对照库内法条原文，有出入的地方直接标出来</sub>
+  <img src="media/readme/fact-timeline.gif" width="820" alt="事实时间线：从全部材料读出事件，每条都标明出自哪份材料的第几页"><br>
+  <strong>事实时间线</strong>：从全部材料读出事件，排成时间轴，每条都标明出自哪份材料的第几页 · <a href="https://zaenzhang.github.io/LexOrder/docs/04-evidence">手册</a>
 </p>
 
-| | |
-| :---: | :---: |
-| <img src="docs/user-guide-zh/public/images/annotated/case-info-1.png" alt="案件信息：按案号带入受理法院" width="420"><br>**案件信息**：填案号，自动带出受理法院 · [01](https://zaenzhang.github.io/LexOrder/docs/01-jurisdiction) | <img src="docs/user-guide-zh/public/images/law-data/c-statute-lookup-577.png" alt="查法条：民法典第五百七十七条" width="420"><br>**查法条与核引**：原文、版本、历史版本 · [07](https://zaenzhang.github.io/LexOrder/docs/07-cite-check) |
-| <img src="docs/user-guide-zh/public/images/annotated/law-data-annotated-1.png" alt="设置里的法规库数据包" width="420"><br>**法规数据包**：一键安装，按省下载 · [28](https://zaenzhang.github.io/LexOrder/docs/28-law-data) | <img src="docs/user-guide-zh/public/images/annotated/team-platform-1.png" alt="设置里的团队平台登录" width="420"><br>**团队平台**：律所自建，填地址登录 · [29](https://zaenzhang.github.io/LexOrder/docs/29-team-platform) |
+| 引文核对 | 法院短信 | 证据目录 |
+| :---: | :---: | :---: |
+| <img src="media/readme/cite-check.gif" width="270" alt="引文核对"> | <img src="media/readme/court-sms.gif" width="270" alt="法院短信"> | <img src="media/readme/evidence-catalog.gif" width="270" alt="证据目录"> |
+| 逐条对照法条原文，标出差异<br>[手册](https://zaenzhang.github.io/LexOrder/docs/07-cite-check) | 读出案号、法院和开庭时间，登记到日历<br>[手册](https://zaenzhang.github.io/LexOrder/docs/08-sms-service) | 一键出目录和带页码的 PDF 合订本<br>[手册](https://zaenzhang.github.io/LexOrder/docs/04-evidence) |
 
-还有：[证据目录与合订本](https://zaenzhang.github.io/LexOrder/docs/04-evidence) · [事实时间线](https://zaenzhang.github.io/LexOrder/docs/04-evidence) · [期限与诉讼费](https://zaenzhang.github.io/LexOrder/docs/03-deadlines) · [法院短信与送达](https://zaenzhang.github.io/LexOrder/docs/08-sms-service) · [起草文书](https://zaenzhang.github.io/LexOrder/docs/05-drafting) · [表格审阅](https://zaenzhang.github.io/LexOrder/docs/06-reviews-research) · [材料脱敏](https://zaenzhang.github.io/LexOrder/docs/13-redaction) · [收费与发票](https://zaenzhang.github.io/LexOrder/docs/14-billing)
+| 案件信息 | 法规数据包 | 团队平台 |
+| :---: | :---: | :---: |
+| <img src="docs/user-guide-zh/public/images/annotated/case-info-1.png" width="270" alt="案件信息"> | <img src="docs/user-guide-zh/public/images/annotated/law-data-annotated-1.png" width="270" alt="法规数据包"> | <img src="docs/user-guide-zh/public/images/annotated/team-platform-1.png" width="270" alt="团队平台"> |
+| 填案号，自动带出受理法院<br>[手册](https://zaenzhang.github.io/LexOrder/docs/01-jurisdiction) | 一键安装，按省下载<br>[手册](https://zaenzhang.github.io/LexOrder/docs/28-law-data) | 律所自建，填地址登录<br>[手册](https://zaenzhang.github.io/LexOrder/docs/29-team-platform) |
+
+还有：[期限与诉讼费](https://zaenzhang.github.io/LexOrder/docs/03-deadlines) · [起草文书](https://zaenzhang.github.io/LexOrder/docs/05-drafting) · [表格审阅](https://zaenzhang.github.io/LexOrder/docs/06-reviews-research) · [材料脱敏](https://zaenzhang.github.io/LexOrder/docs/13-redaction) · [收费与发票](https://zaenzhang.github.io/LexOrder/docs/14-billing)
 
 ## 三个仓库
 
@@ -262,7 +267,7 @@ flowchart LR
 
 ## 部署或使用有疑问
 
-欢迎加我的微信，或者在 [Issues](https://github.com/zaenzhang/LexOrder/issues) 留言。
+欢迎发邮件到 [zaenzhang@outlook.com](mailto:zaenzhang@outlook.com)、加我的微信，或者在 [Issues](https://github.com/zaenzhang/LexOrder/issues) 留言。
 
 <p align="center">
   <img src="media/readme/wechat-qr.png" width="200" alt="微信二维码">
