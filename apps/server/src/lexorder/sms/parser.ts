@@ -325,7 +325,7 @@ export function parseSingleCourtSms(rawText: string): ParsedCourtSms {
   const manyDays = delivery && [deliveryDays(dates, "送达"), deliveryDays(dates, "签收")].some(days => days.length > 1);
   if (manyDays) notes.push("短信载明多个送达或签收日期，请以送达记录核对。");
   else if (delivery && !delivery.servedOn && !delivery.signedOn) notes.push("短信未载明实际送达日或签收日，请以送达记录核对。");
-  for (const due of dueDates) notes.push(`短信载明“${due.title}”至 ${due.day} 届满，已生成待确认的期限。`);
+  for (const due of dueDates) notes.push(`短信载明“${due.title}”至 ${due.day} 届满，请在期限候选中核对后登记。`);
   for (const period of periods) notes.push(`短信载明期限“${period.text}”（${period.days}日），请核对起算日并登记对应期限。`);
   if (delivery && !delivery.url && sourceLinks.length) notes.push("短信链接的用途待核对。");
   return {
