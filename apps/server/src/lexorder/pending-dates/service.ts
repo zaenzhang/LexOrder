@@ -15,7 +15,8 @@ import { calculateMatterCnDeadline } from "../deadlines/matter-service.js";
 import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
 import { CN_DEADLINE_TIME_ZONE } from "../schema.js";
 import {
-  listCourtSms, listCourtSmsCandidates, registerCourtSmsCandidate, unregisterCourtSmsCandidate, type SmsCandidate, type SmsMessageView,
+  listCourtSms, listCourtSmsCandidates, registerCourtSmsCandidate, unassignCourtSms, UNASSIGN_REGISTERED_MESSAGE, unregisterCourtSmsCandidate,
+  type SmsCandidate, type SmsMessageView,
 } from "../sms/suggestions.js";
 
 /**
@@ -354,6 +355,29 @@ export async function actOnPendingDate(
   announceSyncChange(config, "projects");
   scheduleProjectSync(config, 500);
   return listPendingDates(config, workspace);
+}
+
+/**
+ * "撤销归案": an untouched automatic hearing leaves the calendar through the usual undo; a date the lawyer
+ * added, kept or registered blocks it, and the calendar entry the lawyer confirmed is never removed.
+ */
+export async function unassignCourtSmsMessage(
+  config: ServerConfig, workspaces: readonly WorkspaceInfo[], workspace: WorkspaceInfo, sourceId: string, account: string,
+) {
+  const store = await calendarStore(config);
+  return unassignCourtSms(config, workspaces, workspace, sourceId, account, async candidates => {
+    const automatic = new Set((await readStore(workspace)).autoAdded.map(entry => entry.key));
+    const dates = await listCaseDates(workspace.path, workspace.id, store);
+    const registered = new Set(dates.registered.flatMap(row => row.candidate ? [row.candidate.id] : []));
+    const calendar = store.list(workspace.id, true);
+    const untouched = candidates.filter(candidate => automatic.has(smsKey(candidate)) && calendar.some(item => item.id === candidate.calendarItemId
+      && !item.deletedAt && item.title.endsWith(AUTO_ADDED_MARK)));
+    if (candidates.some(candidate => candidate.registeredVersion !== undefined && !untouched.includes(candidate)
+      || candidate.deadlineCandidate && registered.has(candidate.deadlineCandidate.id))) {
+      throw new ApiError(409, "lexorder_sms_unassign_registered", UNASSIGN_REGISTERED_MESSAGE);
+    }
+    for (const candidate of untouched) await actOnSms(config, workspace, store, smsKey(candidate), "undo");
+  });
 }
 
 /** Runs after a court SMS is saved. A failure leaves the hearing in the list as a proposal. */

@@ -8,10 +8,12 @@ import { ApiError } from "../../errors.js";
 import { withFileWriteLock } from "../../file-write-lock.js";
 import { scheduleProjectSync } from "../../project-sync.js";
 import type { ServerConfig, WorkspaceInfo } from "../../types.js";
-import { createDateCandidate, registerDateCandidate, recalculateDateCandidate, reviewCandidateStates } from "../deadlines/candidates.js";
+import {
+  createDateCandidate, deleteDateCandidate, listCaseDates, registerDateCandidate, recalculateDateCandidate, reviewCandidateStates,
+} from "../deadlines/candidates.js";
 import { calculateMatterCnDeadline } from "../deadlines/matter-service.js";
 import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
-import { listServiceRecords, upsertServiceRecord } from "../service-records/store.js";
+import { listServiceRecords, unlinkServiceRecordSource, upsertServiceRecord } from "../service-records/store.js";
 import { lexorderSettingsPath } from "../settings-path.js";
 import { createCourtSmsMatterMatcher, type SmsMatterMatch } from "./match.js";
 import { normalizeSmsCourt } from "../court-directory.js";
@@ -358,7 +360,9 @@ export async function ingestCourtSms(config: ServerConfig, workspaces: readonly 
       const receivedAt = unassigned?.receivedAt ?? new Date().toISOString();
       const message = { rawText: sms.rawText, receivedAt, notes: [] };
       if (workspace) {
-        messages.set(sms.sourceId, await saveCaseMessage(config, workspace, sms, receivedAt));
+        const saved = await saveCaseMessage(config, workspace, sms, receivedAt);
+        // A message saved by its case number keeps that match, so the reply can say it was assigned automatically.
+        messages.set(sms.sourceId, bySource.has(sms.sourceId) ? saved : { ...saved, match });
         if (unassigned) intake.messages.splice(intake.messages.indexOf(unassigned), 1);
       } else {
         if (!unassigned) intake.messages.push(message);
@@ -462,6 +466,69 @@ export async function assignCourtSms(
     intake.messages.splice(intake.messages.indexOf(unassigned), 1);
     await writeJson(path, intake);
     return { messages: [message] };
+  });
+}
+
+export const UNASSIGN_REGISTERED_MESSAGE = "这条短信的日期已由你加入日历或保留。请先在本案日历中删除该条目，再撤销归案。";
+
+/**
+ * Takes a message out of its matter and back into the unassigned intake, reversing what saving it wrote.
+ * Candidates other messages support stay. `release` runs first: it refuses when the lawyer acted on a
+ * candidate only this message supports, and takes untouched automatic hearings off the calendar.
+ */
+export async function unassignCourtSms(
+  config: ServerConfig, workspaces: readonly Case[], workspace: Case, sourceId: string, account: string,
+  release: (candidates: SmsCandidate[]) => Promise<void>,
+) {
+  const path = intakePath(config, account);
+  const inboxPath = await caseInboxPath(workspace);
+  const own = (inbox: Inbox) => inbox.candidates.filter(candidate => candidate.sourceIds.includes(sourceId)
+    && candidate.sourceIds.every(id => id === sourceId));
+  const find = (inbox: Inbox) => inbox.messages.find(message => parseSingleCourtSms(message.rawText).sourceId === sourceId);
+  return withFileWriteLock(intakeLock(config), async () => {
+    const before = await readInbox(inboxPath);
+    if (!find(before)) throw new ApiError(404, "lexorder_sms_missing", "这条短信不在此案件中，请刷新后重试。");
+    await release(own(before).map(candidateView));
+    const message = await withFileWriteLock(inboxPath, async () => {
+      const inbox = await readInbox(inboxPath);
+      const saved = find(inbox);
+      if (!saved) throw new ApiError(404, "lexorder_sms_missing", "这条短信不在此案件中，请刷新后重试。");
+      const dropped = own(inbox);
+      if (dropped.some(candidate => candidate.registeredVersion !== undefined)) {
+        throw new ApiError(409, "lexorder_sms_unassign_registered", UNASSIGN_REGISTERED_MESSAGE);
+      }
+      const store = await calendarStore(config);
+      for (const candidate of dropped) {
+        if (candidate.deadlineCandidate) {
+          await deleteDateCandidate(workspace.path, workspace.id, candidate.deadlineCandidate.id, store, true).catch(error => {
+            if (!(error instanceof ApiError) || error.status !== 404) throw error;
+          });
+        }
+      }
+      inbox.messages.splice(inbox.messages.indexOf(saved), 1);
+      inbox.candidates = inbox.candidates.filter(candidate => !dropped.includes(candidate));
+      for (const candidate of inbox.candidates) {
+        if (!candidate.sourceIds.includes(sourceId)) continue;
+        candidate.sourceIds = candidate.sourceIds.filter(id => id !== sourceId);
+        if (candidate.sourceId === sourceId) candidate.sourceId = candidate.sourceIds[candidate.sourceIds.length - 1];
+      }
+      const dates = await listCaseDates(workspace.path, workspace.id, store);
+      const referenced = new Set([
+        ...inbox.candidates.flatMap(candidate => candidate.serviceRecordId ? [candidate.serviceRecordId] : []),
+        ...[...dates.candidates, ...dates.registered.flatMap(row => row.candidate ? [row.candidate] : [])]
+          .flatMap(candidate => candidate.matterSnapshot?.serviceRecord ? [candidate.matterSnapshot.serviceRecord.id] : []),
+      ]);
+      await unlinkServiceRecordSource(workspace.path, sourceId,
+        record => record.dedupeKey === `court-sms:${stableId(sourceId + record.documentName)}`, referenced);
+      await writeJson(inboxPath, inbox);
+      return saved;
+    });
+    const intake = await readInbox(path);
+    const back = { rawText: message.rawText, receivedAt: message.receivedAt, notes: [] };
+    if (!find(intake)) intake.messages.push(back);
+    await writeJson(path, intake);
+    const match = await createCourtSmsMatterMatcher(workspaces);
+    return { messages: [unassignedView(find(intake) ?? back, sms => match(sms))] };
   });
 }
 

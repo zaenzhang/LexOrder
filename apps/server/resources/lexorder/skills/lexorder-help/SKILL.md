@@ -37,7 +37,7 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 | 行政、执行、保全、再审、延期举证、程序申请文书 | [程序模板补充](references/contentb-procedure-templates.md) |
 | 中文审阅、审阅包、问题集、Wiki 法律资料、本次资料范围、国内检索、商业数据库登录与返回原事项、外部法规目录、资料源包、选装中文技能与工作流 | [06 审阅与检索](references/06-reviews-research.md) |
 | 法条引文核对、历史法规、识别标记、会话核引 | [07 核对引文](references/07-cite-check.md) |
-| 法院短信、送达登记、快递鸟、快递 100、物流凭据清除、快递自动查询案件授权 | [08 短信与送达](references/08-sms-service.md) |
+| 法院短信、按案号自动归案、撤销归案、送达登记、快递鸟、快递 100、物流凭据清除、快递自动查询案件授权 | [08 短信与送达](references/08-sms-service.md) |
 | 案件台账与返回原位置、案件日历、期限候选、案件动态来源、查看原短信、打开原日历事项、元典开放平台监测与案件授权 | [09 台账与动态](references/09-ledger-watch.md) |
 | 数据发到哪里、本机或远程、数据去向、凭据、换机 | [10 数据去向](references/10-destinations.md) |
 | 中文转写、SenseVoice、Paraformer、百炼、庭审或问答笔录 | [11 中文转写](references/11-transcription.md) |

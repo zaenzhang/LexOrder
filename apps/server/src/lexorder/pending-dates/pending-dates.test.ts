@@ -14,9 +14,11 @@ const originalOpen = database.openSqlite, originalPath = database.runtimeDbPath;
 mock.module("../../runtime-db.js", () => ({ runtimeDbPath: originalPath, async openSqlite(path: string) {
   const handle = await originalOpen(path); cleanups.push(() => handle.close()); return handle;
 } }));
+// A sync round scheduled by one test would otherwise start during a later one and hold its folder open.
+mock.module("../../project-sync.js", () => ({ scheduleProjectSync() {} }));
 const { calendarStore } = await import("../../calendar/store.js");
-const { ingestCourtSms } = await import("../sms/suggestions.js");
-const { AUTO_ADDED_MARK, actOnPendingDate, addStatedHearings, listAllPendingDates, listPendingDates } = await import("./service.js");
+const { assignCourtSms, ingestCourtSms, listCourtSms, listCourtSmsCandidates, listUnassignedCourtSms } = await import("../sms/suggestions.js");
+const { AUTO_ADDED_MARK, actOnPendingDate, addStatedHearings, listAllPendingDates, listPendingDates, unassignCourtSmsMessage } = await import("./service.js");
 afterEach(async () => { setSystemTime(); for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
 
 const hearingSms = "【合成法院】（2027）浙0101民初88号，本院定于2027年1月12日09时30分在合成法院第三法庭开庭，请准时到庭。";
@@ -162,6 +164,61 @@ test("a chronology sentence naming where a period starts is never added with tha
   expect(row?.calc?.hint).toContain("2026-12-01");
   await expect(actOnPendingDate(config, workspace, row?.key ?? "", "add")).rejects.toMatchObject({ status: 400 });
   expect((await calendarStore(config)).list(workspace.id)).toHaveLength(0);
+});
+
+test("an SMS whose case number matches one matter is saved there without a choice, unless the courts differ", async () => {
+  const { config, workspace, other } = await fixture();
+  const ingest = (text: string) => ingestCourtSms(config, [workspace, other], { account: "synthetic", text });
+  const [saved] = (await ingest(periodSms)).messages;
+  expect(saved?.workspaceId).toBe(workspace.id);
+
+  await writeMatterFacts(other.path, { caseNumber: "（2027）浙0101民初99号", court: "合成另一法院" });
+  const [held] = (await ingest(periodSms.replace("88号", "99号"))).messages;
+  expect(held?.workspaceId).toBeUndefined();
+  expect(held?.match.kind).toBe("selection");
+  expect(held?.match.notes).toContain("案号相同但法院名称不一致，请核对后选择。");
+});
+
+test("撤销归案 returns the SMS to the intake, removes its automatic hearing and drafts, and it can then be assigned elsewhere", async () => {
+  const { config, workspace, other, save } = await fixture();
+  const [message] = await save(hearingSms);
+  await save(periodSms);
+  const store = await calendarStore(config);
+  expect(store.list(workspace.id).filter(item => item.kind === "event")).toHaveLength(1);
+
+  const { messages } = await unassignCourtSmsMessage(config, [workspace, other], workspace, message?.sms.sourceId ?? "", "synthetic");
+  expect(messages[0]?.workspaceId).toBeUndefined();
+  expect(messages[0]?.candidates).toEqual([]);
+  expect(store.list(workspace.id).filter(item => item.kind === "event")).toHaveLength(0);
+  expect((await listCourtSms(workspace)).map(item => item.sms.rawText)).toEqual([periodSms]);
+  expect((await listCourtSmsCandidates(workspace)).some(candidate => candidate.kind === "hearing")).toBe(false);
+  expect((await listPendingDates(config, workspace)).items.some(item => item.kind === "hearing")).toBe(false);
+  expect((await listUnassignedCourtSms(config, "synthetic")).map(item => item.sms.rawText)).toEqual([hearingSms]);
+
+  const moved = await assignCourtSms(config, [workspace, other], other, message?.sms.sourceId ?? "", "synthetic");
+  expect(moved.messages[0]?.workspaceId).toBe(other.id);
+  expect(await listUnassignedCourtSms(config, "synthetic")).toHaveLength(0);
+});
+
+test("撤销归案 is refused once the lawyer kept the hearing, and the calendar entry stays", async () => {
+  const { config, workspace, other, save } = await fixture();
+  const [message] = await save(hearingSms);
+  const hearing = (await listPendingDates(config, workspace)).items.find(item => item.kind === "hearing");
+  await actOnPendingDate(config, workspace, hearing?.key ?? "", "keep");
+  await expect(unassignCourtSmsMessage(config, [workspace, other], workspace, message?.sms.sourceId ?? "", "synthetic"))
+    .rejects.toMatchObject({ status: 409, code: "lexorder_sms_unassign_registered" });
+  expect((await calendarStore(config)).list(workspace.id).filter(item => item.kind === "event")).toHaveLength(1);
+  expect(await listCourtSms(workspace)).toHaveLength(1);
+});
+
+test("撤销归案 leaves a hearing that a second SMS also states", async () => {
+  const { config, workspace, other, save } = await fixture();
+  const [first] = await save(hearingSms);
+  const [second] = await save(hearingSms.replace("请准时到庭。", "特此提醒。"));
+  await unassignCourtSmsMessage(config, [workspace, other], workspace, first?.sms.sourceId ?? "", "synthetic");
+  const hearings = (await listCourtSmsCandidates(workspace)).filter(candidate => candidate.kind === "hearing");
+  expect(hearings.map(candidate => candidate.sourceIds)).toEqual([[second?.sms.sourceId ?? ""]]);
+  expect((await calendarStore(config)).list(workspace.id).filter(item => item.kind === "event")).toHaveLength(1);
 });
 
 test("a period stated as “期限为十五日” offers the court-designated rule with that length", async () => {

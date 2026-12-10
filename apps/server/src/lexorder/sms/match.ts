@@ -57,8 +57,13 @@ export async function createCourtSmsMatterMatcher(workspaces: readonly MatterWor
       || left.candidate.workspaceId.localeCompare(right.candidate.workspaceId)).map(item => item.candidate);
     const notes = loadNotes.slice();
     const exact = candidates.filter(candidate => candidate.exact);
-    if (exact.length === 1) return { kind: "matched", workspaceId: exact[0].workspaceId, candidates, notes };
-    if (!candidates.length) notes.push("当前没有可选案件。");
+    // A matter without a court entered does not contradict the SMS; two different court names do.
+    // A short form inside the full name ("余杭区人民法院" in "杭州市余杭区人民法院") is the same court.
+    const matterCourt = exact.length === 1 ? normalizedName(exact[0].court) : "";
+    const contradicts = Boolean(court && matterCourt && !court.includes(matterCourt) && !matterCourt.includes(court));
+    if (exact.length === 1 && !contradicts) return { kind: "matched", workspaceId: exact[0].workspaceId, candidates, notes };
+    if (contradicts) notes.push("案号相同但法院名称不一致，请核对后选择。");
+    else if (!candidates.length) notes.push("当前没有可选案件。");
     else if (exact.length > 1) notes.push("多个案件登记了相同案号，请选择本条短信所属案件。");
     else if (caseNumber) notes.push("未找到相同案号的案件，请从列表选择。");
     else notes.push("短信未提供可唯一匹配的案号，请从列表选择。");

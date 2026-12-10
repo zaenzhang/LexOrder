@@ -134,7 +134,7 @@ async function setup(input = message(), initialHistory: SmsMessage[] = [], servi
 test("a matched other matter is shown before opening a draft, and cancellation leaves it unassigned", async () => {
   const api = await setup();
   await api.parseText();
-  expect(api.parse.mock.calls[0]?.[3]).toBe(true);
+  expect(api.parse.mock.calls[0]).toHaveLength(3);
   expect(api.host.textContent).toContain("匹配到的案件 · 虚构案件乙");
   expect(api.assign).not.toHaveBeenCalled();
   await api.click("交给助手识别");

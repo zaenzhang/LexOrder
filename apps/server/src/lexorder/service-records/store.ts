@@ -106,6 +106,26 @@ export function updateServiceRecord(root: string, id: string, patch: ServiceReco
   return saveInput(root, ServiceRecordPatchSchema.parse(patch), z.string().trim().min(1).max(200).parse(id));
 }
 
+/**
+ * Takes a court SMS off the service records. A record is removed only when `created` names it as made by
+ * that SMS, it has no other source and no calendar entry, and nothing in `referenced` still uses it.
+ */
+export async function unlinkServiceRecordSource(root: string, sourceId: string, created: (record: ServiceRecord) => boolean,
+  referenced: ReadonlySet<string>): Promise<void> {
+  const path = await recordsPath(root);
+  await withFileWriteLock(path, async () => {
+    const records = await readRecords(path);
+    if (!records.some(record => record.sourceIds.includes(sourceId))) return;
+    const kept = records.flatMap(record => {
+      if (!record.sourceIds.includes(sourceId)) return [record];
+      const sourceIds = record.sourceIds.filter(id => id !== sourceId);
+      if (!sourceIds.length && !record.deadlineIds.length && created(record) && !referenced.has(record.id)) return [];
+      return [{ ...record, sourceIds, updatedAt: new Date().toISOString() }];
+    });
+    await writeJson(path, { version: 1, records: kept });
+  });
+}
+
 /** Save a provider snapshot only on the postal record that supplied the lookup inputs. */
 export async function updateServiceTracking(
   root: string,
