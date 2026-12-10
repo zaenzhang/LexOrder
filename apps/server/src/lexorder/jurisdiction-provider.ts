@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile, access } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { z } from "zod";
 import { JurisdictionPracticeSchema } from "./schema.js";
@@ -13,10 +13,7 @@ import {
 import { lexorderResources, practiceData } from "./resources.js";
 import type { LegalContext } from "./schema.js";
 import type { ServerConfig } from "../types.js";
-import { lexorderSettingsPath } from "./settings-path.js";
-import { statuteSources } from "./statute-sources/registry.js";
 import { installedLawData } from "./law-data/packs.js";
-import { MAINLAND_JURISDICTION } from "./mainland.js";
 
 const resourceKindSchema = z.enum([
   "profile", "statutes", "templates", "styles", "reviewPacks", "skills", "researchSources",
@@ -105,22 +102,11 @@ export class JurisdictionProvider {
     return (await this.registry()).registry.profiles;
   }
 
+  /** Adds the installed statute packs of the scope's jurisdictions (national first, then regions). */
   async withUserStatutes<T extends JurisdictionResolution>(scope: T, config: Pick<ServerConfig, "configPath"> = {}): Promise<T> {
-    const root = lexorderSettingsPath(config, "statutes");
-    const userStatutes = await Promise.all(statuteSources.filter(source => scope.jurisdictions.includes(source.jurisdiction)).map(async source => {
-      const path = join(root, source.id);
-      try {
-        await access(join(path, "index.json"));
-        return [{ jurisdiction: source.jurisdiction, path, sourceId: source.id }];
-      } catch (error) {
-        if (error instanceof Error && "code" in error && error.code === "ENOENT") return [];
-        throw error;
-      }
-    }));
-    // Release packs (national, then provinces) come before older JSON imports, so their versions win duplicates.
-    const packs = scope.jurisdictions.includes(MAINLAND_JURISDICTION) ? (await installedLawData(config, "statutes"))
-      .map(pack => ({ jurisdiction: MAINLAND_JURISDICTION, path: pack.path, sourceId: pack.id })) : [];
-    return { ...scope, userStatutes: [...packs, ...userStatutes.flat()] };
+    const userStatutes = (await installedLawData(config, "statutes")).flatMap(pack =>
+      pack.jurisdiction && scope.jurisdictions.includes(pack.jurisdiction) ? [{ jurisdiction: pack.jurisdiction, path: pack.path, sourceId: pack.id }] : []);
+    return { ...scope, userStatutes };
   }
 
   async forSelection(jurisdictions: readonly string[], all = false, config?: Pick<ServerConfig, "configPath">): Promise<JurisdictionResolution> {

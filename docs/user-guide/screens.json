@@ -61,7 +61,7 @@
     {
       "id": "lexorder-arbitration-forum",
       "guide": "18-arbitration.md",
-      "source": "apps/app/src/lexorder/arbitration/forum-picker.tsx"
+      "source": "apps/app/src/lexorder/arbitration/forum-picker-ui3b.tsx"
     },
     {
       "id": "lexorder-mail",
@@ -71,7 +71,7 @@
     {
       "id": "lexorder-wechat",
       "guide": "16-mail-wechat.md",
-      "source": "apps/app/src/lexorder/wechat/wechat-import.tsx"
+      "source": "apps/app/src/lexorder/wechat/wechat-import-ui3b.tsx"
     },
     {
       "id": "lexorder-template-selector",
@@ -203,7 +203,7 @@
     {
       "id": "lexorder-statute-library",
       "guide": "statute-library.md",
-      "source": "apps/app/src/lexorder/statute-source-card.tsx"
+      "source": "apps/app/src/lexorder/law-data-section.tsx"
     },
     {
       "id": "lexorder-common-region",
@@ -223,7 +223,7 @@
     {
       "id": "lexorder-notify-settings",
       "guide": "15-integrations.md",
-      "source": "apps/app/src/lexorder/notify-section.tsx"
+      "source": "apps/app/src/lexorder/notify/notify-section-fixui3a.tsx"
     },
     {
       "id": "lexorder-mail-settings",
@@ -398,7 +398,7 @@
     {
       "id": "lexorder-oa-settings",
       "guide": "lexorder-mainland.md",
-      "source": "apps/app/src/lexorder/oa/oa-settings.tsx"
+      "source": "apps/app/src/lexorder/oa/oa-settings-fixui3a.tsx"
     },
     {
       "id": "lexorder-im-apps-settings",

@@ -142,7 +142,8 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
   const manager = tool === "chronology" && !action.scope.chronologyViewId;
   // Court SMS exists only where the matter's region lists it; elsewhere this workspace is the matter's deadlines.
   const profile = useJurisdictionProfile(client, { workspaceId });
-  const showSms = profile.data ? Boolean(profile.data.practice.projectEntries?.includes("sms")) : true;
+  // Hidden until the profile is read; a profile that cannot be read keeps the tool reachable.
+  const showSms = profile.data ? Boolean(profile.data.practice.projectEntries?.includes("sms")) : !profile.isPending;
   const visible = useRef(active); visible.current = active;
   const artifacts = useTaskArtifactLink(action.scope);
   const openFile = (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => {
@@ -190,7 +191,7 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
           if (current) navigate(caseToolRoute("draft", current.scope), { replace: true, state: { caseToolEntryId: current.id } });
         }} />}
       {tool === "sms" && <SmsWorkspaceContent client={client} workspaceId={workspaceId} active={active} initialSmsId={action.scope.smsId} initialCandidateId={action.scope.candidateId}
-        initialText={action.scope.smsText} showServiceRecords showSms={showSms} onAskAssistant={onAskSmsAssistant ? input => {
+        initialText={action.scope.smsText} showServiceRecords={showSms} showSms={showSms} onAskAssistant={onAskSmsAssistant ? input => {
           const current = currentAction(); if (!current) return;
           setActiveCaseTool({ ...current, open: false }); onAskSmsAssistant(input);
         } : undefined}

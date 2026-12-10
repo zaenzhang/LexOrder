@@ -10,13 +10,25 @@ import { calendarDefaultTimeZone } from "../../calendar/time-zone.js";
 import { projectSyncStore } from "../../project-sync-store.js";
 import type { ServerConfig, WorkspaceInfo } from "../../types.js";
 import { listCaseDates } from "../deadlines/candidates.js";
+import { effectiveJurisdictionProfile } from "../effective-jurisdiction.js";
+import { DEFAULT_TIME_ZONE, isUsableTimeZone } from "../local-time.js";
 import { readLegalContext } from "../legal-context-store.js";
 import { jurisdictionLabel } from "../multi-jurisdiction-schema.js";
 import { projectLexorderPath, readJson } from "../json-store.js";
 import { listServiceRecords } from "../service-records/store.js";
 import { listCourtSms, listCourtSmsCandidates } from "../sms/suggestions.js";
 
-export const watchTimeZone = "Asia/Shanghai";
+let zone = DEFAULT_TIME_ZONE;
+/**
+ * The zone "today" and the daily reminder run in: the practice region of this computer's owner, else the firm's
+ * default region, else Beijing time. Reminder flows refresh it before they read the clock.
+ */
+export const watchTimeZone = () => zone;
+export async function refreshWatchTimeZone(config: ServerConfig): Promise<string> {
+  const { timeZone } = await effectiveJurisdictionProfile(config, { type: "host", scope: "owner" });
+  zone = timeZone && isUsableTimeZone(timeZone) ? timeZone : DEFAULT_TIME_ZONE;
+  return zone;
+}
 export const upcomingDays = 7;
 const recentDays = 30;
 const dayMs = 86_400_000;
@@ -95,13 +107,13 @@ function workspaceName(workspace: WorkspaceInfo) {
 }
 
 export function watchDateKey(value: string) {
-  return value.length === 10 ? value : dayInZone(value, watchTimeZone);
+  return value.length === 10 ? value : dayInZone(value, watchTimeZone());
 }
 
 function compareEntries(a: TodayEntry, b: TodayEntry) {
   if (!a.date || !b.date) return Number(!a.date) - Number(!b.date) || a.title.localeCompare(b.title, "zh-CN");
   return watchDateKey(a.date).localeCompare(watchDateKey(b.date))
-    || Date.parse(zonedInstant(a.date, watchTimeZone)) - Date.parse(zonedInstant(b.date, watchTimeZone))
+    || Date.parse(zonedInstant(a.date, watchTimeZone())) - Date.parse(zonedInstant(b.date, watchTimeZone()))
     || a.id.localeCompare(b.id);
 }
 
@@ -333,7 +345,7 @@ async function matterOverview(
   const active = calendar.entries.filter(entry => watchDateKey(entry.date) >= addDays(today, -recentDays)).map(entry => {
     const prior = reminders.get(`deadline:${workspace.id}:${entry.id}`);
     const earnedOn = addDays(watchDateKey(entry.date), -upcomingDays);
-    const since = Math.max(Date.parse(zonedInstant(earnedOn, watchTimeZone)), Date.parse(entry.item.updatedAt));
+    const since = Math.max(Date.parse(zonedInstant(earnedOn, watchTimeZone())), Date.parse(entry.item.updatedAt));
     const current = deadlineWatchEvent(entry, new Date(Math.min(since, now)).toISOString());
     return prior && prior.detail === current.detail && prior.title === current.title
       ? { ...current, occurredAt: prior.occurredAt } : current;
@@ -356,7 +368,7 @@ async function matterOverview(
 }
 
 export async function readMatterFeed(config: ServerConfig, workspace: WorkspaceInfo, now = Date.now()): Promise<MatterFeedResponse> {
-  const today = dayInZone(new Date(now).toISOString(), watchTimeZone);
+  const today = dayInZone(new Date(now).toISOString(), await refreshWatchTimeZone(config));
   return (await matterOverview(config, workspace, now, today, addDays(today, upcomingDays))).feed;
 }
 
@@ -366,7 +378,7 @@ export async function readLexorderToday(
   now = Date.now(),
   options: { unassignedSms?: StoredSms[]; includeInboxTasks?: boolean } = {},
 ): Promise<TodayResponse> {
-  const today = dayInZone(new Date(now).toISOString(), watchTimeZone);
+  const today = dayInZone(new Date(now).toISOString(), await refreshWatchTimeZone(config));
   const through = addDays(today, upcomingDays);
   const unique = [...new Map(workspaces.map(workspace => [workspace.id, workspace])).values()];
   const names = new Map(unique.map(workspace => [workspace.id, workspaceName(workspace)]));
