@@ -178,5 +178,9 @@
   "下载安装": "Download",
   "Windows 10/11 和 Apple 芯片 Mac 的安装包，在 GitHub Releases 获取最新版本。": "Installers for Windows 10/11 and Apple silicon Macs. Get the latest version from GitHub Releases.",
   "近期更新": "What's new",
-  "按版本查看新功能和界面变化，每条都链接到对应的使用说明。": "New features and interface changes by version, each linked to its instructions."
+  "按版本查看新功能和界面变化，每条都链接到对应的使用说明。": "New features and interface changes by version, each linked to its instructions.",
+  "在线试用": "Live trial",
+  "关闭在线试用窗口": "Close the live trial dialog",
+  "在线试用 · 即将推出": "Live trial · Coming soon",
+  "在线试用正在准备中。现在可以下载安装包，或在本页体验示例案卷。": "The live trial is on its way. For now, download the installer or explore the sample case file on this page."
 }
