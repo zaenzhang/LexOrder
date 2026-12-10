@@ -13,12 +13,14 @@ The default Lexorder distribution uses local projects and your own model provide
 | How do I use and configure my Personal Assistant? | [Personal Assistant](assistant.md) |
 | How do I get started? | [Getting started](getting-started.md) |
 | How do I download statutes and cases, or connect to my firm's own team server? | [Law data packs and the team platform](law-data-and-team-platform.md) |
+| How do I download, import or update statutes in Settings? | [Statute library](statute-library.md) |
 | How do I let WorkBuddy, DeepSeek Harness, AutoClaw or another assistant on this computer use Lexorder? | [External assistants](external-assistants.md) |
 | What does each screen do, and where is it? | [Screen map](screens.md) |
 | How do folders, workspaces, chats and connected services work? | [Workspaces and chats](workspaces-chats.md) |
 | How do I manage clients, matters and the Back Office data model? | [Back Office](back-office.md) |
 | How do I record time for myself or colleagues, use the stopwatch, review fees or invoice a client? | [Time tracking and billing](time-tracking.md) |
 | How do I create a matter, link folders, set project details or share it? | [Projects and sharing](projects-sharing.md) |
+| Where are a matter's case tools, and how do I return to work I left in one? | [Case tools](case-tools.md) |
 | How do I connect a model, change reasoning, or use Fusion? | [Models and Fusion](models-fusion.md) |
 | 如何选择中文 OCR、本机版面解析服务并比较样张？ | [中文 OCR 使用说明](12-ocr.md) |
 | How do I open, edit, redline or export files? | [Files and document editors](files-documents.md) |

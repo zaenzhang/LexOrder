@@ -160,7 +160,7 @@ describe("word add-in hosting", () => {
     const shell = await fetch(`${baseUrl}/word-addin/shell-v${WORD_ADDIN_SHELL_VERSION}.html`);
     expect(shell.status).toBe(200);
     expect(shell.headers.get("cache-control")).toContain("immutable");
-    expect(await shell.text()).toContain("Open LegalWork");
+    expect(await shell.text()).toContain("Open Lexorder");
     const oldShell = await fetch(`${baseUrl}/word-addin/shell-v0.html`, { redirect: "manual" });
     expect(oldShell.status).toBe(302);
     expect(oldShell.headers.get("location")).toBe(`shell-v${WORD_ADDIN_SHELL_VERSION}.html`);

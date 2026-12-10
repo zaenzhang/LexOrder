@@ -85,7 +85,9 @@ describe("bundled LegalWork help", () => {
   test("packages every manual page exactly and resolves links without the source checkout", async () => {
     const docs = await readdir(join(repoRoot, "docs/user-guide"));
     for (const file of docs.filter((file) => file.endsWith(".md") || file.endsWith(".json"))) {
-      expect(bundled(`references/${file}`)).toBe((await readFile(join(repoRoot, "docs/user-guide", file), "utf8")).replace(/\r\n/g, "\n"));
+      expect(bundled(`references/${file}`)).toBe((await readFile(join(repoRoot, "docs/user-guide", file), "utf8")).replace(/\r\n/g, "\n")
+        // The Chinese manual is bundled beside this one, so links to it name its pages directly.
+        .replaceAll("](../user-guide-zh/", "]("));
       if (file !== "index.md" && file.endsWith(".md")) {
         expect(bundled("references/index.md")).toContain(`](${file})`);
       }
@@ -94,7 +96,8 @@ describe("bundled LegalWork help", () => {
     for (const file of helpFiles.filter((file) => file.path.endsWith(".md"))) {
       for (const match of file.content.matchAll(/\]\(([^)]+)\)/g)) {
         const target = match[1].split("#")[0];
-        if (!target || /^[a-z]+:/i.test(target)) continue;
+        // Site-absolute paths are website images that the bundled manual does not carry.
+        if (!target || /^[a-z]+:/i.test(target) || target.startsWith("/")) continue;
         expect(paths.has(posix.normalize(posix.join(posix.dirname(file.path), target)))).toBe(true);
       }
     }
@@ -107,10 +110,15 @@ describe("bundled LegalWork help", () => {
     expect(Object.keys(reference.locales).sort()).toEqual(files.map((file) => file.slice(0, -3)).sort());
     const runtime = await import(pathToFileURL(join(repoRoot, "apps/app/src/i18n/index.ts")).href);
     expect(reference.shippedLocales).toEqual(runtime.LANGUAGES);
+    // Shipped languages show the product's own wording first, as the app's lookup does.
+    const { LEXORDER_TRANSLATION_OVERRIDES } = await import(pathToFileURL(join(repoRoot, "apps/app/src/i18n/lexorder-overrides.ts")).href);
     for (const file of files) {
       const code = file.slice(0, -3);
       const original = await import(pathToFileURL(join(localeDir, file)).href);
       const entries = z.record(z.string(), z.string()).parse(original.default);
+      if (reference.shippedLocales.includes(code)) {
+        for (const [key, value] of Object.entries(z.record(z.string(), z.string()).parse(LEXORDER_TRANSLATION_OVERRIDES[code]))) if (value) entries[key] = value;
+      }
       expect(reference.locales[code].entries).toEqual(entries);
       expect(reference.locales[code].entryCount).toBe(Object.keys(entries).length);
       expect(reference.locales[code].shipped).toBe(reference.shippedLocales.includes(code));
