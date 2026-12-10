@@ -41,7 +41,9 @@ export function officeText(bytes: Uint8Array, extension: string) {
   }).join("\n\n");
 }
 export type CorpusText = { text: string; pages: EvidencePage[]; complete: boolean; extraction: "native" | "ocr"; hash: string; preparationPath?: string; issue?: string };
-export async function extractCorpusText(workspace: string | WorkspaceRoots, path: string, preparation: DocumentPreparation, signal: AbortSignal, options: { retry?: boolean } = {}): Promise<CorpusText> {
+/** Thrown instead of starting OCR when the caller allows native text only. */
+export class CorpusNeedsOcrError extends Error {}
+export async function extractCorpusText(workspace: string | WorkspaceRoots, path: string, preparation: DocumentPreparation, signal: AbortSignal, options: { retry?: boolean; nativeOnly?: boolean } = {}): Promise<CorpusText> {
   signal.throwIfAborted();
   const roots = typeof workspace === "string" ? { path: workspace } : workspace;
   const location = resolveWorkspaceFile(roots, path);
@@ -70,6 +72,7 @@ export async function extractCorpusText(workspace: string | WorkspaceRoots, path
     if (text.includes("\0")) throw new Error("The file is binary, not readable text.");
     if ([".html", ".htm", ".xml"].includes(extension)) text = xmlText(text);
   }
+  if (needsOcr && options.nativeOnly) throw new CorpusNeedsOcrError("This file needs OCR.");
   if (needsOcr) {
     try {
       const evidence = await prepareReviewEvidence({ workspace: roots.path, contentPath: location.root, path: location.relativePath, preparation, signal, force: options.retry ?? false, onProgress: async () => {} });

@@ -5,6 +5,7 @@ import { ApiError } from "../../errors.js";
 import { scheduleProjectSync } from "../../project-sync.js";
 import { addRoute, type RequestContext, type Route } from "../../routes/registry.js";
 import type { ServerConfig, TokenScope, WorkspaceInfo } from "../../types.js";
+import { enableAutomaticChronology } from "./automatic.js";
 import { exportChronologyWord } from "./export.js";
 import { verifyChronologyExport } from "./export-history.js";
 import { createChronologyEvent, structureChronology, readChronologyMaterial } from "./workbench.js";
@@ -25,6 +26,7 @@ export type ChronologyRouteOptions = {
 };
 
 export function registerChronologyRoutes(options: ChronologyRouteOptions): void {
+  enableAutomaticChronology(options.preparation);
   const actor = (ctx: RequestContext): ChronologyHistory["actor"] => ({ kind: ctx.agentAccess ? "agent" : "client", role: ctx.actor?.scope ?? "local", sessionId: ctx.agentAccess?.originSessionId ?? null });
   const input = async <T extends z.ZodType>(ctx: RequestContext, schema: T): Promise<z.output<T>> => {
     const parsed = schema.safeParse(await options.readJsonBodyLimited(ctx.request, 512 * 1024));

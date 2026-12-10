@@ -12,8 +12,8 @@ import { correspondenceChronologyReader } from "./correspondence.js";
 import { readChronologyExports } from "./export-history.js";
 import { readChronologyMaterialPolicy, requireParticipatingChronologyMaterials } from "./manager-store.js";
 import {
-  ChronologyExtractInputSchema, ChronologyRecordSchema, ChronologyReviewInputSchema,
-  chronologyDetails, type ChronologyHistory,
+  ChronologyAutomaticSchema, ChronologyExtractInputSchema, ChronologyRecordSchema, ChronologyReviewInputSchema,
+  chronologyDetails, type ChronologyAutomatic, type ChronologyHistory,
   sortChronologyEvents, type ChronologyDocument, type ChronologyEvent, type ChronologyExtractInput,
   type ChronologyRecord, type ChronologyReviewInput, type ChronologyView,
 } from "./schema.js";
@@ -118,9 +118,27 @@ async function sourceStates(workspace: WorkspaceRoots, record: ChronologyRecord)
   return result;
 }
 
+const automaticPath = (workspace: WorkspaceRoots) => projectLexorderPath(workspace.path, "lexorder", "chronology-automatic.json");
+export async function readAutomaticChronology(workspace: WorkspaceRoots): Promise<ChronologyAutomatic> {
+  const parsed = ChronologyAutomaticSchema.safeParse(await readJson(await automaticPath(workspace)).catch(() => undefined));
+  return parsed.success ? parsed.data : { extracted: [], skipped: [] };
+}
+/** Keeps one entry per file, newest last; the oldest entries leave first past 200. */
+export async function recordAutomaticChronology(workspace: WorkspaceRoots, path: string, outcome: { eventCount: number } | { reason: ChronologyAutomatic["skipped"][number]["reason"] }) {
+  const file = await automaticPath(workspace);
+  await withFileWriteLock(file, async () => {
+    const current = await readAutomaticChronology(workspace), at = new Date().toISOString();
+    const extracted = current.extracted.filter(item => item.path !== path), skipped = current.skipped.filter(item => item.path !== path);
+    if ("reason" in outcome) skipped.push({ path, reason: outcome.reason, at }); else extracted.push({ path, eventCount: outcome.eventCount, at });
+    await writeJson(file, { extracted: extracted.slice(-200), skipped: skipped.slice(-200) });
+  });
+}
+
 async function viewFor(workspace: WorkspaceRoots, record: ChronologyRecord): Promise<ChronologyView> {
-  const [sources, exports] = await Promise.all([sourceStates(workspace, record), readChronologyExports(workspace)]);
-  return { record, sources, exports };
+  const [sources, exports, automatic] = await Promise.all([sourceStates(workspace, record), readChronologyExports(workspace), readAutomaticChronology(workspace)]);
+  // A file the lawyer has since extracted by hand is no longer waiting.
+  const read = new Set(record.documents.map(document => document.path));
+  return { record, sources, exports, automatic: { ...automatic, skipped: automatic.skipped.filter(item => !read.has(item.path)) } };
 }
 
 export async function readChronology(workspace: WorkspaceRoots): Promise<ChronologyView> {
@@ -134,6 +152,8 @@ export async function extractChronology(
   preparation: DocumentPreparation,
   signal: AbortSignal,
   actor = localChronologyActor,
+  /** Native text only, and a failing file throws instead of being recorded as unreadable. */
+  automatic = false,
 ): Promise<ChronologyView> {
   const parsed = ChronologyExtractInputSchema.safeParse(input);
   if (!parsed.success) throw new ApiError(400, "lexorder_chronology_input", "请选择材料并使用当前大事记修订号。", { issues: parsed.error.issues });
@@ -165,7 +185,7 @@ export async function extractChronology(
           throw new Error("材料须为普通文件，单份不超过 64 MiB，本次合计不超过 256 MiB。请分批选择。");
         }
         budget.remaining -= info.size;
-        const extracted = await extractCorpusText(workspace, source.reference, preparation, signal);
+        const extracted = await extractCorpusText(workspace, source.reference, preparation, signal, { nativeOnly: automatic });
         requireParticipatingChronologyMaterials(materialPolicy, [{ path: source.reference, sha256: extracted.hash }]);
         const events = extractChronologyCandidates(source.reference, extracted, extractedAt);
         candidates.push(...events);
@@ -180,7 +200,7 @@ export async function extractChronology(
         });
       }
     } catch (error) {
-      if (error instanceof ApiError && error.code === "lexorder_chronology_material_excluded") throw error;
+      if (automatic || error instanceof ApiError && error.code === "lexorder_chronology_material_excluded") throw error;
       signal.throwIfAborted();
       documents.push({
         path: source.reference, sha256: null, extractedAt, status: "unreadable", eventCount: 0,

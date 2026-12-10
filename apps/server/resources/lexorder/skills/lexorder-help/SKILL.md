@@ -32,7 +32,7 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 | 常用办案地区、建案确认、适用法域、案件信息、法条库 | [01 案件法域](references/01-jurisdiction.md) |
 | 国内模型、DeepSeek、通义、智谱、API 密钥、模型下载源、离线导入 | [02 国内模型与下载](references/02-models.md) |
 | 期限在哪里算、上诉期、举证期、候选期限、日历登记、诉讼费、迟延履行利息 | [03 期限与费用计算](references/03-deadlines.md) |
-| 证据目录怎么导出、原件待核、主张来源版本、目录版式副本、Word/Excel 目录、PDF 合订本、页码、主张与证据、时间线管理、全案事实库、专题、材料纳入、待核对、事实时间轴、泳道、逐来源日期、事件合并拆分、大事记 Word/CSV、Word/WPS 转 PDF | [04 证据与大事记](references/04-evidence.md) |
+| 证据目录怎么导出、原件待核、主张来源版本、目录版式副本、Word/Excel 目录、PDF 合订本、页码、主张与证据、时间线管理、全案事实库、专题、材料纳入、待核对、事实时间轴、泳道、逐来源日期、事件合并拆分、自动抽取的待核事件、未自动抽取的材料、大事记 Word/CSV、Word/WPS 转 PDF | [04 证据与大事记](references/04-evidence.md) |
 | 起诉状、答辩状、文书模板、文书版式、生成内容标识 | [05 中文法律文书](references/05-drafting.md) |
 | 行政、执行、保全、再审、延期举证、程序申请文书 | [程序模板补充](references/contentb-procedure-templates.md) |
 | 中文审阅、审阅包、问题集、Wiki 法律资料、本次资料范围、国内检索、商业数据库登录与返回原事项、外部法规目录、资料源包、选装中文技能与工作流 | [06 审阅与检索](references/06-reviews-research.md) |

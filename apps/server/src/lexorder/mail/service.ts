@@ -3,6 +3,7 @@ import { ApiError } from "../../errors.js";
 import type { ServerConfig, WorkspaceInfo } from "../../types.js";
 import { createMailAccounts } from "./accounts.js";
 import { importMail } from "./import.js";
+import { queueAutomaticChronology } from "../chronology/automatic.js";
 import {
   MailComposeInputSchema, MailError, MailMessageRefSchema, MailOperationSchema,
   MailSearchInputSchema, checkConnection, createMailClient, providerPresets,
@@ -55,6 +56,7 @@ export function createMailService(config: ServerConfig, onMaterialChange: () => 
               rawBase64: exported.raw.toString("base64"), originalName: "原始邮件.eml", source: ref,
             }, correspondenceRendering(config, signal));
             onMaterialChange();
+            queueAutomaticChronology(workspace, [imported.transcriptPath]);
             return imported;
           }
           case "draft": writable(); return await client.saveDraft(MailComposeInputSchema.parse(value));

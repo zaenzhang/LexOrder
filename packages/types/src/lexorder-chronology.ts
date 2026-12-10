@@ -295,8 +295,16 @@ export const ChronologyExportReceiptSchema = ChronologyExportResultSchema.extend
 export type ChronologyExportReceipt = z.infer<typeof ChronologyExportReceiptSchema>;
 export const ChronologyExportHistorySchema = z.strictObject({ version: z.literal(1), exports: z.array(ChronologyExportReceiptSchema) });
 
+/** Files read automatically when they entered the matter, and files left for a lawyer to extract. */
+export const ChronologyAutomaticSchema = z.strictObject({
+  extracted: z.array(z.strictObject({ path: file, eventCount: z.int().nonnegative(), at: z.iso.datetime() })).max(200),
+  skipped: z.array(z.strictObject({ path: file, reason: z.enum(["needs_ocr", "excluded", "too_large", "cap", "unreadable", "busy"]), at: z.iso.datetime() })).max(200),
+});
+export type ChronologyAutomatic = z.infer<typeof ChronologyAutomaticSchema>;
+
 export const ChronologyViewSchema = z.strictObject({
   record: ChronologyRecordSchema,
+  automatic: ChronologyAutomaticSchema.optional(),
   sources: z.array(z.strictObject({
     path: file,
     currentSha256: digest.nullable(),
