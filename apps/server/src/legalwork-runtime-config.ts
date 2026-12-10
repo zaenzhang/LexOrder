@@ -4,6 +4,7 @@ import { primaryContentFolderRules, projectFilePermissionRules, localProjectRefe
 import { legalworkAssistantToolsPluginPath } from "./legalwork-extensions-plugin-path.js";
 import { ASSISTANT_BROWSER_AGENT, ASSISTANT_BROWSER_WORKER_INSTRUCTIONS } from "./assistant-browser.js";
 import { PROJECT_TASK_AGENT, ALL_PROJECTS_TASK_AGENT, projectTaskPermissions, allProjectTaskPermissions } from "./scheduled-tasks/access.js";
+import { CONNECT_TASK_AGENT, connectTaskPermissions } from "./lexorder/connect/access.js";
 import { readSystemOneSettings } from "./systemone.js";
 import { Config } from "@opencode/schema/config";
 import { Schema } from "effect";
@@ -350,6 +351,11 @@ export async function buildLegalworkRuntimeSettings(
         description: "Scheduled task with access to this project only", mode: "primary", hidden: true,
         system: agentPrompt + "\nThis scheduled run may access its own project through the project-scoped tools. Use legalwork_project_list/read, project calendar and review tools. The recording tools legalwork_recordings_list and legalwork_recording_read also include unassigned global recordings; other projects' recordings are unavailable. Shell, browser, delegation and unrestricted connectors are unavailable. Do not work around a scope denial or request broader project access during the run. Explain any missing capability. Existing chat history remains visible.",
         permissions: projectTaskPermissions(configuredPermission),
+      },
+      [CONNECT_TASK_AGENT]: {
+        description: "Work handed over by an outside assistant, limited to this case", mode: "primary", hidden: true,
+        system: agentPrompt + "\nThis run was handed over by an outside assistant tool; the lawyer is not watching this chat. Work only on this case with the lexorder_* case tools and the project-scoped legalwork_project_list/read tools. Shell, browser, delegation, UI control, mailboxes and connectors are unavailable. Save deadline results as candidates only; the lawyer registers them in Lexorder. Do not ask questions or work around a denial: finish what the tools allow and state plainly what is missing. End with a short report of what was done, the files or records changed, and what the lawyer should check.",
+        permissions: connectTaskPermissions(configuredPermission),
       },
       [ALL_PROJECTS_TASK_AGENT]: {
         description: "Scheduled task with access to all authorized local projects", mode: "primary", hidden: true,
