@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { lexorderResources } from "../resources.js";
+import { practiceData } from "../resources.js";
 import { normalizeSmsCourt, withCourtTable } from "../court-directory.js";
 import { parseSingleCourtSms } from "./parser.js";
 
@@ -31,7 +31,7 @@ test("a full official name is left alone", () => {
 });
 
 test("table courts are appended to the curated list without replacing curated entries", () => {
-  const path = join(lexorderResources(), "courts.json");
+  const path = join(practiceData("cn-mainland"), "courts.json");
   const { courts } = withCourtTable(JSON.parse(readFileSync(path, "utf8")), path);
   const yuhang = courts.find(court => court.courtCode === "浙0110");
   expect(yuhang).toMatchObject({ name: "杭州市余杭区人民法院", regionCode: "330110", level: "basic", status: "unverified-2015" });

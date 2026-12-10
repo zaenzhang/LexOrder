@@ -4,7 +4,7 @@ import { ApiError } from "../../errors.js";
 import { addRoute, type Route } from "../../routes/registry.js";
 import type { ServerConfig } from "../../types.js";
 import {
-  cancelLawDataPack, deleteLawDataPack, installedLawData, installLawDataPack, readLawData, refreshLawDataCatalog, writeLawDataSettings,
+  applyPracticeData, cancelLawDataPack, deleteLawDataPack, installedLawData, installLawDataPack, readLawData, refreshLawDataCatalog, writeLawDataSettings,
 } from "./packs.js";
 import { listStatuteRegions, listStatutes, readStatute, searchBundledStatuteText, StatuteListSchema, StatuteReadSchema } from "../statute-library.js";
 import { searchPackStatuteText } from "./statutes.js";
@@ -24,6 +24,7 @@ function queryInput<T extends z.ZodType>(schema: T, url: URL, code: string): z.i
 /** Release packs of lexorder-law-data: catalog, per-pack install and full-text statute search. */
 export function registerLawDataRoutes(routes: Route[], config: ServerConfig): void {
   const response = (value: unknown) => Response.json(value, { headers: { "Cache-Control": "no-store" } });
+  applyPracticeData(config);
   addRoute(routes, "GET", "/lexorder/law-data", "host", async () => {
     const view = await readLawData(config);
     // The first visit fetches the catalog; a failure is reported in the view instead.

@@ -138,7 +138,7 @@
 | 仓库 | 内容 | 什么时候需要 |
 | --- | --- | --- |
 | **[LexOrder](https://github.com/zaenzhang/LexOrder)**（本仓库） | 桌面应用和随它启动的本地服务端，全部办案功能都在这里 | 始终需要 |
-| **[lexorder-law-data](https://github.com/zaenzhang/lexorder-law-data)** | 中国内地法律法规 32,213 件、案例 7,098 篇、参考表 9 张，按版本发布为数据包 | 在 **设置 → 法规库** 一键下载，见[下载法律数据包](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
+| **[lexorder-law-data](https://github.com/zaenzhang/lexorder-law-data)** | 中国内地法律法规 32,213 件、案例 7,098 篇、参考表，以及办案资料（期限规则、节假日、文书模板、法院名录等），按版本发布为数据包；办案资料安装包自带一份 | 在 **设置 → 法规库** 一键下载，见[下载法律数据包](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
 | **[lexorder-platform](https://github.com/zaenzhang/lexorder-platform)** | 律所自建的开源团队后端：账号、律所成员与邀请、桌面端登录、团队数据同步，Docker Compose 部署 | 多人协作时，见[连接自建团队平台](https://zaenzhang.github.io/LexOrder/docs/29-team-platform) |
 
 ~~~text
