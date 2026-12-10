@@ -22,7 +22,9 @@ const errorText = (error: unknown): string => {
 export async function testProviderConnection(
   client: Client,
   model: { providerID: string; modelID: string },
-  directory?: string,
+  directory: string | undefined,
+  // The engine refuses a direct delete; the caller removes the chat through the LegalWork server.
+  removeSession: (sessionID: string) => Promise<unknown>,
 ): Promise<{ ok: true } | { ok: false; reason: string }> {
   const session = await client.session.create({ title: "Connection test", location: directory ? { directory } : undefined });
   const sessionID = session.id;
@@ -44,6 +46,6 @@ export async function testProviderConnection(
   } catch (error) {
     return { ok: false, reason: errorText(error) };
   } finally {
-    await client.session.remove({ sessionID }).catch(() => undefined);
+    await removeSession(sessionID).catch(() => undefined);
   }
 }

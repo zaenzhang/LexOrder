@@ -1162,14 +1162,15 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
     const provider = providers.find((item) => item.id === providerId);
     const preferred = local.prefs.defaultModel;
     const modelID = preferred?.providerID === providerId ? preferred.modelID : Object.keys(provider?.models ?? {})[0];
-    if (!opencodeClient || !modelID) return;
+    if (!opencodeClient || !legalworkClient || !modelID) return;
     setProviderTests((previous) => ({ ...previous, [providerId]: { state: "testing" } }));
-    const result = await testProviderConnection(opencodeClient, { providerID: providerId, modelID }, selectedWorkspaceRoot || undefined);
+    const result = await testProviderConnection(opencodeClient, { providerID: providerId, modelID }, selectedWorkspaceRoot || undefined,
+      (sessionID) => legalworkClient.deleteSession(runtimeWorkspaceId || selectedWorkspaceId, sessionID));
     setProviderTests((previous) => ({
       ...previous,
       [providerId]: result.ok ? { state: "ok" } : { state: "failed", reason: result.reason === "timeout" ? t("lexorder.provider_test.timeout") : result.reason },
     }));
-  }, [local.prefs.defaultModel, opencodeClient, providers, selectedWorkspaceRoot]);
+  }, [legalworkClient, local.prefs.defaultModel, opencodeClient, providers, runtimeWorkspaceId, selectedWorkspaceId, selectedWorkspaceRoot]);
 
   // A provider connected in the dialog is checked once when the dialog closes, so the member sees whether the key works.
   const providerIdsBeforeDialog = useRef<Set<string> | null>(null);
