@@ -2,7 +2,7 @@
 export const APP_LINK_EVENT = "legalwork:open-app-link";
 
 const pages = new Set(["home", "calendar", "projects", "workflows", "tasks", "scheduled", "recorder", "wikis", "evals"]);
-const settings = new Set(["general", "account", "ai", "tabular-review", "workflows", "recorder", "office-addins", "extensions", "personalisation", "notifications", "safety", "shell", "environment", "preferences", "updates", "permissions"]);
+const settings = new Set(["general", "account", "ai", "tabular-review", "workflows", "recorder", "office-addins", "extensions", "personalisation", "notifications", "safety", "shell", "environment", "preferences", "updates", "permissions", "external-assistants"]);
 const integrationSections = new Set(["mcp", "storage", "skills", "plugins"]);
 const workflowSections = new Set(["skills", "prompts"]);
 
