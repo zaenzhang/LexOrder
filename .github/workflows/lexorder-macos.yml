@@ -1,0 +1,118 @@
+name: LexOrder macOS package (unsigned)
+
+# Builds an ad-hoc signed Apple silicon package and attaches it to an existing
+# release. No Apple certificate is involved, so Gatekeeper asks the user to
+# confirm the first start.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version, for example 0.1.0-trial.4
+        type: string
+        required: true
+      release_tag:
+        description: Existing release tag that receives the package (empty keeps it as a run artifact only)
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: lexorder-macos-${{ inputs.version }}
+  cancel-in-progress: true
+
+jobs:
+  sandbox-guest:
+    uses: ./.github/workflows/sandbox-runtime.yml
+    with:
+      targets: darwin-arm64
+      guest_only: true
+      run_tests: false
+
+  package:
+    needs: sandbox-guest
+    runs-on: macos-15
+    timeout-minutes: 180
+    env:
+      PACKAGE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.1
+
+      - name: Download the pinned production engine
+        id: engine
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          handoff=packages/opencode-release/build/production-handoff.json
+          repository="$(node -p "require('./$handoff').producer.repository")"
+          run="$(node -p "require('./$handoff').producer.runId")"
+          echo "manifest=$(node -p "require('./$handoff').manifestSha256")" >> "$GITHUB_OUTPUT"
+          gh run download "$run" -R "$repository" -n opencode-derivative-ci-macOS -D "$RUNNER_TEMP/opencode-derivative"
+      - name: Verify and prepare the production engine
+        uses: ./.github/actions/setup-opencode
+        with:
+          build-mode: production
+          archive-directory: ${{ runner.temp }}/opencode-derivative/archives
+          manifest-sha256: ${{ steps.engine.outputs.manifest }}
+          archive-family: "true"
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.4.0
+      - uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: "1.4.4"
+      - uses: ./.github/actions/install-dependencies
+
+      - uses: ./.github/actions/prepare-sandbox-runtime
+        with:
+          arch: arm64
+          qemu: aarch64
+          wait-for-guest: 'true'
+          publish-runtime: 'false'
+
+      - name: Build the desktop app
+        env:
+          TARGET: aarch64-apple-darwin
+          NODE_OPTIONS: --max-old-space-size=6144
+          LEXORDER_UPDATE_FEED_URL: ''
+          LEXORDER_RELEASE_REPOSITORY: ''
+        run: pnpm --filter @legalwork/desktop build:electron:production
+
+      - name: Package (ad-hoc signed)
+        env:
+          ELECTRON_BUILDER_COMPRESSION_LEVEL: '6'
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          LEXORDER_UPDATE_FEED_URL: ''
+          LEXORDER_RELEASE_REPOSITORY: ''
+        run: |
+          set -euo pipefail
+          pnpm --dir apps/desktop exec electron-builder \
+            --config electron-builder.lexorder.yml \
+            -c.mac.identity=- \
+            "-c.extraMetadata.version=$PACKAGE_VERSION" \
+            --mac dmg --arm64 --publish never
+
+      - name: Verify packaged startup
+        timeout-minutes: 5
+        run: node apps/desktop/scripts/packaged-startup-regression.mjs "apps/desktop/dist-electron/mac-arm64/Lexorder.app/Contents/MacOS/Lexorder"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lexorder-mac-arm64-${{ inputs.version }}
+          path: apps/desktop/dist-electron/*.dmg
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Attach to the release
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: gh release upload "$RELEASE_TAG" apps/desktop/dist-electron/*.dmg --clobber
