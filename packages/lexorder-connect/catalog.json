@@ -1,0 +1,1322 @@
+{
+  "tools": [
+    {
+      "name": "lexorder_cases",
+      "description": "列出律迹中可以使用的案件：编号、名称和材料文件夹。其他带 caseId 的工具都使用这里返回的编号。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_statute_get",
+      "description": "Retrieve statute text and source versions from LexOrder's statute library. With caseId the case's governing law applies. Documents without article numbers return their whole text. Unavailable coverage is reported explicitly.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "law": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Use a full title or a short name such as 民法典 or 民诉法解释."
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "article": {
+            "description": "For example, 577 or 第五百七十七条. Leave it out for a document without article numbers, such as a 批复 or 决定.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              }
+            ]
+          },
+          "caseId": {
+            "description": "Case id from lexorder_cases. Omit to look up outside a case.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "law"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_statute_verify",
+      "description": "Check whether a quotation appears in the specified mainland Chinese statute article.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "law": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Use a full title or a short name such as 民法典 or 民诉法解释."
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "article": {
+            "description": "For example, 577 or 第五百七十七条. Leave it out for a document without article numbers, such as a 批复 or 决定.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              }
+            ]
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64000
+          },
+          "caseId": {
+            "description": "Case id from lexorder_cases. Omit to look up outside a case.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "law",
+          "quote"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_case_search",
+      "description": "Search the downloaded mainland Chinese case library (reference, guiding, gazette and typical cases) by keywords over the full text, or by a cited statute article. Returns summaries with holdings; read the full text with lexorder_case_read. Reports when the library is not downloaded.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "q": {
+            "description": "Keywords separated by spaces; every keyword must match.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "category": {
+            "description": "民事, 刑事, 行政, 执行, 执行实施, 国家赔偿 or 调解.",
+            "type": "string",
+            "maxLength": 40
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "court": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1949,
+            "maximum": 2100
+          },
+          "law": {
+            "description": "Cited statute, such as 民法典.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "article": {
+            "description": "Cited article with law, such as 第577条 or 577.",
+            "type": "string",
+            "maxLength": 40
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_case_read",
+      "description": "Read the full text of one case from the downloaded case library by its id from lexorder_case_search: holding, numbered paragraphs and related statutes.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_case_search."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_deadline_rules",
+      "description": "查看中国内地期限规则、适用日期、触发事实、条文依据和版本。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_deadlines",
+      "description": "读取案件已保存的期限候选和已登记的日期。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_cases."
+          }
+        },
+        "required": [
+          "caseId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_deadline_calculate",
+      "description": "按已确认的触发事实计算中国内地期限，并在案件中保存为候选。登记到案件日历由律师在律迹中确认。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "description": "用 lexorder_deadline_rules 返回的规则编号。",
+            "type": "string",
+            "maxLength": 150
+          },
+          "triggerDate": {
+            "description": "已确认触发事实的 YYYY-MM-DD 公历日期。内地法定期间使用中国内地当地日期；机构规则使用送达地已确认的当地公历日期，不自动换时区，结合 options.arbitrationServicePlace 核对日历。",
+            "type": "string",
+            "maxLength": 30
+          },
+          "options": {
+            "type": "object",
+            "properties": {
+              "awardDate": {
+                "description": "申请撤销仲裁裁决时提供裁决作出日，同时用 triggerDate 提供收件日。",
+                "type": "string",
+                "maxLength": 30
+              },
+              "amount": {
+                "description": "仅用于“法院指定期限”：法院通知载明的天数。",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 365
+              },
+              "serviceMethod": {
+                "type": "string",
+                "enum": [
+                  "electronic",
+                  "personal",
+                  "mail",
+                  "public-notice",
+                  "other"
+                ]
+              },
+              "electronicServiceConfirmed": {
+                "description": "电子送达的 triggerDate 已按适用规定或送达凭证确认为法定送达日。",
+                "type": "boolean"
+              },
+              "makeupWorkdayCounts": {
+                "description": "公历期间核对末日时，补班周末是否计作工作日，缺省为是。按工作日累计的规则计入公布的补班日。",
+                "type": "boolean"
+              },
+              "arbitrationServicePlace": {
+                "description": "机构期限的送达地日历：cn-mainland 表示已知适用中国内地日历；other/unknown 或未提供时仅返回未作当地休假调整的名义候选，不阻断计算。不是提交地、机构地址或案件法域。",
+                "type": "string",
+                "enum": [
+                  "cn-mainland",
+                  "other",
+                  "unknown"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_cases."
+          }
+        },
+        "required": [
+          "caseId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_court_fee",
+      "description": "按中国内地诉讼费用交纳办法计算案件受理、保全和执行申请等费用。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "property",
+              "divorce",
+              "personality-rights",
+              "other-non-property",
+              "intellectual-property",
+              "labor",
+              "administrative-ip-maritime",
+              "administrative-other",
+              "jurisdiction-objection",
+              "preservation",
+              "enforcement",
+              "payment-order",
+              "public-notice",
+              "arbitration-review",
+              "bankruptcy",
+              "maritime-limitation-fund",
+              "maritime-injunction",
+              "maritime-lien-notice",
+              "maritime-claim-registration",
+              "maritime-common-average"
+            ],
+            "description": "收费项目和案件类型。管辖权异议仅指法院认定异议不成立的情形。"
+          },
+          "amountYuan": {
+            "description": "按案件类型提供标的额、财产总额、赔偿额、实际保全额或执行金额，以元计。",
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "baseFeeYuan": {
+            "description": "已知的按件收费标准，以元计。缺少具体标准时返回法定区间。",
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "reduction": {
+            "description": "适用的案件受理费减半事由，填写一种。",
+            "type": "string",
+            "enum": [
+              "mediation",
+              "withdrawal",
+              "summary-procedure",
+              "consolidated-counterclaim",
+              "consolidated-independent-third-party"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_late_interest",
+      "description": "按已确定的计息区间计算迟延履行加倍部分债务利息和一般债务利息。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "doubledPeriods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "principalYuan": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "description": "该段计息基数，以元计。"
+                },
+                "startDate": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "description": "已确定的计息首日，计入天数。"
+                },
+                "endDate": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "description": "已确定的计息末日，计入天数。"
+                }
+              },
+              "required": [
+                "principalYuan",
+                "startDate",
+                "endDate"
+              ],
+              "additionalProperties": false
+            },
+            "description": "加倍部分的分段。基数为尚未清偿的金钱债务，扣除一般债务利息。"
+          },
+          "generalPeriods": {
+            "description": "生效法律文书确定一般债务利息时提供这些分段。",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "principalYuan": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "description": "该段计息基数，以元计。"
+                },
+                "startDate": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "description": "已确定的计息首日，计入天数。"
+                },
+                "endDate": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "description": "已确定的计息末日，计入天数。"
+                },
+                "rate": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  ],
+                  "description": "生效法律文书确定的利率，0.06 表示百分之六。"
+                },
+                "rateUnit": {
+                  "description": "年利率或日利率，默认年利率。",
+                  "type": "string",
+                  "enum": [
+                    "annual",
+                    "daily"
+                  ]
+                },
+                "annualDayCount": {
+                  "description": "仅传年利率时可填，默认 365 日。",
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "const": 360
+                    },
+                    {
+                      "type": "number",
+                      "const": 365
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "principalYuan",
+                "startDate",
+                "endDate",
+                "rate"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "doubledPeriods"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_legal_glossary",
+      "description": "查询内地法律双语术语草稿及条文出处；英文为工作译文，返回旧出处与追加复核记录以供追溯。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_arbitration_institutions",
+      "description": "查询本地仲裁机构目录及劳动人事争议仲裁制度说明，返回官方来源、版本日期、核对日期与待核事项；guidance 不是实际受案委员会。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "commercial",
+              "labor-personnel"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_research_sources",
+      "description": "Find legal research sources for a case's forum, governing law and comparative scope. Returns actual source coverage and login requirements. Omit filters to list all available sources for the case.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "national",
+              "provincial"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "legislation",
+              "cases",
+              "justice-administration",
+              "lawyers-association",
+              "commercial-database",
+              "government"
+            ]
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_cases."
+          }
+        },
+        "required": [
+          "caseId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_matter_facts",
+      "description": "Read a case's facts, or update fields at the user's request.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "update": {
+            "description": "Omit to read. Set only fields that should change. parties replaces the list.",
+            "type": "object",
+            "properties": {
+              "parties": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "person"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "plaintiff",
+                            "defendant",
+                            "third-party",
+                            "appellant",
+                            "appellee",
+                            "applicant",
+                            "respondent"
+                          ]
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "role",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "organization"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "plaintiff",
+                            "defendant",
+                            "third-party",
+                            "appellant",
+                            "appellee",
+                            "applicant",
+                            "respondent"
+                          ]
+                        },
+                        "organizationName": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "role",
+                        "organizationName"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "caseNumber": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "court": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "cause": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "instance": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "judge": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "lawyer": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "procedureType": {
+                "type": "string",
+                "maxLength": 500,
+                "description": "程序类型：civil-litigation（民事诉讼）、commercial-arbitration（商事仲裁）、labor-arbitration（劳动仲裁）、administrative-litigation（行政诉讼）、enforcement（执行）；空串清空，省略保留。"
+              },
+              "receivedDate": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  {
+                    "type": "string",
+                    "const": ""
+                  }
+                ]
+              },
+              "stage": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "assignee": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "internalNumber": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "archiveNumber": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "additionalProperties": false
+          },
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_cases."
+          }
+        },
+        "required": [
+          "caseId"
+        ]
+      }
+    },
+    {
+      "name": "lexorder_case_card",
+      "description": "读取案件的只读案件卡：当事人、案由、程序、受理机关和关键日期。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_cases."
+          }
+        },
+        "required": [
+          "caseId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_legal_forum",
+      "description": "读取案件的法域、受理机关和仲裁规则版本。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_cases."
+          }
+        },
+        "required": [
+          "caseId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_evidence_list",
+      "description": "Read or save a case's evidence catalog draft. Names and purposes are editable; source paths are case-relative PDF, JPEG or PNG files. The items array defines the evidence order.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "update": {
+            "description": "Omit to read the saved evidence list, last export and source status. To save, use the revision from the read result and replace items in the desired order. Set generatedByAi:true on each item whose name or purpose you substantially draft or rewrite. Preserve that flag on later edits. Removing an item never deletes its source file.",
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8192
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    },
+                    "source": {
+                      "type": "string",
+                      "maxLength": 2000
+                    },
+                    "purpose": {
+                      "type": "string",
+                      "maxLength": 12000
+                    },
+                    "isOriginal": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "group": {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    "generatedByAi": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "path",
+                    "name",
+                    "source",
+                    "purpose",
+                    "isOriginal",
+                    "group"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "pageNumberPosition": {
+                "type": "string",
+                "enum": [
+                  "center",
+                  "right"
+                ]
+              },
+              "includeSeparators": {
+                "type": "boolean"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "items",
+              "pageNumberPosition",
+              "revision"
+            ],
+            "additionalProperties": false
+          },
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_cases."
+          }
+        },
+        "required": [
+          "caseId"
+        ]
+      }
+    },
+    {
+      "name": "lexorder_claim_evidence",
+      "description": "读取案件的主张与证据关系草稿，以及没有证据的主张和未挂主张的证据。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_cases."
+          }
+        },
+        "required": [
+          "caseId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_chronology",
+      "description": "读取案件的事实时间线：事件、日期、出处引文和律师的取舍。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_cases."
+          }
+        },
+        "required": [
+          "caseId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_sms_parse",
+      "description": "Parse pasted mainland court SMS notifications into case number, court, hearing or service details. Nothing is saved.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_cases."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64000
+          }
+        },
+        "required": [
+          "caseId",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_service_record",
+      "description": "Read or record service of a document in a case. Save only dates or details the user provided.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_cases."
+          },
+          "record": {
+            "type": "object",
+            "properties": {
+              "documentName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "electronic",
+                  "postal",
+                  "direct",
+                  "announcement"
+                ]
+              },
+              "serviceDate": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "signedDate": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "trackingNumber": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "companyCode": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9_-]{1,40}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "phoneLastFour": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "deadlineIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "sourceIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "sourceUrl": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "format": "uri"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "basis": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "notes": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "dedupeKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "documentName",
+              "method"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "caseId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_document_templates",
+      "description": "列出中文法律文书模板和版式。指定 templateId 时返回该模板的字段、案件预填值和起草用 draftId。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_cases."
+          },
+          "templateId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "caseId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_document_draft",
+      "description": "按案件资料起草 DOCX，在案件中交付。向用户展示返回的文件路径、message 和 warnings。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "templateVersion": {
+            "description": "Carry version from the selected template.",
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "styleVersion": {
+            "description": "Carry version from the selected style.",
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "resourceVersion": {
+            "description": "Carry resourceVersion from this matter's template listing.",
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "draftId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "从 lexorder_document_templates 获取。相同输入重试时复用。"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "模板目录中选定的 ID。"
+          },
+          "styleId": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "fields": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "description": "按模板字段传值。重复字段传对象数组。"
+          },
+          "generatedByAi": {
+            "type": "boolean",
+            "description": "由助手撰写或改写内容填 true。手工内容套模板和确定性证据目录填 false。"
+          },
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_cases."
+          }
+        },
+        "required": [
+          "draftId",
+          "templateId",
+          "fields",
+          "generatedByAi",
+          "caseId"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "lexorder_markdown_draft",
+      "description": "将法律备忘保存为案件文书文件夹中的 Markdown 草稿。向用户展示返回的文件路径、message 和 warnings。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "draftId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "从 lexorder_document_templates 获取；相同输入重试时复用。"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1048576,
+            "description": "备忘正文，支持已有 YAML 文件头；按 UTF-8 计不超过 1 MiB。"
+          },
+          "generatedByAi": {
+            "type": "boolean",
+            "description": "助手实质起草或改写内容填 true；仅保存律师自写内容填 false。"
+          },
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_cases."
+          }
+        },
+        "required": [
+          "draftId",
+          "content",
+          "generatedByAi",
+          "caseId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_task_start",
+      "description": "把一件需要阅读案件材料的工作交给律迹内置助手，在该案件里新开一个对话执行，例如梳理时间线、整理证据目录、核对引文、起草文书。立即返回 taskId；用 lexorder_task_status 查看进度和结果。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Case id from lexorder_cases."
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000,
+            "description": "交给内置助手的完整要求，写明目标、范围和期望的成果。"
+          },
+          "title": {
+            "description": "对话标题，省略时取要求的开头。",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "caseId",
+          "prompt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lexorder_task_status",
+      "description": "查看 lexorder_task_start 交办工作的进度：running 表示仍在执行，done 时附内置助手的答复。",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

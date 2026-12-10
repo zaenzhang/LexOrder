@@ -191,6 +191,7 @@ import { requireTimekeepingOwner, isTimekeepingProject, canOpenTimekeeping, visi
 import { registerWorkdayRoutes, checkScheduledWorkday, readCaptureSettings } from "./time-capture/routes.js";
 import { registerCalendarRoutes } from "./routes/calendar.js";
 import { p6ExpressOptions, readP6Settings, registerLexorderRoutes } from "./routes/lexorder.js";
+import { closeConnectGateway, publishConnectGateway, registerConnectRoutes } from "./lexorder/connect/gateway.js";
 import { createLexorderDailyCheck } from "./lexorder/watch/daily-check.js";
 import { createOaAdapter } from "./lexorder/oa/adapter.js";
 import { createOaMinuteChecker } from "./lexorder/oa/scheduler.js";
@@ -1388,6 +1389,7 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
       for (const stop of backgroundStops.splice(0).reverse()) stop();
       await getLexorderEngineRuntime(config).closeAll();
       await closeLexorderMailMcp(config);
+      await closeConnectGateway(config);
       await originalImageCleanup?.close();
       await agentSandbox.stop();
       await rawHttpTransport?.close();
@@ -1421,6 +1423,7 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
     // routes while its engine boots. Engine readiness is scoped separately.
     ready = true;
     await runtimeOptions.onListening?.(server.port);
+    await publishConnectGateway(config, server.port);
     // Startup can upgrade OpenCode and relocate project roots. Start writers
     // and root-bound watchers only after that transition has completed.
     if (!config.readOnly) await Promise.all(config.workspaces.filter(workspace => !config.projectsDirectory || workspace.contentPath).map(workspace => keepProjectStateDownloaded(workspace.path)));
@@ -2126,6 +2129,8 @@ function createRoutes(
       return ctx.agentAccess ? visible.filter(workspace => workspace.id === ctx.agentAccess?.workspace?.id) : visible;
     },
   });
+  registerConnectRoutes({ routes, config, ensureWritable,
+    listCases: () => p6MatterWorkspaces(config, wikiStore, { type: "host", scope: "owner" }) });
   registerCalendarRoutes({ routes, config, preparation, jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, resolveWorkspace, requireApproval,
     listSessions: async (workspace, search) => (await listEngineSessions(createWorkspaceOpencodeClient(config, workspace), { directory: workspaceEngineLocation(workspace).directory, limit: 200, search }))
       .map(session => ({ ...session, title: session.title ?? "New chat", directory: session.location.directory })),
