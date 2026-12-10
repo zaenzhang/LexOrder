@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { useId, useState } from "react";
-import { CircleAlert, Info } from "lucide-react";
+import { CircleAlert, ExternalLink, Info } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ConfirmModal } from "../../../design-system/modals/confirm-modal";
@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { technicalSupportBundleCollect } from "../../../../app/lib/desktop";
+import { openDesktopUrl, technicalSupportBundleCollect } from "../../../../app/lib/desktop";
 import { formatBytes, formatRelativeTime, isDesktopRuntime } from "../../../../app/utils";
 import { t } from "../../../../i18n";
 import type { ReleaseChannel } from "../../../../app/types";
@@ -117,6 +117,28 @@ function DetailedSupportLogsSection() {
             <AlertDescription>{t("updates.support_logs_failed")}</AlertDescription>
           </Alert>
         ) : null}
+      </LayoutSectionItem>
+    </LayoutSection>
+  );
+}
+
+/** Lexorder's license: the MIT license of LegalWork it is based on (the installer ships it in resources/licenses). */
+const LEXORDER_LICENSE_URL = "https://github.com/zaenzhang/LexOrder/blob/main/LICENSE";
+
+function LicensesSection() {
+  return (
+    <LayoutSection>
+      <LayoutSectionItem>
+        <LayoutSectionItemHeader>
+          <LayoutSectionItemTitle>{t("updates.licenses_title")}</LayoutSectionItemTitle>
+          <LayoutSectionItemDescription>{t("updates.licenses_desc")}</LayoutSectionItemDescription>
+          <LayoutSectionItemHeaderActions>
+            <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => void openDesktopUrl(LEXORDER_LICENSE_URL)}>
+              <ExternalLink className="size-3.5" />
+              {t("updates.licenses_view")}
+            </Button>
+          </LayoutSectionItemHeaderActions>
+        </LayoutSectionItemHeader>
       </LayoutSectionItem>
     </LayoutSection>
   );
@@ -367,6 +389,7 @@ export function UpdatesView(props: UpdatesViewProps) {
       )}
 
       {isDesktopRuntime() ? <DetailedSupportLogsSection /> : null}
+      <LicensesSection />
     </LayoutStack>
   );
 }

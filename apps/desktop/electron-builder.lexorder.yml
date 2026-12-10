@@ -1,6 +1,7 @@
 extends: ./electron-builder.yml
 appId: com.lexorder.app
 productName: Lexorder
+copyright: "Copyright © 2026 Eigenwelt Labs, LexOrder contributors"
 extraMetadata:
   description: Lexorder desktop workspace for legal practice
   repository:
@@ -14,6 +15,20 @@ protocols:
   schemes:
     - lexorder
 artifactName: lexorder-${os}-${arch}-${version}.${ext}
+# Chromium UI strings kept in the package, listed in full: the base config's
+# eight European locales plus Chinese, the app's main language. electron-builder
+# merges this list with the base one, so it can only add locales.
+electronLanguages:
+  - en-US
+  - en-GB
+  - de
+  - fr
+  - it
+  - es
+  - nl
+  - pl
+  - zh-CN
+  - zh-TW
 publish: null
 extraResources:
   # Must match scripts/lexorder/trial-samples.mjs; the trial entry checks it.

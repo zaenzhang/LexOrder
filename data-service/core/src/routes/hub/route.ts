@@ -12,7 +12,7 @@ import {
 } from "../../hub/limits.ts";
 import { HubRequestBodyError, readLimitedJson } from "../../hub/request.ts";
 import { findSecretInPayload } from "../../hub/sanitize.ts";
-import { HUB_INSTALLATIONS, HUB_KINDS, KIND_FEATURE, KindSchema, isAddableKind, type AddableKind, type HubInstallation } from "../../hub/kinds.ts";
+import { APP_KIND, HUB_INSTALLATIONS, HUB_KINDS, KIND_FEATURE, KindSchema, carriesSecret, isAddableKind, type AddableKind, type HubInstallation } from "../../hub/kinds.ts";
 import {
   allowPermitsUser,
   encryptSecret,
@@ -24,6 +24,7 @@ import {
   connectorCredential,
   connectorOf,
   firmSecretKind,
+  requireAppPackage,
   requireFreeName,
   requireRoom,
   saveCredential,
@@ -68,8 +69,9 @@ const UpsertSchema = z.object({
 /**
  * List the firm's shared items (metadata only — payloads via /api/hub/{id}).
  * `?kind=` returns one category; `?all=1` returns every team category at once
- * (for the team hub's cross-category browse). Each row carries the sharer's
- * identity (for "filter by team member") and whether a key is attached.
+ * (for the team hub's cross-category browse; never apps, see APP_KIND). Each
+ * row carries the sharer's identity (for "filter by team member") and whether
+ * a key is attached.
  */
 async function GETWithDatabase(req: Request) {
   const url = new URL(req.url);
@@ -201,8 +203,8 @@ async function POSTWithDatabase(req: Request) {
   if (secretValue !== undefined && Buffer.byteLength(secretValue, "utf8") > HUB_MAX_SECRET_BYTES) {
     return new Response("shared credential too large (64 KiB max)", { status: 413 });
   }
-  if (body.data.secret && body.data.kind !== "mcp" && body.data.kind !== "integration") {
-    return new Response("credentials may only be attached to MCP integrations", { status: 400 });
+  if (body.data.secret && !carriesSecret(body.data.kind)) {
+    return new Response("credentials may only be attached to MCP integrations and apps", { status: 400 });
   }
 
   // Backstop: the payload must stay secret-free. Integration keys ride the
@@ -212,6 +214,7 @@ async function POSTWithDatabase(req: Request) {
     allowTopLevelStructuralKey:
       body.data.kind === "mcp" || body.data.kind === "integration",
     allowColumnKeys: body.data.kind === "review_set",
+    allowFilePaths: body.data.kind === APP_KIND,
   });
   if (secretPath) {
     return new Response(
@@ -239,6 +242,8 @@ async function POSTWithDatabase(req: Request) {
         { status: 403 },
       );
     }
+    // An app is named by its ID, the one its manifest carries.
+    if (kind === APP_KIND) requireAppPackage(body.data.name, body.data.payload);
     const allow = body.data.secret?.allow ?? "all";
     if (allow !== "all" && allow.length > 0) {
       const valid = await db

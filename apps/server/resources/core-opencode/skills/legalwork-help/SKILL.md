@@ -34,7 +34,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | Web search, AWS versus Exa, search costs, query length or search processing location | [models-fusion.md](references/models-fusion.md) |
 | Tabular Review or review prompt sets | [reviews.md](references/reviews.md) |
 | Schedules that run the assistant | [scheduled-tasks.md](references/scheduled-tasks.md) |
-| Tasks, inbox, notifications, per-run input/workflow versions, actual deliverables, read-only run previews, editable copies or interrupted launch recovery | [tasks-intake.md](references/tasks-intake.md) |
+| Tasks, client requests, inbox, notifications, per-run input/workflow versions, actual deliverables, read-only run previews, editable copies or interrupted launch recovery | [tasks-intake.md](references/tasks-intake.md) |
 | 中国内地案件手动计算期限、短信页签、改期与计算依据 | [03-deadlines.md](references/03-deadlines.md) |
 | 常用办案地区、无案资料范围、多法域、法院地与准据法、律所默认、中文界面策略、项目详情同步或只读案件卡 | [19-jurisdictions-sync.md](references/19-jurisdictions-sync.md) |
 | 商事仲裁、劳动仲裁、受理机关、仲裁规则、仲裁文书及法律双语术语 | [18-arbitration.md](references/18-arbitration.md) |
@@ -69,6 +69,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | GitHub connector, OAuth app setup, GitHub repositories, issues or pull requests in Lexorder | [integrations.md](references/integrations.md#github) |
 | Wiki, Legal Research / Rechtliche Recherche, research starter selection, jurisdiction/area browsing, proposed folders, consent to file findings or staged research contributions | [wiki.md](references/wiki.md) |
 | Save, copy, rename, export or reopen dashboards and reports | [dashboards.md](references/dashboards.md) |
+| Apps: what they are, the Apps page, adding an app to the sidebar, opening one in a project, sharing with the firm, an app that does not start | [apps.md](references/apps.md) |
 | Evaluations | [evaluations.md](references/evaluations.md) |
 | Office / WPS add-in settings, Word, Excel or PowerPoint add-ins | [office-addins.md](references/office-addins.md) |
 | WPS 文字加载项、安装启用、本机连接码、选模板、套版式与 WPS 正文核引 | [20-wps-addin.md](references/20-wps-addin.md) |

@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { t } from "../../i18n";
-import { pickDirectory, resolveWorkspaceListSelectedId, workspaceSetRuntimeActive, workspaceSetSelected } from "../../app/lib/desktop";
+import { resolveWorkspaceListSelectedId, workspaceSetRuntimeActive, workspaceSetSelected } from "../../app/lib/desktop";
 import { isDesktopRuntime } from "../../app/utils";
 import { useLocal } from "../kernel/local-provider";
-import { WelcomePage, type ProjectCreatePhase } from "../domains/onboarding/welcome-page";
+import { ProjectStep, type ProjectCreatePhase } from "../domains/onboarding/welcome-page";
 import type { CreateProjectInput } from "../domains/workspace/create-project-modal";
 import { createProjectWithLegalContext, type PendingCreatedProject } from "@/lexorder/create-project";
 import { projectErrorMessage } from "../domains/workspace/project-errors";
@@ -23,7 +23,12 @@ import { LexorderWelcome } from "@/lexorder/onboarding/setup-steps";
 import { openTrialCase } from "@/lexorder/onboarding/trial-case-client";
 import { beginSetup } from "@/lexorder/onboarding/setup-state";
 
-/** First launch creates a named project, then continues the in-app setup. */
+/**
+ * First launch: the welcome screen opens the practice matter, or makes the
+ * member's own first matter, and the in-app setup (onboarding-steps.ts)
+ * continues there. The same screen reopens the practice matter and starts
+ * "set up again".
+ */
 export function WelcomeRoute() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -37,8 +42,9 @@ export function WelcomeRoute() {
   const creating = useRef(false);
   const [client, setClient] = useState<LegalworkServerClient | null>(null);
   const [connectionAttempt, setConnectionAttempt] = useState(0);
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    // The welcome form can open while its server connection is being resolved.
+    // The welcome screen can open while its server connection is being resolved.
     markRouteReady();
     let cancelled = false;
     const connect = () => {
@@ -56,8 +62,7 @@ export function WelcomeRoute() {
   const createdProjectId = useRef<string | null>(null);
   const pendingCreatedProject = useRef<PendingCreatedProject>(null);
   const [createPhase, setCreatePhase] = useState<ProjectCreatePhase | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  // Commit consent only after creation succeeds; preserve a previous opt-out.
+  // Commit consent only once setup starts; preserve a previous opt-out. Without telemetry there is no choice to commit.
   const [analyticsEnabled, setAnalyticsEnabled] = useState(() => lexorderFlags.telemetry && (getStoredAnalyticsConsent() ?? true));
 
   useEffect(() => {
@@ -75,6 +80,7 @@ export function WelcomeRoute() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** "Use your own matter": the first project, with its jurisdiction, then setup in it. */
   const handleCreateProject = useCallback(async (input: CreateProjectInput) => {
     if (creating.current || !input.name.trim()) return;
     creating.current = true;
@@ -98,14 +104,7 @@ export function WelcomeRoute() {
       captureAnalyticsEvent("workspace_created", { source: "onboarding", surface: analyticsSurface() });
       if (!analyticsEnabled) discardPendingAnalytics();
       createdProjectId.current = createdId;
-      local.setPrefs((prev) => ({
-        ...prev,
-        ...(lexorderFlags.telemetry ? { analyticsEnabled } : {}),
-        hasCompletedOnboarding: true,
-        onboardingStage: lexorderFlags.subscription && isDesktopRuntime() ? "office" : "ai",
-        onboardingReturnStage: null,
-        trialPracticePending: null,
-      }));
+      local.setPrefs((prev) => ({ ...beginSetup(prev, false), ...(lexorderFlags.telemetry ? { analyticsEnabled } : {}), trialPracticePending: null }));
       navigate(homeRoute(createdId), { replace: true });
     } catch (error) {
       captureAppError("workspace_create", error);
@@ -139,10 +138,11 @@ export function WelcomeRoute() {
       }
       if (!active.current) return;
       createdProjectId.current = workspace.id;
+      if (mode === "first" && lexorderFlags.telemetry && !analyticsEnabled) discardPendingAnalytics();
       // Reopening a practice matter is independent of every saved preference.
       if (mode === "first" || mode === "setup" || practice) local.setPrefs(previous => {
         const next = mode === "first" || mode === "setup" || !previous.hasCompletedOnboarding ? beginSetup(previous, mode === "setup") : previous;
-        return { ...next, trialPracticePending: practice ? { workspaceId: workspace.id } : null };
+        return { ...next, ...(mode === "first" && lexorderFlags.telemetry ? { analyticsEnabled } : {}), trialPracticePending: practice ? { workspaceId: workspace.id } : null };
       });
       else if (local.prefs.trialPracticePending !== null) local.setPrefs(previous => ({ ...previous, trialPracticePending: null }));
       navigate(homeRoute(workspace.id), { replace: true });
@@ -156,31 +156,25 @@ export function WelcomeRoute() {
     }
   };
 
-  if (!lexorderFlags.subscription && !ownMatter) return <LexorderWelcome
+  if (!ownMatter) return <LexorderWelcome
     busy={createPhase !== null} ready={client !== null} error={error} mode={mode}
     onStart={() => void handleOpenTrial(mode === "practice")}
     onStartPractice={() => void handleOpenTrial(true)}
     onOwnMatter={() => navigate("/welcome?project=1")}
     onCancel={mode === "first" ? undefined : () => navigate(homeRoute(search.get("returnProject")), { replace: true })}
     onRetry={() => setConnectionAttempt(attempt => attempt + 1)}
+    analytics={lexorderFlags.telemetry && mode === "first" ? { enabled: analyticsEnabled, onChange: setAnalyticsEnabled } : undefined}
   />;
 
   return (
-    <WelcomePage
+    <ProjectStep
       client={client}
-      onRetryConnection={() => setConnectionAttempt((attempt) => attempt + 1)}
       onCreateProject={handleCreateProject}
-      onPickFolder={isDesktopRuntime() ? async () => {
-        const picked = await pickDirectory({ title: t("projects.location") });
-        return typeof picked === "string" ? picked : null;
-      } : undefined}
+      onRetryConnection={() => setConnectionAttempt((attempt) => attempt + 1)}
+      onBack={() => navigate("/welcome", { replace: true })}
       busy={createPhase !== null}
       busyPhase={createPhase}
       error={error}
-      totalSteps={lexorderFlags.subscription ? isDesktopRuntime() ? 7 : 4 : 3}
-      showProgress={lexorderFlags.subscription}
-      analyticsEnabled={analyticsEnabled}
-      onAnalyticsChange={setAnalyticsEnabled}
     />
   );
 }

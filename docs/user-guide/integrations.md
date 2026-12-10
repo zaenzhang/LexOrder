@@ -4,13 +4,13 @@ Open in Lexorder: [Integrations](legalwork://app/settings/extensions).
 
 ## Find and connect a service
 
-Open **Settings > Integrations**. Browse **Popular**, **Communication**, **Files & storage**, **Legal databases**, **Practice management** and **Research & productivity**, or use **Search integrations**. Select a category to see its complete list. The categories describe what a connection helps you do. Small tags on connector rows and detail pages show how they work: **Skill**, **MCP**, **Integration API**, **File Storage Integration** or **Saved browser login**. A connection can have more than one tag. A badge such as **1 connection** or **2 connections** shows how many saved connections you already have for that provider. The detail page says **No connections yet** when none have been added. Website entries show **1 saved login** or **2 saved logins**. This counts saved accounts, not verified sign-in.
+Open the **App library** and choose **Integrations** in the switch at the top; **Apps** in the same switch takes you back. Integrations open in the same place as the apps, with the switch in the same spot. The **Integrations** card in **Settings** and older settings links open this page. Browse **Popular**, **Communication**, **Files & storage**, **Legal databases**, **Practice management** and **Research & productivity**, or use **Search integrations**. Select a category to see its complete list. The categories describe what a connection helps you do. Small tags on connector rows and detail pages show how they work: **Skill**, **MCP**, **Integration API**, **File Storage Integration** or **Saved browser login**. A connection can have more than one tag. A badge such as **1 connection** or **2 connections** shows how many saved connections you already have for that provider. The detail page says **No connections yet** when none have been added. Website entries show **1 saved login** or **2 saved logins**. This counts saved accounts, not verified sign-in.
 
 Select a connector to open its detail page and choose **Connect**. To set up a connection directly from the catalogue, use the **+** beside it. This starts sign-in or opens the setup dialog while keeping the catalogue in place. Complete the requested sign-in or setup. Some services open a browser; others ask for a key, server address or username and password. Saved browser login entries let you save your own logins for the in-app browser.
 
 Saved connections appear under **Installed** on the left. When you finish adding a file connection or website login, its own page opens. Named storage connections and saved website accounts stay in this list; the browse categories show their general providers with a connection count. Select an installed connection to inspect it, choose **Manage** to change its settings, or use its remove button. The detail page puts **Firm managed** or **My own** beside the name, followed by status, ownership and access information. File sources are labeled **File Storage Integration**. Choose **Manage** for account, reconnect and disconnect controls. Firm-managed connections retain the access rules set by your firm.
 
-After a network interruption, Lexorder retries failed remote connections in the background. Sending a chat message does not wait for those retries. A service that is still disconnected remains unavailable until it reconnects; check its status under **Settings > Integrations** if your task needs it. Connections that require sign-in or that you disabled are not automatically reconnected.
+After a network interruption, Lexorder retries failed remote connections in the background. Sending a chat message does not wait for those retries. A service that is still disconnected remains unavailable until it reconnects; check its status under **App library > Integrations** if your task needs it. Connections that require sign-in or that you disabled are not automatically reconnected.
 
 File sources and saved website logins support multiple named connections. Choose **Add another connection** for file sources or **Save another login** for websites, or add the same provider again from the catalogue. Give each entry a distinct name. Each has its own settings and removal action. The general provider page lists saved instances under **Your connections**, or **Your saved logins** for websites; an individual entry page shows only that entry. Connected cloud drives also offer **Add folder view** to create named locations within the existing account. Native account services retain the account choices supported by that service; a folder view does not create a second sign-in.
 
@@ -31,7 +31,7 @@ The existing catalogue includes **Communication → 邮箱账号** for IMAP/SMTP
 ### Sync one saved item or import group messages
 
 1. Open a matter's **Calendar** and open the saved deadline or hearing you want to send. Save any calendar edits before continuing.
-2. Choose **Sync this item** (**同步这一项**) and select **Feishu**, **DingTalk** or **WeCom**. If setup is needed, choose **Configure enterprise app**, complete the same form used under **Settings > Integrations > Communication > provider > Enterprise app**, then choose **Return to sync and refresh settings**. Saving configuration sends no calendar item.
+2. Choose **Sync this item** (**同步这一项**) and select **Feishu**, **DingTalk** or **WeCom**. If setup is needed, choose **Configure enterprise app**, complete the same form used under **App library > Integrations > Communication > provider > Enterprise app**, then choose **Return to sync and refresh settings**. Saving configuration sends no calendar item.
 3. Choose **Preview this item**. Lexorder reloads the settings and checks the original saved item version. If the item changed, close and reopen it in Calendar before continuing. The preview is restricted to that item; it cannot switch to another matter's item.
 4. Check the recipient, operator or calendar, date, time zone and destination domain. Choose **确认同步这一项** to send the selected operation, or **返回** to return without sending. The result appears beside the original calendar item. For an uncertain result, check the platform record before linking its ID or retrying.
 
@@ -41,7 +41,7 @@ For Feishu group messages, open **Files > Import materials > Connected apps** (*
 
 ### Official Chinese legal research MCP services
 
-1. Open **Settings > Integrations > Legal databases** and select **北大法宝 · 法规检索 MCP**, **北大法宝 · 案例检索 MCP**, **威科先行 · 综合法律 MCP**, **元典 · 法律法规 MCP** or **元典 · 案例文书 MCP**.
+1. Open **App library > Integrations > Legal databases** and select **北大法宝 · 法规检索 MCP**, **北大法宝 · 案例检索 MCP**, **威科先行 · 综合法律 MCP**, **元典 · 法律法规 MCP** or **元典 · 案例文书 MCP**.
 2. Choose **Connect**. PKULaw and YuanDian require the provider's MCP access token or API key. Enter it in **API token**. Wolters Kluwer uses its official OAuth sign-in through the existing MCP connection flow.
 3. Check the resulting connection status before asking the assistant to use the service. If connection fails, the setup dialog remains open for correction or cancellation. Use **Open setup guide** for the provider's current credential and entitlement requirements.
 
@@ -69,7 +69,7 @@ Quark Netdisk has no public developer platform, so Lexorder does not connect to 
 
 The GitHub connector gives the assistant access to repositories, issues, and pull requests through GitHub's official MCP server. Sign in using your GitHub account. GitHub requests the `repo` scope, which grants read and write access to public and private repositories within your account's access. [GitHub OAuth scopes](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)
 
-1. Open **Settings > Integrations**, search for **GitHub**, select it, and choose **Connect**.
+1. Open **App library > Integrations**, search for **GitHub**, select it, and choose **Connect**.
 2. Choose **Copy code and open GitHub**. Paste the one-time code on GitHub and review and approve the registered application shown by GitHub. Its OAuth client name can remain **LegalWork**; verify that registered identity instead of expecting it to be renamed by Lexorder.
 3. Return to Lexorder and select **Done** after it confirms the connection. Find **GitHub** under **Installed** or in the chat tool picker's **Integrations** group.
 
@@ -79,7 +79,7 @@ If the code expires, restart sign-in to get a new one. If your organization rest
 
 The built-in Austrian RIS integration searches Austria's official legal information system. It can search legislation and decisions, read legal texts and historical versions, check validity on a date, and inspect related publications and changes. It is based on [Matteo Bürgler’s RIS MCP server](https://github.com/mburgler/ris-mcp-worker).
 
-1. Open **Settings > Integrations > Legal databases** and select **Austrian RIS**.
+1. Open **App library > Integrations > Legal databases** and select **Austrian RIS**.
 2. Choose **Connect** or the **+** beside the entry to open its setup panel, then choose **Enable RIS**. No RIS account, API key or separate installation is required.
 3. Choose **Test connection** to check whether RIS is reachable. The server owner can enable, disable and test the integration. Organization policy can prevent activation.
 4. Ask a legal research question in chat, naming the law or decision and the relevant date. For example: “Use Austrian RIS to read § 1295 ABGB in the version in force on 1 January 2025 and link the original source.” To select it explicitly, open the chat's tool picker, choose **Integrations**, then **Austrian RIS**. The entry appears when RIS is enabled and allowed on the server used by that chat. Selecting it adds a chip to your message; it does not install a separate MCP connection. If the entry is missing, check RIS activation in Settings and whether your organization permits it.
@@ -101,7 +101,7 @@ Results include original RIS source links, retrieval times and version informati
 
 The **Save logins for the in-app browser** welcome screen lets you save your own accounts for the remaining legal research websites, including juris, Lexis and Westlaw. Use these logins to stay signed in in the in-app browser. The Saved browser login entries are shortcuts for your saved browser logins. Country suggestions cover the EU, UK and US. They are a starting list, not a guarantee that your subscription covers a particular matter or jurisdiction.
 
-1. Open **Settings > Integrations > Legal databases**. Search for your provider, including **juris**, **Libra**, **Lexis** or **Westlaw**.
+1. Open **App library > Integrations > Legal databases**. Search for your provider, including **juris**, **Libra**, **Lexis** or **Westlaw**.
 2. Select the website and choose **Save login**. Give the login a name, enter your username and password, then choose **Save login**. If the provider has no preset sign-in address, enter its current sign-in website.
 3. For any other website, choose **Add > Saved browser login** and enter its website and sign-in URL as well as your account details. Give each login a name so you can distinguish multiple accounts.
 4. Find the saved login under **Installed**. Open it and choose **Manage** to rename it, change credentials or add websites. Leave the password blank to keep the saved password. **Save another login** saves a separate named account. The website detail page lists these under **Your saved logins**. Removing a saved login also removes all website destinations linked to that login.
@@ -117,7 +117,7 @@ Website logins use Lexorder's existing encrypted vault. Onboarding, the chat sig
 
 ### Add URLs to an existing login
 
-1. Open **Settings > Integrations > Installed**, select the saved login and choose **Manage**. Alternatively, open **Settings > Secrets > Browser passwords** and choose **Edit password** for the login.
+1. Open **App library > Integrations > Installed**, select the saved login and choose **Manage**. Alternatively, open **Settings > Secrets > Browser passwords** and choose **Edit password** for the login.
 2. Under **Websites to open**, choose **Add URL** and enter the stable website address you want the browser to open. Use the product's entry page, rather than a temporary sign-in redirect containing session parameters.
 3. Choose **Save URL**. The URL change saves immediately, and you do not need to enter the password again. Use **Add URL** again for another address.
 
@@ -153,7 +153,7 @@ Upgrading the engine carries over completed MCP connector sign-ins, including th
 
 For Gmail and Outlook setup, connection methods, write permissions and troubleshooting, read [Email setup](email.md). The native catalog also includes Google Calendar, Outlook Calendar, Google Drive, OneDrive and SharePoint. Each connector has its own supported operations and write-access setting. Outlook Email and Calendar share an account but activate separately.
 
-For a new Microsoft connection, open **Settings > Integrations**, use **Communication** for email and calendars or **Files & storage** for drives, select **Outlook Email**, **Outlook Calendar**, **OneDrive**, **OneDrive Personal** or **SharePoint**, then select its **Connect** button and complete Microsoft sign-in. The existing registered Microsoft client supplies the app configuration; its consent-screen name may still be LegalWork. An Eigenwelt account, Nango and a client secret are not required. Keep **Allow write access** off for a read-only connection. For SharePoint, choose the document library when prompted. A work or school administrator may need to approve access. Saved custom app settings and older managed connections retain their existing method; [Email setup](email.md) explains how to switch.
+For a new Microsoft connection, open **App library > Integrations**, use **Communication** for email and calendars or **Files & storage** for drives, select **Outlook Email**, **Outlook Calendar**, **OneDrive**, **OneDrive Personal** or **SharePoint**, then select its **Connect** button and complete Microsoft sign-in. The existing registered Microsoft client supplies the app configuration; its consent-screen name may still be LegalWork. An Eigenwelt account, Nango and a client secret are not required. Keep **Allow write access** off for a read-only connection. For SharePoint, choose the document library when prompted. A work or school administrator may need to approve access. Saved custom app settings and older managed connections retain their existing method; [Email setup](email.md) explains how to switch.
 
 Connecting a calendar service lets the assistant use that service's available tools. It does not automatically import those events into Lexorder's project Calendar. Connecting a drive does not establish mail access. Check the individual connector's status and granted permissions.
 

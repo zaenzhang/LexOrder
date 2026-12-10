@@ -2,8 +2,9 @@ import { LEXORDER_SPEECH_SNAPSHOTS } from "./audio/lexorder-models.mjs";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
-import { pathToFileURL } from "node:url";
-import { locateEmbeddedServerPath, resolveLegalworkServerConfigPath } from "./runtime.mjs";
+// The server runs in its own process: read the model source here instead of importing the server bundle.
+import { lexorderModelFetch } from "./lexorder-model-source.mjs";
+import { resolveLegalworkServerConfigPath } from "./runtime.mjs";
 
 // Hugging Face Model Hub metadata for the exact Sherpa snapshots. LFS provides
 // the ONNX SHA-256 values; token files were hashed from their Git blob bytes.
@@ -88,7 +89,6 @@ export async function fetchLexorderSpeechAsset(url, init) {
   if (init.method === "HEAD") {
     return new Response(null, { headers: { "Content-Length": String(asset.bytes) } });
   }
-  const { lexorderModelFetch } = await import(pathToFileURL(locateEmbeddedServerPath()).href);
   const response = await lexorderModelFetch({ configPath: resolveLegalworkServerConfigPath() })(asset.url, init);
   if (!response.ok || !response.body) return response;
   const digest = createHash("sha256");

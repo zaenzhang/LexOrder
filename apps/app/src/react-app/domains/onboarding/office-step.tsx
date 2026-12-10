@@ -26,6 +26,7 @@ import {
   StepDots,
   onboardingDemoActive,
 } from "./onboarding-cover";
+import type { OnboardingProgress } from "./onboarding-steps";
 
 type OfficeApp = { id: OfficeAddinAppId; label: string; enabled: boolean; installed: boolean };
 
@@ -47,6 +48,7 @@ export function OfficeStep(props: {
   variant?: "standard" | "lexorder";
   preferredEditor?: PreferredOfficeEditor;
   onCancel?: () => void;
+  progress?: OnboardingProgress;
   /** Absent on the first in-session step — the welcome screen is gone by then. */
   onBack?: () => void;
   /** False when the user navigated back here: show the rows (all installed)
@@ -163,7 +165,7 @@ export function OfficeStep(props: {
     >
       <div className="flex w-full max-w-md flex-col gap-8">
         <div>
-          <StepDots step={lexorder ? 3 : 2} total={lexorder ? 3 : 7} />
+          {props.progress ? <StepDots step={props.progress.step} total={props.progress.total} /> : null}
           <h1 className="text-[32px] font-medium leading-[1.15] tracking-[-0.04em] text-foreground">
             {lexorder ? setupText("office") : t("onboarding_office.title")}
           </h1>

@@ -1218,4 +1218,71 @@ const de: Record<keyof typeof en, string> = {
   "projects.more_settings": "Weitere Einstellungen",
 };
 
-export const LEXORDER_TRANSLATION_OVERRIDES: Record<Language, Readonly<Record<string, string>>> = { en, zh, de };
+/**
+ * Strings upstream LegalWork added (December 2026 merge) that name LegalWork as the product.
+ * English and German only: zh.ts already translates the product name as 律迹, and the
+ * Chinese lookup falls back to the English override until its translation lands.
+ */
+const enProductName = {
+  "project_folders.access_unchecked": "Lexorder can't see who can open this folder. Make sure everyone you share the project with has access to it.",
+  "content_search.preparing_paused": "Paused while you work in Lexorder; continues in a moment.",
+  "recorder.import_paused": "Paused while you work in Lexorder; continues in a moment.",
+  "project_sync.network_folder_files_disabled": "Files on a network drive are not uploaded. Colleagues open them from the same drive, so Lexorder only shares where the folder is.",
+  "project_sync.cloud_folder_files_disabled": "Files in a cloud folder are not uploaded. Colleagues open them from their own sync app, such as Google Drive or OneDrive, so Lexorder only shares where the folder is.",
+  "storage.auth_drive": "No sign-in: Lexorder uses the drive as this computer has it.",
+  "storage.auth_s3": "Enter your access key ID and secret key. Leave them empty only if AWS access is already configured where Lexorder runs.",
+  "storage.auth_gcs": "Use a service account key, or leave blank if Google Cloud access is already configured where Lexorder runs.",
+  "office_addins.installing_hint": "If macOS asks for your password, enter it to finish. You can keep using Lexorder meanwhile.",
+  "office_addins.installing_hint_windows": "If Windows shows a security warning, confirm it to finish. You can keep using Lexorder meanwhile.",
+  "welcome.project_description": "A project keeps the documents, chats and tasks of one matter together. Lexorder opens in it.",
+  "welcome.start_failed": "Lexorder could not get ready. Please try again.",
+  "account.offline_description": "You’re still signed in. The third-party Eigenwelt service can’t be reached, so your plan and usage are the last known values. Lexorder reconnects automatically when you’re back online.",
+  "word_addin.not_running_title": "Lexorder is not running",
+  "word_addin.not_running_body": "Open Lexorder on this computer. The sidebar reconnects by itself as soon as Lexorder is running.",
+  "apps.store.from_legalwork": "By Lexorder",
+  "apps.builtin_title": "Lexorder",
+  "apps.builtin_description": "The apps Lexorder brings along, all in one place. Choose which of them sit in your sidebar.",
+  "apps.secrets.intro": "Keys this app uses to reach other services. Neither the app nor the assistant ever sees them: Lexorder adds a key only when the app sends a request, and only to the addresses you allow.",
+  "apps.secrets.request_unavailable": "Entering a key needs trusted access to this device's Lexorder vault.",
+  "apps.frame.load_failed_body": "Lexorder could not load it right now.",
+  "apps.bridge.unavailable": "Lexorder cannot reach this data right now. Try again in a moment.",
+  "composer.dictation_microphone_denied": "Lexorder may not use the microphone. Allow it in System Settings under Privacy & Security > Microphone, then try again.",
+  "engine.reconnect_failed": "The AI engine stopped several times. Restart Lexorder to continue.",
+  "server_stopped.title": "Lexorder has to be restarted",
+  "server_stopped.body": "Lexorder's local service stopped and could not be restarted. Restart Lexorder to continue working.",
+};
+
+const deProductName: Record<keyof typeof enProductName, string> = {
+  "project_folders.access_unchecked": "Lexorder kann nicht sehen, wer diesen Ordner öffnen kann. Stellen Sie sicher, dass alle, mit denen Sie das Projekt teilen, Zugriff darauf haben.",
+  "content_search.preparing_paused": "Pausiert, während Sie in Lexorder arbeiten; geht gleich weiter.",
+  "recorder.import_paused": "Pausiert, während Sie in Lexorder arbeiten; geht gleich weiter.",
+  "project_sync.network_folder_files_disabled": "Dateien auf einem Netzlaufwerk werden nicht hochgeladen. Ihre Kollegen öffnen sie vom selben Laufwerk, daher teilt Lexorder nur, wo der Ordner liegt.",
+  "project_sync.cloud_folder_files_disabled": "Dateien in einem Cloud-Ordner werden nicht hochgeladen. Ihre Kollegen öffnen sie über ihre eigene Sync-App, etwa Google Drive oder OneDrive, daher teilt Lexorder nur, wo der Ordner liegt.",
+  "storage.auth_drive": "Keine Anmeldung: Lexorder nutzt das Laufwerk so, wie dieser Computer es hat.",
+  "storage.auth_s3": "Geben Sie Ihre Zugriffsschlüssel-ID und den geheimen Schlüssel ein. Lassen Sie die Felder nur leer, wenn der AWS-Zugriff dort bereits eingerichtet ist, wo Lexorder läuft.",
+  "storage.auth_gcs": "Verwenden Sie einen Dienstkontoschlüssel. Lassen Sie das Feld leer, wenn der Google-Cloud-Zugriff dort bereits eingerichtet ist, wo Lexorder läuft.",
+  "office_addins.installing_hint": "Wenn macOS nach Ihrem Passwort fragt, geben Sie es ein, um die Installation abzuschließen. Sie können Lexorder währenddessen weiter verwenden.",
+  "office_addins.installing_hint_windows": "Wenn Windows eine Sicherheitswarnung anzeigt, bestätigen Sie sie, um die Installation abzuschließen. Sie können Lexorder währenddessen weiter verwenden.",
+  "welcome.project_description": "Ein Projekt bündelt die Dokumente, Chats und Aufgaben einer Akte. Lexorder öffnet sich darin.",
+  "welcome.start_failed": "Lexorder konnte nicht vorbereitet werden. Bitte versuchen Sie es erneut.",
+  "account.offline_description": "Sie bleiben angemeldet. Der Drittanbieterdienst Eigenwelt ist nicht erreichbar, daher sehen Sie den zuletzt bekannten Tarif und Verbrauch. Lexorder verbindet sich automatisch wieder, sobald Sie online sind.",
+  "word_addin.not_running_title": "Lexorder läuft nicht",
+  "word_addin.not_running_body": "Öffnen Sie Lexorder auf diesem Computer. Die Seitenleiste verbindet sich automatisch wieder, sobald Lexorder läuft.",
+  "apps.store.from_legalwork": "Von Lexorder",
+  "apps.builtin_title": "Von Lexorder",
+  "apps.builtin_description": "Die Apps, die Lexorder mitbringt, alle an einem Ort. Wählen Sie, welche davon in Ihrer Seitenleiste stehen.",
+  "apps.secrets.intro": "Schlüssel, mit denen diese App andere Dienste erreicht. Weder die App noch der Assistent sieht sie je: Lexorder setzt einen Schlüssel erst ein, wenn die App eine Anfrage sendet, und nur an die Adressen, die Sie erlauben.",
+  "apps.secrets.request_unavailable": "Einen Schlüssel einzugeben erfordert vertrauenswürdigen Zugriff auf den Lexorder-Tresor dieses Geräts.",
+  "apps.frame.load_failed_body": "Lexorder konnte sie gerade nicht laden.",
+  "apps.bridge.unavailable": "Lexorder erreicht diese Daten gerade nicht. Versuchen Sie es gleich noch einmal.",
+  "composer.dictation_microphone_denied": "Lexorder darf das Mikrofon nicht verwenden. Erlauben Sie es in den Systemeinstellungen unter Datenschutz & Sicherheit > Mikrofon und versuchen Sie es erneut.",
+  "engine.reconnect_failed": "Die KI-Engine wurde mehrmals beendet. Starten Sie Lexorder neu, um fortzufahren.",
+  "server_stopped.title": "Lexorder muss neu gestartet werden",
+  "server_stopped.body": "Der lokale Dienst von Lexorder wurde beendet und konnte nicht neu gestartet werden. Starten Sie Lexorder neu, um weiterzuarbeiten.",
+};
+
+export const LEXORDER_TRANSLATION_OVERRIDES: Record<Language, Readonly<Record<string, string>>> = {
+  en: { ...en, ...enProductName },
+  zh,
+  de: { ...de, ...deProductName },
+};

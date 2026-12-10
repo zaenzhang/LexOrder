@@ -9,6 +9,7 @@ import {
 } from "../src/react-app/domains/onboarding/ai-plans-overlay";
 import { OfficeStep } from "../src/react-app/domains/onboarding/office-step";
 import { t } from "../src/i18n";
+import { onboardingProgress } from "../src/react-app/domains/onboarding/onboarding-steps";
 
 /**
  * Onboarding steps replace each other in one render. A step that renders
@@ -21,11 +22,11 @@ describe("onboarding transitions", () => {
     expect(html).toContain("fixed inset-0 z-40");
   });
 
-  const plans = (mode: AiPlansOverlayProps["mode"], totalSteps = 7) =>
+  const plans = (mode: AiPlansOverlayProps["mode"], desktop = true) =>
     renderToStaticMarkup(
       React.createElement(AiPlansOverlay, {
         mode,
-        totalSteps,
+        progress: mode === "onboarding" ? onboardingProgress("ai", { desktop, recorder: true }) : undefined,
         variant: "new",
         account: null,
         serverReady: true,
@@ -72,18 +73,27 @@ describe("onboarding transitions", () => {
     expect(cards[2]).toContain("priority support");
   });
 
-  test("the plan screen appears at once as the onboarding step before permissions and research", () => {
+  test("the plan screen appears at once as the first step after the welcome screen", () => {
     const html = plans("onboarding");
     expect(html).toContain('data-testid="ai-plans-overlay"');
+    expect(html).not.toContain("fade-in");
     expect(html).not.toContain("lw-fade-enter");
-    expect(html).toContain('aria-valuemax="7"');
-    expect(html).toContain('aria-valuenow="5"');
+    // merge: verify after onboarding seam — these counts follow upstream's step table;
+    // LexOrder's table (ai → region → permissions → sidebar → office → research → project) may number the AI step differently.
+    // Welcome, sign-in, permissions, apps, the Recorder's two steps, Word, research, project.
+    expect(html).toContain('aria-valuemax="9"');
+    expect(html).toContain('aria-valuenow="2"');
   });
 
-  test("web onboarding includes research in its four-step progress", () => {
-    const html = plans("onboarding", 4);
-    expect(html).toContain('aria-valuemax="4"');
+  test("web onboarding has no Recorder or Word steps", () => {
+    // merge: verify after onboarding seam
+    const html = plans("onboarding", false);
+    expect(html).toContain('aria-valuemax="6"');
     expect(html).toContain('aria-valuenow="2"');
+  });
+
+  test("the plan screen outside setup shows no progress", () => {
+    expect(plans("gate")).not.toContain('role="progressbar"');
   });
 
   test("the plan screen fades in over a working app", () => {

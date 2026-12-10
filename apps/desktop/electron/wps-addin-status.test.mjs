@@ -110,3 +110,21 @@ test("the complete WPS bundle and running service expose a page without claiming
     assert.equal(status.documentConnection, "unverified");
   });
 });
+
+test("files the packaged build keeps only in app-dist (app-dist-shared.json) still count as deployed", async () => {
+  await withDirectory(async directory => {
+    const pane = path.join(directory, "word-addin-dist"), app = path.join(directory, "app-dist");
+    await writeBundle(pane);
+    const moved = ["wps/main.js", "wps/assets/shared.js"];
+    for (const file of moved) {
+      await mkdir(path.dirname(path.join(app, file)), { recursive: true });
+      await writeFile(path.join(app, file), files.get(file.slice("wps/".length)));
+      await rm(path.join(pane, file));
+    }
+    assert.equal(readWpsAddinStatus(pane, running).paneBundlePresent, false);
+    await writeFile(path.join(pane, "app-dist-shared.json"), JSON.stringify({ version: 1, files: moved }));
+    assert.equal(readWpsAddinStatus(pane, running).paneBundlePresent, true);
+    await rm(path.join(app, "wps", "assets", "shared.js"));
+    assert.equal(readWpsAddinStatus(pane, running).paneBundlePresent, false);
+  });
+});

@@ -25,6 +25,8 @@ export function assistantRouteRequiresSubscription(method: string, path: string)
   if (!lexorderFlags.subscription) return false;
   if (path !== "/assistant" && !path.startsWith("/assistant/")) return false;
   if (method === "GET" && ["/assistant", "/assistant/history", "/assistant/settings", "/assistant/settings/context", "/assistant/activity"].includes(path)) return false;
+  // Setup creates the Assistant's project without starting work.
+  if (method === "POST" && path === "/assistant/workspace") return false;
   // The handler checks the action, allowing stop/cancel/list without starting work.
   return path !== "/assistant/session-control";
 }

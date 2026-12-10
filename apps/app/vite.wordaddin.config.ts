@@ -6,6 +6,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { lexorderHtmlBranding } from "./scripts/lexorder-html-branding";
 import { openuiLicenseNotices } from "./scripts/openui-license-notices";
+import { appRuntimePlugin } from "./scripts/app-runtime-plugin";
 
 /**
  * Build config for the Word add-in task pane bundle.
@@ -41,6 +42,7 @@ export default defineConfig({
   plugins: [
     lexorderHtmlBranding(),
     openuiLicenseNotices(),
+    appRuntimePlugin(),
     tailwindcss(),
     react({
       babel: {

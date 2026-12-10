@@ -12,6 +12,13 @@ import { isMissingFile, projectLexorderPath } from "./json-store.js";
 const PREFIX = ".legalwork/";
 const MAX_METADATA_FILES = 50_000;
 
+/**
+ * Whether a project goes to the firm's team platform by itself: upstream records every new (layout 2)
+ * project there from the start, and every local one on sign-in, private to its owner. Lexorder keeps a
+ * project on this computer until its owner shares it from the project's sharing settings.
+ */
+export const LEXORDER_RECORD_PROJECTS_AT_FIRM = false;
+
 function metadataPath(path: string): boolean {
   return safeRemotePath(path) && (path.startsWith("lexorder/") || path === "legal-context.json"
     || /^legal-context \([^/]+\)\.json$/.test(path));
@@ -116,7 +123,9 @@ export async function pendingLexorderChanges(stateRoot: string, base: FileBaseSt
   return pending;
 }
 
-function metadataStorage(remote: StorageAdapter, stateRoot: string): StorageAdapter {
+type SyncRemote = FileSyncOptions["remote"];
+
+function metadataStorage(remote: SyncRemote, stateRoot: string): SyncRemote {
   const pathAtFirm = (path: string) => {
     if (!metadataPath(path)) throw new ApiError(400, "lexorder_sync_path", "案件同步文件路径无效。");
     return PREFIX + path;
@@ -131,25 +140,18 @@ function metadataStorage(remote: StorageAdapter, stateRoot: string): StorageAdap
     if (!metadataFolder(path)) throw new ApiError(400, "lexorder_sync_path", "案件同步文件夹路径无效。");
     return PREFIX + path;
   };
-  const relativePage = (page: Awaited<ReturnType<StorageAdapter["list"]>>, folders = false) => ({
+  const relativePage = (page: Awaited<ReturnType<StorageAdapter["list"]>>) => ({
     ...page,
-    entries: page.entries.filter(item => item.kind === "file" ? lexorderSyncPath(item.path)
-      : folders && item.path.startsWith(PREFIX) && metadataFolder(item.path.slice(PREFIX.length)))
+    entries: page.entries.filter(item => item.kind === "file" && lexorderSyncPath(item.path))
       .map(item => ({ ...item, path: item.path.slice(PREFIX.length) })),
   });
   const listFiles = remote.listFiles;
   return {
-    // Browsing keeps lexorder/ folders. Reconciliation, like the native
-    // engine, still requires a provider's versioned flat listFiles listing.
-    list: async (path, cursor) => relativePage(await remote.list(folderAtFirm(path), cursor), true),
+    // Reconciliation, like the native engine, requires a provider's versioned flat listFiles listing.
     ...(listFiles ? { listFiles: async (path: string, cursor?: string, signal?: AbortSignal) =>
       relativePage(await listFiles.call(remote, folderAtFirm(path), cursor, signal)) } : {}),
-    stat: async path => remote.stat(await checkedPath(path)),
-    read: async path => remote.read(await checkedPath(path)),
     download: async (path, destination) => remote.download(await checkedPath(path), destination),
-    write: async (path, data, contentType, condition) => remote.write(await checkedPath(path), data, contentType, condition),
     upload: async (path, source, contentType, condition) => remote.upload(await checkedPath(path), source, contentType, condition),
-    mkdir: async () => { /* Object-store folders are implied by metadata files. */ },
     ...(remote.deleteFile ? { deleteFile: async (path: string, condition?: Parameters<NonNullable<StorageAdapter["deleteFile"]>>[1]) => {
       const full = await checkedPath(path);
       await remote.deleteFile?.(full, condition);
@@ -171,10 +173,24 @@ function addResults(documents: FileSyncResult, metadata: FileSyncResult): FileSy
     heldDeletions: documents.heldDeletions + metadata.heldDeletions,
     stale: documents.stale || metadata.stale,
     pending: documents.pending + metadata.pending,
+    waiting: documents.waiting || metadata.waiting,
   };
 }
 
-export type LexorderFileSyncOptions = FileSyncOptions & { metadata: boolean };
+/**
+ * What the case records here are now, by name, size and time (no content read): a round that sees the
+ * same as the last quiet one has nothing of them to send.
+ */
+export async function lexorderMetadataFingerprint(stateRoot: string): Promise<string> {
+  const local = await localMetadata(stateRoot);
+  return JSON.stringify([...local.values()].map(file => [file.path, file.size, file.mtimeMs]).sort());
+}
+
+export type LexorderFileSyncOptions = FileSyncOptions & {
+  metadata: boolean;
+  /** Where the case records go at the firm (its file storage) when `remote` is not that, as for a layout 2 project's items. */
+  metadataRemote?: SyncRemote;
+};
 
 /**
  * One native document pass plus one metadata pass, with the same store, remote,
@@ -184,13 +200,15 @@ export type LexorderFileSyncOptions = FileSyncOptions & { metadata: boolean };
  * described in INTEGRATION-P11MJ.md together with this entry point.
  */
 export async function syncLexorderProjectFiles(options: LexorderFileSyncOptions): Promise<FileSyncResult> {
+  const { metadata: withMetadata, metadataRemote, ...documentOptions } = options;
+  const firm = metadataRemote ?? options.remote;
   const stateRoot = options.stateRoot || options.root;
   await projectLexorderPath(stateRoot);
-  if (options.metadata && options.reconcile && !options.remote.listFiles) {
+  if (withMetadata && options.reconcile && !firm.listFiles) {
     throw new ApiError(400, "storage_listing_unsupported", "律所同步存储未提供带版本的完整文件列表，无法核对案件记录。");
   }
-  const documents = await syncProjectFiles({ ...options, base: documentFileBase(options.base) });
-  if (!options.metadata) {
+  const documents = await syncProjectFiles({ ...documentOptions, base: documentFileBase(options.base) });
+  if (!withMetadata) {
     for (const [key, entry] of options.base.entries()) if (lexorderSyncPath(entry.path)) options.base.drop(key);
     return documents;
   }
@@ -200,11 +218,11 @@ export async function syncLexorderProjectFiles(options: LexorderFileSyncOptions)
   const local = await localMetadata(stateRoot);
   const paths = new Set([...local.values()].map(item => item.path));
   for (const entry of options.base.entries().values()) if (lexorderSyncPath(entry.path)) paths.add(entry.path);
-  if (options.reconcile && options.remote.listFiles) {
+  if (options.reconcile && firm.listFiles) {
     let cursor: string | undefined;
     const cursors = new Set<string>();
     do {
-      const page = await options.remote.listFiles(".legalwork", cursor, options.signal);
+      const page = await firm.listFiles(".legalwork", cursor, options.signal);
       for (const entry of page.entries) if (entry.kind === "file" && lexorderSyncPath(entry.path)) paths.add(entry.path);
       cursor = page.nextCursor;
       if (cursor && cursors.has(cursor)) throw new ApiError(502, "lexorder_sync_listing", "律所同步返回了重复的文件分页，请稍后重试。");
@@ -222,11 +240,19 @@ export async function syncLexorderProjectFiles(options: LexorderFileSyncOptions)
     // A linked component introduced while waiting for a writer is rejected too.
     const current = await localMetadata(stateRoot);
     const result = await syncProjectFiles({
-      ...options,
+      // Only what applies to the records: the document pass's batch protocol, change tracking, hashes,
+      // write notices and shallow walk belong to its own folder.
+      signal: options.signal,
+      reconcile: options.reconcile,
+      allowDeletions: options.allowDeletions,
+      label: options.label,
+      maxFileBytes: options.maxFileBytes,
+      settleMs: options.settleMs,
+      now: options.now,
       enabled: true,
       root,
       stateRoot: syncStateRoot,
-      remote: metadataStorage(options.remote, stateRoot),
+      remote: metadataStorage(firm, stateRoot),
       base: metadataFileBase(options.base),
       // Files first created while waiting have no held file lock. They wait for
       // the next round instead of racing their initial domain write.

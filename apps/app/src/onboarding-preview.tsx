@@ -13,10 +13,12 @@ import { legalResearchProviders } from "@legalwork/types/legal-research";
 import { ResearchDatabasesStep } from "@/react-app/domains/onboarding/research-databases";
 import { setLocale, t } from "@/i18n";
 import { EigenweltSignInTimeoutError } from "@/app/lib/eigenwelt-sign-in";
-import { WelcomePage, type ProjectCreatePhase } from "@/react-app/domains/onboarding/welcome-page";
-import { OfficeStep } from "@/react-app/domains/onboarding/office-step";
+import { ProjectStep, type ProjectCreatePhase } from "@/react-app/domains/onboarding/welcome-page";
+import { isOnboardingStage, nextOnboardingStage, onboardingProgress, previousOnboardingStage, type OnboardingStage } from "@/react-app/domains/onboarding/onboarding-steps";
 import { AudioStep } from "@/react-app/domains/onboarding/audio-step";
 import { PermissionsStep } from "@/react-app/domains/onboarding/permissions-step";
+import { SidebarSetupModal, SidebarStep } from "@/react-app/domains/onboarding/sidebar-step";
+import { ShellConfigProvider } from "@/react-app/shell/shell-config";
 import { AiPlansOverlay } from "@/react-app/domains/onboarding/ai-plans-overlay";
 import { SyncProviderSetup } from "@/react-app/domains/connections/provider-auth/sync-provider-setup";
 import ProviderAuthModal from "@/react-app/domains/connections/provider-auth/provider-auth-modal";
@@ -24,7 +26,6 @@ import { usageLimitFixture } from "@/react-app/design-system/usage-limit-fixture
 import type { EigenweltPlanId } from "@/app/lib/eigenwelt-plans";
 import { LexorderSetup, LexorderWelcome } from "@/lexorder/onboarding/setup-steps";
 import { PersonalLegalPreferenceUpdateSchema, PersonalLegalPreferenceViewSchema } from "@legalwork/types/lexorder-personal-preferences";
-import type { OnboardingStage } from "@/react-app/kernel/local-provider";
 import type { PreferredOfficeEditor } from "@/lexorder/onboarding/copy";
 import { Button } from "@/components/ui/button";
 import { OnboardingCover } from "@/react-app/domains/onboarding/onboarding-cover";
@@ -82,10 +83,20 @@ const permissionsClient: LegalworkServerClient = {
   },
 };
 
-/** Real Lexorder steps and provider dialog; only their server/device adapters are simulated. */
-function LexorderOnboardingPreview() {
-  const [stage, setStage] = useState<OnboardingStage>(params.get("step") === "region" ? "region" : params.get("step") === "office" ? "office" : "ai");
-  const [welcome, setWelcome] = useState(!params.has("step"));
+/**
+ * The real onboarding steps in Lexorder's order (onboarding-steps.ts) and the
+ * real provider dialog; only their server and device adapters are simulated.
+ */
+function OnboardingPreview() {
+  const signInAttempt = useRef(0);
+  const [analytics, setAnalytics] = useState(true);
+  const [phase, setPhase] = useState<ProjectCreatePhase | null>(null);
+  const [step, setStep] = useState<"welcome" | OnboardingStage | "done">(() => {
+    const requested = params.get("step");
+    return requested === "welcome" || isOnboardingStage(requested) ? requested : "welcome";
+  });
+  const [recorder, setRecorder] = useState(!params.has("no-recorder"));
+  const [researchCountry, setResearchCountry] = useState(params.get("country") ?? "");
   const [editor, setEditor] = useState<PreferredOfficeEditor>(null);
   const [provider, setProvider] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
@@ -101,47 +112,52 @@ function LexorderOnboardingPreview() {
     }
     return structuredClone(state.current);
   } }).current;
-  return <>
-    <p className="fixed right-3 top-3 z-[60] max-w-[calc(100vw-1.5rem)] rounded-lg border border-border bg-background/95 px-3 py-1 text-[10px] text-muted-foreground">合成预览 · 常用地区：{t("lexorder.jurisdiction." + view.forum)} · 演练案：中国内地</p>
-    {welcome ? <LexorderWelcome ready busy={false} mode="first" error={null} onRetry={() => {}} onOwnMatter={() => toast.info("合成预览，不创建真实案件")} onStart={() => setWelcome(false)} />
-      : stage === "permissions" ? <PermissionsStep showProgress={false} legalworkClient={permissionsClient} runtimeWorkspaceId="preview" onConfigUpdated={() => {}} onBack={() => setStage("office")} onDone={() => setStage("done")} />
-      : stage === "done" ? <OnboardingCover><h1 className="text-2xl">已进入合成演练案件</h1><p className="my-4 text-sm text-muted-foreground">这是组件验收；未创建案件、连接供应商或改变本机设置。</p><Button onClick={() => { setWelcome(true); setStage("ai"); }}>重开首次设置</Button></OnboardingCover>
-      : <LexorderSetup stage={stage} client={client} editor={editor} ready={!params.has("engine-unavailable")} connected={connected}
-        onConnect={id => setProvider(id ?? "other")} onStage={setStage} onCancel={params.has("review") ? () => setStage("done") : undefined}
-        onOfficeDone={choice => { setEditor(choice); setStage("permissions"); }} />}
-    {provider && <ProviderAuthModal open allowChatGptSubscription={false} loading={false} submitting={false} error={null}
-      preferredProviderId={provider === "other" ? undefined : provider} workerType="local" providers={[]} connectedProviderIds={[]} authMethods={{}}
-      onSelect={async () => { throw new Error("No external authorization in this preview"); }}
-      onSubmitApiKey={async () => { setConnected(true); setProvider(null); }}
-      onSubmitCustomProvider={async () => { setConnected(true); setProvider(null); }}
-      onFetchCustomModels={async () => ["synthetic-model"]}
-      onSubmitOAuth={async () => ({ connected: false })} onClose={() => setProvider(null)} />}
-    <Toaster />
-  </>;
-}
-
-function OnboardingPreview() {
-  const signInAttempt = useRef(0);
-  const [analytics, setAnalytics] = useState(true);
-  const [phase, setPhase] = useState<ProjectCreatePhase | null>(null);
-  const [step, setStep] = useState(params.get("step") ?? "welcome");
-  const [researchCountry, setResearchCountry] = useState(params.get("country") ?? "");
+  // The welcome screen opens the practice matter, so setup makes no first project at the end; "Use your own matter" shows that form.
+  const flow = { desktop: !params.has("web"), recorder, project: false };
+  const progress = (stage: "welcome" | OnboardingStage) => onboardingProgress(stage, flow);
+  const next = (from: OnboardingStage, options = flow) => setStep(nextOnboardingStage(from, options));
+  const back = (from: OnboardingStage) => {
+    const stage = previousOnboardingStage(from, flow);
+    return stage ? () => setStep(stage) : undefined;
+  };
   const previewAction = () => toast.info("Preview only", { description: "Account and device settings are unchanged." });
   return (
     <>
-      <div className="fixed right-6 top-5 z-50 rounded-full border border-border bg-background/90 px-3 py-1 text-[10px] text-muted-foreground">Preview · Simulated setup</div>
-      {lexorderFlags.subscription && step === "ai" && params.has("sync-flow") ? <SyncFlowPreview />
-      : step === "research" ? <ResearchDatabasesStep client={permissionsClient} workspaceId="preview" totalSteps={params.has("web") ? 4 : 7} initialCountry={researchCountry} onCountryChange={setResearchCountry} onBack={() => setStep("permissions")} onDone={previewAction} />
-      : step === "office" ? <OfficeStep onBack={() => setStep("welcome")} onDone={() => setStep("audio")} />
-      : step === "audio" || step === "dictation" ? <AudioStep feature={step === "audio" ? "meetings" : "dictation"} legalworkClient={null} workspaceId={null} onBack={() => setStep(step === "dictation" ? "audio" : "office")} onDone={() => setStep(step === "audio" ? "dictation" : lexorderFlags.subscription ? "ai" : "permissions")} />
-      : step === "permissions" ? <PermissionsStep totalSteps={params.has("web") ? 4 : 7} legalworkClient={permissionsClient} runtimeWorkspaceId="preview" onConfigUpdated={() => {}} onBack={params.has("web") ? undefined : () => setStep("dictation")} onDone={() => setStep("research")} />
+      <div className="fixed right-6 top-5 z-50 rounded-full border border-border bg-background/90 px-3 py-1 text-[10px] text-muted-foreground">Preview · Simulated setup · {t("lexorder.jurisdiction." + view.forum)}</div>
+      {params.has("existing") ? <ExistingMemberPreview />
+      : lexorderFlags.subscription && step === "ai" && params.has("sync-flow") ? <SyncFlowPreview />
+      : step === "research" ? <ResearchDatabasesStep client={permissionsClient} workspaceId="preview" progress={progress("research")} initialCountry={researchCountry} onCountryChange={setResearchCountry} onBack={back("research")} onDone={() => next("research")} />
+      : step === "sidebar" ? <SidebarStep client={permissionsClient} progress={progress("sidebar")} onBack={back("sidebar")} onDone={choice => {
+        const options = { ...flow, recorder: choice.navRecorder !== false };
+        setRecorder(options.recorder);
+        if (!options.recorder) toast.info("Preview: cloud dictation", { description: "Chat dictation would use your firm's cloud transcription." });
+        next("sidebar", options);
+      }} />
+      : step === "audio" || step === "dictation" ? <AudioStep feature={step === "audio" ? "meetings" : "dictation"} legalworkClient={null} workspaceId={null} progress={progress(step)} onBack={back(step) ?? (() => undefined)} onDone={() => next(step)} />
+      : step === "permissions" ? <PermissionsStep progress={progress("permissions")} legalworkClient={permissionsClient} runtimeWorkspaceId="preview" onConfigUpdated={() => {}} onBack={back("permissions")} onDone={() => next("permissions")} />
+      : step === "project" ? <ProjectStep
+        client={permissionsClient}
+        busy={phase !== null}
+        busyPhase={phase}
+        error={params.has("error") ? t("projects.create_folder_failed") : null}
+        onBack={() => setStep("welcome")}
+        onCreateProject={async (input) => {
+          setPhase("project");
+          await delay();
+          setPhase("engine");
+          await delay();
+          setPhase(null);
+          toast.success(`Preview: ${input.name}`, { description: "No project was created." });
+          setStep("ai");
+        }}
+      />
+      : step === "done" ? <OnboardingCover><h1 className="text-2xl">已进入合成演练案件</h1><p className="my-4 text-sm text-muted-foreground">这是组件验收；未创建案件、连接供应商或改变本机设置。</p><Button onClick={() => setStep("welcome")}>重开首次设置</Button></OnboardingCover>
       : lexorderFlags.subscription && step === "ai" ? <AiPlansOverlay
-        totalSteps={params.has("web") ? 4 : 7}
+        progress={progress("ai")}
         mode="onboarding"
         variant="new"
         account={null}
         serverReady
-        onBack={params.has("web") ? undefined : () => setStep("dictation")}
         onStartSignIn={async options => {
           if (!params.has("signin-timeout")) throw new Error("Sign-in is disabled in this preview.");
           const sessionId = `preview-timeout-${++signInAttempt.current}`;
@@ -152,33 +168,42 @@ function OnboardingPreview() {
           if (params.has("signin-timeout")) throw new EigenweltSignInTimeoutError(t("providers.eigenwelt_signin_timeout"));
           return { connected: false, cancelled: true };
         }}
-        onSignedIn={() => setStep("permissions")}
-        onBringOwnModel={() => setStep("permissions")}
+        onSignedIn={() => next("ai")}
+        onBringOwnModel={() => next("ai")}
         onOpenBilling={previewAction}
         onCheckModels={async () => false}
       />
-      : <WelcomePage
-        client={permissionsClient}
-        totalSteps={params.has("web") ? 4 : 7}
-        analyticsEnabled={analytics}
-        onAnalyticsChange={setAnalytics}
-        busy={phase !== null}
-        busyPhase={phase}
-        error={params.has("error") ? t("projects.create_folder_failed") : null}
-        onPickFolder={params.has("web") ? undefined : async () => "/Users/you/Documents/Contract review"}
-        onCreateProject={async (input) => {
-          setPhase("project");
-          await delay();
-          setPhase("engine");
-          await delay();
-          setPhase(null);
-          toast.success(`Preview: ${input.name}`, { description: "No project was created." });
-          setStep(params.has("web") ? lexorderFlags.subscription ? "ai" : "permissions" : "office");
-        }}
-      />}
+      : step === "ai" || step === "region" || step === "office" ? <LexorderSetup stage={step} client={client} editor={editor} ready={!params.has("engine-unavailable")} connected={connected}
+        progress={progress} onConnect={id => setProvider(id ?? "other")} onNext={from => next(from)} onBack={back}
+        onCancel={params.has("review") ? () => setStep("done") : undefined}
+        onOfficeDone={(_result, choice) => { setEditor(choice); next("office"); }} />
+      : <LexorderWelcome ready busy={false} mode="first" error={null} onRetry={() => {}} onOwnMatter={() => setStep("project")} onStart={() => setStep("ai")}
+        analytics={lexorderFlags.telemetry ? { enabled: analytics, onChange: setAnalytics } : undefined} />}
+      {provider && <ProviderAuthModal open allowChatGptSubscription={false} loading={false} submitting={false} error={null}
+        preferredProviderId={provider === "other" ? undefined : provider} workerType="local" providers={[]} connectedProviderIds={[]} authMethods={{}}
+        onSelect={async () => { throw new Error("No external authorization in this preview"); }}
+        onSubmitApiKey={async () => { setConnected(true); setProvider(null); }}
+        onSubmitCustomProvider={async () => { setConnected(true); setProvider(null); }}
+        onFetchCustomModels={async () => ["synthetic-model"]}
+        onSubmitOAuth={async () => ({ connected: false })} onClose={() => setProvider(null)} />}
       <Toaster />
     </>
   );
+}
+
+// The question a member who set LegalWork up before gets once after the update.
+function ExistingMemberPreview() {
+  const [open, setOpen] = useState(true);
+  return <>
+    <div className="p-12 text-sm text-muted-foreground">LegalWork, as an existing member sees it after the update.</div>
+    {!open && <button className="fixed bottom-6 right-6 rounded-full border bg-background px-4 py-2 text-sm" onClick={() => setOpen(true)}>Ask again</button>}
+    <SidebarSetupModal open={open} client={permissionsClient} onClose={choice => {
+      setOpen(false);
+      if (!choice) toast.info("Preview: kept as it was");
+      else if (choice.navRecorder === false) toast.info("Preview: cloud dictation", { description: "Chat dictation would use your firm's cloud transcription." });
+      else toast.success("Preview: apps saved");
+    }} />
+  </>;
 }
 
 // Explicit, local-only checkout/sign-in simulation. No account or payment API is called.
@@ -242,7 +267,8 @@ function SyncFlowPreview() {
     <p className="fixed bottom-4 left-4 text-xs text-muted-foreground">Preview OAuth starts: {oauthStarts}</p>
     {providerAuth && <ProviderAuthModal open loading={false} submitting={false} error={null}
       preferredProviderId={providerAuth.preferredProviderId} startOAuth={providerAuth.startOAuth}
-      workerType={params.get("worker") === "remote" ? "remote" : "local"}
+      workerType="local"
+      allowChatGptSubscription
       providers={[{ id: "openai", name: "OpenAI", env: [] }, { id: "anthropic", name: "Anthropic", env: [] }]}
       connectedProviderIds={[]}
       authMethods={{
@@ -267,4 +293,4 @@ function SyncFlowPreview() {
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Preview root element not found");
-createRoot(root).render(<StrictMode><QueryClientProvider client={queryClient}><TooltipProvider>{params.has("lexorder") ? <LexorderOnboardingPreview /> : <OnboardingPreview />}</TooltipProvider></QueryClientProvider></StrictMode>);
+createRoot(root).render(<StrictMode><QueryClientProvider client={queryClient}><ShellConfigProvider><TooltipProvider><OnboardingPreview /></TooltipProvider></ShellConfigProvider></QueryClientProvider></StrictMode>);

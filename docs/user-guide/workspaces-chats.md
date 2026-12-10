@@ -50,6 +50,8 @@ Ask “What is in this project?” or “Which files are here?” to get an answ
 
 The composer accepts a task, file attachments, `@` references and available slash commands. The model selector applies to the conversation. The assistant may ask a question or request permission while working; answer in the supplied controls. You can stop an active response and send a follow-up. Queued messages wait for the running work to reach the next opportunity to handle them. Stopping also cancels document requests that are still waiting to run. An edit already applied may finish saving; Stop does not undo that edit.
 
+After a reply, the current chat model can suggest a short follow-up in the empty message box. Press **Tab** to put the suggestion into your draft, then edit or send it. A suggestion can appear when you clear the draft, even if it arrived while you were typing. Sending a message or pressing **Esc** on a visible suggestion dismisses it.
+
 Questions appear above the composer with numbered choices. Click once to select a choice, or select several when multiple answers are allowed; selected answers have a highlighted border. Use the arrow keys to move through single-choice answers. If **Or type a custom answer** appears, you can enter your own response there. For a single question, double-click a choice, choose **Send** or press Enter in the response field to send your answer.
 
 When the assistant asks several questions together, Lexorder shows one at a time with a counter such as **1 / 3**. Use **Next** and **Back** to navigate; selections and typed answers stay available when you return to a step. Double-click a choice, or press Enter in the response field, to continue to the next question. On the final question, double-click or choose **Send** to send all answers together. Required answers and field constraints are checked before advancing. Longer questions scroll while the navigation stays visible.
@@ -82,7 +84,7 @@ If the reply cannot continue, for example because the automatic attempts ran out
 
 ### Steer with a queued message
 
-While a chat is working, normal sends stay in the editable queue above the composer. To have a pending message considered sooner, choose **Steer** beside it. The agent receives it at the next model step, without stopping the current task or cancelling its tools. If the task has just finished, the message becomes the next input instead.
+While a chat is working, pressing Enter or **Send** steers it: the agent receives your message at the next model step, without stopping the current task. To wait until the task finishes instead, press Cmd+Enter on a Mac or Ctrl+Enter on Windows (or hold that key while clicking **Send**). The message then stays in the editable queue above the composer. Slash commands and messages you edit in the queue always wait their turn. To have a queued message considered sooner, choose **Steer** beside it. The agent receives it at the next model step, without stopping the current task or cancelling its tools. If the task has just finished, the message becomes the next input instead.
 
 Steer keeps the active chat's model and agent, even if you selected different ones when saving that queued message. Its attachments, references and context are included. Other queued messages keep their order. You can Steer one message while the queue is paused; the rest remain paused.
 
@@ -118,7 +120,7 @@ After the agent finishes, background browser pages and their preview tiles stay 
 
 Reloading the Lexorder window keeps its browser pages and text you have entered open. Closing the app can still discard unsaved website changes; save those changes on the website before quitting.
 
-Connect cloud storage and other services through **Settings > Integrations**. Their account permissions apply separately from local folder permissions. A separately operated Lexorder server uses its own URL and access token and must remain reachable; its credentials and files belong to that server. Adding a remote agent as a workspace is no longer supported. Treat connection tokens as credentials.
+Connect cloud storage and other services through **App library > Integrations**. Their account permissions apply separately from local folder permissions. A separately operated Lexorder server uses its own URL and access token and must remain reachable; its credentials and files belong to that server. Adding a remote agent as a workspace is no longer supported. Treat connection tokens as credentials.
 
 ## Keyboard shortcuts
 

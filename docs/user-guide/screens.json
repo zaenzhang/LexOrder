@@ -149,6 +149,16 @@
       "source": "apps/app/src/react-app/domains/workspace/create-project-modal.tsx"
     },
     {
+      "id": "project-folder-picker",
+      "guide": "projects-sharing.md",
+      "source": "apps/app/src/react-app/domains/workspace/project-folder-picker.tsx"
+    },
+    {
+      "id": "copy-to-legal-storage",
+      "guide": "projects-sharing.md",
+      "source": "apps/app/src/react-app/domains/workspace/project-folder-connections.tsx"
+    },
+    {
       "id": "ris-integration",
       "guide": "integrations.md",
       "source": "apps/app/src/react-app/domains/settings/ris-config.tsx"
@@ -438,6 +448,16 @@
       "source": "apps/app/src/react-app/shell/app-root.tsx"
     },
     {
+      "path": "/apps",
+      "guide": "apps.md",
+      "source": "apps/app/src/react-app/shell/app-root.tsx"
+    },
+    {
+      "path": "/apps/:appId",
+      "guide": "apps.md",
+      "source": "apps/app/src/react-app/shell/app-root.tsx"
+    },
+    {
       "path": "/back-office/*",
       "guide": "back-office.md",
       "source": "apps/app/src/react-app/shell/app-root.tsx"
@@ -453,6 +473,11 @@
       "source": "apps/app/src/react-app/shell/app-root.tsx"
     },
     {
+      "path": "/files",
+      "guide": "files-documents.md",
+      "source": "apps/app/src/react-app/shell/app-root.tsx"
+    },
+    {
       "path": "/home",
       "guide": "workspaces-chats.md",
       "source": "apps/app/src/react-app/shell/app-root.tsx"
@@ -465,6 +490,11 @@
     {
       "path": "/recorder",
       "guide": "audio.md",
+      "source": "apps/app/src/react-app/shell/app-root.tsx"
+    },
+    {
+      "path": "/requests",
+      "guide": "tasks-intake.md",
       "source": "apps/app/src/react-app/shell/app-root.tsx"
     },
     {

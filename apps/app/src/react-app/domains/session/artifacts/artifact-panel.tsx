@@ -2,6 +2,7 @@ import { workspaceFileRoot } from "@legalwork/types/workspace";
 import type { SourceLocator, SourceScope } from "@legalwork/types/file-source";
 import { assertSourceScope, locateSourceText, readPinnedSource, sourcePdfUrl } from "@/lexorder/file-source";
 import { SourceLocationNotice } from "@/lexorder/source-location-notice";
+import { useTabOpenGuard } from "../panel/tab-open-guard";
 import { resolveLocalFilePath } from "@/app/lib/local-file-path.impl.js";
 import { useProjectFiles } from "../../workspace/project-file-context";
 import { documentNavigationSchema } from "@legalwork/types/office-editor";
@@ -48,13 +49,10 @@ import { FileCopyPanel } from "../../workspace/file-copy-job";
 import { useDocumentPreferences } from "./document-preferences";
 import { loadMarkdownDraft, savedMarkdownDraft, type MarkdownDraft } from "./markdown-draft";
 import { useTextAutosave } from "./use-text-autosave";
+import { loadedEditors, loadMarkdownPanel, loadSpreadsheetEditor, loadTextEditor } from "./file-editor-preload";
 
-const ArtifactTextEditor = lazy(() =>
-  import("./artifact-text-editor").then((module) => ({ default: module.ArtifactTextEditor })),
-);
-const ArtifactSpreadsheetEditor = lazy(() =>
-  import("./artifact-spreadsheet-editor").then((module) => ({ default: module.ArtifactSpreadsheetEditor })),
-);
+const ArtifactTextEditor = lazy(() => loadTextEditor().then((module) => ({ default: module.ArtifactTextEditor })));
+const ArtifactSpreadsheetEditor = lazy(() => loadSpreadsheetEditor().then((module) => ({ default: module.ArtifactSpreadsheetEditor })));
 const ArtifactDocxEditor = lazy(() =>
   import("./artifact-docx-editor").then((module) => ({ default: module.ArtifactDocxEditor })),
 );
@@ -62,7 +60,7 @@ const ArtifactDocxEditor = lazy(() =>
 const ArtifactPptxEditor = lazy(() => import("./artifact-pptx-editor").then((module) => ({ default: module.ArtifactPptxEditor })));
 const ArtifactXlsxEditor = lazy(() => import("./artifact-xlsx-editor").then((module) => ({ default: module.ArtifactXlsxEditor })));
 
-const ArtifactMarkdownPanel = lazy(() => import("./artifact-markdown-panel").then((module) => ({ default: module.ArtifactMarkdownPanel })));
+const ArtifactMarkdownPanel = lazy(() => loadMarkdownPanel().then((module) => ({ default: module.ArtifactMarkdownPanel })));
 const WikiSuggestionPanel = lazy(() => import("../../wiki/wiki-suggestion-panel").then(module => ({ default: module.WikiSuggestionPanel })));
 const ViewFilePanel = lazy(() => import("../../views/view-file-panel").then(module => ({ default: module.ViewFilePanel })));
 
@@ -100,6 +98,8 @@ type ArtifactPanelViewProps = {
   loadFile?: () => Promise<{ data: ArrayBuffer; contentType: string | null }>;
   localReadOnly?: boolean;
   saveActions?: (persist: () => Promise<boolean>, busy: boolean) => ReactNode;
+  /** Opens the file in its own app instead of the working copy, such as a Legal storage file from its synced folder. */
+  openExternal?: () => Promise<void>;
   onClose: () => void;
 };
 
@@ -126,6 +126,7 @@ function isTextContent(target: OpenTarget): boolean {
 }
 
 export function ArtifactPanel(input: ArtifactPanelProps) {
+  useTabOpenGuard(input.tab.id);
   const props = input.tab.source ? { ...input, workspaceId: input.tab.source.workspaceId, workspaceRoot: input.tab.source.workspaceRoot, isRemoteWorkspace: false } : input;
   if (props.tab.sourceLocator || props.tab.taskRunSource || props.tab.wikiSource || props.tab.pendingImportId || props.tab.sourceProject || props.tab.searchSources || props.tab.reviewCitation || props.tab.reviewRecognition || !props.client || !props.workspaceId) return <ArtifactPanelContent {...props} />;
   return <PersistentArtifactPanel {...props} />;
@@ -213,7 +214,7 @@ export function ArtifactPanelContent({ sessionId, tab, client, workspaceId, work
 
   if (target.preview === "markdown") {
     return <OfficeEditorBoundary key={`${workspaceId}:${target.id}`}><Suspense fallback={<PreviewLoading />}>
-      <ArtifactMarkdownPanel sessionId={sessionId} client={client} workspaceId={workspaceId} workspaceRoot={workspaceRoot} isRemoteWorkspace={isRemoteWorkspace} localReadOnly={localReadOnly} target={target} onClose={onClose} />
+      <MarkdownPanel sessionId={sessionId} client={client} workspaceId={workspaceId} workspaceRoot={workspaceRoot} isRemoteWorkspace={isRemoteWorkspace} localReadOnly={localReadOnly} target={target} onClose={onClose} />
     </Suspense></OfficeEditorBoundary>;
   }
 
@@ -242,7 +243,7 @@ function stringProperty(value: Record<string, unknown>, key: string) {
   return typeof property === "string" ? property : "";
 }
 
-export function ArtifactPanelView({ loadFile: suppliedLoader, sourcePage, sourceLocator, sourceScope, localReadOnly = false, saveActions, sessionId, client, workspaceId, workspaceRoot, isRemoteWorkspace = false, target, onClose }: ArtifactPanelViewProps) {
+export function ArtifactPanelView({ loadFile: suppliedLoader, sourcePage, sourceLocator, sourceScope, localReadOnly = false, saveActions, openExternal: openInApp, sessionId, client, workspaceId, workspaceRoot, isRemoteWorkspace = false, target, onClose }: ArtifactPanelViewProps) {
   const loadFile = sourceLocator ? () => { assertSourceScope(client, workspaceId, sourceScope); return readPinnedSource(client, workspaceId, target.value, sourceLocator); } : suppliedLoader;
   const [sourceLocated, setSourceLocated] = useState<boolean | null>(null);
   const taskActive = useDocumentTaskActive();
@@ -576,7 +577,7 @@ export function ArtifactPanelView({ loadFile: suppliedLoader, sourcePage, source
           return;
         }
       }
-      await openDesktopPath(externalPath);
+      await (openInApp ?? (() => openDesktopPath(externalPath)))();
 
       return;
     }
@@ -999,9 +1000,10 @@ interface TextEditorProps extends React.ComponentProps<typeof ArtifactTextEditor
 }
 
 function TextEditor({ value, language, onChange, ...props }: TextEditorProps) {
+  const [Editor] = useState(() => loadedEditors.text?.ArtifactTextEditor ?? ArtifactTextEditor);
   return (
     <Suspense fallback={<PreviewLoading />}>
-      <ArtifactTextEditor value={value} language={language} onChange={onChange} {...props} />
+      <Editor value={value} language={language} onChange={onChange} {...props} />
     </Suspense>
   );
 }
@@ -1011,14 +1013,20 @@ interface SheetEditorProps extends React.ComponentProps<typeof ArtifactSpreadshe
 }
 
 function SheetEditor({ className, ...props }: SheetEditorProps) {
+  const [Editor] = useState(() => loadedEditors.sheet?.ArtifactSpreadsheetEditor ?? ArtifactSpreadsheetEditor);
   return (
     <Suspense fallback={<PreviewLoading />}>
-      <ArtifactSpreadsheetEditor
+      <Editor
         className={className}
         {...props}
       />
     </Suspense>
   );
+}
+
+function MarkdownPanel(props: React.ComponentProps<typeof ArtifactMarkdownPanel>) {
+  const [Panel] = useState(() => loadedEditors.markdown?.ArtifactMarkdownPanel ?? ArtifactMarkdownPanel);
+  return <Panel {...props} />;
 }
 
 function DocxView(props: React.ComponentProps<typeof ArtifactDocxEditor>) {

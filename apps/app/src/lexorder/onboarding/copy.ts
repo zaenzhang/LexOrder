@@ -10,7 +10,7 @@ const copy = {
   setupMenu: ["首次设置", "Initial setup", "Ersteinrichtung"],
   practice: ["打开五步演练", "Open five practice actions", "Fünf Übungsschritte öffnen"],
   setupPractice: ["设置并打开五步演练", "Set up and open practice", "Einrichten und Übung öffnen"],
-  practiceHint: ["主动打开独立的五项练习：证据目录、文书、同版核引、法院短信和期限登记。旧用户直接复用演练案；首次用户先完成或跳过三步设置，再核对实际权限。", "Open five independent practice actions: evidence catalog, drafting, citations in the same version, court SMS and deadline registration. Returning users reuse their practice matter; first-time users complete or skip setup and review actual permissions first.", "Öffnen Sie fünf unabhängige Übungen: Beweisverzeichnis, Schriftsatz, Zitate derselben Version, Gerichts-SMS und Fristeintrag. Bestehende Nutzer öffnen ihren Übungsfall; neue Nutzer richten zuerst die App ein und prüfen die tatsächlichen Berechtigungen."],
+  practiceHint: ["主动打开独立的五项练习：证据目录、文书、同版核引、法院短信和期限登记。旧用户直接复用演练案；首次用户先完成或跳过首次设置。", "Open five independent practice actions: evidence catalog, drafting, citations in the same version, court SMS and deadline registration. Returning users reuse their practice matter; first-time users complete or skip setup first.", "Öffnen Sie fünf unabhängige Übungen: Beweisverzeichnis, Schriftsatz, Zitate derselben Version, Gerichts-SMS und Fristeintrag. Bestehende Nutzer öffnen ihren Übungsfall; neue Nutzer richten zuerst die App ein."],
   ownMatter: ["使用自己的案件", "Use your own matter", "Eigenen Fall verwenden"],
   preparing: ["正在准备练习案件…", "Preparing practice matter…", "Übungsfall wird vorbereitet…"],
   preparingHint: ["正在复制合成材料并启动案件引擎，请稍候。", "Copying the synthetic material and starting the matter engine. Please wait.", "Die synthetischen Unterlagen werden kopiert und die Fall-Engine gestartet. Bitte warten."],

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { CalendarOccurrence } from "@legalwork/types/calendar";
 import { deadlineReviewLabel, calendarDay, calendarRange, HEARING_SOURCE, isHearing, moveCalendar, occurrenceDay, occurrenceTimeRange, occursOnDay } from "../src/react-app/domains/calendar/calendar-format";
+import { layoutCalendarDay } from "../src/react-app/domains/calendar/calendar-layout";
 
 function event(overrides: Partial<CalendarOccurrence> = {}): CalendarOccurrence {
   return { id: "entry", itemId: "entry", uid: "entry", projectId: "project", projectName: "Project", kind: "event", title: "Meeting", start: "2026-10-01", end: null, allDay: true, timeZone: "Europe/Berlin", status: "active", assigneeUserId: null, provenance: null, verified: true, recurring: false, ...overrides };
@@ -64,4 +65,19 @@ test("an entry from another zone shows its own clock beside the viewer's, and ma
   expect(isHearing(event({ provenance: { kind: "manual", source: `${HEARING_SOURCE}法院传票`, reason: "" } }))).toBe(true);
   expect(isHearing(event({ provenance: { kind: "manual", source: "court-sms:synthetic", reason: "" } }))).toBe(true);
   expect(isHearing(event({ provenance: { kind: "manual", source: "", reason: "" } }))).toBe(false);
+});
+
+test("placing many occurrences on many days creates each date formatter once", () => {
+  const Original = Intl.DateTimeFormat;
+  let created = 0;
+  const Counting = function (...args: ConstructorParameters<typeof Intl.DateTimeFormat>) { created++; return new Original(...args); } as unknown as typeof Intl.DateTimeFormat;
+  Object.assign(Counting, Original);
+  Intl.DateTimeFormat = Counting;
+  try {
+    const items = Array.from({ length: 300 }, (_, index) => event({ id: `o${index}`, start: `2026-12-0${1 + index % 7}T0${index % 10}:30:00.000Z`,
+      end: `2026-12-0${1 + index % 7}T0${index % 10}:45:00.000Z`, allDay: false, timeZone: "Pacific/Auckland", recurring: true }));
+    for (let day = 1; day <= 21; day++) layoutCalendarDay(items, `2026-12-${String(day).padStart(2, "0")}`);
+    for (const item of items) occurrenceTimeRange(item);
+    expect(created).toBeLessThanOrEqual(4);
+  } finally { Intl.DateTimeFormat = Original; }
 });

@@ -9,12 +9,16 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useLocale } from "../../i18n/use-locale";
 import { captureAnalyticsEvent, initAnalytics } from "../../app/lib/analytics";
 import { captureRelayedAppError, initErrorAnalytics } from "../../app/lib/app-error";
+import { AppAgentActions } from "../domains/apps/app-agent";
+import { AppCheckRunner } from "../domains/apps/app-check-runner";
 import { AppErrorBoundary } from "./app-error-boundary";
 import { NewProvidersListener } from "./new-providers-listener";
 import { OrgPolicyRoot } from "../domains/connections/org-policy-ui";
 import { useDesktopFontZoomBehavior } from "./font-zoom";
 import { LoadingOverlay } from "./loading-overlay";
+import { ServerStoppedNotice } from "./server-stopped-notice";
 import { useEngineStartup } from "./engine-startup";
+import { EngineReconnectNotice } from "./engine-reconnect-notice";
 import { DevProfiler, DevProfilerOverlay } from "./dev-profiler";
 import { ReactRenderWatchdogOverlay } from "./react-render-watchdog-overlay";
 import { AppMenuProvider } from "./app-menu";
@@ -24,6 +28,8 @@ import { SettingsRoute } from "./settings-route";
 import { ShellConfigProvider } from "./shell-config";
 import { StealthMode } from "./stealth-mode";
 import { DesktopTimeActivityListener } from "./desktop-time-activity";
+import { BackgroundWorkListener } from "./background-work";
+import { RequestNotificationsListener } from "./request-notifications-listener";
 import { TaskNotificationsListener } from "./task-notifications-listener";
 import { AssistantNotificationsListener } from "./assistant-notifications-listener";
 import { SupportTicketDialog } from "./support-ticket-dialog";
@@ -62,6 +68,7 @@ export function AppRoot() {
     <>
       {startup.status === "ready" ? <>
       <DocumentDiscardDialog />
+      <EngineReconnectNotice />
       <DevProfiler id="AppRoot">
         <ShellConfigProvider>
         <AppMenuProvider>
@@ -70,6 +77,7 @@ export function AppRoot() {
           <LegalworkRouteControlActions />
           <LegalMemoryPermissions />
           <DesktopTimeActivityListener />
+          <BackgroundWorkListener />
           <Routes>
               <Route
                 path="/welcome"
@@ -93,6 +101,8 @@ export function AppRoot() {
               <Route path="/wikis" element={<DevProfiler id="SessionRoute"><SessionRoute /></DevProfiler>} />
               <Route path="/wikis/:workspaceId" element={<DevProfiler id="SessionRoute"><SessionRoute /></DevProfiler>} />
               <Route path="/wikis/:workspaceId/session/:sessionId" element={<DevProfiler id="SessionRoute"><SessionRoute /></DevProfiler>} />
+              <Route path="/apps" element={<DevProfiler id="SessionRoute"><SessionRoute /></DevProfiler>} />
+              <Route path="/apps/:appId" element={<DevProfiler id="SessionRoute"><SessionRoute /></DevProfiler>} />
               <Route
                 path="/evals"
                 element={
@@ -126,8 +136,10 @@ export function AppRoot() {
                   </DevProfiler>
                 }
               />
+              <Route path="/requests" element={<DevProfiler id="SessionRoute"><SessionRoute /></DevProfiler>} />
               <Route path="/scheduled" element={<DevProfiler id="SessionRoute"><SessionRoute /></DevProfiler>} />
               <Route path="/calendar" element={<DevProfiler id="SessionRoute"><SessionRoute /></DevProfiler>} />
+              <Route path="/files" element={<DevProfiler id="SessionRoute"><SessionRoute /></DevProfiler>} />
               <Route path="/workspace/:workspaceId/calendar" element={<DevProfiler id="SessionRoute"><SessionRoute /></DevProfiler>} />
               <Route path="/time/*" element={<DevProfiler id="SessionRoute"><SessionRoute /></DevProfiler>} />
               <Route path="/back-office/*" element={<DevProfiler id="SessionRoute"><SessionRoute /></DevProfiler>} />
@@ -183,6 +195,7 @@ export function AppRoot() {
               <Route path="/" element={<Navigate to="/home" replace />} />
               <Route path="*" element={<Navigate to="/home" replace />} />
           </Routes>
+          <AppAgentActions />
           </DocumentRuntimeProvider>
         </LegalworkControlProvider>
         </AppMenuProvider>
@@ -198,7 +211,9 @@ export function AppRoot() {
         true app-level signal.
       */}
       <NewProvidersListener />
+      <AppCheckRunner />
       <TaskNotificationsListener />
+      <RequestNotificationsListener />
       <OrgPolicyRoot />
       <AssistantNotificationsListener />
       <SupportTicketDialog />
@@ -207,6 +222,7 @@ export function AppRoot() {
       <ReactRenderWatchdogOverlay />
       </> : null}
       <LoadingOverlay startup={startup} />
+      <ServerStoppedNotice />
     </>
     </AppErrorBoundary>
   );

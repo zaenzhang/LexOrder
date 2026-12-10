@@ -32,12 +32,13 @@ import {
 } from "@/app/lib/storage-file-drag";
 import { hasWorkspaceFileDrag, readWorkspaceFileDrag, type WorkspaceFileDragItem } from "@/app/lib/workspace-file-drag";
 import type { ComposerAttachment, McpStatusMap, ModelRef, SkillCard, SlashCommandOption } from "@/app/types";
-import { formatBytes } from "@/app/utils";
+import { formatBytes, isMacPlatform } from "@/app/utils";
 import { t } from "@/i18n";
 import { FusionModelMultiSelect } from "@/components/fusion-model-multi-select";
 import { ModelBehaviorSelect } from "@/components/model-behavior-select";
 import { ModelSelect } from "@/components/model-select";
 import { ComposerSendButton, ComposerSurface } from "./composer-surface";
+import { OwDotTicker } from "@/react-app/shell/dot-ticker";
 import { LexicalPromptEditor, type LexicalPromptEditorHandle } from "./editor";
 import { listRunningAppsForMention } from "./app-mentions";
 import { createPluginComposerMention, encodeComposerMentionValue, type ComposerMentionKind } from "./mention-encoding";
@@ -67,9 +68,13 @@ type ComposerProps = {
   assistantName?: string;
   active?: boolean;
   draft: string;
+  suggestion?: string;
+  onAcceptSuggestion?: (text: string) => boolean;
+  onDismissSuggestion?: () => void;
   mentions: Record<string, ComposerMentionKind>;
   onDraftChange: (value: string) => void;
-  onSend: () => void | Promise<void>;
+  /** While the agent works, a send steers it; `queue` waits for the current task instead. */
+  onSend: (options?: { queue?: boolean }) => void | Promise<void>;
   onSendDictation?: (draft: string) => void | Promise<void>;
   onStop: () => void | Promise<void>;
   busy: boolean;
@@ -77,6 +82,8 @@ type ComposerProps = {
   disabled: boolean;
   inputDisabled?: boolean;
   modelUnavailable?: boolean;
+  /** The AI engine is still starting: typing works, the send button waits. */
+  engineStarting?: boolean;
   /** The notice above the composer already explains the dead selection. */
   modelUnavailableLabelHidden?: boolean;
   statusLabel: string;
@@ -280,7 +287,7 @@ export function ReactSessionComposer(props: ComposerProps) {
   }, [props.fusionEnabled, props.onToggleFusion]);
 
   // Follow-up message UX (only relevant while the agent is busy):
-  // - Enter submits to the session queue while the agent is busy.
+  // - Enter steers the agent while it is busy; Cmd/Ctrl+Enter adds to the queue instead.
   // - Escape arms a "Hit Escape again to stop the agent" prompt for 3s;
   //   a second Escape within that window stops the agent.
   const [escapeArmed, setEscapeArmed] = useState(false);
@@ -320,10 +327,10 @@ export function ReactSessionComposer(props: ComposerProps) {
   }, []);
 
   // The session owns the queue decision so keyboard and button sends agree.
-  const handleEditorSubmit = useCallback(() => {
+  const handleEditorSubmit = useCallback(({ queue }: { queue: boolean }) => {
     if (props.uploading || props.disabled || dictation.active) return;
     if (!props.draft.trim() && !props.attachments.length) return;
-    void props.onSend();
+    void props.onSend({ queue });
   }, [props.uploading, props.disabled, props.draft, props.attachments, props.onSend, dictation.active]);
 
   const slashCommandQuery = getSlashCommandQuery(props.draft);
@@ -603,6 +610,10 @@ export function ReactSessionComposer(props: ComposerProps) {
     };
   }, [props.onDraftChange]);
 
+  const suggestion = !props.draft && !props.attachments.length && !props.pastedText.length &&
+    !props.busy && !props.disabled && !props.queuedCount && !props.uploading && !dictation.active &&
+    !toolMenuOpen && !activeMenu ? props.suggestion : undefined;
+
   const handleKeyDownCapture: React.KeyboardEventHandler<HTMLDivElement> = (event) => {
     if (dictation.active) return;
     if (event.target instanceof Element && event.target.closest("[data-message-queue]")) return;
@@ -618,6 +629,14 @@ export function ReactSessionComposer(props: ComposerProps) {
     // Escape can still close menus. First press arms a confirmation prompt
     // for 3s; a second Escape within that window stops the agent.
     const anyMenuOpen = toolMenuOpen || Boolean(activeMenu);
+    if (suggestion && !imeActive && event.target instanceof HTMLElement && event.target.isContentEditable &&
+      event.target.closest("[data-lexical-editor='true']")?.textContent === "" &&
+      (event.key === "Escape" || (event.key === "Tab" && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey))) {
+      if (event.key === "Tab" && !props.onAcceptSuggestion?.(suggestion)) return;
+      event.preventDefault();
+      if (event.key === "Escape") props.onDismissSuggestion?.();
+      return;
+    }
     if (event.key === "Escape" && props.busy && !anyMenuOpen) {
       event.preventDefault();
       if (escapeArmed) {
@@ -839,7 +858,7 @@ export function ReactSessionComposer(props: ComposerProps) {
           data-workspace-file-intake="composer"
           className={`${
             props.fusionEnabled ? "fusion-rainbow-border border-transparent" : "border-dls-border"
-          } ${panelRoundedClass}`}
+          } ${panelRoundedClass} ${props.assistantName ? "" : "shadow-sm"}`}
         >
           {props.topAccessory ? <div className="relative z-10">{props.topAccessory}</div> : null}
 
@@ -912,7 +931,7 @@ export function ReactSessionComposer(props: ComposerProps) {
             </div>
           ) : null}
 
-          <div className={props.assistantName ? "flex items-end gap-1.5 p-2" : "px-4 pt-4 pb-3 sm:px-5"} data-assistant-composer={props.assistantName ? "" : undefined}>
+          <div className={props.assistantName ? "flex items-end gap-1.5 p-2" : "px-4 pt-3 pb-2 sm:px-5"} data-assistant-composer={props.assistantName ? "" : undefined}>
             {/* Editor */}
             <LexicalPromptEditor
               ref={editorRef}
@@ -923,6 +942,7 @@ export function ReactSessionComposer(props: ComposerProps) {
               submitDisabled={props.disabled || dictation.active}
               compact={Boolean(props.assistantName)}
               placeholder={props.assistantName ? t("assistant.message_placeholder", { name: props.assistantName }) : t("composer.placeholder")}
+              suggestion={suggestion}
               ariaLabel={props.assistantName ? t("assistant.message_placeholder", { name: props.assistantName }) : undefined}
               onChange={props.onDraftChange}
               onSubmit={handleEditorSubmit}
@@ -1053,7 +1073,7 @@ export function ReactSessionComposer(props: ComposerProps) {
 
             {/* Action row — attachments, quick actions, model controls, and send */}
             {dictation.active ? <ComposerDictationBar dictation={dictation} sendDisabled={props.disabled || props.inputDisabled || props.uploading || !props.onSendDictation} /> : (
-            <div className={props.assistantName ? "contents" : "mt-3 flex flex-wrap items-end justify-between gap-2 border-t border-[var(--lw-border-subtle)] pt-2"}>
+            <div className={props.assistantName ? "contents" : "mt-2 flex flex-wrap items-center justify-between gap-2"}>
               <div className={props.assistantName ? "contents" : "flex min-w-0 flex-1 flex-wrap items-center gap-1.5"}>
                 <input
                   ref={fileInput}
@@ -1252,6 +1272,11 @@ export function ReactSessionComposer(props: ComposerProps) {
                     {props.realtimeVoiceActive ? <X size={16} /> : <AudioLines size={17} />}
                   </button>
                 ) : null}
+                {props.engineStarting ? (
+                  <span className="flex items-center gap-1.5 self-center pr-1 text-[12px] font-medium text-gray-10" role="status" data-engine-starting="true">
+                    <OwDotTicker size="sm" />{t("composer.engine_starting")}
+                  </span>
+                ) : null}
                 {props.busy ? (
                   <>
                     {escapeArmed ? (
@@ -1270,18 +1295,18 @@ export function ReactSessionComposer(props: ComposerProps) {
                       {!props.assistantName && <span>{t("composer.stop")}</span>}
                     </button>
                     <ComposerSendButton
-                      onClick={canSend ? props.onSend : undefined}
+                      onClick={canSend ? (event) => props.onSend({ queue: event.metaKey || event.ctrlKey }) : undefined}
                       disabled={!canSend || props.disabled}
                       iconOnly={Boolean(props.assistantName)}
                       queued
                       highlighted={canSend}
-                      title={t("composer.queue_hint")}
-                      label={t("composer.add_to_queue")}
+                      title={t("composer.steer_or_queue_hint", { shortcut: isMacPlatform() ? "⌘↵" : "Ctrl+Enter" })}
+                      label={t("composer.steer")}
                     />
                   </>
                 ) : (
                   <ComposerSendButton
-                    onClick={canSend ? props.onSend : undefined}
+                    onClick={canSend ? () => props.onSend() : undefined}
                     disabled={props.disabled || !canSend}
                     iconOnly={Boolean(props.assistantName)}
                     label={t(props.assistantName ? "assistant.send_message" : "composer.run_task")}
