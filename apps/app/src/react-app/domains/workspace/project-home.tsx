@@ -198,6 +198,8 @@ export function ProjectHome(props: {
         </ContextMenuContent>
         </ContextMenu>
 
+        <PendingDatesPanel client={client} workspaceId={workspaceId} />
+
         {props.isRemoteWorkspace ? null : <ProjectSyncNotice client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />}
 
         <ProjectRemoteFolders client={client} workspaceId={workspaceId} />
@@ -256,7 +258,6 @@ export function ProjectHome(props: {
           <div className="min-w-0">{props.tasksView}</div>
           <div className="flex min-w-0 flex-col gap-4">
             <UpcomingDeadlines onViewAll={props.onViewAllDeadlines} client={client} workspaceId={workspaceId} projectId={props.projectId} projectName={props.name} />
-            <PendingDatesPanel client={client} workspaceId={workspaceId} />
           </div>
         </div>
 

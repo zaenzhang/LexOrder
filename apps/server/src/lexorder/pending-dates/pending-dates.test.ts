@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ServerConfig, WorkspaceInfo } from "../../types.js";
 import { projectLexorderPath, writeJson } from "../json-store.js";
+import { writeLegalContext } from "../legal-context-store.js";
 import { writeMatterFacts } from "../matter/store.js";
 
 const cleanups: Array<() => void | Promise<void>> = [];
@@ -77,7 +78,7 @@ test("a stated period without a start date is listed for review, and ignoring it
   const period = listed.items.find(item => item.source === "sms");
   expect(period).toMatchObject({ kind: "defence", date: null, canAdd: false, state: "pending" });
   expect(period?.quote).toContain("十五日内提交答辩状");
-  expect(period?.note).toBeTruthy();
+  expect(period?.calc?.hint).toBeTruthy();
   expect((await listAllPendingDates(config, [workspace, other])).count).toBe(listed.count);
   await expect(actOnPendingDate(config, workspace, period?.key ?? "", "add")).rejects.toMatchObject({ status: 400 });
 
@@ -122,4 +123,50 @@ test("a future dated chronology entry that states a period is listed and can be 
   expect(after.items.some(item => item.source === "chronology")).toBe(false);
   const store = await calendarStore(config);
   expect(store.list(workspace.id).find(item => item.kind === "deadline")).toMatchObject({ start: "2027-02-01", title: "举证期限 · 举证期限届满" });
+});
+
+test("a stated period is calculated in the row from the received date, replaces the row, and ignored rows can be restored", async () => {
+  const { config, workspace, save } = await fixture();
+  await save(periodSms);
+  const period = (await listPendingDates(config, workspace)).items.find(item => item.source === "sms");
+  expect(period?.calc?.options.map(option => option.ruleId)).toEqual(["civil-defense-15d", "court-designated-period"]);
+  await expect(actOnPendingDate(config, workspace, period?.key ?? "", "calculate", { ruleId: "civil-defense-15d" })).rejects.toMatchObject({ status: 400 });
+  await expect(actOnPendingDate(config, workspace, period?.key ?? "", "calculate", { receivedDate: "2026-12-10", ruleId: "court-designated-period" }))
+    .rejects.toMatchObject({ status: 422, code: "lexorder_deadline_forum_missing" });
+  await writeLegalContext(workspace.path, { forum: "cn-mainland", governingLaw: ["cn-mainland"], comparative: [] });
+
+  const calculated = await actOnPendingDate(config, workspace, period?.key ?? "", "calculate", { receivedDate: "2026-12-10", ruleId: "court-designated-period" });
+  expect(calculated.items.some(item => item.key === period?.key)).toBe(false);
+  const row = calculated.items.find(item => item.source === "calculation");
+  expect(row).toMatchObject({ date: "2026-12-25", canAdd: true, calc: null });
+  expect(row?.quote).toContain("起算日 2026-12-10");
+
+  const ignored = await actOnPendingDate(config, workspace, row?.key ?? "", "ignore");
+  expect(ignored.items.find(item => item.key === period?.key)?.calc).toBeTruthy();
+  await actOnPendingDate(config, workspace, period?.key ?? "", "ignore");
+  const restored = await actOnPendingDate(config, workspace, "*", "restore");
+  expect(restored).toMatchObject({ ignored: 0 });
+  expect(restored.items.some(item => item.key === period?.key)).toBe(true);
+});
+
+test("a chronology sentence naming where a period starts is never added with that date", async () => {
+  const { config, workspace } = await fixture();
+  const quote = "自2026年12月1日起十五日内提交答辩状。";
+  await writeJson(await projectLexorderPath(workspace.path, "lexorder", "chronology.json"), { version: 1, status: "draft", revision: 1,
+    updatedAt: "2026-12-01T00:00:00.000Z", documents: [], events: [{ id: createHash("sha256").update("start").digest("hex"),
+      date: { precision: "day", text: "2026年12月1日", start: "2026-12-01", end: null }, event: "提交答辩状",
+      source: { path: "材料/合成通知.txt", sha256: "0".repeat(64), page: null, section: 1, sectionLabel: "", paragraph: 1, start: 0, end: quote.length,
+        quote, extraction: "native", complete: true }, decision: "pending", note: "", extractedAt: "2026-12-01T00:00:00.000Z", reviewedAt: null, generatedByAi: false }] });
+  const [row] = (await listPendingDates(config, workspace)).items;
+  expect(row).toMatchObject({ source: "chronology", kind: "defence", date: null, canAdd: false });
+  expect(row?.calc?.hint).toContain("2026-12-01");
+  await expect(actOnPendingDate(config, workspace, row?.key ?? "", "add")).rejects.toMatchObject({ status: 400 });
+  expect((await calendarStore(config)).list(workspace.id)).toHaveLength(0);
+});
+
+test("a period stated as “期限为十五日” offers the court-designated rule with that length", async () => {
+  const { config, workspace, save } = await fixture();
+  await save("【合成法院】（2027）浙0101民初88号，举证期限为十五日。");
+  const rows = (await listPendingDates(config, workspace)).items;
+  expect(rows.some(item => item.calc?.options.some(option => option.ruleId === "court-designated-period" && option.amount === 15))).toBe(true);
 });
