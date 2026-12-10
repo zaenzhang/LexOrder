@@ -142,7 +142,8 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
   const manager = tool === "chronology" && !action.scope.chronologyViewId;
   // Court SMS exists only where the matter's region lists it; elsewhere this workspace is the matter's deadlines.
   const profile = useJurisdictionProfile(client, { workspaceId });
-  const showSms = profile.data ? Boolean(profile.data.practice.projectEntries?.includes("sms")) : true;
+  // Hidden until the profile is read; a profile that cannot be read keeps the tool reachable.
+  const showSms = profile.data ? Boolean(profile.data.practice.projectEntries?.includes("sms")) : !profile.isPending;
   const visible = useRef(active); visible.current = active;
   const artifacts = useTaskArtifactLink(action.scope);
   const openFile = (entry: LegalworkWorkspaceDirectoryEntry, focusTargetId?: string) => {

@@ -18,6 +18,7 @@ import { pluginFileInstalledName } from "@/react-app/domains/settings/pages/plug
 import { isWorkflowCard } from "@/react-app/domains/settings/state/workflow-document";
 import type { ComposerToolSection } from "@/react-app/shell/workspace-routes";
 import { CaseToolMenu } from "@/lexorder/case-tool-cards";
+import { useJurisdictionProfile } from "@/lexorder/jurisdiction-profile-client";
 import { useCaseToolChatContext } from "@/lexorder/case-tools";
 
 export type ComposerConnector = McpServerEntry & {
@@ -53,6 +54,8 @@ export function ComposerToolMenu(props: {
   onCaseToolSelect?: () => void;
 }) {
   const caseContext = useCaseToolChatContext();
+  // Court SMS is offered only where the matter's region lists it.
+  const caseProfile = useJurisdictionProfile(caseContext?.workspaceId && props.client ? props.client : null, { workspaceId: caseContext?.workspaceId });
   const accounts = useQuery({ queryKey: ["settings", "connector-accounts", props.client?.baseUrl], queryFn: () => props.client!.connectorSavedStatus(), enabled: Boolean(props.client) });
   const storage = useQuery({ queryKey: ["storage-connections", props.workspaceId], queryFn: () => props.client!.storageConnections(props.workspaceId!), enabled: Boolean(props.client && props.workspaceId) });
   const passwords = useQuery({ queryKey: ["browser-passwords", props.client?.baseUrl], queryFn: () => props.client!.listBrowserPasswords(), enabled: Boolean(props.client?.canApprove) });
@@ -98,7 +101,7 @@ export function ComposerToolMenu(props: {
   const empty = (loading: boolean, message: string) => <div role="status" className="px-3 py-2 text-xs text-gray-10">{t(loading ? "composer.loading_tools" : message)}</div>;
 
   return <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-    {caseContext && <CaseToolMenu context={caseContext} onSelect={props.onCaseToolSelect} />}
+    {caseContext && <CaseToolMenu context={caseContext} onSelect={props.onCaseToolSelect} hidden={caseProfile.data?.practice.projectEntries?.includes("sms") ? [] : ["sms"]} />}
     <div className="grid min-h-0 flex-1 grid-cols-[152px_minmax(0,1fr)] sm:grid-cols-[176px_minmax(0,1fr)]">
       <div className="min-h-0 overflow-y-auto border-r border-dls-border bg-gray-2/30 p-2">
         {categories.map(({ section, label }) => <button key={section} type="button" aria-pressed={props.section === section}

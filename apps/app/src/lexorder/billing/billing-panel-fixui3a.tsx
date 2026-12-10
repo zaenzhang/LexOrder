@@ -8,6 +8,7 @@ import { billingQueryKey, getBillingCase } from "./client";
 import { FeeArrangementsPanel } from "./fee-arrangement-editor-fixui3a";
 import { FeeAssessmentPanel } from "./fee-assessment-panel-fixui3a";
 import { FapiaoPanel } from "./fapiao-panel-fixui3a";
+import { useJurisdictionProfile } from "../jurisdiction-profile-client";
 import { PaymentsPanel } from "./payments-panel-fixui3a";
 import { BillingError } from "./ui";
 
@@ -27,6 +28,8 @@ function BillingWorkspace({ client, workspaceId, tab, onTabChange }: BillingPane
     setSelected(tab);
     onTabChange?.(tab);
   }
+  // Tax invoice registration follows the firm's region, not the matter's forum: it is the firm that issues them.
+  const invoices = useJurisdictionProfile(client).data?.practice.projectEntries?.includes("fee-reference") ?? false;
   const queryClient = useQueryClient();
   const billing = useQuery({ queryKey: billingQueryKey(client, "case", workspaceId), queryFn: ({ signal }) => getBillingCase(client, workspaceId, signal) });
   const refresh = async () => {
@@ -39,7 +42,7 @@ function BillingWorkspace({ client, workspaceId, tab, onTabChange }: BillingPane
       <div><h2 className="font-heading text-xl font-semibold">{t("lexorder.billing.title")}</h2><p className="mt-1 text-sm text-[var(--lw-text-secondary)]">{c("从收费约定登记应收，再核对发票与实际收款。")}</p></div>
       <Button type="button" variant="outline" disabled={billing.isFetching} onClick={() => void billing.refetch()}>{billing.isFetching ? c("正在刷新…") : c("刷新账务")}</Button>
     </header>
-    <nav className="flex flex-wrap gap-2" aria-label={c("收费管理页面")}>{tabs.map(tab => <Button key={tab.value} type="button" variant="choice"
+    <nav className="flex flex-wrap gap-2" aria-label={c("收费管理页面")}>{tabs.filter(tab => invoices || tab.value !== "fapiao").map(tab => <Button key={tab.value} type="button" variant="choice"
       aria-pressed={active === tab.value} onClick={() => selectTab(tab.value)}>{tab.label}</Button>)}</nav>
     {billing.isPending && <p role="status">{c("正在加载本案收费记录…")}</p>}
     <BillingError error={billing.error} retry={() => void billing.refetch()} />
@@ -50,7 +53,7 @@ function BillingWorkspace({ client, workspaceId, tab, onTabChange }: BillingPane
       {(active === "receivables" || visited.includes("receivables")) && <div hidden={active !== "receivables"}>
         <FeeAssessmentPanel client={client} workspaceId={workspaceId} view={billing.data} onSaved={refresh} />
       </div>}
-      {(active === "fapiao" || visited.includes("fapiao")) && <div hidden={active !== "fapiao"}>
+      {invoices && (active === "fapiao" || visited.includes("fapiao")) && <div hidden={active !== "fapiao"}>
         <FapiaoPanel client={client} workspaceId={workspaceId} view={billing.data} onSaved={refresh} />
       </div>}
       {(active === "payments" || visited.includes("payments")) && <div hidden={active !== "payments"}>
