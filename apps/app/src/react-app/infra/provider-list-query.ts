@@ -73,7 +73,7 @@ export async function fetchProviderList(input: {
       settings: provider.settings, integrationID: provider.integrationID, hasCustomEndpoint: display.legalwork?.hasCustomEndpoint,
       env: integration?.methods.flatMap(method => method.type === "env" ? method.names : []) ?? [],
       models: provider.activation === "disabled" ? {} : Object.fromEntries(
-        models.data.filter(model => model.enabled !== false && model.providerID === provider.id).map(model => [model.id, model]),
+        models.data.filter(model => model.enabled !== false && model.providerID === provider.id && isChatModel(model)).map(model => [model.id, model]),
       ),
     };
   });
@@ -86,10 +86,20 @@ export async function fetchProviderList(input: {
   const value: ProviderListView = {
     all, connected: providers.data.filter(provider => provider.activation !== "disabled").map(provider => provider.id),
     default: nativeDefault && all.some(provider => provider.id === nativeDefault.providerID && provider.models[nativeDefault.id])
-      ? { [nativeDefault.providerID]: nativeDefault.id } : {},
+      ? { [nativeDefault.providerID]: generalModelId(nativeDefault.id, all.flatMap(provider => provider.id === nativeDefault.providerID ? Object.keys(provider.models) : [])) } : {},
   };
   recordConnectedProviderSnapshot(input, value);
   return value;
+}
+
+/** Embedding and image models cannot hold a conversation, so no picker lists them. */
+function isChatModel(model: ProviderListItem["models"][string]) {
+  return model.capabilities.output.includes("text") && !/embed/iu.test(`${model.family ?? ""} ${model.id}`);
+}
+
+/** A specialised edition (for example "-healthcare") is never the default: its general model is. */
+export function generalModelId(id: string, ids: string[]) {
+  return ids.filter(other => id.startsWith(`${other}-`)).sort((a, b) => b.length - a.length)[0] ?? id;
 }
 
 export function getConnectedProviderItems(value: ProviderListView | null | undefined) {

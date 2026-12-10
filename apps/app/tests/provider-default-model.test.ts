@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import type { ProviderListItem, ProviderListView } from "../src/app/types";
 import { OpenCode } from "@opencode/client";
-import { fetchProviderList, getAvailableDefaultModel, getConnectedProviderItems, isModelAvailableInConnectedProviders } from "../src/react-app/infra/provider-list-query";
+import { fetchProviderList, generalModelId, getAvailableDefaultModel, getConnectedProviderItems, isModelAvailableInConnectedProviders } from "../src/react-app/infra/provider-list-query";
 import { resolveTimekeepingChatModel } from "../src/react-app/domains/session/chat/session-model-store";
 
 function provider(id: string, modelIds: string[]): ProviderListItem {
@@ -135,4 +135,10 @@ test("an explicit provider stays authoritative when disconnected, even with a ho
   expect(resolveTimekeepingChatModel(list, hosted, stale, empty)).toEqual({ model: stale, variant: null });
   expect(resolveTimekeepingChatModel(list, { model: stale, variant: null }, undefined, hosted)).toEqual({ model: stale, variant: null });
   expect(resolveTimekeepingChatModel(list, undefined, undefined, { model: stale, variant: null })).toEqual(hosted);
+});
+
+test("a specialised edition falls back to its general model as the default", () => {
+  const ids = ["gpt-6.2-sol", "gpt-6.2-sol-healthcare", "gpt-5.4", "gpt-5.4-mini"];
+  expect(generalModelId("gpt-6.2-sol-healthcare", ids)).toBe("gpt-6.2-sol");
+  expect(generalModelId("gpt-6.2-sol", ids)).toBe("gpt-6.2-sol");
 });
