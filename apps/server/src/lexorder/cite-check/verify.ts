@@ -57,6 +57,12 @@ function statusOnDate(entry: IndexEntry, date: string): Version["status"] {
   return entry.validity === "historical" ? "unknown" : "current";
 }
 
+/** Community data records no repeal, so its open-ended versions are not reported as in force. */
+function reportedStatus(entry: IndexEntry, date: string): Version["status"] {
+  const status = statusOnDate(entry, date);
+  return status === "current" && entry.status === "community" && !entry.effectiveTo ? "unknown" : status;
+}
+
 function selectVersion(
   entries: readonly IndexEntry[],
   citation: LawCitation,
@@ -440,8 +446,8 @@ export async function verifyCitation(
     effectiveFrom: entry.effectiveFrom,
     effectiveFromBasis: entry.effectiveFromBasis,
     effectiveTo: entry.effectiveTo,
-    status: statusOnDate(entry, today),
-    asOfStatus: statusOnDate(entry, asOf),
+    status: reportedStatus(entry, today),
+    asOfStatus: reportedStatus(entry, asOf),
     draft: entry.status === "draft",
     sourceKind: entry.status === "verified" ? "verified" : entry.sourceId || entry.status === "community" ? "community" : "bundled",
     sourceCommit: entry.sourceCommit ?? undefined,
