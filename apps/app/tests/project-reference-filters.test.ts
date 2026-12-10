@@ -39,5 +39,6 @@ test("project-owner filters remain on non-matter templates without duplicating m
   const templates = defaultProjectTemplates();
   const legal = templates.find(template => template.id === "legal_matter")!;
   expect(legal.fields.map(field => field.id)).toEqual(["matter", "client"]);
-  for (const template of templates.filter(template => template.id !== "legal_matter")) expect(template.fields.find(field => field.id === "project_owner")).toMatchObject({ filters: internalPeopleFilters() });
+  // The mainland civil template has no fields: its case information is kept on the home page.
+  for (const template of templates.filter(template => template.id !== "legal_matter" && template.fields.length)) expect(template.fields.find(field => field.id === "project_owner")).toMatchObject({ filters: internalPeopleFilters() });
 });
