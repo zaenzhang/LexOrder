@@ -63,11 +63,11 @@ description: 用随包中文手册回答律迹（Lexorder 国内版）的功能�
 | 用户的问题或关键词 | 读取页面 |
 | --- | --- |
 | 安装后的首次设置、服务连接 | [入门设置](references/lw-getting-started.md) |
-| 项目、案件与客户关联、字段、共享 | [项目与共享](references/lw-projects-sharing.md) |
+| 项目、案件与客户关联、字段、共享、案件首页“放进来”（粘贴短信、聊天记录、文字或拖入文件） | [项目与共享](references/lw-projects-sharing.md) |
 | 会话、工作区、标签页、模型错误卡片 | [工作区与会话](references/lw-workspaces-chats.md) |
 | 文件、编辑器、保存产物 | [文件与文档](references/lw-files-documents.md) |
 | 普通待办、收件与通知、逐次输入和工作流版本、实际产物、只读预览、另存可编辑副本、启动中断与恢复 | [任务与收件](references/lw-tasks-intake.md) |
-| 日历、导入订阅、普通事件 | [日历](references/lw-calendar.md) |
+| 日历、导入订阅、普通事件、待核对日期、日历图标上的待核对数字 | [日历](references/lw-calendar.md) |
 | 定时运行、暂停、运行历史 | [定时任务](references/lw-scheduled-tasks.md) |
 | 表格审阅、审阅单元格与引用 | [表格审阅](references/lw-reviews.md) |
 | 仪表板、报告、动态生成的结果页面 | [仪表板与报告](references/lw-dashboards.md) |

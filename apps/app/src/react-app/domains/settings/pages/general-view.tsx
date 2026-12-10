@@ -45,8 +45,8 @@ const globalItems = (): SettingsItem[] => [
   {
     tab: "account",
     icon: UserCircle,
-    title: t("settings.tab_account"),
-    desc: t("settings.tab_description_account"),
+    title: t(lexorderFlags.subscription ? "settings.tab_account" : "lexorder.team_platform_title"),
+    desc: t(lexorderFlags.subscription ? "settings.tab_description_account" : "lexorder.team_platform_description"),
   },
   { tab: "ai", icon: Zap, title: t("settings.tab_ai"), desc: t("settings.tab_description_ai") },
   { tab: "assistant", title: t("assistant.title"), desc: t("assistant.settings_description") },
@@ -134,7 +134,7 @@ export function GeneralSettingsView(props: GeneralSettingsViewProps) {
   return (
     <div className="w-full max-w-3xl space-y-9">
       <SettingsGroup label={t("settings.group_workspace")} items={workspaceItems()} onNavigateTab={props.onNavigateTab} />
-      <SettingsGroup label={t("settings.group_global")} items={resolveGlobalItems().filter((item) => item.tab !== "account" || lexorderFlags.subscription)} assistantIcon={props.assistantIcon} onNavigateTab={props.onNavigateTab} />
+      <SettingsGroup label={t("settings.group_global")} items={resolveGlobalItems()} assistantIcon={props.assistantIcon} onNavigateTab={props.onNavigateTab} />
       <p className="px-1 text-[11px] text-muted-foreground/70">
         {t("settings.tab_description_general")}
       </p>

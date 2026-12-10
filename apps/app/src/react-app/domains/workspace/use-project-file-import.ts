@@ -25,10 +25,11 @@ export function useProjectFileImport({ projectId, workspaceId, isRemoteWorkspace
 
   const canImport = !isRemoteWorkspace && (Boolean(importer) || isElectronRuntime());
 
+  /** Whether every file was copied; failures are already reported. */
   const copyFiles = async (files: File[], destinationPath = "") => {
-    if (!canImport || !files.length || copyingRef.current) return;
+    if (!canImport || !files.length || copyingRef.current) return false;
     const copy = importer ?? window.__LEGALWORK_ELECTRON__?.files?.copyIntoProject;
-    if (!copy) { toast.info(t("projects.files_restart")); return; }
+    if (!copy) { toast.info(t("projects.files_restart")); return false; }
     copyingRef.current = true;
     setCopying(true);
     try {
@@ -40,7 +41,7 @@ export function useProjectFileImport({ projectId, workspaceId, isRemoteWorkspace
         for (const key of ["workspace-view-files", "ui-views", "view-file"]) void queryClient.invalidateQueries({ queryKey: [key] });
         return { path: entry.path };
       })));
-
+      return true;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       if (message.includes("workspaceCopyFiles") && /not implemented|unknown|not registered|unsupported/i.test(message)) {
@@ -48,6 +49,7 @@ export function useProjectFileImport({ projectId, workspaceId, isRemoteWorkspace
       } else {
         toast.error(t("projects.files_copy_error"));
       }
+      return false;
     } finally {
       copyingRef.current = false;
       setCopying(false);

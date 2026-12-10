@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/sonner";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -15,7 +17,7 @@ type Hit = { statuteId: string; title: string; label: string | null; text: strin
 type Summary = { id: string; title: string; level?: string; region?: string; publishedOn: string;
   officialValidity?: "有效" | "已修改" | "已废止" | "尚未生效"; status: "current" | "historical" | "not_yet_effective" };
 type StatuteText = { statute: Summary & { citationTitle: string; effectiveFromBasis?: "stated" | "publication" };
-  sourceKind: "bundled" | "community" | "verified"; notes: string[]; articles: { label: string; text: string }[]; paragraphs: string[] };
+  sourceKind: "bundled" | "community" | "verified"; notes: string[]; articles: { label: string; text: string; headings?: string[] }[]; paragraphs: string[] };
 type Found = { kind: "article"; result: StatuteResult } | { kind: "hits"; statutes: { total: number; items: Summary[] }; items: Hit[] };
 type Reading = { id: string; label?: string | null };
 
@@ -26,7 +28,7 @@ const headingLine = /^第[零〇一二三四五六七八九十百]+(?:分编|[�
 const hasText = (result: StatuteResult) => result.status === "found" && result.article || result.status === "document" && result.paragraphs;
 const listSize = 20;
 
-async function find(client: LegalworkServerClient, query: string, signal: AbortSignal): Promise<Found> {
+async function find(client: LegalworkServerClient, query: string, region: string, signal: AbortSignal): Promise<Found> {
   const match = articleQuery.exec(query);
   if (match) {
     const article = /^\d+$/u.test(match[2]) ? Number(match[2]) : match[2];
@@ -34,10 +36,26 @@ async function find(client: LegalworkServerClient, query: string, signal: AbortS
     if (hasText(result)) return { kind: "article", result };
   }
   const [statutes, hits] = await Promise.all([
-    client.lexorder<{ total: number; items: Summary[] }>("/statutes/list?" + new URLSearchParams({ q: query, limit: String(listSize) }), { signal }),
-    client.lexorder<{ items: Hit[] }>("/statutes/search?" + new URLSearchParams({ q: query, limit: "30" }), { signal }),
+    client.lexorder<{ total: number; items: Summary[] }>("/statutes/list?" + new URLSearchParams({ q: query, region, limit: String(listSize) }), { signal }),
+    client.lexorder<{ items: Hit[] }>("/statutes/search?" + new URLSearchParams({ q: query, region, limit: "30" }), { signal }),
   ]);
   return { kind: "hits", statutes, items: hits.items };
+}
+
+type Section = { headings: { title: string; depth: number }[]; indexes: number[] };
+/** Runs of articles under the same 编/分编/章/节 path, each with the headings that begin there. */
+function sectionsOf(items: { headings?: string[] }[]) {
+  const sections: Section[] = [];
+  items.forEach((item, index) => {
+    const path = item.headings ?? [], previous = items[index - 1]?.headings ?? [];
+    const changed = path.findIndex((title, depth) => title !== previous[depth]);
+    if (index && changed < 0 && path.length === previous.length) sections.at(-1)?.indexes.push(index);
+    else {
+      const start = changed < 0 ? path.length : changed;
+      sections.push({ headings: path.slice(start).map((title, offset) => ({ title, depth: start + offset })), indexes: [index] });
+    }
+  });
+  return sections;
 }
 
 function statuteMeta(statute: Summary) {
@@ -55,8 +73,14 @@ export function StatuteSearchDialog({ client }: { client: LegalworkServerClient 
   const [draft, setDraft] = useState("");
   const [query, setQuery] = useState("");
   const [reading, setReading] = useState<Reading | null>(null);
-  const found = useQuery({ queryKey: ["lexorder-statute-search", client.baseUrl, query], enabled: open && query !== "",
-    queryFn: ({ signal }) => find(client, query, signal) });
+  const [region, setRegion] = useState("all");
+  const regions = useQuery({ queryKey: ["lexorder-statute-regions", client.baseUrl], enabled: open,
+    queryFn: ({ signal }) => client.lexorder<{ regions: string[] }>("/statutes/regions", { signal }) });
+  const regionOptions = [{ value: "all", label: t("lexorder.statute_search.region_all") },
+    { value: "national", label: t("lexorder.statute_search.region_national") },
+    ...(regions.data?.regions ?? []).map(value => ({ value, label: value }))];
+  const found = useQuery({ queryKey: ["lexorder-statute-search", client.baseUrl, query, region], enabled: open && query !== "",
+    queryFn: ({ signal }) => find(client, query, region === "all" ? "" : region, signal) });
   const data = found.data;
   const articleStatute = data?.kind === "article" ? data.result.statute?.id : undefined;
   const groups = new Map<string, Hit[]>();
@@ -69,6 +93,12 @@ export function StatuteSearchDialog({ client }: { client: LegalworkServerClient 
       <form className="flex gap-2" onSubmit={event => { event.preventDefault(); setReading(null); setQuery(draft.trim()); }}>
         <Input autoFocus value={draft} onChange={event => setDraft(event.target.value)} placeholder={t("lexorder.statute_search.placeholder")}
           aria-label={t("lexorder.statute_search.open")} />
+        {regionOptions.length > 2 && <Select value={region} items={regionOptions} onValueChange={value => {
+          if (typeof value === "string") { setReading(null); setRegion(value); }
+        }}>
+          <SelectTrigger aria-label={t("lexorder.statute_search.region")} className="w-40 shrink-0"><SelectValue /></SelectTrigger>
+          <SelectContent>{regionOptions.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
+        </Select>}
         <Button type="submit" disabled={!draft.trim() || found.isFetching}>{t("lexorder.statute_search.submit")}</Button>
       </form>
       {reading ? <StatuteReader key={reading.id} client={client} reading={reading} onBack={() => setReading(null)} />
@@ -121,10 +151,17 @@ function StatuteReader({ client, reading, onBack }: { client: LegalworkServerCli
   const [selected, setSelected] = useState(reading.label ?? null);
   const blocks = useRef<(HTMLElement | null)[]>([]);
   const data = read.data;
-  const items: { label: string | null; text: string }[] = data ? data.articles.length ? data.articles : data.paragraphs.map(text => ({ label: null, text })) : [];
+  const items: { label: string | null; text: string; headings?: string[] }[] = data ? data.articles.length ? data.articles : data.paragraphs.map(text => ({ label: null, text })) : [];
+  const sections = sectionsOf(items);
+  const grouped = sections.some(section => section.headings.length);
+  const headingsAt = new Map(sections.map((section): [number, Section["headings"]] => [section.indexes[0], section.headings]));
   const headings = items.flatMap((item, index) => item.text.split("\n").map(line => line.trim())
     .filter(line => line.length <= 40 && headingLine.test(line)).map(title => ({ title, index })));
   const contents = headings.length ? headings : items.flatMap((item, index) => item.label ? [{ title: item.label, index }] : []);
+  const entry = (title: string, index: number) => <Button type="button" variant="ghost" size="xs" className="w-full justify-start" onClick={() => {
+    blocks.current[index]?.scrollIntoView({ block: "start" });
+    if (!headings.length) setSelected(items[index].label);
+  }}>{title}</Button>;
   useEffect(() => {
     if (!data || !reading.label) return;
     blocks.current[data.articles.findIndex(article => article.label === reading.label)]?.scrollIntoView({ block: "center" });
@@ -155,18 +192,28 @@ function StatuteReader({ client, reading, onBack }: { client: LegalworkServerCli
     </div>
     {data && <div className={cn("grid min-h-0 flex-1 gap-3", contents.length > 0 && "sm:grid-cols-[11rem_1fr]")}>
       {contents.length > 0 && <nav aria-label={t("lexorder.statute_search.contents")} className="max-h-32 overflow-y-auto border-b pb-2 sm:max-h-none sm:border-r sm:border-b-0 sm:pr-2">
-        <ul>{contents.map(entry => <li key={entry.index + entry.title}>
-          <Button type="button" variant="ghost" size="xs" className="w-full justify-start" onClick={() => {
-            blocks.current[entry.index]?.scrollIntoView({ block: "start" });
-            if (!headings.length) setSelected(items[entry.index].label);
-          }}>{entry.title}</Button>
-        </li>)}</ul>
+        {grouped ? <ul>{sections.map(section => {
+          const last = section.headings.at(-1);
+          const articles = <ul>{section.indexes.map(index => <li key={index}>{entry(items[index].label ?? "", index)}</li>)}</ul>;
+          return <li key={section.indexes[0]}>
+            {section.headings.slice(0, -1).map(heading => <p key={heading.title} className="px-2 pt-2 text-xs font-medium"
+              style={{ paddingLeft: `${heading.depth * 0.75 + 0.5}rem` }}>{heading.title}</p>)}
+            {last ? <Collapsible defaultOpen={section.indexes.some(index => items[index].label === reading.label)}>
+              <CollapsibleTrigger render={<Button type="button" variant="ghost" size="xs" className="h-auto w-full justify-start whitespace-normal text-left font-medium" />}
+                style={{ paddingLeft: `${last.depth * 0.75 + 0.5}rem` }}>{last.title}</CollapsibleTrigger>
+              <CollapsibleContent className="pl-3">{articles}</CollapsibleContent>
+            </Collapsible> : articles}
+          </li>;
+        })}</ul> : <ul>{contents.map(item => <li key={item.index + item.title}>{entry(item.title, item.index)}</li>)}</ul>}
       </nav>}
       <div className="min-h-0 space-y-2 overflow-y-auto">
-        {items.map((item, index) => <p key={index} ref={element => { blocks.current[index] = element; }}
-          className={cn("whitespace-pre-wrap rounded-md p-1 leading-relaxed", item.label !== null && item.label === selected && "bg-primary/10 ring-1 ring-primary/40")}>
-          {item.label && !item.text.startsWith(item.label) && <span className="font-medium">{item.label}　</span>}{item.text}
-        </p>)}
+        {items.map((item, index) => <Fragment key={index}>
+          {headingsAt.get(index)?.map(heading => <h5 key={heading.title} className="pt-2 text-center font-medium">{heading.title}</h5>)}
+          <p ref={element => { blocks.current[index] = element; }}
+            className={cn("whitespace-pre-wrap rounded-md p-1 leading-relaxed", item.label !== null && item.label === selected && "bg-primary/10 ring-1 ring-primary/40")}>
+            {item.label && !item.text.startsWith(item.label) && <span className="font-medium">{item.label}　</span>}{item.text}
+          </p>
+        </Fragment>)}
       </div>
     </div>}
   </div>;

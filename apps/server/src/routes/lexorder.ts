@@ -2,6 +2,7 @@ import { CitationDocumentSessionInputSchema, createCitationDocumentSession } fro
 import { registerStatuteSourceRoutes } from "../lexorder/statute-sources/routes.js";
 import { registerCaseLibraryRoutes } from "../lexorder/case-library/routes.js";
 import { registerLawDataRoutes } from "../lexorder/law-data/routes.js";
+import { registerTeamPlatformRoutes } from "../lexorder/team-platform.js";
 import { registerLexorderEngineRoutes } from "../lexorder/engine/routes.js";
 import { registerLexorderResourceCatalogRoutes } from "../lexorder/resource-catalog-routes.js";
 import { jurisdictionProvider } from "../lexorder/jurisdiction-provider.js";
@@ -197,7 +198,7 @@ function registerP6Routes(options: RouteOptions) {
     return readCourtSmsInbox(config, workspaces, p6Account(ctx), id);
   });
   register("POST", "/sms/parse", "collaborator", async ctx => {
-    const input = await body(ctx, z.strictObject({ text: smsText, workspaceId: workspaceId.optional(), reviewAssignment: z.boolean().optional() }));
+    const input = await body(ctx, z.strictObject({ text: smsText, workspaceId: workspaceId.optional(), reviewAssignment: z.boolean().optional(), assignHere: z.boolean().optional() }));
     const workspaces = await caseList(ctx);
     if (input.workspaceId) caseById(workspaces, input.workspaceId);
     const result = await ingestCourtSms(config, workspaces, { ...input, account: p6Account(ctx) });
@@ -524,6 +525,7 @@ export function registerLexorderRoutes(options: RouteOptions) {
   registerStatuteSourceRoutes(routes, config);
   registerCaseLibraryRoutes(routes, config);
   registerLawDataRoutes(routes, config);
+  registerTeamPlatformRoutes(routes, config);
   addRoute(routes, "GET", "/lexorder/statutes/settings", "host", async () => jsonResponse(await readStatuteSettings(config)));
   addRoute(routes, "PUT", "/lexorder/statutes/settings", "host", async ctx => {
     ensureWritable(config);
