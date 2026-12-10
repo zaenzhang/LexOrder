@@ -38,6 +38,8 @@ When you send a message with a document from Memory Drive, the composer clears i
 
 A text file such as an imported `.txt` chat record opens with **Autosave** off, so a stray keystroke does not change the original. Your edits are written only when you choose **Save**. Turn **Autosave** on for a file you are drafting yourself; the choice is remembered for that file on this device.
 
+After an import the page stays where it is and shows how many files were imported; open one from **Files** when you want to read it.
+
 Legacy `.doc` and `.wps` files can be imported and stay in the project, but Lexorder cannot read their content, so chat, the timeline and search do not use them. Save them as **.docx** in Word or WPS and import again; the app reminds you once when you import such a file.
 | Word `.docx` | Use the in-app editor for text, tracked changes and comments; ask the assistant to read, redline, comment, or accept/reject selected changes. |
 | Excel `.xlsx` | Open the workbook in the spreadsheet editor; inspect the relevant sheet/range and verify saved changes. |
