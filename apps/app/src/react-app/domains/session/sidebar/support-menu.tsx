@@ -12,15 +12,19 @@ import { cn } from "@/lib/utils";
 import { supportAccountQueryOptions, useEigenweltEntitlements } from "../../connections/eigenwelt-entitlements";
 import { SupportContactActions } from "./support-contact-actions";
 import { setupText } from "@/lexorder/onboarding/copy";
+import { FeedbackDialog } from "@/lexorder/feedback-dialog";
 
-export function SupportMenu({ client, workspaceId, onAsk, onOpenTrial, onOpenSetup, onOpenPractice }: {
+export function SupportMenu({ client, workspaceId, onAsk, onOpenTrial, onOpenSetup, onOpenPractice, onOpenSupportLogs }: {
   client: LegalworkServerClient | null;
   workspaceId: string;
   onAsk: () => void;
   onOpenTrial?: () => void;
   onOpenSetup?: () => void;
   onOpenPractice?: () => void;
+  /** Opens the settings page that exports support logs; with it the menu offers "Report a problem". */
+  onOpenSupportLogs?: () => void;
 }) {
+  const [feedback, setFeedback] = useState(false);
   const menuId = useId();
   const [{ open, reserveContact, lookup }, setMenu] = useState({ open: false, reserveContact: false, lookup: 0 });
   const desktop = isDesktopRuntime();
@@ -52,6 +56,7 @@ export function SupportMenu({ client, workspaceId, onAsk, onOpenTrial, onOpenSet
   }
 
   return (
+    <>
     <Popover open={open} onOpenChange={changeOpen}>
       <Tooltip>
         <PopoverTrigger render={<TooltipTrigger render={
@@ -86,11 +91,14 @@ export function SupportMenu({ client, workspaceId, onAsk, onOpenTrial, onOpenSet
           {onOpenTrial && <Button variant="ghost" className="w-full justify-start" onClick={() => { changeOpen(false); onOpenTrial(); }}>{setupText("reopen")}</Button>}
           {onOpenSetup && <Button variant="ghost" className="w-full justify-start" onClick={() => { changeOpen(false); onOpenSetup(); }}>{setupText("setupMenu")}</Button>}
         </>}
+        {onOpenSupportLogs && <Button variant="ghost" className="w-full justify-start" onClick={() => { changeOpen(false); setFeedback(true); }}>{t("support.feedback")}</Button>}
         {reserveContact && <div className="min-h-[4.5625rem] shrink-0">
           {(authenticated || checkingAccount) && <SupportContactActions key={lookup} authenticated={authenticated} contact={contact.data ?? null}
             loading={checkingAccount || contact.isPending} unavailable={contact.isError} />}
         </div>}
       </PopoverContent>
     </Popover>
+    {onOpenSupportLogs && <FeedbackDialog open={feedback} onClose={() => setFeedback(false)} onOpenSupportLogs={onOpenSupportLogs} />}
+    </>
   );
 }

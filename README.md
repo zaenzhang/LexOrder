@@ -7,14 +7,14 @@
 <h1 align="center">开源法律 AI 工作台</h1>
 
 <p align="center">
-  <strong>围绕案件，把材料变成可复核的工作成果。</strong><br>
-  本地优先 · 自选模型 · 多法域 · 插件与 MCP · 可接入 WorkBuddy 等助手
+  <strong>律师用的桌面办案软件，装在自己电脑上。</strong><br>
+  整理材料、排时间线、核对引文、计算期限
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-173C47?style=flat-square&labelColor=263238" alt="MIT License"></a>
   <a href="https://github.com/zaenzhang/LexOrder/actions/workflows/docs-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/zaenzhang/LexOrder/docs-pages.yml?branch=main&style=flat-square&label=docs&labelColor=263238" alt="Documentation deployment status"></a>
-  <a href="#一段话装好"><img src="https://img.shields.io/badge/status-developer_preview-BA894A?style=flat-square&labelColor=263238" alt="Developer preview"></a>
+  <a href="#安装"><img src="https://img.shields.io/badge/status-developer_preview-BA894A?style=flat-square&labelColor=263238" alt="Developer preview"></a>
   <a href="https://zaenzhang.github.io/LexOrder/docs/lw-skills-workflows"><img src="https://img.shields.io/badge/extend-skills_%2B_MCP-497E78?style=flat-square&labelColor=263238" alt="Skills and MCP extensions"></a>
 </p>
 
@@ -31,11 +31,11 @@
 
 ---
 
-**LexOrder（律迹）** 是面向法律工作者的开源桌面工作台：把案件材料、证据、文书和期限放进一个项目，用你自己选的模型处理，结果都能回到原文核对。基于 [LegalWork](https://github.com/eigenweltlabs/legalwork) 与 OpenCode。
+**LexOrder（律迹）** 是开源的律师办案软件。每个案件对应一个文件夹，材料、证据、文书和期限放在一起。模型接口由你自己配置。生成的内容会注明出自哪份材料，方便回到原文核对。基于 [LegalWork](https://github.com/eigenweltlabs/legalwork) 和 OpenCode 开发。
 
-## 一段话装好
+## 安装
 
-把下面这段话复制给任何一个能在电脑上操作的 Agent（Codex、Claude Code、Cursor、WorkBuddy、OpenClaw……），它会判断系统、从 Release 下载安装包、启动律迹，再按需接入：
+把下面这段话发给电脑上的 AI 助手（Codex、Claude Code、Cursor、WorkBuddy、OpenClaw 等），它会替你下载、安装和启动。
 
 ~~~text
 请帮我把律迹（LexOrder）桌面版装好并启动。律迹是开源的法律工作台，不需要编译：
@@ -46,11 +46,11 @@
 5. 如果你支持 MCP，再问我要不要把律迹接到你这里。要的话，请我在律迹 设置 → 外部助手 打开“允许本机的其他助手使用律迹”，点“复制配置”发给你；你把它原样加入自己的 MCP 配置（名称 lexorder，路径不要改），重新加载后调用 lexorder_cases 确认能看到案件。设置里没有“外部助手”说明这个版本还不带，告诉我即可。
 ~~~
 
-想自己动手，也只有三步：
+手动安装分三步：
 
-| ① 下载安装 | ② 连接模型 | ③ 下载法规 |
+| 下载安装 | 连接模型 | 下载法规 |
 | :---: | :---: | :---: |
-| 不用编译。在 [Releases](https://github.com/zaenzhang/LexOrder/releases/latest) 下载<br>Windows：`lexorder-win-x64-<版本>.exe`<br>Mac（Apple 芯片）：`lexorder-mac-arm64-<版本>.dmg`<br>双击安装，然后启动 | 首次启动按引导选一个模型<br>也可以跳过，先用内置的演练案件<br>[模型设置](https://zaenzhang.github.io/LexOrder/docs/02-models) | **设置 → 法规库** 点 **安装**<br>32,213 件法规、7,098 篇案例<br>[图文步骤](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
+| 在 [Releases](https://github.com/zaenzhang/LexOrder/releases/latest) 下载<br>Windows：`lexorder-win-x64-<版本>.exe`<br>Mac（Apple 芯片）：`lexorder-mac-arm64-<版本>.dmg`<br>双击安装，然后启动 | 首次启动按引导选一个模型<br>也可以跳过，先用内置的演练案件<br>[模型设置](https://zaenzhang.github.io/LexOrder/docs/02-models) | **设置 → 法规库** 点 **安装**<br>32,213 件法规、7,098 篇案例<br>[图文步骤](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
 
 <details>
 <summary>安装包没有签名，第一次打开被系统拦下怎么办</summary>
@@ -62,18 +62,18 @@
 
 </details>
 
-## 不绑定模型、工具和工作空间
+## 模型、插件、法域和平台
 
-接什么模型、装什么插件、按哪个法域办案、在哪个平台用，都由你定。律迹可以直接住进 WorkBuddy、DeepSeek Harness、Claude Code、Codex 等国内外主流平台，不用为它硬切工作空间。
+律迹不指定模型，也不要求你换工具。下表是目前支持的范围；已经在用 WorkBuddy、DeepSeek Harness、Claude Code 或 Codex 的，可以把律迹接到那里用。
 
-| 接口多样 | 插件多样 | 法域多样 | 平台多样 |
+| 模型接口 | 插件 | 法域 | 平台 |
 | :---: | :---: | :---: | :---: |
 | DeepSeek、百炼、智谱、月之暗面、火山方舟、千帆、混元、硅基流动<br>ChatGPT 登录、Azure、Google Vertex<br>任何兼容 OpenAI 的接口<br>Ollama 等本地模型 | 技能 · 工作流 · 插件 · MCP 连接器<br>直接导入 ChatGPT、Claude 插件<br>GitHub、文件夹、ZIP 导入 | 每案分设法院地、准据法、比较法<br>中国内地规则和数据完整<br>另有德、英、欧盟、法、日、新、美、奥等预设<br>（覆盖程度不同，香港为占位） | WorkBuddy、DeepSeek Harness、AutoClaw、OpenClaw<br>Claude Code、Codex、Cursor<br>WPS、Word 加载项<br>飞书、钉钉、企业微信 |
 | [模型](https://zaenzhang.github.io/LexOrder/docs/02-models) | [技能与工作流](https://zaenzhang.github.io/LexOrder/docs/lw-skills-workflows) · [集成](https://zaenzhang.github.io/LexOrder/docs/lw-integrations) | [多法域](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync) | [外部助手](https://zaenzhang.github.io/LexOrder/docs/30-external-assistants) |
 
-## 住进你已经在用的助手
+## 在其他 AI 助手里使用
 
-不用换工作空间。WorkBuddy、DeepSeek Harness、AutoClaw、OpenClaw、Claude Code、Codex、Cursor 等助手通过 MCP 直接调用律迹的 26 个办案工具。
+律迹通过 MCP 提供 26 个工具。WorkBuddy、DeepSeek Harness、AutoClaw、OpenClaw、Claude Code、Codex 和 Cursor 可以用它们查法条、算期限、读案卷。
 
 ```mermaid
 flowchart LR
@@ -82,9 +82,9 @@ flowchart LR
   C --> D["查法条和案例 · 算期限和诉讼费<br/>读案卷 · 起草文书 · 交办工作"]
 ```
 
-**① 在律迹里打开开关**：**设置 → 外部助手** → 打开 **允许本机的其他助手使用律迹** → 点你的助手那一行的 **复制配置**，再点 **打开技能文件夹**。
+**在律迹里打开**：**设置 → 外部助手** → 打开 **允许本机的其他助手使用律迹** → 点你的助手那一行的 **复制配置**，再点 **打开技能文件夹**。
 
-**② 把配置发给你的助手**：用上面那段通用提示词即可，它的第 5 步就是接入。想要按工具写好的版本，点开下面：
+**把配置交给助手**：安装提示词的第 5 步已经包含这一步。也可以用下面按工具分开的版本。
 
 <details>
 <summary><strong>按工具分开的提示词（WorkBuddy、DeepSeek Harness、AutoClaw、OpenClaw、Claude Code、Codex、Cursor 等）</strong></summary>
@@ -205,7 +205,7 @@ flowchart LR
 
 </details>
 
-**③ 直接用**：
+**接好之后可以这样问**：
 
 ~~~text
 用律迹查民法典第 577 条的原文和版本。
@@ -215,23 +215,46 @@ flowchart LR
 
 需要 0.1.0-trial.5 之后的版本。权限、案件范围和数据去向见[连接外部助手](https://zaenzhang.github.io/LexOrder/docs/30-external-assistants)。
 
-## 能做什么
+## 功能
 
 <p align="center">
-  <strong>案件材料</strong> → <strong>证据整理</strong> → <strong>审阅与起草</strong> → <strong>引文核对</strong> → <strong>期限与留档</strong>
+  <img src="media/readme/fact-timeline.gif" width="820" alt="事实时间线：从全部材料读出事件，每条都标明出自哪份材料的第几页"><br>
+  <strong>事实时间线</strong>：从材料里读出事件并按时间排列，每条注明来源材料和页码 · <a href="https://zaenzhang.github.io/LexOrder/docs/04-evidence">手册</a>
 </p>
 
-<p align="center">
-  <img src="media/readme/cite-check.gif" width="760" alt="核对引文：逐条对照库内法条原文，有出入的地方直接标出来"><br>
-  <sub>核对引文：逐条对照库内法条原文，有出入的地方直接标出来</sub>
-</p>
-
-| | |
+| 引文核对 | 法院短信 |
 | :---: | :---: |
-| <img src="docs/user-guide-zh/public/images/annotated/case-info-1.png" alt="案件信息：按案号带入受理法院" width="420"><br>**案件信息**：填案号，自动带出受理法院 · [01](https://zaenzhang.github.io/LexOrder/docs/01-jurisdiction) | <img src="docs/user-guide-zh/public/images/law-data/c-statute-lookup-577.png" alt="查法条：民法典第五百七十七条" width="420"><br>**查法条与核引**：原文、版本、历史版本 · [07](https://zaenzhang.github.io/LexOrder/docs/07-cite-check) |
-| <img src="docs/user-guide-zh/public/images/annotated/law-data-annotated-1.png" alt="设置里的法规库数据包" width="420"><br>**法规数据包**：一键安装，按省下载 · [28](https://zaenzhang.github.io/LexOrder/docs/28-law-data) | <img src="docs/user-guide-zh/public/images/annotated/team-platform-1.png" alt="设置里的团队平台登录" width="420"><br>**团队平台**：律所自建，填地址登录 · [29](https://zaenzhang.github.io/LexOrder/docs/29-team-platform) |
+| <img src="media/readme/cite-check.gif" width="410" alt="引文核对"> | <img src="media/readme/court-sms.gif" width="410" alt="法院短信"> |
+| 对照法条原文，标出不一致的地方 · [手册](https://zaenzhang.github.io/LexOrder/docs/07-cite-check) | 识别开庭通知并记入日历 · [手册](https://zaenzhang.github.io/LexOrder/docs/08-sms-service) |
+| **证据目录** | **切换法域** |
+| <img src="media/readme/evidence-catalog.gif" width="410" alt="证据目录"> | <img src="media/readme/jurisdiction-switch.gif" width="410" alt="切换法域"> |
+| 生成目录和带页码的 PDF 合订本 · [手册](https://zaenzhang.github.io/LexOrder/docs/04-evidence) | 按地区显示对应的法规和检索来源 · [手册](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync) |
 
-还有：[证据目录与合订本](https://zaenzhang.github.io/LexOrder/docs/04-evidence) · [事实时间线](https://zaenzhang.github.io/LexOrder/docs/04-evidence) · [期限与诉讼费](https://zaenzhang.github.io/LexOrder/docs/03-deadlines) · [法院短信与送达](https://zaenzhang.github.io/LexOrder/docs/08-sms-service) · [起草文书](https://zaenzhang.github.io/LexOrder/docs/05-drafting) · [表格审阅](https://zaenzhang.github.io/LexOrder/docs/06-reviews-research) · [材料脱敏](https://zaenzhang.github.io/LexOrder/docs/13-redaction) · [收费与发票](https://zaenzhang.github.io/LexOrder/docs/14-billing)
+| 案件信息 | 法规数据包 | 团队平台 |
+| :---: | :---: | :---: |
+| <img src="docs/user-guide-zh/public/images/annotated/case-info-1.png" width="270" alt="案件信息"> | <img src="docs/user-guide-zh/public/images/annotated/law-data-annotated-1.png" width="270" alt="法规数据包"> | <img src="docs/user-guide-zh/public/images/annotated/team-platform-1.png" width="270" alt="团队平台"> |
+| 按案号填入受理法院<br>[手册](https://zaenzhang.github.io/LexOrder/docs/01-jurisdiction) | 在设置里安装，地方法规按省下载<br>[手册](https://zaenzhang.github.io/LexOrder/docs/28-law-data) | 律所自己部署，填地址登录<br>[手册](https://zaenzhang.github.io/LexOrder/docs/29-team-platform) |
+
+### 功能清单
+
+| 类别 | 能做什么 |
+| --- | --- |
+| **案件** | 一个案件一个文件夹 · 案件信息（案号、法院、当事人）· 每案单独设法院地和准据法 · 案件台账和案件动态 · 案件卡 · [01](https://zaenzhang.github.io/LexOrder/docs/01-jurisdiction) [09](https://zaenzhang.github.io/LexOrder/docs/09-ledger-watch) [19](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync) |
+| **材料** | 拖入或粘贴材料自动归类 · PDF、Word、图片、`.doc`、`.wps` · OCR · 录音转写和笔录整理 · 邮件和微信聊天记录导入 · 材料脱敏 · [11](https://zaenzhang.github.io/LexOrder/docs/11-transcription) [12](https://zaenzhang.github.io/LexOrder/docs/12-ocr) [13](https://zaenzhang.github.io/LexOrder/docs/13-redaction) [17](https://zaenzhang.github.io/LexOrder/docs/17-mail-wechat) |
+| **证据** | 证据目录 · 带页码的 PDF 合订本 · Word、Excel 目录 · 主张与证据对照 · [04](https://zaenzhang.github.io/LexOrder/docs/04-evidence) |
+| **事实** | 事实时间线（每条注明来源材料和页码）· 多份来源对照复核 · 大事记 · [04](https://zaenzhang.github.io/LexOrder/docs/04-evidence) |
+| **法规和案例** | 法规 32,213 件、案例 7,098 篇，离线可查 · 按条号查原文和历史版本 · 按地区筛选 · 引文核对并导出 Excel · [07](https://zaenzhang.github.io/LexOrder/docs/07-cite-check) [28](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
+| **期限和费用** | 诉讼和仲裁期限计算（中国内地 60 条规则，遇节假日顺延）· 诉讼费、利息计算 · 法院短信识别 · 送达登记 · 快递轨迹 · 日历和提醒 · [03](https://zaenzhang.github.io/LexOrder/docs/03-deadlines) [08](https://zaenzhang.github.io/LexOrder/docs/08-sms-service) [18](https://zaenzhang.github.io/LexOrder/docs/18-arbitration) |
+| **文书** | 按模板起草诉讼、仲裁、行政、执行文书 · 法院文书版式 · 内置文档编辑器 · 在 Word、WPS 里使用\* · [05](https://zaenzhang.github.io/LexOrder/docs/05-drafting) [20](https://zaenzhang.github.io/LexOrder/docs/20-wps-addin) |
+| **审阅和检索** | 合同和文档的表格审阅 · 审查清单 · 国内外法律数据库检索入口\* · 法律研究 Wiki · [06](https://zaenzhang.github.io/LexOrder/docs/06-reviews-research) |
+| **助手** | 案件内对话 · 技能和工作流 · 定时任务 · 交办给内置助手 · 评测 · [技能与工作流](https://zaenzhang.github.io/LexOrder/docs/lw-skills-workflows) |
+| **模型** | 国内外模型提供商 · 任何兼容 OpenAI 的接口 · 本地模型 · 多模型对比（Fusion）· [02](https://zaenzhang.github.io/LexOrder/docs/02-models) |
+| **扩展** | MCP 连接器 · 插件（可导入 ChatGPT、Claude 插件）· 26 个工具供外部 AI 助手调用 · [集成](https://zaenzhang.github.io/LexOrder/docs/lw-integrations) [30](https://zaenzhang.github.io/LexOrder/docs/30-external-assistants) |
+| **律所** | 自建团队平台：账号、成员、数据同步\* · 工时记录 · 人民币计费、发票和收费台账 · 后台（客户、人员、机构）· [14](https://zaenzhang.github.io/LexOrder/docs/14-billing) [29](https://zaenzhang.github.io/LexOrder/docs/29-team-platform) |
+| **对接** | 飞书、钉钉、企业微信\* · 群机器人通知\* · 律所 OA 同步\* · Gmail、Outlook\* · 日历订阅\* · [15](https://zaenzhang.github.io/LexOrder/docs/15-integrations) [21](https://zaenzhang.github.io/LexOrder/docs/21-oa) [22](https://zaenzhang.github.io/LexOrder/docs/22-im-apps) |
+| **数据** | 文件和数据保存在本机 · 不收集使用数据 · 可查看每项数据发往哪里 · [10](https://zaenzhang.github.io/LexOrder/docs/10-destinations) |
+
+\* 需要另外配置账号或服务。规则和数据目前以中国内地最完整，其他法域的覆盖范围见[多法域](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync)。每项功能的前提条件见[功能可用性](https://zaenzhang.github.io/LexOrder/docs/lw-feature-availability)。
 
 ## 三个仓库
 
@@ -248,33 +271,29 @@ flowchart LR
 | [LexOrder](https://github.com/zaenzhang/LexOrder) | [lexorder-law-data](https://github.com/zaenzhang/lexorder-law-data) | [lexorder-platform](https://github.com/zaenzhang/lexorder-platform) |
 | :---: | :---: | :---: |
 | 桌面应用和本地服务端 | 开源法律数据 | 开源团队后端，Docker Compose 部署 |
-| 始终需要 | 设置里一键下载 | 多人协作时自建 |
+| 必需 | 在设置里下载 | 多人协作时部署 |
 
-没有订阅，没有遥测。模型请求直接发给你配置的提供商。详见[律迹由哪几部分组成](https://zaenzhang.github.io/LexOrder/docs/27-architecture)和[数据去向](https://zaenzhang.github.io/LexOrder/docs/10-destinations)。
+律迹本身免费，不收集使用数据。模型请求从你的电脑直接发送给你配置的提供商。详见[律迹由哪几部分组成](https://zaenzhang.github.io/LexOrder/docs/27-architecture)和[数据去向](https://zaenzhang.github.io/LexOrder/docs/10-destinations)。
 
-## 接下来看哪里
+## 文档
 
 | 第一次用 | 找功能 | 看变化 | 参与开发 |
 | :---: | :---: | :---: | :---: |
 | [快速上手](https://zaenzhang.github.io/LexOrder/docs/00-quick-start)<br>[五步演练](https://zaenzhang.github.io/LexOrder/docs/26-trial-practice) | [按问题找正文](https://zaenzhang.github.io/LexOrder/docs/00-index)<br>[常见问题](https://zaenzhang.github.io/LexOrder/docs/23-faq) | [近期更新](https://zaenzhang.github.io/LexOrder/docs/31-whats-new)<br>[Releases](https://github.com/zaenzhang/LexOrder/releases) | [从源码运行和构建](docs/lexorder/build-from-source.md)<br>[贡献指南](CONTRIBUTING.md) |
 
-文书、候选期限和核引结果需要结合原始材料复核。
+生成的文书、期限和引文结果，用之前请对照原始材料再核一遍。
 
-## 部署或使用有疑问
+## 联系
 
-欢迎加我的微信，或者在 [Issues](https://github.com/zaenzhang/LexOrder/issues) 留言。
+部署或使用上有问题，发邮件到 [zaenzhang@outlook.com](mailto:zaenzhang@outlook.com)，或者在 [Issues](https://github.com/zaenzhang/LexOrder/issues) 留言。
 
-<p align="center">
-  <img src="media/readme/wechat-qr.png" width="200" alt="微信二维码">
-</p>
+## 参与
 
-## 一起完善 LexOrder
+欢迎报问题、改功能、补文档和各法域的资料。
 
-欢迎提交缺陷、改进办案工作流、补充文档与法域资料。
-
-- 在 [Issues](https://github.com/zaenzhang/LexOrder/issues) 中说明使用场景、版本和可复现步骤。
-- 开发前阅读 [AGENTS.md](AGENTS.md) 与[贡献指南](CONTRIBUTING.md)，将聚焦的 Pull Request 提交到 `main`。
-- 分享测试与演示时使用合成材料，并按仓库约定处理截图、录屏和隐私内容。
+- 报问题请到 [Issues](https://github.com/zaenzhang/LexOrder/issues)，写上版本、你在做什么、怎么重现。
+- 改代码前先看 [AGENTS.md](AGENTS.md) 和[贡献指南](CONTRIBUTING.md)，Pull Request 提到 `main`，一次只改一件事。
+- 测试和演示只用虚构材料，截图和录屏里不要出现真实案件。
 
 ## 许可与致谢
 

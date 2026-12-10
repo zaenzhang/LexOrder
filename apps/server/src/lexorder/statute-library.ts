@@ -1,4 +1,5 @@
 import { MAINLAND_JURISDICTION } from "./mainland.js";
+import { existsSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { z } from "zod";
 import type { ServerConfig } from "../types.js";
@@ -6,6 +7,7 @@ import { ApiError } from "../errors.js";
 import { withFileWriteLock } from "../file-write-lock.js";
 import { readJson, writeJson } from "./json-store.js";
 import { lexorderSettingsPath } from "./settings-path.js";
+import { practiceData } from "./resources.js";
 import { jurisdictionProvider, type JurisdictionResolution } from "./jurisdiction-provider.js";
 
 import { loadStatuteCatalog, statuteAliases, statuteNameKey, type CatalogStatute, type StatuteIndexEntry } from "./statute-catalog.js";
@@ -135,6 +137,9 @@ let bundledText: Promise<{ statuteId: string; title: string; label: string | nul
 /** Keyword search over the current versions shipped with the app, for a lawyer who has not downloaded a statute pack. */
 export async function searchBundledStatuteText(terms: readonly string[], limit: number, region = "") {
   bundledText ??= (async () => {
+    // The practice pack is downloaded when the app is built; a checkout without it has no statutes to search.
+    if (!existsSync(practiceData(MAINLAND_JURISDICTION)))
+      throw new ApiError(503, "lexorder_practice_data_missing", "本机缺少办案资料包，暂时查不了法条。请重新安装律迹；开发环境请在仓库根目录执行 pnpm install。");
     const path = jurisdictionProvider.resources(await jurisdictionProvider.forSelection([MAINLAND_JURISDICTION]), "statutes")[0].path;
     const catalog = await loadStatuteCatalog([path]);
     const current = catalog.entries.filter(entry => !entry.effectiveTo && entry.validity !== "historical");

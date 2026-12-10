@@ -35,6 +35,8 @@ export type CaseToolContext = {
   openDocument?: boolean;
   calendar?: { itemId: string; day: string };
 };
+/** Set by the "Calculate deadline" card; the SMS and deadlines workspace opens its calculator and clears it. */
+export const useManualDeadlineRequest = create<{ pending: boolean }>(() => ({ pending: false }));
 export type CaseToolOrigin = { href: string; triggerId?: string; fileFocusKey?: string; practice?: boolean; returnAction?: ActiveCaseTool };
 
 export function caseToolRouteInput(search: string): CaseToolContext {

@@ -16,20 +16,24 @@ Windows x64 使用 `node scripts/lexorder/package-trial.mjs --version 0.1.0-tria
 
 | 本次产物 | 实际记录 |
 | --- | --- |
-| 版本 | 0.1.0-trial.5；Windows x64 NSIS；未签名 |
-| 安装器 | lexorder-win-x64-0.1.0-trial.5.exe |
-| 大小 | 739,826,195 字节 |
-| SHA-256 | `50879dec6b079f952d4e68d5efd6edcddbe823cab32fd4c16468f855aff4ecb0` |
-| 交付目录 | `apps/desktop/dist-electron/lexorder-trial-0.1.0-trial.5/delivery/` |
+| 版本 | 0.1.0-trial.6；Windows x64 NSIS；未签名 |
+| 安装器 | lexorder-win-x64-0.1.0-trial.6.exe |
+| 大小 | 738,400,857 字节 |
+| SHA-256 | `0bb1d2ffcaa77f81cafb0f8a3dd5076cff4a799283279d7000a30baf06570a3e` |
+| 交付目录 | `apps/desktop/dist-electron/lexorder-trial-0.1.0-trial.6/delivery/` |
 | 三端 typecheck | app、server、desktop 均退出 0；记录 source-review/typecheck-results.json 和对应日志 |
 | 封包检查 | 静态通过；42 个助手工具、阶段服务和固定 12 文件样例齐全；未执行应用 |
-| 源码状态 | codex/finish-local-20261208@f7b96a0820c2088db280a6bc6b394cddb6c17297；worktree-changes；此命令不提交或推送 |
+| 源码状态 | codex/finish-local-20261208@3c08e718ca869ea5931c482a662bde3c713d532c；worktree-changes；此命令不提交或推送 |
 
 <!-- trial-artifact:end -->
 
 ## 0.1.0-trial.2 的历史实施说明（2026-12-06）
 
 该轮完成 LW-3T-R1 的 1 阻塞 / 4 应修，以及 R2 的 3 应改 / 1 建议；接入 P2、P4、P5、P5C、P6。完整范围、逐项审查状态和该版产物身份保留在 [VERIFICATION.md](VERIFICATION.md)，后续出包不重写这份历史记录。当时 main 已 fetch 并无冲突地合入五个云端提交，保留待提交合并和本地修改，未 commit、push、运行测试、上传或外发。后续本地行为验证以验收账本为准。
+
+## 发布说明
+
+GitHub Release 的描述面向使用者，写法和各版本的正文见 [release-notes/](release-notes/README.md)。
 
 ## 交付内容与手工核对
 

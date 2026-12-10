@@ -1,6 +1,7 @@
 import { openFileWithWps } from "./lexorder-wps.mjs";
 import "./lexorder-mcp.mjs";
-import { LEXORDER_PROTOCOL } from "./lexorder-distribution.mjs";
+import { LEXORDER_PROTOCOL, lexorderUpdateEnabled } from "./lexorder-distribution.mjs";
+import { notifyNewerLexorderRelease } from "./lexorder-release-notice.mjs";
 import { clearDesktopProfile } from "./reset-profile.mjs";
 import { createShutdownGuard } from "./shutdown-guard.mjs";
 import { execFileSync, spawn } from "node:child_process";
@@ -3391,6 +3392,8 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(async () => {
     void workdayRecordings.flush();
+    // An installed package without an update feed still says when a newer package has been published.
+    if (app.isPackaged && !lexorderUpdateEnabled()) setTimeout(() => void notifyNewerLexorderRelease({ app, dialog, shell, window: mainWindow }), 30_000).unref();
     setInterval(() => { void workdayRecordings.flush(); }, 60_000).unref();
     await prepareActaportMcpRuntime().catch(() => console.warn(`Actaport MCP bundle unavailable. Rebuild ${APP_NAME} to enable Actaport.`));
     // Recreate the private token bridge before workspace engines reconnect saved MCP entries.
