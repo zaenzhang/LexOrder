@@ -219,6 +219,13 @@ test("texts taking effect on the same day resolve to the latest published one; e
   const ambiguous = await verifyCitation(citation(), await fixtureLibrary([later, twin]), asOf);
   expect(ambiguous.version).toBeUndefined();
   expect(ambiguous.notes).toContain("库内多个版本的施行区间重叠，请核对版本。");
+
+  // The same name in another region is a different statute, not a later text of this one.
+  const elsewhere = version([article({ text: "第三十二条别处文。" })], { id: "fixture-elsewhere", versionId: "fixture-elsewhere-version",
+    publishedOn: "2025-09-01", region: "虚构市" });
+  const regions = await verifyCitation(citation({ paragraph: undefined, quote: "别处文" }), await fixtureLibrary([later, elsewhere]), asOf);
+  expect(regions.version).toBeUndefined();
+  expect(regions.notes).toContain("库内多个版本的施行区间重叠，请核对版本。");
 });
 
 test("a later text carrying the original commencement date is not used for a date before it was published", async () => {
