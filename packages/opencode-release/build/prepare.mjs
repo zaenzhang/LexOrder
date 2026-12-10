@@ -153,6 +153,9 @@ async function readPrepared(options, identity, locations, held = false) {
   if (!held && await exists(path.join(locations.generated, ".preparing.lock"))) throw new Error("Engine preparation is currently owned by another build.");
   const receipt = await readJson(locations.receiptPath), selection = await readJson(locations.selectionPath);
   if (options.archiveTargets?.some(target => receipt.archiveTargets && !receipt.archiveTargets.includes(target))) throw new Error('Prepared handoff does not cover the requested archive family');
+  if (["development", "production"].includes(receipt.mode) && receipt.mode !== options.mode) {
+    throw new Error(`The prepared engine is a ${receipt.mode} build and a ${options.mode} build was requested; pass --engine-mode ${receipt.mode} to reuse it, or prepare a ${options.mode} build.`);
+  }
   if (receipt.sourceKey !== identity.sourceKey) throw new Error("Prepared engine source is stale; run engine preparation for this source/mode/target set.");
   validateBuildSelection(selection);
   if (receipt.schemaVersion !== 1 || receipt.kind !== "legalwork-source-preparation" || receipt.selectionSha256 !== sha256(await readFile(locations.selectionPath))
@@ -207,7 +210,8 @@ export async function prepareOpencodeEngine(options) {
     } else {
       await mkdir(paths.cacheDirectory, { recursive: true, mode: 0o700 }); await ordinaryDirectory(paths.cacheDirectory);
       // Orphaned cache entries cannot nominate their own manifest digest.
-      const attempt = path.join(paths.cacheDirectory, `${identity.sourceKey}-${randomUUID()}`);
+      // Short on purpose: the engine's own dependency tree is deep and Windows refuses paths over 260 characters.
+      const attempt = path.join(paths.cacheDirectory, `${identity.sourceKey.slice(0, 12)}-${randomUUID().slice(0, 8)}`);
       built = await buildOpencodeDistribution({ outputDirectory: attempt, mode: options.mode, targets: identity.targets, macSigning: options.macSigning });
     }
     const manifestContent = await verifyArchives({ ...built, mode: options.mode, identity });
