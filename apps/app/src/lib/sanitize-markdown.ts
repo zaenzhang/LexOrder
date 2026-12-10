@@ -37,7 +37,8 @@ const purifier = DOMPurify();
 // Remote media in chat would load as soon as the message renders, telling the
 // sender the chat was opened and from where. Local, data: and app-protocol
 // sources keep working.
-purifier.addHook("afterSanitizeAttributes", (node) => {
+// Without a DOM (server-side rendering in tests) DOMPurify has no hooks and sanitizes nothing.
+purifier.addHook?.("afterSanitizeAttributes", (node) => {
   for (const attribute of ["src", "srcset", "poster"]) {
     const value = node.getAttribute(attribute);
     if (value && REMOTE_URL.test(value.trim())) node.removeAttribute(attribute);
