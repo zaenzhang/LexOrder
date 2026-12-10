@@ -21,7 +21,7 @@ export type OAuthProvider = StorageOAuthProvider & {
 };
 export type OAuthApplication = Pick<OAuthProvider, "clientId" | "clientSecret" | "authorizeUrl" | "tokenUrl" | "scopes" | "authorizeParams" | "callbackPool" | "redirectHost">;
 // Each provider branch adds its own registration to this shared entry point.
-export const oauthProviders: OAuthProvider[] = [boxProvider, dropboxProvider];
+export const oauthProviders: OAuthProvider[] = [boxProvider, dropboxProvider, baiduNetdiskProvider];
 export function oauthProvider(id: string) {
   const provider = oauthProviders.find((item) => item.id === id);
   if (!provider?.clientId)
@@ -29,3 +29,4 @@ export function oauthProvider(id: string) {
   return provider;
 }
 import { boxProvider } from "./box.js";
+import { baiduNetdiskProvider } from "./baidu-netdisk.js";
