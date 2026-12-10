@@ -4731,6 +4731,7 @@ export default {
   "common.path": "Path",
   "common.question": "Question",
   "common.refresh": "Refresh",
+  "common.delete": "Delete",
   "common.remove": "Remove",
   "common.reset": "Reset",
   "common.save": "Save",
