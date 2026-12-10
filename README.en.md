@@ -35,7 +35,7 @@
 
 ## Install
 
-The easiest way: send this to the AI assistant on your computer (Codex, Claude Code, Cursor, WorkBuddy or OpenClaw all work) and let it download, install and start LexOrder for you.
+Send this to the AI assistant on your computer (Codex, Claude Code, Cursor, WorkBuddy, OpenClaw and similar); it will download, install and start LexOrder.
 
 ~~~text
 Please install and start the LexOrder desktop app for me. LexOrder is an open-source legal workspace; nothing needs to be compiled:
@@ -46,7 +46,7 @@ Please install and start the LexOrder desktop app for me. LexOrder is an open-so
 5. If you support MCP, ask me whether to connect LexOrder to you. If yes, ask me to open the external assistants page in LexOrder's Settings, turn on the switch that lets other assistants on this computer use LexOrder, press the copy-configuration button and send you the result; add it unchanged to your own MCP configuration (name it lexorder, keep every path), reload, and call lexorder_cases to confirm you can see my cases. If Settings has no external assistants page, this version does not include it yet; just tell me.
 ~~~
 
-Or do it yourself in three steps:
+Manual installation takes three steps:
 
 | ① Download | ② Connect a model | ③ Get the law data |
 | :---: | :---: | :---: |
@@ -62,9 +62,9 @@ LexOrder is a developer preview. See [distribution and signing status](docs/lexo
 
 </details>
 
-## Swap the model, plugins, jurisdiction or platform
+## Models, plugins, jurisdictions and platforms
 
-Pick the model provider, the plugins, the jurisdiction for each matter and the tool you work in. If you already use WorkBuddy, DeepSeek Harness, Claude Code or Codex, stay there and connect LexOrder to it.
+LexOrder does not prescribe a model or require you to change tools. The table shows what is supported today; if you already use WorkBuddy, DeepSeek Harness, Claude Code or Codex, you can connect LexOrder to it.
 
 | Model providers | Plugins | Jurisdictions | Platforms |
 | :---: | :---: | :---: | :---: |
@@ -218,10 +218,6 @@ Requires a version after 0.1.0-trial.5. See [External assistants](docs/user-guid
 ## Features
 
 <p align="center">
-  <strong>Case files</strong> → <strong>Evidence</strong> → <strong>Review &amp; draft</strong> → <strong>Citation checks</strong> → <strong>Deadlines &amp; records</strong>
-</p>
-
-<p align="center">
   <img src="media/readme/fact-timeline.gif" width="820" alt="Fact timeline: events read from every material, each traced to its source page"><br>
   <strong>Fact timeline</strong>: events are read from every material and laid out on an axis, each traced to its source file and page · <a href="docs/user-guide/case-tools.md">guide</a>
 </p>
@@ -232,12 +228,12 @@ Requires a version after 0.1.0-trial.5. See [External assistants](docs/user-guid
 | Each quote is compared with the statute text and differences are marked · [guide](docs/user-guide/statute-library.md) | Case number, court and hearing time are read and entered in the calendar · [guide](docs/user-guide/lexorder-mainland.md) |
 | **Evidence catalog** | **Switching jurisdiction** |
 | <img src="media/readme/evidence-catalog.gif" width="410" alt="Evidence catalog"> | <img src="media/readme/jurisdiction-switch.gif" width="410" alt="Switching jurisdiction"> |
-| One click produces the catalog and a paginated PDF bundle · [guide](docs/user-guide/evidence-catalog.md) | Pick another region and the legal sources change with it · [guide](docs/user-guide/index.md) |
+| Produces the catalog and a paginated PDF bundle · [guide](docs/user-guide/evidence-catalog.md) | Shows the legal sources for the selected region · [guide](docs/user-guide/index.md) |
 
 | Case information | Law data packs | Team platform |
 | :---: | :---: | :---: |
 | <img src="docs/user-guide-zh/public/images/annotated/case-info-1.png" width="270" alt="Case information"> | <img src="docs/user-guide-zh/public/images/annotated/law-data-annotated-1.png" width="270" alt="Law data packs"> | <img src="docs/user-guide-zh/public/images/annotated/team-platform-1.png" width="270" alt="Team platform"> |
-| The case number fills in the court<br>[guide](docs/user-guide/lexorder-mainland.md) | One click, province by province<br>[guide](docs/user-guide/law-data-and-team-platform.md#law-data-packs) | Self-hosted, sign in with its address<br>[guide](docs/user-guide/law-data-and-team-platform.md#self-hosted-team-platform) |
+| The case number fills in the court<br>[guide](docs/user-guide/lexorder-mainland.md) | Installed from Settings; local regulations per province<br>[guide](docs/user-guide/law-data-and-team-platform.md#law-data-packs) | Self-hosted, sign in with its address<br>[guide](docs/user-guide/law-data-and-team-platform.md#self-hosted-team-platform) |
 
 Also: [evidence catalog and bundles](docs/user-guide/evidence-catalog.md) · [case tools](docs/user-guide/case-tools.md) · [mainland deadlines, drafting, court SMS](docs/user-guide/lexorder-mainland.md) · [tabular review](docs/user-guide/reviews.md). The interface in the screenshots is Chinese; the app also ships in English and other languages.
 
@@ -256,7 +252,7 @@ flowchart LR
 | [LexOrder](https://github.com/zaenzhang/LexOrder) | [lexorder-law-data](https://github.com/zaenzhang/lexorder-law-data) | [lexorder-platform](https://github.com/zaenzhang/lexorder-platform) |
 | :---: | :---: | :---: |
 | Desktop app and local server | Open law data | Open team backend, Docker Compose |
-| Always | One click in Settings | Self-host for a firm |
+| Required | Downloaded from Settings | Deployed by a firm for teamwork |
 
 No subscription fee and no usage tracking. Model requests go from your computer straight to the providers you configure. See [law data and the team platform](docs/user-guide/law-data-and-team-platform.md).
 

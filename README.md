@@ -35,7 +35,7 @@
 
 ## 安装
 
-最省事的办法：把下面这段话发给你电脑上的 AI 助手（Codex、Claude Code、Cursor、WorkBuddy、OpenClaw 都行），让它替你下载、安装和启动。
+把下面这段话发给电脑上的 AI 助手（Codex、Claude Code、Cursor、WorkBuddy、OpenClaw 等），它会替你下载、安装和启动。
 
 ~~~text
 请帮我把律迹（LexOrder）桌面版装好并启动。律迹是开源的法律工作台，不需要编译：
@@ -46,7 +46,7 @@
 5. 如果你支持 MCP，再问我要不要把律迹接到你这里。要的话，请我在律迹 设置 → 外部助手 打开“允许本机的其他助手使用律迹”，点“复制配置”发给你；你把它原样加入自己的 MCP 配置（名称 lexorder，路径不要改），重新加载后调用 lexorder_cases 确认能看到案件。设置里没有“外部助手”说明这个版本还不带，告诉我即可。
 ~~~
 
-自己装也就三步：
+手动安装分三步：
 
 | ① 下载安装 | ② 连接模型 | ③ 下载法规 |
 | :---: | :---: | :---: |
@@ -62,9 +62,9 @@
 
 </details>
 
-## 模型、插件、法域、平台都能换
+## 模型、插件、法域和平台
 
-用哪家模型、装哪些插件、按哪个法域办案、在哪个工具里用，都可以自己选。已经在用 WorkBuddy、DeepSeek Harness、Claude Code 或 Codex 的话，不用换地方，把律迹接进去就行。
+律迹不指定模型，也不要求你换工具。下表是目前支持的范围；已经在用 WorkBuddy、DeepSeek Harness、Claude Code 或 Codex 的，可以把律迹接到那里用。
 
 | 模型接口 | 插件 | 法域 | 平台 |
 | :---: | :---: | :---: | :---: |
@@ -218,26 +218,22 @@ flowchart LR
 ## 功能
 
 <p align="center">
-  <strong>案件材料</strong> → <strong>证据整理</strong> → <strong>审阅与起草</strong> → <strong>引文核对</strong> → <strong>期限与留档</strong>
-</p>
-
-<p align="center">
   <img src="media/readme/fact-timeline.gif" width="820" alt="事实时间线：从全部材料读出事件，每条都标明出自哪份材料的第几页"><br>
-  <strong>事实时间线</strong>：从全部材料读出事件，排成时间轴，每条都标明出自哪份材料的第几页 · <a href="https://zaenzhang.github.io/LexOrder/docs/04-evidence">手册</a>
+  <strong>事实时间线</strong>：从材料里读出事件并按时间排列，每条注明来源材料和页码 · <a href="https://zaenzhang.github.io/LexOrder/docs/04-evidence">手册</a>
 </p>
 
 | 引文核对 | 法院短信 |
 | :---: | :---: |
 | <img src="media/readme/cite-check.gif" width="410" alt="引文核对"> | <img src="media/readme/court-sms.gif" width="410" alt="法院短信"> |
-| 逐条对照法条原文，标出差异 · [手册](https://zaenzhang.github.io/LexOrder/docs/07-cite-check) | 读出案号、法院和开庭时间，登记到日历 · [手册](https://zaenzhang.github.io/LexOrder/docs/08-sms-service) |
+| 对照法条原文，标出不一致的地方 · [手册](https://zaenzhang.github.io/LexOrder/docs/07-cite-check) | 识别开庭通知并记入日历 · [手册](https://zaenzhang.github.io/LexOrder/docs/08-sms-service) |
 | **证据目录** | **切换法域** |
 | <img src="media/readme/evidence-catalog.gif" width="410" alt="证据目录"> | <img src="media/readme/jurisdiction-switch.gif" width="410" alt="切换法域"> |
-| 一键出目录和带页码的 PDF 合订本 · [手册](https://zaenzhang.github.io/LexOrder/docs/04-evidence) | 换一个地区，法规和检索来源跟着换 · [手册](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync) |
+| 生成目录和带页码的 PDF 合订本 · [手册](https://zaenzhang.github.io/LexOrder/docs/04-evidence) | 按地区显示对应的法规和检索来源 · [手册](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync) |
 
 | 案件信息 | 法规数据包 | 团队平台 |
 | :---: | :---: | :---: |
 | <img src="docs/user-guide-zh/public/images/annotated/case-info-1.png" width="270" alt="案件信息"> | <img src="docs/user-guide-zh/public/images/annotated/law-data-annotated-1.png" width="270" alt="法规数据包"> | <img src="docs/user-guide-zh/public/images/annotated/team-platform-1.png" width="270" alt="团队平台"> |
-| 填案号，自动带出受理法院<br>[手册](https://zaenzhang.github.io/LexOrder/docs/01-jurisdiction) | 一键安装，按省下载<br>[手册](https://zaenzhang.github.io/LexOrder/docs/28-law-data) | 律所自建，填地址登录<br>[手册](https://zaenzhang.github.io/LexOrder/docs/29-team-platform) |
+| 按案号填入受理法院<br>[手册](https://zaenzhang.github.io/LexOrder/docs/01-jurisdiction) | 在设置里安装，地方法规按省下载<br>[手册](https://zaenzhang.github.io/LexOrder/docs/28-law-data) | 律所自己部署，填地址登录<br>[手册](https://zaenzhang.github.io/LexOrder/docs/29-team-platform) |
 
 还有：[期限与诉讼费](https://zaenzhang.github.io/LexOrder/docs/03-deadlines) · [起草文书](https://zaenzhang.github.io/LexOrder/docs/05-drafting) · [表格审阅](https://zaenzhang.github.io/LexOrder/docs/06-reviews-research) · [材料脱敏](https://zaenzhang.github.io/LexOrder/docs/13-redaction) · [收费与发票](https://zaenzhang.github.io/LexOrder/docs/14-billing)
 
@@ -256,7 +252,7 @@ flowchart LR
 | [LexOrder](https://github.com/zaenzhang/LexOrder) | [lexorder-law-data](https://github.com/zaenzhang/lexorder-law-data) | [lexorder-platform](https://github.com/zaenzhang/lexorder-platform) |
 | :---: | :---: | :---: |
 | 桌面应用和本地服务端 | 开源法律数据 | 开源团队后端，Docker Compose 部署 |
-| 始终需要 | 设置里一键下载 | 多人协作时自建 |
+| 必需 | 在设置里下载 | 多人协作时部署 |
 
 不收订阅费，不收集使用数据。模型请求从你的电脑直接发给你配置的提供商。详见[律迹由哪几部分组成](https://zaenzhang.github.io/LexOrder/docs/27-architecture)和[数据去向](https://zaenzhang.github.io/LexOrder/docs/10-destinations)。
 
