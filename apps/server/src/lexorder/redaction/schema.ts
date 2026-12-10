@@ -36,7 +36,7 @@ export const RedactionPreviewSchema: z.ZodType<RedactionPreview> = z.strictObjec
   })).min(1).max(REDACTION_MAX_FILES),
   candidates: z.array(z.strictObject({
     id: z.string(), documentId: z.string(), segmentId: z.string(), start: z.number().int().nonnegative(), end: z.number().int().positive(),
-    kind: z.enum(["person", "organization", "resident_id", "mobile", "landline", "bank_card", "credit_code", "passport", "plate", "email", "address"]),
+    kind: z.enum(["person", "organization", "resident_id", "mobile", "landline", "bank_card", "credit_code", "passport", "plate", "email", "wechat", "address"]),
     original: z.string().min(1).max(10000), mappingId: z.string(), replacement,
     confidence: z.enum(["high", "medium", "low"]), source: z.enum(["pattern", "dictionary", "model"]), notes: z.array(z.string()).optional(),
   })).max(REDACTION_MAX_CANDIDATES), destinations: z.array(destination), warnings: z.array(z.string()),
