@@ -4,6 +4,7 @@ import {
   type JurisdictionActivationToggle,
 } from "@legalwork/types/lexorder-jurisdiction-profile";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
+import { deadlineLegalContextKey } from "./deadlines/deadline-client";
 
 /** The server decides the effective jurisdiction: matter forum, then practice region, firm default, cn-mainland. */
 export function useJurisdictionProfile(
@@ -11,7 +12,9 @@ export function useJurisdictionProfile(
 ) {
   const { workspaceId, jurisdiction } = scope;
   return useQuery({
-    queryKey: ["lexorder-jurisdiction-profile", client?.baseUrl, client?.credentialScope, workspaceId ?? null, jurisdiction ?? null],
+    // A matter's profile follows its forum, so it is kept under the matter's legal context key and reloads when the forum changes.
+    queryKey: client && workspaceId ? [...deadlineLegalContextKey(client, workspaceId), "jurisdiction-profile"]
+      : ["lexorder-jurisdiction-profile", client?.baseUrl, client?.credentialScope, jurisdiction ?? null],
     enabled: client !== null,
     retry: false,
     queryFn: async ({ signal }) => {
