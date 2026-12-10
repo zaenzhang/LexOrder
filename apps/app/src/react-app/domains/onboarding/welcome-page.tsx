@@ -97,7 +97,7 @@ export function WelcomePage(props: WelcomePageProps) {
               <div className="space-y-2">
                 <div className="text-[13px] font-medium">{t("projects.templates.template")}</div>
                 <ProjectTemplateSelect value={templateId} onChange={setTemplateId} disabled={disabled || !catalog.ready} />
-                <MainlandProjectTemplateOption client={props.client ?? null} onSelect={setTemplateId} disabled={disabled} />
+                <MainlandProjectTemplateOption client={props.client ?? null} forum={legalContext.forum} onSelect={setTemplateId} disabled={disabled} />
               </div>
               <CreateProjectJurisdiction client={props.client ?? null} model={legalContext} disabled={disabled} />
               <fieldset disabled={disabled}>

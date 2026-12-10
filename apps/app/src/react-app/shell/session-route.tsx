@@ -4,7 +4,6 @@ import { CaseToolsController, OPEN_TRIAL_PRACTICE_EVENT } from "@/lexorder/case-
 import { requestCaseTool, type CaseToolContext } from "@/lexorder/case-tools";
 import { TrialPractice } from "@/lexorder/practice/trial-practice";
 import type { TrialPracticeReference, TrialPracticeStep } from "@legalwork/types/lexorder-trial-practice";
-import { SmsInbox } from "@/lexorder/sms/sms-inbox";
 import { p6Text } from "@/lexorder/p6-ui";
 import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { workspaceFileRoot } from "@legalwork/types/workspace";
@@ -3004,14 +3003,6 @@ export function SessionRoute() {
           client
             ? <FinanceLedgerPage client={client} onOpenMatter={openFinanceMatter} />
             : <PageLoading><PageLoadingSpinner /></PageLoading>
-        ) : lexorderPage === "sms" ? (
-          client ? <main className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-8">
-                <div className="mx-auto max-w-3xl space-y-4">
-                  <h1 className="font-heading text-2xl font-semibold">{p6Text("lexorder.p6.sms.title")}</h1>
-                  <SmsInbox client={client} onAskAssistant={input => void askSmsAssistant(input)} />
-                </div>
-              </main>
-          : <PageLoading><PageLoadingSpinner /></PageLoading>
         ) : homePage ? (
           <AppHome
             workspaces={sidebarWorkspaces}

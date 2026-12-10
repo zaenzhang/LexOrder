@@ -31,8 +31,11 @@ function ForumEditor({ client, workspaceId, initial, close }: Props & { initial:
   const [baseline, setBaseline] = useState(initial);
   const [details, setDetails] = useState<LegalForumDetails | null>(initial.forumDetails ?? null);
   const institutions = useQuery({
-    queryKey: ["lexorder-arbitration-institutions", client.baseUrl, client.credentialScope],
-    queryFn: async ({ signal }) => catalogProjection.parse(await client.lexorder("/arbitration-institutions", { signal })),
+    // The directory is the forum's own; a forum without one gets an empty list and the name is typed in.
+    queryKey: ["lexorder-arbitration-institutions", client.baseUrl, client.credentialScope, baseline.forum],
+    enabled: baseline.forum !== null,
+    queryFn: async ({ signal }) => catalogProjection.parse(await client.lexorder(
+      "/arbitration-institutions" + (baseline.forum ? "?jurisdiction=" + encodeURIComponent(baseline.forum) : ""), { signal })),
   });
   const selectable = institutions.data?.institutions.filter(item => item.entryType === "institution") ?? [];
   const guidance = institutions.data?.institutions.find(item => item.entryType === "guidance" && item.kind === "labor-personnel");
@@ -62,7 +65,7 @@ function ForumEditor({ client, workspaceId, initial, close }: Props & { initial:
   const disabled = save.isPending || reload.isPending;
   const conflict = save.error instanceof LegalworkServerError && save.error.status === 409;
   const choices = [
-    { value: "unset", label: "未填写" }, { value: "court", label: "人民法院" },
+    { value: "unset", label: "未填写" }, { value: "court", label: "法院" },
     { value: "arbitration-institution", label: "仲裁机构" },
   ];
   return <form className="space-y-4" onSubmit={event => { event.preventDefault(); if (!disabled) save.mutate(); }}>
@@ -85,19 +88,19 @@ function ForumEditor({ client, workspaceId, initial, close }: Props & { initial:
           }} />
       </Label>
       <datalist id={listId}>{selectable.map(item => <option key={item.id} value={item.name} />)}</datalist>
-      {institutions.isPending && <p role="status" className="text-sm text-muted-foreground">正在读取机构目录…</p>}
+      {institutions.isLoading && <p role="status" className="text-sm text-muted-foreground">正在读取机构目录…</p>}
       {institutions.isError && <p role="status" className="text-sm text-muted-foreground">
         {institutions.data
           ? "刷新机构目录失败，当前显示上次读取的目录；可以继续直接填写机构名称与规则版本。"
           : "机构目录暂时无法读取，可以直接填写机构名称与规则版本。"}
       </p>}
       {institutions.isSuccess && selectable.length === 0 && <p role="status" className="text-sm text-muted-foreground">
-        目录中暂无可选机构，可以直接填写机构名称与规则版本。
+        这个法域暂无机构目录，可以直接填写机构名称与规则版本。
       </p>}
-      <Button type="button" variant="outline" disabled={institutions.isFetching}
+      {(selectable.length > 0 || institutions.isError) && <Button type="button" variant="outline" disabled={institutions.isFetching}
         onClick={() => void institutions.refetch()}>
         {institutions.isFetching ? "正在重新读取目录…" : "重新读取目录"}
-      </Button>
+      </Button>}
       {selected && <>
         <p className="text-sm"><a href={selected.websiteUrl} target="_blank" rel="noreferrer" className="underline">机构官网</a>
           {selected.kind === "labor-personnel" ? " · 劳动人事争议仲裁" : " · 商事仲裁"}</p>
@@ -133,7 +136,7 @@ function ForumEditor({ client, workspaceId, initial, close }: Props & { initial:
         <p>{rule.scope}</p>
         {rule.notes.map((note, index) => <p key={index}>{note}</p>)}
       </div>}
-      <p className="text-sm text-muted-foreground">目录为参考草稿；可以填写未收录的机构。劳动仲裁委员会按劳动争议管辖规则确定。选择规则版本不会自动认定管辖或变更期限。</p>
+      <p className="text-sm text-muted-foreground">{selectable.length > 0 ? "目录为参考草稿；可以填写未收录的机构。" : ""}{guidance ? "劳动仲裁委员会按劳动争议管辖规则确定。" : ""}选择规则版本不会自动认定管辖或变更期限。</p>
       {guidance && <p className="text-sm text-muted-foreground"><a href={guidance.websiteUrl} target="_blank" rel="noreferrer" className="underline">劳动人事争议仲裁说明</a>
         {" · "}请手工填写具体受理委员会，全国制度说明不是受案机构。</p>}
     </>}

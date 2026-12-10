@@ -55,7 +55,7 @@ export function CaseToolCards({ context, directory = false, hidden = [], childre
   </section>;
 }
 
-export function CaseToolMenu({ context, onSelect }: { context: CaseToolContext; onSelect?: () => void }) {
+export function CaseToolMenu({ context, onSelect, hidden = [] }: { context: CaseToolContext; onSelect?: () => void; hidden?: readonly CaseTool[] }) {
   const id = useId();
   const choose = (tool: CaseTool) => {
     requestCaseTool(tool, context, caseToolOrigin(context.sessionId ? `case-tools-trigger-${context.sessionId}` : `${id}-${tool}`));
@@ -63,7 +63,7 @@ export function CaseToolMenu({ context, onSelect }: { context: CaseToolContext; 
   };
   return <div className="space-y-1 border-b border-border p-2">
     <p className="px-2 py-1 text-xs font-medium text-muted-foreground">{t("lexorder.case_tools.title")}</p>
-    <div className="grid grid-cols-1 sm:grid-cols-2">{caseTools.map(tool => <Button key={tool.id} id={`${id}-${tool.id}`}
+    <div className="grid grid-cols-1 sm:grid-cols-2">{caseTools.filter(tool => !hidden.includes(tool.id)).map(tool => <Button key={tool.id} id={`${id}-${tool.id}`}
       type="button" variant="ghost" className="justify-start text-xs" onClick={() => choose(tool.id)}>{tool.title}</Button>)}</div>
   </div>;
 }

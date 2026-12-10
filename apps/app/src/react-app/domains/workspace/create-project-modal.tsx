@@ -182,7 +182,7 @@ export function CreateProjectModal(props: {
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-x-3">
               <ProjectTemplateSelect compact value={templateId} onChange={changeTemplate} disabled={props.submitting || !catalog.ready} />
-              <MainlandProjectTemplateOption client={props.client} onSelect={setTemplateId} disabled={props.submitting} />
+              <MainlandProjectTemplateOption client={props.client} forum={forum} onSelect={setTemplateId} disabled={props.submitting} />
               <Button type="button" variant="ghost" size="sm" className="text-xs text-muted-foreground" disabled={props.submitting || !catalog.ready} onClick={() => setCustomizing(true)}><Settings2 className="size-3.5" />{t("projects.customize_connections")}</Button>
             </div>
             {props.open && quickFields.length > 0 && <div className="flex flex-wrap items-start gap-2">
