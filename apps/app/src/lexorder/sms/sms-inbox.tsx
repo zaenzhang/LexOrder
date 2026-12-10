@@ -315,7 +315,7 @@ export function SmsInbox({ client, workspaceId, onAskAssistant, onOpenCalendar, 
     enabled: visible,
     retry: false,
   });
-  // A saved SMS can add a hearing to the calendar and new dates to "待入日历".
+  // A saved SMS can add a hearing to the calendar and new dates to "待核对".
   const refresh = () => { void queryClient.invalidateQueries({ queryKey: p6QueryKey(client) }); void queryClient.invalidateQueries({ queryKey: ["calendar"] }); };
   const parse = useMutation({
     mutationFn: (raw: string) => parseSms(client, raw, workspaceId, true),

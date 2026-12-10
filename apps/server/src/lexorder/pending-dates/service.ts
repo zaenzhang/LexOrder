@@ -10,7 +10,8 @@ import { scheduleProjectSync } from "../../project-sync.js";
 import type { ServerConfig, WorkspaceInfo } from "../../types.js";
 import { chronologyDetails } from "../chronology/schema.js";
 import { readChronologyRecord } from "../chronology/store.js";
-import { deleteDateCandidate, listCaseDates, registerDateCandidate } from "../deadlines/candidates.js";
+import { createDateCandidate, deleteDateCandidate, listCaseDates, registerDateCandidate } from "../deadlines/candidates.js";
+import { calculateMatterCnDeadline } from "../deadlines/matter-service.js";
 import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
 import { CN_DEADLINE_TIME_ZONE } from "../schema.js";
 import {
@@ -28,9 +29,12 @@ export type PendingDate = {
   source: "sms" | "calculation" | "chronology"; kind: PendingDateKind;
   title: string; date: string | null; quote: string; note: string | null;
   state: "pending" | "auto-added"; canAdd: boolean;
+  /** Set on a stated period whose due date is unknown: the lawyer enters the received date in the row. */
+  calc: PendingDateCalc | null;
 };
+export type PendingDateCalc = { options: { ruleId: string; label: string; amount?: number }[]; hint: string | null };
 export type PendingDates = { items: PendingDate[]; count: number; ignored: number; unavailable: string[] };
-export const PendingDateActionSchema = z.enum(["add", "ignore", "undo", "keep"]);
+export const PendingDateActionSchema = z.enum(["add", "ignore", "undo", "keep", "calculate", "restore"]);
 export type PendingDateAction = z.infer<typeof PendingDateActionSchema>;
 
 /** Shown at the end of an automatically added hearing's title until the lawyer keeps it. */
@@ -51,6 +55,8 @@ const StoreSchema = z.object({
   version: z.literal(1),
   ignored: z.array(z.object({ key: z.string(), date: z.string().nullable(), title: z.string(), ignoredAt: z.iso.datetime() })),
   autoAdded: z.array(z.object({ key: z.string(), calendarItemId: z.string(), addedAt: z.iso.datetime() })),
+  // A row whose due date was calculated in the list is replaced by that calculation while it exists.
+  calculated: z.array(z.object({ key: z.string(), candidateId: z.string() })).default([]),
 });
 type Store = z.infer<typeof StoreSchema>;
 type Matter = Pick<WorkspaceInfo, "id" | "path" | "name" | "displayName">;
@@ -59,7 +65,7 @@ const storePath = (workspace: Pick<WorkspaceInfo, "path">) => projectLexorderPat
 
 async function readStore(workspace: Pick<WorkspaceInfo, "path">): Promise<Store> {
   const saved = await readJson(await storePath(workspace));
-  return saved === undefined ? { version: 1, ignored: [], autoAdded: [] } : StoreSchema.parse(saved);
+  return saved === undefined ? { version: 1, ignored: [], autoAdded: [], calculated: [] } : StoreSchema.parse(saved);
 }
 
 async function changeStore(workspace: Pick<WorkspaceInfo, "path">, change: (store: Store) => void) {
@@ -96,6 +102,32 @@ function periodKind(...texts: string[]): PendingDateKind {
   return "review";
 }
 
+function statedDays(text: string): number | undefined {
+  const count = "(\\d{1,3}|[一二两三四五六七八九十]{1,3})\\s*个?(工作)?[日天]";
+  const match = new RegExp(`${count}(?:之内|以内|内)`, "u").exec(text) ?? new RegExp(`(?:期限|期间)为\\s*${count}`, "u").exec(text);
+  if (!match || match[2]) return undefined;
+  const raw = match[1].replace("两", "二");
+  if (/^\d+$/u.test(raw)) return Number(raw);
+  const digit = (value: string) => "一二三四五六七八九".indexOf(value) + 1;
+  if (!raw.includes("十")) return raw.length === 1 ? digit(raw) : undefined;
+  const [tens, ones] = raw.split("十");
+  return (tens ? digit(tens) : 1) * 10 + (ones ? digit(ones) : 0);
+}
+
+/** The rules a row may be calculated with; the lawyer still supplies the day the period starts from. */
+function calcFor(kind: PendingDateKind, text: string, hint: string): PendingDateCalc | null {
+  const days = statedDays(text);
+  const options = [
+    ...(kind === "defence" ? [{ ruleId: "civil-defense-15d", label: "民事一审答辩期（十五日）" }] : []),
+    ...(kind === "appeal" ? [
+      { ruleId: "civil-judgment-appeal-15d", label: "民事一审判决上诉期（十五日）" },
+      { ruleId: "civil-order-appeal-10d", label: "民事一审裁定上诉期（十日）" },
+    ] : []),
+    ...(days && days <= 365 ? [{ ruleId: "court-designated-period", label: `法院指定期限（${days} 日）`, amount: days }] : []),
+  ];
+  return options.length ? { options, hint } : null;
+}
+
 const clip = (text: string, length = 200) => text.length > length ? text.slice(0, length) + "…" : text;
 
 function sentence(text: string, needles: (string | RegExp)[]) {
@@ -129,9 +161,13 @@ async function collect(workspace: Matter, store: CalendarStore): Promise<{ items
   let ignored = 0;
   // An ignored row stays hidden for the same date; a later SMS that changes the date shows it again.
   const push = (item: Omit<PendingDate, "workspaceId" | "workspaceName">) => {
+    if (existing.has(calculated.get(item.key) ?? "")) return;
     if (item.state === "pending" && ignoredByKey.get(item.key)?.date === item.date) ignored += 1;
     else items.push({ ...base, ...item });
   };
+  const dates = await listCaseDates(workspace.path, workspace.id, store);
+  const calculated = new Map(saved.calculated.map(entry => [entry.key, entry.candidateId]));
+  const existing = new Set([...dates.candidates, ...dates.registered.flatMap(row => row.candidate ? [row.candidate] : [])].map(row => row.id));
   const calendar = store.list(workspace.id, true);
   const byId = new Map(calendar.map(item => [item.id, item]));
   const taken = new Set(calendar.filter(item => !item.deletedAt && item.start)
@@ -154,38 +190,47 @@ async function collect(workspace: Matter, store: CalendarStore): Promise<{ items
     const note = automatic ? null
       : !canAdd ? candidate.notes.at(-1) ?? "日期待核对，请在“整理法院短信”中核对原文。"
         : candidate.calendarItemId && candidate.history.length ? "法院短信载明的日期已变化，加入日历会更新原日历条目。" : null;
+    const kind = candidate.kind === "hearing" ? "hearing" : periodKind(candidate.title, stated);
+    const calc = kind === "hearing" || candidate.date !== null || candidate.deadlineCandidate ? null
+      : calcFor(kind, stated || quote, "短信收到的时间不等于送达日，请按实际收到或送达之日填写。");
     push({
-      key, source: "sms", kind: candidate.kind === "hearing" ? "hearing" : periodKind(candidate.title, stated),
-      title: candidate.title, date: candidate.date, quote, note, state: automatic ? "auto-added" : "pending", canAdd,
+      key, source: "sms", kind, title: candidate.title, date: candidate.date, quote, note: calc ? null : note,
+      state: automatic ? "auto-added" : "pending", canAdd, calc,
     });
   }
 
-  const dates = await listCaseDates(workspace.path, workspace.id, store);
   for (const candidate of dates.candidates) {
     taken.add(`deadline:${candidate.due}`);
     if (candidate.sourceKind !== "calculation") continue;
     push({
       key: `deadline:${candidate.id}`, source: "calculation", kind: periodKind(candidate.title), title: candidate.title,
       date: candidate.due, quote: `计算期限的结果：起算日 ${candidate.triggerDate}，到期日 ${candidate.due}。`,
-      note: candidate.reviewRequired ? candidate.reviewReason ?? "请在“案件期限”中核对后重新计算。" : null,
-      state: "pending", canAdd: !candidate.reviewRequired,
+      note: candidate.reviewRequired ? candidate.reviewReason ?? "请在“案件期限”中核对后重新计算。"
+        : candidate.details?.basis.length ? `依据：${candidate.details.basis.map(basis => basis.law + basis.article).join("；")}` : null,
+      state: "pending", canAdd: !candidate.reviewRequired, calc: null,
     });
   }
 
   const today = shanghaiToday();
+  // A period's own date is where it starts, so a recent past one may still be running.
+  const earliest = new Date(Date.parse(today) - 90 * 86_400_000).toISOString().slice(0, 10);
   for (const event of (await readChronologyRecord(workspace)).events) {
     if (event.decision === "excluded" || chronologyDetails(event).replacementIds.length) continue;
     const text = `${event.event}\n${event.source.quote}`;
     const hearing = HEARING.test(text);
     if (!hearing && !PERIOD_SIGNAL.test(text) && !PERIODS.some(([, pattern]) => pattern.test(text))) continue;
     const day = event.date.precision === "day" ? event.date.start : null;
-    if (day ? day < today : !DAYS.test(text) || event.date.start !== null && event.date.start < today.slice(0, event.date.start.length)) continue;
+    // "自某日起十五日内" names the start: the due date comes from the deadline rules, never from that date.
+    const period = !hearing && DAYS.test(text);
+    if (day ? day < (period ? earliest : today) : !DAYS.test(text) || event.date.start !== null && event.date.start < today.slice(0, event.date.start.length)) continue;
     const kind = hearing ? "hearing" : periodKind(text);
     const key = `chronology:${event.id}`;
-    if (day && taken.has(`${hearing ? "hearing" : "deadline"}:${day}`) || byId.has(stableId(workspace.id, key))) continue;
+    if (!period && day && taken.has(`${hearing ? "hearing" : "deadline"}:${day}`) || byId.has(stableId(workspace.id, key))) continue;
+    const calc = period ? calcFor(kind, text, day ? `原文日期 ${day} 可能是起算日，请按实际收到或送达之日填写。` : "请按实际收到或送达之日填写。") : null;
     push({
-      key, source: "chronology", kind, title: clip(event.event, 60), date: day, quote: clip(event.source.quote),
-      note: day ? null : "材料载明了期限，起算日或到期日待核对。请在“计算期限”中计算后登记。", state: "pending", canAdd: day !== null,
+      key, source: "chronology", kind, title: clip(event.event, 60), date: period ? null : day, quote: clip(event.source.quote),
+      note: calc || !period && day ? null : "材料载明了期限，起算日或到期日待核对。请在“计算期限”中计算后登记。",
+      state: "pending", canAdd: !period && day !== null, calc,
     });
   }
   return { items, ignored };
@@ -219,7 +264,7 @@ function stripMark(store: CalendarStore, workspaceId: string, id: string) {
 
 async function actOnSms(config: ServerConfig, workspace: WorkspaceInfo, store: CalendarStore, key: string, action: PendingDateAction) {
   const candidate = (await listCourtSmsCandidates(workspace)).find(row => smsKey(row) === key);
-  if (!candidate) throw new ApiError(404, "lexorder_pending_date_missing", "找不到这条待入日历的日期，请刷新后重试。");
+  if (!candidate) throw new ApiError(404, "lexorder_pending_date_missing", "找不到这条待核对的日期，请刷新后重试。");
   const entry = candidate.calendarItemId ? store.list(workspace.id, true).find(item => item.id === candidate.calendarItemId) : undefined;
   if (action === "ignore") {
     if (candidate.state === "registered") throw new ApiError(409, "lexorder_pending_date_registered", "这条日期已在日历上，请用“撤销”移出日历。");
@@ -246,7 +291,9 @@ async function actOnSms(config: ServerConfig, workspace: WorkspaceInfo, store: C
 async function actOnChronology(workspace: WorkspaceInfo, store: CalendarStore, key: string, action: PendingDateAction) {
   const event = (await readChronologyRecord(workspace)).events.find(row => `chronology:${row.id}` === key);
   if (!event) throw new ApiError(404, "lexorder_pending_date_missing", "找不到这条大事记，请刷新后重试。");
-  const day = event.date.precision === "day" ? event.date.start : null;
+  const text = `${event.event}\n${event.source.quote}`;
+  const hearing = HEARING.test(text);
+  const day = hearing || !DAYS.test(text) ? event.date.precision === "day" ? event.date.start : null : null;
   if (action === "ignore") {
     await changeStore(workspace, saved => {
       forget(saved, key);
@@ -255,21 +302,47 @@ async function actOnChronology(workspace: WorkspaceInfo, store: CalendarStore, k
     return;
   }
   if (action !== "add") throw new ApiError(400, "lexorder_pending_date_action", "这条日期不能撤销。");
-  if (!day) throw new ApiError(400, "lexorder_pending_date_undated", "日期待核对，暂时不能加入日历。");
-  const text = `${event.event}\n${event.source.quote}`;
-  const hearing = HEARING.test(text);
+  if (!day) throw new ApiError(400, "lexorder_pending_date_undated", "到期日待核对，请先在这一行填写收到日期。");
   store.create(workspace.id, {
     kind: hearing ? "event" : "deadline", title: `${KIND_TITLES[hearing ? "hearing" : periodKind(text)]} · ${clip(event.event, 60)}`,
     start: day, timeZone: CN_DEADLINE_TIME_ZONE, description: `来自本案大事记。原文：“${clip(event.source.quote, 2000)}”`,
-    source: `${hearing ? "hearing:" : ""}chronology:${event.id}`, reason: "律师从“待入日历”登记，请核对原文。",
+    source: `${hearing ? "hearing:" : ""}chronology:${event.id}`, reason: "律师从“待核对”登记，请核对原文。",
   }, undefined, undefined, stableId(workspace.id, key));
   await changeStore(workspace, saved => forget(saved, key));
 }
 
-export async function actOnPendingDate(config: ServerConfig, workspace: WorkspaceInfo, key: string, action: PendingDateAction): Promise<PendingDates> {
+async function calculate(workspace: WorkspaceInfo, store: CalendarStore, key: string, input: PendingDateCalcInput) {
+  const row = (await collect(workspace, store)).items.find(item => item.key === key);
+  const option = row?.calc?.options.find(item => item.ruleId === input.ruleId);
+  if (!option || !input.receivedDate) throw new ApiError(400, "lexorder_pending_date_calculation", "这条日期不能在此计算，请刷新后重试。");
+  const result = await calculateMatterCnDeadline(workspace, {
+    ruleId: option.ruleId, triggerDate: input.receivedDate, ...(option.amount ? { options: { amount: option.amount } } : {}),
+  }, store);
+  if (result.status !== "calculated") {
+    throw new ApiError(422, "lexorder_pending_date_calculation", [result.message, ...result.missingFacts].join(" "), { missingFacts: result.missingFacts });
+  }
+  const candidate = await createDateCandidate(workspace.path, {
+    workspaceId: workspace.id, ruleId: result.rule.id, triggerDate: result.triggerDate,
+    ...(result.rule.parameters?.designatedAmount ? { amount: result.rule.amount } : {}),
+    title: result.rule.name, due: result.due, sourceKind: "calculation",
+    sourceId: result.receipt.id, calculationId: result.receipt.id, matterSnapshot: result.receipt.matterSnapshot,
+    calculatedAt: result.receipt.createdAt, details: result.details,
+  });
+  await changeStore(workspace, saved => {
+    saved.calculated = [...saved.calculated.filter(entry => entry.key !== key), { key, candidateId: candidate.id }];
+  });
+}
+
+export type PendingDateCalcInput = { receivedDate?: string; ruleId?: string };
+
+export async function actOnPendingDate(
+  config: ServerConfig, workspace: WorkspaceInfo, key: string, action: PendingDateAction, input: PendingDateCalcInput = {},
+): Promise<PendingDates> {
   if (!await calendarVisible(config, workspace)) throw new ApiError(403, "calendar_not_shared", "此案件的日历未共享。");
   const store = await calendarStore(config);
-  if (key.startsWith("sms:")) await actOnSms(config, workspace, store, key, action);
+  if (action === "restore") await changeStore(workspace, saved => { saved.ignored = []; });
+  else if (action === "calculate") await calculate(workspace, store, key, input);
+  else if (key.startsWith("sms:")) await actOnSms(config, workspace, store, key, action);
   else if (key.startsWith("chronology:")) await actOnChronology(workspace, store, key, action);
   else if (key.startsWith("deadline:")) {
     const id = key.slice("deadline:".length);
