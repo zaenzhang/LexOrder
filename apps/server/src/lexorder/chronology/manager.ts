@@ -96,7 +96,7 @@ async function materialRows(workspace: WorkspaceRoots, view: ChronologyView, sta
     return { material, name: basename(path), path, currentSha256: hash,
       inclusion: scope?.included === false ? "excluded" : stale ? "superseded" : document || used.length || scope?.included ? "included" : "not_yet",
       reason: scope?.reason ?? null, supersededBy: stale ? hash : null, generation: document ? 1 : 0, eventCount: used.length,
-      readState: !document && !used.length ? "unread" : document?.status === "partial" || used.some(event => chronologyDetails(event).assertions.some(item => !item.source.complete)) ? "partial" : document?.status === "unreadable" ? "unread" : used.some(event => event.decision === "pending") ? "processed_unproposed" : "read",
+      readState: !document && !used.length ? "unread" : (document ? document.status === "partial" : used.some(event => chronologyDetails(event).assertions.some(item => !item.source.complete))) ? "partial" : document?.status === "unreadable" ? "unread" : used.some(event => event.decision === "pending") ? "processed_unproposed" : "read",
       coverage: [], warnings: document?.status === "unreadable" ? [{ code: "MATERIAL_READ_FAILED", message: document.notes.join(" · ") }] : undefined };
   });
   return { rows, unavailable, current };
