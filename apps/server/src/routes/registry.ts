@@ -21,30 +21,40 @@ export interface Route {
   method: string;
   regex: RegExp;
   keys: string[];
+  /** Path segments spelled out in the route (not `:params`): the more, the more specific. */
+  literals: number;
   auth: AuthMode;
   handler: (ctx: RequestContext) => Promise<Response>;
 }
 
 export type MatchedRoute = Route & { params: Record<string, string> };
 
+/**
+ * The route for a request. Where several fit, the one that spells out the most of the path wins
+ * (`/hub/installs` over `/hub/:itemId`), whatever order they were added in; equals go by that order.
+ */
 export function matchRoute(routes: Route[], method: string, path: string): MatchedRoute | null {
+  let best: { route: Route; match: RegExpMatchArray } | null = null;
   for (const route of routes) {
     if (route.method !== method) continue;
     const match = path.match(route.regex);
     if (!match) continue;
-    const params: Record<string, string> = {};
-    route.keys.forEach((key, index) => {
-      params[key] = decodeURIComponent(match[index + 1]);
-    });
-    return { ...route, params };
+    if (!best || route.literals > best.route.literals) best = { route, match };
   }
-  return null;
+  if (!best) return null;
+  const { route, match } = best;
+  const params: Record<string, string> = {};
+  route.keys.forEach((key, index) => {
+    params[key] = decodeURIComponent(match[index + 1]);
+  });
+  return { ...route, params };
 }
 
 export function addRoute(routes: Route[], method: string, path: string, auth: AuthMode, handler: Route["handler"]): void {
   const keys: string[] = [];
   const regex = pathToRegex(path, keys);
-  routes.push({ method, regex, keys, auth, handler });
+  const literals = path.split("/").filter(segment => segment !== "" && !segment.startsWith(":") && !/[*(]/.test(segment)).length;
+  routes.push({ method, regex, keys, literals, auth, handler });
 }
 
 function pathToRegex(path: string, keys: string[]): RegExp {

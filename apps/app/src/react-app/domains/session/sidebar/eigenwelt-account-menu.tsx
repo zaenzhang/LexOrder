@@ -35,9 +35,11 @@ export function EigenweltAccountMenu({ client, workspaceId }: {
       setChangingMiniBar(false);
     }
   };
-  const query = useEigenweltEntitlements({ client, workspaceId, enabled: lexorderFlags.subscription });
+  // Without the hosted subscription the same query tells who is signed in to the firm's team platform.
+  const query = useEigenweltEntitlements({ client, workspaceId, enabled: true });
   const { account, entitlements, connected, reconnecting } = query.data ?? {};
-  const name = connected ? account?.userName?.trim() || account?.userEmail || t("account.connected_title") : t("account.connected_title");
+  const fallbackName = t(lexorderFlags.subscription ? "account.connected_title" : "lexorder.team_platform_signed_in");
+  const name = connected ? account?.userName?.trim() || account?.userEmail || fallbackName : fallbackName;
   const initials = connected && (account?.userName || account?.userEmail)
     ? (account.userName?.trim() || account.userEmail || "").split(/[\s@]+/).filter(Boolean).slice(0, 2).map(word => Array.from(word)[0]).join("").toLocaleUpperCase()
     : null;
@@ -52,7 +54,7 @@ export function EigenweltAccountMenu({ client, workspaceId }: {
   const resetLabel = Number.isFinite(resetAt)
     ? new Intl.DateTimeFormat(currentLocale(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }).format(resetAt) : null;
   const openSettings = (tab: string) => navigate(workspaceId ? workspaceSettingsRoute(workspaceId, tab) : `/settings/${tab}`, { state: location.state });
-  const label = lexorderFlags.subscription ? `${name} · ${status}` : t("settings.tab_settings");
+  const label = lexorderFlags.subscription ? `${name} · ${status}` : connected ? name : t("settings.tab_settings");
   const avatar = (large = false) => (
     <span aria-hidden="true" className={cn("flex shrink-0 items-center justify-center rounded-full font-medium", large ? "size-10 text-sm" : "size-8 text-[11px]", connected ? "bg-amber-5 text-amber-12" : "bg-muted text-muted-foreground")}>
       {initials || <UserRound className={large ? "size-5" : "size-4"} />}
@@ -62,13 +64,13 @@ export function EigenweltAccountMenu({ client, workspaceId }: {
   return (
     <DropdownMenu onOpenChange={open => {
       if (!open) return;
-      if (lexorderFlags.subscription && client && workspaceId) void query.refetch();
+      if (client && workspaceId) void query.refetch();
       if (desktop) void useRecorderStore.getState().refreshSystemDictation();
     }}>
       <Tooltip>
         <DropdownMenuTrigger render={<TooltipTrigger render={
           <Button variant="ghost" size="icon" className="relative size-10 rounded-xl hover:bg-foreground/10 data-[popup-open]:bg-foreground/10" aria-label={label}>
-            {lexorderFlags.subscription ? avatar() : (
+            {lexorderFlags.subscription || connected ? avatar() : (
               <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
                 <UserRound className="size-4" />
               </span>
@@ -101,6 +103,16 @@ export function EigenweltAccountMenu({ client, workspaceId }: {
               </span>
             </DropdownMenuItem>
           ) : <DropdownMenuItem onClick={() => openSettings("account")}><LogIn />{t("account.sign_in")}</DropdownMenuItem>}
+        </>}
+        {!lexorderFlags.subscription && connected && <>
+          <DropdownMenuItem className="items-center gap-3 px-3 py-3" onClick={() => openSettings("account")}>
+            {avatar(true)}
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium">{name}</span>
+              <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">{account?.orgName ?? t("lexorder.team_platform_title")}</span>
+            </span>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
         </>}
         <DropdownMenuItem onClick={() => openSettings("general")}><Settings />{t("settings.tab_settings")}</DropdownMenuItem>
         {desktop && <DropdownMenuItem disabled={!dictation || changingMiniBar} onClick={() => void toggleMiniBar()}>

@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { lexorderBrandText } from "@/app/lexorder-brand-messages";
 import {
   ArrowLeft,
@@ -231,7 +232,7 @@ function normalizeAuthorizationCode(input: string): string {
 
 const PROVIDER_LABELS: Record<string, string> = {
   legalwork: "LegalWork",
-  eigenwelt: "Eigenwelt Subscription",
+  eigenwelt: lexorderFlags.subscription ? "Eigenwelt Subscription" : "团队平台",
   opencode: "OpenCode Zen",
   openai: "OpenAI",
   anthropic: "Anthropic",
@@ -449,7 +450,7 @@ export default function ProviderAuthModal(props: ProviderAuthModalProps) {
     ) {
       nextEntries.push({
         id: EIGENWELT_PROVIDER_ID,
-        name: "Eigenwelt Subscription",
+        name: lexorderFlags.subscription ? "Eigenwelt Subscription" : "团队平台",
         methods: [{ type: "oauth" as const, label: t("provider_auth.sign_in_eigenwelt") }],
         connected: connected.has(EIGENWELT_PROVIDER_ID),
         env: [],
