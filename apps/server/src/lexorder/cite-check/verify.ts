@@ -57,8 +57,14 @@ function statusOnDate(entry: IndexEntry, date: string): Version["status"] {
   return entry.validity === "historical" ? "unknown" : "current";
 }
 
+/** The nine laws that Article 1260 of the Civil Code repealed on its commencement. */
+const CIVIL_CODE_REPEALED = /^中华人民共和国(?:婚姻法|继承法|民法通则|收养法|担保法|合同法|物权法|侵权责任法|民法总则)$/u;
+const CIVIL_CODE_COMMENCED = "2021-01-01";
+const repealedByCivilCode = (entry: IndexEntry) => !entry.effectiveTo && CIVIL_CODE_REPEALED.test(entry.title);
+
 /** Community data records no repeal, so its open-ended versions are not reported as in force. */
 function reportedStatus(entry: IndexEntry, date: string): Version["status"] {
+  if (repealedByCivilCode(entry) && date >= CIVIL_CODE_COMMENCED) return "historical";
   const status = statusOnDate(entry, date);
   return status === "current" && entry.status === "community" && !entry.effectiveTo ? "unknown" : status;
 }
@@ -445,7 +451,7 @@ export async function verifyCitation(
     publishedOn: entry.publishedOn,
     effectiveFrom: entry.effectiveFrom,
     effectiveFromBasis: entry.effectiveFromBasis,
-    effectiveTo: entry.effectiveTo,
+    effectiveTo: entry.effectiveTo ?? (repealedByCivilCode(entry) ? CIVIL_CODE_COMMENCED : undefined),
     status: reportedStatus(entry, today),
     asOfStatus: reportedStatus(entry, asOf),
     draft: entry.status === "draft",
@@ -454,6 +460,7 @@ export async function verifyCitation(
     officialValidity: entry.officialValidity,
   };
   result.notes.push(...scopeNotes);
+  if (repealedByCivilCode(entry)) result.notes.push(`《${entry.title}》已自2021年1月1日起废止，依据《中华人民共和国民法典》第一千二百六十条；此后发生的事实请改引《民法典》的相应条文。`);
   if (entry.effectiveFromBasis === "publication") result.notes.push(unstatedEffectiveNote);
   if (unnumbered) result.articleStatus = "not_applicable";
   else if (citation.article !== undefined) result.articleStatus = article ? "found" : "article_not_found";

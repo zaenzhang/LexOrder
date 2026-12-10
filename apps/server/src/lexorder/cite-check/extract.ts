@@ -382,7 +382,7 @@ function lawPatterns(lawNames: readonly string[], grammar: CitationGrammar) {
 }
 
 const QUOTE_END = new Map([["“", "”"], ["‘", "’"], ["「", "」"], ["『", "』"], ['"', '"']]);
-const quoteLead = /\s*(?:(?:(?:之|的)?规定|载明|明确(?:规定)?|原文)\s*(?:为|如下)?\s*[:：,，]?|[:：])?\s*/yu;
+const quoteLead = /\s*(?:(?:(?:之|的)?规定|载明|明确(?:规定)?|原文)\s*(?:为|如下)?\s*[:：,，]?|[:：,，])?\s*/yu;
 
 function followingQuote(paragraphs: Paragraph[], index: number, start: number) {
   const first = paragraphs[index];
@@ -407,6 +407,8 @@ function followingQuote(paragraphs: Paragraph[], index: number, start: number) {
     segments.push(segment);
     if (end >= 0) {
       const quote = segments.join("\n").trim();
+      // After a bare comma a short quoted phrase is a party or a term, not the article's wording.
+      if (/^\s*[,，]\s*$/u.test(lead) && quote.length < 12) return undefined;
       return quote ? { quote, index: i, end: end + 1 } : undefined;
     }
     cursor = 0;
