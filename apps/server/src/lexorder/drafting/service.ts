@@ -5,6 +5,7 @@ import { z } from "zod";
 import { ApiError } from "../../errors.js";
 import { withFileWriteLock } from "../../file-write-lock.js";
 import { resolveWorkspaceFile, type WorkspaceRoots } from "../../project-storage-paths.js";
+import { withCourtTable } from "../court-directory.js";
 import { createAigcLabel } from "../aigc-label/contract.js";
 import { writeAigcLabelToDocx } from "../aigc-label/docx.js";
 import { readAigcLabel } from "../aigc-label/readback.js";
@@ -140,7 +141,7 @@ export async function readDraftingLookups(workspace?: WorkspaceRoots) {
     if (!resource) return { [kind]: [] };
     const data = await readJson(resource.path);
     if (data === undefined) throw new ApiError(500, "lexorder_lookup_missing", "已登记的案件参考资料缺失。", { kind });
-    return data;
+    return kind === "courts" ? withCourtTable(data, resource.path) : data;
   }
   const [courts, causes, regions] = await Promise.all(
     [lookup("courts"), lookup("causes"), lookup("regions")],

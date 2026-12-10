@@ -15,6 +15,14 @@ import { projectTemplateStrings } from "@legalwork/types/workspace";
  */
 
 const de = {
+  "lexorder.facts.court_hint": "Das Aktenzeichen verweist auf: {court}",
+  "lexorder.facts.court_hint_use": "Übernehmen",
+  "lexorder.facts.court_level.supreme": "Oberstes Volksgericht",
+  "lexorder.facts.court_level.high": "Hohes Volksgericht",
+  "lexorder.facts.court_level.intermediate": "Mittleres Volksgericht",
+  "lexorder.facts.court_level.basic": "Volksgericht der Basisebene",
+  "lexorder.facts.court_level.specialized": "Fachgericht",
+  "lexorder.facts.court_unverified": "Name nach der Codetabelle von 2015; bitte prüfen",
   "lexorder.jurisdiction.DE": "Deutschland",
   "lexorder.jurisdiction.GB-EW": "England und Wales",
   "lexorder.jurisdiction.GB-SCT": "Schottland",
