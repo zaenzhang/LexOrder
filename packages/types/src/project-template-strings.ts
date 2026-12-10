@@ -64,7 +64,7 @@ export const projectTemplateStrings = {
     "projects.schema.research_question": "研究问题",
     "projects.schema.jurisdiction": "司法管辖区",
     "projects.schema.deliverable": "交付成果",
-    "projects.schema.matter": "案件",
+    "projects.schema.matter": "后台案件",
     "projects.schema.matter_number": "案件编号",
     "projects.schema.client": "客户",
     "projects.schema.opposing_party": "对方当事人",
