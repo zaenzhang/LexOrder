@@ -1,0 +1,23 @@
+/* Language controls and English text fitting; original layout and motion stay intact. */
+.lex-nav-actions .lex-language-link {
+  min-width: 48px;
+  padding-inline: 12px;
+  font: 600 12px/1.2 var(--lex-sans);
+  letter-spacing: 0;
+}
+.lex-project-summary {
+  max-width: 100%;
+  min-width: 0;
+}
+html[lang="en"] .lex-zh,
+html[lang="en"] .lex-zh .framer-text {
+  --framer-letter-spacing: 0 !important;
+}
+html[lang="en"] .lex-manifesto {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: 0;
+}
+html[lang="en"] .lex-inner-links a { letter-spacing: .02em; }
+@media (max-width: 1199.98px) {
+  .lex-nav-actions { flex-wrap: wrap; }
+}
