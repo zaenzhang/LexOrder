@@ -631,8 +631,6 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
     <input ref={manuscriptFile} type="file" hidden accept=".pdf,.docx,.txt" onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void uploadManuscript(file) }} />
     <h1 className="sr-only">{t("Cite check", "文书核引")}</h1>
     {!showIndex && <div className="cite-host-toolbar">
-      {indexMode && dockDocument && data?.canWrite && <GalleryButton disabled={busy || Boolean(scanStatus) || !scopedRows.length}
-        onClick={() => setGoose(true)}>{t("Check with Goose", "助手批量核引")}</GalleryButton>}
       {!showIndex && dockPdf && <Button ref={restoreDocument} size="sm" variant={dockOpen ? "secondary" : "outline"}
         aria-controls="cite-document-dock" aria-expanded={dockOpen}
         onClick={() => setDockHidden(value => !value)}>
