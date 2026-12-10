@@ -3501,8 +3501,8 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
 
     writeWorkspaceFile: (
       workspaceId: string,
-      /** `baseContent`: the text as loaded, so a file changed since is merged with it rather than refused. */
-      payload: { path: string; content: string; baseUpdatedAt?: number | null; baseContent?: string; force?: boolean; createOnly?: boolean },
+      /** `baseContent`: the text as loaded, so a file changed since is merged with it rather than refused. `assistant`: the assistant wrote it, so it is not read into the chronology. */
+      payload: { path: string; content: string; baseUpdatedAt?: number | null; baseContent?: string; force?: boolean; createOnly?: boolean; assistant?: boolean },
     ) =>
       requestJson<LegalworkWorkspaceFileWriteResult>(
         baseUrl,
