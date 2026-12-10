@@ -84,7 +84,7 @@ test("the original five-column report keeps review rows, fixed quotations, sourc
   const text = paragraphs.map(paragraph => paragraph.textContent).join("\n");
   expect(text).toContain(note);
   expect(text).toContain(f.event.source.quote);
-  expect(text).toContain(f.event.source.sha256);
+  expect(text).not.toContain(f.event.source.sha256);
   expect(text).toContain(f.event.extractedAt);
   expect(receipt.warnings).toHaveLength(3);
   for (const warning of receipt.warnings) expect(text).toContain(warning);
@@ -163,7 +163,7 @@ test("the original CSV stays one fact per row; Word links every fixed quote and 
   if (!doc.documentElement) throw new Error("Missing Word document root");
   const text = doc.documentElement.textContent;
   expect(text).toContain("修改前"); expect(text).toContain("修改后"); expect(text).toContain("陈述或发言");
-  expect(text).toContain("计划或约定"); expect(text).toContain(source.transcript.sha256); expect(text).toContain("性质、人物和类型尚待人工核对");
+  expect(text).toContain("计划或约定"); expect(text).not.toContain(source.transcript.sha256); expect(text).toContain("性质、人物和类型尚待人工核对");
   expect(text).toContain("发言时间不等于履行发生时间"); expect(text).not.toContain(unrelatedText); expect(text).not.toContain('{"stage":');
   expect(doc.getElementsByTagNameNS(word, "hyperlink").length).toBe(4);
   expect(doc.getElementsByTagNameNS(word, "pageBreakBefore").length).toBe(2);

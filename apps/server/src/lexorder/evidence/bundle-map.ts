@@ -10,7 +10,8 @@ export const evidenceExportNames = {
   pdf: "证据合订本（草稿）.pdf",
   word: "证据目录（草稿）.docx",
   excel: "证据目录（草稿）.xlsx",
-  map: "页码映射.json",
+  // Dot-led, so the project file list leaves this machine-read file out.
+  map: ".页码映射.json",
 };
 
 /** Only the catalog bound to this case's persisted batch may opt into catalog row pagination. */
