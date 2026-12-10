@@ -47,6 +47,7 @@
   <script src="./assets/site/case-demo.js?v=deferred-runtime" defer></script>
   <script src="./assets/site/workflow-demo.js?v=deferred-runtime" defer></script>
   <script src="./assets/site/language-link.js" defer></script>
+  <script src="./assets/site/live-trial.js" defer></script>
 </head>
 <body>
 <header class="lex-inner-nav lex-home-nav">
@@ -57,6 +58,7 @@
       <div class="lex-nav-drawer">
       <div class="lex-inner-links">
       <a href="#demo">办案演示</a>
+      <a href="#live-trial" role="button" data-open-live-trial aria-haspopup="dialog" aria-controls="lex-live-trial">在线试用</a>
       <a href="https://zaenzhang.github.io/LexOrder/docs/04-evidence">证据整理</a>
       <a href="https://zaenzhang.github.io/LexOrder/docs/">使用文档</a>
       </div>
@@ -384,6 +386,17 @@
     <div><dt>macOS</dt><dd>Apple 芯片安装包，首次打开需在系统设置中允许</dd></div>
     <div><dt>Linux</dt><dd>平台条件与构建见文档</dd></div>
   </dl>
+  <div class="lex-download-actions">
+    <a class="lex-gold-action" href="https://github.com/zaenzhang/LexOrder/releases/latest" target="_blank" rel="noopener">下载安装包 ↗</a>
+    <a href="#demo">体验示例案卷 ↗</a>
+  </div>
+</dialog>
+<dialog class="lex-download-dialog" id="lex-live-trial" aria-labelledby="lex-live-trial-title" data-lenis-prevent>
+  <form method="dialog">
+    <button type="submit" class="lex-download-close" aria-label="关闭在线试用窗口" autofocus>×</button>
+  </form>
+  <h2 id="lex-live-trial-title">在线试用 · 即将推出</h2>
+  <p style="margin:0 0 18px;font:400 15px/1.75 var(--lex-sans)">在线试用正在准备中。现在可以下载安装包，或在本页体验示例案卷。</p>
   <div class="lex-download-actions">
     <a class="lex-gold-action" href="https://github.com/zaenzhang/LexOrder/releases/latest" target="_blank" rel="noopener">下载安装包 ↗</a>
     <a href="#demo">体验示例案卷 ↗</a>
