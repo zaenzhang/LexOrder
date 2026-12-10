@@ -58,7 +58,7 @@ export function CiteCheckDocumentEntry({ action, active, onReady }: {
   }, [scopeKey]);
   const sessions = useQuery({
     queryKey: ["case-tool-sessions", client.baseUrl, client.credentialScope, workspaceId],
-    queryFn: () => client.listSessions(workspaceId), enabled: active && previousOpen, retry: false,
+    queryFn: () => client.listSessions(workspaceId, { roots: true }), enabled: active && previousOpen, retry: false,
   });
   const start = useCallback(async (choice: DocumentChoice) => {
     const attempt: Attempt = attempts.current.get(scopeKey) ?? { running: false, autoStarted: false };
