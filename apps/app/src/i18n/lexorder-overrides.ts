@@ -810,7 +810,7 @@ const zh: Record<keyof typeof en, string> = {
   "whats_new.title": "新功能",
   "systemone.title": "结构化判定模型",
   "systemone.add_short": "添加判定模型",
-  "workspace.open_workspace": "打开案件首页",
+  "workspace.open_workspace": "打开项目首页",
   "projects.more_settings": "更多设置",
 };
 
