@@ -71,6 +71,7 @@ import ProviderAuthModal from "@/react-app/domains/connections/provider-auth/pro
 import { SyncProviderSetup } from "@/react-app/domains/connections/provider-auth/sync-provider-setup";
 import ConnectionsModals from "@/react-app/domains/connections/modals";
 import { AiSettingsView, type ProviderConnectionTest } from "@/react-app/domains/settings/pages/ai-view";
+import { create } from "zustand";
 import { testProviderConnection } from "@/app/lib/provider-connection-test";
 import { EigenweltAccountView } from "@/react-app/domains/settings/pages/eigenwelt-account-view";
 import { AssistantSettingsView } from "@/react-app/domains/settings/pages/assistant-view";
@@ -333,6 +334,10 @@ function settingsPathForRoute(route: ReturnType<typeof parseSettingsPath>) {
   return route.tab;
 }
 
+/** Connection check results outlive the settings page, until the next check or a restart. */
+const useProviderTests = create<Record<string, ProviderConnectionTest>>(() => ({}));
+const forgetProviderTest = (providerId: string) =>
+  useProviderTests.setState((tests) => Object.fromEntries(Object.entries(tests).filter(([id]) => id !== providerId)), true);
 export type SettingsSurfaceProps = {
   active?: boolean;
   embedded?: boolean;
@@ -778,6 +783,7 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
 
   const handleReplaceProviderKey = useCallback((providerId: string) => {
     setCustomProviderEdit(null);
+    forgetProviderTest(providerId);
     void providerAuthStore.openProviderAuthModal({ preferredProviderId: providerId });
   }, [providerAuthStore]);
 
@@ -1159,19 +1165,19 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
     }
   }, [local, legalworkClient, reloadCoordinator, runtimeWorkspaceId, selectedWorkspaceEndpoint]);
 
-  const [providerTests, setProviderTests] = useState<Record<string, ProviderConnectionTest>>({});
+  const providerTests = useProviderTests();
   const handleTestProvider = useCallback(async (providerId: string) => {
     const provider = providers.find((item) => item.id === providerId);
     const preferred = local.prefs.defaultModel;
     const modelID = preferred?.providerID === providerId ? preferred.modelID : Object.keys(provider?.models ?? {})[0];
     if (!opencodeClient || !legalworkClient || !modelID) return;
-    setProviderTests((previous) => ({ ...previous, [providerId]: { state: "testing" } }));
+    useProviderTests.setState((previous) => ({ ...previous, [providerId]: { state: "testing" } }), true);
     const result = await testProviderConnection(opencodeClient, { providerID: providerId, modelID }, selectedWorkspaceRoot || undefined,
       (sessionID) => legalworkClient.deleteSession(runtimeWorkspaceId || selectedWorkspaceId, sessionID));
-    setProviderTests((previous) => ({
+    useProviderTests.setState((previous) => ({
       ...previous,
       [providerId]: result.ok ? { state: "ok" } : { state: "failed", reason: result.reason === "timeout" ? t("lexorder.provider_test.timeout") : result.reason },
-    }));
+    }), true);
   }, [legalworkClient, local.prefs.defaultModel, opencodeClient, providers, runtimeWorkspaceId, selectedWorkspaceId, selectedWorkspaceRoot]);
 
   // A provider connected in the dialog is checked once when the dialog closes, so the member sees whether the key works.
@@ -1195,6 +1201,7 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
     setDisconnectingProviderId(resolved);
     try {
       const message = await providerAuthStore.disconnectProvider(resolved);
+      forgetProviderTest(resolved);
       setProviderDisconnectStatus(typeof message === "string" && message ? message : `Disconnected ${resolved}.`);
     } catch (error) {
       setProviderDisconnectError(describeRouteError(error));
