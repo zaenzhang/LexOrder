@@ -5,10 +5,8 @@ import { basename, join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
-import {
-  LawDataCatalogSchema, LawDataInstalledSchema, type LawDataCatalog, type LawDataInstalled, type LawDataJob, type LawDataPack,
-  type LawDataView, type LawDataSettingsSchema,
-} from "@legalwork/types/lexorder-law-data";
+import { LawDataCatalogSchema, LawDataInstalledSchema } from "../schema.js";
+import type { LawDataCatalog, LawDataInstalled, LawDataJob, LawDataPack, LawDataView, LawDataSettingsSchema } from "@legalwork/types/lexorder-law-data";
 import { z } from "zod";
 import { ApiError } from "../../errors.js";
 import { withFileWriteLock } from "../../file-write-lock.js";

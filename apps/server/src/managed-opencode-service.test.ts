@@ -110,7 +110,7 @@ test("a listener that accepts but never answers blocks startup and keeps the reg
   const stop = spyOn(Service, "stop");
   try {
     const f = await registered(4242, await listening(server));
-    await expect(stopManagedOpencodeService(f.options)).rejects.toThrow("LegalWork's previous engine does not respond.");
+    await expect(stopManagedOpencodeService(f.options)).rejects.toThrow("Lexorder's previous engine does not respond.");
     expect(stop).not.toHaveBeenCalled(); expect(await readdir(f.directory)).toEqual(["service-legalwork.json"]);
   } finally {
     stop.mockRestore(); for (const socket of sockets) socket.destroy();

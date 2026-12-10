@@ -26,7 +26,7 @@ function realpathOfNearestExisting(path: string): string {
  * resolved on disk and has to stay under the root's own real path. */
 export function assertNoSymlinkEscape(root: string, path: string) {
   if (!inside(realpathOfNearestExisting(root), realpathOfNearestExisting(path))) {
-    throw new ApiError(403, "file_access_denied", "This file links to a location outside the project folder.");
+    throw new ApiError(403, "file_symlink_escape", "This file links to a location outside the project folder.");
   }
 }
 

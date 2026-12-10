@@ -35,7 +35,7 @@ describe("Apple Push delivery", () => {
   test("redacts previews, respects sound, and stays below Apple's payload size", () => {
     const event = { ...reply("id", 1), title: "Client secret", body: "🔒".repeat(2000) };
     const hidden = pushPayload(event, { ...registration, previews: false, sounds: false });
-    expect(hidden.aps.alert).toEqual({ title: "LegalWork", body: "You have a new reply." });
+    expect(hidden.aps.alert).toEqual({ title: "Lexorder", body: "You have a new reply." });
     expect(hidden.aps).not.toHaveProperty("sound");
     expect(Buffer.byteLength(JSON.stringify(pushPayload(event, registration)))).toBeLessThan(4096);
   });
