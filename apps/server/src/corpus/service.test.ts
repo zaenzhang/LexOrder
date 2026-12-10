@@ -73,6 +73,8 @@ test("folder resolution deduplicates, skips hidden entries, and rejects project 
   expect(result.files).toHaveLength(2); expect(result.skipped).toBe(2);
   await expect(discoverCorpus(f.root, ["../"])).rejects.toThrow("project");
   await expect(discoverCorpus(f.root, ["escape"])).rejects.toThrow("outside the project folder");
+  // A link inside the project is not an outside folder the user could approve.
+  await expect(discoverCorpus(f.root, ["escape"], f.root, async () => { throw new Error("Approval requested"); })).rejects.toThrow("outside the project folder");
 });
 
 test("question phrasing is guidance only, with no programmatic wording rejection", () => {

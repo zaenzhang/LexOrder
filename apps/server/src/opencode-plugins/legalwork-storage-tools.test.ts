@@ -320,7 +320,7 @@ test("confines uploads and downloads to the task workspace, including symlink ta
           { directory },
         ),
       ).code,
-    ).toBe("file_access_denied");
+    ).toBe("file_symlink_escape");
     expect(calls.every((call) => call.method === "GET")).toBe(true);
     await symlink(outside, join(directory, ".legalwork"));
     expect(parseToolJson(await plugin.tool.storage_read_file.execute(source, { directory })).code).toBe(
