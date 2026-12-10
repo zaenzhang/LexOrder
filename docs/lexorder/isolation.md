@@ -13,7 +13,7 @@
 | 应用内新建案件 | `%LOCALAPPDATA%\com.lexorder.app.dev\Projects` | `%LOCALAPPDATA%\com.lexorder.app\Projects` |
 | 编排器状态和审计 | `%USERPROFILE%\.lexorder\lexorder-orchestrator-dev` | `%USERPROFILE%\.lexorder\lexorder-orchestrator` |
 
-Linux 和 macOS 的服务端配置默认在 `~/.config/lexorder`（开发版为 `~/.config/lexorder-dev`），遵循 `XDG_CONFIG_HOME`。应用内新建案件在 Linux 的 `$XDG_DATA_HOME/<appId>/Projects`（默认 `~/.local/share`）或 macOS 的 `~/Library/Application Support/<appId>/Projects`。
+Linux 和 macOS 的服务端配置默认在 `~/.config/lexorder`（开发版为 `~/.config/lexorder-dev`），遵循 `XDG_CONFIG_HOME`。设置了 `LEGALWORK_ELECTRON_USERDATA` 的独立配置档，服务端配置和环境变量存储放在该目录下的 `lexorder-config`，不与正式版或开发版共用。应用内新建案件在 Linux 的 `$XDG_DATA_HOME/<appId>/Projects`（默认 `~/.local/share`）或 macOS 的 `~/Library/Application Support/<appId>/Projects`。
 
 可以分别设置 `LEGALWORK_SERVER_CONFIG`、`LEGALWORK_ENV_STORE`、`LEGALWORK_PROJECT_DATA_DIR` 和 `LEGALWORK_DATA_DIR` 指向自己的位置。案件目录必须是绝对路径。应用名称和标识仍可通过 `LEGALWORK_ELECTRON_APP_NAME`、`LEGALWORK_ELECTRON_APP_IDENTIFIER` 显式指定。开发启动器的旧上游默认编排器路径会换成 Lexorder 路径。
 
