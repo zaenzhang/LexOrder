@@ -6,7 +6,8 @@ import { ChronologyDateSchema, chronologyDetails, type ChronologyDate, type Chro
 const yearToken = "[0-9０-９〇○零一二三四五六七八九]{4}";
 const numberToken = "[0-9０-９〇○零一二两三四五六七八九十廿]{1,3}";
 const fullDate = `${yearToken}\\s*年(?:\\s*${numberToken}\\s*月(?:\\s*${numberToken}\\s*[日号])?)?`;
-const numericDate = "[0-9０-９]{4}\\s*[-/.]\\s*[0-9０-９]{1,2}(?:\\s*[-/.]\\s*[0-9０-９]{1,2})?(?!\\s*[-/.]\\s*[0-9０-９])";
+// A numeric year starts with 1 or 2, so an amount such as 6545.02 is not read as a date.
+const numericDate = "[12１２][0-9０-９]{3}\\s*[-/.]\\s*[0-9０-９]{1,2}(?:\\s*[-/.]\\s*[0-9０-９]{1,2})?(?!\\s*[-/.]\\s*[0-9０-９])";
 const shortDate = `(?:同年\\s*)?${numberToken}\\s*月(?:\\s*${numberToken}\\s*[日号])?`;
 const endpoint = `(?:${fullDate}|${numericDate}|${shortDate}|${numberToken}\\s*[日号])`;
 const DATE_PATTERN = `(?<![0-9０-９〇○零一二三四五六七八九])(?:${fullDate}|${numericDate}|${shortDate}|同日|次日|翌日|当日)(?:\\s*(?:至|到|—|–|~|～)\\s*${endpoint})?(?![0-9０-９])`;
@@ -120,7 +121,8 @@ export function extractChronologyCandidates(path: string, document: CorpusText, 
           // A bare table cell such as “9月12日” or an amount that only looks like a date says nothing that happened.
           if (date.precision === "unknown" && quote.trim() === match[0]) continue;
           // A party's date of birth in the heading of a pleading is identity, not an event of the case.
-          if (mentions.length === 1 && /^\s*(?:出生|生(?![\p{Script=Han}]))/u.test(sentence[0].slice(match.index + match[0].length))) continue;
+          if (mentions.length === 1 && (/^\s*(?:出生|生(?![\p{Script=Han}]))/u.test(sentence[0].slice(match.index + match[0].length))
+            || /(?:出生(?:日期)?|生日)\s*[:：]?\s*$/u.test(sentence[0].slice(0, match.index)))) continue;
           // Native text and OCR space the same sentence differently, so the two readings are compared without whitespace.
           const duplicateKey = JSON.stringify([page.page, sectionLabel(page.text), date.start, date.end, `${date.text}
 ${quote}`.replace(/\s+/gu, "")]);
