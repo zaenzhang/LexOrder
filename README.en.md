@@ -127,6 +127,8 @@ Model requests go straight to the providers you configure; they never pass throu
 
 **Download:** get `lexorder-win-x64-<version>.exe` (Windows 10/11 x64) from [Releases](https://github.com/zaenzhang/LexOrder/releases/latest) and run it. The installer is not signed yet: when Windows shows "Windows protected your PC", choose **More info → Run anyway**. First start walks you through model, usual region and document editor; you can skip all of them and try the built-in synthetic practice matter. Download statutes and cases under **Settings → Statute library**.
 
+**macOS (Apple silicon):** download `lexorder-mac-arm64-<version>.dmg`, open it and drag Lexorder into Applications. The package has no Apple developer signature, so the first start is blocked: open it once and dismiss the warning, then go to **System Settings → Privacy & Security** and choose **Open Anyway** at the bottom. If that button does not appear, run `xattr -dr com.apple.quarantine /Applications/Lexorder.app` in Terminal and open it again. There is no Intel build yet.
+
 | You want to… | Start here |
 | --- | --- |
 | Use LexOrder for the first time | [Getting started](docs/user-guide/getting-started.md) · [Chinese guided practice](https://zaenzhang.github.io/LexOrder/docs/26-trial-practice) |

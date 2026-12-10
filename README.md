@@ -127,6 +127,8 @@
 
 **下载安装：** 在 [Releases](https://github.com/zaenzhang/LexOrder/releases/latest) 下载 `lexorder-win-x64-<版本>.exe`（Windows 10/11 x64），双击安装。安装包尚未签名，Windows 提示“已保护你的电脑”时点 **更多信息 → 仍要运行**。首次启动按引导选择模型、常用地区和文档编辑器，也可以全部稍后设置，直接用内置的虚构演练案件试用。法规和案例数据在 **设置 → 法规库** 下载。
 
+**macOS（Apple 芯片）：** 下载 `lexorder-mac-arm64-<版本>.dmg`，打开后把 Lexorder 拖进“应用程序”。安装包没有 Apple 开发者签名，第一次打开会被拦下：先双击打开一次并关掉提示，再到 **系统设置 → 隐私与安全性**，在页面底部点 **仍要打开**。如果没有出现这个按钮，在“终端”运行 `xattr -dr com.apple.quarantine /Applications/Lexorder.app` 后再打开。暂不提供 Intel 芯片版本。
+
 | 你是…… | 从这里开始 |
 | --- | --- |
 | 第一次使用的法律工作者 | [快速上手](https://zaenzhang.github.io/LexOrder/docs/00-quick-start) → [五步演练](https://zaenzhang.github.io/LexOrder/docs/26-trial-practice) |
