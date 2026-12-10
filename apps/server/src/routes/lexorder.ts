@@ -85,6 +85,7 @@ import { importMatterLedger, MatterLedgerImportInputSchema, matterLedgerImportMa
 import { listMatterLedger } from "../lexorder/ledger/matters.js";
 import { listServiceRecords, updateServiceRecord, updateServiceTracking, upsertServiceRecord } from "../lexorder/service-records/store.js";
 import { createCourtSmsMatterMatcher } from "../lexorder/sms/match.js";
+import { normalizeSmsCourt } from "../lexorder/court-directory.js";
 import { parseCourtSms } from "../lexorder/sms/parser.js";
 import { assignCourtSms, ingestCourtSms, listUnassignedCourtSms, readCourtSmsInbox, registerCourtSmsCandidate, reviewCourtSmsCandidate } from "../lexorder/sms/suggestions.js";
 import { readLexorderToday, readMatterFeed } from "../lexorder/watch/feed.js";
@@ -222,7 +223,7 @@ function registerP6Routes(options: RouteOptions) {
     const workspace = await caseRoute(ctx);
     const { text } = await body(ctx, z.strictObject({ text: smsText }));
     const match = await createCourtSmsMatterMatcher([workspace]);
-    const messages = parseCourtSms(text).map(sms => ({ sms, match: match(sms, workspace.id) }));
+    const messages = parseCourtSms(text).map(normalizeSmsCourt).map(sms => ({ sms, match: match(sms, workspace.id) }));
     return { messages };
   }, { readOnly: true });
 
