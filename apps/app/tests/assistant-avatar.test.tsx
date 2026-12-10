@@ -42,7 +42,7 @@ test("the picker offers one flower first and preserves legacy profile names and 
   expect(AssistantProfileSchema.parse({ name: "Johannes", icon: "dot" })).toEqual({ name: "Johannes", icon: "dot" });
   const selectedLegacy = renderToStaticMarkup(<AssistantAvatarPicker compact selected="dot" onSelect={() => {}} />);
   expect(selectedLegacy).toBe(renderToStaticMarkup(<AssistantAvatarPicker compact selected="flower" onSelect={() => {}} />));
-  expect(selectedLegacy).toContain('aria-label="LegalWork flower"');
+  expect(selectedLegacy).toContain('aria-label="Lexorder flower"');
   expect(selectedLegacy).not.toContain("Concentric circles");
   const animal = renderToStaticMarkup(<AssistantAvatar icon="bird" />);
   expect(animal).toContain("bird.png");

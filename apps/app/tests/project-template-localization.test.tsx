@@ -36,7 +36,7 @@ test("Chinese metadata presets translate known names, fields and copied choices 
   expect(projectFieldLabel({ ...status, label: "状态", labelSource: undefined }, "en")).toBe("状态");
   expect(projectTemplateName({ ...english[0], name: "Our company workflow", nameSource: "custom" }, "zh")).toBe("Our company workflow");
   expect(resolveContentLocale("project-template", { interfaceLanguage: "zh", jurisdiction: "DE" }).contentLanguage).toBe("zh-Hans");
-  expect(resolveContentLocale("builtin-review", { interfaceLanguage: "zh" }).contentLanguage).toBe("en");
+  expect(resolveContentLocale("builtin-review", { interfaceLanguage: "zh" }).contentLanguage).toBe("zh-Hans");
 });
 
 test("the actual template settings and picker switch language while preserving deleted entries and an explicit default", async () => {

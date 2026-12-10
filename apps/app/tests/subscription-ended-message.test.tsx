@@ -49,7 +49,7 @@ describe("inline subscription renewal", () => {
   });
   test("historical errors with a later reply no longer offer renewal", () => {
     const html = render("org:admin", true);
-    expect(html).toContain("LegalWork AI is available again");
+    expect(html).toContain("LegalWork AI service is available again");
     expect(html).not.toContain("Restart subscription");
   });
   test("recognizes saved expiry messages in either language, without treating model denials as expiry", () => {
