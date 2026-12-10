@@ -4720,6 +4720,7 @@ export default {
   "common.path": "路径",
   "common.question": "问题",
   "common.refresh": "刷新",
+  "common.delete": "删除",
   "common.remove": "移除",
   "common.reset": "重置",
   "common.save": "保存",
