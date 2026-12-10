@@ -1,4 +1,5 @@
-import { ResearchClassification } from "./wiki-research-index";
+import { ResearchNoteFacts } from "@/lexorder/research-notes/research-note-facts";
+import { wikiPropertyFields } from "./wiki-properties";
 import { useMetadataPolling } from "@/react-app/infra/metadata-polling";
 import { WikiContentPreview } from "./wiki-content-preview";
 import { WikiDiff, WikiContentStats } from "./wiki-diff";
@@ -170,7 +171,7 @@ export function WikiSuggestionPanel({ client, workspaceId, id, tabId }: { client
             <div className="flex min-w-0 items-center gap-1"><span className="shrink-0 text-xs text-muted-foreground">Save in</span><WikiSuggestionDestinationPicker client={client} wikis={available} value={draft.destination} disabled={!pending || busy} onChange={destination => { setExisting(null); change({ destination }); }} /></div>
             {pending && <p className="mt-2 text-xs text-muted-foreground" role="status">{snapshot.isLoading ? "Checking destination…" : snapshot.error ? "Could not check this wiki. Choose the location again." : !validDestination ? "Choose an existing folder in this wiki." : needsReview ? <>A page with this name already exists. <button className="underline underline-offset-2" onClick={() => void inspectDestination()}>Review before replacing</button>, or choose a different name.</> : targetPage ? "Updates the existing page when you save." : "Creates a new page when you save."}</p>}
             {pending && createsFolders && <p className="mt-2 rounded-md border p-3 text-xs" role="status">{t("research.new_folders_on_save", { path: location.folder.split("/").join(" / ") })}</p>}
-            <ResearchClassification content={draft.content} />
+            <ResearchNoteFacts client={client} className="mt-3 text-xs" properties={Object.fromEntries(wikiPropertyFields(draft.content).fields.map(field => [field.key, field.value]))} />
             <WikiSuggestionAttachments draft={draft} disabled={busy || Boolean(conflict)} onOpen={openAttachment} onRemove={name => { change({ attachments: draft.attachments.filter(file => file.name !== name) }); }} />
           </div>
         </details>
