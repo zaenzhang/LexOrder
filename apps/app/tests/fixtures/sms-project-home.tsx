@@ -92,7 +92,7 @@ try {
   assert.ok(dialog.textContent?.includes("虚构案件乙"));
   await click("确认并打开助手", dialog);
   assert.equal(parse.mock.calls[0]?.[2], "synthetic-a");
-  assert.equal(parse.mock.calls[0]?.[3], true);
+  assert.equal(parse.mock.calls[0]?.[3], undefined, "The SMS tool matches by case number; only the matter intake files a paste in the current matter");
   assert.equal(assign.mock.calls[0]?.[2], "synthetic-b");
   assert.deepEqual(requests, [{ sourceId: pending.sms.sourceId, rawText: pending.sms.rawText, workspaceId: "synthetic-b" }], "The matter action must not overwrite the confirmed B with the displayed A");
   console.log("project-home SMS routing passed");
