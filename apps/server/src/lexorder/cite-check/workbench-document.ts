@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { open, realpath } from "node:fs/promises";
-import { extname } from "node:path";
+import { extname, relative, resolve } from "node:path";
 import { DOMParser, type Element } from "@xmldom/xmldom";
 import { unzipSync } from "fflate";
 import type { CiteWorkbenchDocument, CiteWorkbenchInput } from "@legalwork/types/lexorder-cite-workbench";
@@ -234,7 +234,9 @@ export async function readCiteWorkbenchProjectFile(workspace: CiteCheckWorkspace
   const resolved = resolveWorkspaceFile(workspace, input.path);
   if (support(input.path) || support(resolved.relativePath)) throw new ApiError(403, "lexorder_cite_source_scope", "归档原件须从所属案件、会话和报告的受控入口读取。");
   const canonical = await realpath(resolved.path);
-  if (support(canonical)) throw new ApiError(403, "lexorder_cite_source_scope", "归档原件须从所属报告读取。");
+  // Only the path inside the project counts: the data folder itself may sit under a directory named like a support folder.
+  const root = await realpath(resolve(resolved.path, ...resolved.relativePath.split(/[\\/]/u).map(() => "..")));
+  if (support(relative(root, canonical))) throw new ApiError(403, "lexorder_cite_source_scope", "归档原件须从所属报告读取。");
   const handle = await open(canonical, "r");
   let bytes: Buffer;
   try {
