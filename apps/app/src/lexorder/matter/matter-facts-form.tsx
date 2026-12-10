@@ -138,7 +138,7 @@ function MatterFactsEditor({ initial, client, workspaceId, close, active }: Case
   });
   const addParty = () => {
     const key = nextId.current++;
-    setRows(current => [...current, { key, party: { type: "person", name: "", role: "plaintiff" } }]);
+    setRows(current => [...current, { key, party: { type: "person", name: "", role: current.some(row => row.party.role === "plaintiff") ? "defendant" : "plaintiff" } }]);
   };
   return <form className="space-y-5" onSubmit={event => {
     event.preventDefault();
@@ -222,16 +222,22 @@ function MatterFactsForm({ client, workspaceId, close, active }: CaseProps & { c
 
 export function MatterFactsButton({ client, workspaceId, active = true }: CaseProps & { active?: boolean }) {
   const [open, setOpen] = useState(false);
-  return <Dialog open={active && open} onOpenChange={value => { if (active) setOpen(value); }}>
+  // Once something is typed, Escape or a click outside no longer throws the form away.
+  const typed = useRef(false);
+  return <Dialog open={active && open} onOpenChange={(value, details) => {
+    if (!active || !value && typed.current && (details.reason === "escape-key" || details.reason === "outside-press")) return;
+    typed.current = false;
+    setOpen(value);
+  }}>
     <DialogTrigger render={<Button type="button" variant="ghost" size="sm" className="shrink-0">
       <ClipboardList />{t("lexorder.facts")}
     </Button>} />
-    <DialogContent keepMounted={open} finalFocus={active ? undefined : false} className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl">
+    <DialogContent onInputCapture={() => { typed.current = true; }} keepMounted={open} finalFocus={active ? undefined : false} className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl">
       <DialogHeader>
         <DialogTitle>{t("lexorder.facts")}</DialogTitle>
         <DialogDescription>{t("lexorder.facts_description")}</DialogDescription>
       </DialogHeader>
-      {open && <MatterFactsForm key={client.baseUrl + "/" + workspaceId} client={client} workspaceId={workspaceId} close={() => setOpen(false)} active={active} />}
+      {open && <MatterFactsForm key={client.baseUrl + "/" + workspaceId} client={client} workspaceId={workspaceId} close={() => { typed.current = false; setOpen(false); }} active={active} />}
     </DialogContent>
   </Dialog>;
 }

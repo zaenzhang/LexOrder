@@ -2047,6 +2047,7 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
             fusionView={
               <FusionSettingsSection
                 fusionModels={local.prefs.fusionModels ?? []}
+                modelName={(model) => providers.find((item) => item.id === model.providerID)?.models[model.modelID]?.name}
                 onPickModel={(slot) => {
                   setFusionPickerSlot(slot);
                   modelPicker.setQuery("");

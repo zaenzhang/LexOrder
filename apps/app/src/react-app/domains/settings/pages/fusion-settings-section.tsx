@@ -9,6 +9,8 @@ import { ProviderIcon } from "../../../design-system/provider-icon";
 
 export type FusionSettingsSectionProps = {
   fusionModels: ModelRef[];
+  /** The catalog's name for a model; the id is only a fallback. */
+  modelName: (model: ModelRef) => string | undefined;
   /** Opens the model picker for default candidate slot 0-2. */
   onPickModel: (slot: number) => void;
   onClearModel: (slot: number) => void;
@@ -16,6 +18,7 @@ export type FusionSettingsSectionProps = {
 
 function ModelSlotRow(props: {
   label: string;
+  name?: string;
   model: ModelRef | null;
   onPick: () => void;
   onClear: () => void;
@@ -30,7 +33,7 @@ function ModelSlotRow(props: {
         )}
         <div className="min-w-0">
           <div className="truncate text-base font-medium text-ink">
-            {props.model ? resolveModelDisplayName(props.model.modelID) : t("fusion.settings_no_model")}
+            {props.model ? props.name ?? resolveModelDisplayName(props.model.modelID) : t("fusion.settings_no_model")}
           </div>
           <div className="truncate font-mono text-xs text-muted-foreground">
             {props.model ? `${props.model.providerID}/${props.model.modelID}` : props.label}
@@ -64,6 +67,7 @@ export function FusionSettingsSection(props: FusionSettingsSectionProps) {
           <ModelSlotRow
             key={slot}
             label={t("fusion.settings_model_slot", { index: slot + 1 })}
+            name={props.fusionModels[slot] && props.modelName(props.fusionModels[slot])}
             model={props.fusionModels[slot] ?? null}
             onPick={() => props.onPickModel(slot)}
             onClear={() => props.onClearModel(slot)}
