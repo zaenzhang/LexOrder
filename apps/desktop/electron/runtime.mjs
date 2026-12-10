@@ -1382,7 +1382,25 @@ export function createRuntimeManager({ app, desktopRoot, listLocalWorkspacePaths
     });
     env.LEXORDER_DESKTOP_USER_DATA = app.getPath("userData");
     if (result.notice) console.warn("[lexorder-vault] " + result.notice);
+    if (result.reset) void showVaultResetNotice();
     return env;
+  }
+
+  /** One message after an automatic vault reset; it never holds up the server start. */
+  async function showVaultResetNotice() {
+    // The first reset can come from a startup task before the main window exists.
+    for (let waited = 0; waited < 30 && !getApprovalWindow?.(); waited += 1) await new Promise(resolve => setTimeout(resolve, 500));
+    const { dialog } = await import("electron");
+    const zh = app.getLocale().toLowerCase().startsWith("zh");
+    const options = {
+      type: /** @type {const} */ ("info"), noLink: true, buttons: [zh ? "知道了" : "OK"],
+      message: zh ? "之前保存的登录和密钥需要重新填写" : "Saved sign-ins and keys need to be entered again",
+      detail: zh ? "这台电脑打不开上次保存的加密密钥，律迹已保留旧文件并重新开始。"
+        : "This computer could not open the previously saved encryption key, so Lexorder kept the old files and started fresh.",
+    };
+    const window = getApprovalWindow?.();
+    try { await (window && !window.isDestroyed() ? dialog.showMessageBox(window, options) : dialog.showMessageBox(options)); }
+    catch { /* The app is closing. */ }
   }
 
   async function credentialVault() {
