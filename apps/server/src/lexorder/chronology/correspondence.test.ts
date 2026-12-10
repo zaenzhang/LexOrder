@@ -96,13 +96,13 @@ test("repeating extraction through Markdown and HTML retains decisions, prior ev
   expect(sha256(await readFile(join(f.workspace.contentPath, receipt.relativePath)))).toBe(sha256(bytes));
   const xml = strFromU8(unzipSync(bytes)["word/document.xml"]);
   expect(xml).toContain("合成律师复核");
-  expect(xml).toContain(event.source.sha256);
-  expect(xml).toContain(batch.importId);
-  expect(xml).toContain("整理稿摘要");
+  expect(xml).not.toContain(event.source.sha256);
+  expect(xml).not.toContain(batch.importId);
+  expect(xml).not.toContain("整理稿摘要");
   if (!("kind" in event.source)) throw new Error("Missing communication source identity");
-  expect(xml).toContain(event.source.recordId);
+  expect(xml).not.toContain(event.source.recordId);
   expect(xml).toContain(event.source.transcript.path);
-  expect(xml).toContain(event.source.transcript.sha256);
+  expect(xml).not.toContain(event.source.transcript.sha256);
   const word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
   const document = new DOMParser().parseFromString(xml, "application/xml");
   const metadata = Array.from(document.getElementsByTagNameNS(word, "p"))
@@ -110,9 +110,9 @@ test("repeating extraction through Markdown and HTML retains decisions, prior ev
   expect(metadata).toHaveLength(2);
   for (const paragraph of metadata) {
     expect(paragraph.getElementsByTagNameNS(word, "jc").item(0)?.getAttributeNS(word, "val")).toBe("left");
-    expect(paragraph.textContent).toContain(event.source.sha256);
-    expect(paragraph.textContent).toContain(event.source.recordId);
-    expect(paragraph.textContent).toContain(event.source.transcript.sha256);
+    expect(paragraph.textContent).not.toContain(event.source.sha256);
+    expect(paragraph.textContent).not.toContain(event.source.recordId);
+    expect(paragraph.textContent).toContain(event.source.transcript.path);
   }
 });
 

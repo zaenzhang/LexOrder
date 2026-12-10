@@ -184,7 +184,7 @@ test("background captures preserve complete image bytes in the project and canno
   expect(result.output).toEqual({ path: "reports/capture.png", mime: "image/png", bytes: png.length });
   expect(await readFile(join(root, "reports/capture.png"))).toEqual(png); expect(asks).toMatchObject([{ permission: "edit", patterns: [join(root, "reports/capture.png")] }]);
   const outside = await mkdtemp(join(tmpdir(), "browser-foreign-"));
-  try { await symlink(outside, join(root, "outside")); await expect(tool("legalwork_browser_capture").execute({ browser_url, output_path: "outside/capture.png" }, nativeTestInvocation("ses_upload"))).rejects.toThrow("inside the calling project"); }
+  try { await symlink(outside, join(root, "outside")); await expect(tool("legalwork_browser_capture").execute({ browser_url, output_path: "outside/capture.png" }, nativeTestInvocation("ses_upload"))).rejects.toThrow("outside the project folder"); }
   finally { await rm(outside, { recursive: true, force: true }); }
 });
 test("a cancelled capture cannot write or replay the image after a delayed desktop response", async () => {

@@ -296,5 +296,10 @@ export function helpDocFiles() {
   guides.push(...readdirSync(join(repoRoot, "docs/user-guide-zh")).filter(file => file.endsWith(".md")).sort()
     .map(file => ({ file, folder: "user-guide-zh" })));
   return guides.map(({ file, folder }) => ({ path: `.opencode/skills/legalwork-help/references/${file}`,
-    content: readNormalizedText(join(repoRoot, "docs", folder, file)) }));
+    content: bundledHelpLinks(readNormalizedText(join(repoRoot, "docs", folder, file)), folder) }));
+}
+
+/** Both manuals sit side by side in references/, so a link between them names the page directly. */
+export function bundledHelpLinks(text, folder) {
+  return folder === "user-guide" ? text.replaceAll("](../user-guide-zh/", "](") : text.replaceAll("](./)", "](00-index.md)");
 }

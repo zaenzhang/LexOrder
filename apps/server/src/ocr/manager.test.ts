@@ -103,7 +103,7 @@ test("blank key preserves credentials, origin changes require replacement, delet
   await ocr.setDefault(id);
   await ocr.removeServer(id);
   expect((await ocr.view()).defaultEngineId).toBe("local-fast");
-  expect((await ocr.view()).engines).toHaveLength(2);
+  expect((await ocr.view()).engines).toHaveLength(3);
   await expect(ocr.removeServer("local-fast")).rejects.toThrow("Custom OCR model not found");
 });
 
@@ -114,7 +114,7 @@ test("rejects unsafe configuration and serializes concurrent updates", async () 
   await expect(ocr.saveServer({ ...input, languages: ["not a language"] })).rejects.toThrow("Check the name");
   await expect(ocr.setDefault("unknown")).rejects.toThrow("not found");
   await Promise.all([ocr.saveServer(input), ocr.saveServer({ ...input, label: "Second" })]);
-  expect((await ocr.view()).engines).toHaveLength(4);
+  expect((await ocr.view()).engines).toHaveLength(5);
 });
 
 test("sample test uses saved server credentials and returns no model content", async () => {

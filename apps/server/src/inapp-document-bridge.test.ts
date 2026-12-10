@@ -25,7 +25,7 @@ test("changing desktop discovery never reuses another profile's cached bridge", 
       expect(await uiBridgeRequest("/snapshot")).toEqual({ ok: true, profile });
     }
     process.env.LEGALWORK_UI_CONTROL_DISCOVERY = join(root, "missing.json");
-    expect(await uiBridgeRequest("/snapshot")).toEqual({ ok: false, error: "LegalWork UI bridge not available. The desktop app may not be running." });
+    expect(await uiBridgeRequest("/snapshot")).toEqual({ ok: false, error: "Lexorder UI bridge not available. The desktop app may not be running." });
     expect(calls).toEqual(["first", "second"]);
   } finally {
     for (const bridge of bridges) bridge.stop(true);

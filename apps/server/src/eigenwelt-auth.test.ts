@@ -220,7 +220,7 @@ describe("eigenwelt sign-in", () => {
     }
     const expired = waitForEigenweltSignIn(started.sessionId);
     await expect(expired).rejects.toBeInstanceOf(EigenweltSignInTimeoutError);
-    await expect(expired).rejects.toThrow(/restart sign-in/);
+    await expect(expired).rejects.toThrow(/重新登录/);
     await expect(fetch(callback)).rejects.toThrow();
 
     const restarted = await startEigenweltSignIn({ intent: "sign-in" });

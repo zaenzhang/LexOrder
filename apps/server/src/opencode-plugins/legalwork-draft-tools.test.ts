@@ -11,7 +11,7 @@ test("meeting requests use the editable card without a connected calendar or bac
   expect(output.system[1].text).toContain("without connecting Google or Outlook");
   expect(output.system[1].text).toContain("do not save the event in the background");
   expect(output.system[1].text).toContain("guest emails in attendees");
-  expect(plugin.tool.legalwork_calendar_event_draft.description).toContain("Add to LegalWork calendar");
+  expect(plugin.tool.legalwork_calendar_event_draft.description).toContain("add it to the project calendar");
 });
 
 test("a refused update hands the assistant the user's latest draft to build on", async () => {
