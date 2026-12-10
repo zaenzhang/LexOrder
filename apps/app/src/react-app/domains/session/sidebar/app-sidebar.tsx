@@ -9,6 +9,7 @@ import type { AssistantProfile } from "@legalwork/types/main-assistant";
 /** @jsxImportSource react */
 import * as React from "react";
 import legalworkMarkDark from "@/assets/legalwork-mark-dark.svg";
+import { LEXORDER_MARK_32_SRCSET } from "@/app/lexorder-mark";
 import {
   Search,
   Clock,
@@ -799,6 +800,7 @@ function AppSidebarContent(props: AppSidebarProps) {
           <div className={cn("lw-sidebar-brand flex gap-2.5 px-3", showSidebarBrandName ? "items-center py-2" : "items-center py-0") }>
             <img
               src={sidebarBrandLogoSrc}
+              srcSet={customSidebarBrandLogo ? undefined : LEXORDER_MARK_32_SRCSET}
               alt={`${sidebarBrandAlt} logo`}
               className={cn(
                 "object-contain",
