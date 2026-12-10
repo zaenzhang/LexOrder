@@ -52,7 +52,7 @@ function Preparation({ request, ...props }: Props & { request: CaseToolRequest }
   const [sessionId, setSessionId] = useState(autoSession ?? "");
   const sessions = useQuery({
     queryKey: ["case-tool-sessions", endpoint?.client.baseUrl, endpoint?.client.credentialScope, endpoint?.workspaceId],
-    queryFn: () => { if (!endpoint) throw new Error("请先选择可连接的案件。"); return endpoint.client.listSessions(endpoint.workspaceId); },
+    queryFn: () => { if (!endpoint) throw new Error("请先选择可连接的案件。"); return endpoint.client.listSessions(endpoint.workspaceId, { roots: true }); },
     enabled: !mismatched && request.tool === "cite" && Boolean(endpoint), retry: false,
   });
   const ready = async (chosenSession?: string) => {
