@@ -316,8 +316,11 @@ test("an assignment confirmed before hiding may finish after showing again witho
 
 test("the service editor retains its actual draft and closes its method portal while the SMS workspace is hidden", async () => {
   const api = await setup(message(), [], true);
-  const service = [...api.host.querySelectorAll('details')].find(node => node.querySelector('summary')?.textContent === "核实送达记录");
-  if (!service) throw new Error("Missing service records section"); service.open = true;
+  const tab = [...api.host.querySelectorAll<HTMLElement>('[role="tab"]')].find(node => node.textContent === "送达记录");
+  if (!tab) throw new Error("Missing service records tab");
+  await act(async () => { tab.click(); await settle(); });
+  const service = api.host.querySelector<HTMLElement>(`[role="tabpanel"][id="${tab.getAttribute("aria-controls")}"]`);
+  if (!service) throw new Error("Missing service records section");
   await api.click("新增送达", service);
   const field = service.querySelector<HTMLInputElement>('input');
   const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;

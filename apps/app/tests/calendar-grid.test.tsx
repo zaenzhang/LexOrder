@@ -161,7 +161,7 @@ test("timed stopwatch and untimed document suggestions share matter, wording and
   ));
   for (const [key, wording, source, icon] of [
     [proposal.key, proposal.narrative, "Stopwatch", ".lucide-timer"],
-    [untimed.key, untimed.narrative, "Project documents saved in LegalWork", ".lucide-file-text"],
+    [untimed.key, untimed.narrative, "Project documents saved in Lexorder", ".lucide-file-text"],
   ]) {
     const button = document.querySelector(`button[data-proposal-id="${key}"]`);
     const text = button?.textContent ?? "";
