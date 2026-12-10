@@ -235,7 +235,26 @@ flowchart LR
 | <img src="docs/user-guide-zh/public/images/annotated/case-info-1.png" width="270" alt="案件信息"> | <img src="docs/user-guide-zh/public/images/annotated/law-data-annotated-1.png" width="270" alt="法规数据包"> | <img src="docs/user-guide-zh/public/images/annotated/team-platform-1.png" width="270" alt="团队平台"> |
 | 按案号填入受理法院<br>[手册](https://zaenzhang.github.io/LexOrder/docs/01-jurisdiction) | 在设置里安装，地方法规按省下载<br>[手册](https://zaenzhang.github.io/LexOrder/docs/28-law-data) | 律所自己部署，填地址登录<br>[手册](https://zaenzhang.github.io/LexOrder/docs/29-team-platform) |
 
-还有：[期限与诉讼费](https://zaenzhang.github.io/LexOrder/docs/03-deadlines) · [起草文书](https://zaenzhang.github.io/LexOrder/docs/05-drafting) · [表格审阅](https://zaenzhang.github.io/LexOrder/docs/06-reviews-research) · [材料脱敏](https://zaenzhang.github.io/LexOrder/docs/13-redaction) · [收费与发票](https://zaenzhang.github.io/LexOrder/docs/14-billing)
+### 功能清单
+
+| 类别 | 能做什么 |
+| --- | --- |
+| **案件** | 一个案件一个文件夹 · 案件信息（案号、法院、当事人）· 每案单独设法院地和准据法 · 案件台账和案件动态 · 案件卡 · [01](https://zaenzhang.github.io/LexOrder/docs/01-jurisdiction) [09](https://zaenzhang.github.io/LexOrder/docs/09-ledger-watch) [19](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync) |
+| **材料** | 拖入或粘贴材料自动归类 · PDF、Word、图片、`.doc`、`.wps` · OCR · 录音转写和笔录整理 · 邮件和微信聊天记录导入 · 材料脱敏 · [11](https://zaenzhang.github.io/LexOrder/docs/11-transcription) [12](https://zaenzhang.github.io/LexOrder/docs/12-ocr) [13](https://zaenzhang.github.io/LexOrder/docs/13-redaction) [17](https://zaenzhang.github.io/LexOrder/docs/17-mail-wechat) |
+| **证据** | 证据目录 · 带页码的 PDF 合订本 · Word、Excel 目录 · 主张与证据对照 · [04](https://zaenzhang.github.io/LexOrder/docs/04-evidence) |
+| **事实** | 事实时间线（每条注明来源材料和页码）· 多份来源对照复核 · 大事记 · [04](https://zaenzhang.github.io/LexOrder/docs/04-evidence) |
+| **法规和案例** | 法规 32,213 件、案例 7,098 篇，离线可查 · 按条号查原文和历史版本 · 按地区筛选 · 引文核对并导出 Excel · [07](https://zaenzhang.github.io/LexOrder/docs/07-cite-check) [28](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
+| **期限和费用** | 诉讼和仲裁期限计算（中国内地 60 条规则，遇节假日顺延）· 诉讼费、利息计算 · 法院短信识别 · 送达登记 · 快递轨迹 · 日历和提醒 · [03](https://zaenzhang.github.io/LexOrder/docs/03-deadlines) [08](https://zaenzhang.github.io/LexOrder/docs/08-sms-service) [18](https://zaenzhang.github.io/LexOrder/docs/18-arbitration) |
+| **文书** | 按模板起草诉讼、仲裁、行政、执行文书 · 法院文书版式 · 内置文档编辑器 · 在 Word、WPS 里使用\* · [05](https://zaenzhang.github.io/LexOrder/docs/05-drafting) [20](https://zaenzhang.github.io/LexOrder/docs/20-wps-addin) |
+| **审阅和检索** | 合同和文档的表格审阅 · 审查清单 · 国内外法律数据库检索入口\* · 法律研究 Wiki · [06](https://zaenzhang.github.io/LexOrder/docs/06-reviews-research) |
+| **助手** | 案件内对话 · 技能和工作流 · 定时任务 · 交办给内置助手 · 评测 · [技能与工作流](https://zaenzhang.github.io/LexOrder/docs/lw-skills-workflows) |
+| **模型** | 国内外模型提供商 · 任何兼容 OpenAI 的接口 · 本地模型 · 多模型对比（Fusion）· [02](https://zaenzhang.github.io/LexOrder/docs/02-models) |
+| **扩展** | MCP 连接器 · 插件（可导入 ChatGPT、Claude 插件）· 26 个工具供外部 AI 助手调用 · [集成](https://zaenzhang.github.io/LexOrder/docs/lw-integrations) [30](https://zaenzhang.github.io/LexOrder/docs/30-external-assistants) |
+| **律所** | 自建团队平台：账号、成员、数据同步\* · 工时记录 · 人民币计费、发票和收费台账 · 后台（客户、人员、机构）· [14](https://zaenzhang.github.io/LexOrder/docs/14-billing) [29](https://zaenzhang.github.io/LexOrder/docs/29-team-platform) |
+| **对接** | 飞书、钉钉、企业微信\* · 群机器人通知\* · 律所 OA 同步\* · Gmail、Outlook\* · 日历订阅\* · [15](https://zaenzhang.github.io/LexOrder/docs/15-integrations) [21](https://zaenzhang.github.io/LexOrder/docs/21-oa) [22](https://zaenzhang.github.io/LexOrder/docs/22-im-apps) |
+| **数据** | 文件和数据保存在本机 · 不收集使用数据 · 可查看每项数据发往哪里 · [10](https://zaenzhang.github.io/LexOrder/docs/10-destinations) |
+
+\* 需要另外配置账号或服务。规则和数据目前以中国内地最完整，其他法域的覆盖范围见[多法域](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync)。每项功能的前提条件见[功能可用性](https://zaenzhang.github.io/LexOrder/docs/lw-feature-availability)。
 
 ## 三个仓库
 
