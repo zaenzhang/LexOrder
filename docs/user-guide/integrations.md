@@ -57,6 +57,14 @@ SharePoint and Dropbox each have one provider entry in **Files & storage**. Use 
 
 For Dropbox, give the file connection a name, choose its folder and access, then choose **Connect Dropbox**. Complete the sign-in in the browser. The setup dialog stays open until Dropbox confirms sign-in. Then the dialog closes and the new connection's page opens. Cancelling or failing a new sign-in removes the unfinished connection; it is not reported as a completed connection. An existing account that needs sign-in is marked **Sign in to use it** on its detail page.
 
+## Baidu Netdisk and Quark Netdisk
+
+Baidu Netdisk (**百度网盘**) is an optional integration that uses the official Baidu Netdisk open platform. It appears in **Files & storage** only after you add a Baidu Netdisk open platform app: open **Settings > Secrets** and use **Environment variables > Add secret** to add `LEXORDER_BAIDU_PAN_APP_KEY` (AppKey), `LEXORDER_BAIDU_PAN_SECRET_KEY` (SecretKey) and `LEXORDER_BAIDU_PAN_APP_ID` (AppID), then restart Lexorder. Register `http://localhost:49000/callback` as the app's authorization callback address.
+
+To connect, give the file connection a name, enter a folder path (for example `/apps/LexOrder`, or leave it empty for the whole netdisk), choose its access, then choose **Connect 百度网盘** and sign in in the browser, or scan with the Baidu Netdisk app. You can then browse folders, search by file name, read and download files, upload files and create folders. Baidu Netdisk usually lets apps write only under `/apps/<app name>/`; writing elsewhere reports missing permission. Empty files cannot be uploaded, and Baidu limits download speed for accounts without a membership.
+
+Quark Netdisk has no public developer platform, so Lexorder does not connect to it. Download the files from Quark Netdisk first, then add them to the project folder.
+
 ## GitHub
 
 The GitHub connector gives the assistant access to repositories, issues, and pull requests through GitHub's official MCP server. Sign in using your GitHub account. GitHub requests the `repo` scope, which grants read and write access to public and private repositories within your account's access. [GitHub OAuth scopes](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)
