@@ -117,7 +117,7 @@ const bundledDeclarations: readonly { id: string; digest: string; applicability:
   // Current help routers describe navigation and usage, not applicable matter law.
   { id: "legalwork-help", digest: "9f9000adc505722c6b87e0d140f26716f869d681d54c153239c5254f7c186760", applicability: { kind: "general", codes: [] } },
   { id: "legalwork-help", digest: "081f581ae8b27959e9d5a169997767e1df6540acaa846f026f0e9d4c8fb57127", applicability: { kind: "general", codes: [] } },
-  { id: "lexorder-help", digest: "cbd9758cb0f551040dbbd888615391af649ed088b8ae2417dd14be39cda2e97b", applicability: { kind: "general", codes: [] } },
+  { id: "lexorder-help", digest: "31e15adf2c63a7de16c3fe9f7eb20fe7bb9767ad61aa47b4edca34699176eff2", applicability: { kind: "general", codes: [] } },
 ];
 const byDigest = new Map(bundledDeclarations.map(entry => [entry.digest, entry]));
 export function bundledContentDeclaration(digest: string | undefined) {
