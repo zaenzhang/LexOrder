@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { z } from "zod";
-import { lexorderResources } from "./resources.js";
+import { MAINLAND_JURISDICTION } from "./mainland.js";
+import { practiceData } from "./resources.js";
 import type { ParsedCourtSms } from "./sms/parser.js";
 
 const curatedSchema = z.looseObject({
@@ -45,7 +46,7 @@ export function withCourtTable(data: unknown, curatedPath: string) {
 }
 
 function mainlandCourts(): Court[] {
-  const path = join(lexorderResources(), "courts.json");
+  const path = join(practiceData(MAINLAND_JURISDICTION), "courts.json");
   return withCourtTable(JSON.parse(readFileSync(path, "utf8")), path).courts;
 }
 

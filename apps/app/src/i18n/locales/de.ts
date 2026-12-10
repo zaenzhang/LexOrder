@@ -93,7 +93,7 @@ const de = {
   "lexorder.statutes_validity.已废止": "Aufgehoben",
   "lexorder.statutes_validity.尚未生效": "Noch nicht in Kraft",
   "lexorder.law_data.title": "Lexorder-Datenpakete",
-  "lexorder.law_data.description": "Releases von zaenzhang/lexorder-law-data: nationale Gesetze und Verordnungen, Fälle, Referenztabellen und je Provinz ein Paket lokaler Vorschriften. Jeder Download wird anhand seiner Prüfsumme geprüft und auf diesem Computer für die Volltextsuche indiziert. Die Daten stammen aus öffentlichen Quellen wie der Nationalen Datenbank für Gesetze und Verordnungen; das Datenrepository nennt sie.",
+  "lexorder.law_data.description": "Releases von zaenzhang/lexorder-law-data: Praxisdaten (Fristenregeln, Feiertage, Dokumentvorlagen, Gerichtsverzeichnis und mehr; Lexorder bringt eine Fassung mit, die Sie hier aktualisieren können), nationale Gesetze und Verordnungen, Fälle, Referenztabellen und je Provinz ein Paket lokaler Vorschriften. Jeder Download wird anhand seiner Prüfsumme geprüft und auf diesem Computer für die Volltextsuche indiziert. Die Daten stammen aus öffentlichen Quellen wie der Nationalen Datenbank für Gesetze und Verordnungen; das Datenrepository nennt sie.",
   "lexorder.law_data.size": "{size} MB",
   "lexorder.law_data.suggested": "Empfohlen",
   "lexorder.law_data.installed": "Installiert {version}",

@@ -4,7 +4,8 @@ import { z } from "zod";
 import { ApiError } from "../../errors.js";
 import { toChineseUppercaseAmount, yuanToFen } from "../calc/cn-amount.js";
 import { renderDocxTemplate } from "../drafting/render.js";
-import { lexorderResources } from "../resources.js";
+import { MAINLAND_JURISDICTION } from "../mainland.js";
+import { practiceData } from "../resources.js";
 import { BillingCurrencySchema, BillingMoneySchema } from "./schema.js";
 
 /** This template uses the same paragraph/table language as the P4 drafting service. */
@@ -58,7 +59,7 @@ function chineseDate(value: string): string {
 }
 
 export async function readChineseInvoiceTemplate() {
-  const bytes = await readFile(join(lexorderResources(), CHINESE_INVOICE_TEMPLATE.resource));
+  const bytes = await readFile(join(practiceData(MAINLAND_JURISDICTION), CHINESE_INVOICE_TEMPLATE.resource));
   return { ...CHINESE_INVOICE_TEMPLATE, fileName: "zh-CN.docx", contentBase64: bytes.toString("base64") };
 }
 
@@ -90,6 +91,6 @@ export async function renderChineseInvoice(request: unknown): Promise<Buffer> {
       ? toChineseUppercaseAmount(input.totalAmount)
       : "外币账单不适用人民币金额大写",
   };
-  const bytes = await readFile(join(lexorderResources(), CHINESE_INVOICE_TEMPLATE.resource));
+  const bytes = await readFile(join(practiceData(MAINLAND_JURISDICTION), CHINESE_INVOICE_TEMPLATE.resource));
   return Buffer.from(await renderDocxTemplate(bytes, values));
 }

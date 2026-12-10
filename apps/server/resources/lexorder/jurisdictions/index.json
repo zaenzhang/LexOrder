@@ -21,19 +21,19 @@
         "projectEntries": ["sms", "deadline-candidates", "fee-reference"]
       },
       "resources": {
-        "profile": "jurisdictions/cn-mainland",
-        "statutes": "statutes",
-        "templates": "templates",
-        "styles": "doc-styles",
-        "reviewPacks": "review-packs",
+        "profile": "law-data/cn-mainland/profile",
+        "statutes": "law-data/cn-mainland/statutes",
+        "templates": "law-data/cn-mainland/templates",
+        "styles": "law-data/cn-mainland/doc-styles",
+        "reviewPacks": "law-data/cn-mainland/review-packs",
         "skills": "skills",
-        "researchSources": "research-sources/cn-sources.json",
-        "deadlineRules": "deadlines",
-        "calendars": "calendars",
-        "courts": "courts.json",
-        "causes": "causes.json",
-        "regions": "regions.json",
-        "invoiceTemplates": "invoice-templates"
+        "researchSources": "law-data/cn-mainland/research-sources/cn-sources.json",
+        "deadlineRules": "law-data/cn-mainland/deadlines",
+        "calendars": "law-data/cn-mainland/calendars",
+        "courts": "law-data/cn-mainland/courts.json",
+        "causes": "law-data/cn-mainland/causes.json",
+        "regions": "law-data/cn-mainland/regions.json",
+        "invoiceTemplates": "law-data/cn-mainland/invoice-templates"
       }
     },
     { "jurisdiction": "cn-hk", "family": "common-law", "defaultLanguage": "zh-Hant", "engineProfileId": "cn-hk", "timeZone": "Asia/Hong_Kong", "practice": {}, "resources": {} },

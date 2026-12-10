@@ -1,0 +1,14 @@
+{
+  "description": "Practice packs of zaenzhang/lexorder-law-data that the installer carries. scripts/lexorder/law-data-prepare.mjs puts them in law-data/<jurisdiction>/. To move to a newer release, copy version, url, rawSize and rawSha256 from that release's catalog.json.",
+  "packs": [
+    {
+      "id": "practice-cn-mainland",
+      "jurisdiction": "cn-mainland",
+      "version": "2026.12.10",
+      "schemaVersion": 1,
+      "url": "https://github.com/zaenzhang/lexorder-law-data/releases/download/v2026.12.10/practice-cn-mainland.tar.gz",
+      "rawSize": 11427840,
+      "rawSha256": "1afa83b90c83d4a6fafbd3f8c59002927c965f0f95946b07547de5e86c8d2033"
+    }
+  ]
+}

@@ -7,11 +7,11 @@
 | 字段 | 内容 | 引用的 ID 来自 |
 | --- | --- | --- |
 | `matterTemplate` | 新建案件默认选中的案件模板 | 项目模板目录（`lexorder_civil_commercial`、上游 `legal_matter`） |
-| `reviewPacks` | 该法域的审阅问题集 | `resources/lexorder/review-packs/*.json` 的文件名 |
+| `reviewPacks` | 该法域的审阅问题集 | 办案资料包 `review-packs/*.json` 的文件名 |
 | `deadlineSkills` | 期限技能 | 内地 `cn-civil-deadlines`；上游 `apps/server/src/calendar/deadline-rules.ts` 的 `name` |
 | `skills` | 技能和工作流 | `resources/lexorder/skills/` 目录名、`content-applicability.ts` 的登记 ID |
 | `researchSources` | 检索来源预设 | `research-sources/*.json` 的 `id`；上游连接器 `providerId`（如 `beck-online`、`juris`） |
-| `documentStyles` | 文书样式 | `resources/lexorder/doc-styles/*.json` 的文件名 |
+| `documentStyles` | 文书样式 | 办案资料包 `doc-styles/*.json` 的文件名 |
 | `homeStarters` | 首页起手卡 | `apps/app/src/lexorder/case-tools.ts` 的工具 ID |
 | `projectEntries` | 项目首页的法域专用入口 | `sms`（法院短信）、`deadline-candidates`（期限候选）、`fee-reference`（收费参考） |
 

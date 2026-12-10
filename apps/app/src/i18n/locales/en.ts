@@ -813,7 +813,7 @@ export default {
   "lexorder.statutes_validity.已废止": "Repealed",
   "lexorder.statutes_validity.尚未生效": "Not yet in force",
   "lexorder.law_data.title": "Lexorder data packs",
-  "lexorder.law_data.description": "Releases of zaenzhang/lexorder-law-data: national laws and regulations, cases, reference tables and one local regulation pack per province. Each download is checked against its digest, then indexed for full-text search on this computer. The data is compiled from public sources such as the National Database of Laws and Regulations; the data repository lists them.",
+  "lexorder.law_data.description": "Releases of zaenzhang/lexorder-law-data: practice data (deadline rules, holidays, document templates, court directory and more; Lexorder comes with a copy that you can update here), national laws and regulations, cases, reference tables and one local regulation pack per province. Each download is checked against its digest, then indexed for full-text search on this computer. The data is compiled from public sources such as the National Database of Laws and Regulations; the data repository lists them.",
   "lexorder.law_data.size": "{size} MB",
   "lexorder.law_data.suggested": "Suggested",
   "lexorder.law_data.installed": "Installed {version}",

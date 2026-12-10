@@ -3,7 +3,9 @@ import { z } from "zod";
 /** One release asset listed in catalog.json of the lexorder-law-data repository. */
 export const LawDataPackSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
-  kind: z.enum(["statutes", "cases", "reference"]),
+  kind: z.enum(["statutes", "cases", "reference", "practice"]),
+  /** Every pack of a practice kind names its jurisdiction; library packs do from release 2026.12.10. */
+  jurisdiction: z.string().optional(),
   title: z.string(),
   version: z.string().min(1),
   schemaVersion: z.number().int(),
@@ -26,6 +28,8 @@ export const LawDataCatalogSchema = z.object({
   jurisdiction: z.string().optional(),
   sources: z.array(z.object({ id: z.string(), repository: z.string(), license: z.string().optional(), use: z.string().optional() }).loose()).default([]),
   packs: z.array(LawDataPackSchema),
+  /** One practice pack per jurisdiction: profile, deadline rules, calendars, templates, directories, curated statutes. */
+  practice: z.array(LawDataPackSchema).default([]),
 });
 export type LawDataCatalog = z.infer<typeof LawDataCatalogSchema>;
 
@@ -36,6 +40,9 @@ export const LawDataInstalledSchema = z.object({
   size: z.number().int().nonnegative(), sha256: z.string(), installedAt: z.iso.datetime(),
   counts: z.record(z.string(), z.unknown()).default({}),
   region: z.string().optional(), regionCode: z.string().optional(),
+  jurisdiction: z.string().optional(),
+  /** Came with the installer and cannot be deleted; a newer release can replace it. */
+  bundled: z.boolean().optional(),
 });
 export type LawDataInstalled = z.infer<typeof LawDataInstalledSchema>;
 

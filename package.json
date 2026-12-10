@@ -39,6 +39,8 @@
     "test:drafts:build": "node --test scripts/test-draft-build.mjs",
     "docs:generate": "node scripts/gen-core-skills.mjs",
     "docs:check": "node scripts/gen-core-skills.mjs --check",
+    "postinstall": "node scripts/lexorder/law-data-prepare.mjs --optional",
+    "law-data:prepare": "node scripts/lexorder/law-data-prepare.mjs",
     "engine:prepare": "node packages/opencode-release/prepare.mjs --mode development",
     "engine:prepare:production": "node packages/opencode-release/prepare.mjs --mode production",
     "engine:check": "node packages/opencode-release/prepare.mjs --mode development --check"

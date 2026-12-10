@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DOMParser, type Document, type Element } from "@xmldom/xmldom";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
-import { lexorderResources } from "../resources.js";
+import { practiceData } from "../resources.js";
 import { applyDocxStyle, docxStyleSchema } from "./apply-style.js";
 import { renderDocxTemplate } from "./render.js";
 
@@ -13,7 +13,7 @@ const signer = "合成原告角色（无真实签章）";
 const closing = "具状人（自然人签名；单位盖章并由法定代表人或主要负责人签名）：" + signer;
 
 async function style(id = "court-common") {
-  return docxStyleSchema.parse(JSON.parse(await readFile(join(lexorderResources(), "doc-styles", id + ".json"), "utf8")));
+  return docxStyleSchema.parse(JSON.parse(await readFile(join(practiceData("cn-mainland"), "doc-styles", id + ".json"), "utf8")));
 }
 function parse(bytes: Uint8Array, part = "word/document.xml"): Document {
   return new DOMParser().parseFromString(strFromU8(unzipSync(bytes)[part]), "application/xml");
@@ -26,7 +26,7 @@ function property(paragraph: Element, name: string): string | undefined {
 
 for (const id of ["court-common", "gbt9704"]) {
   test(`the actual civil complaint template keeps the full signer and date together in ${id}`, async () => {
-    const template = await readFile(join(lexorderResources(), "templates", "civil-complaint-elements.docx"));
+    const template = await readFile(join(practiceData("cn-mainland"), "templates", "civil-complaint-elements.docx"));
     const rendered = await renderDocxTemplate(template, {
       cause: "买卖合同纠纷（合成）", court: "合成演练法院（不存在）",
       plaintiffs: [{ name: "合成甲方贸易有限公司（虚构）", details: "合成主体；无真实地址、联系人或电话。" }],

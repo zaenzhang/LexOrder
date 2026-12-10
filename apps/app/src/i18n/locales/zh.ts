@@ -816,7 +816,7 @@ export default {
   "lexorder.statutes_validity.已废止": "已废止",
   "lexorder.statutes_validity.尚未生效": "尚未生效",
   "lexorder.law_data.title": "律迹数据包",
-  "lexorder.law_data.description": "来自 zaenzhang/lexorder-law-data 的发布版：全国性法律法规、案例、参考表，以及每个省的地方性法规。下载后核对校验值，再在本机建全文索引。数据整理自国家法律法规数据库等公开来源，出处见数据仓库说明。",
+  "lexorder.law_data.description": "来自 zaenzhang/lexorder-law-data 的发布版：办案资料（期限规则、节假日、文书模板、法院名录等，律迹自带一份，这里可以更新）、全国性法律法规、案例、参考表，以及每个省的地方性法规。下载后核对校验值，再在本机建全文索引。数据整理自国家法律法规数据库等公开来源，出处见数据仓库说明。",
   "lexorder.law_data.size": "{size} MB",
   "lexorder.law_data.suggested": "建议安装",
   "lexorder.law_data.installed": "已安装 {version}",

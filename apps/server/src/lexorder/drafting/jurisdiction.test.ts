@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { resolveWorkspaceFile } from "../../project-storage-paths.js";
 import { writeLegalContext } from "../legal-context-store.js";
 import { JurisdictionProvider, jurisdictionProvider } from "../jurisdiction-provider.js";
-import { lexorderResources } from "../resources.js";
+import { lexorderResources, practiceData } from "../resources.js";
 import { listDocumentTemplateResources } from "./resources.js";
 import { docxStyleSchema } from "./apply-style.js";
 import { generateDocumentDraft, listDocumentDrafts, listDocumentTemplates, readDraftingLookups, restyleDocument } from "./service.js";
@@ -18,14 +18,14 @@ const syntheticFields = {
 };
 
 test("a style-only directory stays usable and a template missing its Word original is not offered", async () => {
-  const styles = join(lexorderResources(), "doc-styles");
+  const styles = join(practiceData("cn-mainland"), "doc-styles");
   const styleOnly = await listDocumentTemplateResources(undefined, styles);
   expect(styleOnly.templates).toEqual([]);
   expect(styleOnly.styles.map(style => style.id)).toContain("court-common");
   const root = await mkdtemp(join(tmpdir(), "lexorder-incomplete-template-"));
   try {
     const metadata = "civil-complaint-elements.json";
-    await copyFile(join(lexorderResources(), "templates", metadata), join(root, metadata));
+    await copyFile(join(practiceData("cn-mainland"), "templates", metadata), join(root, metadata));
     await expect(listDocumentTemplateResources(root, styles)).rejects.toMatchObject({ code: "lexorder_template_document_missing" });
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -89,10 +89,12 @@ test("replaced template or style material invalidates an open picker and preserv
   const fixture = new JurisdictionProvider(root);
   const forWorkspace = spyOn(jurisdictionProvider, "forWorkspace");
   try {
-    await Promise.all(["case", "jurisdictions", "templates", "doc-styles"].map(dir => mkdir(join(root, dir))));
-    const metadata = join("templates", templateId + ".json"), document = join("templates", templateId + ".docx");
-    const styleFile = join(root, "doc-styles", styleId + ".json");
-    for (const file of [join("jurisdictions", "index.json"), metadata, document, join("doc-styles", styleId + ".json")]) {
+    // The fixture root mirrors the installed layout: the registry beside law-data/<jurisdiction>/.
+    const pack = join("law-data", "cn-mainland");
+    await Promise.all(["case", "jurisdictions", join(pack, "templates"), join(pack, "doc-styles")].map(dir => mkdir(join(root, dir), { recursive: true })));
+    const metadata = join(pack, "templates", templateId + ".json"), document = join(pack, "templates", templateId + ".docx");
+    const styleFile = join(root, pack, "doc-styles", styleId + ".json");
+    for (const file of [join("jurisdictions", "index.json"), metadata, document, join(pack, "doc-styles", styleId + ".json")]) {
       await copyFile(join(lexorderResources(), file), join(root, file));
     }
     forWorkspace.mockImplementation((ws, purpose) => fixture.forWorkspace(ws, purpose));

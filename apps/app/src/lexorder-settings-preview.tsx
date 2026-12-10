@@ -18,7 +18,7 @@ import { OaOperationsPage } from "@/lexorder/oa/oa-operations-page";
 import { setLocale } from "@/i18n";
 import { officialLegalResearchMcpEntries } from "@/app/legal-research-mcp";
 import { WpsAddinSettings } from "@/lexorder/wps-addin-settings";
-import mainland from "../../server/resources/lexorder/research-sources/cn-sources.json";
+import mainland from "../../server/resources/lexorder/law-data/cn-mainland/research-sources/cn-sources.json";
 import genericOa from "../../server/src/lexorder/oa/mappings/generic-rest.json";
 import "./app/index.css";
 

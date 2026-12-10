@@ -89,17 +89,21 @@ notes = ["Synthetic review qualification"]
 }
 
 function glossaryPath() {
-  return join(root, "lexorder", "jurisdictions", "cn-mainland", "glossary.toml");
+  return join(root, "lexorder", "law-data", "cn-mainland", "profile", "glossary.toml");
 }
 
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "lexorder-arbitration-reference-"));
-  await mkdir(join(root, "lexorder", "statutes"), { recursive: true });
-  await mkdir(join(root, "lexorder", "jurisdictions", "cn-mainland"), { recursive: true });
+  await mkdir(join(root, "lexorder", "law-data", "cn-mainland", "statutes"), { recursive: true });
+  await mkdir(join(root, "lexorder", "law-data", "cn-mainland", "profile"), { recursive: true });
   // Select an entirely synthetic resource bundle through the existing packaged-resource path.
-  await writeFile(join(root, "lexorder", "statutes", "index.json"), "{}");
-  await writeFile(join(root, "lexorder", "arbitration-institutions.json"), JSON.stringify(catalog()));
+  await writeFile(join(root, "lexorder", "law-data", "cn-mainland", "statutes", "index.json"), "{}");
+  await writeFile(join(root, "lexorder", "law-data", "cn-mainland", "arbitration-institutions.json"), JSON.stringify(catalog()));
   await writeFile(glossaryPath(), glossary + review());
+  await mkdir(join(root, "lexorder", "jurisdictions"), { recursive: true });
+  await writeFile(join(root, "lexorder", "jurisdictions", "index.json"), JSON.stringify({
+    schemaVersion: 1, version: "synthetic", profiles: [{ jurisdiction: "cn-mainland", resources: { profile: "law-data/cn-mainland/profile" } }],
+  }));
   Object.defineProperty(process, "resourcesPath", { configurable: true, value: root });
 });
 
@@ -159,7 +163,7 @@ test("P11ARB: queries enforce trimmed 200-character and strict-key boundaries", 
 });
 
 test("P11ARB: malformed, schema-invalid and missing catalogs reject instead of inventing institutions", async () => {
-  const path = join(root, "lexorder", "arbitration-institutions.json");
+  const path = join(root, "lexorder", "law-data", "cn-mainland", "arbitration-institutions.json");
   await writeFile(path, "{broken-synthetic-json");
   await expect(readArbitrationInstitutions()).rejects.toThrow();
   await writeFile(path, JSON.stringify({ ...catalog(), institutions: [] }));

@@ -10,3 +10,15 @@
 - 案例：装了案例包时 `case-library/service.ts` 从 `cases`、`case_statutes` 建内存索引，全文检索走 `case_fts`，正文读 `case_paragraphs`；没装时退回旧的 JSON 导入。
 - 法域对齐：`alignJurisdictionActivation` 在内地且已装全国性法规包时调用 `alignLawDataPacks`，安装建议的省份（常用办案地区，加上各案件 `forumDetails.institutionName` 开头的省名）。
 - 旧格式：`statute-sources/` 的律迹 JSON 和 LawRefBook 卡片在设置里只保留本地导入，已导入的数据不删除。
+
+## 办案资料包（practice）
+
+凡是离线使用、随法域切换的数据都在 zaenzhang/lexorder-law-data 维护，本仓库不存。每个法域一个办案资料包 `practice-<法域代码>.tar.gz`（数据仓库的 `jurisdictions/<法域代码>/`）：法域档案、精选法规、期限规则、节假日、文书模板和版式、审查清单、检索来源、法院和仲裁机构名录、案由、行政区划、账单模板。
+
+- 固定版本：`apps/server/resources/lexorder/law-data.lock.json` 记版本、地址、`rawSize`、`rawSha256`（解压后 tar 的校验值）。换版本时从那一版 Release 的 `catalog.json` 抄这四项。
+- 准备：`scripts/lexorder/law-data-prepare.mjs` 把包解到 `apps/server/resources/lexorder/law-data/<法域代码>/`（git 忽略）。`pnpm install` 的 postinstall 会跑一次（下载失败只警告），服务端 `build` 开头再跑一次（失败即报错）；内容已是固定版本时不联网。手动执行：`pnpm law-data:prepare`。
+- 改数据时本地联调：`LEXORDER_LAW_DATA_REPO=<lexorder-law-data 的检出目录> pnpm law-data:prepare`，直接复制检出目录里的文件，版本记为 `local`。
+- 打包：`electron-builder.yml` 把整个 `resources/lexorder` 带进安装包，所以安装后不联网也有这份资料。
+- 读取：`jurisdictions/index.json` 里 `resources` 以 `law-data/<法域代码>/` 开头的路径由 `jurisdictionProvider.resources()` 解析到 `practiceData(<法域代码>)`（`resources.ts`）；不经登记表的几处（法院名录、仲裁机构、账单模板）直接调用 `practiceData`。
+- 更新：`catalog.json` 的 `practice[]` 在 设置 → 法规库 列在最前。安装后解到用户数据目录 `law-data/practice-<法域>-<版本>-<校验值前 8 位>/`，`applyPracticeData`（启动时和每次安装、删除后）在它比安装包自带的版本新时让 `practiceData` 指向它。自带的那份在视图里标 `bundled`，不能删除。`schemaVersion` 不是本版本认识的包不安装。
+- 仍留在本仓库的：法域登记表 `jurisdictions/index.json`（代码的类型从它生成）、技能和插件（和工具名、界面一起随版本变）、示例和 OCR 样张（测试和试用用的合成材料）、`citation-profiles.json`（尚未启用的其他法域的引注格式规则，等那个法域有了自己的办案资料包再迁）。

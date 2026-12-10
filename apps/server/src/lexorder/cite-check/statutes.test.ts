@@ -12,7 +12,7 @@ type LawCitation = Extract<CiteCheckCitation, { kind: "statute" }>;
 type Statute = Awaited<ReturnType<CiteCheckLibrary["readVersion"]>>;
 type Article = Statute["articles"][number];
 
-const bundledDirectory = fileURLToPath(new URL("../../../resources/lexorder/statutes/", import.meta.url));
+const bundledDirectory = fileURLToPath(new URL("../../../resources/lexorder/law-data/cn-mainland/statutes/", import.meta.url));
 const asOf = "2026-12-07";
 const laborQuote = "企业停薪留职人员、未达到法定退休年龄的内退人员、下岗待岗人员以及企业经营性停产放长假人员，因与新的用人单位发生用工争议而提起诉讼的，人民法院应当按劳动关系处理。";
 const repealedQuote = "用人单位与其招用的已经依法享受养老保险待遇或领取退休金的人员发生用工争议而提起诉讼的，人民法院应当按劳务关系处理。";

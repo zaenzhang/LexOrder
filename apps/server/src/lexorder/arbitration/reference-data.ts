@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse as parseToml } from "smol-toml";
 import { z } from "zod";
-import { lexorderResources } from "../resources.js";
+import { practiceData } from "../resources.js";
 import { jurisdictionProvider } from "../jurisdiction-provider.js";
 
 const basisSchema = z.object({ instrument: z.string().min(1), articles: z.array(z.string()).min(1), url: z.url() });
@@ -49,7 +49,7 @@ export const ArbitrationInstitutionFilterSchema = ReferenceQuerySchema.extend({ 
 export async function readArbitrationInstitutions(filter: z.infer<typeof ArbitrationInstitutionFilterSchema> = {}) {
   const { query, kind } = ArbitrationInstitutionFilterSchema.parse(filter);
   const catalog = ArbitrationInstitutionCatalogSchema.parse(JSON.parse(
-    await readFile(join(lexorderResources(), "arbitration-institutions.json"), "utf8"),
+    await readFile(join(practiceData(MAINLAND_JURISDICTION), "arbitration-institutions.json"), "utf8"),
   ));
   const needle = query?.toLocaleLowerCase("zh-CN");
   return {

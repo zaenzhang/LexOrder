@@ -247,7 +247,7 @@ async function main() {
   const output = resolve(values.output);
   const file = basename(output);
   if (!/^[^\\/:*?"<>|]+\.json$/u.test(file) || file === "index.json") throw new Error("--output 须为独立的法规 JSON 文件");
-  const profile = new URL("../../apps/server/resources/lexorder/jurisdictions/cn-mainland/profile.toml", import.meta.url);
+  const profile = new URL("../../apps/server/resources/lexorder/law-data/cn-mainland/profile/profile.toml", import.meta.url);
   const profileVersion = values["profile-version"]?.trim() || /^version\s*=\s*"([^"]+)"/mu.exec(await readFile(profile, "utf8"))?.[1];
   if (!profileVersion) throw new Error("无法读取法域规则版本，请指定 --profile-version");
   const aliases = [...new Set((values.alias ?? []).map(alias => alias.trim()).filter(Boolean))];

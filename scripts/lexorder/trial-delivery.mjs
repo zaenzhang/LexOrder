@@ -111,7 +111,9 @@ async function inspectPackage(repository, output, version, samples, engine) {
   if (JSON.stringify(actualSamples) !== JSON.stringify([...trialSampleFiles].sort())) throw new Error("Packaged sample contains missing or extra files.");
   const packagedSampleDigests = await fileDigests(path.join(resources, "lexorder/samples/trial-case"), actualSamples);
   for (const file of samples) if (packagedSampleDigests[file.path] !== file.sha256) throw new Error(`Packaged sample changed: ${file.path}`);
-  const requiredResources = ["jurisdictions/index.json", "statutes/index.json", "templates", "skills", "review-packs", "research-sources"];
+  // The mainland practice pack of lexorder-law-data must have been placed in the installer; see law-data-prepare.mjs.
+  const requiredResources = ["jurisdictions/index.json", "skills", "law-data/cn-mainland/pack.json", ...["statutes/index.json", "templates", "review-packs", "research-sources"]
+    .map(name => "law-data/cn-mainland/" + name)];
   for (const name of requiredResources) await stat(path.join(resources, "lexorder", name));
   const registry = JSON.parse(await readFile(path.join(resources, "lexorder/jurisdictions/index.json"), "utf8"));
   const resourceRoot = path.resolve(resources, "lexorder");

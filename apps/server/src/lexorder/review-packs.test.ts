@@ -6,7 +6,7 @@ import { ReviewLibrary, builtinReviewLibrary } from "../reviews/library.js";
 import { closeEigenweltConnectionForTests } from "../eigenwelt-connection-store.js";
 import type { ServerConfig } from "../types.js";
 import { importReviewPacks, listReviewPacks, readReviewPack } from "./review-packs.js";
-import { lexorderResources } from "./resources.js";
+import { practiceData } from "./resources.js";
 import { LexorderReviewPackSchema } from "./schema.js";
 
 let root: string;
@@ -102,7 +102,7 @@ test("new bundle versions create independent copies without replacing an earlier
   await library.save({ ...entry, name: "保留旧版及引用" });
   const directory = join(root, "new-release");
   await mkdir(directory);
-  const old = LexorderReviewPackSchema.parse(JSON.parse(await readFile(join(lexorderResources(), "review-packs", "sales-contract.json"), "utf8")));
+  const old = LexorderReviewPackSchema.parse(JSON.parse(await readFile(join(practiceData("cn-mainland"), "review-packs", "sales-contract.json"), "utf8")));
   await writeFile(join(directory, "sales-contract.json"), JSON.stringify({ ...old, version: "2.0.0" }));
   await importReviewPacks(config, { packId: "sales-contract" }, directory);
   const entries = await personal();

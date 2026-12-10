@@ -12,6 +12,7 @@ const bundled = fileURLToPath(new URL("../../../resources/lexorder/", import.met
 const previousResourcesPath = process.resourcesPath;
 let temporaryRoot: string;
 let resources: string;
+let data: string;
 const recorded: { projectId: string; receipt: DeadlineCalculation }[] = [];
 const store: Pick<CalendarStore, "recordCalculation"> = {
   recordCalculation(projectId, result, codeHash) {
@@ -30,10 +31,12 @@ const store: Pick<CalendarStore, "recordCalculation"> = {
 beforeEach(async () => {
   temporaryRoot = await mkdtemp(join(tmpdir(), "lexorder-tests-b-deadlines-"));
   resources = join(temporaryRoot, "lexorder");
-  await mkdir(join(resources, "statutes"), { recursive: true });
-  await writeFile(join(resources, "statutes", "index.json"), "{}");
-  for (const directory of ["deadlines", "calendars", "jurisdictions"]) {
-    await cp(join(bundled, directory), join(resources, directory), { recursive: true });
+  data = join(resources, "law-data", "cn-mainland");
+  await mkdir(join(data, "statutes"), { recursive: true });
+  await writeFile(join(data, "statutes", "index.json"), "{}");
+  await cp(join(bundled, "jurisdictions"), join(resources, "jurisdictions"), { recursive: true });
+  for (const directory of ["deadlines", "calendars", "profile"]) {
+    await cp(join(bundled, "law-data", "cn-mainland", directory), join(data, directory), { recursive: true });
   }
   process.resourcesPath = temporaryRoot;
   recorded.length = 0;
@@ -124,7 +127,7 @@ test("labor arbitration defense verifies both calendars when counting across New
   if (covered.status !== "calculated") throw new Error(covered.message);
   expect(covered.due).toBe("2027-01-08");
   expect(covered.details.steps.find(step => step.label === "第 6 个工作日")?.date).toBe("2027-01-04");
-  await rm(join(resources, "calendars", "cn-mainland-2027.json"));
+  await rm(join(data, "calendars", "cn-mainland-2027.json"));
   const missing = await calculateCnDeadline(input, store);
   expect(missing).toMatchObject({ status: "needs_information", missingFacts: ["2027 年工作日历"] });
   expect(missing).not.toHaveProperty("due");
@@ -175,7 +178,7 @@ for (const fixture of [
 
 for (const state of ["missing", "malformed", "overlapping-dates"]) {
   test(`TESTS-B: a ${state} 2027 calendar cannot silently yield a fully covered deadline`, async () => {
-    const path = join(resources, "calendars", "cn-mainland-2027.json");
+    const path = join(data, "calendars", "cn-mainland-2027.json");
     if (state === "missing") await rm(path);
     else if (state === "malformed") await writeFile(path, "{");
     else await writeFile(path, JSON.stringify({
@@ -255,7 +258,7 @@ test("TESTS-B: CONTENTB validFrom includes its first day and excludes the immedi
 });
 
 test("TESTS-B: a missing jurisdiction profile produces no receipt even when both rule tables exist", async () => {
-  await rm(join(resources, "jurisdictions", "cn-mainland", "profile.toml"));
+  await rm(join(data, "profile", "profile.toml"));
   const result = await calculateCnDeadline({
     workspaceId: "synthetic-profile-gap", ruleId: "civil-preservation-review-5d", triggerDate: "2027-01-01",
   }, store);
