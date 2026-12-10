@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DOMParser } from "@xmldom/xmldom";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
-import { lexorderResources } from "../resources.js";
+import { practiceData } from "../resources.js";
 import { applyDocxStyle, docxStyleSchema } from "./apply-style.js";
 
 const namespace = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -14,7 +14,7 @@ for (const paper of [
   { widthMm: 297, heightMm: 210, width: "16838", height: "11906", orientation: "landscape", previous: "portrait" },
 ]) {
   test(`applying ${paper.orientation} paper sets consistent dimensions and orientation in every section`, async () => {
-    const style = docxStyleSchema.parse(JSON.parse(await readFile(join(lexorderResources(), "doc-styles", "court-common.json"), "utf8")));
+    const style = docxStyleSchema.parse(JSON.parse(await readFile(join(practiceData("cn-mainland"), "doc-styles", "court-common.json"), "utf8")));
     const section = `<w:sectPr><w:pgSz w:w="10000" w:h="10000" w:orient="${paper.previous}"/></w:sectPr>`;
     const input = zipSync({
       "[Content_Types].xml": strToU8('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>'),

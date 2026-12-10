@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { createReadStream, createWriteStream } from "node:fs";
+import { createReadStream, createWriteStream, readFileSync } from "node:fs";
 import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { Readable, Transform } from "node:stream";
@@ -17,7 +17,9 @@ import { readJson, writeJson } from "../json-store.js";
 import { readLegalContext } from "../legal-context-store.js";
 import { lexorderSettingsPath } from "../settings-path.js";
 import { tarMarkdown } from "../statute-sources/archive.js";
+import { usePracticeData } from "../resources.js";
 import { indexCasePack, indexStatutePack } from "./indexes.js";
+import { bundledPracticePacks, extractPracticePack, practiceSchemaVersion, replacesBundled } from "./practice.js";
 
 export const defaultCatalogUrl = "https://github.com/zaenzhang/lexorder-law-data/releases/latest/download/catalog.json";
 type Config = Pick<ServerConfig, "configPath"> & Partial<Pick<ServerConfig, "workspaces">>;
@@ -57,6 +59,20 @@ export async function installedLawData(config: Pick<ServerConfig, "configPath">,
     .map(item => ({ ...item, path: join(lawDataDir(config), item.file) }));
 }
 
+/**
+ * Points each jurisdiction at its downloaded practice pack when that is newer than the installer's copy, and back at
+ * the installer's copy otherwise. Runs at startup before any request, so it reads the state file synchronously.
+ */
+export function applyPracticeData(config: Pick<ServerConfig, "configPath">): void {
+  let state: State;
+  try { state = StateSchema.parse(JSON.parse(readFileSync(statePath(config), "utf8"))); } catch { state = StateSchema.parse({}); }
+  for (const pack of bundledPracticePacks()) usePracticeData(pack.jurisdiction, null);
+  for (const item of state.installed) {
+    if (item.kind !== "practice" || !item.jurisdiction) continue;
+    usePracticeData(item.jurisdiction, replacesBundled(item.version, item.jurisdiction) ? join(lawDataDir(config), item.file) : null);
+  }
+}
+
 async function cachedCatalog(config: Pick<ServerConfig, "configPath">) {
   const cached = CachedCatalogSchema.safeParse(await readJson(catalogPath(config)));
   return cached.success ? cached.data : null;
@@ -68,7 +84,7 @@ export async function refreshLawDataCatalog(config: Pick<ServerConfig, "configPa
     const response = await fetch(url, { signal, headers: { Accept: "application/json", "User-Agent": "Lexorder" } });
     if (!response.ok) throw new Error(`数据目录暂时无法下载（HTTP ${response.status}）。请稍后重试，或从本地文件导入。`);
     const catalog = LawDataCatalogSchema.parse(await response.json());
-    for (const pack of catalog.packs) pack.url = new URL(pack.url, url).href;
+    for (const pack of [...catalog.packs, ...catalog.practice]) pack.url = new URL(pack.url, url).href;
     await writeJson(catalogPath(config), { url, catalog });
     catalogError = null;
     return catalog;
@@ -96,9 +112,14 @@ export async function readLawData(config: Config): Promise<LawDataView> {
   const state = await readState(config);
   const cached = await cachedCatalog(config);
   const catalog = cached?.url === (state.catalogUrl ?? defaultCatalogUrl) ? cached.catalog : null;
+  const installed = state.installed.filter(item => item.kind !== "practice" || replacesBundled(item.version, item.jurisdiction ?? ""));
+  const bundled = bundledPracticePacks().filter(pack => !installed.some(item => item.id === pack.id)).map((pack): LawDataInstalled => ({
+    id: pack.id, kind: "practice", title: pack.id, version: pack.version, file: "", size: 0, sha256: "",
+    installedAt: new Date(0).toISOString(), counts: pack.counts, jurisdiction: pack.jurisdiction, bundled: true,
+  }));
   return {
     catalogUrl: state.catalogUrl ?? defaultCatalogUrl, catalog, catalogError,
-    installed: state.installed, jobs: Object.fromEntries([...jobs].map(([id, entry]) => [id, entry.job])),
+    installed: [...installed, ...bundled], jobs: Object.fromEntries([...jobs].map(([id, entry]) => [id, entry.job])),
     regions: state.regions, suggested: await suggestedPacks(config, state, catalog),
   };
 }
@@ -156,21 +177,25 @@ async function runInstall(config: Config, pack: LawDataPack, job: LawDataJob, si
   try {
     const { gz, raw } = await download(pack, job, temporary, signal);
     job.phase = "indexing";
-    const file = `${pack.id}-${pack.version}-${pack.rawSha256.slice(0, 8)}${pack.kind === "reference" ? "" : ".sqlite"}`;
+    const folder = pack.kind === "reference" || pack.kind === "practice";
+    const file = `${pack.id}-${pack.version}-${pack.rawSha256.slice(0, 8)}${folder ? "" : ".sqlite"}`;
     if (pack.kind === "reference") await extractReference(gz, join(temporary, "reference"), signal);
+    else if (pack.kind === "practice") await extractPracticePack(raw, pack.jurisdiction ?? "", join(temporary, "practice"), signal);
     else if (pack.kind === "statutes") await indexStatutePack(raw, signal);
     else await indexCasePack(raw, signal);
     await rm(join(root, file), { recursive: true, force: true });
-    await rename(pack.kind === "reference" ? join(temporary, "reference") : raw, join(root, file));
+    await rename(folder ? join(temporary, pack.kind) : raw, join(root, file));
     const installed: LawDataInstalled = {
       id: pack.id, kind: pack.kind, title: pack.title, version: pack.version, file, size: pack.size, sha256: pack.sha256,
       installedAt: new Date().toISOString(), counts: pack.counts, region: pack.region, regionCode: pack.regionCode,
+      jurisdiction: pack.jurisdiction,
     };
     let previous: string | undefined;
     await updateState(config, state => {
       previous = state.installed.find(item => item.id === pack.id)?.file;
       state.installed = [...state.installed.filter(item => item.id !== pack.id), installed];
     });
+    applyPracticeData(config);
     if (previous && previous !== file) await removeStale(config);
     jobs.delete(pack.id);
   } catch (error) {
@@ -193,8 +218,11 @@ export async function installLawDataPack(config: Config, id: string): Promise<La
   const running = jobs.get(id);
   if (running && !["error", "cancelled"].includes(running.job.phase)) return readLawData(config);
   const catalog = await refreshLawDataCatalog(config);
-  const pack = catalog.packs.find(item => item.id === id);
+  const pack = [...catalog.packs, ...catalog.practice].find(item => item.id === id);
   if (!pack) throw new ApiError(404, "lexorder_law_data_pack", "The data catalog has no such package", { id });
+  if (pack.kind === "practice" && (pack.schemaVersion !== practiceSchemaVersion || !pack.jurisdiction)) {
+    throw new ApiError(409, "lexorder_law_data_pack_version", "这一版办案资料需要更新的律迹才能使用，请先升级律迹。", { id });
+  }
   const job: LawDataJob = { phase: "downloading", downloadedBytes: 0, totalBytes: pack.size, error: null };
   const controller = new AbortController();
   jobs.set(id, { job, controller });
@@ -211,6 +239,7 @@ export async function deleteLawDataPack(config: Config, id: string): Promise<Law
   jobs.get(id)?.controller.abort();
   jobs.delete(id);
   await updateState(config, state => { state.installed = state.installed.filter(item => item.id !== id); });
+  applyPracticeData(config);
   await removeStale(config);
   return readLawData(config);
 }
@@ -221,6 +250,10 @@ export async function deleteLawDataPack(config: Config, id: string): Promise<Law
  */
 export async function alignLawDataPacks(config: Config): Promise<void> {
   if (!jobs.size) await rm(join(lawDataDir(config), "tmp"), { recursive: true, force: true });
+  // A practice pack downloaded earlier goes once an updated installer brings the same or a newer version.
+  await updateState(config, state => {
+    state.installed = state.installed.filter(item => item.kind !== "practice" || replacesBundled(item.version, item.jurisdiction ?? ""));
+  });
   await removeStale(config);
   const state = await readState(config);
   if (!state.installed.some(item => item.id === "statutes-national")) return;
