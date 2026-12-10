@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { UnderstudySheetContent, UnderstudyStatus, UnderstudySurface } from "@/lexorder/tauri-workbench/understudy"
 import { CaseMaterialReader, OriginalFile } from "./materials"
 import { CiteComparison } from "./cite-check-comparison"
+import { CitationSummary as AutomaticSummary } from "../workbench-citation"
 import { GallerySelect } from "@/lexorder/tauri-workbench/gallery-select"
 import { CiteSources } from "./cite-check-sources"
 import { CiteCheckEditor } from "./cite-check-editor"
@@ -56,13 +57,13 @@ const findingPriority = { missing: 0, substance: 1, form: 2 } as const
 const manuscriptTypes = new Set(["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "text/plain"])
 
 function CiteDetail({ matterId, detail, activeHint, position, count, busy, error, draft, onChange, onSave, onDiscard, onPrevious, onNext, onShowManuscript,
-  onClose, onEdit, onRevision, onShowSource, finalFocus, documentEdge, also, onOpenRelated }: {
+  onClose, onEdit, onRevision, onShowSource, finalFocus, documentEdge, also, onOpenRelated, automatic }: {
   matterId: string; detail: CitationDetail; activeHint?: Advisory["code"]; position: number; count: number; busy: boolean; error: string; draft?: Decision;
   onChange(decision: Decision): void; onSave(): void; onDiscard(): void; onPrevious?(): void; onNext?(): void;
   onShowManuscript?(): void; onShowSource?(): void;
   onClose(): void; onEdit(): void; onRevision(revision: number): void; finalFocus(): HTMLElement | false;
   documentEdge?: number
-  also: CitationSummary[]; onOpenRelated(id: string): void
+  also: CitationSummary[]; onOpenRelated(id: string): void; automatic?: CitationSummary
 }) {
   const active = useCiteWorkspaceActive()
   const { entry } = detail
@@ -100,6 +101,11 @@ function CiteDetail({ matterId, detail, activeHint, position, count, busy, error
       </div>
       <div ref={body} tabIndex={0} className="cite-review-body" aria-busy={busy}>
       {detail.needsRecheck && <p role="status">{ct("文书或法源已有新版本，当前为历史固定出处，待重新核对。")}</p>}
+      {automatic?.checked && <div className="space-y-1">
+        <AutomaticSummary row={automatic.checked} />
+        {automatic.checked.verification.notes.map(note => <p key={note} className="text-xs text-muted-foreground">{note}</p>)}
+        {automatic.original && <p className="whitespace-pre-wrap text-sm leading-relaxed">{automatic.original}</p>}
+      </div>}
       {!!also.length && <div className="flex flex-wrap items-center gap-2" aria-label={ct("同处其他核引")}>
         <span>{ct("同处其他核引")}</span>
         {also.map(row => <Button key={row.id} size="sm" variant="outline" disabled={busy}
@@ -813,6 +819,7 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
                           : row.lookup === "FIXED" && row.quote === "UNREAD" ? t("Source excerpt needs rechecking", "固定引文待重读")
                             : needsCiteCheck(row) ? t("Not yet checked", "待核对") : t("Check recorded", "已记录核对结果")}</span>
                       <span className="cite-result-citation">{(issue || hint ? findingAuthority(row, asWritten) : asWritten) || ct("固定法源已撤回或无权读取")}</span>
+                      {row.checked && <AutomaticSummary row={row.checked} />}
                       {row.machineReading && <span>Goose · {t(englishSupport[row.machineReading.state], citeSupport[row.machineReading.state])} · {t("Human review", "人工")} {t(englishDecision[row.decision ?? "PENDING"], citeDecision[row.decision ?? "PENDING"])}</span>}
                     </span>
                     {row.decision && row.decision !== "PENDING" && <UnderstudyStatus>{t(englishDecision[row.decision], citeDecision[row.decision])}</UnderstudyStatus>}
@@ -839,7 +846,7 @@ export function CaseCiteCheck({ matter, workspace, manuscriptWorkflow = false, i
       onOpen={id => { setTab("citations"); void open(id) }} onUpdated={() => reload()} />}
     {detail && !editor && <CiteDetail matterId={matter.id} detail={detail} activeHint={activeHint} position={position} count={steps.length} busy={busy}
       draft={draft} error={detailError} documentEdge={dockOpen ? documentEdge : undefined}
-      also={walk.filter(row => row.id !== selectedId && related.includes(row.id))}
+      also={walk.filter(row => row.id !== selectedId && related.includes(row.id))} automatic={walk.find(row => row.id === selectedId)}
       onOpenRelated={id => void open(id, undefined, related, false)} onChange={value => {
         setDetailError("")
         setDraft(value.state === detail.entry.decision.state && value.note === detail.entry.decision.note ? undefined : value)

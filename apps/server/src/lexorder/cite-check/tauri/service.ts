@@ -42,6 +42,11 @@ function material(result: CiteWorkbenchResult, source?: CiteWorkbenchSource, ver
 }
 const locationLabel = (block: CiteWorkbenchDocument["blocks"][number]) => block.page ? `第 ${block.page} 页` : `第 ${block.paragraph} 段`;
 function rowFor(result: CiteWorkbenchResult, id: string) { return result.report.rows.find(row => tauriCitationId(result.report.id, row.id) === id); }
+/** What the automatic check found for a citation, and the library text it compared against. */
+function automatic(result: CiteWorkbenchResult, id: string) {
+  const checked = rowFor(result, id);
+  return checked ? { checked, original: result.originals[checked.id] ?? checked.verification.quote.expected } : {};
+}
 function sourceIdentity(source: CiteWorkbenchSource, kind: "CASE" | "STATUTE") {
   return { kind, publisher: source.publisher, jurisdiction: "", url: source.url ?? "", basis: "" };
 }
@@ -148,6 +153,7 @@ export async function readTauriCitation(workspace: CiteCheckWorkspace, sessionId
       statuteSourceKind: rowFor(result, row.id)?.verification.version?.sourceKind,
       statuteEffectiveFromBasis: rowFor(result, row.id)?.verification.version?.effectiveFromBasis,
       ...relatedStatute(rowFor(result, row.id)),
+      ...automatic(result, row.id),
       sourceUrl: row.entry.lookup.state === "FIXED" ? row.entry.lookup.identity.url : row.entry.assignedSource?.identity.url ?? rowFor(result, row.id)?.verification.version?.sourceUrl ?? null,
       lookupNote: "notes" in row.entry.lookup ? row.entry.lookup.notes : null, extraction: row.entry.extraction ? { ...row.entry.extraction, parseRunId: result.document.id } : null,
       assignedSource: row.entry.assignedSource, formFindings: row.formFindings, advisories: row.advisories, machineReading: row.machineReading, needsSource: row.needsSource, citationLocator: row.citationLocator, readingUnit: row.readingUnit })), canWrite: true, canConfirm: true, truncated: false, readingScope: research.readingLayout?.scope ?? null };
