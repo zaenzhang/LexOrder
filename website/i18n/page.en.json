@@ -159,6 +159,7 @@
   "安装包与平台说明": "Installer and platform information",
   "Windows 10/11 x64 安装包": "Installer for Windows 10/11 x64",
   "平台条件与构建见文档": "See the docs for platform and build requirements",
+  "Apple 芯片安装包，首次打开需在系统设置中允许": "Installer for Apple silicon; allow it in System Settings on first open",
   "下载安装包 ↗": "Download the installer ↗",
   "体验示例案卷 ↗": "Try the sample matter ↗",
   "法律工作需要结合本地程序、文书规范与案件法域持续开展。信息分散在不同工具中、团队要求需要反复配置，都会增加材料核对与协作成本。": "Legal practice depends on local procedures, document conventions and jurisdictional context. Disconnected tools and repeated setup make it harder to maintain that context throughout a matter.",
