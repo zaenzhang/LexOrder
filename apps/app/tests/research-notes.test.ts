@@ -33,6 +33,9 @@ test("a checked citation becomes a legislation note dated by the report's versio
   // Four qualifications beyond title, status, start date and source: check-date status, end date, draft.
   expect(endedBody).toContain("2020-12-31");
   expect(endedBody.split("\n").find(line => line.startsWith("中华人民共和国合同法"))?.split(" · ")).toHaveLength(7);
+  // With no quotation, the note still carries the provision's text from the library.
+  const unquoted: Checked["rows"][number] = { ...row, verification: { ...row.verification, quote: { status: "not_quoted" }, provisionText: "当事人一方不履行合同义务" } };
+  expect(citationResearchNote(unquoted, report(["cn-mainland"])).body).toContain("当事人一方不履行合同义务");
   // Checked against several jurisdictions, the form asks rather than falling back to the matter's forum.
   expect(citationResearchNote(row, report(["cn-mainland", "cn-hk"])).jurisdiction).toBeNull();
   // A law missing from the library says so, even with no version and no notes.

@@ -221,7 +221,7 @@ export function citationResearchNote(row: CiteCheckRow, report: Extract<CiteChec
       citation.raw,
       ...section(label("provision"), outcome),
       ...section(label("original"), citation.kind === "statute" ? citation.quote : undefined),
-      ...section(label("expected"), verification.quote.expected),
+      ...section(label("expected"), verification.provisionText ?? verification.quote.expected),
       ...section(label("version"), edition),
       ...section(t("research_notes.check_notes"), verification.notes.map(note => `- ${note}`).join("\n")),
     ].join("\n\n"),

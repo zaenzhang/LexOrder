@@ -75,6 +75,7 @@ test("the bundled labor interpretation resolves original paragraph two and retai
   expect(result.lawStatus).toBe("found");
   expect(result.articleStatus).toBe("found");
   expect(result.quote).toEqual({ status: "matches", expected: laborQuote });
+  expect(result.provisionText).toContain(laborQuote);
   expect(result.version).toMatchObject({ draft: true, status: "current", effectiveFrom: "2025-09-01" });
   expect(result.notes).toContain("所选汇编的第1个现存正文款对应原第2款，引用仍使用原款号。");
 });

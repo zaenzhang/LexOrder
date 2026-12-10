@@ -414,6 +414,7 @@ export async function verifyCitation(
   let scopeNotes: string[] = [];
   const scope = unnumbered ? version.paragraphs?.join(" ") : article ? articleScope(article, citation, scopeNotes) : undefined;
   result.quote = quoteResult(quoted, scope);
+  if (scope && !unnumbered) result.provisionText = scope;
   if (unnumbered) scopeNotes.push("该文件没有条号（如批复、决定、通知），已按全文核对引文。");
 
   if (!unnumbered && !citation.edition && quoted && /[\p{Letter}\p{Number}]/u.test(quoted.characters.join(""))
