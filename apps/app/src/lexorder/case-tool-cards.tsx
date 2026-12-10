@@ -4,7 +4,7 @@ import { TaskSuggestionCard } from "@/components/chat/task-suggestion-card";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/react-app/design-system/surface";
 import { t } from "@/i18n";
-import { caseTools, caseToolCardsId, caseToolOrigin, requestCaseTool, type CaseTool, type CaseToolContext } from "./case-tools";
+import { caseTools, caseToolCardsId, caseToolOrigin, requestCaseTool, useManualDeadlineRequest, type CaseTool, type CaseToolContext } from "./case-tools";
 import { caseToolNavigationCopy } from "./case-tool-copy";
 import "./case-tool-cards.css";
 import { surfaceMotionGroup } from "@/react-app/design-system/surface-motion";
@@ -31,7 +31,12 @@ export function CaseToolCards({ context, directory = false, hidden = [], childre
       <SectionHeading title={copy[group.id]} />
       <div className="case-tool-grid">{group.id === "drafting" && <TaskSuggestionCard entranceIndex={entranceIndex++} id={`${id}-review`} title={t("task_suggestions.grid_title")}
         description={t("task_suggestions.grid_desc")} kind="grid" onClick={() => requestCaseTool("review", context, caseToolOrigin(`${id}-review`))} />}
-        {caseTools.filter(tool => group.ids.includes(tool.id)).map(render)}</div>
+        {caseTools.filter(tool => group.ids.includes(tool.id)).map(render)}
+        {group.id === "deadlines" && <TaskSuggestionCard entranceIndex={entranceIndex++} id={`${id}-deadline`} title={t("lexorder.deadline.manual_calculate")}
+          description={t("lexorder.deadline.manual_card_desc")} kind="summary" onClick={() => {
+            useManualDeadlineRequest.setState({ pending: true });
+            requestCaseTool("sms", context, caseToolOrigin(`${id}-deadline`));
+          }} />}</div>
     </section>)}
   </div>;
   return <section className="@container min-w-0 space-y-3" aria-label={t("task_suggestions.label")}>
