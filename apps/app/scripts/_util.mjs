@@ -123,7 +123,10 @@ export async function spawnOpencodeServe({
 
   const privateRoot = await mkdtemp(join(tmpdir(), "legalwork-native-script-"));
   const password = randomUUID();
-  const child = spawn(executable, args, {
+  // Some runtimes throw from spawn() itself where others emit an error event.
+  let child;
+  try {
+  child = spawn(executable, args, {
     cwd,
     stdio: ["ignore", "pipe", "pipe"],
     env: {
@@ -143,6 +146,10 @@ export async function spawnOpencodeServe({
       XDG_CACHE_HOME: env.XDG_CACHE_HOME ?? join(privateRoot, "cache"),
     },
   });
+  } catch (cause) {
+    await rm(privateRoot, { recursive: true, force: true });
+    throw new Error(`Cannot start OpenCode (${executable}): ${cause.message}`, { cause });
+  }
 
   const baseUrl = `http://${hostname}:${port}`;
   // If the process dies early or never becomes healthy, surface its output so
