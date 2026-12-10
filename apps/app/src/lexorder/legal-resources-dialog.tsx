@@ -4,6 +4,8 @@ import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { CaseLibraryDialog } from "./case-library-dialog";
+import { useJurisdictionProfile } from "./jurisdiction-profile-client";
+import { useResearchNotesSeed } from "./research-notes/research-notes-client";
 import { ResearchSourcesSection } from "./research-sources-section";
 import { StatuteLibrarySection } from "./statute-library-section";
 import { StatuteSearchDialog } from "./statute-search-dialog";
@@ -16,6 +18,9 @@ export function LegalResourcesDialog({ client, entry, workspaceId }: {
   const [params, setParams] = useSearchParams();
   const open = params.get("legalResources") === entry;
   const title = lexorderSettingsCopy().resources;
+  // Statute lookup and the case library are offered where the region's data pack brings them: the matter's forum, else the practice region.
+  const profile = useJurisdictionProfile(open ? client : null, { workspaceId });
+  const tools = useResearchNotesSeed(open ? client : null, profile.data?.jurisdiction ?? null).data?.tools ?? [];
   return <Dialog open={open} onOpenChange={next => setParams(previous => {
     const updated = new URLSearchParams(previous);
     if (next) updated.set("legalResources", entry);
@@ -32,11 +37,11 @@ export function LegalResourcesDialog({ client, entry, workspaceId }: {
         <DialogDescription>{t("lexorder.legal_resources_description")}</DialogDescription>
       </DialogHeader>
       {open && <div className="space-y-6">
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border p-4">
+        {(tools.includes("statute-search") || tools.includes("case-library")) && <div className="flex flex-wrap items-center gap-2 rounded-lg border p-4">
           <p className="me-auto text-sm">{t("lexorder.cases.entry")}</p>
-          <StatuteSearchDialog client={client} />
-          <CaseLibraryDialog client={client} />
-        </div>
+          {tools.includes("statute-search") && <StatuteSearchDialog client={client} />}
+          {tools.includes("case-library") && <CaseLibraryDialog client={client} />}
+        </div>}
         <ResearchSourcesSection client={client} workspaceId={workspaceId} />
         <details className="space-y-4 rounded-lg border p-4">
           <summary className="cursor-pointer text-sm font-medium">{t("lexorder.legal_resources_advanced")}</summary>
