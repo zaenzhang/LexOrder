@@ -108,6 +108,8 @@ export function registerCorrespondenceRoutes(options: Options) {
     const { importId } = await input(ctx, z.strictObject({ importId: CorrespondenceImportIdSchema }));
     const result = await reextractMail(selected, importId, { ...correspondenceRendering(config, ctx.request.signal), timeZone: await matterTimeZone(config, ctx.actor, selected) });
     options.onMaterialChange();
+    // A fresh transcript is read into the timeline like a first import.
+    queueAutomaticChronology(selected, [result.transcriptPath]);
     return result;
   });
   caseRoute("POST", "wechat/import", async (ctx, selected) => {
@@ -126,6 +128,8 @@ export function registerCorrespondenceRoutes(options: Options) {
       ocrEngineId: options.ocrEngineId, signal: ctx.request.signal,
     });
     options.onMaterialChange();
+    // A fresh transcript is read into the timeline like a first import.
+    queueAutomaticChronology(selected, [result.transcriptPath]);
     return result;
   });
   caseRoute("GET", "correspondence/:importId", async (ctx, selected) =>
