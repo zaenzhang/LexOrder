@@ -45,7 +45,7 @@ article("t-code", 0, "第一条", "第一编 总则 / 第一章 基本规定", "
 db.close();
 await indexStatutePack(pack, new AbortController().signal);
 await writeFile(join(directory, "state.json"), JSON.stringify({ installed: [{ id: "statutes-test", kind: "statutes", title: "测试法规",
-  version: "2026.01.01", file: "statutes-test.sqlite", size: 1, sha256: "0", installedAt: "2026-01-01T00:00:00.000Z" }] }));
+  version: "2026.01.01", file: "statutes-test.sqlite", size: 1, sha256: "0", installedAt: "2026-01-01T00:00:00.000Z", jurisdiction: "cn-mainland" }] }));
 
 test("search scope: every statute, national only, or one region", async () => {
   expect((await listStatuteRegions(config)).regions).toEqual(["虚构市"]);

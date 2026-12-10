@@ -1,17 +1,30 @@
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LawDataPack, LawDataView } from "@legalwork/types/lexorder-law-data";
+import { JURISDICTION_OPTIONS } from "@legalwork/types/lexorder-multi-jurisdiction";
 import type { LegalworkServerClient } from "@/app/lib/legalwork-server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { t } from "@/i18n";
+import { useLocale } from "@/i18n/use-locale";
+import { useJurisdictionProfile } from "./jurisdiction-profile-client";
+import { researchJurisdictionName } from "./research-notes/research-notes-model";
 
 const megabytes = (bytes: number) => (bytes / 1_000_000).toFixed(1);
 
-/** Release packs of the lexorder-law-data repository: national statutes, cases, reference tables and one pack per province. */
+/**
+ * Release packs of the lexorder-law-data repository for one jurisdiction: its practice pack, statutes, cases,
+ * reference tables and one pack per region. The page is the same for every jurisdiction; it starts on the practice
+ * region (or the firm default) and follows it when that changes, and the picker beside the title shows another.
+ */
 export function LawDataSection({ client }: { client: LegalworkServerClient }) {
   const queryClient = useQueryClient();
+  const locale = useLocale();
+  const profile = useJurisdictionProfile(client);
+  const [picked, setPicked] = useState<string | null>(null);
   const queryKey = ["lexorder-law-data", client.baseUrl];
   const query = useQuery({
     queryKey, queryFn: ({ signal }) => client.lexorder<LawDataView>("/law-data", { signal }),
@@ -28,10 +41,16 @@ export function LawDataSection({ client }: { client: LegalworkServerClient }) {
   const view = query.data;
   const catalog = view?.catalog;
   const pending = action.isPending || query.isPending;
-  const packs = catalog?.packs ?? [];
+  const jurisdiction = picked ?? profile.data?.jurisdiction ?? null;
+  const inJurisdiction = (pack: LawDataPack) => (pack.jurisdiction ?? catalog?.jurisdiction) === jurisdiction;
+  const covered = useMemo(() => new Set([...(catalog?.packs ?? []), ...(catalog?.practice ?? [])]
+    .map(pack => pack.jurisdiction ?? catalog?.jurisdiction).filter(code => code !== undefined)), [catalog]);
+  const options = useMemo(() => [...new Set([...JURISDICTION_OPTIONS.map(option => option.value), ...covered])]
+    .map(code => ({ value: code, label: researchJurisdictionName(code, locale) })), [covered, locale]);
+  const packs = (catalog?.packs ?? []).filter(inJurisdiction);
   const locals = packs.filter(pack => pack.regionCode);
   // Practice packs come with the installer; they are listed first so a newer release can be picked up.
-  const main = [...(catalog?.practice ?? []), ...packs.filter(pack => !pack.regionCode)];
+  const main = [...(catalog?.practice ?? []).filter(inJurisdiction), ...packs.filter(pack => !pack.regionCode)];
   const suggested = locals.filter(pack => view?.suggested.includes(pack.id) && !view.installed.some(item => item.id === pack.id));
   const row = (pack: LawDataPack, local = false) => {
     const installed = view?.installed.find(item => item.id === pack.id);
@@ -70,7 +89,13 @@ export function LawDataSection({ client }: { client: LegalworkServerClient }) {
     </li>;
   };
   return <section className="space-y-3 rounded-lg border p-4" aria-busy={pending}>
-    <h3 className="text-sm font-medium">{t("lexorder.law_data.title")}</h3>
+    <div className="flex flex-wrap items-center gap-3">
+      <h3 className="text-sm font-medium">{t("lexorder.law_data.title")}</h3>
+      <Select value={jurisdiction ?? ""} items={options} onValueChange={value => { if (value) setPicked(value); }}>
+        <SelectTrigger aria-label={t("research_notes.jurisdiction")} className="w-auto min-w-44"><SelectValue /></SelectTrigger>
+        <SelectContent>{options.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
+      </Select>
+    </div>
     <p className="text-sm text-muted-foreground">{t("lexorder.law_data.description")}</p>
     {query.isPending && <p role="status">{t("common.loading")}</p>}
     {query.isError && <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">
@@ -84,6 +109,7 @@ export function LawDataSection({ client }: { client: LegalworkServerClient }) {
           onClick={() => action.mutate({ path: "/law-data/catalog", method: "POST" })}>{t("lexorder.law_data.check")}</Button>
       </div>
       {view.catalogError && <p role="alert" className="text-sm text-destructive">{view.catalogError}</p>}
+      {catalog && jurisdiction && !main.length && !locals.length && <p className="text-sm text-muted-foreground">{t("lexorder.law_data.none_for_jurisdiction")}</p>}
       {main.length > 0 && <ul className="space-y-2">{main.map(pack => row(pack))}</ul>}
       {locals.length > 0 && <details className="space-y-2" open={suggested.length > 0}>
         <summary className="cursor-pointer text-sm">{t("lexorder.law_data.local", { count: locals.length })}</summary>

@@ -1,11 +1,8 @@
 import { createReadStream } from "node:fs";
-import { readFile } from "node:fs/promises";
 import { createGunzip } from "node:zlib";
-import { unzipSync } from "fflate";
-import { sourceMarkdownPath } from "./registry.js";
 
-export type MarkdownEntry = { path: string; text: string };
-/** Maps an archive member name to the path kept for import, or null to skip it. */
+export type ArchiveEntry = { path: string; text: string };
+/** Maps an archive member name to the path to keep, or null to skip it. */
 export type ArchiveSelect = (name: string) => string | null;
 
 function tarText(bytes: Buffer): string {
@@ -28,16 +25,13 @@ function paxFields(bytes: Buffer): Map<string, string> {
   return fields;
 }
 
-/** Read tar headers and selected Markdown only, without extracting archive paths to disk. */
-export async function* tarMarkdown(
-  archive: string, signal: AbortSignal, includeText: boolean, onCommit: (commit: string) => void,
-  select: ArchiveSelect = sourceMarkdownPath,
-): AsyncGenerator<MarkdownEntry> {
+/** Reads tar headers and the selected text files only, without extracting archive paths to disk. */
+export async function* tarTextFiles(archive: string, signal: AbortSignal, select: ArchiveSelect): AsyncGenerator<ArchiveEntry> {
   const input = createReadStream(archive);
   const stream = input.pipe(createGunzip());
   input.on("error", error => stream.destroy(error));
   stream.on("error", () => undefined);
-  const abort = () => { input.destroy(); stream.destroy(new Error("Import cancelled")); };
+  const abort = () => { input.destroy(); stream.destroy(new Error("Cancelled")); };
   signal.addEventListener("abort", abort, { once: true });
   const iterator: AsyncIterator<unknown> = stream[Symbol.asyncIterator]();
   let buffered: Buffer = Buffer.alloc(0);
@@ -76,44 +70,18 @@ export async function* tarMarkdown(
       const type = header[156];
       const metadata = type === 103 || type === 120 || type === 76;
       const path = type === 0 || type === 48 ? select(name) : null;
-      const bytes = await take(size, metadata || Boolean(path && includeText));
+      const bytes = await take(size, metadata || Boolean(path));
       if (size && !bytes) throw new Error("Truncated tar entry");
       const padding = (512 - size % 512) % 512;
       if (padding && !await take(padding, false)) throw new Error("Truncated tar padding");
       if (metadata && bytes) {
         if (type === 76) nextPath = tarText(bytes).trimEnd();
-        else {
-          const fields = paxFields(bytes);
-          const comment = fields.get("comment");
-          if (comment && /^[a-f0-9]{40,64}$/iu.test(comment)) onCommit(comment.toLowerCase());
-          if (type === 120) nextPath = fields.get("path");
-        }
-      } else if (path) yield { path, text: includeText && bytes ? bytes.toString("utf8") : "" };
+        else if (type === 120) nextPath = paxFields(bytes).get("path");
+      } else if (path) yield { path, text: bytes ? bytes.toString("utf8") : "" };
     }
   } finally {
     signal.removeEventListener("abort", abort);
     stream.destroy();
     input.destroy();
   }
-}
-
-export async function zipMarkdown(
-  archive: string, signal: AbortSignal, onCommit: (commit: string) => void, select: ArchiveSelect = sourceMarkdownPath,
-): Promise<MarkdownEntry[]> {
-  signal.throwIfAborted();
-  const bytes = await readFile(archive);
-  // GitHub ZIPs carry their exact repository commit in the archive comment.
-  for (let offset = bytes.length - 22; offset >= Math.max(0, bytes.length - 65_557); offset -= 1) {
-    if (bytes.readUInt32LE(offset) !== 0x06054b50) continue;
-    const length = bytes.readUInt16LE(offset + 20);
-    const comment = bytes.subarray(offset + 22, offset + 22 + length).toString("utf8").trim();
-    if (/^[a-f0-9]{40,64}$/iu.test(comment)) onCommit(comment.toLowerCase());
-    break;
-  }
-  const unpacked = unzipSync(bytes, { filter: entry => select(entry.name) !== null });
-  signal.throwIfAborted();
-  return Object.entries(unpacked).flatMap(([name, text]) => {
-    const path = select(name);
-    return path ? [{ path, text: Buffer.from(text).toString("utf8") }] : [];
-  });
 }
