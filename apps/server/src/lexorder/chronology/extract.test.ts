@@ -1,0 +1,16 @@
+import { expect, test } from "bun:test";
+import type { CorpusText } from "../../corpus/extract.js";
+import { extractChronologyCandidates } from "./extract.js";
+
+test("a line that opens with a full date is dated by it, and native and OCR readings of one sentence make one candidate", () => {
+  const native = "2026-08-03 09:30 林澄：7 月底已经过了，剩下的什么时候付？\n到货日期：2026 年 4 月 18 日";
+  const document: CorpusText = {
+    text: native, hash: "a".repeat(64), extraction: "native", complete: true,
+    pages: [
+      { page: 1, text: native, status: "complete", source: "native" },
+      { page: 1, text: "到货日期：2026年4月18日", status: "complete", source: "ocr" },
+    ],
+  };
+  const events = extractChronologyCandidates("聊天.pdf", document, "2026-12-10T00:00:00.000Z");
+  expect(events.map((event) => event.date.start)).toEqual(["2026-08-03", "2026-04-18"]);
+});
