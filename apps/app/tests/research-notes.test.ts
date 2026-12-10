@@ -33,8 +33,12 @@ test("a checked citation becomes a legislation note dated by the report's versio
   // Four qualifications beyond title, status, start date and source: check-date status, end date, draft.
   expect(endedBody).toContain("2020-12-31");
   expect(endedBody.split("\n").find(line => line.startsWith("中华人民共和国合同法"))?.split(" · ")).toHaveLength(7);
-  // Checked against several jurisdictions, the form asks rather than guessing.
-  expect(citationResearchNote(row, report(["cn-mainland", "cn-hk"])).jurisdiction).toBeUndefined();
+  // Checked against several jurisdictions, the form asks rather than falling back to the matter's forum.
+  expect(citationResearchNote(row, report(["cn-mainland", "cn-hk"])).jurisdiction).toBeNull();
+  // A law missing from the library says so, even with no version and no notes.
+  const missing: Checked["rows"][number] = { ...row, verification: { lawStatus: "law_not_found", articleStatus: "unresolved", relevance: "待律师判断", notes: [], quote: { status: "unavailable" } } };
+  // Law, provision and quotation outcomes, right after the citation.
+  expect(citationResearchNote(missing, report(["cn-mainland"])).body.split("\n\n")[2].split(" · ")).toHaveLength(3);
 });
 
 test("lists keep the unspecific qualifier while folders use the short name", () => {

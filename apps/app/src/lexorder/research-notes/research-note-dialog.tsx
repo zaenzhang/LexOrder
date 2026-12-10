@@ -16,7 +16,8 @@ import { useResearchNotesSeed } from "./research-notes-client";
 import { researchAreas, researchJurisdictionChoice, researchKindBody, researchKindLabel, researchNoteDocument, todayIso } from "./research-notes-model";
 
 /** `lawAsOf` is the date of the law the finding rests on, e.g. a judgment's date or a cite check's version date. */
-export type ResearchNoteDraft = { title: string; kind: ResearchNoteKind; body: string; jurisdiction?: string; lawAsOf?: string };
+/** `jurisdiction: null` means the source cannot tell whose law it is, so the user picks one with no default. */
+export type ResearchNoteDraft = { title: string; kind: ResearchNoteKind; body: string; jurisdiction?: string | null; lawAsOf?: string };
 
 /**
  * The one form every way of making a note goes through: the title, what kind of note it is, whose law it is about,
@@ -29,7 +30,7 @@ export function ResearchNoteDialog({ client, wikiId, workspaceId, heading, draft
   onClose: () => void; onSaved: (note: { path: string; title: string }) => void;
 }) {
   const locale = useLocale(), id = useId(), cache = useQueryClient();
-  const suggested = useJurisdictionProfile(draft.jurisdiction ? null : client, { workspaceId });
+  const suggested = useJurisdictionProfile(draft.jurisdiction === undefined ? client : null, { workspaceId });
   const matter = useJurisdictionOrder(draft.lawAsOf ? null : client, workspaceId);
   const [title, setTitle] = useState(draft.title);
   const [kind, setKind] = useState(draft.kind);

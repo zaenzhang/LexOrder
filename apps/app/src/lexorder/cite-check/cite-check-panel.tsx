@@ -169,6 +169,13 @@ function QuoteResult({ citation, verification }: Pick<CiteCheckRow, "citation" |
   </>;
 }
 
+function provisionResult({ lawStatus, articleStatus }: CiteCheckRow["verification"]): [string, string] {
+  return [
+    label(lawStatus === "found" ? "law_found" : lawStatus === "unresolved" ? "law_unresolved" : lawStatus),
+    label(articleStatus === "found" ? "article_found" : articleStatus === "unresolved" ? "article_unresolved" : articleStatus),
+  ];
+}
+
 function EditionResult({ version }: { version: CiteCheckRow["verification"]["version"] }) {
   if (!version) return <span className="text-muted-foreground">{label("version_unknown")}</span>;
   return <div className="grid gap-1">
@@ -187,12 +194,16 @@ function EditionResult({ version }: { version: CiteCheckRow["verification"]["ver
 
 /**
  * A checked citation as a research note: the reference, the text the material quotes, the library's text and its version.
- * The law date is the date the report checked versions against; a report checked under one jurisdiction files it there.
+ * The law date is the date the report checked versions against. A report checked under one jurisdiction files it there;
+ * one checked under several leaves the choice to the user.
  */
 export function citationResearchNote(row: CiteCheckRow, report: Extract<CiteCheckReport, { status: "checked" }>): ResearchNoteDraft {
   const { citation, verification } = row;
   const { version } = verification;
-  const profiles = report.jurisdictionCoverage?.profiles ?? [];
+  const profiles = report.jurisdictionCoverage?.profiles;
+  // What the table says about the check itself, so a note never reads as checked when the law was not found.
+  const outcome = citation.kind === "statute" ? [...provisionResult(verification), label(verification.quote.status)].join(" · ")
+    : verification.notes.length ? undefined : label("case_unverified");
   const section = (heading: string, text: string | undefined) => text ? [`## ${heading}`, text] : [];
   // Same qualifications the result table shows: status on the check date, end date and draft warning.
   const edition = version && [
@@ -205,9 +216,10 @@ export function citationResearchNote(row: CiteCheckRow, report: Extract<CiteChec
   ].join(" · ");
   return {
     title: formatReference(citation), kind: citation.kind === "statute" ? "legislation-note" : "case-note", lawAsOf: report.asOf,
-    ...(profiles.length === 1 ? { jurisdiction: profiles[0].jurisdiction } : {}),
+    ...(profiles ? { jurisdiction: profiles.length === 1 ? profiles[0].jurisdiction : null } : {}),
     body: [
       citation.raw,
+      ...section(label("provision"), outcome),
       ...section(label("original"), citation.kind === "statute" ? citation.quote : undefined),
       ...section(label("expected"), verification.quote.expected),
       ...section(label("version"), edition),
@@ -266,8 +278,7 @@ function ResultTable({ rows, busy, onMark, report, scope }: {
             </TableCell>
             <TableCell className={`align-top ${detailText}`}>
               {isCaseNumber ? verification.notes.length === 0 && label("case_unverified") : <>
-                <p>{label(verification.lawStatus === "found" ? "law_found" : verification.lawStatus === "unresolved" ? "law_unresolved" : verification.lawStatus)}</p>
-                <p>{label(verification.articleStatus === "found" ? "article_found" : verification.articleStatus === "unresolved" ? "article_unresolved" : verification.articleStatus)}</p>
+                {provisionResult(verification).map((line, index) => <p key={index}>{line}</p>)}
               </>}
               {verification.notes.length > 0 && <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
                 {verification.notes.map(note => <li key={note}>{note}</li>)}
