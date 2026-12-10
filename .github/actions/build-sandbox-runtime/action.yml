@@ -48,6 +48,7 @@ runs:
       if: runner.os == 'Windows'
       shell: msys2 {0}
       run: |
+        ldd /${{ inputs.prefix }}/bin/qemu-system-${{ inputs.qemu }}.exe | grep -i 'not found' || echo 'all QEMU libraries resolve'
         cc -O2 -municode -static scripts/sandbox/host-windows.c -o apps/server/resources/agent-sandbox/runtime/legalwork-host.exe
         node scripts/sandbox/package-runtime.mjs "$(cygpath -w /${{ inputs.prefix }}/bin/qemu-system-${{ inputs.qemu }}.exe)"
     - name: Build QEMU (Linux)
