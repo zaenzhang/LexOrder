@@ -885,6 +885,7 @@ export type DesktopCommandMap = {
   __setZoomFactor: { args: [factor: number]; result: boolean };
   __setNativeTheme: { args: [theme: string, appearance?: string]; result: unknown };
   __setApplicationMenuVisible: { args: [visible: boolean]; result: unknown };
+  __setApplicationMenuLanguage: { args: [language: string]; result: string };
   __showApplicationMenu: { args: [menu: "File" | "Edit" | "View" | "Help", point: { x: number; y: number }]; result: boolean };
 };
 

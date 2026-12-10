@@ -10,7 +10,7 @@ import { mcpAuthEntryFromServer } from "@/app/mcp-connect-state";
 import type { McpServerEntry, McpStatusMap, SkillCard } from "@/app/types";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
-import { workflowLibraryLabel } from "@/lexorder/content-library";
+import { bundledSkillLabel, workflowLibraryLabel } from "@/lexorder/content-library";
 import { localizedBundledContent } from "@/lexorder/content-catalog-labels";
 import { ConnectorStatus, configuredConnectorState, PluginConnectorStatus, type ConnectorState } from "@/react-app/domains/settings/pages/connector-status";
 import { importedConnectorPlugin, pluginImportName, pluginImportSkillName } from "@/react-app/domains/settings/pages/plugin-import-presentation";
@@ -77,7 +77,7 @@ export function ComposerToolMenu(props: {
     return <button key={skill.name} type="button" className={itemClass} onClick={() => props.onSelectSkill(skill.name)}>
       <Icon size={16} className="mt-0.5 shrink-0 text-gray-9" />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-xs font-semibold">{workflow ? workflowLibraryLabel(skill) : pluginImportSkillName(skill)}</div>
+        <div className="truncate text-xs font-semibold">{workflow ? workflowLibraryLabel(skill) : bundledSkillLabel(skill.name) ?? pluginImportSkillName(skill)}</div>
         {skill.description ? <div className="truncate text-xs text-gray-10">{workflow ? localizedBundledContent(skill)?.description ?? skill.description : skill.description}</div> : null}
       </div>
     </button>;

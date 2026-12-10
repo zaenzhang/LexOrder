@@ -158,7 +158,8 @@ export function CaseToolReturnBar() {
   if (!active.blocked && !active.entered && !atTool) return null;
   if (!active.blocked && (workspace ? atTool : active.tool !== "review" && active.open)) return null;
   return <div className="flex flex-wrap items-center gap-2 border-b border-border bg-background px-4 py-2 text-sm">
-    {active.blocked && <span role="alert" className="text-xs text-destructive">原案件或连接已变化，请返回原位置重新发起。</span>}
+    {active.blocked && <><span role="alert" className="text-xs text-destructive">原案件或连接已变化，请返回原位置重新发起。</span>
+      <Button variant="ghost" size="sm" onClick={() => setActiveCaseTool(null)}>关闭</Button></>}
     {!active.blocked && (!atTool || (!workspace && active.tool !== "review")) && <Button variant="ghost" size="sm" onClick={() => {
       navigate(caseToolRoute(active.tool, active.scope));
       setActiveCaseTool({ ...active, open: true });

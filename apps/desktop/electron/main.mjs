@@ -427,6 +427,7 @@ async function collectSupportLogsAndReveal(technical = false, days = 2) {
 const applicationMenu = createApplicationMenu({
   appName: APP_NAME,
   getWindow: () => createMainWindow(),
+  systemLocale: () => app.getLocale(),
   collectSupportLogs: () => {
     void collectSupportLogsAndReveal().catch((error) => {
       dialog.showErrorBox(
@@ -2998,6 +2999,9 @@ const desktopCommandHandlers = {
   },
   "__setApplicationMenuVisible": async (event, ...args) => {
       return applicationMenu.setVisible(args[0]);
+  },
+  "__setApplicationMenuLanguage": async (event, ...args) => {
+      return applicationMenu.setLanguage(args[0]);
   },
   "__showApplicationMenu": async (event, ...args) => {
       return applicationMenu.popup(activeWindowFromEvent(event), args[0], args[1]);

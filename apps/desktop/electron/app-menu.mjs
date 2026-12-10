@@ -13,8 +13,68 @@ const NATIVE_MENU_CHECK_UPDATES_EVENT = "legalwork:native-menu:check-updates";
 const NATIVE_MENU_ZOOM_EVENT = "legalwork:native-menu:zoom";
 const NATIVE_MENU_SELECT_TAB_EVENT = "legalwork:native-menu:select-tab";
 
-export function createApplicationMenu({ appName, getWindow, collectSupportLogs }) {
+// The main process cannot import the renderer's locale files, so the menu
+// carries its own small table. Roles get explicit labels so every item matches
+// the interface language instead of the operating system's.
+const MENU_LABELS = {
+  zh: {
+    file: "文件", edit: "编辑", view: "视图", window: "窗口", help: "帮助", speech: "语音",
+    openChatWindow: "在新窗口打开对话", settings: "设置", settingsDots: "设置…", checkUpdates: "检查更新…",
+    collectLogs: "收集支持日志…", selectTab: "切换标签页", tab: (n) => `标签页 ${n}`, lastTab: "最后一个标签页",
+    toggleSidebar: "显示或隐藏侧边栏", actualSize: "实际大小", zoomIn: "放大", zoomOut: "缩小",
+    roles: {
+      about: "关于", services: "服务", hide: "隐藏", hideOthers: "隐藏其他", unhide: "全部显示", quit: "退出",
+      close: "关闭", undo: "撤销", redo: "重做", cut: "剪切", copy: "复制", paste: "粘贴",
+      pasteAndMatchStyle: "粘贴并匹配样式", delete: "删除", selectAll: "全选", startSpeaking: "开始朗读",
+      stopSpeaking: "停止朗读", reload: "重新加载", forceReload: "强制重新加载", toggleDevTools: "开发者工具",
+      togglefullscreen: "切换全屏", minimize: "最小化", zoom: "缩放", front: "全部置于前面", window: "窗口",
+    },
+  },
+  en: {
+    file: "File", edit: "Edit", view: "View", window: "Window", help: "Help", speech: "Speech",
+    openChatWindow: "Open Chat in New Window", settings: "Settings", settingsDots: "Settings...",
+    checkUpdates: "Check for Updates...", collectLogs: "Collect Support Logs...", selectTab: "Select Tab",
+    tab: (n) => `Tab ${n}`, lastTab: "Last Tab", toggleSidebar: "Toggle Sidebar", actualSize: "Actual Size",
+    zoomIn: "Zoom In", zoomOut: "Zoom Out",
+    roles: {
+      about: "About", services: "Services", hide: "Hide", hideOthers: "Hide Others", unhide: "Show All",
+      quit: "Quit", close: "Close", undo: "Undo", redo: "Redo", cut: "Cut", copy: "Copy", paste: "Paste",
+      pasteAndMatchStyle: "Paste and Match Style", delete: "Delete", selectAll: "Select All",
+      startSpeaking: "Start Speaking", stopSpeaking: "Stop Speaking", reload: "Reload",
+      forceReload: "Force Reload", toggleDevTools: "Toggle Developer Tools",
+      togglefullscreen: "Toggle Full Screen", minimize: "Minimize", zoom: "Zoom", front: "Bring All to Front",
+      window: "Window",
+    },
+  },
+  de: {
+    file: "Datei", edit: "Bearbeiten", view: "Ansicht", window: "Fenster", help: "Hilfe", speech: "Sprache",
+    openChatWindow: "Chat in neuem Fenster öffnen", settings: "Einstellungen", settingsDots: "Einstellungen…",
+    checkUpdates: "Nach Updates suchen…", collectLogs: "Support-Protokolle sammeln…", selectTab: "Tab auswählen",
+    tab: (n) => `Tab ${n}`, lastTab: "Letzter Tab", toggleSidebar: "Seitenleiste ein-/ausblenden",
+    actualSize: "Tatsächliche Größe", zoomIn: "Vergrößern", zoomOut: "Verkleinern",
+    roles: {
+      about: "Über", services: "Dienste", hide: "Ausblenden", hideOthers: "Andere ausblenden",
+      unhide: "Alle einblenden", quit: "Beenden", close: "Schließen", undo: "Widerrufen", redo: "Wiederholen",
+      cut: "Ausschneiden", copy: "Kopieren", paste: "Einfügen", pasteAndMatchStyle: "Einfügen und Stil anpassen",
+      delete: "Löschen", selectAll: "Alles auswählen", startSpeaking: "Sprachausgabe starten",
+      stopSpeaking: "Sprachausgabe stoppen", reload: "Neu laden", forceReload: "Neu laden erzwingen",
+      toggleDevTools: "Entwicklertools", togglefullscreen: "Vollbild", minimize: "Minimieren", zoom: "Zoomen",
+      front: "Alle nach vorne bringen", window: "Fenster",
+    },
+  },
+};
+
+function menuLanguage(tag) {
+  const base = String(tag ?? "").toLowerCase().split(/[-_]/)[0];
+  return base in MENU_LABELS ? base : "en";
+}
+
+export function createApplicationMenu({ appName, getWindow, collectSupportLogs, systemLocale }) {
   let applicationMenuVisible = process.platform === "darwin";
+  // The renderer reports its interface language through setLanguage; until
+  // then follow the operating system.
+  let language = menuLanguage(systemLocale?.());
+  let installed = false;
 
   async function activeMenuWindow() {
     const focused = BrowserWindow.getFocusedWindow();
@@ -71,44 +131,47 @@ export function createApplicationMenu({ appName, getWindow, collectSupportLogs }
 
   function install() {
     const isMac = process.platform === "darwin";
+    const L = MENU_LABELS[language];
+    const role = (name) => ({ role: name, label: L.roles[name] });
     const template = /** @type {import("electron").MenuItemConstructorOptions[]} */ ([
       ...(isMac
         ? [
             {
               label: appName,
               submenu: [
-                { role: "about" },
+                role("about"),
                 {
-                  label: "Check for Updates...",
+                  label: L.checkUpdates,
                   click: () => {
                     void checkForUpdatesFromNativeMenu();
                   },
                 },
                 { type: "separator" },
                 {
-                  label: "Settings...",
+                  label: L.settingsDots,
                   accelerator: "Command+,",
                   click: () => {
                     void openSettingsFromNativeMenu();
                   },
                 },
                 { type: "separator" },
-                { role: "services" },
+                role("services"),
                 { type: "separator" },
-                { role: "hide" },
-                { role: "hideOthers" },
-                { role: "unhide" },
+                role("hide"),
+                role("hideOthers"),
+                role("unhide"),
                 { type: "separator" },
-                { role: "quit" },
+                role("quit"),
               ],
             },
           ]
         : []),
       {
-        label: "File",
+        id: "File",
+        label: L.file,
         submenu: [
           {
-            label: "Open Chat in New Window",
+            label: L.openChatWindow,
             click: (_menuItem, targetWindow) => {
               void openSessionWindowFromNativeMenu(targetWindow);
             },
@@ -118,7 +181,7 @@ export function createApplicationMenu({ appName, getWindow, collectSupportLogs }
             ? []
             : [
                 {
-                  label: "Settings",
+                  label: L.settings,
                   accelerator: "Control+,",
                   click: () => {
                     void openSettingsFromNativeMenu();
@@ -126,53 +189,55 @@ export function createApplicationMenu({ appName, getWindow, collectSupportLogs }
                 },
                 { type: "separator" },
               ]),
-          { role: "close" },
+          role("close"),
         ],
       },
       {
-        label: "Edit",
+        id: "Edit",
+        label: L.edit,
         submenu: [
-          { role: "undo" },
-          { role: "redo" },
+          role("undo"),
+          role("redo"),
           { type: "separator" },
-          { role: "cut" },
-          { role: "copy" },
-          { role: "paste" },
+          role("cut"),
+          role("copy"),
+          role("paste"),
           ...(isMac
             ? [
-                { role: "pasteAndMatchStyle" },
-                { role: "delete" },
-                { role: "selectAll" },
+                role("pasteAndMatchStyle"),
+                role("delete"),
+                role("selectAll"),
                 { type: "separator" },
                 {
-                  label: "Speech",
+                  label: L.speech,
                   submenu: [
-                    { role: "startSpeaking" },
-                    { role: "stopSpeaking" },
+                    role("startSpeaking"),
+                    role("stopSpeaking"),
                   ],
                 },
                 { type: "separator" },
                 {
-                  label: "Settings...",
+                  label: L.settingsDots,
                   click: () => {
                     void openSettingsFromNativeMenu();
                   },
                 },
               ]
             : [
-                { role: "delete" },
+                role("delete"),
                 { type: "separator" },
-                { role: "selectAll" },
+                role("selectAll"),
               ]),
         ],
       },
       {
-        label: "View",
+        id: "View",
+        label: L.view,
         submenu: [
           {
-            label: "Select Tab",
+            label: L.selectTab,
             submenu: Array.from({ length: 9 }, (_, index) => ({
-              label: index === 8 ? "Last Tab" : `Tab ${index + 1}`,
+              label: index === 8 ? L.lastTab : L.tab(index + 1),
               accelerator: `CommandOrControl+${index + 1}`,
               click: (_menuItem, targetWindow) => {
                 void selectTabFromNativeMenu(index + 1, targetWindow);
@@ -180,56 +245,56 @@ export function createApplicationMenu({ appName, getWindow, collectSupportLogs }
             })),
           },
           {
-            label: "Toggle Sidebar",
+            label: L.toggleSidebar,
             accelerator: "CommandOrControl+B",
             click: () => {
               void toggleSidebarFromNativeMenu();
             },
           },
           { type: "separator" },
-          { role: "reload" },
-          { role: "forceReload" },
-          { role: "toggleDevTools" },
+          role("reload"),
+          role("forceReload"),
+          role("toggleDevTools"),
           { type: "separator" },
           {
-            label: "Actual Size",
+            label: L.actualSize,
             accelerator: "CommandOrControl+0",
             click: () => {
               void zoomFromNativeMenu("reset");
             },
           },
           {
-            label: "Zoom In",
+            label: L.zoomIn,
             accelerator: "CommandOrControl+Plus",
             click: () => {
               void zoomFromNativeMenu("in");
             },
           },
           {
-            label: "Zoom Out",
+            label: L.zoomOut,
             accelerator: "CommandOrControl+-",
             click: () => {
               void zoomFromNativeMenu("out");
             },
           },
           { type: "separator" },
-          { role: "togglefullscreen" },
+          role("togglefullscreen"),
         ],
       },
       {
-        label: "Window",
+        label: L.window,
         submenu: [
-          { role: "minimize" },
-          { role: "zoom" },
+          role("minimize"),
+          role("zoom"),
           ...(isMac
             ? [
                 { type: "separator" },
-                { role: "front" },
+                role("front"),
                 { type: "separator" },
-                { role: "window" },
+                role("window"),
               ]
             : [
-                { role: "close" },
+                role("close"),
               ]),
         ],
       },
@@ -238,10 +303,12 @@ export function createApplicationMenu({ appName, getWindow, collectSupportLogs }
       // native), plus the updater entry on non-mac (macOS keeps it in the app
       // menu).
       {
+        id: "Help",
         role: "help",
+        label: L.help,
         submenu: [
           {
-            label: "Collect Support Logs...",
+            label: L.collectLogs,
             click: () => {
               collectSupportLogs?.();
             },
@@ -251,7 +318,7 @@ export function createApplicationMenu({ appName, getWindow, collectSupportLogs }
             : [
                 { type: "separator" },
                 {
-                  label: "Check for Updates...",
+                  label: L.checkUpdates,
                   click: () => {
                     void checkForUpdatesFromNativeMenu();
                   },
@@ -262,6 +329,16 @@ export function createApplicationMenu({ appName, getWindow, collectSupportLogs }
     ]);
 
     Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+    installed = true;
+  }
+
+  // Called by the renderer on start and whenever its language changes.
+  function setLanguage(tag) {
+    const next = menuLanguage(tag);
+    if (next === language) return language;
+    language = next;
+    if (installed) install();
+    return language;
   }
 
   function applyVisibility(window) {
@@ -276,7 +353,7 @@ export function createApplicationMenu({ appName, getWindow, collectSupportLogs }
     if (!["File", "Edit", "View", "Help"].includes(label)) return false;
     if (!Number.isFinite(point?.x) || !Number.isFinite(point?.y)) return false;
     const menu = Menu.getApplicationMenu()?.items.find((item) =>
-      item.label.replace(/&/g, "") === label || (label === "Help" && item.role === "help"),
+      item.id === label || (label === "Help" && item.role === "help"),
     )?.submenu;
     if (!menu) return false;
     const zoom = window.webContents.getZoomFactor();
@@ -292,5 +369,5 @@ export function createApplicationMenu({ appName, getWindow, collectSupportLogs }
     return applicationMenuVisible;
   }
 
-  return { install, applyVisibility, setVisible, popup };
+  return { install, applyVisibility, setVisible, popup, setLanguage };
 }
