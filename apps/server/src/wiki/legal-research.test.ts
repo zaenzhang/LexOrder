@@ -22,29 +22,6 @@ test("research persistence is limited to reusable website work or explicit savin
     expect(legalResearchCaptureGuidance).toContain(instruction);
 });
 
-test.each(["en", "de"] satisfies Array<"en" | "de">)("%s unchanged v4 research instructions gain conditional capture, preserving custom guidance", async language => {
-  const { root, config } = await fixture(), store = new WikiStore(config);
-  try {
-    const { wiki } = await store.ensureLegalResearch(language);
-    const page = await store.read(wiki!.id, "AGENTS.md");
-    const legacy = JSON.parse(await readFile(new URL("./fixtures/legal-research-v4.json", import.meta.url), "utf8"));
-    const previous = legacy[language].agents;
-    await store.write(wiki!.id, "AGENTS.md", previous, page.revision);
-    const home = await store.read(wiki!.id, "Wiki.md");
-    await store.write(wiki!.id, "Wiki.md", legacy[language].home, home.revision);
-    const reset = async () => { const db = await openSqlite(join(store.baseDir, "wiki-state.sqlite")); try { db.run("UPDATE wiki_research_structure SET version=4 WHERE wiki=?", [wiki!.id]); } finally { db.close(); } };
-    await reset();
-    await store.ensureLegalResearch(language);
-    const updated = await store.read(wiki!.id, "AGENTS.md");
-    expect(updated.content).toContain(legalResearchCaptureGuidance);
-    expect((await store.read(wiki!.id, "Wiki.md")).content).toContain(language === "de" ? "Gewöhnliche API-Abfragen bleiben im Chat" : "Ordinary API lookups remain in chat");
-    const custom = previous + "\nCustom research instructions.\n";
-    await store.write(wiki!.id, "AGENTS.md", custom, updated.revision);
-    await reset(); await store.ensureLegalResearch(language);
-    expect((await store.read(wiki!.id, "AGENTS.md")).content).toBe(custom);
-  } finally { await store.close(); await rm(root, { recursive: true, force: true }); }
-});
-
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "research-wiki-")), project = join(root, "project");
   await mkdir(project);
@@ -61,7 +38,7 @@ test.each(["en", "de"] satisfies Array<"en" | "de">)("%s research starter create
   const headers = { "X-LegalWork-Host-Token": config.hostToken, "Content-Type": "application/json" };
   const create = (body: unknown) => fetch(`${url}/wikis`, { method: "POST", headers, body: JSON.stringify(body) });
   try {
-    const original = await store.ensureLegalResearch(language, "US");
+    const original = await store.ensureLegalResearch(language);
     const originalHome = await store.read(original.wiki!.id, "Wiki.md");
     expect((await create({ name: "Research", template: "legal-research", language: "fr" })).status).toBe(400);
     expect((await create({ name: "Research", template: "legal-research", country: "ZZ" })).status).toBe(400);
@@ -71,7 +48,7 @@ test.each(["en", "de"] satisfies Array<"en" | "de">)("%s research starter create
     expect(wiki).toMatchObject({ name: "Our research", purpose: "legal-research", sync: null, writable: true });
     expect(wiki.id).not.toBe(original.wiki!.id);
     const snapshot = await store.snapshot(wiki.id);
-    expect(snapshot.pages.map(page => page.path).sort()).toEqual(Object.keys(legalResearchWikiFiles(language, "DE").files).sort());
+    expect(snapshot.pages.map(page => page.path).sort()).toEqual(Object.keys(legalResearchWikiFiles(language).files).sort());
     expect(snapshot.pages.filter(page => page.type === "legal-research")).toHaveLength(0);
     expect((await store.read(wiki.id, "Wiki.md")).content).toContain("# Our research");
     expect((await store.read(wiki.id, "AGENTS.md")).content).toContain("LEGAL KNOWLEDGE ONLY");
@@ -80,18 +57,18 @@ test.each(["en", "de"] satisfies Array<"en" | "de">)("%s research starter create
     const staged = await fetch(`${url}/workspace/project/wiki-suggestions`, { method: "POST", headers, body: JSON.stringify({ title: "Synthetic finding", content: "---\ntype: legal-research\n---\n# Synthetic finding", destination: { wikiId: wiki.id, path: `${jurisdiction}/Contracts/Finding.md`, baseRevision: null, createFolders: true } }) });
     expect(staged.status).toBe(201);
     expect((await store.snapshot(wiki.id)).folders).not.toContain(`${jurisdiction}/Contracts`);
-    expect((await store.ensureLegalResearch(language, "DE")).wiki?.id).toBe(original.wiki!.id);
+    expect((await store.ensureLegalResearch(language)).wiki?.id).toBe(original.wiki!.id);
     expect((await store.read(original.wiki!.id, "Wiki.md")).revision).toBe(originalHome.revision);
   } finally { await store.close(); await server.stop(); await rm(root, { recursive: true, force: true }); }
 });
 
-test("manual research starters preserve their locale and country when adopted and do not replace the personal default with a shared wiki", async () => {
+test("manual research starters stay as they are when adopted and do not replace the personal default with a shared wiki", async () => {
   const { root, config } = await fixture(), store = new WikiStore(config);
   try {
     const shared = await store.create({ name: "Team research", template: "legal-research", language: "en", country: "US", sync: { kind: "team", wikiId: "7a389f79-b2ce-41a8-9829-f8904a8ac844", orgId: "firm" } });
     const personal = await store.create({ name: "My research", template: "legal-research", language: "de", country: "DE" });
     const before = await store.snapshot(personal.id);
-    const result = await store.ensureLegalResearch("en", "US");
+    const result = await store.ensureLegalResearch("en");
     expect(result).toMatchObject({ created: false, wiki: { id: personal.id } });
     expect(result.wiki?.id).not.toBe(shared.id);
     expect((await store.snapshot(personal.id)).pages).toEqual(before.pages);
@@ -105,7 +82,7 @@ test.each(["en", "de"] satisfies Array<"en" | "de">)("%s default research wiki i
   const { root, config } = await fixture();
   let store = new WikiStore(config);
   try {
-    const name = language === "de" ? "Rechtliche Recherche" : "Legal Research";
+    const name = language === "de" ? "Recherchenotizen" : "Research notes";
     const unrelated = await store.create({ name, template: "blank" });
     const results = await Promise.all(Array.from({ length: 4 }, () => store.ensureLegalResearch(language)));
     expect(results.filter(result => result.created)).toHaveLength(1);
@@ -146,7 +123,7 @@ test("research wiki migration respects read-only mode and recovers the registrat
     const first = await store.ensureLegalResearch("en");
     const db = await openSqlite(join(store.baseDir, "wiki-state.sqlite"));
     try { db.run("DELETE FROM wiki_defaults"); } finally { db.close(); }
-    expect(await store.ensureLegalResearch("de")).toMatchObject({ created: false, wiki: { id: first.wiki!.id, name: "Legal Research" } });
+    expect(await store.ensureLegalResearch("de")).toMatchObject({ created: false, wiki: { id: first.wiki!.id, name: "Research notes" } });
     expect(await store.list()).toHaveLength(1);
   } finally { await store.close(); await rm(root, { recursive: true, force: true }); }
 });
@@ -167,7 +144,7 @@ test("default wiki is owner-provisioned and requested legal findings stage until
     const result = await ensure({ language: "de" });
     expect(result.status).toBe(200);
     const { wiki } = await result.json();
-    expect(wiki.name).toBe("Rechtliche Recherche");
+    expect(wiki.name).toBe("Recherchenotizen");
     expect(wiki.requireAgentApproval).toBe(false);
     await store.update(wiki.id, { requireAgentApproval: true });
     config.readOnly = true;
@@ -212,61 +189,9 @@ test("default wiki is owner-provisioned and requested legal findings stage until
   }
 });
 
-test.each(["en", "de"] satisfies Array<"en" | "de">)("%s structured wiki upgrades only untouched v1 controls and seeds the country once", async language => {
-  const { root, config } = await fixture();
-  let store = new WikiStore(config);
-  try {
-    const wiki = (await store.ensureLegalResearch(language)).wiki!;
-    const legacy = JSON.parse(await readFile(new URL("./fixtures/legal-research-v1.json", import.meta.url), "utf8"));
-    for (const path of Object.keys(legalResearchWikiFiles(language).files)) await rm(join(wiki.root, path));
-    await writeFile(join(wiki.root, "Wiki.md"), legacy.homes[language]);
-    await writeFile(join(wiki.root, "AGENTS.md"), legacy.guidance);
-    await store.write(wiki.id, "User finding.md", "---\ntype: legal-research\n---\n# Keep this finding", "");
-    const db = await openSqlite(join(store.baseDir, "wiki-state.sqlite"));
-    try { db.run("DELETE FROM wiki_research_structure"); } finally { db.close(); }
-    await store.close(); store = new WikiStore(config);
-    expect((await store.ensureLegalResearch(language === "de" ? "en" : "de", "DE")).updated).toBe(true);
-    const snapshot = await store.snapshot(wiki.id);
-    expect(snapshot.pages.some(page => page.properties.research_scope === "DE")).toBe(true);
-    expect(snapshot.pages.some(page => page.properties.research_scope === "EU")).toBe(true);
-    expect((await store.read(wiki.id, "Wiki.md")).content).toContain("research_index: jurisdictions");
-    expect((await store.read(wiki.id, "AGENTS.md")).content).toContain("destination.createFolders: true");
-    expect((await store.read(wiki.id, "User finding.md")).content).toContain("Keep this finding");
-    const guidance = await store.read(wiki.id, "AGENTS.md");
-    await store.write(wiki.id, "AGENTS.md", "# My own organization", guidance.revision);
-    const removed = snapshot.pages.find(page => page.properties.research_scope === "DE")!;
-    await store.remove(wiki.id, removed.path, removed.revision);
-    expect((await store.ensureLegalResearch(language === "de" ? "en" : "de", "US")).updated).toBe(false);
-    expect((await store.read(wiki.id, "AGENTS.md")).content).toBe("# My own organization");
-    expect((await store.snapshot(wiki.id)).pages.some(page => page.properties.research_scope === "US")).toBe(false);
-    await expect(store.read(wiki.id, removed.path)).rejects.toMatchObject({ status: 404 });
-  } finally { await store.close(); await rm(root, { recursive: true, force: true }); }
-});
-
-test("late country selection and migration preserve custom home, instructions and unrelated navigation", async () => {
-  const { root, config } = await fixture(), store = new WikiStore(config);
-  try {
-    const wiki = (await store.ensureLegalResearch("en")).wiki!;
-    for (const path of ["Wiki.md", "AGENTS.md", "By area of law.md"]) {
-      const current = await store.read(wiki.id, path);
-      await store.write(wiki.id, path, "# Custom " + path, current.revision);
-    }
-    const db = await openSqlite(join(store.baseDir, "wiki-state.sqlite"));
-    try { db.run("DELETE FROM wiki_research_structure"); } finally { db.close(); }
-    await store.ensureLegalResearch("en");
-    await store.ensureLegalResearch("de", "GB");
-    for (const path of ["Wiki.md", "AGENTS.md", "By area of law.md"]) expect((await store.read(wiki.id, path)).content).toBe("# Custom " + path);
-    const pages = (await store.snapshot(wiki.id)).pages;
-    expect(pages.some(page => page.path === "Jurisdictions/United Kingdom/Wiki.md")).toBe(true);
-    expect(pages.some(page => page.properties.research_scope === "EU")).toBe(false);
-    for (const id of ["GB-EAW", "GB-SCT", "GB-NIR"]) expect(pages.some(page => page.properties.research_scope === id)).toBe(true);
-    expect(researchIndexGroups(pages, "areas").size).toBe(0);
-  } finally { await store.close(); await rm(root, { recursive: true, force: true }); }
-});
-
 test("folder proposals stay outside the wiki until Save, retain revision checks and reject unsafe or unrelated destinations", async () => {
   const { root, config } = await fixture(), store = new WikiStore(config);
-  const wiki = (await store.ensureLegalResearch("en", "US")).wiki!;
+  const wiki = (await store.ensureLegalResearch("en")).wiki!;
   const ordinary = await store.create({ name: "Ordinary" });
   const server = await startServer(config), url = `http://127.0.0.1:${server.port}`;
   const post = async (path: string, body: unknown) => fetch(url + path, { method: "POST", headers: { "X-LegalWork-Host-Token": config.hostToken, "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -296,32 +221,34 @@ test("folder proposals stay outside the wiki until Save, retain revision checks 
 });
 
 
-test.each(["en", "de"] satisfies Array<"en" | "de">)("%s v2 guidance upgrades to automatic research capture while preserving edits", async language => {
-  const { root, config } = await fixture();
-  const store = new WikiStore(config);
+test.each(["en", "de"] satisfies Array<"en" | "de">)("%s earlier starter loses its navigation pages and untouched instructions once, keeping notes and the user's own choices", async language => {
+  const { root, config } = await fixture(), store = new WikiStore(config);
   try {
-    const wiki = (await store.ensureLegalResearch(language, "DE")).wiki!;
-    const legacy = JSON.parse(await readFile(new URL("./fixtures/legal-research-v2.json", import.meta.url), "utf8"));
-    for (const path of ["Wiki.md", "AGENTS.md"]) await writeFile(join(wiki.root, path), legacy[language][path]);
-    const db = await openSqlite(join(store.baseDir, "wiki-state.sqlite"));
-    try { db.run("UPDATE wiki_research_structure SET version=2 WHERE wiki=?", [wiki.id]); } finally { db.close(); }
-    expect((await store.ensureLegalResearch(language)).updated).toBe(true);
-    expect((await store.read(wiki.id, "AGENTS.md")).content).toContain(legalResearchCaptureGuidance);
-    // Earlier v2 builds had the same instructions before source attachments shipped.
-    await writeFile(join(wiki.root, "AGENTS.md"), legacy[language]["AGENTS-before-attachments.md"]);
-    const earlier = await openSqlite(join(store.baseDir, "wiki-state.sqlite"));
-    try { earlier.run("UPDATE wiki_research_structure SET version=2 WHERE wiki=?", [wiki.id]); } finally { earlier.close(); }
-    await store.ensureLegalResearch(language);
-    expect((await store.read(wiki.id, "AGENTS.md")).content).toContain(legalResearchCaptureGuidance);
-    const guidance = await store.read(wiki.id, "AGENTS.md");
-    await store.write(wiki.id, "AGENTS.md", legacy[language]["AGENTS.md"] + "\nCustom firm instructions.\n", guidance.revision);
-    const next = await openSqlite(join(store.baseDir, "wiki-state.sqlite"));
-    try { next.run("UPDATE wiki_research_structure SET version=2 WHERE wiki=?", [wiki.id]); } finally { next.close(); }
-    await store.ensureLegalResearch(language);
-    expect((await store.read(wiki.id, "AGENTS.md")).content).toBe(legacy[language]["AGENTS.md"] + "\nCustom firm instructions.\n");
+    const wiki = (await store.ensureLegalResearch(language)).wiki!;
+    const legacy = JSON.parse(await readFile(new URL("./fixtures/legal-research-v4.json", import.meta.url), "utf8"));
+    await store.write(wiki.id, "AGENTS.md", legacy[language].agents, (await store.read(wiki.id, "AGENTS.md")).revision);
+    const index = (dimension: string) => `---\ntype: index\nresearch_index: ${dimension}\n---\n# Navigation\n`;
+    await store.write(wiki.id, "By area of law.md", index("areas"), "");
+    await store.write(wiki.id, "Jurisdictions/Wiki.md", index("jurisdictions"), "");
+    await store.write(wiki.id, "Comparative research/Wiki.md", index("areas"), "");
+    await store.write(wiki.id, "Jurisdictions/Germany/Contracts/Finding.md", "---\ntype: legal-research\n---\n# Keep this finding", "");
+    await store.update(wiki.id, { name: "Legal Research" });
+    const earlier = async () => { const db = await openSqlite(join(store.baseDir, "wiki-state.sqlite")); try { db.run("UPDATE wiki_research_structure SET version=5 WHERE wiki=?", [wiki.id]); } finally { db.close(); } };
+    await earlier();
+    expect(await store.ensureLegalResearch("zh-Hans")).toMatchObject({ created: false, updated: true, wiki: { id: wiki.id, name: "研究笔记" } });
+    expect((await store.snapshot(wiki.id)).pages.map(page => page.path).sort()).toEqual(["AGENTS.md", "Jurisdictions/Germany/Contracts/Finding.md", "Wiki.md"]);
+    expect((await store.snapshot(wiki.id)).folders).not.toContain("Comparative research");
+    expect((await store.trash(wiki.id)).map(entry => entry.path).sort()).toEqual(["By area of law.md", "Comparative research", "Comparative research/Wiki.md", "Jurisdictions/Wiki.md"]);
+    expect((await store.read(wiki.id, "AGENTS.md")).content).toBe(legalResearchWikiFiles("zh-Hans").files["AGENTS.md"]);
+    expect((await store.ensureLegalResearch(language)).updated).toBe(false);
+    const custom = legacy[language].agents + "\nCustom research instructions.\n";
+    await store.write(wiki.id, "AGENTS.md", custom, (await store.read(wiki.id, "AGENTS.md")).revision);
+    await store.update(wiki.id, { name: "My case law" });
+    await earlier();
+    expect((await store.ensureLegalResearch(language)).wiki?.name).toBe("My case law");
+    expect((await store.read(wiki.id, "AGENTS.md")).content).toBe(custom);
   } finally { await store.close(); await rm(root, { recursive: true, force: true }); }
 });
-
 
 test("the generated research wiki migrates an absent approval default but preserves an explicit choice", async () => {
   const { root, config } = await fixture();

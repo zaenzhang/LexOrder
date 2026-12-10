@@ -15,7 +15,7 @@ import { publishRegisteredEngineProjects } from "../project-engine-registration.
 import { workspaceIdForPath } from "../workspaces.js";
 import { markdownData, markdownWithData, parseWikiPage, resolveWikiLinks } from "./markdown.js";
 import { createWikiStarterFiles } from "./templates.js";
-import { legalResearchWikiFiles, researchWikiTemplateLanguage } from "./legal-research-template.js";
+import { legalResearchWikiFiles, researchWikiNames } from "./legal-research-template.js";
 import { wikiSuggestionContent } from "./suggestion-schema.js";
 import { WikiGraphIndex } from "./graph.js";
 import { patchWikiProperties, type WikiPropertiesPatch } from "./properties.js";
@@ -80,6 +80,15 @@ function entryError(error: unknown): never {
   throw error;
 }
 const hash = (content: string | Buffer) => createHash("sha256").update(content).digest("hex");
+/** Hashes of the instructions every earlier research starter shipped; a file that still matches one was never edited. */
+const earlierResearchGuidance = [
+  "013136d4667fbe48c934248d60d4dd6754e2b037d8657c55bd6e7d54040ba595", "a38a59365f2b6d2617319c1769e9f70d8d8f4ce3cd8e5e75f317e0700df74e4e",
+  "ff10dee3f9a6e874f208c0aba57ac4a6cf78177b2239b71e283e31751e12f590", "788f0b91014493602655583b7e84feb41124f6bc1856414836bb4a53f7156b1c",
+  "5c1ee4ad003553434edb7db9e95686e543c09604a672fda1a8867b6424d15087", "21ed39fe63f7ef8e75f3ee81899cae8e954e22271f65f9a9744d81cde7ea5c29",
+  "00cfce34e240ed11f8eae77e8b07775171ec6047d1088027cb362ec433d58b57", "d2fff89d49ccf6bd4b68815fc0f4bab7079f514ea79b411ea70312cf232752a8",
+  "5df903152bbaa9ae8aecc41b1b0d910d045b146ccb9b3b393a8ec453e3bd2edb", "44b2f20f361009810d9f7308142f4c12bce4aef6ce0759965a5d3160a73669fc",
+  "3087f1f660c99af3a7baf7f778c3cb6a434785ec8ac704fd6bcf0ffaff0d85f7",
+];
 
 export function isWikiPath(path: string): boolean {
   return Boolean(path) && path.length <= 4096 && !isAbsolute(path) && !/[\\\x00-\x1f\x7f]/.test(path) &&
@@ -206,8 +215,8 @@ export class WikiStore {
   }
   /** Release migration, also used for first-run installs. A durable marker
    * preserves renames, local edits and deliberate removal across restarts. */
-  async ensureLegalResearch(requestedLanguage: WikiCreateInput["language"], country?: string): Promise<{ wiki: WikiRegistration | null; created: boolean; updated?: boolean }> {
-    const language = researchWikiTemplateLanguage(requestedLanguage);
+  async ensureLegalResearch(requestedLanguage: WikiCreateInput["language"]): Promise<{ wiki: WikiRegistration | null; created: boolean; updated?: boolean }> {
+    const language = requestedLanguage ?? "en";
     if (this.config.readOnly) throw new ApiError(403, "read_only", "This server is read-only.");
     return serial(`${this.path}:legal-research`, async () => {
       const items = await this.list(), deleted = await this.deleted(), db = await this.db();
@@ -215,8 +224,8 @@ export class WikiStore {
         // Only migrate an absent default. A user's explicit choice always wins.
         const approvalChanged = wiki.requireAgentApproval === undefined;
         const current = approvalChanged ? await this.update(wiki.id, { requireAgentApproval: false }) : wiki;
-        const structureChanged = await this.ensureResearchStructure(current, language, country);
-        return { wiki: current, created: false, updated: approvalChanged || structureChanged };
+        const structure = await this.ensureResearchStructure(current, language);
+        return { wiki: structure.wiki, created: false, updated: approvalChanged || structure.changed };
       };
       const marker = z.object({ id: z.string().uuid() }).optional().parse(db.all("SELECT id FROM wiki_defaults WHERE purpose='legal-research'")[0]);
       if (marker) {
@@ -232,52 +241,45 @@ export class WikiStore {
         db.run("INSERT INTO wiki_defaults(purpose,id) VALUES('legal-research',?)", [initialized.id]);
         return existing ? refresh(existing) : { wiki: null, created: false };
       }
-      const seed = legalResearchWikiFiles(language, country);
+      const seed = legalResearchWikiFiles(language);
       const wiki = await this.createWithFiles({ name: seed.name }, { purpose: "legal-research", files: seed.files, requireAgentApproval: false });
       db.run("INSERT INTO wiki_defaults(purpose,id) VALUES('legal-research',?)", [wiki.id]);
-      await this.ensureResearchStructure(wiki, language, country);
+      db.run("INSERT OR REPLACE INTO wiki_research_structure(wiki,version,language,country) VALUES(?,6,?,NULL)", [wiki.id, language]);
       return { wiki, created: true };
     });
   }
-  /** Add navigation once; only untouched shipped starter files may be replaced. */
-  private async ensureResearchStructure(wiki: WikiRegistration, language: "en" | "de", country?: string): Promise<boolean> {
-    if (wiki.sync) return false;
-    return serial(`${this.path}:${wiki.id}`, async () => {
-      const db = await this.db();
-      const state = z.object({ version: z.number(), language: z.enum(["en", "de"]), country: z.string().nullable() }).optional().parse(db.all("SELECT version,language,country FROM wiki_research_structure WHERE wiki=?", [wiki.id])[0]);
-      const selectedCountry = state?.country ?? (country && country !== "OTHER" ? country : null);
-      if (state?.version === 5 && state.country === selectedCountry) return false;
-      let home: string | null = null;
-      try { home = (await this.fileBytes(wiki, "Wiki.md", WIKI_MAX_PAGE_BYTES)).toString("utf8"); }
-      catch (error) { if (!(error instanceof ApiError && error.status === 404)) throw error; }
-      const oldHome = { en: "4f8b851fde89c08760989429feb234110591eff9fec8411f9159c9c03422811d", de: "1118b349f315c6d29145b1604a97bcb468cc6ea8c167d4caaf573eeec99661cd" };
-      const v2Homes = ["9b78dfe1fc86986db1fb92a5560e11ce012810259dadb5c3a3b9e497533183dd", "f5a01b52b4912cb939bc28dcfa16dd85964e72f4c5e1d288b86119c29ce4a1c9"];
-      const oldGuidance = ["013136d4667fbe48c934248d60d4dd6754e2b037d8657c55bd6e7d54040ba595", "a38a59365f2b6d2617319c1769e9f70d8d8f4ce3cd8e5e75f317e0700df74e4e", "ff10dee3f9a6e874f208c0aba57ac4a6cf78177b2239b71e283e31751e12f590", "788f0b91014493602655583b7e84feb41124f6bc1856414836bb4a53f7156b1c", "5c1ee4ad003553434edb7db9e95686e543c09604a672fda1a8867b6424d15087"];
-      oldGuidance.push("21ed39fe63f7ef8e75f3ee81899cae8e954e22271f65f9a9744d81cde7ea5c29", "00cfce34e240ed11f8eae77e8b07775171ec6047d1088027cb362ec433d58b57");
-      oldGuidance.push("d2fff89d49ccf6bd4b68815fc0f4bab7079f514ea79b411ea70312cf232752a8", "5df903152bbaa9ae8aecc41b1b0d910d045b146ccb9b3b393a8ec453e3bd2edb");
-      v2Homes.push("522e585b3e8a72fb00fc618ceb1aed23cf13c7757e52579375bb5b259e3719d0", "d75e95321dd7185f1cccef7a5427bf09de6981a1131e87a3b3ac616c9031937c");
-      const seededLanguage = home ? markdownData(home).data.research_language : undefined;
-      const locale = state?.language ?? (home && hash(home) === oldHome.de || seededLanguage === "de" ? "de" : home && hash(home) === oldHome.en || seededLanguage === "en" ? "en" : language);
-      const seed = legalResearchWikiFiles(locale, selectedCountry ?? undefined);
-      const initialFiles = legalResearchWikiFiles(locale).files;
-      let changed = false;
-      for (const [path, source] of Object.entries(seed.files)) {
-        // A country chosen after first launch adds its landing pages only.
-        if (state && state.version >= 2 && Object.hasOwn(initialFiles, path) && (state.version >= 5 || !["Wiki.md", "AGENTS.md"].includes(path))) continue;
-        let current: string | null = null;
-        try { current = (await this.fileBytes(wiki, path, WIKI_MAX_PAGE_BYTES)).toString("utf8"); }
-        catch (error) { if (!(error instanceof ApiError && error.status === 404)) throw error; }
-        const legacy = current !== null && (path === "AGENTS.md" ? oldGuidance.includes(hash(current)) : path === "Wiki.md" && [...Object.values(oldHome), ...v2Homes].includes(hash(current)));
-        if (current !== null && !legacy) continue;
-        // Deleted original control files are deliberate, not migration holes.
-        if (current === null && (path === "Wiki.md" || path === "AGENTS.md")) continue;
-        const content = path === "Wiki.md" ? markdownWithData(source, { name: wiki.name }) : source;
-        await this.writePage(wiki.id, path, content, current === null ? "" : hash(current), "write");
-        changed = true;
-      }
-      db.run("INSERT OR REPLACE INTO wiki_research_structure(wiki,version,language,country) VALUES(?,5,?,?)", [wiki.id, locale, selectedCountry]);
-      return changed;
-    });
+  /**
+   * Once per wiki: research notes are listed by their properties, so the navigation pages of the earlier starter
+   * go to the trash, its untouched instructions are replaced and its default name follows the interface language.
+   */
+  private async ensureResearchStructure(wiki: WikiRegistration, language: NonNullable<WikiCreateInput["language"]>): Promise<{ wiki: WikiRegistration; changed: boolean }> {
+    const db = await this.db();
+    const state = z.object({ version: z.number() }).optional().parse(db.all("SELECT version FROM wiki_research_structure WHERE wiki=?", [wiki.id])[0]);
+    if (wiki.sync || state?.version === 6) return { wiki, changed: false };
+    const seed = legalResearchWikiFiles(language);
+    const trashed: string[] = [];
+    for (const page of (await this.snapshot(wiki.id)).pages) {
+      if (page.path === "Wiki.md" || page.type !== "index" || !page.properties.research_index) continue;
+      await this.changeEntry(wiki.id, { action: "trash", path: page.path, baseRevision: (await this.entry(wiki.id, page.path)).revision });
+      trashed.push(page.path);
+    }
+    if (trashed.length) {
+      const left = await this.snapshot(wiki.id), kept = [...left.pages, ...left.assets].map(file => file.path);
+      // A folder that held nothing but navigation goes with it; the outermost one takes its subfolders along.
+      const emptied = [...new Set(trashed.flatMap(path => path.split("/").slice(0, -1).map((_, index, parts) => parts.slice(0, index + 1).join("/"))))]
+        .filter(folder => !kept.some(path => path.startsWith(`${folder}/`)));
+      for (const folder of emptied.filter(folder => !emptied.some(parent => folder.startsWith(`${parent}/`))))
+        await this.changeEntry(wiki.id, { action: "trash", path: folder, baseRevision: (await this.entry(wiki.id, folder)).revision });
+    }
+    let changed = trashed.length > 0;
+    const guidance = await this.read(wiki.id, "AGENTS.md").catch(error => { if (error instanceof ApiError && error.status === 404) return null; throw error; });
+    if (guidance && earlierResearchGuidance.includes(hash(guidance.content))) {
+      await this.write(wiki.id, "AGENTS.md", seed.files["AGENTS.md"], guidance.revision);
+      changed = true;
+    }
+    const renamed = researchWikiNames.includes(wiki.name) && wiki.name !== seed.name ? await this.update(wiki.id, { name: seed.name }) : wiki;
+    db.run("INSERT OR REPLACE INTO wiki_research_structure(wiki,version,language,country) VALUES(?,6,?,NULL)", [wiki.id, language]);
+    return { wiki: renamed, changed: changed || renamed !== wiki };
   }
   private async createWithFiles(input: WikiCreateInput, seed?: { purpose: "legal-research"; files: Record<string, string>; requireAgentApproval?: boolean }): Promise<WikiRegistration> {
     return serial(this.path, async () => {
@@ -315,7 +317,7 @@ export class WikiStore {
       }
       await this.saveRegistrations([...items, wiki]);
       if (!seed && purpose === "legal-research") {
-        db.run("INSERT OR REPLACE INTO wiki_research_structure(wiki,version,language,country) VALUES(?,3,?,?)", [wiki.id, researchWikiTemplateLanguage(input.language), input.country && input.country !== "OTHER" ? input.country : null]);
+        db.run("INSERT OR REPLACE INTO wiki_research_structure(wiki,version,language,country) VALUES(?,6,?,NULL)", [wiki.id, input.language ?? "en"]);
       }
       await this.registerWorkspace(wiki, true);
       await publishRegisteredEngineProjects(this.config);

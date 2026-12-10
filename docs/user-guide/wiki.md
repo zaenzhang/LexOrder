@@ -10,7 +10,7 @@ Choose **法律资料** from the Wiki page's actions or **All wikis**. Browse th
 
 ## Create or open a wiki
 
-Open **Wiki > Add wiki > Create**, enter a name and choose **Personal** or **Team wiki**. Under **Starter structure**, select **Law firm knowledge** for clients, matters, knowledge, processes, templates and sources; **Legal Research** for legal findings organized by jurisdiction and area of law; or **Minimal wiki** for an adaptable starting point. Then choose **Create**. You can also join a shared wiki or use **Local folder options** to choose its folder. An existing wiki keeps its own conventions.
+Open **Wiki > Add wiki > Create**, enter a name and choose **Personal** or **Team wiki**. Under **Starter structure**, select **Law firm knowledge** for clients, matters, knowledge, processes, templates and sources; **Research notes** for legal findings filed by jurisdiction and area of law; or **Minimal wiki** for an adaptable starting point. Then choose **Create**. You can also join a shared wiki or use **Local folder options** to choose its folder. An existing wiki keeps its own conventions.
 
 Open a wiki chat and ask, "Help me set up this wiki for our firm." Identify the particular connected source if you want the assistant to read it. Creating the wiki does not automatically import all connected documents. Review the resulting structure and source references before relying on it.
 
@@ -20,29 +20,53 @@ LegalWork keeps each wiki's engine settings, attachments and working state in a 
 
 In a wiki chat, ask to read a project's files to request this chat's read-only access. The picker shows the project's document folder. Approved projects remain read-only in protected commands, including when another folder connection covers the same files. Revoking access stops commands using that grant.
 
-## Your legal research knowledge base
+## Research notes
 
-Ordinary legal questions are answered in chat. Native integrations and APIs, including Austrian RIS, are queried directly; their resources are not automatically copied into this wiki. Asking to find decisions, summarize a law, cite sources or download a PDF does not by itself create a wiki entry.
+Ordinary legal questions are answered in chat. Native integrations and APIs, including Austrian RIS, are queried directly; their resources are not automatically copied into this wiki. Asking to find decisions, summarize a law, cite sources or download a PDF does not by itself create a note.
 
-The assistant uses the research wiki when you explicitly ask to save, file or maintain persistent research, or when website research produces reusable findings that would make future research materially faster. For those tasks, it checks existing findings and saved sources before repeating website research, verifies their jurisdiction and date, and updates a relevant existing page where possible.
+When your local LegalWork server is connected, LegalWork creates one personal wiki named **Research notes** (**Recherchenotizen** in German, **研究笔记** in Chinese). It starts empty and is not shared automatically. Opening **Wiki** shows its home page. The page is the same for every jurisdiction; only its content follows the jurisdiction you select.
 
-When you open this release with your local LegalWork server connected, LegalWork automatically creates a personal wiki named **Legal Research**, or **Rechtliche Recherche** when the app uses German. This applies to existing users and new installations, even if you have not connected a research database. Find it under **Wiki**. It starts without research findings and is not shared automatically.
+### Choose the jurisdiction
 
-To create another research wiki, choose **Add wiki > Create > Starter structure > Legal Research** (or **Rechtliche Recherche** in German). Give it your preferred name and choose **Create**. This uses the same research structure and legal-only filing guidance, with your app language and the country saved during research setup. Your existing research wiki is preserved. If you have not selected a country, the wiki starts with the general research indexes; jurisdiction folders can be added as you file findings.
+The **Jurisdiction** list beside the title contains every jurisdiction LegalWork knows, each with its number of notes, and **All jurisdictions**. Opened from navigation, it starts on your practice region, or your firm's default region if you have not set one. Opened beside a matter's chat with **+ > Wiki page…**, it starts on the matter's forum; other jurisdictions involved in the matter appear under **This matter also involves** for one-click switching. A note below the title says which of these applied. Changing the list only changes what this page shows. It does not change the matter or your settings, and it does not decide which law governs a question.
 
-The overview links to **By area of law**, **Jurisdictions**, **International law** and **Comparative research** (with German labels in a German wiki). The country selected during research onboarding supplies your initial jurisdiction; EU countries also get an EU law section. UK setup distinguishes England and Wales, Scotland and Northern Ireland. US setup includes federal law; state sections appear as you save relevant findings. Your country helps prepare navigation, but does not determine which law applies to a research question.
+### Where to search
 
-Findings are organized by **jurisdiction > area of law > specific legal issue**. The shared area catalogue covers contracts, corporate, employment, competition, intellectual property, privacy/technology, finance, tax, insolvency, property, public law, sector regulation, criminal, family, immigration, procedure and international law. One page can have several area or jurisdiction tags. **By area of law** and the jurisdiction pages automatically list the saved findings, so related knowledge appears in both places without copied pages. Select an area or jurisdiction to narrow the list. Earlier findings without classification appear under **Not classified** in the overall indexes.
+**Where to search** lists the research entries for the selected jurisdiction: the statute library and case library where the jurisdiction's practice data provides them, the first registered research databases, and **Legal resources** for the full catalog. A jurisdiction without registered sources shows a short hint instead; add your own under **Legal resources**.
 
-Each finding records its legal question, conclusion, territorial scope, sources, exceptions and related knowledge. **Law as of** identifies the date of the law being analysed; **Last researched** records when the research was performed. Neither an ordinary edit nor saving a page verifies that its legal conclusions are still current. Comparisons link to the relevant jurisdiction pages.
+### Save a note
+
+There are three ways to keep a finding:
+
+1. On the home page, choose **New research note**.
+2. Under a finished answer in a chat, choose **Save to research notes**. The answer becomes the note's text and your question its title.
+3. While reading a decision in the case library, choose **Save to research notes**. The note starts with the citation, the holding and the related provisions.
+
+Each opens the same short form: **Title**, **Jurisdiction**, **Area of law**, **Kind** (**Legal issue**, **Case note**, **Legislation note** or **Comparison**) and **Law as of**. The jurisdiction is filled in from the matter or your practice region and can be changed. **Law as of** is the day whose law the conclusion rests on, not the day you write the note; the research date is recorded separately. After **Save**, choose **Open** in the confirmation to continue editing the page. Nothing is saved until you choose **Save**. The buttons are hidden when you have no research notes wiki you can write to.
+
+Notes are filed as **jurisdiction > area of law > title**. A note saved for Germany appears when **Germany** is selected; selecting a wider jurisdiction such as **United States** also lists the notes of its states and federal law. **Notes** on the home page lists the selected jurisdiction's notes, newest first, and can be narrowed by area. Area names follow the selected jurisdiction's own terms where its practice data supplies them, and a general catalogue otherwise.
+
+### Templates and methods
+
+**Templates and methods** always offers the four note kinds as starting outlines. Where the selected jurisdiction's practice data includes research methods or templates, they appear in the same list; open one to read it, and choose **Start a note from this template** on a template. These pages come from the installed [law data](law-data-and-team-platform.md), are marked as drafts there until reviewed, and are not copied into your wiki. Jurisdictions without such pages remain fully usable with the general outlines.
+
+### Read and maintain notes
+
+A note shows its jurisdiction, area, kind, **Law as of** and research date in one line under the title; **Show all … properties** reveals the underlying fields. Neither an ordinary edit nor saving a page verifies that its legal conclusions are still current. The file tree on the left shows the same notes as folders, and everything in [Pages, properties and links](#pages-properties-and-links) applies.
 
 This wiki is for substantive legal knowledge only: legal questions, legislation, case law, interpretation, exceptions and conflicting authorities, with their sources and limits. Browser instructions, workflows, login problems, process notes and task logs do not belong here. Website troubleshooting stays in each database skill's separate [experience log](integrations.md#learning-from-research-website-problems).
 
-For qualifying website findings or research you explicitly ask to retain, the assistant prepares a source-backed entry and saves the primary documents needed to support it. It respects a request not to save. Ordinary chat research does not automatically download or archive every source. You can separately ask for a source PDF without creating a wiki entry. If a primary document is unavailable, the entry retains its citation and link and identifies what could not be obtained.
+### What the assistant saves on its own
 
-The automatically generated Legal Research wiki saves project contributions in the background by default. Turn on **Require human approval from agents** in its **Settings > Agent access** if you want to review each contribution first. Other wikis require approval by default. Review the proposal, its jurisdiction, legal areas, dates, source documents and destination. Choose **Save to wiki** to publish or **Dismiss** to leave the wiki unchanged. Missing research folders are created only on publication. Turn off **Require human approval from agents** in this wiki's **Settings > Agent access** to let project agents save the page and sources in the background. A chat inside the wiki can edit its own pages directly.
+The assistant uses research notes when you explicitly ask to save, file or maintain persistent research, or when website research produces reusable findings that would make future research materially faster. For those tasks, it checks existing notes and saved sources before repeating website research, verifies their jurisdiction and date, and updates a relevant existing note where possible. It prepares a source-backed entry and saves the primary documents needed to support it, and respects a request not to save. Ordinary chat research does not automatically download or archive every source. If a primary document is unavailable, the entry retains its citation and link and identifies what could not be obtained.
 
-Your pages, edits, renamed wiki and access settings survive app restarts and language changes. Upgrading the earlier research wiki adds navigation and updates only untouched original starter instructions and the untouched home page. Custom pages, instructions and organization are preserved. A shared wiki is not automatically restructured. Deleting or removing the wiki does not make LegalWork recreate it automatically. Use **Recently deleted** to restore a deleted wiki. If initial setup fails, the app offers **Retry** while you continue working. A read-only or non-owner connection cannot create the personal wiki.
+The automatically created research notes wiki saves project contributions in the background by default. Turn on **Require human approval from agents** in its **Settings > Agent access** if you want to review each contribution first. Other wikis require approval by default. Review the proposal, its jurisdiction, legal areas, dates, source documents and destination. Choose **Save to wiki** to publish or **Dismiss** to leave the wiki unchanged. A chat inside the wiki can edit its own pages directly.
+
+### More research wikis, upgrades and recovery
+
+To create another one, choose **Add wiki > Create > Starter structure > Research notes**, give it a name and choose **Create**. It uses the same filing guidance. The home page and the **Save to research notes** buttons use your automatically created personal wiki.
+
+Your pages, edits, renamed wiki and access settings survive app restarts and language changes. A research wiki created by an earlier release is tidied once: its generated navigation pages (**By area of law**, **Jurisdictions** and similar indexes) move to **Recently deleted**, untouched starter instructions are replaced, and a wiki still carrying its original name is renamed. Your notes, your own pages, edited instructions and a name you chose are kept. A shared wiki is not restructured. Deleting or removing the wiki does not make LegalWork recreate it automatically. Use **Recently deleted** to restore a deleted wiki. If initial setup fails, the app offers **Retry** while you continue working. A read-only or non-owner connection cannot create the personal wiki.
 
 ## Pages, properties and links
 
@@ -62,7 +86,7 @@ To contribute outside legal research, ask the assistant to suggest a specific us
 
 1. Open **Wiki**, then **All wikis**.
 2. Choose **Settings** beside the wiki, then the **Agent access** tab.
-3. Leave **Require human approval from agents** on to review project contributions before they are saved. This is the default for other existing and new wikis; the automatically generated Legal Research wiki defaults to off.
+3. Leave **Require human approval from agents** on to review project contributions before they are saved. This is the default for other existing and new wikis; the automatically created research notes wiki defaults to off.
 4. Turn it off to allow agents in other projects to save pages and source files in the background, then choose **Save**. No review tab opens for a background save.
 
 This setting does not give a project access to a wiki, change sharing permissions or permit deleting pages. **Project access** still controls which projects may use the wiki, and read-only permissions still apply. Chats inside the wiki can edit directly. Changing this setting affects the next agent contribution or revision; it does not automatically publish existing pending drafts. Human edits to a draft remain pending until **Save to wiki**.
@@ -75,4 +99,4 @@ Joining or updating a shared wiki downloads several files at once. Each file is 
 
 Use [Dashboards and reports](dashboards.md) for views of wiki properties. Source pages remain the place to correct underlying facts.
 
-Legal research wiki setup accepts the interface’s preferred content language. The shipped starter pages currently exist in English and German. A Chinese request therefore selects the English starter and records the actual English language in its pages and research structure. Existing wiki language is retained.
+The research notes wiki takes its name from the app language when it is created. Notes can be written in any language, and a name you chose yourself is kept.

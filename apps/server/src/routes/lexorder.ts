@@ -17,6 +17,7 @@ export { readP6Settings, p6ExpressOptions } from "../lexorder/watch/settings.js"
 import { registerPersonalLegalPreferenceRoutes } from "../lexorder/personal-preferences-routes.js";
 import { readLexorderOrgDefaults, initializeMatterLegalContext } from "../lexorder/org-defaults.js";
 import { effectiveJurisdiction, effectiveJurisdictionProfile, jurisdictionProfileView } from "../lexorder/effective-jurisdiction.js";
+import { researchNotesSeed } from "../lexorder/research-notes.js";
 import {
   alignJurisdictionActivation, readJurisdictionActivation, recordReviewPackImport, setJurisdictionActivation,
 } from "../lexorder/jurisdiction-activation.js";
@@ -444,6 +445,12 @@ export function registerLexorderRoutes(options: RouteOptions) {
       : await effectiveJurisdictionProfile(config, ctx.actor));
     response.headers.set("Cache-Control", "no-store");
     return response;
+  });
+  addRoute(routes, "GET", "/lexorder/research-notes", "client", async ctx => {
+    requireClientScope(ctx, "viewer");
+    const jurisdiction = ctx.url.searchParams.get("jurisdiction");
+    if (!jurisdiction) throw new ApiError(400, "invalid_jurisdiction", "Name the jurisdiction.");
+    return jsonResponse(await researchNotesSeed(jurisdiction));
   });
   addRoute(routes, "GET", "/lexorder/org-defaults", "client", async ctx => {
     requireClientScope(ctx, "viewer");

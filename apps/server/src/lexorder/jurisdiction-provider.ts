@@ -21,6 +21,7 @@ import { MAINLAND_JURISDICTION } from "./mainland.js";
 const resourceKindSchema = z.enum([
   "profile", "statutes", "templates", "styles", "reviewPacks", "skills", "researchSources",
   "deadlineRules", "calendars", "courts", "causes", "regions", "invoiceTemplates", "citationProfiles",
+  "researchWiki",
 ]);
 export type JurisdictionResourceKind = z.infer<typeof resourceKindSchema>;
 const relativeResourcePath = z.string().min(1).refine(value =>

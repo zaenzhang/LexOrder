@@ -33,7 +33,8 @@
         "courts": "law-data/cn-mainland/courts.json",
         "causes": "law-data/cn-mainland/causes.json",
         "regions": "law-data/cn-mainland/regions.json",
-        "invoiceTemplates": "law-data/cn-mainland/invoice-templates"
+        "invoiceTemplates": "law-data/cn-mainland/invoice-templates",
+        "researchWiki": "law-data/cn-mainland/research-wiki"
       }
     },
     { "jurisdiction": "cn-hk", "family": "common-law", "defaultLanguage": "zh-Hant", "engineProfileId": "cn-hk", "timeZone": "Asia/Hong_Kong", "practice": {}, "resources": {} },
