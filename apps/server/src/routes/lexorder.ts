@@ -544,12 +544,17 @@ export function registerLexorderRoutes(options: RouteOptions) {
     announceSyncChange(config, "projects");
     return result;
   });
+  // A new matter often has a forum and no governing law yet; statute text is then read for the forum.
+  const statuteScope = async (workspace: { path: string; id?: string }) => {
+    const governing = await jurisdictionProvider.forWorkspace(workspace, "governing-law");
+    return governing.jurisdictions.length ? governing : jurisdictionProvider.forWorkspace(workspace, "procedure");
+  };
   workspaceRoute("POST", "statutes/get", async (ctx, workspace) =>
     lookupStatute(config, await input(ctx, StatuteLookupSchema),
-      await jurisdictionProvider.forWorkspace(workspace, "governing-law")), { readOnly: true });
+      await statuteScope(workspace)), { readOnly: true });
   workspaceRoute("POST", "statutes/verify", async (ctx, workspace) =>
     verifyStatuteQuote(config, await input(ctx, StatuteVerifySchema),
-      await jurisdictionProvider.forWorkspace(workspace, "governing-law")), { readOnly: true });
+      await statuteScope(workspace)), { readOnly: true });
   workspaceRoute("GET", "research-sources", async (ctx, workspace) => {
     const filter = ResearchSourcesFilterSchema.parse(Object.fromEntries(ctx.url.searchParams));
     const scope = await jurisdictionProvider.forWorkspace(workspace, "reference");

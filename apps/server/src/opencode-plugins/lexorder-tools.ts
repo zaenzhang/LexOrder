@@ -232,7 +232,7 @@ export default Plugin.define({
       }));
       editor.add(nativeTool(ctx, {
         name: "lexorder_statute_get",
-        description: "Retrieve statute text and source versions from the libraries available for this matter's governing law. Documents without article numbers return their whole text. Unavailable coverage is reported explicitly.",
+        description: "Retrieve statute text and source versions from the libraries available for this matter's governing law, or its forum while no governing law is set. Documents without article numbers return their whole text. Unavailable coverage is reported explicitly.",
         schema: StatuteLookupSchema,
         permission: "domain",
         execute: (input, context) => toolResult(async () => request("POST", await casePath(context) + "/statutes/get", input, context)),

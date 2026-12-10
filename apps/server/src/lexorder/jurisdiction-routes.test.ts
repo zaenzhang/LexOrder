@@ -58,6 +58,9 @@ test("authorized case API shares document and research scope with Agent reads on
     expect(await request(a, "jurisdiction-resources?purpose=procedure")).toMatchObject({ workspaceId: a.id, jurisdictions: ["cn-mainland"] });
     expect(await request(b, "statutes/get", "POST", { law: "民法典", article: 509 })).toMatchObject({ status: "unavailable" });
     expect(await request(a, "statutes/get", "POST", { law: "民法典", article: 509 })).toMatchObject({ status: "found" });
+    // A matter with a forum and no governing law yet reads the forum's statutes.
+    await writeLegalContext(a.path, { forum: "cn-mainland", governingLaw: [], comparative: [] });
+    expect(await request(a, "statutes/get", "POST", { law: "民法典", article: 509 })).toMatchObject({ status: "found" });
     expect(await request(b, "research-sources")).toMatchObject({ resourceScope: { workspaceId: b.id, context: { forum: "DE" } } });
     await expect(request(a, "document-draft", "POST", {})).rejects.toMatchObject({ status: 403 });
   } finally {
