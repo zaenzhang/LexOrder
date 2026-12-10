@@ -11,7 +11,7 @@ import { isReviewCardTool, reviewCardIdentity } from "./review/review-tool";
 import { isSubagentTool } from "./subagent-tool";
 import { isReasoningUIPart, isToolUIPart, type DynamicToolUIPart, type FileUIPart, type ReasoningUIPart, type ToolUIPart, type UIMessage } from "ai"
 import type { ThreadStatus } from "@/lib/messages"
-import { t } from "@/i18n";
+import { currentLocale, t } from "@/i18n";
 import { attachmentFilename } from "@/app/lib/attachment-filename";
 
 interface MessageGroup {
@@ -76,14 +76,14 @@ export function getMessageCreated(message: UIMessage): number | null {
 export function formatMessageTimestamp(timestampMs: number): string {
   const date = new Date(timestampMs)
   const now = new Date()
-  const time = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+  const time = date.toLocaleTimeString(currentLocale(), { hour: "numeric", minute: "2-digit" })
 
   if (date.toDateString() === now.toDateString()) {
     return time
   }
 
   const sameYear = date.getFullYear() === now.getFullYear()
-  const day = date.toLocaleDateString(undefined, {
+  const day = date.toLocaleDateString(currentLocale(), {
     month: "short",
     day: "numeric",
     ...(sameYear ? {} : { year: "numeric" }),

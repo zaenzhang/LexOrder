@@ -820,7 +820,7 @@ export function ArtifactPanelView({ loadFile: suppliedLoader, sourcePage, source
                         }}
                         disabled={isSaving}
                       >
-                        Discard
+                        {t("back_office.discard")}
                       </Button>
                     )}
                   />

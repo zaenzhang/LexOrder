@@ -1932,7 +1932,7 @@ export function ImportSkillsButton(props: {
           </div>
 
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Done</DialogClose>
+            <DialogClose render={<Button variant="outline" />}>{t("projects.customize_done")}</DialogClose>
           </DialogFooter>
         </DialogContent>
       </Dialog>}

@@ -225,7 +225,7 @@ export function ModelPickerModal(props: ModelPickerModalProps) {
         {/* Footer */}
         <DialogFooter className="shrink-0">
           <DialogClose render={<Button variant="outline" />}>
-            Done
+            {t("projects.customize_done")}
           </DialogClose>
         </DialogFooter>
       </DialogContent>
