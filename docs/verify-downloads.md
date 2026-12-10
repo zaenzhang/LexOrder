@@ -21,4 +21,4 @@ codesign --display --verbose=2 "/Applications/Lexorder.app"
 
 If the maintainer supplied a development or renamed build, use that application's actual path. Compare the displayed certificate identity and Team ID with the maintainer's verified information for that release. A failed check is not evidence that a package was signed. No upstream signing identity is asserted for Lexorder.
 
-See [distribution and signing status](lexorder/brand-and-distribution.md). The [upstream signing policy](../CODE_SIGNING_POLICY.md) is retained as provenance.
+See the [LexOrder code signing policy](../CODE_SIGNING_POLICY.md) and [distribution and signing status](lexorder/brand-and-distribution.md). A signed Windows installer shows SignPath Foundation as its publisher; check it with `Get-AuthenticodeSignature "PATH_TO_INSTALLER"`. The [upstream signing policy](upstream-code-signing-policy.md) is retained as provenance.

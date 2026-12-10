@@ -1,0 +1,202 @@
+name: LexOrder Windows package
+
+# Builds the Windows x64 installer on GitHub-hosted runners. When the SignPath
+# settings exist it submits the installer for signing and waits for the manual
+# approval; without them the installer stays unsigned. See
+# CODE_SIGNING_POLICY.md and docs/lexorder/windows-signing.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version, for example 0.1.0-trial.6
+        type: string
+        required: true
+      release_tag:
+        description: Existing release tag that receives the package (empty keeps it as a run artifact only)
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: lexorder-windows-${{ inputs.version }}
+  cancel-in-progress: true
+
+jobs:
+  sandbox-runtime:
+    uses: ./.github/workflows/sandbox-runtime.yml
+    with:
+      targets: win32-x64
+      run_tests: false
+
+  portable-assets:
+    uses: ./.github/workflows/ci-portable-assets.yml
+    with:
+      ref: ${{ github.sha }}
+      version: ${{ inputs.version }}
+
+  package:
+    needs: [ sandbox-runtime, portable-assets ]
+    runs-on: windows-2022
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+    env:
+      PACKAGE_VERSION: ${{ inputs.version }}
+      INSTALLER: lexorder-win-x64-${{ inputs.version }}.exe
+    steps:
+      - name: Enable git long paths
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.4.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.1
+
+      - name: Download the pinned production engine
+        id: engine
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          handoff=packages/opencode-release/build/production-handoff.json
+          repository="$(node -p "require('./$handoff').producer.repository")"
+          run="$(node -p "require('./$handoff').producer.runId")"
+          echo "manifest=$(node -p "require('./$handoff').manifestSha256")" >> "$GITHUB_OUTPUT"
+          gh run download "$run" -R "$repository" -n opencode-derivative-ci-Windows -D "$RUNNER_TEMP/opencode-derivative"
+      - name: Verify and prepare the production engine
+        uses: ./.github/actions/setup-opencode
+        with:
+          build-mode: production
+          archive-directory: ${{ runner.temp }}/opencode-derivative/archives
+          manifest-sha256: ${{ steps.engine.outputs.manifest }}
+          archive-family: "true"
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      # Same closure as the macOS package.
+      - uses: ./.github/actions/install-dependencies
+        with:
+          filter: |
+            @legalwork/desktop...
+            legalwork-orchestrator...
+            @legalwork/actaport-mcp...
+            @lexorder/mail-mcp...
+            @lexorder/connect...
+            legalwork-ui-mcp...
+      - uses: ./.github/actions/prepare-electron-native
+
+      - name: Stamp the package version
+        run: |
+          node scripts/release/apply-version.mjs --version "$PACKAGE_VERSION"
+          pnpm install --lockfile-only --no-frozen-lockfile
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sandbox-runtime-v2-win32-x64-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/sandbox-runtime
+      - name: Unpack the protected runtime
+        run: |
+          mkdir -p apps/server/resources/agent-sandbox/runtime
+          archive="$(cygpath -u "$RUNNER_TEMP/sandbox-runtime/sandbox-runtime.tgz")"
+          tar -xzf "$archive" -C apps/server/resources/agent-sandbox/runtime
+
+      - name: Download the prebuilt renderer
+        uses: actions/download-artifact@v4
+        with:
+          name: portable-desktop-assets
+          path: apps/app
+
+      - name: Build the desktop app
+        env:
+          TARGET: x86_64-pc-windows-msvc
+          LEGALWORK_PREBUILT_UI: '1'
+          NODE_OPTIONS: --max-old-space-size=6144
+          LEXORDER_UPDATE_FEED_URL: ''
+          LEXORDER_RELEASE_REPOSITORY: ''
+        run: pnpm --filter @legalwork/desktop build:electron:production
+
+      - name: Package (unsigned)
+        env:
+          ELECTRON_BUILDER_COMPRESSION_LEVEL: '5'
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          LEXORDER_UPDATE_FEED_URL: ''
+          LEXORDER_RELEASE_REPOSITORY: ''
+        run: |
+          set -euo pipefail
+          pnpm --dir apps/desktop exec electron-builder \
+            --config electron-builder.lexorder.yml \
+            "-c.extraMetadata.version=$PACKAGE_VERSION" \
+            --win nsis --x64 --publish never
+          test -f "apps/desktop/dist-electron/$INSTALLER"
+
+      - name: Verify packaged startup
+        timeout-minutes: 5
+        run: node apps/desktop/scripts/packaged-startup-regression.mjs "apps/desktop/dist-electron/win-unpacked/Lexorder.exe"
+
+      - name: Upload the unsigned installer
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: lexorder-win-x64-${{ inputs.version }}-unsigned
+          path: apps/desktop/dist-electron/${{ env.INSTALLER }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      # The certificate key never leaves SignPath. The request waits for the
+      # approver; an unapproved request fails this run and publishes nothing.
+      - name: Submit the installer for signing
+        id: signpath
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'LexOrder' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 14400
+          output-artifact-directory: ${{ runner.temp }}/signed
+
+      - name: Verify the signature
+        if: steps.signpath.outcome == 'success'
+        shell: pwsh
+        run: |
+          $signed = Join-Path $env:RUNNER_TEMP "signed/$env:INSTALLER"
+          $signature = Get-AuthenticodeSignature -LiteralPath $signed
+          $signature | Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
+          if ($signature.Status -ne 'Valid') { throw "The returned installer has no valid signature." }
+          if (-not $signature.TimeStamperCertificate) { throw "The signature has no timestamp." }
+          Copy-Item -LiteralPath $signed -Destination "apps/desktop/dist-electron/$env:INSTALLER" -Force
+
+      - name: Upload the signed installer
+        if: steps.signpath.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lexorder-win-x64-${{ inputs.version }}
+          path: apps/desktop/dist-electron/${{ env.INSTALLER }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Attach to the release
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          cd apps/desktop/dist-electron
+          sums="$RUNNER_TEMP/SHA256SUMS.txt"
+          gh release download "$RELEASE_TAG" -p SHA256SUMS.txt -O "$sums" || : > "$sums"
+          { grep -vF "  $INSTALLER" "$sums" || true; sha256sum "$INSTALLER"; } > SHA256SUMS.txt
+          gh release upload "$RELEASE_TAG" "$INSTALLER" SHA256SUMS.txt --clobber
