@@ -60,6 +60,8 @@ async function fixture(initial: CiteCheckReport) {
       value.rows[0].misidentified = true;
       return Response.json(value);
     }
+    // Each result row offers 「存入研究笔记」, which looks for a research notes wiki; this synthetic server has none.
+    if (url.pathname.endsWith("/wikis")) return Response.json({ items: [] });
     const id = url.searchParams.get("reportId");
     return Response.json(id ? saved.get(id) : latest);
   };
