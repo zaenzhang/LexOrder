@@ -62,7 +62,8 @@ export function ReviewError({ error }: { error: unknown }) {
   return <p role="alert" className="whitespace-pre-wrap rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">{key ? t(key) : error instanceof Error ? error.message : t("review.failed")}</p>;
 }
 export function reviewAnswer(result: ReviewResult) {
-  if (result.value === "Not found") return t("review.not_found");
+  // A model sometimes writes the sentinel with other case or a full stop.
+  if (/^not found\.?$/i.test(result.value.trim())) return t("review.not_found");
   if (result.value === "Not applicable") return t("review.not_applicable");
   if (result.value === "Needs review") return t("review.needs_review");
   try {

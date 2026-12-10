@@ -128,7 +128,7 @@ export function ArtifactSpreadsheetEditor(props: ArtifactSpreadsheetEditorProps)
         <Button variant="ghost" size="xs" onClick={addRow} disabled={saving}><Plus className="size-3" /> Row</Button>
         <Button variant="ghost" size="xs" onClick={addColumn} disabled={saving}><Plus className="size-3" /> Column</Button>
         <div className="min-w-0 flex-1" />
-        <Button variant="ghost" size="xs" onClick={discard} disabled={!isDirty || saving}>Discard</Button>
+        <Button variant="ghost" size="xs" onClick={discard} disabled={!isDirty || saving}>{t("back_office.discard")}</Button>
         {!props.hideSave && <Button variant="default" size="xs" onClick={() => save()} disabled={!isDirty || saving}>{saving ? "Saving" : "Save"}</Button>}
       </div>}
       <div className="min-h-0 flex-1 overflow-auto">
