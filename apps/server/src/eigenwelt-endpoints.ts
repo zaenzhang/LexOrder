@@ -1,9 +1,15 @@
 import { EIGENWELT_BOOTSTRAP_PLATFORM_URL as BOOTSTRAP, EIGENWELT_DEPLOYMENTS } from "./native-shared-values.js";
 export { EIGENWELT_DEPLOYMENTS, type EigenweltDeploymentRegion } from "./native-shared-values.js";
 
+// Lexorder: the team platform address saved in Settings wins over the environment.
+let storedPlatformUrl: string | undefined;
+export function setStoredEigenweltPlatformUrl(value: string | undefined): void {
+  storedPlatformUrl = value;
+}
+
 /** Only sign-in discovery and the public catalog use the shared entry point. */
 export function eigenweltPlatformUrl(): string {
-  return (process.env.EIGENWELT_PLATFORM_URL ?? BOOTSTRAP).replace(/\/+$/, "");
+  return (storedPlatformUrl ?? process.env.EIGENWELT_PLATFORM_URL ?? BOOTSTRAP).replace(/\/+$/, "");
 }
 
 export function validateEigenweltPlatformUrl(value: string): string {

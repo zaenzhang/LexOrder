@@ -3,11 +3,13 @@ import { FolderInput, Loader2 } from "lucide-react";
 import { useProjectFileImport } from "./use-project-file-import";
 import { t } from "@/i18n";
 
-export function ProjectFilesDropzone({ projectId, workspaceId, isRemoteWorkspace, destinationPath = "", children }: {
+export function ProjectFilesDropzone({ projectId, workspaceId, isRemoteWorkspace, destinationPath = "", onDropFiles, children }: {
   projectId: string;
   workspaceId: string;
   isRemoteWorkspace: boolean;
   destinationPath?: string;
+  /** Lexorder: the matter home hands dropped files to its intake instead of copying them directly. */
+  onDropFiles?: (files: File[], folder: string) => void;
   children: ReactNode;
 }) {
   const { canImport, copying, copyFiles } = useProjectFileImport({ projectId, workspaceId, isRemoteWorkspace });
@@ -39,7 +41,8 @@ export function ProjectFilesDropzone({ projectId, workspaceId, isRemoteWorkspace
         event.preventDefault();
         event.stopPropagation();
         setOver(false);
-        void copyFiles(Array.from(event.dataTransfer.files), destinationFor(event.target));
+        if (onDropFiles) onDropFiles(Array.from(event.dataTransfer.files), destinationFor(event.target));
+        else void copyFiles(Array.from(event.dataTransfer.files), destinationFor(event.target));
       }}
       onDragEnd={() => setOver(false)}
     >

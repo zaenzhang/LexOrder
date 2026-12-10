@@ -80,7 +80,7 @@ const bundledDeclarations: readonly { id: string; digest: string; applicability:
   { id: "cn-civil-deadlines", digest: "80aff914130cd3f6c7ff3cbad85b190adad5b25f025ac181c22645e92eff6558", applicability: { kind: "jurisdictions", codes: ["cn-mainland"] } },
   { id: "cn-court-sms", digest: "781888e82c33e688c5bcac9c8e32af89b0056928a8984f52816b3bafc31a962d", applicability: { kind: "jurisdictions", codes: ["cn-mainland"] } },
   { id: "cn-legal-drafting", digest: "b41f13eba9be517821265cdb9ba5fa489542bb60eb381afa4aab702e71901bce", applicability: { kind: "jurisdictions", codes: ["cn-mainland"] } },
-  { id: "lexorder-cn-case", digest: "b67d2f3530a5a4972f4316b7f641a7df1856df9fbff6cc8e7bfced85c210fbb2", applicability: { kind: "jurisdictions", codes: ["cn-mainland"] } },
+  { id: "lexorder-cn-case", digest: "76696df7224d36cb9eb209ddbaf60e0336c138a3e16af079ed0b36e3d7e11114", applicability: { kind: "jurisdictions", codes: ["cn-mainland"] } },
   // Chinese output, transcription and factual extraction do not themselves apply a legal system.
   // Evidence export uses a Chinese output template, not a universal court submission standard.
   { id: "cn-evidence-catalog", digest: "81586a5cc9f98e1c7dae3b3ba325012dd73e69e8681c8dc1580fe744facd8f06", applicability: { kind: "general", codes: [] } },
@@ -116,8 +116,8 @@ const bundledDeclarations: readonly { id: string; digest: string; applicability:
   { id: "docx-edit", digest: "caa5120a1c8ba99a9ebbb7e25c63ec05afca31f183ee9f847ac48c1bea0f6c2b", applicability: { kind: "general", codes: [] } },
   // Current help routers describe navigation and usage, not applicable matter law.
   { id: "legalwork-help", digest: "9f9000adc505722c6b87e0d140f26716f869d681d54c153239c5254f7c186760", applicability: { kind: "general", codes: [] } },
-  { id: "legalwork-help", digest: "8e9702ca259e4db4245c60d318200a901638b02ce21bb2eb1f4562a631ab7e97", applicability: { kind: "general", codes: [] } },
-  { id: "lexorder-help", digest: "8b5cf44a70a0afc89546e79f9342cb73d52dc9112d2654dcae269e71d98bca86", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-help", digest: "e9b07f666cf095a8fa7da34ae648128a56402b32a954059ea154d8a5cad3e7f9", applicability: { kind: "general", codes: [] } },
+  { id: "lexorder-help", digest: "7e398487a25e1c337ce7ad219e8d23e515277f21a4d00268b699a68a5b6f7813", applicability: { kind: "general", codes: [] } },
 ];
 const byDigest = new Map(bundledDeclarations.map(entry => [entry.digest, entry]));
 export function bundledContentDeclaration(digest: string | undefined) {

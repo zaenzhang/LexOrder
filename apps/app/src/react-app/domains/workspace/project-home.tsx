@@ -28,6 +28,7 @@ import { ProjectNoteDialog } from "./project-note-dialog";
 import { ProjectTaskDialog } from "./project-task-dialog";
 import { UpcomingDeadlines } from "../calendar/upcoming-deadlines";
 import { PendingDatesPanel } from "@/lexorder/pending-dates/pending-dates-panel";
+import { MatterIntake, useMatterIntake } from "@/lexorder/intake/matter-intake";
 import { ProjectRecordings } from "./project-recordings";
 import { recordingTranscriptTab } from "../recorder/recording-transcript-tabs";
 import { useRequestPanelTab } from "../session/panel/panel-tab-destination";
@@ -103,6 +104,7 @@ export function ProjectHome(props: {
   const favoriteLabel = t(isFavorite ? "sidebar.unpin_project" : "sidebar.pin_project");
   const savedDefaults = useProjectDefaultsStore(defaultProjectFields);
   const queryClient = useQueryClient();
+  const intake = useMatterIntake({ client, workspaceId, projectId: props.projectId, isRemoteWorkspace: props.isRemoteWorkspace, active: props.active });
   const [noteOpen, setNoteOpen] = useState(false);
   const [deletingNote, setDeletingNote] = useState<LegalworkWorkspaceDirectoryEntry | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -156,7 +158,7 @@ export function ProjectHome(props: {
   };
 
   return (
-    <ProjectFilesDropzone projectId={props.projectId} workspaceId={workspaceId} isRemoteWorkspace={props.isRemoteWorkspace}>
+    <ProjectFilesDropzone projectId={props.projectId} workspaceId={workspaceId} isRemoteWorkspace={props.isRemoteWorkspace} onDropFiles={intake.dropFiles}>
     <div className="@container/project-page min-h-0 flex-1 overflow-y-auto" data-testid="project-home">
       <div className="lw-project-page-content lw-project-page-top space-y-6 pb-8">
         <div className="lw-project-home-header overflow-hidden rounded-2xl border border-border/60">
@@ -198,6 +200,7 @@ export function ProjectHome(props: {
         </ContextMenuContent>
         </ContextMenu>
 
+        <div className="px-5 pb-4 @min-[720px]/project-page:px-6"><MatterIntake intake={intake} /></div>
         <PendingDatesPanel client={client} workspaceId={workspaceId} />
 
         {props.isRemoteWorkspace ? null : <ProjectSyncNotice client={client} workspaceId={workspaceId} onOpenFile={props.onOpenFile} />}

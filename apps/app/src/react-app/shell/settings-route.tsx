@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { ModelSourceSection } from "@/lexorder/model-source-section";
+import { TeamPlatformSection } from "@/lexorder/team-platform-section";
 import { BillingSettingsSection } from "@/lexorder/billing/settings-section";
 import { DestinationsSection } from "@/lexorder/destinations-section";
 import { EngineStatusSection } from "@/lexorder/engine-status";
@@ -2042,7 +2043,17 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
           />
         );
       case "account":
-        if (!lexorderFlags.subscription) return null;
+        if (!lexorderFlags.subscription) return (
+          <TeamPlatformSection
+            client={legalworkClient}
+            connected={eigenweltConnected}
+            account={eigenweltAccount?.account ?? null}
+            onStartSignIn={providerAuthStore.startEigenweltSignIn}
+            onWaitSignIn={providerAuthStore.completeEigenweltSignIn}
+            onDisconnect={disconnectEigenwelt}
+            disconnecting={disconnectingProviderId === EIGENWELT_PROVIDER_ID}
+          />
+        );
         return (
           <>
           <EigenweltAccountView

@@ -1497,6 +1497,7 @@ export function registerFileRoutes(options: RegisterFileRoutesOptions): void {
         path: relativePath,
         revision,
       });
+      if (!before) queueAutomaticChronology(workspace, [relativePath]);
 
       await recordAudit(workspace.path, {
         id: shortId(),
