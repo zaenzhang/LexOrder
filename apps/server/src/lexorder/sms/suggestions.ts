@@ -14,7 +14,10 @@ import { projectLexorderPath, readJson, writeJson } from "../json-store.js";
 import { listServiceRecords, upsertServiceRecord } from "../service-records/store.js";
 import { lexorderSettingsPath } from "../settings-path.js";
 import { createCourtSmsMatterMatcher, type SmsMatterMatch } from "./match.js";
+import { normalizeSmsCourt } from "../court-directory.js";
 import { parseCourtSms, parseSingleCourtSms, type ParsedCourtSms } from "./parser.js";
+
+const parseNormalizedSms = (rawText: string) => normalizeSmsCourt(parseSingleCourtSms(rawText));
 
 const DAY = z.iso.date();
 const DATE_TIME = z.iso.datetime({ offset: true });
@@ -62,7 +65,7 @@ const intakePath = (config: Pick<ServerConfig, "configPath">, account: string) =
 };
 const intakeLock = (config: Pick<ServerConfig, "configPath">) => lexorderSettingsPath(config, "court-sms-intake");
 const messageView = (message: SavedMessage): StoredCourtSms => ({
-  sms: parseSingleCourtSms(message.rawText), receivedAt: message.receivedAt, notes: message.notes,
+  sms: parseNormalizedSms(message.rawText), receivedAt: message.receivedAt, notes: message.notes,
 });
 const candidateView = (candidate: SavedCandidate): SmsCandidate => ({
   ...candidate, state: candidate.version === candidate.registeredVersion ? "registered" : "pending", reviewRequired: false, reviewReason: null,
@@ -337,7 +340,7 @@ function unassignedView(message: SavedMessage, match: (sms: ParsedCourtSms) => S
 export async function ingestCourtSms(config: ServerConfig, workspaces: readonly Case[], input: {
   text: string; workspaceId?: string; account: string; reviewAssignment?: boolean;
 }): Promise<{ messages: SmsMessageView[] }> {
-  const incoming = parseCourtSms(input.text);
+  const incoming = parseCourtSms(input.text).map(normalizeSmsCourt);
   const path = intakePath(config, input.account);
   return withFileWriteLock(intakeLock(config), async () => {
     const intake = await readInbox(path);
@@ -412,7 +415,7 @@ export async function reviewCourtSmsCandidate(config: ServerConfig, workspace: W
     if (!record) throw new ApiError(422, "lexorder_sms_service_record_missing", "请先在本案送达记录中补全并核实送达材料，再重新计算。");
     const message = inbox.messages.find(item => parseSingleCourtSms(item.rawText).sourceId === candidate.sourceId);
     if (!message) throw new ApiError(422, "lexorder_sms_source_missing", "找不到原短信，请核对本案原始材料。");
-    const sms = parseSingleCourtSms(message.rawText);
+    const sms = parseNormalizedSms(message.rawText);
     const oldDate = candidate.date;
     if (candidate.deadlineCandidate) {
       const result = await recalculateDateCandidate(workspace.path, workspace.id, candidate.deadlineCandidate.id, await calendarStore(config), undefined,
@@ -455,7 +458,7 @@ export async function assignCourtSms(
       return { messages: [caseMessageView(inbox, assigned, item)] };
     }
     if (!unassigned) throw new ApiError(404, "lexorder_sms_missing", "找不到待归案的短信，请重新粘贴。");
-    const message = await saveCaseMessage(config, workspace, parseSingleCourtSms(unassigned.rawText), unassigned.receivedAt);
+    const message = await saveCaseMessage(config, workspace, parseNormalizedSms(unassigned.rawText), unassigned.receivedAt);
     intake.messages.splice(intake.messages.indexOf(unassigned), 1);
     await writeJson(path, intake);
     return { messages: [message] };

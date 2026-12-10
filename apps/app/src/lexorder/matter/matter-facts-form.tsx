@@ -12,6 +12,7 @@ import { t } from "@/i18n";
 import { MatterPartyRoleSchema, type MatterFacts, type MatterFactsPatch, type MatterParty } from "@legalwork/types/lexorder-matter";
 import { getMatterFacts, putMatterFacts } from "../legal-context-client";
 import { MatterProcedureFields } from "../arbitration/procedure-fields";
+import { courtForCaseNumber, courtSuggestions, type CourtOption } from "./court-lookup";
 
 type CaseProps = { client: LegalworkServerClient; workspaceId: string };
 type FactField = Exclude<keyof MatterFacts, "version" | "parties" | "ledgerImport">;
@@ -21,7 +22,7 @@ const factFields: FactField[] = ["caseNumber", "court", "cause", "instance", "ju
 
 type CauseOption = { id: string; name: string; children: CauseOption[] };
 type DraftingLookups = {
-  courts: { courts: { id: string; name: string; regionCode: string | null }[] };
+  courts: { courts: CourtOption[] };
   causes: { causes: CauseOption[] };
   regions: { regions: { code: string; name: string }[] };
 };
@@ -98,8 +99,18 @@ function MatterFactsEditor({ initial, client, workspaceId, close, active }: Case
     }).catch(() => {});
     return () => controller.abort();
   }, [client, workspaceId]);
-  const courts = (lookups?.courts.courts ?? []).filter(court =>
-    !region || court.regionCode === null || court.regionCode.startsWith(region.slice(0, 2)));
+  const allCourts = lookups?.courts.courts ?? [];
+  const courts = courtSuggestions(allCourts, values.court, region);
+  const provinceOf = (court: CourtOption) => court.regionCode ? court.regionCode.slice(0, 2) + "0000" : "";
+  const provinceName = (court: CourtOption) => lookups?.regions.regions.find(item => item.code === provinceOf(court))?.name;
+  const chooseCourt = (court: CourtOption) => {
+    setValues(current => ({ ...current, court: court.name }));
+    if (provinceName(court)) setRegion(provinceOf(court));
+  };
+  const caseCourt = courtForCaseNumber(values.caseNumber, allCourts);
+  const knownCourt = allCourts.find(court => court.name === values.court.trim());
+  const knownLevel = knownCourt?.level && ["supreme", "high", "intermediate", "basic", "specialized"].includes(knownCourt.level)
+    ? t("lexorder.facts.court_level." + knownCourt.level) : "";
   const causes = causeOptions(lookups?.causes.causes ?? []);
 
   const [rows, setRows] = useState<PartyRow[]>(() => initial.parties.map((party, key) => ({ key, party })));
@@ -156,7 +167,22 @@ function MatterFactsEditor({ initial, client, workspaceId, close, active }: Case
         + ((field === "caseNumber" || field === "court") && values.procedureType?.endsWith("-arbitration") ? "_arbitration" : ""))}
         <Input type={field === "receivedDate" ? "date" : "text"} value={values[field] ?? ""} maxLength={500} disabled={submit.isPending}
           list={lookups && (field === "court" || field === "cause") ? lookupId + "-" + field : undefined}
-          onChange={event => setValues(current => ({ ...current, [field]: event.target.value }))} />
+          onChange={event => {
+            const value = event.target.value;
+            const matched = field === "caseNumber" ? courtForCaseNumber(value, allCourts) : undefined;
+            const picked = field === "court" ? allCourts.find(court => court.name === value) : undefined;
+            if (picked && provinceName(picked)) setRegion(provinceOf(picked));
+            if (matched && !values.court.trim() && provinceName(matched)) setRegion(provinceOf(matched));
+            setValues(current => ({ ...current, [field]: value, ...(matched && !current.court.trim() ? { court: matched.name } : {}) }));
+          }} />
+        {field === "court" && caseCourt && knownCourt?.id !== caseCourt.id && values.court.trim() !== "" && <span className="flex items-center gap-2 text-xs text-muted-foreground">
+          {t("lexorder.facts.court_hint", { court: caseCourt.name })}
+          <Button type="button" size="xs" variant="outline" onClick={() => chooseCourt(caseCourt)}>{t("lexorder.facts.court_hint_use")}</Button>
+        </span>}
+        {field === "court" && knownCourt && <span className="text-xs text-muted-foreground">
+          {[knownLevel, provinceName(knownCourt)].filter(Boolean).join(" · ")}
+          {knownCourt.status === "unverified-2015" && (knownLevel || provinceName(knownCourt) ? "；" : "") + t("lexorder.facts.court_unverified")}
+        </span>}
       </Label>)}
       <datalist id={lookupId + "-court"}>
         {courts.map(item => <option key={item.id} value={item.name} />)}
