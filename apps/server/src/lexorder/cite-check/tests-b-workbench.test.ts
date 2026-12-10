@@ -199,6 +199,9 @@ test("Tauri source investigation fixes real text, retains revisions and rejects 
   const source = await getWorkbenchSource(workspace, sessionId, reportId, sourceId), block = source.document.blocks[0];
   const read = await readTauriCitation(workspace, sessionId, reportId, { citation: id });
   if (!("entry" in read) || !read.entry) throw new Error("Missing citation");
+  const listed = await readTauriCitation(workspace, sessionId, reportId, {});
+  if (!("items" in listed) || !listed.items) throw new Error("Missing citation list");
+  expect(listed.items[0]).toMatchObject({ checked: { verification: { lawStatus: "found", articleStatus: "found" } }, original });
   const entry = { ...read.entry, quotedText: quote, claimedPin: "第一条", lookup: { state: "FIXED", identity: { kind: "STATUTE", publisher: "合成机构", jurisdiction: "合成测试", url: "https://example.test/synthetic", basis: "已逐字对照本测试实际固定原件及其身份；只用于合成流程验收。" }, range: { documentId: sourceId, parseRunId: source.document.id, anchorId: block.id, start: 0, end: block.text.length } },
     pin: { state: "MATCH", observed: "第一条", note: "已对照固定法源第一段条号。" }, support: { state: "SUPPORTED", note: "合成依据逐字支持此合成待核主张，仅为人工测试判断。" }, decision: { state: "KEEP", note: "=人工保留理由 <&>" } };
   const input = { id, requestId: randomUUID(), expectedRevision: read.revision, entry };
