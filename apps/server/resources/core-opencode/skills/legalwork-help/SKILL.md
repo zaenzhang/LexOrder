@@ -62,7 +62,7 @@ For an ordinary how-to question, read the matching page with `legalwork_skill_re
 | Project Files > Import materials, chat screenshots, raw email attachments or connected-app message imports | [files-documents.md](references/files-documents.md) |
 | Sync one saved calendar item, configure an enterprise app and return to the same item, or recover an uncertain sync | [integrations.md](references/integrations.md) |
 | Project > Fees and invoices, billing tabs, currencies or returning to the filtered cross-matter finance ledger | [lexorder-mainland.md](references/lexorder-mainland.md) |
-| Mainland evidence catalog (证据目录), saved page maps, Word/Excel/PDF exports, claims and evidence (主张与证据), chronology (大事记), or local Word/WPS PDF conversion | [evidence-catalog.md](references/evidence-catalog.md) |
+| Mainland evidence catalog (证据目录), saved page maps, Word/Excel/PDF exports, claims and evidence (主张与证据), chronology (大事记), events read automatically from new material or materials not read automatically, or local Word/WPS PDF conversion | [evidence-catalog.md](references/evidence-catalog.md) |
 | Cloud drives, network storage, or moving and copying connected files | [connected-storage.md](references/connected-storage.md) |
 | Official legal research MCP setup, PKULaw, Wolters Kluwer China, YuanDian, remaining website logins, Lexis, Westlaw, CourtListener or learned website experience | [integrations.md](references/integrations.md) |
 | Integration categories, installed connections, connector detail pages, multiple named connections, browser or Computer Use | [integrations.md](references/integrations.md) |

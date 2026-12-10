@@ -16,7 +16,7 @@ import { useWorkbenchLanguage } from "@/lexorder/tauri-workbench/workbench-langu
 import type { LegalworkWorkspaceDirectoryEntry } from "@/app/lib/legalwork-server";
 import {
   chronologyDateLabel, chronologyDetails, chronologyTerms,
-  type ChronologyCreateInput, type ChronologyExportReceipt, type ChronologyReviewInput, type ChronologyStructureInput, type ChronologyView,
+  type ChronologyAutomatic, type ChronologyCreateInput, type ChronologyExportReceipt, type ChronologyReviewInput, type ChronologyStructureInput, type ChronologyView,
 } from "@legalwork/types/lexorder-chronology";
 import { ChronologyTimeline } from "./fact-chronology-timeline";
 import { eventTypeName, toFactEvent, type FactEvent, type FactSort, type FactSortColumn } from "./fact-chronology-data";
@@ -26,7 +26,7 @@ import { countFactTypes, emptyFactFilters, filterFactEvents, toggleFactFilter } 
 import { FactDetail } from "./chronology-fact";
 import { dirtyDraft, eventDraft, type EventDraft } from "../event-fields";
 import { ManualEvent, StructureActions } from "../structure-actions";
-import { cc, chronologyLocale, chronologyTime } from "../copy";
+import { cc, chronologyLocale, chronologyTime, type ChronologyCopyKey } from "../copy";
 import { ChronologyFilePicker } from "../chronology-file-picker";
 import { chronologySourceDisplay, chronologySourceEntry } from "../source-entry";
 import type { ChronologyScope } from "../chronology-client";
@@ -35,6 +35,7 @@ import "./fact-chronology.css";
 const factColumns: Array<{ column: FactSortColumn | null; label: "date" | "event" | "source" | "review" }> = [
   { column: "date", label: "date" }, { column: "title", label: "event" }, { column: null, label: "source" }, { column: "status", label: "review" },
 ];
+const skipCopy = { needs_ocr: "skipNeedsOcr", excluded: "skipExcluded", too_large: "skipTooLarge", cap: "skipCap", unreadable: "skipUnreadable", busy: "skipBusy" } satisfies Record<ChronologyAutomatic["skipped"][number]["reason"], ChronologyCopyKey>;
 export function TauriChronology({ scope, view, active, busy, extracting, notice, error, ocrLabel, eventScope, title, initialLanding, initialEventId,
   onRefresh, onExtract, onStop, onReview, onCreate, onStructure, onExport, onOpenExport, onOpenFile,
 }: {
@@ -71,6 +72,8 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
   const confirmed = events.filter(event => event.review.status === "confirmed").length;
   const unsavedCount = Object.values(drafts).filter(dirtyDraft).length;
   const latest = view.exports.at(-1);
+  const automatic = view.automatic ?? { extracted: [], skipped: [] }, autoPaths = new Set(automatic.extracted.map(item => item.path));
+  const autoPending = record.events.filter(event => event.decision === "pending" && autoPaths.has(event.source.path)).length;
   const showFact = (id: string, trigger?: HTMLElement) => {
     if (trigger) opener.current = trigger;
     setFactId(id);
@@ -93,7 +96,7 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
         {reviewQueue.length > 0 && <GalleryButton variant="primary" onClick={() => setTab("review")}>{t(`${reviewQueue.length} to review`, `${reviewQueue.length} 条待复核`, `${reviewQueue.length} zu prüfen`)}</GalleryButton>}
         <GalleryButton disabled={busy} onClick={() => setDialog("extract")}><PlusIcon />{t("Add documents", "添加材料", "Material hinzufügen")}</GalleryButton>
         <GalleryButton disabled={busy} onClick={() => setDialog("create")}>{t("Record event", "记录事件", "Ereignis erfassen")}</GalleryButton>
-        <GalleryButton disabled={busy || !events.length} onClick={() => void onExport("active", "csv", includeOriginals)}>{cc("exportCsv")}</GalleryButton>
+        <GalleryButton disabled={busy || !events.length} onClick={() => void onExport("included", "csv", includeOriginals)}>{cc("exportCsv")}</GalleryButton>
         <GalleryButton disabled={busy || !events.length} onClick={() => void onExport("included", "docx", includeOriginals)}>{cc("exportWord")}</GalleryButton>
         {latest && <Button id={outputId} disabled={busy} onClick={() => void onOpenExport(latest, outputId)}>{latest.format === "csv" ? cc("openCsv") : cc("openWord")}</Button>}
       </>} />
@@ -101,6 +104,12 @@ export function TauriChronology({ scope, view, active, busy, extracting, notice,
       {error && <p role="alert" className="text-destructive">{cc("error")}: {error}</p>}
       {notice && <p role="status" className="text-muted-foreground">{notice}</p>}
       {unsavedCount > 0 && <p role="status" className="text-xs text-muted-foreground">{cc("unsaved", { n: unsavedCount })}</p>}
+      {autoPending > 0 && <p className="text-muted-foreground">{cc("autoSummary", { files: automatic.extracted.length, n: autoPending })}</p>}
+      {!!automatic.skipped.length && <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{cc("autoSkipped")} · {automatic.skipped.length}</summary>
+        <ul className="grid gap-1 pt-1">{automatic.skipped.map(item => <li key={item.path} className="flex flex-wrap items-center gap-2">
+          <span className="break-all">{item.path}</span><span>{cc(skipCopy[item.reason])}</span>
+          {item.reason === "needs_ocr" && <Button size="xs" variant="outline" disabled={busy} onClick={() => void onExtract([item.path]).catch(() => {})}>{cc("autoOcr")}</Button>}
+        </li>)}</ul></details>}
     </div>
     <Tabs value={tab} onValueChange={setTab}>
       <TabsList aria-label={t("Chronology workspace", "事实时间线工作区", "Chronologie-Arbeitsbereich")}>
