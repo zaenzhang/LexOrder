@@ -79,7 +79,7 @@ export function CiteGooseBatch({ matterId, manuscript, rows, onClose, onOpen, on
   function clearScope() { setScope(undefined); setOutcome(undefined); setHistory(undefined); setError(""); batch.current = undefined }
   return <Dialog open={active} onOpenChange={open => { if (active && !open) void leave?.request(onClose) }}>
     <UnderstudyDialogContent keepMounted finalFocus={active ? undefined : false} className="grid max-h-[88dvh] gap-3 overflow-y-auto sm:max-w-2xl">
-      <DialogTitle>{ct("Goose 核引")}</DialogTitle>
+      <DialogTitle>{ct("助手核引")}</DialogTitle>
       <DialogDescription>{manuscript.name} · V{manuscript.version}{" " + ct("· 已选") + " "}{selection.size} / {rows.length}{" " + ct("处引用")}</DialogDescription>
       <details className="cite-record-disclosure"><summary>{ct("选择核查范围")}</summary><fieldset disabled={busy} className="grid max-h-52 gap-1 overflow-y-auto border p-2">
         <label><input type="checkbox" checked={rows.length > 0 && selection.size === rows.length} onChange={event => {
@@ -90,30 +90,30 @@ export function CiteGooseBatch({ matterId, manuscript, rows, onClose, onOpen, on
           setSelection(next); clearScope()
         }} /> {i + 1}. {row.authority}</label>)}</fieldset></details>
       {selection.size > maxBatchItems && <p role="status">{ct("本批最多可选") + " "}{maxBatchItems}{" " + ct("处。当前选中") + " "}{selection.size}{" " + ct("处，请取消至少") + " "}{selection.size - maxBatchItems}{" " + ct("处，余项可在下一批核查。")}</p>}
-      <div className="flex flex-wrap gap-2"><GalleryButton disabled={!selection.size || selection.size > maxBatchItems || busy} onClick={() => void preview()}>{ct("预览 Goose 核查范围")}</GalleryButton>
+      <div className="flex flex-wrap gap-2"><GalleryButton disabled={!selection.size || selection.size > maxBatchItems || busy} onClick={() => void preview()}>{ct("预览助手核查范围")}</GalleryButton>
         <GalleryButton disabled={!selection.size || busy} onClick={async () => { setBusy(true); try { await readHistory() } finally { setBusy(false) } }}>{ct("读取逐条回执")}</GalleryButton></div>
-      {scope && <section className="grid gap-2" aria-label={ct("Goose 核查预览")}>
+      {scope && <section className="grid gap-2" aria-label={ct("助手核查预览")}>
         <p>{ct("可发送") + " "}{scope.items.length}{" " + ct("处，跳过") + " "}{scope.skipped.length}{" " + ct("处。")}</p>
         {scope.items.length > 0 && <details className="cite-record-disclosure"><summary>{ct("核对文书、主张与法源原文")}</summary>
           <ol className="grid max-h-72 gap-2 overflow-auto">{scope.items.map(item => <li key={item.id} className="grid gap-1 rounded-md border p-2 text-sm">
             <b>{label(item.id)}</b><p>{ct("待核主张")}{item.claim}</p><blockquote>{ct("文书原文")}{item.manuscript}</blockquote><blockquote>{ct("法源原文")}{item.source}</blockquote></li>)}</ol></details>}
         {scope.skipped.map(item => <p key={item.id} className="text-sm">{label(item.id)} · {item.reason}</p>)}
         {scope.provider && scope.model ? <p className="text-sm">Goose · {scope.provider} / {scope.model}</p>
-          : <p role="status">{ct("请在 Goose 的模型设置中选择供方与模型。")}</p>}
+          : <p role="status">{ct("请在助手的模型设置中选择供方与模型。")}</p>}
         {!outcome && <GalleryButton variant="primary" className="justify-self-start" disabled={!scope.items.length || !scope.provider || !scope.model || busy}
-          onClick={() => void send()}>{busy ? ct("正在处理…") : "确认使用 Goose 核查 " + scope.items.length + " 处"}</GalleryButton>}
+          onClick={() => void send()}>{busy ? ct("正在处理…") : "确认使用助手核查 " + scope.items.length + " 处"}</GalleryButton>}
       </section>}
       {outcome && <section role="status"><p>{ct("完成") + " "}{outcome.ready}{" " + ct("· 失败") + " "}{outcome.failed}{" " + ct("· 结果未确认") + " "}{outcome.uncertain}{" " + ct("· 跳过") + " "}{outcome.skipped.length}</p>
         {outcome.skipped.map(item => <p className="text-sm" key={item.id}>{label(item.id)} · {item.reason}</p>)}
-        {outcome.sessionId && <p className="break-all text-xs text-muted-foreground">{ct("Goose 会话") + " "}{outcome.sessionId}</p>}</section>}
+        {outcome.sessionId && <p className="break-all text-xs text-muted-foreground">{ct("助手会话") + " "}{outcome.sessionId}</p>}</section>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      {history && <section className="grid gap-2" aria-label={ct("逐条 Goose 回执")}>
+      {history && <section className="grid gap-2" aria-label={ct("逐条助手回执")}>
         <h3 className="font-medium">{ct("逐条回执")}</h3>
         {history.map(({ row, runs, issue }) => <article key={row.id} className="grid gap-1 border-b pb-2 text-sm">
           {onOpen ? <button className="cite-external-link justify-self-start" disabled={busy} onClick={() => { onClose(); onOpen(row.id) }}>{row.authority} · V{row.revision}</button>
             : <b>{row.authority} · V{row.revision}</b>}
           {issue && <p role="alert">{issue}</p>}
-          {!issue && !runs.length && <span className="text-muted-foreground">{ct("此修订暂无 Goose 回执。")}</span>}
+          {!issue && !runs.length && <span className="text-muted-foreground">{ct("此修订暂无助手回执。")}</span>}
           {runs.map(run => <div key={run.id}><UnderstudyStatus>{runStates[run.state] ?? run.state}</UnderstudyStatus>
             {run.receipt?.error && <p>{run.receipt.error}</p>}{run.result && <><p>{ct(citeSupport[run.result.state])} · {run.result.note}</p>
             {run.result.quote && <blockquote>{run.result.quote}</blockquote>}</>}</div>)}
