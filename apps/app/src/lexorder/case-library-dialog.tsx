@@ -10,6 +10,8 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { t } from "@/i18n";
+import type { ResearchNoteDraft } from "./research-notes/research-note-dialog";
+import { SaveResearchNote } from "./research-notes/save-research-note";
 import { StatuteSourceBadge } from "./statute-source-badge";
 
 type Filters = { q: string; category: string; kind: string; court: string; year: string; law: string; article: string };
@@ -112,6 +114,16 @@ function CaseLibrary({ client, initial, onNavigate }: {
   </div>;
 }
 
+/** A case as a case note: where it comes from, what it held and the provisions it applies. The full text stays in the library. */
+function caseResearchNote(item: CaseDocument): ResearchNoteDraft {
+  const statutes = item.relatedStatutes.flatMap(statute => statute.articles.map(article => `- ${statute.law} ${article}`));
+  return { title: item.title, kind: "case-note", body: [
+    [item.kind, item.refNo, item.court, item.caseNo, item.judgeDate].filter(Boolean).join(" · "),
+    ...(item.holding ? [`## ${t("lexorder.cases.holding")}`, item.holding] : []),
+    ...(statutes.length ? [`## ${t("lexorder.cases.related_statutes")}`, statutes.join("\n")] : []),
+  ].join("\n\n") };
+}
+
 function CaseReader({ client, id, onStatuteCases }: { client: LegalworkServerClient; id: string; onStatuteCases: (law: string, article: string) => void }) {
   const query = useQuery({ queryKey: ["lexorder-cases", client.baseUrl, "item", id],
     queryFn: ({ signal }) => client.lexorder<CaseDocument>("/cases/items/" + encodeURIComponent(id), { signal }) });
@@ -122,6 +134,9 @@ function CaseReader({ client, id, onStatuteCases }: { client: LegalworkServerCli
     <header className="space-y-1">
       <h3 className="text-base font-medium">{item.title}</h3>
       <p className="text-xs text-muted-foreground">{[item.kind, item.refNo, item.court, item.caseNo, item.judgeDate].filter(Boolean).join(" · ")}</p>
+      <SaveResearchNote client={client} draft={() => caseResearchNote(item)}>
+        {open => <Button type="button" size="xs" variant="outline" onClick={open}>{t("research_notes.save_action")}</Button>}
+      </SaveResearchNote>
     </header>
     {item.holding && <section className="space-y-1 rounded-md bg-muted/40 p-3">
       <h4 className="text-xs font-medium">{t("lexorder.cases.holding")}</h4><p className="whitespace-pre-wrap">{item.holding}</p>
