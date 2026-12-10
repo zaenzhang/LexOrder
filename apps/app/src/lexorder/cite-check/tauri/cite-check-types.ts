@@ -3,6 +3,7 @@ import type { FixedRange, Material } from "./personal"
 import type { ManuscriptAdvisory } from "./cite-manuscript-index"
 import type { ReadingUnit } from "./cite-manuscript-layout"
 import type { CiteCheckMarkRevision } from "@legalwork/types/lexorder-cite-workbench"
+import type { CiteCheckRow } from "@legalwork/types/lexorder-cite-check"
 
 export const citeLookup = { UNSEARCHED: "尚未查找", NOT_FOUND: "所查范围内未找到", UNAVAILABLE: "尚缺可读原文", FIXED: "来源已固定" } as const
 export const citeQuote = { NOT_QUOTED: "未作直接引述", UNREAD: "缺原文", MATCH: "吻合", DIFFERENT: "所读原文有差异" } as const
@@ -74,6 +75,8 @@ export type CitationSummary = {
   statuteEffectiveFromBasis?: "stated" | "publication";
   /** Resolved law title and article label, for the case library's cited-statute filter. */
   statuteLaw?: string; statuteArticle?: string;
+  /** The automatic check of this citation, and the library text it compared against. */
+  checked?: CiteCheckRow; original?: string;
   sourceKind: CiteIdentity["kind"] | null; sourceUrl: string | null; lookupNote: string | null;
   extraction?: CiteEntry["extraction"]; assignedSource?: CiteEntry["assignedSource"];
   formFindings?: { code: string; label: string }[];
