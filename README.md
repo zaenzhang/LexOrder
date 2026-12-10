@@ -250,6 +250,14 @@ flowchart LR
 
 文书、候选期限和核引结果需要结合原始材料复核。
 
+## 部署或使用有疑问
+
+欢迎加我的微信，或者在 [Issues](https://github.com/zaenzhang/LexOrder/issues) 留言。
+
+<p align="center">
+  <img src="media/readme/wechat-qr.png" width="200" alt="微信二维码">
+</p>
+
 ## 一起完善 LexOrder
 
 欢迎提交缺陷、改进办案工作流、补充文档与法域资料。

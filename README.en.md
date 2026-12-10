@@ -250,6 +250,14 @@ No subscription, no telemetry. Model requests go straight to the providers you c
 
 Check generated documents, deadline candidates and citation results against the source materials.
 
+## Questions about deploying or using it
+
+Add me on WeChat, or open an [issue](https://github.com/zaenzhang/LexOrder/issues).
+
+<p align="center">
+  <img src="media/readme/wechat-qr.png" width="200" alt="WeChat QR code">
+</p>
+
 ## Build LexOrder with us
 
 Contributions to workflows, documentation, jurisdiction resources, and bug fixes are welcome.
