@@ -59,7 +59,7 @@ export async function importMail(workspace: WorkspaceRoots, input: MailImportInp
   const dateNote = mailDateNote(sourceDate);
   const sourceHash = sha256(raw);
   return persistCorrespondenceImport(workspace, { kind: "mail", sourceHash, title: subject.slice(0, 300),
-    derivationVersion: MAIL_DERIVATION_VERSION, previousImportId }, async ({ folder, importId, previousImportId }) => {
+    derivationVersion: MAIL_DERIVATION_VERSION, previousImportId }, async ({ folder, importId, previousImportId, previousFolder }) => {
     const original = importOriginal(folder, 0, { name: parsed.originalName.endsWith(".eml") ? parsed.originalName : `${parsed.originalName}.eml`,
       bytes: raw, mediaType: "message/rfc822", role: "message" });
     const originals = [original.original];
@@ -67,7 +67,7 @@ export async function importMail(workspace: WorkspaceRoots, input: MailImportInp
     const candidates: EvidenceItem[] = [];
     const notes = ["完整原始 EML 按原字节保存；附件摘要对应实际保存副本，是否经过转换请查看逐附件字节状态和解析说明。", "发件人、主题和时间来自邮件头，未作发送身份、收件或真实性认证。",
       `本次解析版本：${MAIL_DERIVATION_VERSION}；解析说明和逐附件字节状态见 ${folder}/解析说明.json。`];
-    if (previousImportId) notes.push(`这是旧导入 ${previousImportId} 的新派生版本。旧材料、律师编辑和证据清单均保留；旧解析器产生的附件不能据此认定为原字节。`);
+    if (previousFolder) notes.push(`这是旧导入 ${previousFolder} 的新派生版本。旧材料、律师编辑和证据清单均保留；旧解析器产生的附件不能据此认定为原字节。`);
     if (dateNote) notes.push(dateNote);
     if (!body.trim()) notes.push("邮件没有可整理的文字正文；请查看原始 EML 和附件。");
     if (!mail.text && mail.html) notes.push("HTML 正文已提取为文字；外部图片、脚本和远程链接没有加载，完整排版保留在原始 EML。");

@@ -1,4 +1,5 @@
 import { EvidenceBundleMapSchema, type EvidenceBundleMap, type EvidenceList } from "../schema.js";
+import { dirname, join } from "node:path";
 import type { MatterFacts } from "@legalwork/types/lexorder-matter";
 import { ApiError } from "../../errors.js";
 import { canonicalFilePath } from "../../file-write-lock.js";
@@ -15,7 +16,8 @@ export const evidenceExportNames = {
 /** Only the catalog bound to this case's persisted batch may opt into catalog row pagination. */
 export async function assertEvidenceCatalogIdentity(workspace: WorkspaceRoots, exportId: string, sourcePath: string): Promise<void> {
   const unavailable = () => new ApiError(409, "lexorder_evidence_catalog_identity", "原证据目录的出件记录不匹配或不可用，请返回原批次核对后重试。");
-  const mapFile = resolveWorkspaceFile(workspace, `证据导出/${exportId}/${evidenceExportNames.map}`);
+  // The page map is saved beside the catalog; it must name this export and this catalog.
+  const mapFile = resolveWorkspaceFile(workspace, join(dirname(sourcePath), evidenceExportNames.map));
   const saved = await readJson(mapFile.path).catch(() => { throw unavailable(); });
   const result = EvidenceBundleMapSchema.safeParse(saved);
   if (!result.success || result.data.exportId !== exportId) throw unavailable();
@@ -48,9 +50,8 @@ export async function readEvidenceBundleMap(workspace: WorkspaceRoots): Promise<
 /** entries are the actual copied PDF pages, never a second estimate of pagination. */
 export function createEvidenceBundleMap(
   workspace: WorkspaceRoots, list: EvidenceList, matter: MatterFacts,
-  bundle: Pick<EvidenceBundleMap, "entries" | "pageCount">, createdAt: string, exportId: string,
+  bundle: Pick<EvidenceBundleMap, "entries" | "pageCount">, createdAt: string, exportId: string, folder: string,
 ): EvidenceBundleMap {
-  const folder = `证据导出/${exportId}`;
   const reference = (name: string) => resolveWorkspaceFile(workspace, `${folder}/${name}`).reference;
   return EvidenceBundleMapSchema.parse({
     version: 1, exportId, createdAt, listRevision: list.revision,

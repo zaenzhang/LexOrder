@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
 import { listWechatImports, readCorrespondenceImport, sha256 } from "../mail/materials.js";
+import { compactLocalDate } from "../local-time.js";
 import { importWechat, reextractWechat } from "./import.js";
 import { OcrService } from "../../ocr/service.js";
 import type { OcrEngine } from "../../ocr/types.js";
@@ -38,6 +39,17 @@ test("pasted and UTF-16 exported messages preserve order, original bytes and sep
   expect(await readCorrespondenceImport(current, result.importId)).toEqual(result);
   expect(await readdir(current.path)).toEqual([".legalwork"]);
   expect(await readdir(current.contentPath)).toEqual(["微信导入"]);
+  expect(result.folder).toBe(`微信导入/合成往来-${compactLocalDate(result.createdAt)}`);
+});
+
+test("folders are named by a cleaned title and local date; another batch with the same name gets a running number", async () => {
+  const current = await workspace();
+  const first = await importWechat(current, { title: " .合成:往来?/记录. ", text: "合成甲 2026-12-07 08:00: 第一份" });
+  const second = await importWechat(current, { title: " .合成:往来?/记录. ", text: "合成甲 2026-12-07 08:00: 第二份" });
+  const blank = await importWechat(current, { title: "???", text: "合成甲 2026-12-07 08:00: 第三份" });
+  const day = compactLocalDate(first.createdAt);
+  expect([first.folder, second.folder, blank.folder]).toEqual([`微信导入/合成 往来 记录-${day}`, `微信导入/合成 往来 记录-${day}-2`, `微信导入/聊天记录-${day}`]);
+  expect(second.records[0]?.source.path).toBe(`微信导入/合成 往来 记录-${day}-2/原件/001-粘贴的聊天记录.txt`);
 });
 
 test("simultaneous duplicate imports publish one batch and preserve later lawyer edits", async () => {
@@ -50,7 +62,7 @@ test("simultaneous duplicate imports publish one batch and preserve later lawyer
   if (!first) throw new Error("Expected at least one synthetic import");
   expect(new Set(results.map(result => result.importId)).size).toBe(1);
   expect(renders).toBe(1);
-  expect(await readdir(join(current.contentPath, "微信导入"))).toEqual([first.importId]);
+  expect(await readdir(join(current.contentPath, "微信导入"))).toEqual([first.folder.slice("微信导入/".length)]);
   const transcript = join(current.contentPath, first.transcriptPath);
   await writeFile(transcript, "合成律师编辑，不应被重新导入覆盖。\n");
   expect((await importWechat(current, input, options)).importId).toBe(first.importId);
@@ -83,7 +95,7 @@ test("a published manifest restores a missing metadata index without rewriting m
   expect(await importWechat(current, input)).toEqual(original);
   expect(await readCorrespondenceImport(current, original.importId)).toEqual(original);
   expect(await readFile(join(current.contentPath, original.transcriptPath), "utf8")).toBe("合成恢复前编辑\n");
-  expect(await readdir(join(current.contentPath, "微信导入"))).toEqual([original.importId]);
+  expect(await readdir(join(current.contentPath, "微信导入"))).toEqual([original.folder.slice("微信导入/".length)]);
 });
 
 test("conflicting existing metadata is rejected without replacing the original batch", async () => {
@@ -96,19 +108,21 @@ test("conflicting existing metadata is rejected without replacing the original b
   await expect(importWechat(current, input)).rejects.toMatchObject({ status: 503, code: "lexorder_correspondence_metadata" });
   expect(await readFile(metadata, "utf8")).toBe("{}\n");
   expect(await readFile(join(current.contentPath, original.manifestPath))).toEqual(manifest);
-  expect(await readdir(join(current.contentPath, "微信导入"))).toEqual([original.importId]);
+  expect(await readdir(join(current.contentPath, "微信导入"))).toEqual([original.folder.slice("微信导入/".length)]);
 });
 
-test("a corrupt published manifest causes a recovery conflict instead of overwriting the directory", async () => {
+test("a corrupt published manifest is left untouched and the import is saved in a new folder", async () => {
   const current = await workspace();
   const input = { title: "合成目录冲突", text: "合成甲 2026-12-07 08:00: 原文" };
   const original = await importWechat(current, input);
   await rm(join(current.path, ".legalwork", "lexorder", "correspondence", `${original.importId}.json`));
   const manifest = join(current.contentPath, original.manifestPath);
   await writeFile(manifest, "synthetic broken manifest");
-  await expect(importWechat(current, input)).rejects.toMatchObject({ status: 409, code: "lexorder_correspondence_recovery" });
+  const again = await importWechat(current, input);
+  expect(again.importId).toBe(original.importId);
+  expect(again.folder).toBe(`${original.folder}-2`);
   expect(await readFile(manifest, "utf8")).toBe("synthetic broken manifest");
-  expect(await readdir(join(current.contentPath, "微信导入"))).toEqual([original.importId]);
+  expect((await readdir(join(current.contentPath, "微信导入"))).sort()).toEqual([original.folder, again.folder].map(folder => folder.slice("微信导入/".length)).sort());
 });
 
 test.each([
@@ -210,5 +224,5 @@ test("OCR retry rejects unavailable services and changed originals without publi
   await writeFile(join(current.contentPath, original.path), Buffer.from("synthetic changed source"));
   await expect(reextractWechat(current, request, { ocr: { extract: async () => { throw new Error("must not run"); } } }))
     .rejects.toMatchObject({ status: 409, code: "lexorder_wechat_original_changed" });
-  expect(await readdir(join(current.contentPath, "微信导入"))).toEqual([previous.importId]);
+  expect(await readdir(join(current.contentPath, "微信导入"))).toEqual([previous.folder.slice("微信导入/".length)]);
 });

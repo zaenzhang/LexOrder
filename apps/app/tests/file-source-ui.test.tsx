@@ -127,7 +127,7 @@ test("the actual catalog style click sends its frozen batch identity, source dig
     throw new Error("Unexpected request: " + request.method + " " + url.pathname);
   });
   cleanups.push(() => fetcher.mockRestore());
-  const exportId = "20261209T052419754Z-8f2d5df6-04ec-45c6-8356-16168a2aa8fc", path = `证据导出/${exportId}/证据目录（草稿）.docx`;
+  const exportId = "20261209T052419754Z-8f2d5df6-04ec-45c6-8356-16168a2aa8fc", path = "证据导出/20261209-第1次/证据目录（草稿）.docx";
   const host = await render(<EvidenceCatalogStyle client={client} workspaceId="synthetic-case" path={path} exportId={exportId} disabled={false} onOpenFile={() => undefined} />);
   const trigger = host.querySelector<HTMLButtonElement>("button"); if (!trigger) throw new Error("Missing catalog style entry");
   await act(async () => { trigger.click(); await settle(); }); await act(async () => { await settle(); });

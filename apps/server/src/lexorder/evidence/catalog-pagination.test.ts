@@ -15,7 +15,7 @@ import { renderEvidenceCatalogXlsx } from "./catalog-xlsx.js";
 
 const namespace = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const exportId = "20261209T052419754Z-8f2d5df6-04ec-45c6-8356-16168a2aa8fc";
-const folder = `证据导出/${exportId}`;
+const folder = "证据导出/20261209-第1次";
 const roots: string[] = [];
 const hash = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
 afterEach(async () => { for (const root of roots.splice(0)) {

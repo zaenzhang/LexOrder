@@ -17,7 +17,7 @@ import { setLocale } from "../src/i18n";
 const cleanups: (() => void | Promise<void>)[] = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); setLocale("en"); });
 const client = createLegalworkServerClient({ baseUrl: "http://synthetic-communication.invalid", token: "synthetic", hostToken: "synthetic-host" });
-const importId = "wechat-" + "a".repeat(64), folder = "微信导入/" + importId;
+const importId = "wechat-" + "a".repeat(64), folder = "微信导入/合成通信批次-20261208";
 const source = { path: folder + "/原件/001-chat.json", sha256: "b".repeat(64), entryIndex: 0 };
 const batch = CorrespondenceImportResultSchema.parse({ version: 1, status: "draft", kind: "wechat", importId, folder, title: "合成通信批次", createdAt: "2026-12-08T09:00:00Z", sourceHash: "a".repeat(64),
   transcriptPath: folder + "/整理稿（草稿）.md", htmlPath: folder + "/整理稿（草稿）.html", transcriptPdfPath: null, imagePdfPath: null, manifestPath: folder + "/导入记录.json",

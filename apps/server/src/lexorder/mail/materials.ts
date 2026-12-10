@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { PDFDocument } from "pdf-lib";
 import type { EvidenceItem, EvidenceList } from "@legalwork/types/lexorder-evidence";
@@ -15,7 +15,7 @@ import {
   type CorrespondenceEvidenceInput, type CorrespondenceImportResult, type CorrespondenceOriginal,
   type CorrespondenceRecord,
 } from "./schema.js";
-import { formatLocalDateTime } from "../local-time.js";
+import { compactLocalDate, formatLocalDateTime } from "../local-time.js";
 import { isCalendarAttachmentMime, mailDateNote, parseMailDate } from "./runtime.js";
 
 export type TranscriptPdfRenderer = (html: string) => Promise<Uint8Array>;
@@ -213,10 +213,44 @@ export async function readCorrespondenceImport(workspace: WorkspaceRoots, import
   };
 }
 
+/** The import saved in this folder, e.g. "微信导入/与张三的聊天-20261210"; the record, not the name, carries its id. */
+export async function readCorrespondenceImportByFolder(workspace: WorkspaceRoots, folder: string): Promise<CorrespondenceImportResult> {
+  let importId: string;
+  try { importId = CorrespondenceImportIdSchema.parse(JSON.parse(await readFile(resolveWorkspaceFile(workspace, `${folder}/导入记录.json`).path, "utf8")).importId); }
+  catch { throw new ApiError(404, "lexorder_correspondence_missing", "找不到本案的这次通信记录导入。"); }
+  const saved = await readCorrespondenceImport(workspace, importId);
+  if (saved.folder !== folder) throw new ApiError(404, "lexorder_correspondence_missing", "找不到本案的这次通信记录导入。");
+  return saved;
+}
+
+/** A readable folder title: no characters Windows forbids, no leading or trailing dots or spaces, at most 40 characters. */
+function importFolderTitle(title: string, fallback: string): string {
+  const cleaned = title.normalize("NFC").replace(/[\u0000-\u001f\u007f<>:"/\\|?*]/g, " ").replace(/\s+/g, " ");
+  return Array.from(cleaned.replace(/^[. ]+/u, "")).slice(0, 40).join("").replace(/[. ]+$/u, "") || fallback;
+}
+
+/** A published batch whose metadata index was not written; found by its manifest, never by its folder name. */
+async function findPublishedImport(workspace: WorkspaceRoots, parentName: string, prefix: string, importId: string) {
+  let names: string[];
+  try { names = await readdir(resolveWorkspaceFile(workspace, parentName).path); }
+  catch (error) { if (isMissingFile(error)) return undefined; throw error; }
+  for (const name of names.filter(entry => entry.startsWith(prefix))) {
+    let saved: unknown;
+    try { saved = JSON.parse(await readFile(resolveWorkspaceFile(workspace, `${parentName}/${name}/导入记录.json`).path, "utf8")); }
+    catch { continue; }
+    const parsed = CorrespondenceImportResultSchema.safeParse(saved);
+    if (parsed.success && parsed.data.importId === importId && parsed.data.folder === `${parentName}/${name}`) return parsed.data;
+  }
+  return undefined;
+}
+
+// Folders chosen in this process, so two imports being prepared at once never pick the same name.
+const takenFolders = new Set<string>();
+
 export async function persistCorrespondenceImport(
   workspace: WorkspaceRoots,
   input: { kind: "mail" | "wechat"; sourceHash: string; title: string; derivationVersion?: string; previousImportId?: string },
-  build: (context: { folder: string; importId: string; createdAt: string; previousImportId: string | null }) => Promise<PreparedImport>,
+  build: (context: { folder: string; importId: string; createdAt: string; previousImportId: string | null; previousFolder: string | null }) => Promise<PreparedImport>,
   options: CorrespondenceImportOptions = {},
 ): Promise<CorrespondenceImportResult> {
   const legacyImportId = `${input.kind}-${input.sourceHash}`;
@@ -232,38 +266,42 @@ export async function persistCorrespondenceImport(
       return saved.data;
     }
     const parentName = input.kind === "mail" ? "邮件导入" : "微信导入";
-    const folder = `${parentName}/${importId}`;
-    const target = resolveWorkspaceFile(workspace, folder).path;
-    const manifestPath = `${folder}/导入记录.json`;
+    const prefix = `${importFolderTitle(input.title, input.kind === "mail" ? "邮件" : "聊天记录")}-`;
     // Recover a fully published batch if only its metadata index write was interrupted.
-    try {
-      const recovered = CorrespondenceImportResultSchema.parse(JSON.parse(await readFile(resolveWorkspaceFile(workspace, manifestPath).path, "utf8")));
-      if (recovered.importId !== importId || recovered.sourceHash !== input.sourceHash) throw new Error("different_import");
+    const recovered = await findPublishedImport(workspace, parentName, prefix, importId);
+    if (recovered) {
       await writeJson(metadata, recovered);
       return recovered;
-    } catch (error) {
-      if (!isMissingFile(error)) throw new ApiError(409, "lexorder_correspondence_recovery", "同名导入目录已存在但记录不能恢复。请保留该目录并检查导入记录后重试。");
     }
     let previousImportId: string | null = null;
+    let previousFolder: string | null = null;
     if (input.derivationVersion) {
       const previousId = CorrespondenceImportIdSchema.parse(input.previousImportId ?? legacyImportId);
       if (previousId !== importId) {
-        let prior = await readJson(await metadataPath(workspace, previousId));
-        if (prior === undefined) {
-          try { prior = JSON.parse(await readFile(resolveWorkspaceFile(workspace, `${parentName}/${previousId}/导入记录.json`).path, "utf8")); }
-          catch (error) { if (!isMissingFile(error)) throw new ApiError(409, "lexorder_mail_previous_import", "旧导入记录无法核对，请检查来源清单；旧材料保持不变。"); }
-        }
+        const prior = await readJson(await metadataPath(workspace, previousId)) ?? await findPublishedImport(workspace, parentName, prefix, previousId);
         if (prior !== undefined) {
           const previous = CorrespondenceImportResultSchema.safeParse(prior);
           if (!previous.success || previous.data.importId !== previousId || previous.data.sourceHash !== input.sourceHash) {
             throw new ApiError(409, "lexorder_mail_previous_import", "旧导入记录与原邮件摘要不符，请检查来源清单；旧材料保持不变。");
           }
           previousImportId = previousId;
+          previousFolder = previous.data.folder;
         }
       }
     }
     const createdAt = new Date().toISOString();
-    const prepared = await build({ folder, importId, createdAt, previousImportId });
+    // "微信导入/与张三的聊天-20261210"; a taken name gets "-2", "-3" and so on.
+    const base = `${parentName}/${prefix}${compactLocalDate(createdAt, options.timeZone)}`;
+    let folder = base;
+    for (let number = 2; ; number++) {
+      const path = resolveWorkspaceFile(workspace, folder).path;
+      if (!await stat(path).then(() => true, () => false) && !takenFolders.has(path)) break;
+      folder = `${base}-${number}`;
+    }
+    const target = resolveWorkspaceFile(workspace, folder).path;
+    takenFolders.add(target);
+    const manifestPath = `${folder}/导入记录.json`;
+    const prepared = await build({ folder, importId, createdAt, previousImportId, previousFolder });
     if (prepared.originals.reduce((sum, file) => sum + file.byteLength, 0) > CORRESPONDENCE_MAX_TOTAL_BYTES) {
       throw new ApiError(413, "lexorder_correspondence_total", "本次原文件与附件合计超过 48 MiB，请分批导入。");
     }
