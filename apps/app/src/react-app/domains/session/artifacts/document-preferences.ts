@@ -14,7 +14,7 @@ function storedAutosave(fallback: Record<string, boolean>) {
 
 export type DocumentSplitOrientation = "horizontal" | "vertical";
 
-/** Per-file overrides shared by tabs on this device. Text defaults on, DOCX off. */
+/** Per-file overrides shared by tabs on this device. Autosave is off until chosen, so opening a case material never rewrites the original. */
 export const useDocumentPreferences = create<{
   autosave: Record<string, boolean>;
   splitSize: number;
