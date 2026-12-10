@@ -172,5 +172,11 @@
   "团队平台": "Team platform",
   "律所自建开源团队后端，管理账号与成员，同步项目、任务和日历，无需订阅。": "Self-host an open team backend for your firm: accounts, members, and synced projects, tasks and calendars. No subscription.",
   "开源组成": "Open-source parts",
-  "桌面应用、法律数据和团队平台三个仓库，各自的作用与连接方式。": "The desktop app, law data and team platform repositories, and how they connect."
+  "桌面应用、法律数据和团队平台三个仓库，各自的作用与连接方式。": "The desktop app, law data and team platform repositories, and how they connect.",
+  "外部助手": "External assistants",
+  "让本机的 WorkBuddy、DeepSeek Harness 等助手通过 MCP 使用律迹的办案工具，可限定只读和案件范围。": "Let WorkBuddy, DeepSeek Harness and other assistants on your computer use LexOrder's case tools over MCP, read-only or limited to selected cases if you prefer.",
+  "下载安装": "Download",
+  "Windows 10/11 和 Apple 芯片 Mac 的安装包，在 GitHub Releases 获取最新版本。": "Installers for Windows 10/11 and Apple silicon Macs. Get the latest version from GitHub Releases.",
+  "近期更新": "What's new",
+  "按版本查看新功能和界面变化，每条都链接到对应的使用说明。": "New features and interface changes by version, each linked to its instructions."
 }
