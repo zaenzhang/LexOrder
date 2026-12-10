@@ -14,7 +14,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-173C47?style=flat-square&labelColor=263238" alt="MIT License"></a>
   <a href="https://github.com/zaenzhang/LexOrder/actions/workflows/docs-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/zaenzhang/LexOrder/docs-pages.yml?branch=main&style=flat-square&label=docs&labelColor=263238" alt="Documentation deployment status"></a>
-  <a href="#get-started"><img src="https://img.shields.io/badge/status-developer_preview-BA894A?style=flat-square&labelColor=263238" alt="Developer preview"></a>
+  <a href="#install-in-three-steps"><img src="https://img.shields.io/badge/status-developer_preview-BA894A?style=flat-square&labelColor=263238" alt="Developer preview"></a>
   <a href="docs/user-guide/skills-workflows.md"><img src="https://img.shields.io/badge/extend-skills_%2B_MCP-497E78?style=flat-square&labelColor=263238" alt="Skills and MCP extensions"></a>
 </p>
 
@@ -25,187 +25,230 @@
 <p align="center">
   <a href="docs/user-guide/index.md"><strong>User guide</strong></a> ·
   <a href="docs/user-guide/getting-started.md">Quick start</a> ·
-  <a href="#develop-locally">Run from source</a> ·
+  <a href="https://github.com/zaenzhang/LexOrder/releases/latest">Download</a> ·
   <a href="https://github.com/zaenzhang/LexOrder/issues">Feedback</a>
 </p>
 
 ---
 
-**LexOrder** brings case files, conversations, evidence, documents, and case administration into one desktop workspace. Use the models and tools you choose, and return to the original materials to check the results.
+**LexOrder** is an open-source desktop workspace for legal work. Keep a matter's files, evidence, documents and deadlines in one project, process them with the models you choose, and check every result against the source. Built on [LegalWork](https://github.com/eigenweltlabs/legalwork) and OpenCode.
 
-Built on [LegalWork](https://github.com/eigenweltlabs/legalwork) and OpenCode, it adds workflows for Chinese legal practice and remains extensible through skills, workflows, plugins, and MCP connectors.
+<!-- demo-gif -->
 
-## Follow the work through a case
+## Install in three steps
 
-<p align="center">
-  <strong>Case files</strong> → <strong>Evidence</strong> → <strong>Review &amp; draft</strong> → <strong>Citation checks</strong> → <strong>Export &amp; retain</strong>
-</p>
+| ① Download | ② Connect a model | ③ Get the law data |
+| :---: | :---: | :---: |
+| Nothing to compile. From [Releases](https://github.com/zaenzhang/LexOrder/releases/latest)<br>Windows: `lexorder-win-x64-<version>.exe`<br>Mac (Apple silicon): `lexorder-mac-arm64-<version>.dmg`<br>Run it, then start LexOrder | Pick a model in the first-run guide<br>or skip it and open the built-in practice matter<br>[Models](docs/user-guide/models-fusion.md) | Install packs from the statute library page in **Settings**<br>32,213 statutes, 7,098 cases<br>[Steps](docs/user-guide/law-data-and-team-platform.md#law-data-packs) |
 
-Start with the step your case needs. The [guided practice matter](https://zaenzhang.github.io/LexOrder/docs/26-trial-practice) walks through actual files, review reports, and registration receipts; its instructions are currently in Chinese.
+<details>
+<summary>The installer is unsigned and the system blocks the first start</summary>
+
+- **Windows**: when "Windows protected your PC" appears, choose **More info → Run anyway**.
+- **macOS**: open the app once and dismiss the warning, then go to **System Settings → Privacy & Security** and choose **Open Anyway** at the bottom. If the button is missing, run `xattr -dr com.apple.quarantine /Applications/Lexorder.app` in Terminal. There is no Intel build yet.
+
+LexOrder is a developer preview. See [distribution and signing status](docs/lexorder/brand-and-distribution.md).
+
+</details>
+
+<details>
+<summary><strong>Let your assistant download and install it (prompt to copy)</strong></summary>
+
+Send this to an assistant that can run commands on your computer, such as Codex, Claude Code, Cursor, WorkBuddy or OpenClaw:
+
+~~~text
+Please install the LexOrder desktop app for me:
+1. Open https://github.com/zaenzhang/LexOrder/releases/latest and pick the installer for my system: lexorder-win-x64-<version>.exe for Windows 10/11 x64, lexorder-mac-arm64-<version>.dmg for an Apple silicon Mac. There is no installer for other systems; tell me if that is my case.
+2. Download it to my Downloads folder, check it against SHA256SUMS.txt from the same page, and tell me the result.
+3. Open the installer, then stop and tell me what to click. The installer is unsigned: on Windows I will choose More info → Run anyway; on a Mac I will choose Open Anyway under System Settings → Privacy & Security.
+Do not bypass any system security prompt for me and do not change system settings.
+~~~
+
+</details>
+
+## Lives inside the assistant you already use
+
+No need to move to a new workspace. WorkBuddy, DeepSeek Harness, AutoClaw, OpenClaw, Claude Code, Codex, Cursor and other assistants call 26 LexOrder case tools over MCP.
+
+```mermaid
+flowchart LR
+  A["WorkBuddy · DeepSeek Harness<br/>AutoClaw · OpenClaw<br/>Claude Code · Codex · Cursor"] -- MCP --> B["LexOrder connector<br/>(ships with the desktop app)"]
+  B -- stays on this computer --> C["The running LexOrder app"]
+  C --> D["Statutes and cases · deadlines and court fees<br/>case files · drafting · handing work over"]
+```
+
+**① Turn it on in LexOrder**: **Settings → External assistants (外部助手)** → switch on **允许本机的其他助手使用律迹** → choose **复制配置** on your assistant's row, then **打开技能文件夹**.
+
+**② Send your assistant the prompt**: open the matching item below, copy it, and replace the bracketed parts with what you just copied.
+
+<details>
+<summary><strong>WorkBuddy</strong></summary>
+
+~~~text
+Please connect LexOrder to yourself. Follow these steps and tell me the result of each:
+1. Below is the configuration I copied for WorkBuddy from LexOrder under Settings → External assistants (外部助手) → 接入. Merge it into mcpServers in ~/.workbuddy/mcp.json (or tell me to paste it under Connectors → Custom connector → Configure MCP). Name it lexorder, do not change any path in it, and leave my other configuration untouched:
+[paste the copied configuration here]
+2. My LexOrder skill folder is at: [paste the path shown by 打开技能文件夹]. Tell me to upload its lexorder folder under Add skill → Upload skill.
+3. Reload, list the tools that lexorder provides, then call lexorder_cases and tell me which cases you see.
+If a call answers "请先打开律迹，并在 设置 → 外部助手 中打开开关", stop and tell me instead of retrying. The configuration holds no password or token, so do not ask me for one.
+~~~
+
+</details>
+
+<details>
+<summary><strong>DeepSeek Harness</strong></summary>
+
+~~~text
+Please connect LexOrder to yourself. Follow these steps and tell me the result of each:
+1. Below is the configuration I copied for DeepSeek Harness from LexOrder under Settings → External assistants (外部助手) → 接入. Merge it into ~/.dsh/cordis.patch.yml; if the file already has an insert list, add this item to it. Name it lexorder, do not change any path in it, and leave my other configuration untouched:
+[paste the copied configuration here]
+2. My LexOrder skill folder is at: [paste the path shown by 打开技能文件夹]. Copy its lexorder folder to ~/.dsh/skills/ and remind me to start a new session.
+3. Reload, list the tools that lexorder provides, then call lexorder_cases and tell me which cases you see.
+If a call answers "请先打开律迹，并在 设置 → 外部助手 中打开开关", stop and tell me instead of retrying. The configuration holds no password or token, so do not ask me for one.
+~~~
+
+</details>
+
+<details>
+<summary><strong>AutoClaw</strong></summary>
+
+~~~text
+Please connect LexOrder to yourself. Follow these steps and tell me the result of each:
+1. Below is the configuration I copied for AutoClaw from LexOrder under Settings → External assistants (外部助手) → 接入. Tell me which part goes into the command, arguments and environment variable fields under Settings → MCP services → Add. Name it lexorder, do not change any path in it, and leave my other configuration untouched:
+[paste the copied configuration here]
+2. My LexOrder skill folder is at: [paste the path shown by 打开技能文件夹]. If you support skills, tell me where to put its lexorder folder.
+3. Reload, list the tools that lexorder provides, then call lexorder_cases and tell me which cases you see.
+If a call answers "请先打开律迹，并在 设置 → 外部助手 中打开开关", stop and tell me instead of retrying. The configuration holds no password or token, so do not ask me for one.
+~~~
+
+</details>
+
+<details>
+<summary><strong>OpenClaw</strong></summary>
+
+~~~text
+Please connect LexOrder to yourself. Follow these steps and tell me the result of each:
+1. Below is the configuration I copied for OpenClaw from LexOrder under Settings → External assistants (外部助手) → 接入. It is an openclaw mcp add command. Run it in the terminal exactly as written. Name it lexorder, do not change any path in it, and leave my other configuration untouched:
+[paste the copied configuration here]
+2. My LexOrder skill folder is at: [paste the path shown by 打开技能文件夹]. Copy its lexorder folder to ~/.openclaw/skills/.
+3. Reload, list the tools that lexorder provides, then call lexorder_cases and tell me which cases you see.
+If a call answers "请先打开律迹，并在 设置 → 外部助手 中打开开关", stop and tell me instead of retrying. The configuration holds no password or token, so do not ask me for one.
+~~~
+
+</details>
+
+<details>
+<summary><strong>Claude Code</strong></summary>
+
+~~~text
+Please connect LexOrder to yourself. Follow these steps and tell me the result of each:
+1. Below is the configuration I copied for Claude Code from LexOrder under Settings → External assistants (外部助手) → 接入. Add it to your user-level MCP configuration. Name it lexorder, do not change any path in it, and leave my other configuration untouched:
+[paste the copied configuration here]
+2. My LexOrder skill folder is at: [paste the path shown by 打开技能文件夹]. Copy its lexorder folder to ~/.claude/skills/.
+3. Reload, list the tools that lexorder provides, then call lexorder_cases and tell me which cases you see.
+If a call answers "请先打开律迹，并在 设置 → 外部助手 中打开开关", stop and tell me instead of retrying. The configuration holds no password or token, so do not ask me for one.
+~~~
+
+</details>
+
+<details>
+<summary><strong>Codex</strong></summary>
+
+~~~text
+Please connect LexOrder to yourself. Follow these steps and tell me the result of each:
+1. Below is the configuration I copied for Codex from LexOrder under Settings → External assistants (外部助手) → 接入. It is an mcpServers entry in JSON. Convert it to your own MCP configuration format and add it, keeping the command, arguments and the LEXORDER_CONNECT_DISCOVERY environment variable unchanged. Name it lexorder, do not change any path in it, and leave my other configuration untouched:
+[paste the copied configuration here]
+2. My LexOrder skill folder is at: [paste the path shown by 打开技能文件夹]. If you support skills, put its lexorder folder in your skills directory; otherwise read its SKILL.md and follow it in this conversation.
+3. Reload, list the tools that lexorder provides, then call lexorder_cases and tell me which cases you see.
+If a call answers "请先打开律迹，并在 设置 → 外部助手 中打开开关", stop and tell me instead of retrying. The configuration holds no password or token, so do not ask me for one.
+~~~
+
+</details>
+
+<details>
+<summary><strong>Cursor</strong></summary>
+
+~~~text
+Please connect LexOrder to yourself. Follow these steps and tell me the result of each:
+1. Below is the configuration I copied for Cursor from LexOrder under Settings → External assistants (外部助手) → 接入. Merge it into mcpServers in your global MCP configuration. Name it lexorder, do not change any path in it, and leave my other configuration untouched:
+[paste the copied configuration here]
+2. My LexOrder skill folder is at: [paste the path shown by 打开技能文件夹]. Read lexorder/SKILL.md in it and add the key points to your rules so you know when to use LexOrder.
+3. Reload, list the tools that lexorder provides, then call lexorder_cases and tell me which cases you see.
+If a call answers "请先打开律迹，并在 设置 → 外部助手 中打开开关", stop and tell me instead of retrying. The configuration holds no password or token, so do not ask me for one.
+~~~
+
+</details>
+
+<details>
+<summary><strong>Other MCP clients (Cline, Trae, Gemini CLI and others)</strong></summary>
+
+~~~text
+Please connect LexOrder to yourself. Follow these steps and tell me the result of each:
+1. Below is the configuration I copied for Other MCP clients (Cline, Trae, Gemini CLI and others) from LexOrder under Settings → External assistants (外部助手) → 接入. Add it to your own MCP server configuration, converting the format if needed and keeping the command, arguments and the LEXORDER_CONNECT_DISCOVERY environment variable unchanged. Name it lexorder, do not change any path in it, and leave my other configuration untouched:
+[paste the copied configuration here]
+2. My LexOrder skill folder is at: [paste the path shown by 打开技能文件夹]. If you support skills or rule files, use the content of lexorder/SKILL.md in it.
+3. Reload, list the tools that lexorder provides, then call lexorder_cases and tell me which cases you see.
+If a call answers "请先打开律迹，并在 设置 → 外部助手 中打开开关", stop and tell me instead of retrying. The configuration holds no password or token, so do not ask me for one.
+~~~
+
+</details>
+
+**③ Use it**:
+
+~~~text
+Use LexOrder to show Article 577 of the Civil Code with its version.
+Use LexOrder to list my cases, then show this case's evidence list and deadline candidates.
+Hand "build the fact timeline for this case" to LexOrder's built-in assistant and tell me the result.
+~~~
+
+Requires a version after 0.1.0-trial.5. See [External assistants](docs/user-guide/external-assistants.md) for access levels, case scope and where data goes.
 
 ## Not tied to one model, tool or workspace
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>Many interfaces</h3>
-      <p>Choose your models: presets for DeepSeek, Alibaba Bailian, Zhipu, Moonshot, Volcano Ark, Baidu Qianfan, Tencent Hunyuan and SiliconFlow; ChatGPT sign-in, Azure and Google Vertex; any OpenAI-compatible endpoint; and local models such as Ollama. Outward, LexOrder offers a server HTTP API and MCP.</p>
-      <a href="docs/user-guide/models-fusion.md">Configure models →</a>
-    </td>
-    <td width="50%" valign="top">
-      <h3>Many kinds of extension</h3>
-      <p>Combine skills, workflows, plugins and MCP connectors. Import ChatGPT and Claude plugins directly, or import from a GitHub repository, a folder or a ZIP, and review the permissions each one asks for first.</p>
-      <a href="docs/user-guide/skills-workflows.md">Skills and workflows →</a> · <a href="docs/user-guide/integrations.md">Integrations →</a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>Many jurisdictions</h3>
-      <p>Each matter records its own forum, governing laws and comparative laws. Mainland China has full deadline rules, citation checks, document templates and law data. Presets also cover Germany, the UK jurisdictions, the EU, France, Japan, Singapore, US federal and several states, Austria and international law, and skills and workflows can be filtered by jurisdiction. Rule coverage differs by jurisdiction; Hong Kong is a placeholder for now.</p>
-      <a href="https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync">Jurisdiction settings (Chinese) →</a>
-    </td>
-    <td width="50%" valign="top">
-      <h3>Lives inside the assistant you already use</h3>
-      <p>You do not have to move to a new workspace. Turn on <strong>Settings → External assistants</strong> and WorkBuddy, DeepSeek Harness, AutoClaw, OpenClaw, Claude Code, Codex, Cursor and other MCP clients can call 26 LexOrder case tools: statute and case lookups, deadlines, case files and drafting. Add-ins bring it into WPS and Word as well.</p>
-      <a href="docs/user-guide/external-assistants.md">External assistants →</a>
-    </td>
-  </tr>
-</table>
+| Many interfaces | Many extensions | Many jurisdictions | Many platforms |
+| :---: | :---: | :---: | :---: |
+| DeepSeek, Bailian, Zhipu, Moonshot, Volcano Ark, Qianfan, Hunyuan, SiliconFlow<br>ChatGPT sign-in, Azure, Google Vertex<br>Any OpenAI-compatible endpoint<br>Local models such as Ollama | Skills · workflows · plugins · MCP connectors<br>Import ChatGPT and Claude plugins<br>Import from GitHub, a folder or a ZIP | Forum, governing laws and comparative laws per matter<br>Full rules and data for mainland China<br>Presets for DE, UK, EU, FR, JP, SG, US, AT and more<br>(coverage differs; Hong Kong is a placeholder) | WorkBuddy, DeepSeek Harness, AutoClaw, OpenClaw<br>Claude Code, Codex, Cursor<br>WPS and Word add-ins<br>Feishu, DingTalk, WeCom |
+| [Models](docs/user-guide/models-fusion.md) | [Skills and workflows](docs/user-guide/skills-workflows.md) · [Integrations](docs/user-guide/integrations.md) | [Jurisdictions (Chinese)](https://zaenzhang.github.io/LexOrder/docs/19-jurisdictions-sync) | [External assistants](docs/user-guide/external-assistants.md) |
 
-## Built around everyday legal work
+## What it does
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>01 · Cases &amp; evidence</h3>
-      <p>Organize files, case details, and jurisdiction in a project. Prepare evidence catalogs, claims-to-evidence links, chronologies, and PDF bundles.</p>
-      <a href="https://zaenzhang.github.io/LexOrder/docs/04-evidence">Explore evidence workflows →</a>
-    </td>
-    <td width="50%" valign="top">
-      <h3>02 · Drafting &amp; review</h3>
-      <p>Draft from templates, extract findings from multiple documents into a sourced review table, and inspect and revise results in the document editor.</p>
-      <a href="docs/user-guide/reviews.md">Explore document review →</a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>03 · Sources &amp; citations</h3>
-      <p>Choose sources for the case's jurisdiction. Check statutes, article numbers, and quotations, with source locations and unresolved items available for review.</p>
-      <a href="https://zaenzhang.github.io/LexOrder/docs/07-cite-check">Explore citation checks →</a>
-    </td>
-    <td width="50%" valign="top">
-      <h3>04 · Deadlines &amp; case administration</h3>
-      <p>Calculate and register deadlines, organize court messages and service records, and continue with the actions you have confirmed.</p>
-      <a href="https://zaenzhang.github.io/LexOrder/docs/03-deadlines">Explore deadline tools →</a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>05 · Your models &amp; data</h3>
-      <p>Choose providers and compatible endpoints. Configure local or remote OCR and transcription services, with their data destinations documented.</p>
-      <a href="docs/user-guide/models-fusion.md">Connect your models →</a>
-    </td>
-    <td width="50%" valign="top">
-      <h3>06 · Composable workflows</h3>
-      <p>Extend the workspace with skills, workflows, plugins, and MCP. Connect Office, storage, email, and collaboration services where supported.</p>
-      <a href="docs/user-guide/skills-workflows.md">Explore skills &amp; workflows →</a>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <strong>Case files</strong> → <strong>Evidence</strong> → <strong>Review &amp; draft</strong> → <strong>Citation checks</strong> → <strong>Deadlines &amp; records</strong>
+</p>
 
-### Focus on the work product
+| | |
+| :---: | :---: |
+| <img src="docs/user-guide-zh/public/images/annotated/case-info-1.png" alt="Case information: the case number fills in the court" width="420"><br>**Case information**: the case number fills in the court · [guide](docs/user-guide/lexorder-mainland.md) | <img src="docs/user-guide-zh/public/images/law-data/c-statute-lookup-577.png" alt="Statute lookup: Article 577 of the Civil Code" width="420"><br>**Statute lookup and citation checks** · [guide](docs/user-guide/statute-library.md) |
+| <img src="docs/user-guide-zh/public/images/annotated/law-data-annotated-1.png" alt="Law data packs in Settings" width="420"><br>**Law data packs**: one click, province by province · [guide](docs/user-guide/law-data-and-team-platform.md#law-data-packs) | <img src="docs/user-guide-zh/public/images/annotated/team-platform-1.png" alt="Team platform sign-in in Settings" width="420"><br>**Team platform**: self-hosted, sign in with its address · [guide](docs/user-guide/law-data-and-team-platform.md#self-hosted-team-platform) |
 
-| What you want to do | What you can inspect and review |
-| --- | --- |
-| Organize case materials | Evidence catalogs, claims-to-evidence links, chronologies, Word / Excel exports, and PDF bundles |
-| Draft or review documents | Template drafts, sourced review tables, and editable documents |
-| Check citations | Verification reports, source locations, statute versions, and unresolved items |
-| Handle deadlines and service | Calculation details, proposed dates, confirmed registrations, and action receipts |
-
-See [feature availability](docs/user-guide/feature-availability.md) for platform and configuration requirements. Mainland China workflows are covered in the [Chinese manual](https://zaenzhang.github.io/LexOrder/docs/). Check generated documents, proposed deadlines, and citation results against the original materials.
-
-## Local first. Your choice of models.
-
-- **Case-centered work.** Keep materials, conversations, and work products together in accessible project folders.
-- **Your providers.** Connect your own model providers, compatible endpoints, or local model services, and choose models for each task.
-- **Flexible deployment.** Run the desktop app and server locally, or connect to a self-hosted server using its URL and token. Firms can self-host a team platform.
-- **Documented data destinations.** Cloud models, remote OCR, cloud transcription, research services, and connectors receive the content required by your configuration. See [data destinations](https://zaenzhang.github.io/LexOrder/docs/10-destinations).
-- **Works with your other assistants.** Turn on **Settings → External assistants** and MCP clients on the same computer (WorkBuddy, DeepSeek Harness, AutoClaw, OpenClaw, Claude Code and others) can use 26 LexOrder case tools, optionally read-only and limited to selected cases. See [External assistants](docs/user-guide/external-assistants.md).
-- **No subscription, no telemetry.** Upstream plans, subscriptions and usage analytics are disabled by default. See [lexorder-flags.ts](packages/types/src/lexorder-flags.ts).
+Also: [evidence catalog and bundles](docs/user-guide/evidence-catalog.md) · [case tools](docs/user-guide/case-tools.md) · [mainland deadlines, drafting, court SMS](docs/user-guide/lexorder-mainland.md) · [tabular review](docs/user-guide/reviews.md). The interface in the screenshots is Chinese; the app also ships in English and other languages.
 
 ## Three repositories
 
-| Repository | What it holds | When you need it |
-| --- | --- | --- |
-| **[LexOrder](https://github.com/zaenzhang/LexOrder)** (this one) | The desktop app and the local server it starts. All case work happens here. | Always |
-| **[lexorder-law-data](https://github.com/zaenzhang/lexorder-law-data)** | Mainland China statutes (32,213), cases (7,098) and 9 reference tables, released as versioned data packs | Install from the statute library page in **Settings**. See [law data packs](docs/user-guide/law-data-and-team-platform.md#law-data-packs) |
-| **[lexorder-platform](https://github.com/zaenzhang/lexorder-platform)** | An open-source, self-hosted team backend: accounts, firms, members and invites, desktop sign-in, and team data sync. Deployed with Docker Compose. | For firms working together. See [self-hosted team platform](docs/user-guide/law-data-and-team-platform.md#self-hosted-team-platform) |
+```mermaid
+flowchart LR
+  subgraph PC["Your computer"]
+    APP["LexOrder desktop<br/>+ local server"] --- FILES["Project folders<br/>installed statute library"]
+  end
+  APP -- the endpoints you configure --> LLM["Model providers<br/>or local models"]
+  APP -- downloads packs --> DATA["lexorder-law-data<br/>statutes · cases · reference tables"]
+  APP -. sign-in and sync, optional .-> TEAM["lexorder-platform<br/>self-hosted team platform"]
+```
 
-~~~text
-LexOrder desktop ── local server ── project folders + installed statute library
-      │                  │
-      │                  └─ downloads packs ─▶ lexorder-law-data (public GitHub Release)
-      └─ sign-in and team sync (optional) ─▶ the firm's own lexorder-platform
+| [LexOrder](https://github.com/zaenzhang/LexOrder) | [lexorder-law-data](https://github.com/zaenzhang/lexorder-law-data) | [lexorder-platform](https://github.com/zaenzhang/lexorder-platform) |
+| :---: | :---: | :---: |
+| Desktop app and local server | Open law data | Open team backend, Docker Compose |
+| Always | One click in Settings | Self-host for a firm |
 
-Other assistants on this computer (optional) ── MCP connector ─▶ the running LexOrder app
-~~~
+No subscription, no telemetry. Model requests go straight to the providers you configure. See [law data and the team platform](docs/user-guide/law-data-and-team-platform.md).
 
-Model requests go straight to the providers you configure; they never pass through the team platform.
+## Where next
 
-## Get started
+| First time | Find a feature | What changed | Contribute |
+| :---: | :---: | :---: | :---: |
+| [Getting started](docs/user-guide/getting-started.md)<br>[Guided practice (Chinese)](https://zaenzhang.github.io/LexOrder/docs/26-trial-practice) | [User guide](docs/user-guide/index.md)<br>[Troubleshooting](docs/user-guide/troubleshooting.md) | [What's new (Chinese)](https://zaenzhang.github.io/LexOrder/docs/31-whats-new)<br>[Releases](https://github.com/zaenzhang/LexOrder/releases) | [Run and build from source](docs/lexorder/build-from-source.en.md)<br>[Contribution guide](CONTRIBUTING.md) |
 
-> [!NOTE]
-> LexOrder is a developer preview. Features depend on the version, platform, and configured services. See [distribution and signing status](docs/lexorder/brand-and-distribution.md) and the [code signing policy](CODE_SIGNING_POLICY.md) for signing details.
-
-**Download:** get `lexorder-win-x64-<version>.exe` (Windows 10/11 x64) from [Releases](https://github.com/zaenzhang/LexOrder/releases/latest) and run it. The installer is not signed yet: when Windows shows "Windows protected your PC", choose **More info → Run anyway**. First start walks you through model, usual region and document editor; you can skip all of them and try the built-in synthetic practice matter. Download statutes and cases under **Settings → Statute library**.
-
-**macOS (Apple silicon):** download `lexorder-mac-arm64-<version>.dmg`, open it and drag Lexorder into Applications. The package has no Apple developer signature, so the first start is blocked: open it once and dismiss the warning, then go to **System Settings → Privacy & Security** and choose **Open Anyway** at the bottom. If that button does not appear, run `xattr -dr com.apple.quarantine /Applications/Lexorder.app` in Terminal and open it again. There is no Intel build yet.
-
-| You want to… | Start here |
-| --- | --- |
-| Use LexOrder for the first time | [Getting started](docs/user-guide/getting-started.md) · [Chinese guided practice](https://zaenzhang.github.io/LexOrder/docs/26-trial-practice) |
-| Find a feature or solve a problem | [User guide](docs/user-guide/index.md) · [Troubleshooting](docs/user-guide/troubleshooting.md) |
-| Connect models or services | [Models](docs/user-guide/models-fusion.md) · [Integrations](docs/user-guide/integrations.md) |
-| Run, build, or contribute | [Local development](#develop-locally) · [Contribution guide](CONTRIBUTING.md) |
-
-## Develop locally
-
-Prepare Node.js (see [.nvmrc](.nvmrc)), pnpm (see [package.json](package.json)), and Bun. The current CI uses Bun 1.4.4. See the [development and packaging guide](docs/lexorder/isolation.md) and [protected execution instructions](docs/security/agent-sandbox.md#build-and-verify) for desktop runtime and platform dependencies.
-
-~~~bash
-git clone https://github.com/zaenzhang/LexOrder.git
-cd LexOrder
-pnpm install
-pnpm dev
-~~~
-
-`pnpm dev` starts the Electron development app. Use `pnpm dev:ui` for the web interface alone.
-
-<details>
-<summary><strong>For developers: repository map and common checks</strong></summary>
-
-| Directory | Responsibility |
-| --- | --- |
-| `apps/app` | Frontend surfaces for cases, conversations, and settings |
-| `apps/desktop` | Electron desktop integrations and packaging |
-| `apps/server` | Server, workflows, document processing, and tool APIs |
-| `packages/types` | Shared types and contracts |
-| `docs/user-guide-zh` / `docs/user-guide` | Chinese and English user guides |
-| `docs-site` | Chinese documentation site build and deployment |
-
-See [docs/lexorder/architecture.md](docs/lexorder/architecture.md) (Chinese) for the architecture and the interfaces between the three repositories.
-
-Run checks appropriate to your change:
-
-~~~bash
-pnpm typecheck
-pnpm docs:generate
-pnpm docs:check
-~~~
-
-Use the relevant package scripts and [AGENTS.md](AGENTS.md) for desktop builds and server tests. For documentation site changes, run `pnpm install --frozen-lockfile` and `pnpm build` inside `docs-site`.
-
-</details>
+Check generated documents, deadline candidates and citation results against the source materials.
 
 ## Build LexOrder with us
 
