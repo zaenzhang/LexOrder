@@ -47,6 +47,7 @@
   <script src="./assets/site/case-demo.en.js?v=deferred-runtime" defer></script>
   <script src="./assets/site/workflow-demo.en.js?v=deferred-runtime" defer></script>
   <script src="./assets/site/language-link.js" defer></script>
+  <script src="./assets/site/live-trial.js" defer></script>
 </head>
 <body>
 <header class="lex-inner-nav lex-home-nav">
@@ -57,6 +58,7 @@
       <div class="lex-nav-drawer">
       <div class="lex-inner-links">
       <a href="#demo">See the process</a>
+      <a href="#live-trial" role="button" data-open-live-trial aria-haspopup="dialog" aria-controls="lex-live-trial">Live trial</a>
       <a href="https://github.com/zaenzhang/LexOrder/blob/main/docs/user-guide/evidence-catalog.md">Organize evidence</a>
       <a href="https://github.com/zaenzhang/LexOrder/blob/main/docs/user-guide/index.md">User guide</a>
       </div>
@@ -384,6 +386,17 @@
     <div><dt>macOS</dt><dd>Installer for Apple silicon; allow it in System Settings on first open</dd></div>
     <div><dt>Linux</dt><dd>See the docs for platform and build requirements</dd></div>
   </dl>
+  <div class="lex-download-actions">
+    <a class="lex-gold-action" href="https://github.com/zaenzhang/LexOrder/releases/latest" target="_blank" rel="noopener">Download the installer ↗</a>
+    <a href="#demo">Try the sample matter ↗</a>
+  </div>
+</dialog>
+<dialog class="lex-download-dialog" id="lex-live-trial" aria-labelledby="lex-live-trial-title" data-lenis-prevent>
+  <form method="dialog">
+    <button type="submit" class="lex-download-close" aria-label="Close the live trial dialog" autofocus>×</button>
+  </form>
+  <h2 id="lex-live-trial-title">Live trial · Coming soon</h2>
+  <p style="margin:0 0 18px;font:400 15px/1.75 var(--lex-sans)">The live trial is on its way. For now, download the installer or explore the sample case file on this page.</p>
   <div class="lex-download-actions">
     <a class="lex-gold-action" href="https://github.com/zaenzhang/LexOrder/releases/latest" target="_blank" rel="noopener">Download the installer ↗</a>
     <a href="#demo">Try the sample matter ↗</a>
