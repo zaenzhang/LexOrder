@@ -92,6 +92,7 @@ import { readTaskSubmission } from "./task-submission";
 import { DueDateChip, PropertyChip, type PropertyChipItem } from "./task-property-chip";
 import { NativeRecordLinks } from "../back-office/native-record-links";
 import { TaskTagInput } from "./task-tag-input";
+import { TaskMailFileButton } from "@/lexorder/mail/task-mail-file-button";
 
 /** The "unassigned" choice needs a non-empty Select value of its own. */
 const UNASSIGNED = "__unassigned__";
@@ -940,6 +941,14 @@ export function TaskDetail(props: TaskDetailProps) {
                         )}
                         {email.channel === "api" ? t("tasks.channel_api") : t("tasks.channel_email")}
                       </span>
+                    ) : null}
+                    {props.client && !inTrash ? (
+                      <TaskMailFileButton
+                        client={props.client}
+                        task={task}
+                        submission={props.submission}
+                        projectName={props.projects?.find((project) => project.id === task.projectId)?.name ?? null}
+                      />
                     ) : null}
                   </div>
                   <div className="flex flex-col gap-3 px-4 py-4">

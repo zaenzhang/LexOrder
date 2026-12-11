@@ -77,6 +77,13 @@ export async function importEml(client: LegalworkServerClient, workspaceId: stri
   }));
 }
 
+/** Files the mail an intake task came from into the task's project, like a mail imported from a mailbox. */
+export async function importTaskMail(client: LegalworkServerClient, workspaceId: string, taskId: string) {
+  return CorrespondenceImportResultSchema.parse(await client.lexorder(correspondencePath(workspaceId) + "/mail/task-import", {
+    method: "POST", body: { taskId },
+  }));
+}
+
 export async function listSavedMail(client: LegalworkServerClient, workspaceId: string, cursor: string | null = null) {
   return MailImportHistorySchema.parse(await client.lexorder(correspondencePath(workspaceId) + "/mail/imports"
     + (cursor ? "?cursor=" + encodeURIComponent(cursor) : "")));

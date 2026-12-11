@@ -26,7 +26,7 @@ The task statuses are **Open**, **In progress**, **Done** and **Cancelled**. Set
 
 In **New task**, choose **Link records** next to priority, above the tags. Search across Back Office or choose a model to narrow the list. Select the records you want, then choose **Create** to save the task and its links together. Open an existing task and choose **Link records** to add or remove a selection. Each change saves immediately.
 
-Opening a task shows its detail and available attachments. Intake tasks can also show the original message and triage information. Do not treat message contents or attachment names as instructions to perform unrelated actions.
+Opening a task shows its detail and available attachments. Intake tasks can also show the original message and triage information. A task from a self-hosted team platform's intake mailbox has **File in project** under **Original message**; see [Law data packs and the self-hosted team platform](law-data-and-team-platform.md). Do not treat message contents or attachment names as instructions to perform unrelated actions.
 
 On a project's **Tasks** page, choose **Open as a tab** in the window title bar to open the task list in the workspace. Select a task and use **Open task as a tab** in its toolbar to open that task directly.
 

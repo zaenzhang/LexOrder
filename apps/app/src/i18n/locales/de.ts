@@ -578,6 +578,11 @@ const de = {
   "lexorder.facts.internalNumber": "Internes Aktenzeichen",
   "lexorder.facts.archiveNumber": "Archivnummer",
   "lexorder.p6.sms.choose_case_first": "Wählen Sie zuerst die zugehörige Akte für diese Nachricht aus.",
+  "lexorder.task_mail.file": "In Projekt ablegen",
+  "lexorder.task_mail.pick_project": "Wählen Sie ein Projekt für diese Aufgabe, um die E-Mail dort abzulegen.",
+  "lexorder.task_mail.done": "E-Mail in {project} abgelegt.",
+  "lexorder.task_mail.done_plain": "E-Mail im Projekt abgelegt.",
+  "lexorder.task_mail.failed": "Die E-Mail wurde nicht abgelegt.",
 
   "timesheets.allocation_upgrade": "Für getrennte Minuten oder individuelle Teilnehmerzeiten muss der Kanzleiserver die Zeitaufteilung unterstützen.",
   "timesheets.columns": "Spalten",
