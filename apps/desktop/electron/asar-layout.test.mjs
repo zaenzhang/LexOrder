@@ -5,6 +5,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { finished } from "node:stream/promises";
 
 const require = createRequire(import.meta.url);
 const { alignAsarData, asarLayout } = require("../scripts/asar-layout.cjs");
@@ -19,7 +20,7 @@ async function archive(root, files) {
     await writeFile(path.join(source, name), content);
   }
   const file = path.join(root, "app.asar");
-  await asar.createPackageWithOptions(source, file, {});
+  await finished(await asar.createPackageWithOptions(source, file, {}));
   return file;
 }
 
@@ -45,7 +46,7 @@ test("aligned ASAR data keeps the header string, the integrity hash and every fi
     assert.equal(headerHash(file), hash, "the integrity hash covers the header string only; it must not change");
     asar.uncache(file);
     for (const [name, content] of Object.entries(files)) {
-      assert.equal(asar.extractFile(file, name).toString("utf8"), content, name);
+      assert.equal(asar.extractFile(file, path.normalize(name)).toString("utf8"), content, name);
     }
     // Idempotent: a second pass leaves the file alone.
     const bytes = await readFile(file);

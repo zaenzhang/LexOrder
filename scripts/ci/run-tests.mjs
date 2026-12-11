@@ -11,6 +11,7 @@ import timing from './timing.cjs';
 import { sandboxTransportTestFile, serverUnitIgnorePatterns } from './sandbox-test-files.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+const testPath = file => file.replaceAll('\\', '/');
 export function testWorkers(value = process.env.LEGALWORK_TEST_WORKERS) {
   const workers = value === undefined ? Math.min(2, availableParallelism()) : Number(value);
   assert.ok(Number.isInteger(workers) && workers >= 1 && workers <= 8, 'Test workers must be an integer from 1 to 8');
@@ -32,26 +33,26 @@ export function testArguments(suite, files = [], workers = suite === 'sandbox' ?
   if (shard) assert.ok(suite === 'server' && ['1/2', '2/2'].includes(shard), 'Unknown portable server shard');
   return ['test', ...(shard ? ['--shard=' + shard] : []), ...(workers > 1 || suite === 'server' ? [`--parallel=${workers}`] : []),
     ...(suite === 'server' && files.length === 0 ? [...serverUnitIgnorePatterns, ...serialServerTestFiles.map(file => `**/${file}`)].map(pattern => `--path-ignore-patterns=${pattern}`) : []),
-    ...(suite === 'app' ? [] : ['--preload', path.join(root, 'apps/server/test-preload.ts')]),
+    ...(suite === 'app' ? [] : ['--preload', testPath(path.join(root, 'apps/server/test-preload.ts'))]),
     ...(['engine', 'sandbox'].includes(suite) ? ['--timeout', '180000'] : []),
-    ...(files.length ? files : suite === 'server' ? ['src/', 'tests/'] : [suite === 'app' ? 'tests/' : 'src/'])];
+    ...(files.length ? files.map(testPath) : suite === 'server' ? ['src/', 'tests/'] : [suite === 'app' ? 'tests/' : 'src/'])];
 }
 
-const isSerialServerTest = file => serialServerTestFiles.some(name => file.replaceAll('\\', '/').endsWith('/' + name));
-const isSerialEngineTest = file => serialEngineTestFiles.some(name => file.replaceAll('\\', '/').endsWith('/' + name));
+const isSerialServerTest = file => serialServerTestFiles.some(name => testPath(file).endsWith('/' + name));
+const isSerialEngineTest = file => serialEngineTestFiles.some(name => testPath(file).endsWith('/' + name));
 
 export function testGroups(suite, files) {
   if (suite === 'engine' && files.some(isSerialEngineTest)) {
     return [files.filter(isSerialEngineTest), files.filter(file => !isSerialEngineTest(file))].filter(group => group.length);
   }
-  if (suite === 'server' && files.length === 0) return [[], serialServerTestFiles.map(file => path.join(root, 'apps/server/src', file))];
+  if (suite === 'server' && files.length === 0) return [[], serialServerTestFiles.map(file => testPath(path.join(root, 'apps/server/src', file)))];
   if (suite === 'server') {
     const serial = files.filter(isSerialServerTest);
     const parallel = files.filter(file => !isSerialServerTest(file));
     return [parallel, serial].filter(group => group.length);
   }
   if (suite !== 'sandbox') return [files];
-  const isTransport = file => file.replaceAll('\\', '/').endsWith('/' + sandboxTransportTestFile);
+  const isTransport = file => testPath(file).endsWith('/' + sandboxTransportTestFile);
   const transport = files.filter(isTransport), remaining = files.filter(file => !isTransport(file));
   // Large IPC buffers do not share a Bun heap/module context with VM fixtures.
   // Both processes remain serial; every selected file still executes once.

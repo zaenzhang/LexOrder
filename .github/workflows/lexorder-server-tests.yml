@@ -66,6 +66,8 @@ jobs:
           sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${reserved:+$reserved,}47000-48999"
       - name: Prepare checksum-pinned Node for worker tests
         run: node apps/desktop/scripts/prepare-node-runtime.mjs
+      - name: Prepare the reviewed engine selection
+        run: pnpm engine:prepare
       - name: Build the server, its practice pack and native plugins
         run: pnpm --filter legalwork-server build
       - name: Check packaged plugins are self-contained

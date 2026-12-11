@@ -1386,6 +1386,7 @@ export function registerFileRoutes(options: RegisterFileRoutesOptions): void {
       path: ctx.url.searchParams.get("path"),
       baseUpdatedAt: ctx.url.searchParams.has("baseUpdatedAt") ? Number(ctx.url.searchParams.get("baseUpdatedAt")) : undefined,
       force: ctx.url.searchParams.get("force") === "true", createOnly: ctx.url.searchParams.get("createOnly") === "true",
+      assistant: ctx.url.searchParams.get("assistant") === "true",
       dataBase64: undefined,
     } : await readJsonBody(ctx.request);
     const requestedPath = String(body.path ?? "");
@@ -1433,7 +1434,7 @@ export function registerFileRoutes(options: RegisterFileRoutesOptions): void {
       const after = await stat(absPath);
       const revision = fileRevision(after);
       recordWorkspaceFileEvent(workspace.id, { type: "write", path: relativePath, revision });
-      if (!before) queueAutomaticChronology(workspace, [relativePath]);
+      if (!before && body.assistant !== true) queueAutomaticChronology(workspace, [relativePath]);
       await recordAudit(workspace.path, {
         id: shortId(),
         workspaceId: workspace.id,

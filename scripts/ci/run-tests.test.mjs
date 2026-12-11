@@ -25,6 +25,17 @@ test('real-engine selection cannot fall back to unit discovery', () => {
   assert.throws(() => testArguments('unknown'));
 });
 
+test('Windows file arguments keep their selection and use portable separators at execution', () => {
+  const permission = 'C:\\fixture root\\apps\\server\\src\\managed-file-permissions.released.test.ts';
+  const other = 'C:\\fixture root\\apps\\server\\src\\connector.integration.test.ts';
+  const groups = testGroups('engine', [other, permission]);
+  assert.deepEqual(groups, [[permission], [other]]);
+  const args = testArguments('engine', groups[0], 1);
+  assert.equal(args.at(-1), 'C:/fixture root/apps/server/src/managed-file-permissions.released.test.ts');
+  assert.ok(!args.some(arg => arg.includes('\\')));
+  assert.ok(testGroups('server', []).flat().every(file => !file.includes('\\')));
+});
+
 
 test('native IPC file isolation preserves every native file once and every process stays serial', () => {
   const files = sandboxRuntimeTestFiles.map(file => '/fixture/src/' + file);

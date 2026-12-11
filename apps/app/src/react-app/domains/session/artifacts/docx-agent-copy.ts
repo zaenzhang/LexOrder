@@ -39,6 +39,6 @@ export async function executeWordCopy(
   const { bufferBase64, ...data } = result.data;
   const buffer = Uint8Array.from(atob(bufferBase64), char => char.charCodeAt(0)).buffer;
   checkDocumentTask(options);
-  const written = await client.writeWorkspaceBinaryFile(workspaceId, { path: args.fileName, data: buffer, createOnly: true });
+  const written = await client.writeWorkspaceBinaryFile(workspaceId, { path: args.fileName, data: buffer, createOnly: true, assistant: true });
   return { success: true, saved: true, data: { ...data, path: written.path, sourceChanged: false } };
 }

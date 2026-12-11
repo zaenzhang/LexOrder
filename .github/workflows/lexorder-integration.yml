@@ -31,6 +31,7 @@ jobs:
             @legalwork/app...
             legalwork-server...
             @legalwork/desktop...
+            @legalwork/actaport-mcp...
       - name: Check documentation and runtime dependency declarations
         run: |
           pnpm docs:generate
@@ -43,6 +44,8 @@ jobs:
           pnpm --filter legalwork-server typecheck
       - name: Prepare the checksum-pinned Node runtime
         run: node apps/desktop/scripts/prepare-node-runtime.mjs
+      - name: Prepare the reviewed engine selection
+        run: pnpm engine:prepare
       - name: Build server and plugins used by app fixtures
         run: pnpm --filter legalwork-server build
       - name: Check desktop types and bridge
@@ -51,6 +54,8 @@ jobs:
           pnpm --filter @legalwork/desktop check:electron
       - name: Run app tests
         run: pnpm --filter @legalwork/app test
+      - name: Test documentation generation and CI selection
+        run: node --test scripts/gen-core-skills.test.mjs scripts/ci/run-tests.test.mjs scripts/ci/test-dependencies.test.mjs scripts/ci/merge-plan.test.mjs scripts/ci/merge-gate.test.mjs
       - name: Run desktop tests
         if: ${{ !cancelled() }}
         run: pnpm --filter @legalwork/desktop test

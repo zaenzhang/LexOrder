@@ -69,7 +69,7 @@ async function setup(first = candidate(), twoCases = false) {
   const facts = MatterFactsSchema.parse({ version: 1, parties: [], caseNumber: "（2026）合成民初1号", court: "合成法院", cause: "合成纠纷", instance: "一审", judge: "", lawyer: "" });
   const readFacts = spyOn(legalApi, "getMatterFacts").mockResolvedValue(facts);
   const saveFacts = spyOn(legalApi, "putMatterFacts").mockResolvedValue(facts);
-  const fetch = spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ courts: { courts: [] }, causes: { causes: [] }, regions: { regions: [] } }));
+  const fetch = spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ courts: { courts: [] }, causes: { causes: [] }, regions: { regions: [{ code: "synthetic-region", name: "合成地区" }] } }));
   const cache = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
   const host = document.createElement("div"), rootHost = document.createElement("div"); document.body.append(rootHost, host);
   const root = createRoot(rootHost);

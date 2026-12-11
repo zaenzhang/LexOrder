@@ -218,6 +218,10 @@ function localeEntries(source, tableExpression) {
   for (const property of value.properties) {
     if (ts.isSpreadAssignment(property)) {
       const expression = property.expression;
+      if (ts.isIdentifier(expression)) {
+        Object.assign(entries, localeEntries(source, expression));
+        continue;
+      }
       if (!ts.isPropertyAccessExpression(expression) || expression.expression.getText() !== "projectTemplateStrings") {
         throw new Error(`${source.fileName}: unsupported locale spread ${expression.getText()}`);
       }

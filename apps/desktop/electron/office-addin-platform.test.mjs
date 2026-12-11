@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { X509Certificate } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -63,22 +64,16 @@ test("certSha1ThumbprintFromPem rejects non-PEM input", () => {
 });
 
 test(
-  "certSha1ThumbprintFromPem matches openssl's SHA-1 fingerprint",
+  "certSha1ThumbprintFromPem matches the certificate's SHA-1 fingerprint",
   { skip: !officeAddinCertToolAvailable() },
   async () => {
-    const { spawnSync } = await import("node:child_process");
     const { readFileSync } = await import("node:fs");
     const dir = mkdtempSync(join(tmpdir(), "lw-thumbprint-"));
     try {
       const { caCertPath } = await ensureLocalCert(dir);
       const thumbprint = certSha1ThumbprintFromPem(readFileSync(caCertPath, "utf8"));
       assert.match(thumbprint, /^[0-9a-f]{40}$/);
-      const openssl = spawnSync(
-        process.env.LEGALWORK_OPENSSL_BIN?.trim() || "openssl",
-        ["x509", "-in", caCertPath, "-noout", "-fingerprint", "-sha1"],
-        { encoding: "utf8", timeout: 30_000 },
-      );
-      const expected = openssl.stdout.split("=")[1]?.trim().replaceAll(":", "").toLowerCase();
+      const expected = new X509Certificate(readFileSync(caCertPath)).fingerprint.replaceAll(":", "").toLowerCase();
       assert.equal(thumbprint, expected);
     } finally {
       rmSync(dir, { recursive: true, force: true });

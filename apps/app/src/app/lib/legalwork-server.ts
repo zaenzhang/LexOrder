@@ -3637,12 +3637,13 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
 
     writeWorkspaceBinaryFile: (
       workspaceId: string,
-      payload: { path: string; data: ArrayBuffer | Blob; baseUpdatedAt?: number | null; force?: boolean; createOnly?: boolean },
+      payload: { path: string; data: ArrayBuffer | Blob; baseUpdatedAt?: number | null; force?: boolean; createOnly?: boolean; assistant?: boolean },
     ) =>
       "stream" in payload.data ? requestJson<LegalworkWorkspaceFileWriteResult>(baseUrl,
         `/workspace/${encodeURIComponent(workspaceId)}/files/raw?${new URLSearchParams({ path: payload.path,
           ...(payload.baseUpdatedAt != null ? { baseUpdatedAt: String(payload.baseUpdatedAt) } : {}),
-          ...(payload.force ? { force: "true" } : {}), ...(payload.createOnly ? { createOnly: "true" } : {}) })}`,
+          ...(payload.force ? { force: "true" } : {}), ...(payload.createOnly ? { createOnly: "true" } : {}),
+          ...(payload.assistant ? { assistant: "true" } : {}) })}`,
         { token, hostToken, method: "POST", binaryBody: payload.data, timeoutMs: 900_000 }) :
       requestJson<LegalworkWorkspaceFileWriteResult>(
         baseUrl,
@@ -3657,6 +3658,7 @@ export function createLegalworkServerClient(options: { baseUrl: string; token?: 
             baseUpdatedAt: payload.baseUpdatedAt,
             force: payload.force,
             createOnly: payload.createOnly,
+            assistant: payload.assistant,
           },
         },
       ),

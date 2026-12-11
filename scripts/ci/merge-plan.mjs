@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { changeScope } from './change-scope.mjs';
 import { changedPaths } from './sandbox-changes.mjs';
 import { engineTestFiles, engineTestSelection } from './run-engine-tests.mjs';
-import { isTestFile, isTestInput, testDependencies } from './test-dependencies.mjs';
+import { isTestFile, isTestInput, relativeInputPath, testDependencies } from './test-dependencies.mjs';
 
 const platforms = ['linux', 'darwin', 'win32'];
 const engineImplementation = /^(?:packages\/opencode-release\/|(?:docs\/)?patches\/[^/]*opencode|scripts\/ci\/(?:[^/]*(?:opencode|mac-engine|engine-reuse|engine-tests|production-engine)[^/]*)|\.github\/(?:workflows\/ci-(?:opencode|engine-tests)|actions\/setup-opencode\/)|apps\/server\/src\/(?:managed-opencode|engine-client|opencode-(?:connection|engine|proxy|client))(?:[./-]|$))/;
@@ -153,7 +153,7 @@ export function mergeDiff(env = process.env) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { files, engineDepsChanged, docxDepsChanged } = mergeDiff();
   const selection = changeScope(files).server && files.some(file => isTestInput('server', file)) ? engineTestSelection(files, {base:process.env.BASE_SHA})
-    : { realTests: engineTestFiles(path.resolve('apps/server/src')).map(test => path.relative(process.cwd(), test)) };
+    : { realTests: engineTestFiles(path.resolve('apps/server/src')).map(test => relativeInputPath(process.cwd(), test)) };
   const plan = mergePlan(files, { engineDepsChanged, ...selection });
   const has = pattern => files.some(file => pattern.test(file));
   const host = hostChecks(files);

@@ -28,7 +28,7 @@ describe("Open Computer Use desktop runtime", () => {
     assert.equal(openComputerUseRelease("darwin", "x64").name, openComputerUseRelease("darwin", "arm64").name);
     assert.match(openComputerUseRelease("win32", "x64").name, /windows-amd64\.exe$/);
     assert.match(openComputerUseRelease("win32", "arm64").name, /windows-arm64\.exe$/);
-    assert.throws(() => openComputerUseRelease("linux", "x64"), /Mac and Windows/);
+    assert.throws(() => openComputerUseRelease("linux", "x64"), /macOS and Windows/);
     assert.throws(() => openComputerUseRelease("win32", "ia32"), /Intel or ARM64/);
   });
 

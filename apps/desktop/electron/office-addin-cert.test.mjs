@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { platform, tmpdir } from "node:os";
 import { join } from "node:path";
+import { connect, createServer } from "node:tls";
 
 import {
   caFingerprint,
@@ -13,6 +14,24 @@ import {
 } from "./office-addin-cert.mjs";
 
 const opensslAvailable = officeAddinCertToolAvailable();
+
+// Node's TLS chain verifier enforces the CA's name constraints on Windows too;
+// leafCertValidNode only decides whether the cached key pair needs regeneration.
+async function acceptsLeaf(dir, certPath, servername) {
+  const server = createServer({ cert: readFileSync(certPath), key: readFileSync(join(dir, "test-leaf.key")) }, socket => socket.end());
+  server.on("tlsClientError", () => {});
+  await new Promise((resolve, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", resolve); });
+  try {
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("TLS fixture has no local port");
+    return await new Promise((resolve, reject) => {
+      const client = connect({ host: "127.0.0.1", port: address.port, servername, ca: readFileSync(join(dir, "legalwork-local-ca.crt")), rejectUnauthorized: true });
+      client.setTimeout(5000, () => { client.destroy(); reject(new Error("Local certificate verification timed out")); });
+      client.once("secureConnect", () => { client.destroy(); resolve(true); });
+      client.once("error", () => { client.destroy(); resolve(false); });
+    });
+  } finally { await new Promise(resolve => server.close(resolve)); }
+}
 
 test("generates a localhost leaf that validates against the CA", { skip: !opensslAvailable }, async () => {
   const dir = mkdtempSync(join(tmpdir(), "lw-cert-ok-"));
@@ -54,17 +73,21 @@ test("name constraint rejects a non-localhost certificate", { skip: !opensslAvai
 
     // A well-formed, CA-signed cert for a real domain — the signature is
     // valid, but the name constraint must make chain verification fail.
-    const evilCert = signLeafForTest(dir, "DNS:evil.example.com", "/CN=evil.example.com");
+    const evilCert = platform() === "win32"
+      ? await (await import("./office-addin-cert-web.mjs")).signLeafForTestWeb(dir, [{ type: "dns", value: "evil.example.com" }], "evil.example.com")
+      : signLeafForTest(dir, "DNS:evil.example.com", "/CN=evil.example.com");
     assert.equal(
-      leafCertValid(evilCert, join(dir, "legalwork-local-ca.crt")),
+      await acceptsLeaf(dir, evilCert, "evil.example.com"),
       false,
       "a cert for evil.example.com must NOT validate against a localhost-constrained CA",
     );
 
     // Sanity: a second localhost cert from the same CA still validates.
-    const okCert = signLeafForTest(dir, "DNS:localhost, IP:127.0.0.1", "/CN=localhost");
+    const okCert = platform() === "win32"
+      ? await (await import("./office-addin-cert-web.mjs")).signLeafForTestWeb(dir, [{ type: "dns", value: "localhost" }, { type: "ip", value: "127.0.0.1" }], "localhost")
+      : signLeafForTest(dir, "DNS:localhost, IP:127.0.0.1", "/CN=localhost");
     assert.ok(
-      leafCertValid(okCert, join(dir, "legalwork-local-ca.crt")),
+      await acceptsLeaf(dir, okCert, "localhost"),
       "a localhost cert must still validate",
     );
   } finally {

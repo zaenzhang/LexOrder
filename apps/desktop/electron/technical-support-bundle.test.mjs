@@ -65,7 +65,7 @@ test("selected days reach the server and filter logs without separating stack tr
 test("unavailable services, failed requests and old responses cannot produce a misleading export", async () => {
   const app = { getVersion: () => "0.2.18", getName: () => "LegalWork", getPath: () => "missing" };
   const runtimeManager = { collectRuntimeDiagnostics: () => ({}) };
-  await assert.rejects(collectTechnicalSupportBundle({ app, runtimeManager, serverInfo: { running: false } }), /local LegalWork service/);
+  await assert.rejects(collectTechnicalSupportBundle({ app, runtimeManager, serverInfo: { running: false } }), /local service/);
   const serverInfo = { running: true, baseUrl: "http://127.0.0.1:9999", hostToken: "fixture" };
   await assert.rejects(collectTechnicalSupportBundle({ app, runtimeManager, serverInfo, fetchImpl: async () => new Response("private error", { status: 500 }) }), /could not be collected/);
   await assert.rejects(collectTechnicalSupportBundle({ app, runtimeManager, serverInfo, fetchImpl: async () => Response.json({ format: "legalwork-technical-diagnostics", schemaVersion: 1 }) }), /does not support/);

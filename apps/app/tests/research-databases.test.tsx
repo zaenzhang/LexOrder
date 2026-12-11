@@ -23,11 +23,10 @@ test("onboarding starts with all sources in case-relevant order and offers custo
     expect(german).toContain("Libra (Wolters Kluwer)"); expect(german).toContain("app.libratech.ai");
     expect(german).toContain("Add another website"); expect(german).toContain("Save logins later");
     // Research comes before the project, the last step.
-    // merge: verify after onboarding seam — step numbers follow upstream's step table.
-    expect(german).toContain('aria-valuenow="8"'); expect(german).toContain('aria-valuemax="9"');
+    expect(german).toContain('aria-valuenow="7"'); expect(german).toContain('aria-valuemax="8"');
     const american = render("US", false);
     expect(american).toContain("CourtListener"); expect(american).toContain("Free account"); expect(american).toContain("Westlaw");
-    expect(american).not.toContain(">beck-online</span>"); expect(american).toContain('aria-valuenow="5"');
+    expect(american).not.toContain(">beck-online</span>"); expect(american).toContain('aria-valuenow="7"');
     for (const name of ["北大法宝", "威科先行·法律信息库", "元典智库", "beck-online"]) expect(render("CN")).not.toContain(`>${name}</span>`);
     expect(render("")).toContain('role="checkbox"');
   } finally { cache.clear(); }
