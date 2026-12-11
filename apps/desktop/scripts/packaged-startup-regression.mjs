@@ -52,10 +52,12 @@ const startedAt = Date.now();
 const milestones = [{ event: "launch-requested", elapsedMs: 0 }];
 const args = process.platform === "win32" ? ["--enable-logging=file", `--log-file=${path.join(root, "chromium-startup.log")}`]
   : process.platform === "linux" ? ["--no-sandbox", "--disable-gpu"] : [];
+const launchEnv = { ...process.env };
+delete launchEnv.ELECTRON_RUN_AS_NODE;
 const child = spawn(path.resolve(target), args, {
   env: {
-    ...process.env,
-    NODE_OPTIONS: "", ELECTRON_RUN_AS_NODE: "",
+    ...launchEnv,
+    NODE_OPTIONS: "",
     HOME: path.join(root, "home"), USERPROFILE: path.join(root, "home"),
     APPDATA: path.join(root, "appdata"), LOCALAPPDATA: path.join(root, "localappdata"),
     XDG_CONFIG_HOME: path.join(root, "config"), XDG_DATA_HOME: path.join(root, "data"),
@@ -109,13 +111,19 @@ try {
   while (Date.now() < deadline) {
     if (child.exitCode !== null || child.signalCode !== null) throw new Error("Packaged app exited before engine readiness");
     try {
-      const key = path.resolve(workspace).replace(/\\/g, "/").toLowerCase();
       const state = JSON.parse(await readFile(path.join(userData, "legalwork-server-state.json"), "utf8"));
+      assert.equal(state.version, 3, "Packaged desktop must publish current server state");
+      assert.deepEqual(state.workspacePorts, {}, "Packaged desktop must use one global server");
+      assert.ok(Number.isSafeInteger(state.preferredPort) && state.preferredPort > 0 && state.preferredPort <= 65535,
+        "Packaged global server must publish its bound port");
       if (!milestones.some(item => item.event === "server-state-observed"))
         milestones.push({ event: "server-state-observed", elapsedMs: Date.now() - startedAt });
       const tokens = JSON.parse(await readFile(path.join(userData, "legalwork-server-tokens.json"), "utf8"));
-      const base = `http://127.0.0.1:${state.workspacePorts[key]}`;
-      const headers = { authorization: `Bearer ${tokens.workspaces[key].clientToken}` };
+      const clientToken = tokens.workspaces[""].clientToken;
+      assert.equal(typeof clientToken, "string", "Packaged global server must publish its client token");
+      assert.ok(clientToken.length > 0, "Packaged global server client token must not be empty");
+      const base = `http://127.0.0.1:${state.preferredPort}`;
+      const headers = { authorization: `Bearer ${clientToken}` };
       const get = async (route) => {
         const response = await fetch(base + route, { headers, signal: AbortSignal.timeout(5000) });
         assert.equal(response.status, 200, `Packaged engine route failed: ${route}`);

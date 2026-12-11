@@ -7,7 +7,13 @@ import { ApiError } from "../errors.js";
 import { nextOccurrence } from "./schedule.js";
 
 export class ScheduledTaskStore {
+  private closed = false;
   private constructor(private db: SqliteHandle, private onChange?: () => void) {}
+  close() {
+    if (this.closed) return;
+    this.db.close();
+    this.closed = true;
+  }
   static async open(path: string, onChange?: () => void) {
     await mkdir(dirname(path), { recursive: true });
     const db = await openSqlite(path);

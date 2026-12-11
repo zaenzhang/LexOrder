@@ -6,14 +6,14 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { eigenweltPlatformUrl } from "./eigenwelt-auth.js";
-import { closeEigenweltConnectionForTests, writeEigenweltConnection } from "./eigenwelt-connection-store.js";
+import { closeEigenweltConnection, writeEigenweltConnection } from "./eigenwelt-connection-store.js";
 import { buildOrgPolicyEngineLayerFor, mandatoryRuntimeConfigFilePath, managedEngineSettingsFilePath, writeLegalworkRuntimeConfigFile } from "./legalwork-runtime-config.js";
 import { readManagedEngineSettings } from "./managed-engine-settings.js";
 import { Config } from "@opencode/schema/config";
 import { Schema } from "effect";
 import { z } from "zod";
 import { managedSettingsRpc } from "./managed-engine-settings.js";
-import { appliedOrgPolicy, onOrgPolicyChange, releaseOrgPolicyKey, requireOrgPolicyUnmanaged, resetOrgPolicyRuntimeForTests, scheduleOrgPolicySync } from "./org-policy.js";
+import { appliedOrgPolicy, onOrgPolicyChange, releaseOrgPolicyKey, requireOrgPolicyUnmanaged, closeOrgPolicyRuntime, scheduleOrgPolicySync } from "./org-policy.js";
 import { orgPolicyEngineDir, orgPolicyEngineLayerIntact } from "./org-policy-engine.js";
 import { LegalWorkOrgPolicyGuard } from "./opencode-plugins/legalwork-org-policy-guard.js";
 import { nativePluginTestRuntime } from "./opencode-plugins/native-plugin-test-support.js";
@@ -51,9 +51,9 @@ async function setup(entries: Record<string, unknown>, secrets: Record<string, s
     workspaces: [{ id: "ws_1", name: "Workspace", path: root, preset: "starter", workspaceType: "local" }],
   } as unknown as ServerConfig;
   cleanups.push(async () => {
-    await resetOrgPolicyRuntimeForTests(config);
+    await closeOrgPolicyRuntime(config);
     await closeRuntimeOpencodeConfig(config);
-    await closeEigenweltConnectionForTests(config);
+    await closeEigenweltConnection(config);
     if (previousDb === undefined) delete process.env.LEGALWORK_RUNTIME_DB;
     else process.env.LEGALWORK_RUNTIME_DB = previousDb;
     if (previousData === undefined) delete process.env.XDG_DATA_HOME;
@@ -99,7 +99,7 @@ describe("the firm's tool permissions in the engine", () => {
     for (const id of [SANDBOX_DEFAULT_ID, sandboxSessionId("ws_1", "parent"), sandboxSessionId("ws_1", "child")]) {
       await writeRuntimeOpencodeConfig(config, id, () => ({ sandbox: { enabled: false, networkMode: "allow" } }));
     }
-    await resetOrgPolicyRuntimeForTests(config);
+    await closeOrgPolicyRuntime(config);
     expect(await effectiveSandbox(config, "ws_1", ["child", "parent"])).toMatchObject({ enabled: true, networkMode: "block", source: "organization", policy: { locked: true, orgName: "Kanzlei" } });
     await expect(writeSessionSandbox(config, "ws_1", "child", { enabled: false, networkMode: "allow" })).rejects.toThrow("managed by Kanzlei");
     await expect(writeSessionSandbox(config, "ws_1", "child", null)).rejects.toThrow("managed by Kanzlei");

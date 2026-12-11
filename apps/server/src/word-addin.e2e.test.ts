@@ -369,7 +369,7 @@ describe("word add-in listener port", () => {
   test("moves along the user's own port sequence when another user's LegalWork holds the port", async () => {
     const root = await createTempRoot();
     const certPath = join(root, "localhost.crt"), keyPath = join(root, "localhost.key");
-    const generated = Bun.spawnSync(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", keyPath, "-out", certPath, "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"]);
+    const generated = Bun.spawnSync([process.env.LEGALWORK_OPENSSL_BIN?.trim() || "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", keyPath, "-out", certPath, "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"]);
     expect(generated.exitCode).toBe(0);
     // Stands in for the first user's add-in listener on the shared loopback.
     const other = await serve({ hostname: "127.0.0.1", port: 0, fetch: () => new Response("another user's LegalWork") });
@@ -389,7 +389,7 @@ describe("word add-in listener port", () => {
   test("turns on and off in the running server without a restart", async () => {
     const root = await createTempRoot();
     const certPath = join(root, "localhost.crt"), keyPath = join(root, "localhost.key");
-    expect(Bun.spawnSync(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", keyPath, "-out", certPath, "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"]).exitCode).toBe(0);
+    expect(Bun.spawnSync([process.env.LEGALWORK_OPENSSL_BIN?.trim() || "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", keyPath, "-out", certPath, "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"]).exitCode).toBe(0);
     const config = baseConfig(root);
     const { server, baseUrl } = await startTestServer(config);
     expect(server.wordAddinPort).toBeNull();
@@ -411,7 +411,7 @@ describe("word add-in listener port", () => {
   test("the pane's connection is HTTP/2 and its credential and origin checks are unchanged", async () => {
     const root = await createTempRoot();
     const certPath = join(root, "localhost.crt"), keyPath = join(root, "localhost.key");
-    const generated = Bun.spawnSync(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", keyPath, "-out", certPath, "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"]);
+    const generated = Bun.spawnSync([process.env.LEGALWORK_OPENSSL_BIN?.trim() || "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", keyPath, "-out", certPath, "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"]);
     expect(generated.exitCode).toBe(0);
     const config = baseConfig(root, { enabled: true, port: 0, certPath, keyPath, distPath: await createDistBundle(root) });
     const launch = await loadOfficeConnectionToken(keyPath);

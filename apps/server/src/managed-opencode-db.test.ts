@@ -11,9 +11,11 @@ import {
   PINNED_ENGINE_NEWEST_MIGRATION_TIMESTAMP,
   classifySharedOpencodeDb,
   inventoryLegacyHistory,
+  openSqliteReadonly,
   prepareManagedOpencodeEngineDb,
 } from "./managed-opencode-db.js";
 import type { ServerConfig } from "./types.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 
 let root: string;
 const savedEnv: Record<string, string | undefined> = {};
@@ -23,7 +25,7 @@ function createDb(path: string, setup: (db: Database) => void): void {
   try {
     setup(db);
   } finally {
-    db.close();
+    db.close(true);
   }
 }
 
@@ -36,6 +38,24 @@ function createEngineStyleDb(path: string, migrationIds: string[]): void {
     db.query("INSERT INTO session (id, data) VALUES (?, ?)").run("ses_test", "{}");
   });
 }
+
+test.each(["complete", "break"])("closing a readonly database releases its files after %s iteration", async mode => {
+  const path = join(root, "iterator.sqlite");
+  createDb(path, db => db.exec("CREATE TABLE fixture(id INTEGER); INSERT INTO fixture VALUES(1),(2)"));
+  const db = await openSqliteReadonly(path);
+  const iterator = db.iterate("SELECT id FROM fixture ORDER BY id");
+  const visited: unknown[] = [];
+  try {
+    for (const row of iterator) {
+      visited.push(row.id);
+      if (mode === "break") break;
+    }
+    expect(visited).toEqual(mode === "break" ? [1] : [1, 2]);
+  } finally { db.close(); }
+  rmSync(root, { recursive: true, force: true });
+  expect(existsSync(root)).toBe(false);
+  expect(iterator).toBeDefined();
+});
 
 function testConfig(): ServerConfig {
   // Only configPath is consulted (runtimeStorageDir derives from it).
@@ -93,7 +113,8 @@ test("history inventory separates app metadata loss, native relocation and attac
   expect(report.issues.some(issue => issue.uri === "file:///retained/tool.pdf" || issue.partID === "prt_resource")).toBe(false);
 });
 
-afterEach(() => {
+afterEach(async () => {
+  await closeRuntimeProfileStorage(testConfig());
   for (const [key, value] of Object.entries(savedEnv)) {
     if (value === undefined) delete process.env[key];
     else process.env[key] = value;

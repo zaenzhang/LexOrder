@@ -7,6 +7,8 @@ import type { ServerConfig } from "../types.js";
 import * as client from "./client.js";
 import { allowMirrorDeletions, mirrorPending, mirrorRoot, resolveMirror, setMirrorDemand, stopMirrors, syncMirrors } from "./mirrors.js";
 import { fakeLegalStorage, type FakeLegalStorage } from "./testing.js";
+import { closeMirrorStore } from "./mirror-engine.js";
+import { closeEigenweltConnection } from "../eigenwelt-connection-store.js";
 
 let root = "";
 let config: ServerConfig;
@@ -23,7 +25,8 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  stopMirrors(config);
+  await closeMirrorStore(config);
+  await closeEigenweltConnection(config);
   await rm(root, { recursive: true, force: true });
 });
 
@@ -182,11 +185,12 @@ test("a mirror folder gone here comes down again; one here without a record is m
   expect(await dms.trash()).toEqual([]);
 
   // As after a lost runtime.sqlite: stale files here, nothing agreed.
-  stopMirrors(config);
+  await closeMirrorStore(config);
+  await closeEigenweltConnection(config);
   await rm(join(root, "runtime.sqlite"), { force: true });
   await write(join(here, "Letter.txt"), "Stale");
   await write(join(here, "Deleted at the firm.txt"), "Old");
-  // A fresh store for the same profile (the old one is open in this process).
+  // A fresh store for the same profile after all handles to the lost one closed.
   config = { ...config, configPath: join(root, "again", "server.json") };
   await mkdir(join(root, "again"), { recursive: true });
   await mkdir(mirrorRoot(config), { recursive: true });
@@ -247,7 +251,7 @@ test("a folder too large to mirror says so; stopped mirrors start again", async 
   tree.mockRestore();
 
   dms.put(acme, "Letter.txt", "Dear Sir");
-  stopMirrors(config);
+  await stopMirrors(config);
   await mirrored([acme]);
   expect(await readFile(join(await localPath(acme), "Letter.txt"), "utf8")).toBe("Dear Sir");
 });

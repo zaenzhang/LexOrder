@@ -343,13 +343,13 @@ export default function App() {
 
 /** The skill's examples, exactly as SKILL.md shows them: every "#### `Apps/…`" heading and the fence under it. */
 async function skillExamples(): Promise<Record<string, string>> {
-  const skill = await readFile(new URL("../../resources/core-opencode/skills/legalwork-apps/SKILL.md", import.meta.url), "utf8");
+  const skill = (await readFile(new URL("../../resources/core-opencode/skills/legalwork-apps/SKILL.md", import.meta.url), "utf8")).replaceAll("\r\n", "\n");
   return Object.fromEntries([...skill.matchAll(/^#### `(Apps\/[^`]+)`\n\n```\w+\n([\s\S]*?)^```$/gm)].map((match) => [match[1] ?? "", match[2] ?? ""]));
 }
 
 describe("the legalwork-app-icon skill's templates", () => {
   test("are complete app icons the registry takes as they are", async () => {
-    const skill = await readFile(new URL("../../resources/core-opencode/skills/legalwork-app-icon/SKILL.md", import.meta.url), "utf8");
+    const skill = (await readFile(new URL("../../resources/core-opencode/skills/legalwork-app-icon/SKILL.md", import.meta.url), "utf8")).replaceAll("\r\n", "\n");
     const icons = [...skill.matchAll(/^#### (.+)\n\n```svg\n([\s\S]*?)^```$/gm)].map((match) => ({ name: match[1] ?? "", svg: match[2] ?? "" }));
     expect(icons.map((icon) => icon.name)).toEqual([
       "Shield with check, green", "Calendar, white with a red header", "Documents, blue: depth from two layers of glass", "Percent sign, orange: a symbol drawn with strokes",

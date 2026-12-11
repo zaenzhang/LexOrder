@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { ApprovalService } from "../approvals.js";
 import { openRememberedApprovalStore } from "../remembered-approvals.js";
 import { closeRuntimeOpencodeConfig, GLOBAL_TOOL_PERMISSIONS_ID, writeRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
-import { resetOrgPolicyRuntimeForTests } from "../org-policy.js";
+import { closeOrgPolicyRuntime } from "../org-policy.js";
 import type { ServerConfig, WorkspaceInfo } from "../types.js";
 import type { RawHttpInput, RawHttpNetwork } from "./raw-http.js";
 import { AgentSandboxService } from "./service.js";
@@ -79,7 +79,7 @@ test("sandbox requests remember the exact operation for one chat across restart 
     await service.stop();
     service.approvals.dispose();
     await closeRuntimeOpencodeConfig(config);
-    await resetOrgPolicyRuntimeForTests(config);
+    await closeOrgPolicyRuntime(config);
     await rm(root, { recursive: true, force: true });
   }
 });
@@ -132,6 +132,6 @@ test("failed durable revocation still aborts an active sandbox and refuses stale
     approvals.respond(approvals.list()[0].id, "deny"); expect((await recovered).allowed).toBe(false);
   } finally {
     failErase = false; await service.stop(); await operation; approvals.dispose();
-    await closeRuntimeOpencodeConfig(config); await resetOrgPolicyRuntimeForTests(config); await rm(root, { recursive: true, force: true });
+    await closeRuntimeOpencodeConfig(config); await closeOrgPolicyRuntime(config); await rm(root, { recursive: true, force: true });
   }
 });

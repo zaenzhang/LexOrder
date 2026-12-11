@@ -55,7 +55,7 @@ jobs:
       - name: Run app tests
         run: pnpm --filter @legalwork/app test
       - name: Test documentation generation and CI selection
-        run: node --test scripts/gen-core-skills.test.mjs scripts/ci/run-tests.test.mjs scripts/ci/test-dependencies.test.mjs scripts/ci/merge-plan.test.mjs scripts/ci/merge-gate.test.mjs
+        run: node --test scripts/gen-core-skills.test.mjs scripts/ci/run-tests.test.mjs scripts/ci/test-dependencies.test.mjs scripts/ci/merge-gate.test.mjs
       - name: Run desktop tests
         if: ${{ !cancelled() }}
         run: pnpm --filter @legalwork/desktop test

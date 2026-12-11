@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BenchmarkStore, type BenchmarkModelRef, type NewBenchmarkItem } from "./store.js";
@@ -63,6 +63,14 @@ afterEach(() => {
 });
 
 describe("runs", () => {
+  test("closing a store releases its prepared reads and writes before profile removal", () => {
+    createRun("close-fixture");
+    expect(store.getRun("close-fixture")?.id).toBe("close-fixture");
+    store.close();
+    rmSync(dir, { recursive: true, force: true });
+    expect(existsSync(dir)).toBe(false);
+  });
+
   test("create/get/list roundtrip", () => {
     createRun("run-1");
     const run = store.getRun("run-1");

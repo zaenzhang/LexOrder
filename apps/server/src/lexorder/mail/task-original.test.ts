@@ -4,8 +4,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ApiError } from "../../errors.js";
-import { closeTaskStore, taskStore, type RemoteTask } from "../../task-store.js";
+import { taskStore, type RemoteTask } from "../../task-store.js";
 import type { ServerConfig } from "../../types.js";
+import { closeRuntimeProfileStorage } from "../../runtime-storage-lifecycle.js";
 import { originalOfSubmission, taskOriginalMail } from "./task-original.js";
 
 const ORG = "org_synthetic";
@@ -27,7 +28,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await closeTaskStore(config);
+  await closeRuntimeProfileStorage(config);
   if (previousDb === undefined) delete process.env.LEGALWORK_RUNTIME_DB;
   else process.env.LEGALWORK_RUNTIME_DB = previousDb;
   await rm(root, { recursive: true, force: true });

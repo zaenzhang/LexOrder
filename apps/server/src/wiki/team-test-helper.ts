@@ -5,11 +5,11 @@ import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
 import { z } from "zod";
 import type { WikiTeamRecord } from "@legalwork/types/wiki";
-import { closeEigenweltConnectionForTests, writeEigenweltConnection } from "../eigenwelt-connection-store.js";
+import { closeEigenweltConnection, writeEigenweltConnection } from "../eigenwelt-connection-store.js";
 import * as runtimeDb from "../runtime-db.js";
 import type { SqliteHandle } from "../runtime-db.js";
 import { closeRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
-import { resetOrgPolicyRuntimeForTests } from "../org-policy.js";
+import { closeOrgPolicyRuntime } from "../org-policy.js";
 import type { ServerConfig } from "../types.js";
 import { WIKI_CHUNK_BYTES } from "./team-client.js";
 
@@ -156,8 +156,8 @@ export async function wikiTeamFixture() {
         await server.stop(true);
         for (const config of configs) {
           await closeRuntimeOpencodeConfig(config);
-          await resetOrgPolicyRuntimeForTests(config);
-          await closeEigenweltConnectionForTests(config);
+          await closeOrgPolicyRuntime(config);
+          await closeEigenweltConnection(config);
         }
         for (const handle of handles) handle.close();
       } finally {

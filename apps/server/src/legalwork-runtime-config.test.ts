@@ -30,6 +30,7 @@ import {
   writeRuntimeOpencodeConfig,
 } from "./runtime-opencode-config-store.js";
 import type { ServerConfig } from "./types.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 
 const roots: string[] = [];
 const cleanups: Array<() => Promise<unknown>> = [];
@@ -68,6 +69,7 @@ async function setup() {
     logFormat: "pretty",
     logRequests: false,
   };
+  cleanups.push(() => closeRuntimeProfileStorage(config));
   return { root, config };
 }
 
@@ -207,9 +209,7 @@ async function expectBundle(sources: Awaited<ReturnType<typeof bundledSources>>,
 
 function watch(config: ServerConfig) {
   const stop = keepLegalworkRuntimeConfigFileFresh(config, "ws_1");
-  // Drain the writer after unsubscribing, so fixture cleanup cannot race an
-  // already queued fire-and-forget refresh. Assertions still observe refreshes.
-  cleanups.push(async () => { stop(); await writeLegalworkRuntimeConfigFile(config, "ws_1"); });
+  cleanups.push(stop);
 }
 
 async function waitForSettings(config: ServerConfig, predicate: (settings: ManagedEngineSettings) => boolean, workspaceID = "ws_1") {
@@ -224,6 +224,7 @@ async function waitForSettings(config: ServerConfig, predicate: (settings: Manag
 test("shared settings notifications refresh each owner's private engine files and stop cleanly", async () => {
   const { config } = await setup();
   const other = { ...config, managedEngineStorageDirectory: join(config.workspaces[0]!.path, "..", "other-engine"), agentSandboxEnabled: false };
+  cleanups.push(() => closeRuntimeProfileStorage(other));
   config.agentSandboxEnabled = true;
   await Promise.all([writeLegalworkRuntimeConfigFile(config, "ws_1"), writeLegalworkRuntimeConfigFile(other, "ws_1")]);
   const stop = keepLegalworkRuntimeConfigFileFresh(config, "ws_1");

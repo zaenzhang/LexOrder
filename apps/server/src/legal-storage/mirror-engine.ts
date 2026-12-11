@@ -73,7 +73,13 @@ type MirrorRow = { syncedAt: number | null; pending: number; settled: boolean; e
 export type FolderBase = { entries(): Map<string, string>; put(path: string): void; drop(path: string): void };
 
 export class MirrorStore {
+  private closed = false;
   constructor(readonly db: SqliteHandle) {}
+  close() {
+    if (this.closed) return;
+    this.db.close();
+    this.closed = true;
+  }
 
   mirrorIds(kind: string): string[] {
     return this.db.all("SELECT folder_id FROM legal_storage_mirrors WHERE kind = ?", [kind]).map((row) => String(row.folder_id));
@@ -160,6 +166,14 @@ export function mirrorStore(config: ServerConfig): Promise<MirrorStore> {
   return opened;
 }
 
+export async function closeMirrorStore(config: ServerConfig): Promise<void> {
+  await stopAllMirrors(config);
+  const path = runtimeDbPath(config), store = stores.get(path);
+  if (!store) return;
+  (await store).close();
+  if (stores.get(path) === store) stores.delete(path);
+}
+
 /** What a mirror's round sees of its source, and may do there. */
 export type RoundRemote = Pick<StorageAdapter, "listFiles" | "download" | "upload" | "deleteFile"> & {
   /** The folders there: listed at the round's start, and those made since. */
@@ -233,7 +247,10 @@ export function rearrange(kind: MirrorKind, config: ServerConfig, demand: string
   set.arranging = set.arranging.then(async () => {
     if (set.abort.signal.aborted) return;
     const store = await mirrorStore(config);
-    set.wanted = await wanted();
+    if (set.abort.signal.aborted) return;
+    const desired = await wanted();
+    if (set.abort.signal.aborted) return;
+    set.wanted = desired;
     set.arranged = true;
     for (const id of set.wanted) store.addMirror(id, kind.name);
     for (const id of store.mirrorIds(kind.name)) {
@@ -460,11 +477,16 @@ export function mirrorCounts(kind: MirrorKind, config: ServerConfig, id: string)
 }
 
 /** Stops every mirror of every kind here (server shutdown): running rounds end, timers and watchers too. Asking again starts them. */
-export function stopAllMirrors(config: ServerConfig): void {
-  for (const [key, set] of sets) {
-    if (!key.endsWith(`\n${runtimeDbPath(config)}`)) continue;
+export async function stopAllMirrors(config: ServerConfig): Promise<void> {
+  const matching = [...sets].filter(([key]) => key.endsWith(`\n${runtimeDbPath(config)}`));
+  for (const [, set] of matching) {
     set.abort.abort();
     for (const mirror of set.mirrors.values()) stop(mirror);
-    sets.delete(key);
   }
+  await Promise.all(matching.map(async ([key, set]) => {
+    await set.arranging;
+    for (const mirror of set.mirrors.values()) stop(mirror);
+    await Promise.all([...set.mirrors.values()].map(mirror => mirror.queue));
+    if (sets.get(key) === set) sets.delete(key);
+  }));
 }

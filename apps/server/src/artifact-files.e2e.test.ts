@@ -8,6 +8,7 @@ import { startServer } from "./server.js";
 import type { ServerConfig } from "./types.js";
 import { largePdf } from "./pdf-file.test-support.js";
 import { readChronology } from "./lexorder/chronology/store.js";
+import { fileContentDisposition } from "./routes/files.js";
 
 type Served = { port: number; stop: (closeActiveConnections?: boolean) => void | Promise<void> };
 
@@ -56,6 +57,19 @@ async function startLegalworkServer(workspaceRoot: string, contentPath?: string)
 function auth(token: string) {
   return { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
 }
+
+test("download headers encode quotes, asterisks and line breaks independently of filesystem name restrictions", () => {
+  for (const type of ["inline", "attachment"] satisfies ("inline" | "attachment")[]) {
+    for (const filename of ["Client's \"draft\" (100%)*.pdf", "契約書-📄.pdf", "line\r\nbreak.pdf"]) {
+      const header = new Response(null, { headers: { "Content-Disposition": fileContentDisposition(type, filename) } }).headers.get("content-disposition") ?? "";
+      expect(header).toMatch(/^[\x20-\x7e]+$/);
+      expect(header.startsWith(`${type}; filename="`)).toBe(true);
+      const encoded = header.match(/; filename\*=UTF-8''([^;]+)$/)?.[1];
+      expect(encoded).toBeDefined(); expect(encoded).not.toMatch(/['()*]/);
+      expect(decodeURIComponent(encoded ?? "")).toBe(filename);
+    }
+  }
+});
 
 describe("artifact file routes", () => {
   test("large attachment upload, snapshot and PDF extraction stream bytes through the real API", async () => {
@@ -164,7 +178,7 @@ describe("artifact file routes", () => {
       "SH-Lu\u0308beck_HRB_26773_HL+Liste_der_Gesellschafter-20260925162201.pdf",
       "Vertrag-München.pdf",
       "契約書-📄.pdf",
-      "Client's \"draft\" (100%)*.pdf",
+      process.platform === "win32" ? "Client's draft (100%).pdf" : "Client's \"draft\" (100%)*.pdf",
       "contract.pdf",
     ];
     const bytes = Buffer.from("%PDF-1.7\n% filename regression fixture\n");

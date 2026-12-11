@@ -34,6 +34,7 @@ import { backOfficeAuthorKey, backOfficeDirectoryKey, backOfficePrincipalKey } f
 
 const rounds = new BackOfficeSyncRounds(),
   scheduled = new Map<string, ReturnType<typeof setTimeout>>();
+const activeSyncs = new WeakMap<ServerConfig, Set<Promise<void>>>();
 export async function backOfficePlatform(
   config: ServerConfig,
   changes: unknown[] = [],
@@ -55,7 +56,14 @@ export async function backOfficePlatform(
   await requireBackOfficePrincipal(config, principal);
   return {...snapshot, nativeLinks: !!response && typeof response === "object" && "nativeLinks" in response && response.nativeLinks === true};
 }
-export async function syncBackOffice(config: ServerConfig, options: { uploadOnly?: boolean } = {}): Promise<void> {
+export function syncBackOffice(config: ServerConfig, options: { uploadOnly?: boolean } = {}): Promise<void> {
+  const active = activeSyncs.get(config) ?? new Set<Promise<void>>();
+  activeSyncs.set(config, active);
+  const operation = syncBackOfficeOnce(config, options).finally(() => active.delete(operation));
+  active.add(operation);
+  return operation;
+}
+async function syncBackOfficeOnce(config: ServerConfig, options: { uploadOnly?: boolean }): Promise<void> {
   if (isSigningOut(config) && !options.uploadOnly) return;
   const connection = await readEigenweltConnection(config);
   if (!connection.account || !connection.platformURL || !connection.platformToken) return;
@@ -215,6 +223,14 @@ export function cancelScheduledBackOfficeSync(config: ServerConfig) {
   retryDelay.delete(key);
   clearTimeout(scheduled.get(key));
   scheduled.delete(key);
+}
+/** Timers and active rounds must finish before the profile's stores close. */
+export async function stopBackOfficeSync(config: ServerConfig): Promise<void> {
+  cancelScheduledBackOfficeSync(config);
+  const active = activeSyncs.get(config);
+  while (active?.size) await Promise.allSettled(active);
+  cancelScheduledBackOfficeSync(config);
+  activeSyncs.delete(config);
 }
 export function scheduleBackOfficeSync(config: ServerConfig, delay = 1000) {
   const key = config.configPath ?? "default";

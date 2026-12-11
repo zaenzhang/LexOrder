@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { closeEigenweltConnectionForTests, writeEigenweltConnection } from "./eigenwelt-connection-store.js";
+import { closeEigenweltConnection, writeEigenweltConnection } from "./eigenwelt-connection-store.js";
 import { EIGENWELT_BOOTSTRAP_PLATFORM_URL, EIGENWELT_DEPLOYMENTS, lexorderFlags } from "./native-shared-values.js";
 import { startServer } from "./server.js";
 import { readStartupSupport } from "./support-ticket.js";
@@ -52,7 +52,7 @@ test("startup support checks the saved account without a running server or reada
     expect(await readStartupSupport(configPath, true)).toEqual({ authenticated: false, contact: null });
   } finally {
     fetchMock.mockRestore();
-    await closeEigenweltConnectionForTests(config);
+    await closeEigenweltConnection(config);
     await rm(root, { recursive: true, force: true });
   }
 });
@@ -158,7 +158,7 @@ test.each([
   } finally {
     fetchMock.mockRestore();
     await server.stop();
-    await closeEigenweltConnectionForTests(config);
+    await closeEigenweltConnection(config);
     await rm(root, { recursive: true, force: true });
   }
 });

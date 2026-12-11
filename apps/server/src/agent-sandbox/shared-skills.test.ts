@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, realpath, rename, rm, symlink, writeFile } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ApprovalService } from "../approvals.js";
-import { resetOrgPolicyRuntimeForTests } from "../org-policy.js";
+import { closeOrgPolicyRuntime } from "../org-policy.js";
 import { closeRuntimeOpencodeConfig, GLOBAL_TOOL_PERMISSIONS_ID, writeRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
 import type { ServerConfig, WorkspaceInfo } from "../types.js";
 import { WikiStore } from "../wiki/store.js";
@@ -48,7 +48,7 @@ async function setup(runtimeInsideSkill = false) {
     service.stop();
     await store.close();
     await closeRuntimeOpencodeConfig(config);
-    await resetOrgPolicyRuntimeForTests(config);
+    await closeOrgPolicyRuntime(config);
     await rm(root, { recursive: true, force: true });
   });
   await writeSandboxDefault(config, { enabled: true, networkMode: "block" });

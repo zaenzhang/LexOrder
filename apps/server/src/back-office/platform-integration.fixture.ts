@@ -29,11 +29,11 @@ import {
 } from "./sync.js";
 import {
   writeEigenweltConnection,
-  closeEigenweltConnectionForTests,
+  closeEigenweltConnection,
 } from "../eigenwelt-connection-store.js";
 import {
   scheduleOrgPolicySync,
-  resetOrgPolicyRuntimeForTests,
+  closeOrgPolicyRuntime,
 } from "../org-policy.js";
 import { openSqlite, runtimeDbPath } from "../runtime-db.js";
 import { projectSyncStore } from "../project-sync-store.js";
@@ -488,8 +488,8 @@ try {
   else await verifyLifecycle();
 } finally {
   for (const config of configs) {
-    await resetOrgPolicyRuntimeForTests(config);
-    await closeEigenweltConnectionForTests(config);
+    await closeOrgPolicyRuntime(config);
+    await closeEigenweltConnection(config);
   }
   for (const store of stores) store.close();
   await rm(root, { recursive: true, force: true });
