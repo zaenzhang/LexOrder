@@ -20,6 +20,13 @@ LegalWork is a practical control surface for agentic work:
 * **Ejectable**: LegalWork is powered by OpenCode, so anything OpenCode can do is available in LegalWork, even before a dedicated UI exists.
 
 
+## 上游引入约束（仅代码）
+
+* 上游只取所需代码差异，使用补丁或代码快照形成 LexOrder 自己的导入提交；禁止 merge 上游分支或保留上游 Git 提交祖先。
+* 不引入上游提交及作者/共作者记录、分支、标签、Release、仓库设置和 CI/发布流程。所选代码必需的依赖、构建配置和测试按 LexOrder 约定单独移植。
+* 保留本项目的身份、文档、路线图、工作约定、发布流程和自有提交记录，不整仓覆盖；行为变化对应的说明由本项目按现有约定更新。
+* 保留随代码提供的许可证和版权声明。导入提交登记来源仓库、源 SHA、范围与验收，不把上游原提交改署为本项目作者，也不为代码快照导入复制上游共作者尾注。
+
 ## Pull Request Expectations (Fast Merge)
 
 While developing, run the test that exercises the behavior you changed. Run
