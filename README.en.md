@@ -270,7 +270,7 @@ Priorities after `trial.10`. These are planned deliverables; see the [next-phase
 
 The aim is to compare observed samples, such as first-instance private-lending decisions from different courts during the same period. Charts must retain sample sizes, filters, missing fields and links to the underlying documents. The existing library mainly contains guiding, reference, gazette and typical cases; claims and outcome analysis needs additional structured data.
 
-We contribute to [lean-cn-law](https://github.com/lean-cn-law/lean-cn-law): private lending [#198](https://github.com/lean-cn-law/lean-cn-law/pull/198), duplicate insurance [#199](https://github.com/lean-cn-law/lean-cn-law/pull/199) and third-party work injury [#200](https://github.com/lean-cn-law/lean-cn-law/pull/200) are under review; unified verification and judgment replay [#196](https://github.com/lean-cn-law/lean-cn-law/pull/196) is merged. Analytics describes traceable sample distributions; formal models check rule calculations under explicit facts and assumptions. Both retain sources and versions.
+We contribute to [lean-cn-law](https://github.com/lean-cn-law/lean-cn-law): private lending [#198](https://github.com/lean-cn-law/lean-cn-law/pull/198) and unified verification and judgment replay [#196](https://github.com/lean-cn-law/lean-cn-law/pull/196) are merged; duplicate insurance [#199](https://github.com/lean-cn-law/lean-cn-law/pull/199) and third-party work injury [#200](https://github.com/lean-cn-law/lean-cn-law/pull/200) remain under review. Analytics describes traceable sample distributions; formal models check rule calculations under explicit facts and assumptions. Both retain sources and versions.
 
 ## Three repositories
 

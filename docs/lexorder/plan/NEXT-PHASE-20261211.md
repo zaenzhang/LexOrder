@@ -62,7 +62,7 @@ B、C 可独立推进，复用同一套来源与事实版本。先完成一条�
 
 ### 已参与的上游工作
 
-2026-12-11 核对：统一核验与判例回放 [PR #196](https://github.com/lean-cn-law/lean-cn-law/pull/196) 已合并，上游合并提交为 `bb63b679a0b7f2562a1f8eb939942e58f28551be`。民间借贷 [#198](https://github.com/lean-cn-law/lean-cn-law/pull/198)、重复保险 [#199](https://github.com/lean-cn-law/lean-cn-law/pull/199)、第三人致工伤 [#200](https://github.com/lean-cn-law/lean-cn-law/pull/200) 仍在审阅。LexOrder 应用适配尚未开发。
+2026-12-11 核对：统一核验与判例回放 [PR #196](https://github.com/lean-cn-law/lean-cn-law/pull/196) 已合并，上游合并提交为 `bb63b679a0b7f2562a1f8eb939942e58f28551be`；民间借贷 [#198](https://github.com/lean-cn-law/lean-cn-law/pull/198) 也已合并，对应提交为 `72b77f1753aa2ebf93ca23ea90404ebdef13eb25`。重复保险 [#199](https://github.com/lean-cn-law/lean-cn-law/pull/199)、第三人致工伤 [#200](https://github.com/lean-cn-law/lean-cn-law/pull/200) 仍在审阅。LexOrder 应用适配尚未开发。
 
 ### 首条接入路径
 
