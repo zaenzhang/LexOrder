@@ -8,6 +8,7 @@ import { matterTimeZone } from "../matter-time-zone.js";
 import { addCorrespondenceEvidence, listMailImports, listWechatImports, readCorrespondenceImport } from "./materials.js";
 import { correspondenceRendering, createMailService, mailApiError } from "./service.js";
 import { mailMcpAvailability } from "./runtime-config.js";
+import { taskOriginalMail } from "./task-original.js";
 import { MailAccountInputSchema, MailOperationSchema, type MailOperation } from "./runtime.js";
 import {
   CORRESPONDENCE_MAX_REQUEST_BYTES, CorrespondenceEvidenceInputSchema, CorrespondenceImportIdSchema,
@@ -98,6 +99,17 @@ export function registerCorrespondenceRoutes(options: Options) {
   };
   caseRoute("POST", "mail/eml", async (ctx, selected) => {
     const result = await importMail(selected, await input(ctx, MailImportInputSchema, CORRESPONDENCE_MAX_REQUEST_BYTES),
+      { ...correspondenceRendering(config, ctx.request.signal), timeZone: await matterTimeZone(config, ctx.actor, selected) });
+    options.onMaterialChange();
+    queueAutomaticChronology(selected, [result.transcriptPath]);
+    return result;
+  });
+  // A mail that reached the firm's intake mailbox: the team platform keeps it on the task it became.
+  caseRoute("POST", "mail/task-import", async (ctx, selected) => {
+    const { taskId } = await input(ctx, z.strictObject({ taskId: z.string().min(1).max(200) }), 4096);
+    const original = await taskOriginalMail(config, taskId);
+    if (original.projectId !== selected.id) throw new ApiError(409, "lexorder_task_mail_project", "请先把任务关联到这个项目。");
+    const result = await importMail(selected, { rawBase64: Buffer.from(original.bytes).toString("base64"), originalName: "原始邮件.eml" },
       { ...correspondenceRendering(config, ctx.request.signal), timeZone: await matterTimeZone(config, ctx.actor, selected) });
     options.onMaterialChange();
     queueAutomaticChronology(selected, [result.transcriptPath]);
