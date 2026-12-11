@@ -82,12 +82,12 @@ describe("server stopped notice", () => {
     expect(() => watchServerProcessStatus(undefined, () => undefined)()).not.toThrow();
   });
 
-  test("the notice blocks the window, says the service stopped, and offers Restart LegalWork", () => {
+  test("the notice blocks the window, says the service stopped, and offers Restart Lexorder", () => {
     const html = renderToStaticMarkup(React.createElement(ServerStoppedNoticeView, { restarting: false, onRestart: () => undefined }));
     expect(html).toContain('role="alertdialog"');
     expect(html).toContain('aria-modal="true"');
-    expect(html).toContain("LegalWork has to be restarted");
-    expect(html).toContain("LegalWork&#x27;s local service stopped and could not be restarted.");
-    expect(html).toContain("Restart LegalWork");
+    expect(html).toContain("Lexorder has to be restarted");
+    expect(html).toContain("Lexorder&#x27;s local service stopped and could not be restarted.");
+    expect(html).toContain("Restart Lexorder");
   });
 });

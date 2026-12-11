@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { testDependencies } from './test-dependencies.mjs';
+import { relativeInputPath, testDependencies } from './test-dependencies.mjs';
 import { engineTestSelection } from './run-engine-tests.mjs';
 import { mergePlan, packageReach, portableJobs } from './merge-plan.mjs';
 import { affectedTests } from './affected-tests.mjs';
@@ -68,7 +68,10 @@ test('a kit file selects what imports or loads it, never a same-named file of an
   assert.equal(graph.reaches('packages/app-kit/src/store.ts', 'apps/server/'), false);
   assert.equal(graph.reaches('packages/app-kit/src/store.test.ts', 'apps/server/'), false);
   assert.equal(graph.reaches('packages/app-kit/src/removed.ts', 'apps/server/'), true, 'A deleted kit file reaches everything');
-  const selected = changed => affectedTests('server', changed, root)?.map(file => path.relative(root, file)) ?? null;
+  const selected = changed => affectedTests('server', changed, root)?.map(file => {
+    assert.ok(path.isAbsolute(file), 'The runner receives absolute filesystem paths');
+    return relativeInputPath(root, file);
+  }) ?? null;
   assert.deepEqual(selected(['packages/app-kit/src/catalog.ts', 'packages/app-kit/src/store.ts']), ['apps/server/src/schema.test.ts']);
   assert.equal(selected(['packages/app-kit/src/removed.ts']), null, 'A deleted kit file runs the whole suite');
   const reach = packageReach(['packages/app-kit/src/store.ts'], { root });

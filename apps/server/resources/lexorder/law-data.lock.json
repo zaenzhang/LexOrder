@@ -4,11 +4,11 @@
     {
       "id": "practice-cn-mainland",
       "jurisdiction": "cn-mainland",
-      "version": "2026.12.11",
+      "version": "2026.12.12",
       "schemaVersion": 1,
-      "url": "https://github.com/zaenzhang/lexorder-law-data/releases/download/v2026.12.11/practice-cn-mainland.tar.gz",
-      "rawSize": 11448320,
-      "rawSha256": "bad96e30e61b0c401dc1a0b26eca847c69eab535e4049422109f95132484e77a"
+      "url": "https://github.com/zaenzhang/lexorder-law-data/releases/download/v2026.12.12/practice-cn-mainland.tar.gz",
+      "rawSize": 11909120,
+      "rawSha256": "f0b89a4d50c05c1e3c2c9f623de11c25cbabea4a3a309791fe3ddd599be35cf2"
     }
   ]
 }

@@ -48,9 +48,8 @@ test("LegalWork's apps are in the catalogue once, in rail order, described in bo
 test("the app choice after sign-in offers LegalWork's entries as the rail shows them by default", () => {
   const html = render([]);
   expect(html).toContain("Which apps do you want to use?");
-  // Welcome, sign-in, permissions, then the apps.
-  // merge: verify after onboarding seam — step numbers follow upstream's step table; LexOrder's table puts the region step before permissions.
-  expect(html).toContain('aria-valuenow="4"'); expect(html).toContain('aria-valuemax="9"');
+  // Welcome, model, usual practice region, permissions, then the apps. Recorder setup stays separate.
+  expect(html).toContain('aria-valuenow="5"'); expect(html).toContain('aria-valuemax="8"');
   for (const entry of OFFERED) expect(html).toContain(en[entry.descriptionKey as keyof typeof en]);
   expect(html).not.toContain(en["apps.builtin.requests"]);
   expect(html.match(/role="checkbox"/g)).toHaveLength(OFFERED.length);
@@ -63,8 +62,8 @@ test("the app choice after sign-in offers LegalWork's entries as the rail shows 
   expect(html).not.toContain(">Your firm<");
   // Home, Projects and Back Office are always in the sidebar: there is nothing to choose.
   for (const label of ["Home", "Projects", "Back Office"]) expect(html).not.toContain(`>${label}<`);
-  // merge: verify after onboarding seam
-  expect(render([], false)).toContain('aria-valuemax="6"');
+  // The web includes the same region and document-editor choices.
+  expect(render([], false)).toContain('aria-valuemax="8"');
 });
 
 test("the firm's apps join the same list unselected, marked as the firm's; an app of the member's own is not offered", () => {

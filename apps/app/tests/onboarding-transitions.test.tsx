@@ -78,17 +78,14 @@ describe("onboarding transitions", () => {
     expect(html).toContain('data-testid="ai-plans-overlay"');
     expect(html).not.toContain("fade-in");
     expect(html).not.toContain("lw-fade-enter");
-    // merge: verify after onboarding seam — these counts follow upstream's step table;
-    // LexOrder's table (ai → region → permissions → sidebar → office → research → project) may number the AI step differently.
-    // Welcome, sign-in, permissions, apps, the Recorder's two steps, Word, research, project.
-    expect(html).toContain('aria-valuemax="9"');
+    // Welcome, model, usual practice region, permissions, apps, editor, research, project.
+    expect(html).toContain('aria-valuemax="8"');
     expect(html).toContain('aria-valuenow="2"');
   });
 
-  test("web onboarding has no Recorder or Word steps", () => {
-    // merge: verify after onboarding seam
+  test("web onboarding includes the practice-region and document-editor choices", () => {
     const html = plans("onboarding", false);
-    expect(html).toContain('aria-valuemax="6"');
+    expect(html).toContain('aria-valuemax="8"');
     expect(html).toContain('aria-valuenow="2"');
   });
 

@@ -231,7 +231,7 @@ test("in-process mode has no supervisor, so the window status is never stopped",
   // main.mjs wires onStateChange only into createServerProcessHost, which exists only in "utility" mode.
   const status = createServerProcessStatus(() => assert.fail("nothing reports in-process"));
   assert.deepEqual(status.status(), { stopped: false });
-  const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8");
+  const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8").replaceAll("\r\n", "\n");
   assert.match(main, /serverProcess: [^\n]*=== "utility" \? createServerProcessHost\(\{[\s\S]*?onStateChange: serverProcessStatus\.onStateChange,\n {2}\}\) : null,/);
   assert.equal(main.match(/serverProcessStatus\.onStateChange/g)?.length, 1);
 });

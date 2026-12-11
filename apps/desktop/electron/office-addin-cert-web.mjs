@@ -193,5 +193,6 @@ export async function signLeafForTestWeb(dir, altNames, subjectCommonName = "tes
   });
   const certPath = join(dir, "test-leaf.crt");
   writeFileSync(certPath, leaf.cert.toString("pem"), "utf8");
+  writeFileSync(join(dir, "test-leaf.key"), await exportPrivateKeyPem(leaf.keys.privateKey), { mode: 0o600 });
   return certPath;
 }

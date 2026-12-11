@@ -941,7 +941,7 @@ interface AssistantMessageGroupProps {
   /** Index of the transcript's last message; -1 for groups that cannot hold it. */
   lastMessageIndex: number
   /** The user message this turn answers. */
-  promptId?: string
+  prompt?: UIMessage
   isStreaming: boolean
   showTyping?: boolean
 }
@@ -955,10 +955,11 @@ function sameGroupItems(a: UIMessageWithIndex[], b: UIMessageWithIndex[]) {
 const MessageGroup = React.memo(function MessageGroup({
   items,
   lastMessageIndex,
-  promptId,
+  prompt,
   isStreaming,
   showTyping = false,
 }: AssistantMessageGroupProps) {
+  const promptId = prompt?.id
   const { onRevertToUserMessage, onForkAtMessage, legalworkClient, workspaceId, showThinking, readOnly, assistantChat } = useMessageList()
   const showCosts = useSessionCosts() !== null;
   const displayItems = React.useMemo(() => groupAssistantToolRuns(items, showThinking), [items, showThinking])
@@ -1040,7 +1041,7 @@ const MessageGroup = React.memo(function MessageGroup({
           {hasText && <MessageActions className="flex shrink-0 gap-0">
             <CopyMessageButton messages={renderableItems.map((item) => item.message)} />
             {!isLiveGroup && !readOnly && <SaveResearchNoteButton messages={renderableItems.map((item) => item.message)}
-              prompt={messages.slice(0, items[0]?.index ?? 0).findLast(message => message.role === "user")} />}
+              prompt={prompt} />}
             {lastRealItem && !assistantChat && !isStreaming ? (
               <>
                 <MessageAction tooltip={t("message_list.branch_in_new_chat")}>
@@ -1074,7 +1075,7 @@ const MessageGroup = React.memo(function MessageGroup({
       )}
       </div>
   )
-}, (previous, next) => previous.lastMessageIndex === next.lastMessageIndex && previous.promptId === next.promptId &&
+}, (previous, next) => previous.lastMessageIndex === next.lastMessageIndex && previous.prompt === next.prompt &&
   previous.isStreaming === next.isStreaming && previous.showTyping === next.showTyping && sameGroupItems(previous.items, next.items))
 
 interface SessionMessageListProps {
@@ -1127,14 +1128,14 @@ function SessionMessageList({ showWelcome = true, welcomeVariant, eigenweltPlan 
   useWikiSuggestions(messages, status !== "ready");
   const isStreaming = status === "streaming" || status === "retrying"
   const items = React.useMemo(() => groupMessages(messages, status), [messages, status]);
-  const promptIds = React.useMemo(() => {
-    const ids = new Map<(typeof items)[number], string>()
-    let prompt: string | undefined
+  const prompts = React.useMemo(() => {
+    const prompts = new Map<(typeof items)[number], UIMessage>()
+    let prompt: UIMessage | undefined
     for (const item of items) {
-      if (!isMessageGroup(item)) { if (item.message.role === "user") prompt = item.message.id; continue }
-      if (prompt) ids.set(item, prompt)
+      if (!isMessageGroup(item)) { if (item.message.role === "user") prompt = item.message; continue }
+      if (prompt) prompts.set(item, prompt)
     }
-    return ids
+    return prompts
   }, [items]);
   const error = useSessionErrorMessage();
   const hasSessionErrorMessage = React.useMemo(() => messages.some(isSessionErrorMessage), [messages])
@@ -1156,7 +1157,7 @@ function SessionMessageList({ showWelcome = true, welcomeVariant, eigenweltPlan 
           key={itemKey(item)}
           items={item.messages}
           lastMessageIndex={item === lastItem ? messages.length - 1 : -1}
-          promptId={promptIds.get(item)}
+          prompt={prompts.get(item)}
           isStreaming={isStreaming}
           showTyping={showAssistantTyping && item === lastItem}
         />

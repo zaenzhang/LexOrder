@@ -235,7 +235,7 @@ describe("bridge requests", () => {
   test("on a page of its own a calendar entry needs no project: it is saved all the same, or in the project the app names", async () => {
     const page = bridge("live", { permissions: { calendar: "write" } });
     // The server that is not there answers: no missing project stood in the way.
-    const unreachable = "LegalWork cannot reach this data right now. Try again in a moment.";
+    const unreachable = "Lexorder cannot reach this data right now. Try again in a moment.";
     const added = [
       await page.handle({ lw: 1, id: 1, method: "calendar.add", params: { id: crypto.randomUUID(), title: "Hearing", start: "2026-05-04" } }),
       await page.handle({ lw: 1, id: 2, method: "calendar.addDeadline", params: { id: crypto.randomUUID(), title: "Defence", input: facts } }),

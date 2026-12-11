@@ -7,6 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const sourceFile = /\.[cm]?[jt]sx?$/;
+// Git paths and graph keys use forward slashes on every host.
+export const relativeInputPath = (root, absolute) => path.relative(root, absolute).split(path.sep).join('/');
 export const isTestFile = file => /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file);
 export const isTestInput = (area, file) => (file.startsWith(`apps/${area}/`) || /^(?:packages\/|patches\/)/.test(file))
   && !file.endsWith('.md') && file !== 'apps/server/src/core-skills.ts';
@@ -37,7 +39,7 @@ export function testDependencies(area, { root = process.cwd(), ref, runtimeOnly 
   const require = createRequire(import.meta.url);
   const ts = require(require.resolve('typescript', { paths: ['server', 'app'].map(name => fileURLToPath(new URL(`../../apps/${name}/`, import.meta.url))) }));
   const { files, text } = inputs(area, root, ref), known = new Set(files), parents = new Map(), imports = new Map(), literals = new Map();
-  const relative = absolute => path.relative(root, absolute).split(path.sep).join('/');
+  const relative = absolute => relativeInputPath(root, absolute);
   const directories = new Set(['.']);
   for (const file of files) for (let dir = path.posix.dirname(file); dir !== '.'; dir = path.posix.dirname(dir)) directories.add(dir);
   const configFile = `apps/${area}/tsconfig.json`;
