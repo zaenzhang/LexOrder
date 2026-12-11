@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { eigenweltPlatformUrl } from "./eigenwelt-auth.js";
-import { closeEigenweltConnection, writeEigenweltConnection } from "./eigenwelt-connection-store.js";
+import { writeEigenweltConnection } from "./eigenwelt-connection-store.js";
 import { buildOrgPolicyEngineLayerFor, mandatoryRuntimeConfigFilePath, managedEngineSettingsFilePath, writeLegalworkRuntimeConfigFile } from "./legalwork-runtime-config.js";
 import { readManagedEngineSettings } from "./managed-engine-settings.js";
 import { Config } from "@opencode/schema/config";
@@ -17,7 +17,7 @@ import { appliedOrgPolicy, onOrgPolicyChange, releaseOrgPolicyKey, requireOrgPol
 import { orgPolicyEngineDir, orgPolicyEngineLayerIntact } from "./org-policy-engine.js";
 import { LegalWorkOrgPolicyGuard } from "./opencode-plugins/legalwork-org-policy-guard.js";
 import { nativePluginTestRuntime } from "./opencode-plugins/native-plugin-test-support.js";
-import { closeRuntimeOpencodeConfig, GLOBAL_TOOL_PERMISSIONS_ID, writeRuntimeOpencodeConfig } from "./runtime-opencode-config-store.js";
+import { GLOBAL_TOOL_PERMISSIONS_ID, writeRuntimeOpencodeConfig } from "./runtime-opencode-config-store.js";
 import type { ServerConfig } from "./types.js";
 import { OcrManager } from "./ocr/manager.js";
 import { orgOcr, orgChatProviderTemplates } from "./org-policy-ai.js";
@@ -27,13 +27,14 @@ import { ReviewDefaults } from "./reviews/storage.js";
 import { AgentSandboxService } from "./agent-sandbox/service.js";
 import { ApprovalService } from "./approvals.js";
 import { nativeMcpBinary, nativeMcpEngine } from "./native-mcp-engine.test-support.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 
 const realFetch = globalThis.fetch;
 const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => {
-  globalThis.fetch = realFetch;
   setSystemTime();
   while (cleanups.length) await cleanups.pop()?.();
+  globalThis.fetch = realFetch;
 });
 
 function fakeFetch(handler: (url: string) => Response) {
@@ -51,22 +52,12 @@ async function setup(entries: Record<string, unknown>, secrets: Record<string, s
     workspaces: [{ id: "ws_1", name: "Workspace", path: root, preset: "starter", workspaceType: "local" }],
   } as unknown as ServerConfig;
   cleanups.push(async () => {
-    await closeOrgPolicyRuntime(config);
-    await closeRuntimeOpencodeConfig(config);
-    await closeEigenweltConnection(config);
+    await closeRuntimeProfileStorage(config);
     if (previousDb === undefined) delete process.env.LEGALWORK_RUNTIME_DB;
     else process.env.LEGALWORK_RUNTIME_DB = previousDb;
     if (previousData === undefined) delete process.env.XDG_DATA_HOME;
     else process.env.XDG_DATA_HOME = previousData;
-    // Bun's cached SQLite statements can retain a Windows file handle until GC.
-    for (let attempt = 0; ; attempt++) {
-      Bun.gc(true);
-      try { await rm(root, { recursive: true, force: true }); break; }
-      catch (error) {
-        if (process.platform !== "win32" || attempt >= 5 || !(error instanceof Error) || !("code" in error) || error.code !== "EBUSY") throw error;
-        await Bun.sleep(50);
-      }
-    }
+    await rm(root, { recursive: true, force: true });
   });
   fakeFetch((url) =>
     url.endsWith("/api/desktop/policy")
