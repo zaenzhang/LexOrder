@@ -270,7 +270,7 @@ flowchart LR
 
 统计适合回答“所选法院、同类案件在这批样本中有哪些差异”，例如比较不同法院同一期间的一审民间借贷案件，逐条回查利息争点和裁判依据。每张图表都应带样本量、筛选条件、缺失情况和原文入口。现有案例包以指导、参考、公报和典型案例为主，先补数据与口径，再分析诉请支持情况。
 
-我们正在参与 [lean-cn-law](https://github.com/lean-cn-law/lean-cn-law)：民间借贷 [#198](https://github.com/lean-cn-law/lean-cn-law/pull/198)、重复保险 [#199](https://github.com/lean-cn-law/lean-cn-law/pull/199)、第三人致工伤 [#200](https://github.com/lean-cn-law/lean-cn-law/pull/200) 仍在审阅；统一核验与判例回放 [#196](https://github.com/lean-cn-law/lean-cn-law/pull/196) 已合并。统计提供可回查的样本分布，形式化模型核验给定事实和假设下的规则计算；两者都保留来源和版本。
+我们正在参与 [lean-cn-law](https://github.com/lean-cn-law/lean-cn-law)：民间借贷 [#198](https://github.com/lean-cn-law/lean-cn-law/pull/198) 和统一核验与判例回放 [#196](https://github.com/lean-cn-law/lean-cn-law/pull/196) 已合并；重复保险 [#199](https://github.com/lean-cn-law/lean-cn-law/pull/199)、第三人致工伤 [#200](https://github.com/lean-cn-law/lean-cn-law/pull/200) 仍在审阅。统计提供可回查的样本分布，形式化模型核验给定事实和假设下的规则计算；两者都保留来源和版本。
 
 ## 三个仓库
 
