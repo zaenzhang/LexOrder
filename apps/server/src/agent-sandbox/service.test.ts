@@ -14,7 +14,7 @@ import { brokerRequest, type OutboundRequest, type OutboundResponse, prepareOutb
 import type { SandboxRun } from "./vm.js";
 import { SANDBOX_DEFAULT_ID, sandboxSessionId, readSandboxNetworkMode, writeSandboxNetworkMode, writeSandboxDefault, writeSessionSandbox, effectiveSandbox } from "./settings.js";
 import { ApprovalService } from "../approvals.js";
-import { closeOrgPolicyRuntime } from "../org-policy.js";
+import { closeRuntimeProfileStorage } from "../runtime-storage-lifecycle.js";
 import { closeRuntimeOpencodeConfig, runtimeStorageDir, GLOBAL_TOOL_PERMISSIONS_ID, readRuntimeOpencodeConfig, writeRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
 import type { ApprovalRequest, ServerConfig, WorkspaceInfo } from "../types.js";
 import { WikiStore } from "../wiki/store.js";
@@ -29,19 +29,10 @@ const configs: ServerConfig[] = [];
 afterEach(async () => {
   await Promise.all(services.splice(0).map(service => service.stop()));
   for (const config of configs.splice(0)) {
-    await closeRuntimeOpencodeConfig(config);
-    await closeOrgPolicyRuntime(config);
+    await closeRuntimeProfileStorage(config);
   }
-  // Other shared stores may retain prepared statements until GC on Windows.
   for (const root of roots.splice(0)) {
-    for (let attempt = 0; ; attempt++) {
-      Bun.gc(true);
-      try { await rm(root, { recursive: true, force: true }); break; }
-      catch (error) {
-        if (process.platform !== "win32" || attempt >= 5 || !(error instanceof Error) || !("code" in error) || error.code !== "EBUSY") throw error;
-        await new Promise((resolve) => setTimeout(resolve, 50));
-      }
-    }
+    await rm(root, { recursive: true, force: true });
   }
 });
 
