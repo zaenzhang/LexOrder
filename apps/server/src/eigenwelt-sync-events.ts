@@ -71,6 +71,7 @@ export function wakeSyncEvents(config: ServerConfig): void {
 }
 
 function sleep(ms: number, signal: AbortSignal): Promise<void> {
+  if (signal.aborted) return Promise.resolve();
   return new Promise((resolve) => {
     const timer = setTimeout(resolve, ms);
     timer.unref?.();
@@ -85,7 +86,7 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
 export function startSyncEvents(
   config: ServerConfig,
   options: { fetch?: typeof fetch; onPoke?: (poke: SyncPoke) => void; silenceMs?: number } = {},
-): () => void {
+): () => Promise<void> {
   const stop = new AbortController();
   const onPoke = options.onPoke ?? catchUp(config);
   const key = runtimeDbPath(config);
@@ -99,18 +100,20 @@ export function startSyncEvents(
     wake: () => { if (!open) { woken = true; attempt.abort(); } },
   };
   streams.set(key, entry);
-  void (async () => {
+  const running = (async () => {
     let backoff = 1_000;
     while (!stop.signal.aborted) {
       attempt = new AbortController();
       woken = false;
       const signal = AbortSignal.any([stop.signal, attempt.signal]);
       const connection = await readEigenweltConnection(config).catch(() => null);
+      if (stop.signal.aborted) break;
       if (!connection || connectedTaskOrgId(connection) === null) {
         await sleep(IDLE_RETRY_MS, signal);
         continue;
       }
       await ensureFreshPlatformToken(config).catch(() => null);
+      if (stop.signal.aborted) break;
       let heard = false;
       const silent = new AbortController();
       const silenceMs = options.silenceMs ?? SILENCE_MS;
@@ -147,15 +150,16 @@ export function startSyncEvents(
       } finally {
         clearTimeout(silence);
         open = false;
-        setProjectSyncPoked(config, false);
+        if (streams.get(key) === entry) setProjectSyncPoked(config, false);
       }
       // Told to follow the firm's data elsewhere: connect there now, without backing off.
       backoff = heard || woken ? 1_000 : Math.min(backoff * 2, MAX_BACKOFF_MS);
       if (!woken) await sleep(backoff, signal);
     }
   })();
-  return () => {
+  return async () => {
     stop.abort();
-    if (streams.get(key) === entry) streams.delete(key);
+    if (streams.get(key) === entry) { streams.delete(key); setProjectSyncPoked(config, false); }
+    await running;
   };
 }

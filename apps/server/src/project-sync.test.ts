@@ -1,9 +1,5 @@
-import { Database } from "bun:sqlite";
 import * as windowsCloudFolders from "./cloud-folder-windows.js";
-import { resetOrgPolicyRuntimeForTests } from "./org-policy.js";
-import * as runtimeDb from "./runtime-db.js";
-import type { SqliteHandle } from "./runtime-db.js";
-import { closeRuntimeOpencodeConfig } from "./runtime-opencode-config-store.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 import { finishLocalProject, prepareLocalProjects, workspaceFileRoot, workspaceContentPath } from "./project-storage.js";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { createHash } from "node:crypto";
@@ -11,12 +7,12 @@ import { existsSync } from "node:fs";
 import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import * as os from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import type { DmsFolder, DmsRole } from "@legalwork/types/legal-storage";
 import type { ProjectField, ProjectFolderInput, ProjectRemoteFolder, ProjectSyncSettings } from "@legalwork/types/workspace";
 
 import { onSyncChange } from "./app-sync-events.js";
-import { closeEigenweltConnectionForTests, writeEigenweltConnection } from "./eigenwelt-connection-store.js";
+import { writeEigenweltConnection } from "./eigenwelt-connection-store.js";
 import type { RemoteFileIndex } from "./eigenwelt-project-storage.js";
 import type { BatchOutcome, BatchRemote } from "./project-file-sync.js";
 import { resetFirmDatasetCacheForTests } from "./firm-dataset.js";
@@ -59,15 +55,13 @@ import {
 } from "./project-sync.js";
 import { ReviewStore } from "./reviews/storage.js";
 import { createLocalProjectFolder, moveLocalProjectFolder, registerLocalProject } from "./routes/workspaces.js";
-import { closeTaskStore, taskStore } from "./task-store.js";
+import { taskStore } from "./task-store.js";
 import * as taskSync from "./task-sync.js";
 import { withSignOutSync } from "./signout-sync.js";
 import type { RecorderBridge, ServerConfig, WorkspaceInfo } from "./types.js";
 
 const ORG = "org_kanzlei";
 const cleanups: Array<() => Promise<void>> = [];
-const ownedDatabases = new Map<string, Set<SqliteHandle>>();
-const nativeDatabases = new Map<string, Set<Database>>();
 const originalPlatformUrl = process.env.EIGENWELT_PLATFORM_URL;
 const originalRuntimeDb = process.env.LEGALWORK_RUNTIME_DB;
 
@@ -87,41 +81,11 @@ afterEach(async () => {
   if (failures.length) throw new AggregateError(failures, "Project sync fixture cleanup failed");
 });
 beforeEach(() => {
-  // The retired workspace-config reader still opens bun:sqlite directly.
-  // Capture only connections in explicitly registered fixture profiles.
-  const nativeRun = Database.prototype.run, nativeClose = Database.prototype.close;
-  const run = spyOn(Database.prototype, "run").mockImplementation(function (this: Database, ...args: Parameters<Database["run"]>) {
-    if (ownedDatabases.has(this.filename)) {
-      let handles = nativeDatabases.get(this.filename);
-      if (!handles) { handles = new Set(); nativeDatabases.set(this.filename, handles); }
-      handles.add(this);
-    }
-    return nativeRun.apply(this, args);
-  });
-  const close = spyOn(Database.prototype, "close").mockImplementation(function (this: Database, ...args: Parameters<Database["close"]>) {
-    const path = this.filename;
-    nativeClose.apply(this, args);
-    nativeDatabases.get(path)?.delete(this);
-  });
-  cleanups.push(async () => { run.mockRestore(); close.mockRestore(); nativeDatabases.clear(); });
   // These synthetic machines own ordinary temporary directories. The native
   // Windows registry/CFAPI boundary is exercised in cloud-folder-windows.test;
   // explicit policy scenarios below still control the complete cloud result.
   const nativeCloud = spyOn(windowsCloudFolders, "isWindowsCloudFolder").mockResolvedValue(false);
   cleanups.push(async () => { nativeCloud.mockRestore(); });
-  const openSqlite = runtimeDb.openSqlite;
-  const sqlite = spyOn(runtimeDb, "openSqlite").mockImplementation(async path => {
-    const database = await openSqlite(path), owned = ownedDatabases.get(path);
-    if (!owned) return database;
-    let closed = false;
-    const handle: SqliteHandle = { ...database, close: () => {
-      if (closed) return;
-      database.close(); closed = true; owned.delete(handle);
-    } };
-    owned.add(handle);
-    return handle;
-  });
-  cleanups.push(async () => { sqlite.mockRestore(); sqlite.mockClear(); ownedDatabases.clear(); });
   // These tests use a fake project platform. Record the handoff to task sync
   // without starting a real HTTP round after this fixture has been removed.
   const scheduled = spyOn(taskSync, "scheduleTaskSync").mockImplementation(() => {});
@@ -325,23 +289,6 @@ function fakeFirm() {
   return { platform, projects };
 }
 
-function ownRuntimeProfile(config: ServerConfig) {
-  const path = runtimeDb.runtimeDbPath(config), handles = new Set<SqliteHandle>();
-  ownedDatabases.set(path, handles);
-  return async () => {
-    await closeRuntimeOpencodeConfig(config);
-    await resetOrgPolicyRuntimeForTests(config);
-    await closeEigenweltConnectionForTests(config);
-    await closeTaskStore(config);
-    for (const handle of handles) handle.close();
-    for (const database of nativeDatabases.get(path) ?? []) database.close();
-    ownedDatabases.delete(path); nativeDatabases.delete(path);
-    // Native wiki fixtures also release Bun's retained cached statements before
-    // removing closed fixture-owned databases on Windows.
-    Bun.gc(true);
-  };
-}
-
 /** One member's computer: its own server config, runtime DB and projects folder. */
 async function machine(userId: string, userName: string) {
   const dir = await mkdtemp(join(tmpdir(), `legalwork-${userId}-`));
@@ -353,9 +300,8 @@ async function machine(userId: string, userName: string) {
   } as unknown as ServerConfig;
   // Rounds use the fake platform explicitly. Own their background lifecycle
   // too, so pending writes and file watchers cannot escape this fixture.
-  const closeProfile = ownRuntimeProfile(config);
   const stopSync = startProjectSyncTimer(config, 60_000, 60_000);
-  cleanups.push(async () => { stopSync(); await closeProfile(); await rm(dir, { recursive: true, force: true }); });
+  cleanups.push(async () => { await stopSync(); await closeRuntimeProfileStorage(config); await rm(dir, { recursive: true, force: true }); });
   await writeEigenweltConnection(config, {
     platformToken: `tok_${userId}`,
     account: { userId, userName, userEmail: `${userId}@kanzlei.test`, orgId: ORG, orgName: "Kanzlei" },
@@ -630,7 +576,7 @@ describe("project sync between computers", () => {
     }, { preconnect: globalThis.fetch.preconnect }));
     try {
       await saveProjectSyncSettings(owner.config, project, settings({ scope: { ...ALL, tasks: false } }));
-      owner.stopSync();
+      await owner.stopSync();
       await new Promise(resolve => setTimeout(resolve, 650));
       expect(requests).toEqual([]);
     } finally {
@@ -1269,7 +1215,7 @@ describe("project sync between computers", () => {
 
     // Ben's computer loses its registry and sync state (a reinstall), but the folder stays.
     const fresh = { ...member.config, workspaces: [], authorizedRoots: [], configPath: join(member.dir, "fresh", "server.json") };
-    cleanups.push(ownRuntimeProfile(fresh));
+    cleanups.push(() => closeRuntimeProfileStorage(fresh));
     await writeEigenweltConnection(fresh, {
       platformToken: "tok_user_ben",
       account: { userId: "user_ben", userName: "Ben", userEmail: "ben@kanzlei.test", orgId: ORG, orgName: "Kanzlei" },
@@ -1876,7 +1822,10 @@ describe("project sync rounds", () => {
       expect(compared).not.toHaveBeenCalled();
       // A round someone asks for directly still looks.
       await runProjectSync(owner.config, { platform });
-      expect(compared).toHaveBeenCalledTimes(1);
+      // Documents and Lexorder's case records have separate bases and roots.
+      expect(compared.mock.calls.map(([options]) => options.root)).toEqual([
+        workspaceContentPath(akte), join(akte.path, ".legalwork"),
+      ]);
     } finally { compared.mockRestore(); }
   });
 
@@ -2082,15 +2031,16 @@ describe("projects with folder connections (layout 2)", () => {
     expect(folders.map((folder) => [folder.kind, folder.name, folder.state, folder.readOnly ?? false])).toEqual([
       ["legal-storage", "Akte", "ready", false], ["local", "Unterlagen", "ready", false], ["legal-storage", "Muster", "ready", true],
     ]);
-    expect(folders[1].location.at(-2)).toBe(owner.dir.split("/").at(-1));
+    expect(folders[1].location.at(-2)).toBe(basename(owner.dir));
 
     await makeMain(owner.config, registered(owner.config, akte.id), folders[1].id);
     expect(workspaceContentPath(registered(owner.config, akte.id))).toBe(await realpath(papers));
     const { configuration } = await buildLegalworkRuntimeSettings(owner.config, akte.id);
-    const mirror = (id: string) => `${legal.mirrorPath(owner.config, id)}/*`;
+    const permissionRoot = (path: string) => `${path.replaceAll("\\", "/")}/*`;
+    const mirror = (id: string) => permissionRoot(legal.mirrorPath(owner.config, id));
     expect(configuration.permissions).toEqual(expect.arrayContaining([
       { action: "external_directory", resource: mirror(folders[0].folderId ?? ""), effect: "allow" },
-      { action: "external_directory", resource: `${await realpath(papers)}/*`, effect: "allow" },
+      { action: "external_directory", resource: permissionRoot(await realpath(papers)), effect: "allow" },
       { action: "external_directory", resource: mirror(precedents), effect: "allow" },
       { action: "edit", resource: mirror(precedents), effect: "deny" },
     ]));

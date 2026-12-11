@@ -13,6 +13,7 @@ import { registerLexorderRoutes } from "../../routes/lexorder.js";
 import { matchRoute, type RequestContext, type Route } from "../../routes/registry.js";
 import { TokenService } from "../../tokens.js";
 import type { Actor, ServerConfig, WorkspaceInfo } from "../../types.js";
+import { closeRuntimeProfileStorage } from "../../runtime-storage-lifecycle.js";
 import { writeLegalContext } from "../legal-context-store.js";
 import { readMatterFacts } from "../matter/store.js";
 import { CONNECT_TASK_AGENT, CONNECT_TASK_TOOLS, connectTaskPermissions, hasConnectTaskBoundary } from "./access.js";
@@ -20,7 +21,11 @@ import { connectCatalog } from "./tools.js";
 import { closeConnectGateway, connectDiscoveryFile, connectPlatformConfigs, publishConnectGateway, registerConnectRoutes } from "./gateway.js";
 
 const roots: string[] = [];
-afterEach(async () => { for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true }); });
+const stops: Array<() => void | Promise<void>> = [];
+afterEach(async () => {
+  for (const stop of stops.splice(0).reverse()) await stop();
+  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+});
 
 const host: Actor = { type: "host", scope: "owner" };
 const rank = { viewer: 1, collaborator: 2, owner: 3 };
@@ -36,10 +41,17 @@ async function gateway() {
   await Promise.all([mkdir(a.path), mkdir(b.path)]);
   await Promise.all([writeLegalContext(a.path, "cn-mainland"), writeLegalContext(b.path, "cn-mainland")]);
   const ocr = new OcrManager(join(root, "ocr"));
+  const preparation = new DocumentPreparation(ocr);
+  stops.push(async () => {
+    await closeConnectGateway(config);
+    preparation.stop();
+    ocr.stop();
+    await closeRuntimeProfileStorage(config);
+  });
   const routes: Route[] = [];
   const ensureWritable = () => { if (config.readOnly) throw new ApiError(403, "read_only", "Synthetic read only"); };
   registerLexorderRoutes({
-    config, routes, redactionOcr: ocr, preparation: new DocumentPreparation(ocr), ensureWritable,
+    config, routes, redactionOcr: ocr, preparation, ensureWritable,
     jsonResponse: (value, status) => Response.json(value, { status }),
     readJsonBodyLimited: async request => z.record(z.string(), z.unknown()).parse(await request.json()),
     requireClientScope: (ctx, scope) => {
@@ -165,7 +177,7 @@ test("configuration entries name the connector and the discovery file, never a t
 
 test("the bundled tool list matches the tools the gateway serves", async () => {
   // Stale? Run: bun scripts/gen-connect-catalog.ts
-  expect(await readFile(new URL("../../../../../packages/lexorder-connect/catalog.json", import.meta.url), "utf8"))
+  expect((await readFile(new URL("../../../../../packages/lexorder-connect/catalog.json", import.meta.url), "utf8")).replaceAll("\r\n", "\n"))
     .toBe(JSON.stringify(connectCatalog("write"), null, 2) + "\n");
 });
 

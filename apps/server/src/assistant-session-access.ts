@@ -34,19 +34,28 @@ export function assertAssistantDispatchAuthority(authority: SessionAuthority, wo
  * user prompts still own initialization; observing them preserves downgrades and
  * deletion across a restart without making every engine session authenticated. */
 export class AssistantSessionAccess {
-  private constructor(private db: SqliteHandle, private config: ServerConfig) {}
+  private readonly stopObserving: () => void;
+  private closed = false;
+  private constructor(private db: SqliteHandle, private config: ServerConfig) {
+    this.stopObserving = observeWikiAgentSessions(config, (sessionId, origin) => {
+      const previous = this.read(sessionId);
+      if (!previous) return;
+      this.save(sessionId, origin ? { directory: origin.directory, authority: { scope: origin.scope, scheduledProjects: origin.scheduledProjects }, revoked: false }
+        : { ...previous, revoked: true });
+    });
+  }
   static async open(path: string, config: ServerConfig) {
     await mkdir(dirname(path), { recursive: true });
     const db = await openSqlite(path);
     db.exec("CREATE TABLE IF NOT EXISTS assistant_session_access (session_id TEXT PRIMARY KEY, data TEXT NOT NULL)");
-    const access = new AssistantSessionAccess(db, config);
-    observeWikiAgentSessions(config, (sessionId, origin) => {
-      const previous = access.read(sessionId);
-      if (!previous) return;
-      access.save(sessionId, origin ? { directory: origin.directory, authority: { scope: origin.scope, scheduledProjects: origin.scheduledProjects }, revoked: false }
-        : { ...previous, revoked: true });
-    });
-    return access;
+    return new AssistantSessionAccess(db, config);
+  }
+  /** Unsubscribe before releasing storage so later grants cannot call a stopped runtime. */
+  close() {
+    if (this.closed) return;
+    this.closed = true;
+    this.stopObserving();
+    this.db.close();
   }
   private read(sessionId: string) {
     const row = this.db.get("SELECT data FROM assistant_session_access WHERE session_id = ?", [sessionId]);

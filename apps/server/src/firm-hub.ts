@@ -587,7 +587,10 @@ export async function setFirmHubMemberKey(config: ServerConfig, id: string, key:
   return readFirmHubView(config);
 }
 
-/** Tests: forget the in-memory state for a runtime folder. */
-export function resetFirmHubRuntimeForTests(config: ServerConfig): void {
-  runtimes.delete(hubDir(config));
+/** Release this profile only after its current sync has finished. */
+export async function closeFirmHubRuntime(config: ServerConfig): Promise<void> {
+  const key = hubDir(config), runtime = runtimes.get(key);
+  if (!runtime) return;
+  await runtime.running;
+  if (runtimes.get(key) === runtime) runtimes.delete(key);
 }

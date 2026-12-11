@@ -59,29 +59,34 @@ async function scan(config: ServerConfig, since: number, now: number) {
  * server wakes at the next reminder's time (and at least every 10 minutes),
  * and looks again shortly after a calendar entry is saved or projects or tasks change.
  */
-export function watchCalendarReminders(config: ServerConfig, announce: () => void = () => announceSyncChange(config, "reminders")): () => void {
-  let stopped = false, running = false, again = false;
+export function watchCalendarReminders(config: ServerConfig, announce: () => void = () => announceSyncChange(config, "reminders")): () => Promise<void> {
+  let stopped = false, again = false;
+  let inFlight: Promise<void> | null = null;
   let since = Date.now();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const wait = (ms: number) => {
+    if (stopped) return;
     clearTimeout(timer);
     timer = setTimeout(() => void run(), Math.max(0, ms));
     timer.unref?.();
   };
-  const run = async () => {
-    if (stopped) return;
-    if (running) { again = true; return; }
-    running = true;
+  const run = (): Promise<void> => {
+    if (stopped) return Promise.resolve();
+    if (inFlight) { again = true; return inFlight; }
+    inFlight = scanNext();
+    return inFlight;
+  };
+  const scanNext = async () => {
     let next: number | null = null;
     try {
       const now = Date.now();
       const result = await scan(config, since, now);
       since = now;
       next = result.next;
-      if (result.due) announce();
+      if (result.due && !stopped) announce();
     } catch { /* Calendar not readable now: look again later. */ }
     finally {
-      running = false;
+      inFlight = null;
       if (!stopped) {
         if (again) { again = false; wait(0); }
         else wait(next === null ? MAX_WAIT_MS : Math.min(next - Date.now() + 50, MAX_WAIT_MS));
@@ -92,5 +97,5 @@ export function watchCalendarReminders(config: ServerConfig, announce: () => voi
   // An entry saved here (in a window, by an agent, by a calendar sync) may bring a reminder before the next wake-up.
   const stopItems = onCalendarItemsChange(() => wait(SETTLE_MS));
   wait(0);
-  return () => { stopped = true; clearTimeout(timer); unsubscribe(); stopItems(); };
+  return async () => { stopped = true; clearTimeout(timer); unsubscribe(); stopItems(); await inFlight; };
 }

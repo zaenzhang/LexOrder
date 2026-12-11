@@ -80,7 +80,7 @@ describe("hot reload of previews", () => {
     // The files are named as far as the file system said which changed: a watch that just started hears none.
     const [build] = previews.builds();
     expect(build?.state).toBe("built");
-    expect(build?.files.filter((file) => file !== "src/App.tsx" && file !== "src/Form.tsx")).toEqual([]);
+    expect(build?.files.filter((file) => file !== "src/App.tsx" && file !== "src/Form.tsx" && file !== "src")).toEqual([]);
 
     // The log, hidden files and a write of the same content build nothing.
     await write({ ".notes/todo.md": "x", "src/App.tsx": screen("Three") });

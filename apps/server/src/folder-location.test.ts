@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { folderLocation, parseDf, shareFromSource, shareFromUnc } from "./folder-location.js";
 import { resolveWorkspaceFile } from "./project-storage-paths.js";
 
@@ -52,9 +52,9 @@ test("a folder on this computer is local", async () => {
 test("files in a connected folder are addressed by absolute path, never redirected to project support data", () => {
   const workspace = { path: "/data/projects/p1", contentPath: "/docs/Acme", folders: ["/Volumes/T/Acme"] };
   expect(resolveWorkspaceFile(workspace, "/Volumes/T/Acme/Contracts/nda.docx")).toEqual({
-    path: "/Volumes/T/Acme/Contracts/nda.docx", root: "/Volumes/T/Acme", relativePath: "Contracts/nda.docx", reference: "/Volumes/T/Acme/Contracts/nda.docx",
+    path: resolve("/Volumes/T/Acme/Contracts/nda.docx"), root: resolve("/Volumes/T/Acme"), relativePath: "Contracts/nda.docx", reference: resolve("/Volumes/T/Acme/Contracts/nda.docx"),
   });
-  expect(resolveWorkspaceFile(workspace, "/Volumes/T/Acme/.legalwork/notes.md").path).toBe("/Volumes/T/Acme/.legalwork/notes.md");
+  expect(resolveWorkspaceFile(workspace, "/Volumes/T/Acme/.legalwork/notes.md").path).toBe(resolve("/Volumes/T/Acme/.legalwork/notes.md"));
   expect(resolveWorkspaceFile(workspace, "/docs/Acme/Notes/a.md").reference).toBe("Notes/a.md");
   expect(() => resolveWorkspaceFile(workspace, "/Volumes/T/Other/x.docx")).toThrow();
   expect(() => resolveWorkspaceFile({ path: workspace.path, contentPath: workspace.contentPath }, "/Volumes/T/Acme/x.docx")).toThrow();

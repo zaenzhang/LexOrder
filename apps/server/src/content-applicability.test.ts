@@ -50,7 +50,7 @@ test("every current shipped original has an audited declaration, including plugi
       count++;
     }
   }
-  expect(count).toBe(27);
+  expect(count).toBe(29);
   const root = await mkdtemp(join(tmpdir(), "synthetic-skill-creator-")); roots.push(root);
   await mkdir(join(root, "skill-creator"));
   await writeFile(join(root, "skill-creator", "SKILL.md"), await readFile(new URL("../../app/src/app/data/skill-creator.md", import.meta.url), "utf8"));

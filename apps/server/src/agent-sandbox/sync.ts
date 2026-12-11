@@ -92,17 +92,16 @@ export async function syncSandboxSettings(config: ServerConfig, request: typeof 
   rounds.set(config, round);
   await round;
 }
-export function startSandboxSettingsSync(config: ServerConfig): () => void {
-  let stopped = false, running = false, pending = false;
+export function startSandboxSettingsSync(config: ServerConfig): () => Promise<void> {
+  let stopped = false, running: Promise<void> | undefined, pending = false;
   const run = (quiet = false) => {
     if (stopped || config.readOnly) return;
     if (running) { pending = true; return; }
-    running = true;
-    void syncSandboxSettings(config, fetch, { quiet }).finally(() => { running = false; if (pending) { pending = false; run(); } });
+    running = syncSandboxSettings(config, fetch, { quiet }).finally(() => { running = undefined; if (pending) { pending = false; run(); } });
   };
   const timer = setInterval(() => run(true), 30000);
   timer.unref?.();
   const unsubscribe = onSandboxSettingsChange(async (source, id) => { if (source === config && id === SANDBOX_DEFAULT_ID) run(); });
   run();
-  return () => { stopped = true; clearInterval(timer); unsubscribe(); };
+  return async () => { stopped = true; clearInterval(timer); unsubscribe(); await running; };
 }

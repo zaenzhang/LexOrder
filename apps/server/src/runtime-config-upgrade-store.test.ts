@@ -8,8 +8,8 @@ import { applyGlobalToolPermissions, closeRuntimeOpencodeConfig, GLOBAL_MCP_ID, 
 import type { ServerConfig } from "./types.js";
 import { SANDBOX_DEFAULT_ID, sandboxSessionId, writeSandboxDefault, writeSessionSandbox } from "./agent-sandbox/settings.js";
 import { openNativeConfigState } from "./native-config-state.js";
-import { resetOrgPolicyRuntimeForTests } from "./org-policy.js";
-import { closeEigenweltConnectionForTests } from "./eigenwelt-connection-store.js";
+import { closeOrgPolicyRuntime } from "./org-policy.js";
+import { closeEigenweltConnection } from "./eigenwelt-connection-store.js";
 
 async function fixture(run: (config: ServerConfig, path: string) => Promise<void>) {
   const root = await mkdtemp(join(tmpdir(), "legalwork-native-config-upgrade-"));
@@ -20,9 +20,9 @@ async function fixture(run: (config: ServerConfig, path: string) => Promise<void
     startedAt: Date.now(), tokenSource: "generated", hostTokenSource: "generated", logFormat: "pretty", logRequests: false };
   try { await run(config, path); }
   finally {
-    await resetOrgPolicyRuntimeForTests(config);
+    await closeOrgPolicyRuntime(config);
     await closeRuntimeOpencodeConfig(config);
-    await closeEigenweltConnectionForTests(config);
+    await closeEigenweltConnection(config);
     if (previous === undefined) delete process.env.LEGALWORK_RUNTIME_DB; else process.env.LEGALWORK_RUNTIME_DB = previous;
     await rm(root, { recursive: true, force: true });
   }

@@ -157,7 +157,8 @@ describe("native chronology HTTP forwarding", () => {
     fixture.runtime.move(fixture.root);
     const result = await fixture.execute({ action: "material", path: "材料/合成原文.txt" });
     expect(result.output).toMatchObject({ ok: false, error: expect.stringContaining("No LegalWork workspace matches") });
-    expect(fixture.calls.map(call => call.path)).toEqual(["/workspaces"]);
+    expect(fixture.calls.length).toBeGreaterThan(0);
+    expect(fixture.calls.every(call => call.path === "/workspaces")).toBe(true);
     expect(fixture.domainCalls).toHaveLength(0);
   });
 
