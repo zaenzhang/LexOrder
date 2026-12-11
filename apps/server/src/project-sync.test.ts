@@ -830,6 +830,9 @@ describe("project sync between computers", () => {
     });
     await saveProjectSyncSettings(owner.config, akte, settings({ memberIds: [member.userId], scope: { ...ALL, documents: false, notes: false } }));
     await runProjectSync(owner.config, { platform });
+    // Queued background work would use the default platform while the peer
+    // downloads; this scenario drives both computers through the fake platform.
+    await owner.stopSync();
     await runProjectSync(member.config, { platform });
 
     const [copy] = projectsOf(member.config);

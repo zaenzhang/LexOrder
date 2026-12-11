@@ -15,8 +15,8 @@ import { LexorderSkillInstallSchema } from "@legalwork/types/lexorder-content-ca
 import type { ServerConfig, WorkspaceInfo } from "../../server/src/types";
 import { closeCloudPluginConfig } from "../../server/src/cloud-plugins";
 import { closeRuntimeOpencodeConfig } from "../../server/src/runtime-opencode-config-store";
-import { closeEigenweltConnectionForTests } from "../../server/src/eigenwelt-connection-store";
-import { resetOrgPolicyRuntimeForTests } from "../../server/src/org-policy";
+import { closeEigenweltConnection } from "../../server/src/eigenwelt-connection-store";
+import { closeOrgPolicyRuntime } from "../../server/src/org-policy";
 const { createLegalworkServerClient } = await import("../src/app/lib/legalwork-server");
 const { createJurisdictionLibraryFixture } = await import("../src/library-jurisdictions-fixture");
 const { WorkflowsView } = await import("../src/react-app/domains/settings/pages/workflows-view");
@@ -161,7 +161,7 @@ test("real server seeds keep the library and task picker aligned through discove
     expect(host.querySelectorAll('[data-library-rows="skills"] button[aria-haspopup="dialog"]')).toHaveLength(1);
   } finally {
     await act(async () => root.unmount()); cache.clear(); transport.mockRestore(); host.remove(); setLocale("en");
-    await Promise.all([closeCloudPluginConfig(config), closeRuntimeOpencodeConfig(config), closeEigenweltConnectionForTests(config), resetOrgPolicyRuntimeForTests(config)]);
+    await Promise.all([closeCloudPluginConfig(config), closeRuntimeOpencodeConfig(config), closeEigenweltConnection(config), closeOrgPolicyRuntime(config)]);
     Bun.gc(true);
     for (const [key, value] of Object.entries(environment)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
     await rm(temporary, { recursive: true, force: true, maxRetries: 3, retryDelay: 30 });

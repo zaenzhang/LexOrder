@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { lstat, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { prepareManagedGlobalLibrary } from "./managed-global-library.js";
 import { orgPolicyEngineDir } from "./org-policy-engine.js";
 import type { ServerConfig } from "./types.js";
@@ -53,7 +54,10 @@ test("global plugin selections preserve native options, source-relative paths an
   await symlink(join(source, "plugins", "package"), join(source, "plugins", "linked-package"), process.platform === "win32" ? "junction" : "dir");
   await writeFile(join(source, "plugin-target.txt"), "./selected-plugin\n");
   const json = '{"plugin":["legacy-package@1.2.3","{file:plugin-target.txt}"]}\n';
-  const jsonc = '// Original global configuration\n{"plugins":[{"package":"./configured-plugin","options":{"nested":{"secret":"{file:setup/token.txt}","literal":true}}},"file://' + join(source, "url-plugin") + '","-opencode.config.command"],}\n';
+  const jsonc = `// Original global configuration\n{"plugins":${JSON.stringify([
+    { package: "./configured-plugin", options: { nested: { secret: "{file:setup/token.txt}", literal: true } } },
+    pathToFileURL(join(source, "url-plugin")).href, "-opencode.config.command",
+  ])},}\n`;
   await writeFile(join(source, "opencode.json"), json);
   await writeFile(join(source, "opencode.jsonc"), jsonc);
   const result = await prepareManagedGlobalLibrary(config);

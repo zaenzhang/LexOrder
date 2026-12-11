@@ -67,6 +67,28 @@ test("packaging catches a server import of a package the installer does not ship
 
 // The desktop imports these by path (meeting detection, Dictate anywhere paste, ...): a package
 // without them fails silently into "unsupported".
+test("packaging distinguishes module imports from permission methods and text inside templates", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "legalwork-import-syntax-"));
+  const stage = path.join(root, "stage");
+  try {
+    await mkdir(path.join(stage, "server/dist"), { recursive: true });
+    await writeFile(path.join(stage, "server/dist/entry.js"), [
+      'app.require("calendar", "read");',
+      'const text = `${flag ? "@import" : "url()"} is not a module import`;',
+      '// import("comment-only");',
+      'export { value } from "missing-export";',
+      'const load = () => import("missing-dynamic");',
+      'const dependency = require("missing-require");',
+    ].join("\n"));
+    const archive = path.join(root, "app.asar");
+    await createPackage(stage, archive);
+    assert.deepEqual(findMissingServerImports(archive), ["missing-export", "missing-dynamic", "missing-require"]
+      .map(specifier => ({ file: "server/dist/entry.js", specifier })));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("packaging catches a server module the desktop loads by path, and koffi for the Windows API layer", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "legalwork-host-modules-"));
   const stage = path.join(root, "stage");
