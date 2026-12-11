@@ -6,7 +6,7 @@ import { allowsPreviewNavigation, createAppUrlMatcher, guardIpcMain, isAllowedPr
 import { BROWSER_PRELOAD_CHANNELS } from "./browser-panel.mjs";
 
 const macRoot = "/Applications/LegalWork.app/Contents/Resources/app-dist";
-const isAppUrl = createAppUrlMatcher({ appRoot: macRoot });
+const isAppUrl = createAppUrlMatcher({ appRoot: macRoot, pathApi: path.posix });
 const appFrame = { url: `file://${macRoot}/index.html`, parent: null };
 const frameNavigation = (url, parent = appFrame, initiator = parent, currentUrl = "") => ({ url, frame: { url: currentUrl, parent }, initiator });
 
@@ -21,7 +21,7 @@ test("saved-card payments can load Stripe frames directly inside the app", () =>
     assert.equal(isAllowedPreviewNavigation(frameNavigation(url), { isAppUrl, allowPaymentNavigation: true }), true, url);
     assert.equal(isAllowedPreviewNavigation(frameNavigation(url)), false, "payment frames require an app URL matcher");
   }
-  const isDevAppUrl = createAppUrlMatcher({ devServerUrl: "http://localhost:5182", appRoot: macRoot });
+  const isDevAppUrl = createAppUrlMatcher({ devServerUrl: "http://localhost:5182", appRoot: macRoot, pathApi: path.posix });
   assert.equal(isAllowedPreviewNavigation(frameNavigation("https://js.stripe.com/v3/controller.html", { url: "http://localhost:5182/", parent: null }), { isAppUrl: isDevAppUrl, allowPaymentNavigation: true }), true);
 });
 
@@ -72,7 +72,7 @@ test("preview navigation stays offline while PDFium can load its own internal st
 });
 
 test("packaged app matches only files inside app-dist", () => {
-  const isAppUrl = createAppUrlMatcher({ appRoot: macRoot });
+  const isAppUrl = createAppUrlMatcher({ appRoot: macRoot, pathApi: path.posix });
   assert.equal(isAppUrl(`file://${macRoot}/index.html`), true);
   assert.equal(isAppUrl(`file://${macRoot}/index.html#/session/abc`), true);
   assert.equal(isAppUrl(`file://${macRoot}/overlay.html`), true);
@@ -89,7 +89,7 @@ test("packaged app matches only files inside app-dist", () => {
 });
 
 test("dev server mode matches only the dev server origin", () => {
-  const isAppUrl = createAppUrlMatcher({ devServerUrl: "http://localhost:5173/", appRoot: macRoot });
+  const isAppUrl = createAppUrlMatcher({ devServerUrl: "http://localhost:5173/", appRoot: macRoot, pathApi: path.posix });
   assert.equal(isAppUrl("http://localhost:5173/"), true);
   assert.equal(isAppUrl("http://localhost:5173/overlay.html"), true);
   assert.equal(isAppUrl("http://localhost:5173/#/settings"), true);
@@ -127,15 +127,15 @@ test("guarded handlers run only for app pages", async () => {
   const ipc = fakeIpcMain();
   const rejected = [];
   const guarded = guardIpcMain(ipc, {
-    isTrustedUrl: createAppUrlMatcher({ appRoot: macRoot }),
+    isTrustedUrl: createAppUrlMatcher({ appRoot: macRoot, pathApi: path.posix }),
     onRejected: (channel) => rejected.push(channel),
   });
   guarded.handle("legalwork:desktop", (_event, value) => value * 2);
 
   assert.equal(await ipc.handlers.get("legalwork:desktop")(appEvent, 21), 42);
-  assert.throws(() => ipc.handlers.get("legalwork:desktop")(otherEvent, 21), /outside LegalWork/);
-  assert.throws(() => ipc.handlers.get("legalwork:desktop")({ senderFrame: { url: "https://js.stripe.com/v3/controller.html" } }, 21), /outside LegalWork/);
-  assert.throws(() => ipc.handlers.get("legalwork:desktop")({ senderFrame: null }, 21), /outside LegalWork/);
+  assert.throws(() => ipc.handlers.get("legalwork:desktop")(otherEvent, 21), /outside the app/);
+  assert.throws(() => ipc.handlers.get("legalwork:desktop")({ senderFrame: { url: "https://js.stripe.com/v3/controller.html" } }, 21), /outside the app/);
+  assert.throws(() => ipc.handlers.get("legalwork:desktop")({ senderFrame: null }, 21), /outside the app/);
   assert.deepEqual(rejected, ["legalwork:desktop", "legalwork:desktop", "legalwork:desktop"]);
 });
 
@@ -143,7 +143,7 @@ test("guarded listeners ignore other pages, open channels accept everyone", () =
   const ipc = fakeIpcMain();
   const calls = [];
   const guarded = guardIpcMain(ipc, {
-    isTrustedUrl: createAppUrlMatcher({ appRoot: macRoot }),
+    isTrustedUrl: createAppUrlMatcher({ appRoot: macRoot, pathApi: path.posix }),
     openChannels: ["legalwork:menu-overlay:dismiss"],
   });
   guarded.on("legalwork:audio:pcm", () => calls.push("pcm"));
@@ -158,7 +158,7 @@ test("guarded listeners ignore other pages, open channels accept everyone", () =
 test("browser preload requests reach panel validation without exposing account selection or the desktop bridge", () => {
   const ipc = fakeIpcMain(), calls = [];
   const guarded = guardIpcMain(ipc, {
-    isTrustedUrl: createAppUrlMatcher({ appRoot: macRoot }),
+    isTrustedUrl: createAppUrlMatcher({ appRoot: macRoot, pathApi: path.posix }),
     openChannels: BROWSER_PRELOAD_CHANNELS,
   });
   for (const channel of ["legalwork:autofill:suggest", "legalwork:autofill:dismiss", "legalwork:menu-overlay:choose", "legalwork:desktop"]) {

@@ -104,11 +104,28 @@ test("comparison copies use the originating project API and create-only writes",
     assert.equal(name, "create_comparison_copy"); assert.ok(Array.isArray(args.versions));
     return { success: true, data: { bufferBase64: btoa("word copy"), sourceChanged: false, changes: [] } };
   } }, { downloadWorkspaceFile: async (workspace, path) => { reads.push(`${workspace}:${path}`); return { data: new TextEncoder().encode("draft").buffer, contentType: "application/octet-stream" }; },
-    writeWorkspaceBinaryFile: async (workspace, payload) => { writes.push({ workspace, path: payload.path, createOnly: payload.createOnly }); return { ok: true, path: payload.path, bytes: 9, updatedAt: 1 }; },
+    writeWorkspaceBinaryFile: async (workspace, payload) => { writes.push({ workspace, path: payload.path, createOnly: payload.createOnly, assistant: payload.assistant }); return { ok: true, path: payload.path, bytes: 9, updatedAt: 1 }; },
   }, "origin-project", "create_comparison_copy", { ...identity, fileName: "comparison.docx", versions: [{ path: "drafts/partner.docx", author: "Partner" }] });
-  assert.deepEqual(reads, ["origin-project:drafts/partner.docx"]); assert.deepEqual(writes, [{ workspace: "origin-project", path: "comparison.docx", createOnly: true }]);
+  assert.deepEqual(reads, ["origin-project:drafts/partner.docx"]); assert.deepEqual(writes, [{ workspace: "origin-project", path: "comparison.docx", createOnly: true, assistant: true }]);
   assert.equal(result.saved, true); assert.equal(result.data && Reflect.get(result.data, "bufferBase64"), undefined);
   await assert.rejects(executeWordCopy({ executeAgentTool: async () => { throw new Error("Must not run"); } }, { downloadWorkspaceFile: async () => { throw new Error("Must not read"); }, writeWorkspaceBinaryFile: async () => { throw new Error("Must not write"); } }, "origin-project", "create_comparison_copy", { ...identity, fileName: "comparison.docx", versions: [{ path: "../foreign.docx", author: "Partner" }] }));
+});
+
+test("clean Word copies are marked as assistant output and failed inspection writes no file", async () => {
+  const writes: unknown[] = [];
+  const client = {
+    downloadWorkspaceFile: async () => { throw new Error("A clean copy does not download other versions"); },
+    writeWorkspaceBinaryFile: async (_workspace: string, payload: { path: string; assistant?: boolean; createOnly?: boolean }) => {
+      writes.push({ path: payload.path, assistant: payload.assistant, createOnly: payload.createOnly });
+      return { ok: true, path: payload.path, bytes: 9, updatedAt: 1 };
+    },
+  };
+  const args = { ...identity, fileName: "clean.docx", categories: ["comments"] };
+  const result = await executeWordCopy({ executeAgentTool: async () => ({ success: true, data: { bufferBase64: btoa("word copy") } }) }, client, "origin-project", "create_clean_copy", args);
+  assert.equal(result.saved, true);
+  assert.deepEqual(writes, [{ path: "clean.docx", assistant: true, createOnly: true }]);
+  const failed = await executeWordCopy({ executeAgentTool: async () => ({ success: false, error: "Inspection failed" }) }, client, "origin-project", "create_clean_copy", args);
+  assert.equal(failed.success, false); assert.equal(writes.length, 1);
 });
 
 test("cancellation between batch edits saves and reports the applied prefix",async()=>{

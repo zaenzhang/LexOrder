@@ -265,7 +265,7 @@ test("the desktop loader uses the server vault module, config override and write
     process.env.LEGALWORK_STORAGE_STORE = path.join(directory, "shared", "file-storage.json");
     process.env.LEGALWORK_ENV_STORE = path.join(directory, "env.json");
     process.env.LEGALWORK_ENCRYPTION_KEY = "fixture-only-vault-key";
-    const manager = createRuntimeManager({ app: { isPackaged: false, getPath: (name) => path.join(directory, name) },
+    const manager = createRuntimeManager({ app: { isPackaged: false, whenReady: async () => {}, getPath: (name) => path.join(directory, name) },
       desktopRoot: path.resolve(import.meta.dirname, ".."), listLocalWorkspacePaths: async () => [], recorder: null,
       onSidecarExit: () => {}, getApprovalWindow: () => null, modelDownloadFetch: undefined });
     const loaded = await manager.credentialVault();

@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { LiveSpeakers, SpeakerClusters } from "./audio/live-speakers.cjs";
 import { EventEmitter } from "node:events";
-import { runInNewContext } from "node:vm";
+import { constants as vmConstants, runInNewContext } from "node:vm";
 
 import { AUDIO_MODEL_CATALOG, VAD_MODEL, findAudioModel } from "./audio/model-catalog.mjs";
 import { AudioModelManager } from "./audio/model-manager.mjs";
@@ -72,22 +72,25 @@ test("model catalog entries are well formed", () => {
     assert.ok(!ids.has(entry.id), `duplicate model id ${entry.id}`);
     ids.add(entry.id);
     assert.ok(entry.approxSizeBytes > 0);
-    assert.ok(["whisper", "nemo-transducer"].includes(entry.kind));
+    assert.ok(["whisper", "nemo-transducer", "sense-voice", "paraformer"].includes(entry.kind));
     assert.ok(["free", "premium"].includes(entry.plan), `${entry.id} needs a plan`);
-    assert.ok(entry.files.length >= 3, `${entry.id} needs model files`);
+    const chinese = ["sense-voice", "paraformer"].includes(entry.kind);
+    assert.ok(entry.files.length >= (chinese ? 2 : 3), `${entry.id} needs model files`);
     for (const file of entry.files) {
-      assert.match(file.url, /^https:\/\/huggingface\.co\/.+\/resolve\/main\/.+/);
+      assert.match(file.url, chinese ? /^https:\/\/huggingface\.co\/.+\/resolve\/[a-f0-9]{40}\/.+/ : /^https:\/\/huggingface\.co\/.+\/resolve\/main\/.+/);
       assert.ok(file.name.length > 0);
     }
     assert.ok(entry.files.some((file) => file.name === "tokens.txt"));
     if (entry.kind === "whisper") {
       assert.ok(entry.files.some((file) => file.name === "encoder.int8.onnx"));
       assert.ok(entry.files.some((file) => file.name === "decoder.int8.onnx"));
+    } else if (chinese) {
+      assert.ok(entry.files.some((file) => file.name === "model.int8.onnx"));
     } else {
       assert.ok(entry.files.some((file) => file.name === "joiner.int8.onnx"));
     }
   }
-  // German + English coverage: every catalog model must be multilingual.
+  // Every entry declares multilingual input; supported languages still depend on its recognizer.
   assert.ok(AUDIO_MODEL_CATALOG.every((entry) => entry.languages === "multilingual"));
   // A resource-light free option and a gated premium option must both exist.
   assert.ok(AUDIO_MODEL_CATALOG.some((entry) => entry.tier === "fastest" && entry.plan === "free"));
@@ -226,7 +229,7 @@ test("cloud readiness opens no connection, cannot capture a local choice, and ke
     connections += 1;
     throw new Error("Cloud unavailable");
   } });
-  t.after(async () => { service.stopWorker(); await fsp.rm(userDataDir, { recursive: true, force: true }); });
+  t.after(async () => { service.stopWorker(); await fsp.rm(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 }); });
   const modelId = "gemini-transcribe-live-eu";
   const ready = await service.startTranscriber({ modelId, language: "de" });
   assert.equal(ready.state, "ready");
@@ -553,7 +556,8 @@ test("the worker reports a failed decode (no text, no language) but not silence"
   // language; a decode it caught ("bad allocation") is an empty result.
   const results = [];
   const recognizer = { createStream: () => ({ acceptWaveform() {} }), decodeAsync: async () => results.shift() };
-  const source = await fsp.readFile(path.join(__dirname, "audio", "transcription-worker.cjs"), "utf8");
+  const workerPath = path.join(__dirname, "audio", "transcription-worker.cjs");
+  const source = await fsp.readFile(workerPath, "utf8");
   runInNewContext(source, {
     Float32Array, Buffer, setTimeout, setInterval, clearInterval, performance,
     require: name => name === "sherpa-onnx-node" ? { Vad, OfflineRecognizer: { createAsync: async () => recognizer } } : {},
@@ -561,10 +565,12 @@ test("the worker reports a failed decode (no text, no language) but not silence"
       env: {}, on: () => {},
       parentPort: { postMessage: message => messages.push(message), on: (_event, callback) => { onMessage = callback; } },
     },
-  });
+  }, { filename: workerPath, importModuleDynamically: vmConstants.USE_MAIN_CONTEXT_DEFAULT_LOADER });
   onMessage({ data: { type: "load", vadPath: "test-vad", model: { kind: "whisper", files: {} }, language: "en" } });
-  await new Promise(resolve => setImmediate(resolve));
-  assert.ok(messages.some(message => message.type === "ready"));
+  for (let wait = 0; wait < 100 && !messages.some(message => message.type === "ready" || message.type === "load-error"); wait++) {
+    await new Promise(resolve => setTimeout(resolve, 10));
+  }
+  assert.ok(messages.some(message => message.type === "ready"), JSON.stringify(messages));
   const decode = async (streamId, result) => {
     results.push(result);
     onMessage({ data: { type: "pcm", streamId, buffer: new Float32Array(512).buffer } });

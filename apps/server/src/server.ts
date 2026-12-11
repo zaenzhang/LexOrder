@@ -2371,7 +2371,7 @@ function createRoutes(
     const connectorTargets = async (): Promise<DestinationTarget[]> => {
       const [saved, platform, files] = await Promise.allSettled([
         savedConnectorStatus(config), readEigenweltEntitlementsView(config),
-        workspace ? new StorageStore(config).list(workspace.id) : Promise.resolve([]),
+        workspace ? new StorageStore(config).list() : Promise.resolve([]),
       ]);
       return [
         ...(saved.status === "fulfilled"

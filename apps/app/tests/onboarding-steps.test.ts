@@ -1,48 +1,78 @@
 import { expect, test } from "bun:test";
+import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { isOnboardingStage, nextOnboardingStage, onboardingProgress, onboardingSteps, previousOnboardingStage } from "../src/react-app/domains/onboarding/onboarding-steps";
 
-// merge: verify after onboarding seam — these cover upstream's step table; add cases for LexOrder's table
-// (ai → region → permissions → sidebar → office → research → project) once it lands in onboarding-steps.ts.
 const desktop = { desktop: true, recorder: true };
 const noRecorder = { desktop: true, recorder: false };
 const web = { desktop: false, recorder: true };
 
-test("sign-in comes first, the app choice decides on the Recorder's setup, and the first project is made last", () => {
-  expect(onboardingSteps(desktop)).toEqual(["welcome", "ai", "permissions", "sidebar", "audio", "dictation", "office", "research", "project"]);
-  expect(onboardingSteps(noRecorder)).toEqual(["welcome", "ai", "permissions", "sidebar", "office", "research", "project"]);
-  // The web has no Recorder and no Word step.
-  expect(onboardingSteps(web)).toEqual(["welcome", "ai", "permissions", "sidebar", "research", "project"]);
+test("Lexorder sets up a model and practice region before permissions, and leaves Recorder setup for later", () => {
+  expect(onboardingSteps(desktop)).toEqual(["welcome", "ai", "region", "permissions", "sidebar", "office", "research", "project"]);
+  expect(onboardingSteps(noRecorder)).toEqual(onboardingSteps(desktop));
+  // The document editor is a choice on the web too.
+  expect(onboardingSteps(web)).toEqual(onboardingSteps(desktop));
   expect(onboardingSteps({ desktop: false, recorder: false })).toEqual(onboardingSteps(web));
 });
 
-test("each step knows where it stands among this member's steps", () => {
-  expect(onboardingProgress("welcome", desktop)).toEqual({ step: 1, total: 9 });
-  expect(onboardingProgress("ai", desktop)).toEqual({ step: 2, total: 9 });
-  expect(onboardingProgress("audio", desktop)).toEqual({ step: 5, total: 9 });
-  expect(onboardingProgress("project", desktop)).toEqual({ step: 9, total: 9 });
-  expect(onboardingProgress("office", noRecorder)).toEqual({ step: 5, total: 7 });
-  expect(onboardingProgress("project", web)).toEqual({ step: 6, total: 6 });
+test("setup in an existing project does not ask the member to make another one", () => {
+  for (const flow of [desktop, noRecorder, web]) {
+    const existingProject = { ...flow, project: false };
+    expect(onboardingSteps(existingProject)).toEqual(["welcome", "ai", "region", "permissions", "sidebar", "office", "research"]);
+    expect(onboardingProgress("research", existingProject)).toEqual({ step: 7, total: 7 });
+    expect(nextOnboardingStage("research", existingProject)).toBe("done");
+  }
 });
 
-test("the app choice leads into the Recorder's setup only when the Recorder was chosen", () => {
-  expect(nextOnboardingStage("sidebar", desktop)).toBe("audio");
-  expect(nextOnboardingStage("dictation", desktop)).toBe("office");
+test("each step knows where it stands among this member's steps", () => {
+  expect(onboardingProgress("welcome", desktop)).toEqual({ step: 1, total: 8 });
+  expect(onboardingProgress("ai", desktop)).toEqual({ step: 2, total: 8 });
+  expect(onboardingProgress("region", desktop)).toEqual({ step: 3, total: 8 });
+  expect(onboardingProgress("permissions", desktop)).toEqual({ step: 4, total: 8 });
+  expect(onboardingProgress("sidebar", desktop)).toEqual({ step: 5, total: 8 });
+  expect(onboardingProgress("project", desktop)).toEqual({ step: 8, total: 8 });
+  expect(onboardingProgress("office", noRecorder)).toEqual({ step: 6, total: 8 });
+  expect(onboardingProgress("project", web)).toEqual({ step: 8, total: 8 });
+});
+
+test("the practice region precedes permissions, and the app choice leads to the document editor", () => {
+  expect(nextOnboardingStage("ai", desktop)).toBe("region");
+  expect(nextOnboardingStage("region", desktop)).toBe("permissions");
+  expect(nextOnboardingStage("sidebar", desktop)).toBe("office");
   expect(nextOnboardingStage("sidebar", noRecorder)).toBe("office");
-  expect(nextOnboardingStage("sidebar", web)).toBe("research");
+  expect(nextOnboardingStage("sidebar", web)).toBe("office");
   expect(nextOnboardingStage("research", desktop)).toBe("project");
   expect(nextOnboardingStage("project", desktop)).toBe("done");
 });
 
-test("Back never returns to sign-in or the welcome screen", () => {
-  expect(previousOnboardingStage("permissions", desktop)).toBeNull();
+test("Back can revisit Lexorder's model and region choices but never the welcome screen", () => {
+  expect(previousOnboardingStage("ai", desktop)).toBeNull();
+  expect(previousOnboardingStage("region", desktop)).toBe("ai");
+  expect(previousOnboardingStage("permissions", desktop)).toBe("region");
   expect(previousOnboardingStage("sidebar", desktop)).toBe("permissions");
-  expect(previousOnboardingStage("audio", desktop)).toBe("sidebar");
   expect(previousOnboardingStage("office", noRecorder)).toBe("sidebar");
   expect(previousOnboardingStage("project", web)).toBe("research");
 });
 
+test("the subscription plan screen cannot be revisited when subscription features are enabled", () => {
+  const previous = lexorderFlags.subscription;
+  lexorderFlags.subscription = true;
+  try {
+    expect(previousOnboardingStage("region", desktop)).toBeNull();
+    expect(previousOnboardingStage("permissions", desktop)).toBe("region");
+  } finally { lexorderFlags.subscription = previous; }
+});
+
+test("stored Recorder stages remain recognizable and finish instead of re-entering the setup sequence", () => {
+  for (const stage of ["audio", "dictation"]) {
+    if (!isOnboardingStage(stage)) throw new Error("Stored Recorder stage was rejected");
+    expect(nextOnboardingStage(stage, desktop)).toBe("done");
+    expect(previousOnboardingStage(stage, desktop)).toBeNull();
+  }
+});
+
 test("a stored stage is read only when it is one of the steps", () => {
   expect(isOnboardingStage("project")).toBe(true);
+  expect(isOnboardingStage("region")).toBe(true);
   expect(isOnboardingStage("welcome")).toBe(false);
   expect(isOnboardingStage("done")).toBe(false);
   expect(isOnboardingStage(null)).toBe(false);
