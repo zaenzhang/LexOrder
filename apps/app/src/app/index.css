@@ -1,0 +1,690 @@
+@layer theme, base, markdown-editor, openui, twenty-ui, components, utilities;
+@import "twenty-ui/style.css";
+@import "twenty-ui/theme-light.css";
+@import "twenty-ui/theme-dark.css";
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
+
+@import "../styles/colors.css";
+
+@import "@legalwork/ui/styles/tokens.css";
+@import "../styles/design-system.css";
+
+@import "tw-animate-css";
+
+@import "shadcn/tailwind.css";
+
+@import "@fontsource-variable/inter";
+
+@import "@fontsource-variable/geist";
+
+@import "@fontsource-variable/ibm-plex-sans";
+
+/* ============================================================================
+   LegalWork app theme — unified on @legalwork/ui.
+   Every semantic token (shadcn --background/--card/--primary/... and the legacy
+   --dls-*) derives from the design system's --lw-* tokens (imported above),
+   so light/dark flips once at the token layer. White surfaces, graphite interactions and restrained glass chrome.
+   The shared token package remains the single source of truth.
+   ============================================================================ */
+
+@custom-variant dark (&:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+@custom-variant electron {
+  html.legalwork-electron & {
+    @slot;
+  }
+}
+@custom-variant windows {
+  html.legalwork-electron.legalwork-platform-windows & {
+    @slot;
+  }
+}
+@custom-variant mac {
+  html.legalwork-electron.legalwork-platform-mac & {
+    @slot;
+  }
+}
+@custom-variant linux {
+  html.legalwork-electron.legalwork-platform-linux & {
+    @slot;
+  }
+}
+/* A large window, at least 1440 by 900: full-window screens (the plan screen)
+   grow into the space instead of keeping their compact size. */
+@custom-variant roomy {
+  @media (min-width: 1440px) and (min-height: 900px) {
+    @slot;
+  }
+}
+
+@utility titlebar-drag {
+  app-region: drag;
+  user-select: none;
+}
+@utility titlebar-no-drag {
+  app-region: no-drag;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Semantic token layer — shadcn + dls, sourced from --lw-*.
+   Dark mode needs no separate block here: the --lw-* vars flip under .dark /
+   [data-theme="dark"] (in tokens.css), and these indirections resolve at use.
+   --------------------------------------------------------------------------- */
+:root {
+  /* shadcn semantic tokens */
+  --background: var(--lw-canvas);
+  --foreground: var(--lw-text-primary);
+  --card: var(--lw-surface);
+  --card-foreground: var(--lw-text-primary);
+  --popover: var(--lw-surface);
+  --popover-foreground: var(--lw-text-primary);
+  --popover-border: var(--lw-border);
+  --primary: var(--lw-primary);
+  --primary-foreground: var(--lw-primary-fg);
+  --secondary: var(--lw-sunken);
+  --secondary-foreground: var(--lw-text-primary);
+  --muted: var(--lw-sunken);
+  --muted-foreground: var(--lw-text-secondary);
+  --accent: var(--lw-hover);
+  --accent-foreground: var(--lw-text-primary);
+  --destructive: var(--lw-danger);
+  --warning: var(--lw-warning);
+  --border: var(--lw-border);
+  --input: var(--lw-border);
+  --ring: var(--lw-accent);
+  --radius: 0.625rem;
+  /* Twenty's global corner rule must not reshape the rest of LegalWork. */
+  --t-corner-shape: round;
+
+  --chart-1: var(--sky-9);
+  --chart-2: var(--blue-9);
+  --chart-3: var(--indigo-9);
+  --chart-4: var(--violet-9);
+  --chart-5: var(--purple-9);
+
+  --sidebar: var(--lw-sidebar);
+  --sidebar-foreground: var(--lw-text-primary);
+  --sidebar-primary: var(--lw-primary);
+  --sidebar-primary-foreground: var(--lw-primary-fg);
+  --sidebar-accent: var(--lw-hover);
+  --sidebar-accent-foreground: var(--lw-text-primary);
+  --sidebar-border: var(--lw-border);
+  --sidebar-ring: var(--lw-accent);
+
+  /* opaque fill for modals / popovers */
+  --overlay-fill: var(--lw-surface);
+
+  /* legacy DLS layer (drives .ow-*, dot-ticker) — clean flat */
+  --dls-surface: var(--lw-surface);
+  --dls-sidebar: var(--lw-sidebar);
+  --dls-app-bg: var(--lw-canvas);
+  --dls-background: var(--lw-canvas);
+  --dls-canvas: var(--lw-sunken);
+  --dls-surface-muted: var(--lw-sunken);
+  --dls-border: var(--lw-border);
+  --dls-accent: var(--lw-accent);
+  --dls-accent-hover: var(--lw-accent-hover);
+  --dls-accent-fg: var(--lw-accent-fg);
+  --dls-accent-rgb: 53 53 59;
+  --dls-secondary-rgb: 108 108 118;
+  --dls-text-primary: var(--lw-text-primary);
+  --dls-text-secondary: var(--lw-text-secondary);
+  --dls-hover: var(--lw-hover);
+  --dls-active: var(--lw-active);
+  --dls-radius: 12px;
+  --dls-radius-lg: 16px;
+  --dls-shell-shadow: var(--lw-shadow-md);
+  --dls-card-shadow: var(--lw-shadow-sm);
+
+  /* brand ink for eyebrows / signals */
+  --lw-blue: var(--lw-accent);
+  --lw-blue-2: var(--lw-accent);
+  --lw-violet: #8e6fc9;
+  --lw-live: var(--lw-success);
+
+  /* Back-compat aliases for the retired "Deep Current" glass vars → flat clean
+     values, so any lingering var(--glass-*) reference resolves to the new look
+     instead of falling back to currentColor (which rendered as black borders). */
+  --glass-border: var(--lw-border-subtle);
+  --glass-border-dark: var(--lw-border-subtle);
+  --glass-fill: var(--lw-glass);
+  --glass-fill-strong: var(--lw-glass-strong);
+  --glass-fill-dark: var(--lw-surface);
+  --shadow-glass: var(--lw-shadow-sm);
+  --shadow-glass-lg: var(--lw-shadow-md);
+  --blur-glass: var(--lw-glass-blur);
+  --blur-glass-lg: var(--lw-glass-blur);
+  --ease-soft: var(--lw-ease-standard);
+
+  --font-sans: var(--lw-font-sans);
+  --font-heading: var(--lw-font-sans);
+}
+
+/* ---------------------------------------------------------------------------
+   Tailwind theme mapping. Keeps the shadcn --color-* utilities AND adds the
+   @legalwork/ui semantic utilities (surface/ink/brand/subtext/…) so DS
+   components render in the app. accent(shadcn hover) and secondary(shadcn
+   surface) keep their meaning; the DS's blue is `brand`, its muted text
+   `subtext` — no collisions.
+   --------------------------------------------------------------------------- */
+@theme inline {
+  --font-sans: var(--lw-font-sans);
+  --font-heading: var(--lw-font-sans);
+  --font-mono: var(--lw-font-mono);
+
+  /* shadcn */
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover-border: var(--popover-border);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  /* @legalwork/ui semantic utilities */
+  --color-canvas: var(--lw-canvas);
+  --color-surface: var(--lw-surface);
+  --color-surface-hover: var(--lw-surface-hover);
+  --color-sunken: var(--lw-sunken);
+  --color-overlay: var(--lw-overlay);
+  --color-ink: var(--lw-text-primary);
+  --color-subtext: var(--lw-text-secondary);
+  --color-tertiary: var(--lw-text-tertiary);
+  --color-placeholder: var(--lw-text-placeholder);
+  --color-inverse: var(--lw-text-inverse);
+  --color-primary-fg: var(--lw-primary-fg);
+  --color-brand: var(--lw-accent);
+  --color-brand-hover: var(--lw-accent-hover);
+  --color-brand-active: var(--lw-accent-active);
+  --color-brand-fg: var(--lw-accent-fg);
+  --color-brand-soft: var(--lw-accent-soft);
+  --color-brand-soft-hover: var(--lw-accent-soft-hover);
+  --color-brand-border: var(--lw-accent-border);
+  --color-navy: var(--lw-navy-900);
+  --color-success: var(--lw-success);
+  --color-success-soft: var(--lw-success-soft);
+  --color-warning-soft: var(--lw-warning-soft);
+  --color-danger: var(--lw-danger);
+  --color-danger-hover: var(--lw-danger-hover);
+  --color-danger-soft: var(--lw-danger-soft);
+  --color-subtle: var(--lw-border-subtle);
+  --color-line: var(--lw-border);
+  --color-strong: var(--lw-border-strong);
+  --color-hover: var(--lw-hover);
+  --color-active: var(--lw-active);
+  --color-selected: var(--lw-selected);
+
+  /* radius scale (from --radius) */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.85);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.3);
+  --radius-2xl: calc(var(--radius) * 1.7);
+  --radius-3xl: calc(var(--radius) * 2.1);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* extra type sizes the DS uses */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 0.875rem;
+  --text-md: 0.9375rem;
+  --text-md--line-height: 1.375rem;
+
+  /* elevation */
+  --shadow-xs: var(--lw-shadow-xs);
+  --shadow-sm: var(--lw-shadow-sm);
+  --shadow-md: var(--lw-shadow-md);
+  --shadow-lg: var(--lw-shadow-lg);
+  --shadow-pop: var(--lw-shadow-pop);
+
+  /* easings */
+  --ease-standard: var(--lw-ease-standard);
+  --ease-out-soft: var(--lw-ease-out);
+  --ease-spring: var(--lw-ease-spring);
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+   --------------------------------------------------------------------------- */
+/* Keep scrolling available without native or custom scrollbar chrome. */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar,
+[data-slot="scroll-area-scrollbar"] {
+  display: none;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+html {
+  font-size: var(--legalwork-font-size, 16px);
+  background: var(--lw-canvas);
+}
+body {
+  margin: 0;
+  font-family: var(--lw-font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  letter-spacing: -0.011em;
+  color: var(--lw-text-primary);
+  background: var(--lw-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+:where(h1, h2, h3, h4) {
+  letter-spacing: -0.022em;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  ::selection {
+    background: var(--lw-text-selection-bg);
+    color: var(--lw-text-selection-fg);
+  }
+}
+
+/* Global clickable cursor */
+button,
+[role="button"],
+a,
+input[type="submit"],
+input[type="button"],
+input[type="checkbox"],
+input[type="radio"],
+select {
+  cursor: pointer;
+}
+button:disabled,
+[role="button"][aria-disabled="true"],
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------------------
+   Legacy .ow-* helpers — flat clean equivalents (most are unused now, kept
+   for the few that remain; no glass).
+   --------------------------------------------------------------------------- */
+.ow-soft-shell {
+  border: 1px solid var(--lw-border);
+  background: var(--lw-surface);
+  border-radius: 1.25rem;
+  box-shadow: var(--lw-shadow-md);
+}
+.ow-soft-card {
+  border: 1px solid var(--lw-border-subtle);
+  background: var(--lw-surface);
+  border-radius: 1rem;
+  box-shadow: var(--lw-shadow-sm);
+}
+.ow-soft-card-quiet {
+  border: 1px solid var(--lw-border-subtle);
+  background: var(--lw-sunken);
+  border-radius: 1rem;
+}
+.glass,
+.glass-strong,
+.lw-glass-panel {
+  border: 1px solid var(--lw-border-subtle);
+  background: var(--lw-glass-strong);
+  backdrop-filter: blur(var(--lw-glass-blur));
+  box-shadow: var(--lw-shadow-sm);
+  border-radius: 1rem;
+}
+
+.ow-button-primary,
+.ow-button-secondary {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  padding: 0.625rem 1.15rem;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 150ms var(--lw-ease-standard), color 150ms, transform 150ms, opacity 150ms;
+}
+.ow-button-primary {
+  background: var(--lw-primary);
+  color: var(--lw-primary-fg);
+  box-shadow: var(--lw-shadow-xs);
+}
+.ow-button-primary:hover:not(:disabled) {
+  background: var(--lw-primary-hover);
+}
+.ow-button-secondary {
+  border: 1px solid var(--lw-border);
+  background: var(--lw-surface);
+  color: var(--lw-text-primary);
+  box-shadow: var(--lw-shadow-xs);
+}
+.ow-button-secondary:hover:not(:disabled) {
+  background: var(--lw-surface-hover);
+}
+.ow-button-primary:active:not(:disabled),
+.ow-button-secondary:active:not(:disabled) {
+  transform: scale(0.99);
+}
+.ow-button-primary:disabled,
+.ow-button-secondary:disabled {
+  opacity: 0.5;
+}
+
+.ow-input {
+  appearance: none;
+  width: 100%;
+  border: 1px solid var(--lw-border);
+  border-radius: 0.625rem;
+  background: var(--lw-surface);
+  color: var(--lw-text-primary);
+}
+.ow-input::placeholder {
+  color: var(--lw-text-placeholder);
+}
+.ow-input:focus {
+  outline: none;
+  border-color: var(--lw-accent);
+  box-shadow: 0 0 0 3px var(--lw-focus-ring);
+}
+
+.ow-status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ow-status-pill-positive {
+  background: var(--lw-success-soft);
+  color: var(--lw-success);
+}
+.ow-status-pill-warning {
+  background: var(--lw-warning-soft);
+  color: var(--lw-warning);
+}
+.ow-status-pill-neutral {
+  background: var(--lw-sunken);
+  color: var(--lw-text-secondary);
+}
+.ow-icon-tile,
+.ow-icon-tile-muted {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  background: var(--lw-sunken);
+  color: var(--lw-text-primary);
+}
+.ow-icon-tile-muted {
+  color: var(--lw-text-secondary);
+}
+
+/* Compact section labels, without a decorative prefix. */
+.lw-eyebrow,
+.lw-section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lw-text-tertiary);
+}
+.lw-num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* ---------------------------------------------------------------------------
+   Animations
+   --------------------------------------------------------------------------- */
+@utility animate-spin-slow {
+  animation: spin 3s linear infinite;
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+@utility animate-soft-pulse {
+  animation: soft-pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes command-highlight {
+  0% {
+    box-shadow: 0 0 0 0 var(--indigo-a9);
+    border-color: var(--indigo-a9);
+  }
+  50% {
+    box-shadow: 0 0 0 8px var(--indigo-a1);
+    border-color: var(--indigo-a7);
+  }
+  100% {
+    box-shadow: 0 0 0 0 var(--indigo-a1);
+    border-color: var(--slate-a3);
+  }
+}
+.command-just-saved {
+  animation: command-highlight 2s ease-out;
+  border-color: var(--indigo-a9);
+}
+
+/* Fusion mode: a quiet moving graphite edge; legacy class names are stable. */
+@keyframes fusion-rainbow-slide {
+  to {
+    background-position: 400% 50%;
+  }
+}
+.fusion-rainbow-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(90deg, var(--lw-border), var(--lw-text-tertiary), var(--lw-surface), var(--lw-text-tertiary), var(--lw-border));
+  background-size: 400% 100%;
+  animation: fusion-rainbow-slide 6s linear infinite;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.fusion-rainbow-text {
+  background: linear-gradient(90deg, var(--lw-text-primary), var(--lw-text-secondary), var(--lw-text-primary));
+  background-size: 400% 100%;
+  animation: fusion-rainbow-slide 6s linear infinite;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.fusion-rainbow-text svg {
+  color: var(--lw-text-primary);
+}
+
+@keyframes progress-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+@utility animate-progress-shimmer {
+  animation: progress-shimmer 2s infinite linear;
+}
+
+/* Quiet dot ticker (boot / awaiting-token). */
+@keyframes ow-dot-ticker {
+  0% {
+    background-color: rgba(var(--dls-secondary-rgb, 120, 120, 120), 0.22);
+    box-shadow: 0 0 0 rgba(var(--dls-accent-rgb), 0);
+  }
+  20% {
+    background-color: rgba(var(--dls-accent-rgb), 0.95);
+    box-shadow: 0 0 8px rgba(var(--dls-accent-rgb), 0.45);
+  }
+  55%,
+  100% {
+    background-color: rgba(var(--dls-secondary-rgb, 120, 120, 120), 0.22);
+    box-shadow: 0 0 0 rgba(var(--dls-accent-rgb), 0);
+  }
+}
+.ow-dot-ticker {
+  animation: ow-dot-ticker 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  background-color: rgba(var(--dls-secondary-rgb, 120, 120, 120), 0.22);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ow-dot-ticker {
+    animation: none;
+    background-color: rgba(var(--dls-accent-rgb), 0.6);
+  }
+}
+
+/* @legalwork/ui component animations (Menu / Modal / Toast / Slider). */
+@keyframes lw-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@keyframes lw-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lw-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes lw-aurora {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 200% 50%;
+  }
+}
+@keyframes lw-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* LegalMemory wordmark.
+ *
+ * The product site sets its name in an expanded SF Pro cut at weight 900 in
+ * #E95700 (eigenwelt-website/app/legalmemory.css, .lm-wordmark). Reproduced
+ * here so the connector reads as the same product rather than as a row of
+ * plain text among third-party vendors.
+ *
+ * Geist, the app's own face, has no expanded cut, so the system stack carries
+ * the mark exactly as the site does and falls back to the nearest geometric.
+ *
+ * Size matters for more than emphasis: #E95700 on white is 3.6:1, which clears
+ * WCAG AA for large text (3:1) but not for body text (4.5:1). The rule below is
+ * only ever applied at 20px+ at weight 900, comfortably inside "large".
+ */
+.lw-brand-wordmark {
+  font-family: ".SF NS", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+  font-weight: 900;
+  font-stretch: 200%;
+  font-variation-settings: "wdth" 200, "wght" 900, "opsz" 144;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  white-space: nowrap;
+  color: #E95700;
+}
+
+/* Shiki emits both palettes, allowing already-rendered code to follow theme changes. */
+[data-theme="dark"] [data-legalwork-shiki] .shiki,
+[data-theme="dark"] [data-legalwork-shiki] .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+[data-theme="dark"] [data-legalwork-shiki] .shiki {
+  background-color: transparent !important;
+}

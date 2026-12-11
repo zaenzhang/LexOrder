@@ -1,0 +1,102 @@
+{
+  "name": "@legalwork/types",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "development": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./den/inference": {
+      "types": "./src/den/inference.ts",
+      "development": "./src/den/inference.ts",
+      "default": "./src/den/inference.ts"
+    },
+    "./project-files": "./src/project-files.ts",
+    "./workspace": {
+      "types": "./src/workspace.ts",
+      "development": "./src/workspace.ts",
+      "default": "./src/workspace.ts"
+    },
+    "./desktop-ipc": {
+      "types": "./src/desktop-ipc.ts",
+      "development": "./src/desktop-ipc.ts",
+      "default": "./src/desktop-ipc.ts"
+    },
+    "./connectors": "./src/connectors.ts",
+    "./audio": {
+      "types": "./src/audio.ts",
+      "development": "./src/audio.ts",
+      "default": "./src/audio.ts"
+    },
+    "./office-editor": "./src/office-editor.ts",
+    "./file-storage": "./src/file-storage.ts",
+    "./model-limits": "./src/model-limits.ts",
+    "./native-model-display": "./src/native-model-display.ts",
+    "./usage-control": "./src/usage-control.ts",
+    "./provider-usage-limit": "./src/provider-usage-limit.ts",
+    "./eigenwelt-deployment": "./src/eigenwelt-deployment.ts",
+    "./eigenwelt-checkout": "./src/eigenwelt-checkout.ts",
+    "./systemone": "./src/systemone.ts",
+    "./ocr": "./src/ocr.ts",
+    "./document-structure": "./src/document-structure.ts",
+    "./reviews": "./src/reviews.ts",
+    "./corpus": "./src/corpus.ts",
+    "./search": "./src/search.ts",
+    "./sync-events": "./src/sync-events.ts",
+    "./calendar": "./src/calendar.ts",
+    "./calendar-event-draft": "./src/calendar-event-draft.ts",
+    "./email-draft": "./src/email-draft.ts",
+    "./calculation": "./src/calculation.ts",
+    "./session-queue": "./src/session-queue.ts",
+    "./session-cost": "./src/session-cost.ts",
+    "./main-assistant": "./src/main-assistant.ts",
+    "./browser-password-request": "./src/browser-password-request.ts",
+    "./session-history": "./src/session-history.ts",
+    "./legalmemory": "./src/legalmemory.ts",
+    "./session-visibility": "./src/session-visibility.ts",
+    "./engine-project": "./src/engine-project.ts",
+    "./migration-progress": "./src/migration-progress.ts",
+    "./scheduled-tasks": "./src/scheduled-tasks.ts",
+    "./org-policy": "./src/org-policy.ts",
+    "./org-policy-view": "./src/org-policy-view.ts",
+    "./firm-hub": "./src/firm-hub.ts",
+    "./plugin-import": "./src/plugin-import.ts",
+    "./plugin-import-state": "./src/plugin-import-state.ts",
+    "./connector-config": "./src/connector-config.ts",
+    "./wiki": "./src/wiki.ts",
+    "./wiki-suggestions": "./src/wiki-suggestions.ts",
+    "./views": "./src/views.ts",
+    "./chat-tool-results": "./src/chat-tool-results.ts",
+    "./line-diff": "./src/line-diff.ts",
+    "./opencode-view": "./src/opencode-view.ts",
+    "./legal-research": "./src/legal-research.ts",
+    "./legal-research-wiki": "./src/legal-research-wiki.ts",
+    "./invoice-template": "./src/invoice-template.ts",
+    "./time-capture": "./src/time-capture.ts",
+    "./billing-narrative": "./src/billing-narrative.ts",
+    "./time-approval": "./src/time-approval.ts",
+    "./time-policy-write": "./src/time-policy-write.ts",
+    "./timesheet-invoice-draft": "./src/timesheet-invoice-draft.ts",
+    "./timesheet-core": "./src/timesheet-core.ts",
+    "./timesheet": "./src/timesheet.ts",
+    "./back-office": "./src/back-office.ts"
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup"
+  },
+  "dependencies": {
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.0",
+    "typescript": "^5.6.3",
+    "@opencode/client": "2.1.4"
+  }
+}

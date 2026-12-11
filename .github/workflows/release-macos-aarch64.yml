@@ -1,0 +1,977 @@
+name: Release App
+
+on:
+  # A v* tag push auto-builds the release, but it is created as a DRAFT and is
+  # NOT rolled out to users automatically — see the "Leave release as a draft"
+  # step. Publish the draft manually in the GitHub Releases UI to go live.
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release (e.g., v0.1.2). Leave empty to use current ref."
+        required: false
+        type: string
+      release_name:
+        description: "Release title (defaults to LegalWork <tag>)"
+        required: false
+        type: string
+      release_body:
+        description: "Release notes body in Markdown (defaults to a short placeholder)"
+        required: false
+        type: string
+      draft:
+        description: "Create the GitHub Release as a draft (publish it manually in the Releases UI when ready)"
+        required: false
+        type: boolean
+        default: true
+      prerelease:
+        description: "Mark the GitHub Release as a prerelease"
+        required: false
+        type: boolean
+        default: false
+      notarize:
+        description: "Notarize macOS builds (requires Apple team configured)"
+        required: false
+        type: boolean
+        default: true
+      publish_npm:
+        description: "Publish legalwork-orchestrator/legalwork-server to npm if versions changed"
+        required: false
+        type: boolean
+        default: true
+      build_electron:
+        description: "Build + publish Electron desktop artifacts (macOS/Linux/Windows)"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  opencode-engine:
+    needs: [ resolve-release, verify-release ]
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/ci-opencode-derivative.yml
+    with:
+      build-mode: production
+      ref: ${{ needs.resolve-release.outputs.release_tag }}
+    secrets:
+      APPLE_CODESIGN_CERT_P12_BASE64: ${{ secrets.APPLE_CODESIGN_CERT_P12_BASE64 }}
+      APPLE_CODESIGN_CERT_PASSWORD: ${{ secrets.APPLE_CODESIGN_CERT_PASSWORD }}
+  sandbox-runtime:
+    if: needs.resolve-release.outputs.build_electron == 'true'
+    uses: ./.github/workflows/sandbox-runtime.yml
+    needs: resolve-release
+    with:
+      ref: ${{ needs.resolve-release.outputs.release_tag }}
+      run_tests: false
+  resolve-release:
+    name: Resolve Release Metadata
+    runs-on: ubuntu-latest
+    outputs:
+      release_tag: ${{ steps.resolve.outputs.release_tag }}
+      release_name: ${{ steps.resolve.outputs.release_name }}
+      release_body: ${{ steps.resolve.outputs.release_body }}
+      draft: ${{ steps.resolve.outputs.draft }}
+      prerelease: ${{ steps.resolve.outputs.prerelease }}
+      notarize: ${{ steps.resolve.outputs.notarize }}
+      build_electron: ${{ steps.resolve.outputs.build_electron }}
+      publish_npm: ${{ steps.resolve.outputs.publish_npm }}
+    steps:
+      - name: Resolve metadata
+        id: resolve
+        shell: bash
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          INPUT_RELEASE_NAME: ${{ github.event.inputs.release_name }}
+          INPUT_RELEASE_BODY: ${{ github.event.inputs.release_body }}
+          INPUT_DRAFT: ${{ github.event.inputs.draft }}
+          INPUT_PRERELEASE: ${{ github.event.inputs.prerelease }}
+          INPUT_NOTARIZE: ${{ github.event.inputs.notarize }}
+          INPUT_BUILD_ELECTRON: ${{ github.event.inputs.build_electron }}
+          INPUT_PUBLISH_NPM: ${{ github.event.inputs.publish_npm }}
+          DEFAULT_PUBLISH_NPM: ${{ vars.RELEASE_PUBLISH_NPM }}
+          DEFAULT_NOTARIZE: ${{ vars.MACOS_NOTARIZE }}
+          DEFAULT_BUILD_ELECTRON: ${{ vars.RELEASE_PUBLISH_ELECTRON }}
+        run: |
+          set -euo pipefail
+
+          TAG_INPUT="${INPUT_TAG:-}"
+          if [ -n "$TAG_INPUT" ]; then
+            if [[ "$TAG_INPUT" == v* ]]; then
+              TAG="$TAG_INPUT"
+            else
+              TAG="v$TAG_INPUT"
+            fi
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid release tag: $TAG (expected vX.Y.Z)" >&2
+            exit 1
+          fi
+
+          RELEASE_NAME_INPUT="${INPUT_RELEASE_NAME:-}"
+          if [ -n "$RELEASE_NAME_INPUT" ]; then
+            RELEASE_NAME="$RELEASE_NAME_INPUT"
+          else
+            RELEASE_NAME="LegalWork $TAG"
+          fi
+
+          RELEASE_BODY_INPUT="${INPUT_RELEASE_BODY:-}"
+          if [ -n "$RELEASE_BODY_INPUT" ]; then
+            RELEASE_BODY="$RELEASE_BODY_INPUT"
+          else
+            printf -v RELEASE_BODY '%s\n\nLegalWork %s desktop release.\n\n%s\n%s' \
+              "## What's new" \
+              "$TAG" \
+              "- Download the attached installer for your platform." \
+              "- Electron builds use the attached latest-mac.yml updater feed."
+          fi
+
+          # Download links go at the top of every release body so visitors
+          # grab the latest installers via the site.
+          printf -v RELEASE_BODY '%s\n\n%s' \
+            "**Download the latest version:** [macOS (Apple Silicon)](https://eigenweltlabs.com/legalwork/download/mac?src=release-notes) · [macOS (Intel)](https://eigenweltlabs.com/legalwork/download/mac-intel?src=release-notes) · [Windows x64](https://eigenweltlabs.com/legalwork/download/win?src=release-notes) · [Windows ARM64](https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/legalwork-win-arm64-${TAG#v}.exe) · [Linux x64](https://eigenweltlabs.com/legalwork/download/linux?src=release-notes) · [Linux arm64](https://eigenweltlabs.com/legalwork/download/linux-arm64?src=release-notes)" \
+            "$RELEASE_BODY"
+
+          printf -v RELEASE_BODY '%s\n\n%s' "$RELEASE_BODY" \
+            "**Verify downloads:** [SHA256SUMS](https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/SHA256SUMS) · [Verification instructions](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/verify-downloads.md)"
+
+          printf -v RELEASE_BODY '%s\n\n%s' "$RELEASE_BODY" \
+            "[Code signing policy](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/CODE_SIGNING_POLICY.md)"
+
+          draft="${INPUT_DRAFT:-}"
+          if [ -z "$draft" ]; then
+            if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+              # Keep tag-triggered releases out of /releases/latest until assets + latest.json are ready.
+              draft="true"
+            else
+              draft="false"
+            fi
+          fi
+          prerelease="${INPUT_PRERELEASE:-false}"
+          notarize="${INPUT_NOTARIZE:-}"
+          if [ -z "$notarize" ]; then
+            notarize="${DEFAULT_NOTARIZE:-true}"
+          fi
+
+          build_electron="${INPUT_BUILD_ELECTRON:-}"
+          if [ -z "$build_electron" ]; then
+            build_electron="${DEFAULT_BUILD_ELECTRON:-true}"
+          fi
+
+          publish_npm="${INPUT_PUBLISH_NPM:-}"
+          if [ -z "$publish_npm" ]; then
+            publish_npm="${DEFAULT_PUBLISH_NPM:-true}"
+          fi
+
+          TAG="${TAG//$'\n'/}"
+          TAG="${TAG//$'\r'/}"
+          RELEASE_NAME="${RELEASE_NAME//$'\n'/ }"
+          RELEASE_NAME="${RELEASE_NAME//$'\r'/ }"
+
+          echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "release_name=$RELEASE_NAME" >> "$GITHUB_OUTPUT"
+          echo "draft=$draft" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+          echo "notarize=$notarize" >> "$GITHUB_OUTPUT"
+          echo "build_electron=$build_electron" >> "$GITHUB_OUTPUT"
+          echo "publish_npm=$publish_npm" >> "$GITHUB_OUTPUT"
+          {
+            echo "release_body<<__LEGALWORK_RELEASE_BODY_EOF__"
+            printf '%s\n' "$RELEASE_BODY"
+            echo "__LEGALWORK_RELEASE_BODY_EOF__"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create release if missing
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          BODY_FILE="$RUNNER_TEMP/release_body.md"
+          printf '%s\n' "${{ steps.resolve.outputs.release_body }}" > "$BODY_FILE"
+
+          if gh release view "${{ steps.resolve.outputs.release_tag }}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release ${{ steps.resolve.outputs.release_tag }} already exists; skipping create."
+            exit 0
+          fi
+
+          DRAFT_FLAG=""
+          PRERELEASE_FLAG=""
+          if [ "${{ steps.resolve.outputs.draft }}" = "true" ]; then
+            DRAFT_FLAG="--draft"
+          fi
+          if [ "${{ steps.resolve.outputs.prerelease }}" = "true" ]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+
+          gh release create "${{ steps.resolve.outputs.release_tag }}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "${{ steps.resolve.outputs.release_name }}" \
+            --notes-file "$BODY_FILE" \
+            $DRAFT_FLAG $PRERELEASE_FLAG
+
+  verify-release:
+    name: Verify Release Tag
+    needs: resolve-release
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ needs.resolve-release.outputs.release_tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.1
+
+      # The tag is the single source of truth for the release version; the
+      # repo carries 0.0.0 placeholders and every build job stamps the tag
+      # version into the workspace (scripts/release/apply-version.mjs). The
+      # tag only needs to point at a commit that is already on origin/dev.
+      - name: Verify release tag
+        run: node scripts/release/verify-tag.mjs --tag "$RELEASE_TAG"
+
+      - name: Stamp release version from tag
+        run: node scripts/release/apply-version.mjs --tag "$RELEASE_TAG"
+
+      - name: Release review (strict)
+        run: node scripts/release/review.mjs --strict
+
+  publish-electron:
+    name: Build + publish Electron (${{ matrix.artifact }})
+    needs: [ resolve-release, verify-release, sandbox-runtime, opencode-engine, portable-assets ]
+    if: needs.resolve-release.outputs.build_electron == 'true'
+    runs-on: ${{ matrix.platform }}
+    # Apple notarization routes first-time/new-account submissions to "in-depth
+    # analysis", which can run for hours until the team's notarization history
+    # warms up. 120 min was too tight and cancelled the macOS jobs mid-notarize.
+    # 360 is the GitHub-hosted per-job ceiling; lower it once notarize times drop.
+    timeout-minutes: 360
+    env:
+      RELEASE_TAG: ${{ needs.resolve-release.outputs.release_tag }}
+      MACOS_NOTARIZE: ${{ needs.resolve-release.outputs.notarize }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-15
+            os_type: macos
+            artifact: electron-macos-arm64
+            electron_args: "--mac --arm64"
+            target_triple: aarch64-apple-darwin
+            executable: mac-arm64/LegalWork.app/Contents/MacOS/LegalWork
+          - platform: macos-15-intel
+            os_type: macos
+            artifact: electron-macos-x64
+            electron_args: "--mac --x64"
+            target_triple: x86_64-apple-darwin
+            executable: mac/LegalWork.app/Contents/MacOS/LegalWork
+          - platform: ubuntu-24.04
+            os_type: linux
+            artifact: electron-linux-x64
+            electron_args: "--linux --x64"
+            target_triple: x86_64-unknown-linux-gnu
+            executable: linux-unpacked/legalwork
+          - platform: ubuntu-24.04-arm
+            os_type: linux
+            artifact: electron-linux-arm64
+            electron_args: "--linux --arm64"
+            target_triple: aarch64-unknown-linux-gnu
+            executable: linux-arm64-unpacked/legalwork
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.4.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.1
+
+      - name: Download the verified source-built engine
+        uses: actions/download-artifact@v4
+        with:
+          name: opencode-derivative-ci-${{ runner.os }}
+          run-id: ${{ needs.opencode-engine.outputs.artifact-run-id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/opencode-derivative
+      - name: Verify and prepare the production engine
+        uses: ./.github/actions/setup-opencode
+        with:
+          build-mode: production
+          archive-directory: ${{ runner.temp }}/opencode-derivative/archives
+          manifest-sha256: ${{ needs.opencode-engine.outputs.manifest-sha256 }}
+          archive-family: "true"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+        with:
+          cache: ${{ runner.os != 'Windows' || runner.arch != 'ARM64' }}
+          filter: |
+            @legalwork/desktop...
+            legalwork-orchestrator...
+            @legalwork/actaport-mcp...
+
+      # After the frozen-lockfile install; electron-builder, the updater feed,
+      # and app.getVersion() all pick the stamped version up from package.json.
+      # The lockfile-only resync keeps pnpm-lock.yaml consistent with the
+      # stamped orchestrator dependency pins (workspace links, no re-resolution)
+      # so later pnpm invocations in this job don't reject the workspace.
+      - name: Stamp release version from tag
+        shell: bash
+        run: |
+          node scripts/release/apply-version.mjs --tag "$RELEASE_TAG"
+          pnpm install --lockfile-only --no-frozen-lockfile
+
+      - name: Write Electron notary API key (macOS)
+        if: matrix.os_type == 'macos' && env.MACOS_NOTARIZE == 'true'
+        env:
+          APPLE_NOTARY_API_KEY_P8_BASE64: ${{ secrets.APPLE_NOTARY_API_KEY_P8_BASE64 }}
+          APPLE_NOTARY_API_KEY_ID: ${{ secrets.APPLE_NOTARY_API_KEY_ID }}
+          APPLE_NOTARY_API_ISSUER_ID: ${{ secrets.APPLE_NOTARY_API_ISSUER_ID }}
+          APPLE_CODESIGN_CERT_P12_BASE64: ${{ secrets.APPLE_CODESIGN_CERT_P12_BASE64 }}
+          APPLE_CODESIGN_CERT_PASSWORD: ${{ secrets.APPLE_CODESIGN_CERT_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          missing=()
+          for name in \
+            APPLE_NOTARY_API_KEY_P8_BASE64 \
+            APPLE_NOTARY_API_KEY_ID \
+            APPLE_NOTARY_API_ISSUER_ID \
+            APPLE_CODESIGN_CERT_P12_BASE64 \
+            APPLE_CODESIGN_CERT_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              missing+=("$name")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf 'Missing Electron macOS notarization/signing secrets: %s\n' "${missing[*]}" >&2
+            exit 1
+          fi
+
+          NOTARY_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s' "$APPLE_NOTARY_API_KEY_P8_BASE64" | base64 --decode > "$NOTARY_KEY_PATH"
+          chmod 600 "$NOTARY_KEY_PATH"
+
+          echo "NOTARY_KEY_PATH=$NOTARY_KEY_PATH" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sandbox-runtime-v2-${{ matrix.os_type == 'macos' && 'darwin' || 'linux' }}-${{ startsWith(matrix.target_triple, 'aarch64') && 'arm64' || 'x64' }}-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/sandbox-runtime
+      - name: Unpack protected runtime
+        shell: bash
+        run: |
+          mkdir -p apps/server/resources/agent-sandbox/runtime
+          archive="$RUNNER_TEMP/sandbox-runtime/sandbox-runtime.tgz"
+          tar -xzf "$archive" -C apps/server/resources/agent-sandbox/runtime
+      - name: Download verified portable desktop assets
+        uses: actions/download-artifact@v4
+        with:
+          name: portable-desktop-assets
+          path: apps/app
+
+      - name: Build Electron app
+        shell: bash
+        env:
+          # The renderer bundle (vite build) peaks above Node's default heap.
+          NODE_OPTIONS: --max-old-space-size=6144
+          # TARGET tells prepare-sidecar.mjs which architecture's sidecars
+          # to download (critical for cross-arch builds like x64 on arm64 mac).
+          TARGET: ${{ matrix.target_triple }}
+          LEGALWORK_PREBUILT_UI: "1"
+        run: pnpm --filter @legalwork/desktop build:electron:production
+
+      - name: Package Electron (macOS, signed + notarized)
+        if: matrix.os_type == 'macos' && env.MACOS_NOTARIZE == 'true'
+        env:
+          CSC_LINK: ${{ secrets.APPLE_CODESIGN_CERT_P12_BASE64 }}
+          CSC_KEY_PASSWORD: ${{ secrets.APPLE_CODESIGN_CERT_PASSWORD }}
+          APPLE_API_KEY: ${{ secrets.APPLE_NOTARY_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_NOTARY_API_ISSUER_ID }}
+          APPLE_API_KEY_PATH: ${{ env.NOTARY_KEY_PATH }}
+        run: |
+          set -euo pipefail
+          pnpm --dir apps/desktop exec electron-builder \
+            --config electron-builder.yml \
+            ${{ matrix.electron_args }} \
+            --publish never
+
+      - name: Package Electron (macOS, ad-hoc signed)
+        if: matrix.os_type == 'macos' && env.MACOS_NOTARIZE != 'true'
+        env:
+          # No Apple cert/notary secrets -> ad-hoc sign (mac.identity=-).
+          # This yields a valid self-signed signature with no Apple Team ID, so
+          # Gatekeeper shows the milder "developer cannot be verified -> Open
+          # Anyway" prompt instead of "damaged". The hardened runtime stays on
+          # because build/entitlements.mac.plist already sets
+          # com.apple.security.cs.disable-library-validation. Set notarize=true +
+          # add the Apple secrets to produce signed + notarized builds instead.
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          set -euo pipefail
+          echo "MACOS_NOTARIZE != 'true' -> ad-hoc signing macOS app."
+          pnpm --dir apps/desktop exec electron-builder \
+            --config electron-builder.yml \
+            -c.mac.identity=- \
+            ${{ matrix.electron_args }} \
+            --publish never
+
+      - name: Package Electron (Linux)
+        if: matrix.os_type == 'linux'
+        env:
+          # gzip level 9 is electron-builder's default and dominated archive time.
+          # This affects the Linux archive subprocess only; AppImage settings remain unchanged.
+          ELECTRON_BUILDER_COMPRESSION_LEVEL: '6'
+        run: |
+          set -euo pipefail
+          pnpm --dir apps/desktop exec electron-builder \
+            --config electron-builder.yml \
+            ${{ matrix.electron_args }} \
+            --publish never
+
+      - name: Verify packaged startup
+        timeout-minutes: 3
+        shell: bash
+        env:
+          PACKAGED_EXECUTABLE: apps/desktop/dist-electron/${{ matrix.executable }}
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a node apps/desktop/scripts/packaged-startup-regression.mjs "$PACKAGED_EXECUTABLE"
+          else
+            node apps/desktop/scripts/packaged-startup-regression.mjs "$PACKAGED_EXECUTABLE"
+          fi
+
+      - name: Upload Electron release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          assets=(apps/desktop/dist-electron/legalwork-*)
+          if [ ${#assets[@]} -eq 0 ]; then
+            echo "No Electron release assets found in apps/desktop/dist-electron" >&2
+            exit 1
+          fi
+          gh release upload "$RELEASE_TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Checksum final Electron release assets
+        shell: bash
+        run: node scripts/release/checksums.mjs apps/desktop/dist-electron
+
+      - name: Upload Electron updater manifest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            apps/desktop/dist-electron/latest*.yml
+            apps/desktop/dist-electron/SHA256SUMS
+          if-no-files-found: error
+      - name: Retain redacted startup failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-startup-failure-${{ runner.os }}-${{ runner.arch }}
+          path: apps/desktop/.test-artifacts/packaged-startup/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Upload CI operation timings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-timings-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}
+          path: ${{ runner.temp }}/ci-spans.jsonl
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publish-electron-windows:
+    name: Build + Sign Windows (${{ matrix.target_triple }})
+    needs: [ resolve-release, verify-release, sandbox-runtime, opencode-engine, portable-assets ]
+    if: needs.resolve-release.outputs.build_electron == 'true'
+    environment: windows-signing
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+    runs-on: ${{ matrix.platform }}
+    timeout-minutes: 180
+    env:
+      RELEASE_TAG: ${{ needs.resolve-release.outputs.release_tag }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-2022
+            artifact: electron-windows-x64
+            electron_args: "--win --x64"
+            target_triple: x86_64-pc-windows-msvc
+            executable: win-unpacked/LegalWork.exe
+          - platform: windows-11-arm
+            artifact: electron-windows-arm64
+            electron_args: "--win --arm64"
+            target_triple: aarch64-pc-windows-msvc
+            executable: win-arm64-unpacked/LegalWork.exe
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+
+      - name: Enable git long paths (Windows)
+        shell: pwsh
+        run: git config --global core.longpaths true
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.4.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.1
+
+      - name: Download the verified source-built engine
+        uses: actions/download-artifact@v4
+        with:
+          name: opencode-derivative-ci-${{ runner.os }}
+          run-id: ${{ needs.opencode-engine.outputs.artifact-run-id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/opencode-derivative
+      - name: Verify and prepare the production engine
+        uses: ./.github/actions/setup-opencode
+        with:
+          build-mode: production
+          archive-directory: ${{ runner.temp }}/opencode-derivative/archives
+          manifest-sha256: ${{ needs.opencode-engine.outputs.manifest-sha256 }}
+          archive-family: "true"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+        with:
+          cache: ${{ runner.os != 'Windows' || runner.arch != 'ARM64' }}
+          filter: |
+            @legalwork/desktop...
+            legalwork-orchestrator...
+            @legalwork/actaport-mcp...
+
+      - uses: ./.github/actions/prepare-electron-native
+
+      - uses: ./.github/actions/prepare-windows-arm64-speech
+        if: runner.arch == 'ARM64'
+
+      # After the frozen-lockfile install; electron-builder, the updater feed,
+      # and app.getVersion() all pick the stamped version up from package.json.
+      # The lockfile-only resync keeps pnpm-lock.yaml consistent with the
+      # stamped orchestrator dependency pins (workspace links, no re-resolution)
+      # so later pnpm invocations in this job don't reject the workspace.
+      - name: Stamp release version from tag
+        shell: bash
+        run: |
+          node scripts/release/apply-version.mjs --tag "$RELEASE_TAG"
+          pnpm install --lockfile-only --no-frozen-lockfile
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sandbox-runtime-v2-win32-${{ startsWith(matrix.target_triple, 'aarch64') && 'arm64' || 'x64' }}-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/sandbox-runtime
+      - name: Unpack protected runtime
+        shell: bash
+        run: |
+          mkdir -p apps/server/resources/agent-sandbox/runtime
+          archive="$RUNNER_TEMP/sandbox-runtime/sandbox-runtime.tgz"
+          archive="$(cygpath -u "$archive")"
+          tar -xzf "$archive" -C apps/server/resources/agent-sandbox/runtime
+      - name: Download verified portable desktop assets
+        uses: actions/download-artifact@v4
+        with:
+          name: portable-desktop-assets
+          path: apps/app
+
+      - name: Build Electron app
+        shell: bash
+        env:
+          # The renderer bundle (vite build) peaks above Node's default heap.
+          NODE_OPTIONS: --max-old-space-size=6144
+          # TARGET tells prepare-sidecar.mjs which architecture's sidecars
+          # to download (critical for cross-arch builds like x64 on arm64 mac).
+          TARGET: ${{ matrix.target_triple }}
+          LEGALWORK_PREBUILT_UI: "1"
+        run: pnpm --filter @legalwork/desktop build:electron:production
+
+      # Authenticate after the long build so the Azure CLI token is fresh.
+      - name: Retain verified native packaging outputs
+        uses: ./.github/actions/retain-native-packaging
+
+      - name: Prepare and verify Windows signing tools
+        shell: pwsh
+        run: ./scripts/release/prepare-windows-signing.ps1
+
+      - name: Sign in to Azure signing
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      - name: Package Electron (Windows)
+        env:
+          # Paired native payload benchmarks preserve every file and NSIS decoding.
+          ELECTRON_BUILDER_COMPRESSION_LEVEL: '5'
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm --dir apps/desktop exec electron-builder \
+            --config electron-builder.azure.yml \
+            ${{ matrix.electron_args }} \
+            --publish never
+
+      - name: Verify signed Windows artifacts
+        shell: pwsh
+        run: ./scripts/release/verify-windows-signature.ps1 -ArtifactDirectory "apps/desktop/dist-electron" -AppExecutable "apps/desktop/dist-electron/${{ matrix.executable }}"
+
+      - name: Separate Windows ARM64 updater feed
+        if: matrix.artifact == 'electron-windows-arm64'
+        shell: bash
+        run: mv apps/desktop/dist-electron/latest.yml apps/desktop/dist-electron/latest-arm64.yml
+
+      - name: Verify packaged startup
+        timeout-minutes: 3
+        shell: bash
+        env:
+          PACKAGED_EXECUTABLE: apps/desktop/dist-electron/${{ matrix.executable }}
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a node apps/desktop/scripts/packaged-startup-regression.mjs "$PACKAGED_EXECUTABLE"
+          else
+            node apps/desktop/scripts/packaged-startup-regression.mjs "$PACKAGED_EXECUTABLE"
+          fi
+
+      - name: Upload Electron release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          assets=(apps/desktop/dist-electron/legalwork-*)
+          if [ ${#assets[@]} -eq 0 ]; then
+            echo "No Electron release assets found in apps/desktop/dist-electron" >&2
+            exit 1
+          fi
+          gh release upload "$RELEASE_TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Checksum final Electron release assets
+        shell: bash
+        run: node scripts/release/checksums.mjs apps/desktop/dist-electron
+
+      - name: Upload Electron updater manifest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            apps/desktop/dist-electron/latest*.yml
+            apps/desktop/dist-electron/SHA256SUMS
+          if-no-files-found: error
+      - name: Retain redacted startup failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-startup-failure-${{ runner.os }}-${{ runner.arch }}
+          path: apps/desktop/.test-artifacts/packaged-startup/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Upload CI operation timings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-timings-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}
+          path: ${{ runner.temp }}/ci-spans.jsonl
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publish-electron-assets:
+    name: Publish Electron Assets
+    needs: [ resolve-release, verify-release, publish-electron, publish-electron-windows, opencode-engine ]
+    if: |
+      always() &&
+      needs.resolve-release.outputs.build_electron == 'true' &&
+      needs.resolve-release.result == 'success' &&
+      needs.verify-release.result == 'success' &&
+      needs.opencode-engine.result == 'success' &&
+      needs.publish-electron.result == 'success' &&
+      needs.publish-electron-windows.result == 'success'
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ needs.resolve-release.outputs.release_tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          # Pin recovery scripts to the workflow commit so deleting or advancing
+          # its branch cannot break publication or change the code being run.
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || env.RELEASE_TAG }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.1
+
+      - name: Download Electron updater manifest artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: electron-*
+          path: ${{ runner.temp }}/electron-dist
+
+      - name: Upload merged updater manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/publish-electron-assets.mjs --manifests-only "${{ runner.temp }}/electron-dist" "$RELEASE_TAG"
+
+  publish-npm:
+    name: Publish npm packages
+    needs: [ resolve-release, verify-release, opencode-engine ]
+    if: |
+      always() &&
+      needs.resolve-release.result == 'success' &&
+      needs.verify-release.result == 'success' &&
+      needs.opencode-engine.result == 'success' &&
+      needs.resolve-release.outputs.publish_npm == 'true'
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ needs.resolve-release.outputs.release_tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          # Pin recovery scripts to the workflow commit so deleting or advancing
+          # its branch cannot break publication or change the code being run.
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || env.RELEASE_TAG }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.1
+
+      - name: Require package build sources to match the requested release
+        shell: bash
+        run: |
+          # Recovery publication tools may come from the workflow commit, but
+          # engine and server build inputs must match the signed producer's tag.
+          if ! git diff --quiet "$RELEASE_TAG" -- package.json pnpm-lock.yaml pnpm-workspace.yaml constants.json packages docs/patches apps/server \
+            scripts/gen-core-skills.mjs scripts/help-docs.mjs docs/user-guide apps/app/src/i18n \
+            apps/app/src/react-app/shell/app-root.tsx apps/app/src/react-app/domains/settings/shell/settings-page.tsx \
+            apps/orchestrator/package.json apps/orchestrator/tsconfig.json apps/orchestrator/src apps/orchestrator/script 'apps/orchestrator/scripts/build*' apps/orchestrator/scripts/clean-dist.mjs; then
+            echo 'Release recovery source differs from the requested tag. Use matching engine/server build sources; publisher tooling alone may differ.' >&2
+            exit 1
+          fi
+
+      - name: Download the verified source-built engine
+        uses: actions/download-artifact@v4
+        with:
+          name: opencode-derivative-ci
+          run-id: ${{ needs.opencode-engine.outputs.artifact-run-id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/opencode-derivative
+      - name: Verify and prepare the production engine
+        uses: ./.github/actions/setup-opencode
+        with:
+          build-mode: production
+          archive-directory: ${{ runner.temp }}/opencode-derivative/archives
+          manifest-sha256: ${{ needs.opencode-engine.outputs.manifest-sha256 }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.4.0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: "1.4.4"
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+
+      - name: Stamp release version from tag
+        shell: bash
+        run: |
+          node scripts/release/apply-version.mjs --tag "$RELEASE_TAG"
+          pnpm install --lockfile-only --no-frozen-lockfile
+
+      - name: Resolve package versions
+        id: package-versions
+        shell: bash
+        run: |
+          node -e "const fs=require('fs'); const orchestrator=JSON.parse(fs.readFileSync('apps/orchestrator/package.json','utf8')); const server=JSON.parse(fs.readFileSync('apps/server/package.json','utf8')); console.log('orchestrator=' + orchestrator.version); console.log('server=' + server.version);" >> "$GITHUB_OUTPUT"
+
+      - name: Check npm versions
+        id: npm-versions
+        shell: bash
+        env:
+          ORCHESTRATOR_VERSION: ${{ steps.package-versions.outputs.orchestrator }}
+          SERVER_VERSION: ${{ steps.package-versions.outputs.server }}
+        run: |
+          set -euo pipefail
+          # npm view exits non-zero for packages that don't exist yet (404).
+          # Treat missing packages as "not published" so release can publish them.
+          orchestrator_current="$(npm view legalwork-orchestrator version 2>/dev/null || true)"
+          server_current="$(npm view legalwork-server version 2>/dev/null || true)"
+
+          if [ "$orchestrator_current" = "$ORCHESTRATOR_VERSION" ]; then
+            echo "publish_orchestrator=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish_orchestrator=true" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [ "$server_current" = "$SERVER_VERSION" ]; then
+            echo "publish_server=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish_server=true" >> "$GITHUB_OUTPUT"
+          fi
+
+          publish_any=false
+          if [ "$orchestrator_current" != "$ORCHESTRATOR_VERSION" ] || [ "$server_current" != "$SERVER_VERSION" ]; then
+            publish_any=true
+          fi
+          echo "publish_any=$publish_any" >> "$GITHUB_OUTPUT"
+
+      - name: Ensure npm auth
+        id: npm-auth
+        shell: bash
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          PUBLISH_ANY: ${{ steps.npm-versions.outputs.publish_any }}
+        run: |
+          set -euo pipefail
+
+          if [ "${PUBLISH_ANY}" != "true" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ -z "${NPM_TOKEN:-}" ]; then
+            echo "NPM_TOKEN not set; skipping npm publish."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publish legalwork-server
+        if: steps.npm-auth.outputs.enabled == 'true' && steps.npm-versions.outputs.publish_server == 'true'
+        run: pnpm --filter legalwork-server publish --access public --no-git-checks
+
+      - name: Publish legalwork-orchestrator
+        if: steps.npm-auth.outputs.enabled == 'true' && steps.npm-versions.outputs.publish_orchestrator == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ORCHESTRATOR_VERSION: ${{ steps.package-versions.outputs.orchestrator }}
+        run: |
+          set -euo pipefail
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct "$RELEASE_TAG")"
+          pnpm --filter legalwork-orchestrator build:bin:all
+          pnpm --filter legalwork-orchestrator build:sidecars
+          node apps/orchestrator/scripts/publish-npm.mjs
+
+  publish-release:
+    name: Publish GitHub Release
+    needs:
+      - opencode-engine
+      - resolve-release
+      - verify-release
+      - publish-electron
+      - publish-electron-windows
+      - publish-electron-assets
+      - publish-npm
+    if: |
+      always() &&
+      needs.resolve-release.result == 'success' &&
+      needs.verify-release.result == 'success' &&
+      needs.opencode-engine.result == 'success' &&
+      (needs.publish-electron.result == 'success' || needs.publish-electron.result == 'skipped') &&
+      (needs.publish-electron-windows.result == 'success' || needs.publish-electron-windows.result == 'skipped') &&
+      (needs.publish-electron-assets.result == 'success' || needs.publish-electron-assets.result == 'skipped') &&
+      (needs.publish-npm.result == 'success' || needs.publish-npm.result == 'skipped')
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ needs.resolve-release.outputs.release_tag }}
+      RELEASE_PRERELEASE: ${{ needs.resolve-release.outputs.prerelease }}
+    steps:
+      - name: Leave release as a draft for manual publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          # Intentionally do NOT auto-publish. The build attaches all installers +
+          # updater manifests to a DRAFT release; rolling it out to users is a
+          # deliberate manual step — open the release in the GitHub UI and click
+          # "Publish release" (set as latest). Until then /releases/latest does
+          # not serve it, so no installed app auto-updates.
+          is_draft="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)"
+          if [ "$is_draft" = "true" ]; then
+            echo "Draft release $RELEASE_TAG is ready — publish it manually in the GitHub Releases UI to roll out to users."
+          else
+            echo "Release $RELEASE_TAG is already published; nothing to do."
+          fi
+  portable-assets:
+    needs:
+      - resolve-release
+      - verify-release
+    if: needs.resolve-release.outputs.build_electron == 'true'
+    uses: ./.github/workflows/ci-portable-assets.yml
+    with:
+      ref: ${{ needs.resolve-release.outputs.release_tag }}
+      version: ${{ needs.resolve-release.outputs.release_tag }}

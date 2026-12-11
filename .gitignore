@@ -1,0 +1,99 @@
+node_modules/
+apps/desktop/dist-electron/
+packages/*/node_modules/
+apps/*/node_modules/
+.next/
+out/
+dist/
+.vite/
+apps/*/.vite/
+packages/*/dist/
+apps/*/dist/
+apps/app/dist-word-addin/
+apps/app/dist-design-system/
+tmp/
+
+# Local git worktrees
+_worktrees/
+
+# Desktop sidecars
+apps/desktop/resources/sidecars/
+apps/desktop/resources/actaport-mcp/
+apps/desktop/server/
+
+# Browser JavaScript is compiled from the pinned TypeScript sources.
+apps/desktop/electron/browser-native/runtime/*.mjs
+!apps/desktop/electron/browser-native/runtime/ipc.mjs
+
+# SwiftPM build output (native audiotap helper)
+apps/desktop/native/audiotap/.build/
+
+# Env
+.env
+.env.*
+!.env.example
+!.env.dev
+
+# Bun build artifacts
+*.bun-build
+apps/server/cli
+
+# pnpm store
+.pnpm-store/
+
+# OS
+.DS_Store
+
+# OpenCode mirror
+vendor/opencode/
+
+# OpenCode (entire local dir is runtime-generated)
+.opencode/
+
+# LegalWork workspace-local artifacts
+opencode.jsonc
+.vercel
+.env*.local
+.claude/*
+.security
+transcript-analysis
+
+.gstack/
+
+# native build outputs (Swift/audiotap artifacts from desktop dev builds)
+apps/desktop/native/
+apps/app/docx-qa/
+apps/app/docx-interop-output/
+apps/app/dist-docx-performance/
+
+# Browser verification artifacts
+/.playwright-cli/
+/output/playwright/
+
+# Checksum-pinned runtime downloaded during desktop builds.
+apps/desktop/resources/node/
+
+# Built, checksum-verified sandbox runtime
+apps/server/resources/agent-sandbox/runtime/
+# APNs provider credentials stay in private server configuration.
+*.p8
+apns.json
+
+# Locked plugin SDK staged at build time for offline engine startup.
+apps/desktop/resources/opencode-sdk/
+
+# Bundled skills and help are generated from their sources at build time.
+apps/server/src/core-skills.ts
+docs/user-guide/i18n.json
+apps/server/src/help-i18n.generated.ts
+
+# Digest-verified OpenCode download archives used by local builds/tests.
+/.cache/opencode/
+/.cache/opencode-v2-release/
+
+# Engine source-build outputs; reviewed source policy stays tracked.
+/packages/opencode-release/generated/
+/.legalwork/opencode-build/
+
+# Same-run portable renderer/Office build receipt.
+/apps/app/portable-ui-receipt.json

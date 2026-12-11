@@ -1,0 +1,112 @@
+/* Eigenpal reserves an unscaled page width even when zoomed out. Let its
+   scaled pages determine overflow instead of forcing a 100% document track. */
+.docx-host .docx-editor__scroll-container > div {
+  min-width: var(--docx-layout-width, 100%) !important;
+}
+
+.docx-host .docx-editor,
+.docx-host .paged-editor {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.docx-host {
+  container-type: inline-size;
+}
+
+.docx-host .paged-editor {
+  height: var(--docx-layout-height, auto) !important;
+}
+
+/* Fitting the scroll track can make it narrower than the unscaled pages.
+   Extend only the overlay's paint clip to that stack, keeping Eigenpal's
+   coordinate origin intact. The outer viewport still clips to the pane. */
+.docx-host [data-testid="selection-overlay"] {
+  overflow: clip !important;
+  overflow-clip-margin: var(--docx-selection-outset, 0px);
+}
+
+/* Selection geometry uses the current zoom, not an in-between animated scale. */
+.docx-host .paged-editor > div:has(> .paged-editor__pages) {
+  transition: none !important;
+}
+
+/* Keep the selected native card readable and anchored to its rendered revision.
+   Its ancestors are scaled with the page, so the host supplies an inverse scale. */
+.docx-host .docx-unified-sidebar [data-docx-review-anchor] {
+  position: absolute !important;
+  top: var(--docx-review-top) !important;
+  left: var(--docx-review-left) !important;
+  right: auto !important;
+  width: var(--docx-review-width) !important;
+  max-height: var(--docx-review-max-height);
+  overflow-y: auto;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px var(--doc-shadow-strong);
+  transform: scale(var(--docx-review-scale));
+  transform-origin: top left;
+  transition: none !important;
+  visibility: var(--docx-review-visibility) !important;
+  opacity: 1 !important;
+  z-index: 100;
+}
+
+/* A selected card follows its text instead of participating in the stacked list. */
+.docx-host .docx-unified-sidebar:has([data-docx-review-anchor]) > div > div:not([data-docx-review-anchor]) {
+  visibility: hidden;
+}
+
+/* In a side pane, annotations open over the page when their inline mark is
+   selected. Reserve a separate review rail only when there is room for it. */
+@container (max-width: 899px) {
+  .docx-host .paged-editor > div:has(> .paged-editor__pages) {
+    /* Cancel only the sidebar shift. Leave native zoom in charge so selection
+       geometry never sees a stale, frame-delayed copy of the scale. */
+    translate: var(--docx-sidebar-offset, 0px) 0;
+  }
+
+  .docx-host .docx-unified-sidebar {
+    left: auto !important;
+    right: 12px !important;
+    width: min(340px, calc(100% - 24px)) !important;
+  }
+
+  .docx-host .docx-unified-sidebar > div > div:has(.docx-tracked-change-card),
+  .docx-host .docx-unified-sidebar > div > div:has(.docx-comment-card) {
+    display: none;
+  }
+
+  .docx-host .docx-unified-sidebar > div > div:has(.docx-tracked-change-card button),
+  .docx-host .docx-unified-sidebar > div > div:has(.docx-comment-card button),
+  .docx-host .docx-unified-sidebar > div > div:has(input, textarea) {
+    display: block;
+  }
+}
+
+.docx-host .docx-outline-nav {
+  background: var(--doc-bg, #fff);
+  border-right: 1px solid var(--doc-border, #ddd);
+  padding-left: 12px;
+  box-shadow: 2px 0 8px var(--doc-shadow, #0000000d);
+}
+
+.docx-host:has(.docx-outline-nav) .paged-editor__pages {
+  margin-left: calc(256px / var(--docx-zoom, 1));
+}
+
+.docx-host [data-word-bookmark],
+.docx-host .layout-run[data-word-note-id],
+.docx-host [data-word-note-reference-pos] {
+  cursor: pointer;
+}
+
+.docx-host [data-word-bookmark]:focus-visible {
+  outline: 2px solid var(--doc-selection, #1a73e8);
+  outline-offset: 2px;
+}
+
+.docx-host .layout-footnote-content:focus {
+  outline: 2px solid var(--doc-selection, #1a73e8);
+  outline-offset: 4px;
+}
+

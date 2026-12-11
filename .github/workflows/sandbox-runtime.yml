@@ -1,0 +1,141 @@
+name: Protected execution runtime
+on:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
+        default: ''
+      targets:
+        description: Comma-separated platform-architecture targets, or all
+        type: string
+        default: all
+      guest_only:
+        description: Prepare only the selected guest image for dependent native jobs
+        type: boolean
+        default: false
+      run_tests:
+        description: Run sandbox validation after preparing the runtime
+        type: boolean
+        default: true
+      retain_fresh_build:
+        description: Retain a verified newly built archive for future cache recovery
+        type: boolean
+        default: false
+      publish_runtime:
+        description: Retain native runtime artifacts for same-run consumers
+        type: boolean
+        default: true
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: Comma-separated platform-architecture targets, or all
+        type: string
+        default: all
+      run_tests:
+        description: Run sandbox validation after preparing the runtime
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  targets:
+    runs-on: ubuntu-latest
+    outputs:
+      guest: ${{ steps.matrix.outputs.guest }}
+      runtime: ${{ steps.matrix.outputs.runtime }}
+    steps:
+      # Select targets from the workflow commit; ref selects the build sources.
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.1
+      - name: Select runtime targets
+        id: matrix
+        env:
+          SANDBOX_TARGETS: ${{ inputs.targets || 'all' }}
+        run: node scripts/sandbox/ci-matrix.mjs
+  guest:
+    needs: targets
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.targets.outputs.guest) }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.1
+      - name: Identify exact sandbox build inputs
+        id: runtime-key
+        run: node scripts/ci/cache-sandbox-runtime.mjs key guest ${{ matrix.arch }}
+      - uses: actions/cache/restore@v4
+        id: runtime-cache
+        with:
+          path: apps/server/resources/agent-sandbox/runtime
+          key: ${{ steps.runtime-key.outputs.key }}
+      - name: Verify restored sandbox bytes
+        if: steps.runtime-cache.outputs.cache-hit == 'true'
+        run: node scripts/ci/cache-sandbox-runtime.mjs verify guest ${{ matrix.arch }}
+      - run: node scripts/sandbox/build-guest.mjs ${{ matrix.arch }}
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
+      - name: Seal newly built sandbox bytes
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
+        run: node scripts/ci/cache-sandbox-runtime.mjs seal guest ${{ matrix.arch }}
+      - name: Verify complete sandbox cache receipt
+        run: node scripts/ci/cache-sandbox-runtime.mjs verify guest ${{ matrix.arch }}
+      # GitHub scopes PR saves to their merge ref; only the dev warmer seeds dev.
+      - uses: actions/cache/save@v4
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
+        with:
+          path: apps/server/resources/agent-sandbox/runtime
+          key: ${{ steps.runtime-key.outputs.key }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sandbox-guest-${{ matrix.arch }}
+          path: apps/server/resources/agent-sandbox/runtime/*
+          include-hidden-files: false
+          retention-days: 1
+  runtime:
+    if: ${{ !inputs.guest_only }}
+    needs: [ targets, guest ]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.targets.outputs.runtime) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.1
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+        if: inputs.run_tests
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.4.0
+        if: inputs.run_tests
+      - uses: ./.github/actions/install-dependencies
+        if: inputs.run_tests
+        with:
+          filter: legalwork-server...
+      - name: Prepare checksum-pinned Node for worker tests
+        if: inputs.run_tests
+        run: node apps/desktop/scripts/prepare-node-runtime.mjs
+      - uses: ./.github/actions/prepare-sandbox-runtime
+        with:
+          arch: ${{ matrix.arch }}
+          qemu: ${{ matrix.qemu }}
+          msystem: ${{ matrix.msystem || '' }}
+          prefix: ${{ matrix.prefix || '' }}
+          publish-runtime: ${{ inputs.publish_runtime }}
+          retain-fresh-build: ${{ inputs.retain_fresh_build }}
+      - uses: ./.github/actions/test-sandbox-runtime
+        if: inputs.run_tests

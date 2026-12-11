@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!bootstrap-pip.py
+!relay.py
+!supervisor.py
+!network.py
+!protocol.py
+!filesystem.py
+!test_relay.py
+!test_pypdf.py
+!init
+!requirements.txt
