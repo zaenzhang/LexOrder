@@ -43,7 +43,7 @@ const projectNotesPath = /^Notes(?:\/[^/]+\.md)?$/i;
 // Reuse ICU collation instead of constructing it for every sort comparison.
 const fileNameCollator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
 
-function fileContentDisposition(type: "inline" | "attachment", filename: string): string {
+export function fileContentDisposition(type: "inline" | "attachment", filename: string): string {
   // Headers are byte strings. Keep an ASCII fallback and the exact UTF-8 name
   // in filename* (RFC 8187), including macOS decomposed Unicode filenames.
   const fallback = filename.normalize("NFD").replace(/\p{M}/gu, "").replace(/[^\x20-\x7e]|["\\%]/g, "_");

@@ -219,7 +219,7 @@ import { assertWikiWorkspaceAccess, ownsWikis, wikiForDirectory, wikiAgentCanAcc
 import { wikiLocalFolders } from "./wiki/folders.js";
 import { registerSupportRoutes } from "./routes/support.js";
 import { registerCoreRoutes } from "./routes/core.js";
-import { registerFileRoutes } from "./routes/files.js";
+import { fileContentDisposition, registerFileRoutes } from "./routes/files.js";
 import { registerOperationRoutes } from "./routes/operations.js";
 import { addRoute, matchRoute, type AuthMode, type RequestContext, type Route } from "./routes/registry.js";
 import { registerSessionRoutes } from "./routes/sessions.js";
@@ -356,6 +356,7 @@ import {
   requireIntakeClient,
 } from "./eigenwelt-intake.js";
 import { parseTaskConflictChoice, taskStore } from "./task-store.js";
+import { taskAttachmentBytes } from "./task-attachment-bytes.js";
 import { startTaskReminderTimer } from "./task-notifications.js";
 import { watchCalendarReminders } from "./calendar/reminder-watch.js";
 import { runTaskSync, scheduleTaskSync, signOutOfFirmTasks, startTaskSyncTimer } from "./task-sync.js";
@@ -4839,27 +4840,11 @@ function createRoutes(
       }
       const attachment = store.getAttachment(taskId, attachmentId);
       if (!attachment) throw new ApiError(404, "task_attachment_not_found", "That attachment does not exist.");
-      let bytes = await store.readAttachment(taskId, attachmentId);
-      if (!bytes) {
-        const { connection, orgId } = await remoteTaskConnection();
-        if (!orgId) {
-          throw new ApiError(
-            409,
-            "task_attachment_offline",
-            "This file is still on the platform. Sign in with Eigenwelt to fetch it.",
-          );
-        }
-        const download = await intakeDownloadAttachment(requireIntakeClient(connection), taskId, attachmentId);
-        bytes = new Uint8Array(download.bytes);
-        await store.cacheAttachment(taskId, attachmentId, bytes);
-      }
+      const bytes = await taskAttachmentBytes(config, taskId, attachmentId);
       const headers = new Headers();
       headers.set("Content-Type", attachment.contentType);
       headers.set("Content-Length", String(bytes.byteLength));
-      headers.set(
-        "Content-Disposition",
-        `attachment; filename="${attachment.filename.replace(/[^A-Za-z0-9._-]/g, "_")}"`,
-      );
+      headers.set("Content-Disposition", fileContentDisposition("attachment", attachment.filename));
       // A copy of exactly the file's bytes: a Buffer from readFile may sit on a
       // shared pool, whose ArrayBuffer is larger than the file.
       const body = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
