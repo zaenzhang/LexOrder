@@ -7,9 +7,16 @@ import type { ProjectField } from "@legalwork/types/workspace";
 import type { ServerConfig } from "./types.js";
 
 const roots: string[] = [];
+const assistants: MainAssistant[] = [];
+async function openAssistant(...args: Parameters<typeof MainAssistant.open>) {
+  const assistant = await MainAssistant.open(...args);
+  assistants.push(assistant);
+  return assistant;
+}
 let previousDatabase: string | undefined;
 beforeEach(() => { previousDatabase = process.env.OPENCODE_DB; });
 afterEach(async () => {
+  await Promise.all(assistants.splice(0).map(assistant => assistant.close()));
   if (previousDatabase === undefined) delete process.env.OPENCODE_DB;
   else process.env.OPENCODE_DB = previousDatabase;
   for (const root of roots.splice(0)) await rm(root, { force: true, recursive: true });
@@ -24,7 +31,7 @@ async function fixture() {
   };
   const sessions: { id: string; title: string; directory: string; time: { archived?: number } }[] = [];
   let now = new Date(2026, 9, 7, 23, 59);
-  const factory = async () => MainAssistant.open(config, join(root, "runtime.sqlite"), workspace => ({
+  const factory = async () => openAssistant(config, join(root, "runtime.sqlite"), workspace => ({
     get: async id => sessions.find(session => session.id === id) ?? null,
     list: async () => sessions,
     create: async title => {
@@ -77,7 +84,7 @@ test("saved Assistant identity survives restart without contacting the engine or
   expect(f.assistant.savedDay()).toBeNull();
   const yesterday = await f.assistant.current();
   f.config.readOnly = true;
-  const reopened = await MainAssistant.open(f.config, join(f.root, "runtime.sqlite"), () => {
+  const reopened = await openAssistant(f.config, join(f.root, "runtime.sqlite"), () => {
     throw new Error("Browsing saved history must not contact the engine");
   }, undefined, () => new Date(2026, 9, 8, 9));
   expect(reopened.savedDay()).toEqual(yesterday.day);

@@ -14,8 +14,8 @@ import { REVIEW_SUBMIT_TOOL } from "./worker-identity.js";
 import * as runtimeDb from "../runtime-db.js";
 import type { SqliteHandle } from "../runtime-db.js";
 import { closeRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
-import { resetOrgPolicyRuntimeForTests } from "../org-policy.js";
-import { closeEigenweltConnectionForTests } from "../eigenwelt-connection-store.js";
+import { closeOrgPolicyRuntime } from "../org-policy.js";
+import { closeEigenweltConnection } from "../eigenwelt-connection-store.js";
 
 type Transport = { method: string; path: string; status: number; raw: string; authorization: string | null; scoped: boolean; afterSubmission: boolean };
 const binary = process.env.LEGALWORK_TEST_OPENCODE_BIN;
@@ -225,8 +225,8 @@ test.skipIf(!binary)("real server grants only active native review workers, vali
       await server?.stop(); await engine?.close();
       await Promise.all([relay.stop(true), engineProxy.stop(true), model.stop(true)]);
       await closeRuntimeOpencodeConfig(config);
-      await resetOrgPolicyRuntimeForTests(config);
-      await closeEigenweltConnectionForTests(config);
+      await closeOrgPolicyRuntime(config);
+      await closeEigenweltConnection(config);
       for (const handle of handles) handle.close();
       expect(handles.size).toBe(0);
     } finally {

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { backOfficeTestConfig } from "./back-office/config.test-support.js";
 import {
-  closeEigenweltConnectionForTests,
+  closeEigenweltConnection,
   writeEigenweltConnection,
 } from "./eigenwelt-connection-store.js";
 import { buildLegalworkRuntimeConfig } from "./legalwork-runtime-config.js";
@@ -201,7 +201,7 @@ test("firm activation automatically connects each workspace and keeps host and e
     expect((await discover(first.headers.Authorization)).status).toBe(403);
   } finally {
     await server?.stop();
-    await closeEigenweltConnectionForTests(config);
+    await closeEigenweltConnection(config);
     portal.stop(true);
     platform.stop(true);
     if (previous === undefined) delete process.env.EIGENWELT_PLATFORM_URL;

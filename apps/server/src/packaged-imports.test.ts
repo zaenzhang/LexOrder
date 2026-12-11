@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { Glob } from "bun";
 
 // The packaged app ships the server without the workspace's @legalwork/types package.
@@ -17,7 +18,8 @@ test("runtime code reaches @legalwork/types only through files the build bundles
   expect(names).toBeDefined();
   for (const [name] of (names ?? "").matchAll(/"((?:legalwork|lexorder)-[\w-]+)"/g)) bundled.add(`src/opencode-plugins/${name.slice(1, -1)}.ts`);
   const offending: string[] = [];
-  for await (const file of new Glob("src/**/*.ts").scan({ cwd: new URL("..", import.meta.url).pathname })) {
+  for await (const discovered of new Glob("src/**/*.ts").scan({ cwd: fileURLToPath(new URL("..", import.meta.url)) })) {
+    const file = discovered.replaceAll("\\", "/");
     if (file.endsWith(".test.ts") || bundled.has(file)) continue;
     const source = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
     for (const [, typeOnly] of source.matchAll(/(?:import|export)\s+(type\s+)?(?:\{[^}]*\}|\*(?:\s+as\s+\w+)?|\w+)\s+from\s+"@legalwork\/types[^"]*"/g))
@@ -31,13 +33,13 @@ test("the built native shared boundary runs in plain Node without workspace pack
   try {
     const output = join(root, "native-shared-values.mjs");
     // A child CLI build also exercises the same build path used for packaging.
-    const built = spawnSync(process.execPath, ["build", new URL("./native-shared-values.ts", import.meta.url).pathname, "--outfile", output, "--target", "node", "--format", "esm", "--external", "zod"], { encoding: "utf8" });
+    const built = spawnSync(process.execPath, ["build", fileURLToPath(new URL("./native-shared-values.ts", import.meta.url)), "--outfile", output, "--target", "node", "--format", "esm", "--external", "zod"], { encoding: "utf8" });
     expect(built.status, built.stderr).toBe(0);
     expect(await readFile(output, "utf8")).not.toContain("@legalwork/types");
     await mkdir(join(root, "node_modules"));
     await symlink(dirname(createRequire(import.meta.url).resolve("zod/package.json")), join(root, "node_modules", "zod"), "dir");
     const executed = spawnSync("node", ["--input-type=module", "-e", `
-      import {EIGENWELT_DEPLOYMENTS, automaticAssistantBrowserModel, inferNativeDefaultVariant, isInternalSession, isRetiredRemoteWorkspace, LegalMemoryPermissionReplySchema, ScheduledTaskMessageSchema, isReviewWorkerSession, browserPasswordRequestSchema, codeModeWidgetResults, toolDisplayText} from ${JSON.stringify(new URL(`file://${output}`).href)};
+      import {EIGENWELT_DEPLOYMENTS, automaticAssistantBrowserModel, inferNativeDefaultVariant, isInternalSession, isRetiredRemoteWorkspace, LegalMemoryPermissionReplySchema, ScheduledTaskMessageSchema, isReviewWorkerSession, browserPasswordRequestSchema, codeModeWidgetResults, toolDisplayText} from ${JSON.stringify(pathToFileURL(output).href)};
       if (EIGENWELT_DEPLOYMENTS.eu.platform !== 'https://eu.platform.eigenweltlabs.com' || EIGENWELT_DEPLOYMENTS.us.platform !== 'https://us.platform.eigenweltlabs.com') throw new Error('missing regional endpoint configuration');
       if (automaticAssistantBrowserModel([{providerID:'eigenwelt',id:'fixture',name:'GPT-6.1 Terra (EU)'}])?.id !== 'fixture') throw new Error('missing browser model default');
       if (inferNativeDefaultVariant({headers:{'X-Mode':'careful'},variants:[{id:'Careful',headers:{'x-mode':'careful'}}]}) !== 'Careful') throw new Error('variant inference changed');

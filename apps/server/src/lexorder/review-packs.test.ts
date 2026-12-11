@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ReviewLibrary, builtinReviewLibrary } from "../reviews/library.js";
-import { closeEigenweltConnectionForTests } from "../eigenwelt-connection-store.js";
+import { closeEigenweltConnection } from "../eigenwelt-connection-store.js";
 import type { ServerConfig } from "../types.js";
 import { importReviewPacks, listReviewPacks, readReviewPack } from "./review-packs.js";
 import { practiceData } from "./resources.js";
@@ -20,7 +20,7 @@ beforeEach(async () => {
   config = { host: "127.0.0.1", port: 0, token: "test", hostToken: "host", configPath: join(root, "server.json"), approval: { mode: "auto", timeoutMs: 1000 }, corsOrigins: [], workspaces: [], authorizedRoots: [], readOnly: false, startedAt: 0, tokenSource: "cli", hostTokenSource: "cli", logFormat: "pretty", logRequests: false };
   library = new ReviewLibrary(config);
 });
-afterEach(async () => { await closeEigenweltConnectionForTests(config); Bun.gc(true); if (previousDb === undefined) delete process.env.LEGALWORK_RUNTIME_DB; else process.env.LEGALWORK_RUNTIME_DB = previousDb; await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 30 }); });
+afterEach(async () => { await closeEigenweltConnection(config); Bun.gc(true); if (previousDb === undefined) delete process.env.LEGALWORK_RUNTIME_DB; else process.env.LEGALWORK_RUNTIME_DB = previousDb; await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 30 }); });
 const personal = async () => (await library.list("en")).filter(item => item.source === "personal");
 
 test("six shipped Chinese prompt sets can be read before any personal copy exists", async () => {

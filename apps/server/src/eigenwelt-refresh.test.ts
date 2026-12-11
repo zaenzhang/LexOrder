@@ -17,6 +17,7 @@ import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { readCachedEigenweltPaidManifest, writeCachedEigenweltPaidManifest } from "./eigenwelt-paid-manifest.js";
 import type { ServerConfig } from "./types.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 
 /**
  * Offline, or with the platform down, a signed-in firm stays signed in on its
@@ -35,7 +36,6 @@ afterEach(async () => {
 
 async function signedInFirm(): Promise<ServerConfig> {
   const root = await mkdtemp(join(tmpdir(), "legalwork-eigenwelt-refresh-"));
-  cleanups.push(() => rm(root, { recursive: true, force: true }));
   // Its own runtime DB through the config, not the process environment: a server another
   // test left running must not read this account and refresh it against another platform.
   const config: ServerConfig = {
@@ -55,6 +55,10 @@ async function signedInFirm(): Promise<ServerConfig> {
     logFormat: "pretty",
     logRequests: false,
   };
+  cleanups.push(async () => {
+    await closeRuntimeProfileStorage(config);
+    await rm(root, { recursive: true, force: true });
+  });
   await writeEigenweltConnection(config, {
     entitlements: parseEigenweltEntitlements({
       plan: "plus",

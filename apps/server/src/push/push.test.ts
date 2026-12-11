@@ -17,9 +17,13 @@ async function fixture(run: (ctx: {
   let now = 1_000_000; let events: PushEvent[] = []; let result = { status: 200 }; let active = true;
   const sent: PushEvent[] = [];
   const provider: PushTransport = { environment: "sandbox", send: async (_token, event) => { sent.push(event); return result; }, close: () => {} };
-  const open = () => AssistantPush.open(join(directory, "runtime.sqlite"), async () => events, async () => active, { provider, now: () => now });
+  const opened: AssistantPush[] = [];
+  const open = async () => {
+    const push = await AssistantPush.open(join(directory, "runtime.sqlite"), async () => events, async () => active, { provider, now: () => now });
+    opened.push(push); return push;
+  };
   try { await run({ push: await open(), sent, setEvents: value => { events = value; }, advance: ms => { now += ms; }, setResult: value => { result = value; }, revoke: () => { active = false; }, reopen: open }); }
-  finally { await rm(directory, { recursive: true, force: true }); }
+  finally { await Promise.all(opened.map(push => push.close())); await rm(directory, { recursive: true, force: true }); }
 }
 
 describe("Apple Push delivery", () => {

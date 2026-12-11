@@ -543,6 +543,14 @@ export function getLexorderEngineRuntime(config: ServerConfig): LexorderEngineRu
   return runtime;
 }
 
+/** Close an existing config owner and evict it so a later server can reopen. */
+export async function closeLexorderEngineRuntime(config: ServerConfig): Promise<void> {
+  const runtime = runtimes.get(config);
+  if (!runtime) return;
+  await runtime.closeAll();
+  if (runtimes.get(config) === runtime) runtimes.delete(config);
+}
+
 export function projectLexorderEngineConnectors<T>(
   config: ServerConfig, workspaceId: string, connectors: Readonly<Record<string, T>>,
 ): Promise<Record<string, T>> {

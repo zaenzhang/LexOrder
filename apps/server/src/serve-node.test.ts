@@ -9,7 +9,7 @@ import { serve } from "./serve-node.js";
 async function localhostTls() {
   const dir = await mkdtemp(join(tmpdir(), "legalwork-serve-h2-"));
   const certPath = join(dir, "localhost.crt"), keyPath = join(dir, "localhost.key");
-  const generated = Bun.spawnSync(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", keyPath, "-out", certPath, "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"]);
+  const generated = Bun.spawnSync([process.env.LEGALWORK_OPENSSL_BIN?.trim() || "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", keyPath, "-out", certPath, "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"]);
   expect(generated.exitCode).toBe(0);
   const tls = { cert: await readFile(certPath, "utf8"), key: await readFile(keyPath, "utf8") };
   await rm(dir, { recursive: true, force: true });

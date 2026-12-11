@@ -9,13 +9,12 @@ export type ScheduledExecutor = {
 };
 
 export class ScheduledTaskRunner {
-  private ticking = false;
+  private ticking: Promise<void> | null = null;
   private stopped = false;
   constructor(private store: ScheduledTaskStore, private executor: ScheduledExecutor, private now = Date.now) {}
-  async tick() {
-    if (this.ticking || this.stopped) return;
-    this.ticking = true;
-    try {
+  tick(): Promise<void> {
+    if (this.stopped) return Promise.resolve();
+    return this.ticking ??= (async () => {
       for (const task of this.store.list()) {
         if (this.stopped) break;
         if (task.status !== "active" || !task.nextRunAt || Date.parse(task.nextRunAt) > this.now()) continue;
@@ -36,26 +35,28 @@ export class ScheduledTaskRunner {
           this.store.record({ ...run, status: "sent" });
         } catch (error) { this.store.fail(task, run, error, deliveryRevision); }
       }
-    } finally { this.ticking = false; }
+    })().finally(() => { this.ticking = null; });
   }
   start(onMinute?: (signal: AbortSignal) => Promise<void>) {
     const controller = new AbortController();
     let lastMinute = Math.floor(this.now() / 60_000);
-    let checking = false;
+    let checking: Promise<void> | undefined;
     const tick = () => {
       void this.tick().catch(error => console.warn("[scheduled-tasks]", error));
       const minute = Math.floor(this.now() / 60_000);
       if (onMinute && !checking && minute !== lastMinute) {
         lastMinute = minute;
-        checking = true;
         // Private jobs can await a model. They must never block due scheduled chats.
-        void onMinute(controller.signal).catch(() => {}).finally(() => { checking = false; });
+        checking = onMinute(controller.signal).catch(() => {}).finally(() => { checking = undefined; });
       }
     };
     const timer = setInterval(tick, 15000);
     timer.unref();
     // Check persisted due times immediately on reopening, including overdue one-time tasks.
     tick();
-    return () => { this.stopped = true; controller.abort(); clearInterval(timer); };
+    return async () => {
+      this.stopped = true; controller.abort(); clearInterval(timer);
+      await Promise.all([this.ticking, checking]);
+    };
   }
 }

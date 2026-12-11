@@ -1,10 +1,9 @@
 import { createHash } from "node:crypto";
-import { createCanvas, DOMMatrix, Path2D } from "@napi-rs/canvas";
 import { PDFDocument } from "pdf-lib";
 import type { PDFDocumentProxy, PDFPageProxy, TextContent, TextItem } from "pdfjs-dist/types/src/display/api.js";
 import type { PageViewport } from "pdfjs-dist/types/src/display/page_viewport.js";
 import type { RedactionBox, RedactionEdit, RedactionSegment } from "@legalwork/types/lexorder-redaction";
-import { pdfAsset } from "../../document-preparation/pdf-assets.js";
+import { nativeCanvas, pdfAsset } from "../../document-preparation/lazy-assets.js";
 import type { OcrService } from "../../ocr/service.js";
 import type { OcrPage } from "../../ocr/types.js";
 
@@ -24,10 +23,12 @@ export type RedactionPdfSnapshot = {
 };
 export type RedactionPdfOptions = { ocr?: OcrService; ocrEngineId?: string; signal?: AbortSignal };
 
-class CanvasFactory {
-  create(width: number, height: number) { const canvas = createCanvas(width, height); return { canvas, context: canvas.getContext("2d") }; }
-  reset(target: { canvas: ReturnType<typeof createCanvas> }, width: number, height: number) { target.canvas.width = width; target.canvas.height = height; }
-  destroy(target: { canvas: ReturnType<typeof createCanvas> }) { target.canvas.width = 0; target.canvas.height = 0; }
+function canvasFactory(createCanvas: typeof import("@napi-rs/canvas").createCanvas) {
+  return class CanvasFactory {
+    create(width: number, height: number) { const canvas = createCanvas(width, height); return { canvas, context: canvas.getContext("2d") }; }
+    reset(target: { canvas: ReturnType<typeof createCanvas> }, width: number, height: number) { target.canvas.width = width; target.canvas.height = height; }
+    destroy(target: { canvas: ReturnType<typeof createCanvas> }) { target.canvas.width = 0; target.canvas.height = 0; }
+  };
 }
 class BinaryDataFactory {
   async fetch({ kind, filename }: { kind: string; filename: string }) {
@@ -40,6 +41,7 @@ class BinaryDataFactory {
 let renderer: Promise<typeof import("pdfjs-dist/legacy/build/pdf.mjs")> | undefined;
 function loadRenderer() {
   renderer ??= (async () => {
+    const { DOMMatrix, Path2D } = await nativeCanvas();
     if (!Reflect.has(globalThis, "DOMMatrix")) Reflect.set(globalThis, "DOMMatrix", DOMMatrix);
     if (!Reflect.has(globalThis, "Path2D")) Reflect.set(globalThis, "Path2D", Path2D);
     Reflect.set(globalThis, "pdfjsWorker", await import("pdfjs-dist/legacy/build/pdf.worker.mjs"));
@@ -52,8 +54,9 @@ async function openPdf(bytes: Uint8Array, signal: AbortSignal) {
   if (!bytes.length || bytes.length > MAX_SOURCE_BYTES) throw new Error("PDF 须为非空文件且不超过 64 MiB。");
   signal.throwIfAborted();
   const module = await loadRenderer();
+  const { createCanvas } = await nativeCanvas();
   const loading = module.getDocument({ data: new Uint8Array(bytes), useSystemFonts: true, verbosity: 0, stopAtErrors: true,
-    useWorkerFetch: false, CanvasFactory, BinaryDataFactory });
+    useWorkerFetch: false, CanvasFactory: canvasFactory(createCanvas), BinaryDataFactory });
   const abort = () => { void loading.destroy().catch(() => undefined); };
   signal.addEventListener("abort", abort, { once: true });
   try {
@@ -76,6 +79,7 @@ function viewportFor(page: PDFPageProxy) {
   return { unit, viewport };
 }
 async function renderPage(page: PDFPageProxy, viewport: PageViewport, annotationMode: number, signal: AbortSignal) {
+  const { createCanvas } = await nativeCanvas();
   const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
   // PDF.js deliberately types its Node canvas parameter as the browser canvas.
   const task = page.render({ canvas: canvas as unknown as HTMLCanvasElement, viewport, annotationMode, background: "rgb(255,255,255)" });
@@ -231,6 +235,7 @@ export async function applyRedactionPdf(bytes: Uint8Array, snapshot: RedactionPd
   const signal = inputSignal ?? new AbortController().signal;
   const opened = await openPdf(bytes, signal);
   try {
+    const { createCanvas } = await nativeCanvas();
     verifySnapshot(opened.pdf, snapshot, bytes);
     const boxes = selectedBoxes(snapshot, edits), output = await PDFDocument.create();
     output.setTitle("脱敏副本"); output.setAuthor("律迹"); output.setCreator("律迹个人信息脱敏"); output.setProducer("律迹个人信息脱敏");

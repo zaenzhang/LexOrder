@@ -12,6 +12,11 @@ type Entry = { identity: string; bridge: Promise<Bridge> };
 const runtimes = new WeakMap<ServerConfig, Map<string, Entry>>();
 const closing = new WeakSet<ServerConfig>();
 
+/** A new server generation may open fresh bridges after the previous one drained. */
+export function startLexorderMailMcp(config: ServerConfig): void {
+  closing.delete(config);
+}
+
 export async function mailMcpAvailability() {
   const entry = process.env.LEXORDER_MAIL_MCP_ENTRY;
   const executable = process.env.LEXORDER_MAIL_MCP_NODE;

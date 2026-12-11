@@ -7,8 +7,8 @@ import { browserPasswords } from "./browser-passwords.js";
 import { parseResearchDatabaseSetup } from "./legal-research.js";
 import { readInstalledCloudPlugins, closeCloudPluginConfig } from "./cloud-plugins.js";
 import { GLOBAL_MCP_ID, closeRuntimeOpencodeConfig } from "./runtime-opencode-config-store.js";
-import { closeEigenweltConnectionForTests } from "./eigenwelt-connection-store.js";
-import { resetOrgPolicyRuntimeForTests } from "./org-policy.js";
+import { closeEigenweltConnection } from "./eigenwelt-connection-store.js";
+import { closeOrgPolicyRuntime } from "./org-policy.js";
 import { ensureWikiAgentToken, grantWikiAgentSession } from "./wiki/agent-access.js";
 import { CORE_OPENCODE_FILES } from "./core-skills.js";
 import { startServer } from "./server.js";
@@ -177,7 +177,7 @@ test("all login entry points share discovery; research setup installs no skill a
     expect((await experience({ action: "read" })).status).toBe(404);
   } finally {
     await plugin?.close(); await server.stop(); engine.stop(true);
-    await Promise.all([closeCloudPluginConfig(config), closeRuntimeOpencodeConfig(config), closeEigenweltConnectionForTests(config), resetOrgPolicyRuntimeForTests(config)]);
+    await Promise.all([closeCloudPluginConfig(config), closeRuntimeOpencodeConfig(config), closeEigenweltConnection(config), closeOrgPolicyRuntime(config)]);
     for (const handle of handles) handle.close();
     Bun.gc(true);
     if (previous.db === undefined) delete process.env.LEGALWORK_RUNTIME_DB; else process.env.LEGALWORK_RUNTIME_DB = previous.db;

@@ -45,7 +45,7 @@ export async function ensureBundledWorkflows(root = globalSkillsDir()): Promise<
       } catch (error) {
         // A concurrent startup may have installed it first.
         if (!(error instanceof Error) || !("code" in error)
-          || !["ENOTEMPTY", "EEXIST"].includes(String(error.code)) || !(await exists(destination))) throw error;
+          || !["ENOTEMPTY", "EEXIST", ...(process.platform === "win32" ? ["EPERM"] : [])].includes(String(error.code)) || !(await exists(destination))) throw error;
       }
     } finally {
       await rm(staging, { recursive: true, force: true });

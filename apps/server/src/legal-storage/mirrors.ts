@@ -222,6 +222,6 @@ export function mirrorPending(config: ServerConfig, folderId: string): number {
 }
 
 /** Stops every mirror here, Legal storage's and cloud folders' (server shutdown): running rounds end, timers and watchers too. Asking again starts them. */
-export function stopMirrors(config: ServerConfig): void {
-  stopAllMirrors(config);
+export function stopMirrors(config: ServerConfig): Promise<void> {
+  return stopAllMirrors(config);
 }

@@ -185,6 +185,31 @@ Repeated manual requests for the same branch and acceptance mode supersede the
 older run; different modes remain independent. Publishing workflows keep their
 existing concurrency rules to avoid interrupting publication midway.
 
+## Test profile storage lifecycle
+
+Await a real server's `stop()` before restoring its environment or removing its
+profile. Shutdown stops listeners and drains background work before closing the
+stores it owns. The same profile can then be opened again without losing data.
+When multiple servers share a profile, each stop releases its own workers and
+permission observers. Shared stores and synchronization remain available until
+the last server drains. A new start waits for that final shutdown boundary.
+The built Node lifecycle regression in
+[`dev-node.test.mjs`](../apps/server/scripts/dev-node.test.mjs) verifies this in
+one process, rather than relying on process exit to release SQLite handles.
+
+Fixtures that open stores directly must release their owners explicitly.
+[`closeRuntimeProfileStorage`](../apps/server/src/runtime-storage-lifecycle.ts)
+quiesces profile-scoped sync and closes only already-open cached stores, evicting
+them for a later restart. The test profile helper delegates to that lifecycle.
+Call it while `LEGALWORK_RUNTIME_DB` still identifies the fixture; restoring a
+previous path first would close the wrong profile. Stop separately owned workers
+and listeners before that boundary, and do not use a closed store again.
+
+Bun owners with prepared statements use strict SQLite close so a stopped profile
+can be removed on Windows. Do not mask an unclosed owner with global connection
+spies, garbage collection or cleanup delays. POSIX mode bits do not establish
+Windows ACL privacy; keep those acceptance boundaries distinct.
+
 ## Limits of change filtering
 
 Filtering is deliberately conservative at shared boundaries. In particular, a

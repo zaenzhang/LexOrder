@@ -86,17 +86,20 @@ export async function runTaskReminders(
 }
 
 /** Checks the due days in the background while the server is up. Returns the stop function. */
-export function startTaskReminderTimer(config: ServerConfig, intervalMs: number = REMINDER_INTERVAL_MS): () => void {
+export function startTaskReminderTimer(config: ServerConfig, intervalMs: number = REMINDER_INTERVAL_MS): () => Promise<void> {
   const state = { prunedDay: null as string | null };
+  const active = new Set<Promise<unknown>>();
   const run = () => {
-    void runTaskReminders(config, state).catch(() => undefined);
+    const operation = runTaskReminders(config, state).catch(() => undefined).finally(() => active.delete(operation));
+    active.add(operation);
   };
   const timer = setInterval(run, intervalMs);
   timer.unref?.();
   const first = setTimeout(run, FIRST_REMINDER_DELAY_MS);
   first.unref?.();
-  return () => {
+  return async () => {
     clearInterval(timer);
     clearTimeout(first);
+    await Promise.all(active);
   };
 }

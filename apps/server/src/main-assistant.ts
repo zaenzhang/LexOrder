@@ -32,6 +32,8 @@ export class MainAssistant {
   private dailySessions = new Map<string, Promise<{ workspace: WorkspaceInfo; day: AssistantDay }>>();
   private workspacePending: Promise<WorkspaceInfo> | null = null;
   private onboardingWrite: Promise<unknown> = Promise.resolve();
+  private dayStops = new Set<() => Promise<void>>();
+  private closing: Promise<void> | null = null;
   private constructor(
     private config: ServerConfig,
     private db: SqliteHandle,
@@ -51,6 +53,15 @@ export class MainAssistant {
     db.exec("CREATE TABLE IF NOT EXISTS assistant_greeting_views (workspace_id TEXT PRIMARY KEY)");
     db.exec("CREATE TABLE IF NOT EXISTS assistant_project_defaults (id INTEGER PRIMARY KEY CHECK (id = 1), fields TEXT NOT NULL)");
     return new MainAssistant(config, db, engine, changed, now);
+  }
+
+  close(): Promise<void> {
+    this.closing ??= (async () => {
+      await Promise.all([...this.dayStops].map(stop => stop()));
+      await Promise.allSettled([this.pending, this.workspacePending, this.onboardingWrite, ...this.dailySessions.values()]);
+      this.db.close();
+    })();
+    return this.closing;
   }
 
   workspace() {
@@ -239,9 +250,11 @@ export class MainAssistant {
     let stopped = false;
     // Check at midnight, and at least every minute to catch wake and clock changes.
     let timer: ReturnType<typeof setTimeout>;
-    const tick = async () => {
+    let currentTick: Promise<void> = Promise.resolve();
+    const run = async () => {
       try {
         if (await enabled()) {
+          if (stopped) return;
           if (this.config.workspaces.some(isMainAssistant)) await this.current();
           if (!stopped) await afterDay?.();
         }
@@ -252,7 +265,15 @@ export class MainAssistant {
       timer = setTimeout(() => void tick(), Math.max(100, Math.min(60_000, midnight.getTime() - now.getTime())));
       timer.unref();
     };
+    const tick = () => { currentTick = run(); return currentTick; };
     void tick();
-    return async () => { stopped = true; clearTimeout(timer); await this.pending?.catch(() => {}); };
+    const stop = async () => {
+      stopped = true;
+      clearTimeout(timer);
+      await currentTick;
+      this.dayStops.delete(stop);
+    };
+    this.dayStops.add(stop);
+    return stop;
   }
 }

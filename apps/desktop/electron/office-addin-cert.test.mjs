@@ -20,7 +20,7 @@ const opensslAvailable = officeAddinCertToolAvailable();
 async function acceptsLeaf(dir, certPath, servername) {
   const server = createServer({ cert: readFileSync(certPath), key: readFileSync(join(dir, "test-leaf.key")) }, socket => socket.end());
   server.on("tlsClientError", () => {});
-  await new Promise((resolve, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", resolve); });
+  await new Promise((resolve, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", () => resolve(undefined)); });
   try {
     const address = server.address();
     if (!address || typeof address === "string") throw new Error("TLS fixture has no local port");

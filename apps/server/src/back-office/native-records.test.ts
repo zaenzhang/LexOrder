@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { backOfficeTestConfig } from "./config.test-support.js";
-import { backOfficeStore, closeBackOfficeStoreForTests } from "./store.js";
+import { backOfficeStore, closeBackOfficeStore } from "./store.js";
 import { backOfficeAccess, backOfficeDirectoryIdentity } from "./access.js";
 import { nativeRows } from "./native-rows.js";
 import { changeNativeLinks, nativeSources, prepareFormLinks, visibleNativeLinks } from "./native-links.js";
@@ -111,7 +111,7 @@ test("native tables edit original records, preserve deadline receipts and resolv
     expect(sources.calendars.list("project").filter((r) => r.id === newId)).toHaveLength(1);
     expect(store.records("local", access.actor).map((r) => r.id)).toEqual([target.id]);
   } finally {
-    await closeBackOfficeStoreForTests(config);
+    await closeBackOfficeStore(config);
     await rm(root, { force: true, recursive: true });
   }
 });
@@ -153,7 +153,7 @@ test("task and deadline forms commit links with their native record and merge li
     expect(visibleNativeLinks(store, access, sources, source).map(r => r.recordId)).toEqual([person]);
     expect(visibleNativeLinks(store, access, sources, { recordId: person })).toHaveLength(2);
   } finally {
-    await closeBackOfficeStoreForTests(config);
+    await closeBackOfficeStore(config);
     await rm(root, { force: true, recursive: true });
   }
 });

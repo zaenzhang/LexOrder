@@ -23,8 +23,8 @@ mock.module("../runtime-db.js", () => ({ ...database, async openSqlite(path: str
 } }));
 const { closeCloudPluginConfig } = await import("../cloud-plugins.js");
 const { closeRuntimeOpencodeConfig } = await import("../runtime-opencode-config-store.js");
-const { closeEigenweltConnectionForTests } = await import("../eigenwelt-connection-store.js");
-const { resetOrgPolicyRuntimeForTests } = await import("../org-policy.js");
+const { closeEigenweltConnection } = await import("../eigenwelt-connection-store.js");
+const { closeOrgPolicyRuntime } = await import("../org-policy.js");
 const { getLexorderEngineRuntime } = await import("./engine/runtime.js");
 const { openTrialCase, trialCaseReceiptPath } = await import("./trial-case.js");
 const { readTrialPractice, trialSmsText, trialServiceDate } = await import("./trial-practice.js");
@@ -54,7 +54,7 @@ const practiceStep = (progress: TrialPracticeProgress, id: TrialPracticeStepId) 
 afterEach(async () => {
   for (const config of profiles.splice(0)) {
     await getLexorderEngineRuntime(config).closeAll();
-    await Promise.all([closeCloudPluginConfig(config), closeRuntimeOpencodeConfig(config), closeEigenweltConnectionForTests(config), resetOrgPolicyRuntimeForTests(config)]);
+    await Promise.all([closeCloudPluginConfig(config), closeRuntimeOpencodeConfig(config), closeEigenweltConnection(config), closeOrgPolicyRuntime(config)]);
   }
   for (const handle of handles) handle.close();
   Bun.gc(true);

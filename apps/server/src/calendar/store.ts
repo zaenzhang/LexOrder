@@ -28,7 +28,15 @@ export function onCalendarItemsChange(listener: () => void): () => void {
   };
 }
 export class CalendarStore {
+  private closed = false;
   private constructor(private db: SqliteHandle) {}
+  close() {
+    if (this.closed) return;
+    this.db.close();
+    this.parsedForReminders.clear();
+    this.withReminders.clear();
+    this.closed = true;
+  }
   private readonly parsedForReminders = new Map<string, { data: string; item: CalendarItem }>();
   // Every change of stored entries goes through this class: bumped on each one, it tells cached lists apart.
   private generation = 0;
@@ -400,4 +408,11 @@ const stores = new Map<string, Promise<CalendarStore>>();
 export function calendarStore(config: ServerConfig) {
   const path = runtimeDbPath(config); let store = stores.get(path);
   if (!store) { store = CalendarStore.open(path); stores.set(path, store); } return store;
+}
+
+export async function closeCalendarStore(config: ServerConfig): Promise<void> {
+  const path = runtimeDbPath(config), store = stores.get(path);
+  if (!store) return;
+  (await store).close();
+  if (stores.get(path) === store) stores.delete(path);
 }

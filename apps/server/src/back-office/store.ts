@@ -1793,7 +1793,7 @@ export async function existingBackOfficeStore(config: ServerConfig): Promise<Bac
   return backOfficeStore(config);
 }
 
-export async function closeBackOfficeStoreForTests(config: ServerConfig) {
+export async function closeBackOfficeStore(config: ServerConfig) {
   const path = runtimeDbPath(config), instance = instances.get(path);
   if (instance) { (await instance).close(); instances.delete(path); }
 }

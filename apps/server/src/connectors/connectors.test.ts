@@ -1,5 +1,6 @@
 import { bootstrapRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
 import { prepareConnectorStorage } from "./store.js";
+import { closeRuntimeProfileStorage } from "../runtime-storage-lifecycle.js";
 import { recordConnectorActivation, saveConnectorWriteSetting } from "./settings.js";
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, symlink, writeFile } from "node:fs/promises";
@@ -127,6 +128,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   while (stops.length) await stops.pop()?.();
+  await closeRuntimeProfileStorage(config);
   globalThis.fetch = nativeFetch;
   Object.defineProperty(globalThis, "WebSocket", { value: nativeWebSocket, configurable: true, writable: true });
   const restore: [string, string | undefined][] = [["EIGENWELT_PLATFORM_URL", priorPlatform], ["LEGALWORK_TOKEN_STORE", priorTokenStore], ["LEGALWORK_RUNTIME_DB", priorRuntimeDb]];
@@ -1024,6 +1026,7 @@ test("connection creation fails before any remote request when the OAuth vault c
 });
 
 test("existing plaintext connection metadata migrates to an encrypted secret and a new local handle", async () => {
+  await closeRuntimeProfileStorage(config);
   config = { ...config, configPath: join(root, "legacy", "server.json") };
   process.env.LEGALWORK_RUNTIME_DB = join(root, "legacy", "runtime.sqlite");
   await bootstrapRuntimeOpencodeConfig(config);
@@ -1094,6 +1097,7 @@ test("Nango follows the file-storage vault location override", async () => {
 });
 
 test("legacy encrypted records migrate once and preserve their existing local handles", async () => {
+  await closeRuntimeProfileStorage(config);
   config = { ...config, configPath: join(root, "legacy", "server.json") };
   process.env.LEGALWORK_RUNTIME_DB = join(root, "legacy", "runtime.sqlite");
   await bootstrapRuntimeOpencodeConfig(config);
@@ -1114,6 +1118,7 @@ test("legacy encrypted records migrate once and preserve their existing local ha
 });
 
 test("a failed legacy unlock preserves the original record and sends no Nango request", async () => {
+  await closeRuntimeProfileStorage(config);
   config = { ...config, configPath: join(root, "legacy", "server.json") };
   process.env.LEGALWORK_RUNTIME_DB = join(root, "legacy", "runtime.sqlite");
   await bootstrapRuntimeOpencodeConfig(config);

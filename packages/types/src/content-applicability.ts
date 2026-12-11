@@ -66,6 +66,10 @@ const bundledDeclarations: readonly { id: string; digest: string; applicability:
   { id: "docx-edit", digest: "a89f106d071adec98e80fc25b5626739fa289de986c2a24bd3d62a87df358e5b", applicability: { kind: "general", codes: [] } },
   // Research instructions choose sources by the question; an Austrian source example is not an Austrian-law limitation.
   { id: "legal-research", digest: "d977a7cfa31c05a9417a890a8fffe93e78136b5ed41473cd65af7ae58947c218", applicability: { kind: "general", codes: [] } },
+  // App construction, icon drawing and help navigation do not select a substantive-law jurisdiction.
+  { id: "legalwork-app-icon", digest: "0e53b60a7db414b6e3e749b0dee70e55c4f2bb56067d1b3a5ef26295f58410fe", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-apps", digest: "68d6f576e65b48b98f8c4496cf7e5cf143f585c778c1c85e91dbab15d36f2fbc", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-help", digest: "1d179ee399e17be0040d829721b6360123b47d75852acd861c5cded22245067f", applicability: { kind: "general", codes: [] } },
   { id: "legalwork-help", digest: "ec6a57cd5530c45416c5c91e4170522a8a4972432e0e2e839ff1d126e9a223b1", applicability: { kind: "general", codes: [] } },
   { id: "libra-research", digest: "763a3c744634480a07b1a3e4db8d6bde03b3697fb4e4812032a4815ed1e73cb9", applicability: { kind: "general", codes: [] } },
   { id: "pdf-tools", digest: "21c633a082df2ad085c8f53577fff503af5177d68fef73caad3a872cee605961", applicability: { kind: "general", codes: [] } },

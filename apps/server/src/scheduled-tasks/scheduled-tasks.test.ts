@@ -1,7 +1,7 @@
-import { describe, expect, test } from "bun:test";
-import { mkdtemp } from "node:fs/promises";
+import { afterEach, describe, expect, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import type { ScheduledTaskInput, TaskSchedule } from "@legalwork/types/scheduled-tasks";
 import { nextOccurrence } from "./schedule.js";
 import { ScheduledTaskStore } from "./store.js";
@@ -9,12 +9,24 @@ import { beginSessionDeletion, withSessionExecution } from "../session-execution
 import type { ServerConfig } from "../types.js";
 import { ScheduledTaskRunner, type ScheduledExecutor } from "./runner.js";
 
+const stores: ScheduledTaskStore[] = [];
+const directories = new Set<string>();
+async function openStore(...args: Parameters<typeof ScheduledTaskStore.open>) {
+  const store = await ScheduledTaskStore.open(...args);
+  stores.push(store); directories.add(dirname(args[0]));
+  return store;
+}
+afterEach(async () => {
+  for (const store of stores.splice(0)) store.close();
+  for (const directory of directories) await rm(directory, { recursive: true, force: true });
+  directories.clear();
+});
 const now = Date.parse("2026-10-06T10:00:00Z");
 const schedule: TaskSchedule = { kind: "once", startAt: "2026-10-06T13:00:00", timeZone: "Europe/Berlin" };
 const input: ScheduledTaskInput = { title: "Matter brief", prompt: "Summarize open work.", schedule, projectAccess: "project", sessionId: "chat", reuseChat: false, pinSession: true, model: null };
 const open = async () => {
   const path = join(await mkdtemp(join(tmpdir(), "scheduled-test-")), "runtime.sqlite");
-  return { store: await ScheduledTaskStore.open(path), path };
+  return { store: await openStore(path), path };
 };
 const recurring = (rrule: string, startAt = "2026-10-06T09:00:00"): TaskSchedule => ({ kind: "rrule", rrule, startAt, timeZone: "Europe/Berlin" });
 
@@ -79,7 +91,7 @@ describe("persistent scheduled task execution", () => {
     // No runner existed while the app was closed. Reopen the persisted database,
     // then use the real startup entry point, without manually polling the runner.
     for (let restart = 0; restart < 2; restart++) {
-      const reopened = await ScheduledTaskStore.open(path);
+      const reopened = await openStore(path);
       const runner = new ScheduledTaskRunner(reopened, executor, () => Date.parse(reopenedAt));
       const stop = runner.start();
       try {
@@ -91,13 +103,13 @@ describe("persistent scheduled task execution", () => {
         expect(reopened.get("project", task.id)).toMatchObject({ nextRunAt, status: nextRunAt ? "active" : "completed" });
         expect(reopened.runs(paused.id)).toHaveLength(0);
         expect(reopened.get("project", paused.id).status).toBe("paused");
-      } finally { stop(); }
+      } finally { await stop(); }
     }
   });
   test("startup keeps an overdue task pending until the engine becomes available", async () => {
     const { store, path } = await open();
     const task = store.create("project", input, now);
-    const reopened = await ScheduledTaskStore.open(path);
+    const reopened = await openStore(path);
     let ready = false, sent = 0, time = Date.parse("2026-10-06T11:05:00Z");
     const runner = new ScheduledTaskRunner(reopened, {
       available: async () => { if (!ready) throw new Error("Engine is starting"); return true; },
@@ -116,19 +128,19 @@ describe("persistent scheduled task execution", () => {
       expect(sent).toBe(1);
       expect(reopened.runs(task.id)[0]).toMatchObject({ dueAt: task.nextRunAt, startedAt: "2026-10-06T11:05:15.000Z", status: "sent" });
       expect(reopened.get("project", task.id).status).toBe("completed");
-    } finally { stop(); }
+    } finally { await stop(); }
   });
   test("persists edits, rejects stale revisions and cross-project access", async () => {
     const { store, path } = await open(), task = store.create("project", input, now);
     store.update("project", task.id, 1, { title: "Updated" }, now);
-    const reopened = await ScheduledTaskStore.open(path);
+    const reopened = await openStore(path);
     expect(reopened.get("project", task.id).title).toBe("Updated");
     expect(() => store.update("project", task.id, 1, { title: "Stale" }, now)).toThrow("changed");
     expect(() => store.get("other", task.id)).toThrow("not found");
     expect(() => store.remove("other", task.id, 2)).toThrow("not found");
   });
   test("two connections cannot claim the same due task; restart never replays it", async () => {
-    const { store, path } = await open(), other = await ScheduledTaskStore.open(path), task = store.create("project", input, now);
+    const { store, path } = await open(), other = await openStore(path), task = store.create("project", input, now);
     expect(store.claim(task, now)).toBeNull();
     expect(store.claim(task, now + 3600000)?.dueAt).toBe("2026-10-06T11:00:00.000Z");
     expect(other.claim(task, now + 3600000)).toBeNull();
@@ -166,7 +178,7 @@ describe("persistent scheduled task execution", () => {
     // A dialog opened after the claim must not overwrite a newly bound chat.
     if (reuseChat) expect(() => store.update("project", task.id, 2, { title: "Stale" }, now)).toThrow("changed");
     store.update("project", task.id, current.revision, { title: "Updated" }, now);
-    const reopened = await ScheduledTaskStore.open(path);
+    const reopened = await openStore(path);
     expect(reopened.get("project", task.id).reuseChat).toBe(reuseChat);
     await new ScheduledTaskRunner(reopened, executor, () => now + 4500000).tick();
     expect(destinations).toEqual(reuseChat ? ["new-1", "new-1"] : ["new-1", "new-2"]);
@@ -220,7 +232,7 @@ describe("scheduled chat inbox", () => {
   test.each([true, false])("pin=%s records the actual destination and persists after restart and task removal", async pinSession => {
     const { path } = await open();
     let changes = 0;
-    const store = await ScheduledTaskStore.open(path, () => { changes++; });
+    const store = await openStore(path, () => { changes++; });
     const task = store.create("project", { ...input, sessionId: null, pinSession }, now);
     const updated = store.update("project", task.id, task.revision, { title: "Updated" }, now);
     expect(updated.pinSession).toBe(pinSession);
@@ -229,7 +241,7 @@ describe("scheduled chat inbox", () => {
     expect(changes).toBe(1);
     expect(run.pinSession).toBe(pinSession);
     expect(store.sessionActivity()).toEqual([{ workspaceId: "project", sessionId: "actual-destination", assistantAt: 0, updatedAt: now + 3600000, automation: { runId: run.id, at: now + 3600000, pinRunId: pinSession ? run.id : null } }]);
-    const reopened = await ScheduledTaskStore.open(path);
+    const reopened = await openStore(path);
     reopened.remove("project", task.id, reopened.get("project", task.id).revision);
     expect(reopened.sessionActivity()).toEqual(store.sessionActivity());
   });
@@ -249,7 +261,7 @@ describe("scheduled chat inbox", () => {
   });
   test("failed delivery never adds a pin or announces successful activity", async () => {
     const { path } = await open(); let changes = 0;
-    const store = await ScheduledTaskStore.open(path, () => { changes++; });
+    const store = await openStore(path, () => { changes++; });
     store.create("project", input, now);
     await new ScheduledTaskRunner(store, { available: async () => true, createSession: async () => "unused", send: async () => { throw new Error("offline"); } }, () => now + 3600000).tick();
     expect(store.sessionActivity()).toEqual([]);
@@ -261,7 +273,7 @@ test("scheduled wiki access retains the authorizing user scope and downgrades on
   const { store, path } = await open();
   const task = store.create("project", { ...input, projectAccess: "all" }, now, "owner");
   expect(task.wikiScope).toBe("owner");
-  const reopened = await ScheduledTaskStore.open(path);
+  const reopened = await openStore(path);
   expect(reopened.get("project", task.id).wikiScope).toBe("owner");
   const edited = reopened.update("project", task.id, task.revision, { prompt: "Changed task" }, now, "collaborator");
   expect(edited.wikiScope).toBe("collaborator");

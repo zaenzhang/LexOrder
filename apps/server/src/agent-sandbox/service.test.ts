@@ -14,7 +14,7 @@ import { brokerRequest, type OutboundRequest, type OutboundResponse, prepareOutb
 import type { SandboxRun } from "./vm.js";
 import { SANDBOX_DEFAULT_ID, sandboxSessionId, readSandboxNetworkMode, writeSandboxNetworkMode, writeSandboxDefault, writeSessionSandbox, effectiveSandbox } from "./settings.js";
 import { ApprovalService } from "../approvals.js";
-import { resetOrgPolicyRuntimeForTests } from "../org-policy.js";
+import { closeOrgPolicyRuntime } from "../org-policy.js";
 import { closeRuntimeOpencodeConfig, runtimeStorageDir, GLOBAL_TOOL_PERMISSIONS_ID, readRuntimeOpencodeConfig, writeRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
 import type { ApprovalRequest, ServerConfig, WorkspaceInfo } from "../types.js";
 import { WikiStore } from "../wiki/store.js";
@@ -30,7 +30,7 @@ afterEach(async () => {
   await Promise.all(services.splice(0).map(service => service.stop()));
   for (const config of configs.splice(0)) {
     await closeRuntimeOpencodeConfig(config);
-    await resetOrgPolicyRuntimeForTests(config);
+    await closeOrgPolicyRuntime(config);
   }
   // Other shared stores may retain prepared statements until GC on Windows.
   for (const root of roots.splice(0)) {
@@ -780,7 +780,7 @@ test("commands follow configured approvals without an extra prompt when sandboxi
   for (const enabled of [true, false]) {
     await writeSandboxDefault(f.config, { enabled, networkMode: "allow" });
     for (let run = 0; run < 2; run++) {
-      const running = f.service.run(f.workspace, { command: "printf verified > result.txt; cat result.txt", sessionID: "chat", write: true, timeoutMs: 5000 }, { type: "host" }, new AbortController().signal, rules);
+      const running = f.service.run(f.workspace, { command: "echo verified > result.txt; cat result.txt", sessionID: "chat", write: true, timeoutMs: 5000 }, { type: "host" }, new AbortController().signal, rules);
       const result = await running;
       expect(result.exitCode).toBe(0);
     }

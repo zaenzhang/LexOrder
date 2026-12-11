@@ -1027,6 +1027,14 @@ export class WikiStore {
       // link fails if the destination exists, including dangling symbolic links.
       await link(source, destination);
       await unlink(source);
+    } else if (process.platform === "win32") {
+      // Windows already refuses an existing directory, including an empty reservation.
+      try { await rename(source, destination); }
+      catch (error) {
+        if (error instanceof Error && "code" in error && error.code === "EPERM" && await lstat(destination).catch(check => { if (missing(check)) return null; throw check; }))
+          throw new ApiError(409, "wiki_entry_exists", "A file or folder already exists at this destination. Choose another name or folder.");
+        throw error;
+      }
     } else {
       await mkdir(destination);
       try { await rename(source, destination); }

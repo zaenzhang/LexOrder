@@ -8,10 +8,13 @@ import { StoredViewSchema } from "../views/schema.js";
 import { prepareLocalProjects } from "../project-storage.js";
 import { wikiForDirectory } from "./access.js";
 import { buildWikiFilePolicy } from "./file-access-policy.js";
+import { closeRuntimeProfileStorage } from "../runtime-storage-lifecycle.js";
 
 const roots: string[] = [], stores: WikiStore[] = [];
+const profiles: ServerConfig[] = [];
 afterEach(async () => {
   for (const store of stores.splice(0)) await store.close();
+  for (const config of profiles.splice(0)) await closeRuntimeProfileStorage(config);
   for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
 });
 async function fixture() {
@@ -23,6 +26,7 @@ async function fixture() {
     startedAt: Date.now(), tokenSource: "cli", hostTokenSource: "cli", logFormat: "pretty", logRequests: false,
   };
   const store = new WikiStore(config);
+  profiles.push(config);
   stores.push(store);
   return { root, config, store };
 }
@@ -98,14 +102,18 @@ describe("Markdown wiki store", () => {
   test("a failed page write rolls back newly copied sources and permits a later retry", async () => {
     const { store } = await fixture(), wiki = await store.create({ name: "Research", template: "blank" });
     const folder = join(wiki.root, "ReadOnly");
-    await mkdir(folder);
+    const path = "ReadOnly/Finding.md", target = join(wiki.root, path);
+    const original = await store.write(wiki.id, path, "# Original", "");
+    // Windows ignores directory write bits but prevents replacing a read-only file.
+    await chmod(target, 0o400);
     await chmod(folder, 0o500);
     const assets = [{ path: "Sources/source.pdf", data: Buffer.from("PDF") }];
     try {
-      await expect(store.writeContribution(wiki.id, "ReadOnly/Finding.md", "# Finding", "", assets)).rejects.toBeDefined();
+      await expect(store.writeContribution(wiki.id, path, "# Finding", original.revision, assets)).rejects.toBeDefined();
       await expect(store.readAsset(wiki.id, assets[0]!.path)).rejects.toMatchObject({ status: 404 });
-    } finally { await chmod(folder, 0o700); }
-    await store.writeContribution(wiki.id, "ReadOnly/Finding.md", "# Finding", "", assets);
+      expect(await readFile(target, "utf8")).toBe(original.content);
+    } finally { await chmod(folder, 0o700); await chmod(target, 0o600); }
+    await store.writeContribution(wiki.id, path, "# Finding", original.revision, assets);
     expect(await store.readAsset(wiki.id, assets[0]!.path)).toEqual(assets[0]!.data);
   });
   test("duplicating a dashboard or its folder assigns new IDs but retains same-wiki live queries", async () => {
@@ -252,6 +260,9 @@ describe("Markdown wiki store", () => {
     await expect(store.changeEntry(wiki.id, { action: "copy", path: fresh.path, destination: "Occupied", baseRevision: fresh.revision })).rejects.toMatchObject({ status: 409, code: "wiki_entry_exists" });
     expect((await store.snapshot(wiki.id)).folders).toContain("Occupied");
     await expect(store.changeEntry(wiki.id, { action: "move", path: fresh.path, destination: "Occupied", baseRevision: fresh.revision })).rejects.toMatchObject({ status: 409, code: "wiki_entry_exists" });
+    await store.write(wiki.id, "Occupied/Keep.md", "# Retained\n", "");
+    await expect(store.changeEntry(wiki.id, { action: "move", path: fresh.path, destination: "Occupied", baseRevision: fresh.revision })).rejects.toMatchObject({ status: 409, code: "wiki_entry_exists" });
+    expect((await store.read(wiki.id, "Occupied/Keep.md")).content).toBe("# Retained\n");
     await expect(store.changeEntry(wiki.id, { action: "copy", path: fresh.path, destination: "Work/Nested", baseRevision: fresh.revision })).rejects.toMatchObject({ code: "invalid_wiki_destination" });
     expect((await store.read(wiki.id, page.path)).content).toBe("# Newer\n");
     expect(await store.trash(wiki.id)).toEqual([]);

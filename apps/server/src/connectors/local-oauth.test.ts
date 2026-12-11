@@ -1,5 +1,6 @@
 import { bootstrapRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
 import { prepareConnectorStorage } from "./store.js";
+import { closeRuntimeProfileStorage } from "../runtime-storage-lifecycle.js";
 import { z } from "zod";
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdtemp, readFile, rm, writeFile, stat } from "node:fs/promises";
@@ -56,6 +57,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   while (cancellations.length) await cancellations.pop()?.();
+  await closeRuntimeProfileStorage(config);
   globalThis.fetch = nativeFetch;
   for (const [key, value] of priorEnvironment) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
   await rm(root, { recursive: true, force: true });

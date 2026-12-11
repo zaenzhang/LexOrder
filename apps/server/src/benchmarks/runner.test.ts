@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ServerConfig, WorkspaceInfo } from "../types.js";
+import { closeRuntimeProfileStorage } from "../runtime-storage-lifecycle.js";
 import { OpenCode } from "@opencode/client";
 import type { BenchmarkArm } from "./ablation.js";
 import { BenchmarkRunner, type BenchmarkOpencodeClient } from "./runner.js";
@@ -400,7 +401,9 @@ beforeEach(async () => {
   store = await openBenchmarkStore(config);
 });
 
-afterEach(() => {
+afterEach(async () => {
+  store.close();
+  await closeRuntimeProfileStorage(config);
   delete process.env.LEGALWORK_BENCHMARKS_DB;
   resetBenchmarkStoreCache();
   rmSync(dir, { recursive: true, force: true });

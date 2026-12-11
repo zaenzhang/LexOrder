@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -22,15 +22,18 @@ describe("calendar reminder watch", () => {
   });
 
   test("a saved entry wakes the watch, so its reminder is not left to the 10-minute look", async () => {
-    const store = await CalendarStore.open(join(await mkdtemp(join(tmpdir(), "reminder-watch-")), "runtime.sqlite"));
+    const root = await mkdtemp(join(tmpdir(), "reminder-watch-"));
+    const store = await CalendarStore.open(join(root, "runtime.sqlite"));
     let heard = 0;
     const stop = onCalendarItemsChange(() => { heard += 1; });
-    const item = store.create("project", { title: "Call back", start: "2026-12-05T10:00:00Z", timeZone: "UTC", reminders: [0] });
-    expect(heard).toBe(1);
-    store.remove("project", item.id, item.revision);
-    expect(heard).toBe(2);
-    stop();
-    store.create("project", { title: "Unheard", start: "2026-12-06" });
-    expect(heard).toBe(2);
+    try {
+      const item = store.create("project", { title: "Call back", start: "2026-12-05T10:00:00Z", timeZone: "UTC", reminders: [0] });
+      expect(heard).toBe(1);
+      store.remove("project", item.id, item.revision);
+      expect(heard).toBe(2);
+      stop();
+      store.create("project", { title: "Unheard", start: "2026-12-06" });
+      expect(heard).toBe(2);
+    } finally { stop(); store.close(); await rm(root, { recursive: true, force: true }); }
   });
 });

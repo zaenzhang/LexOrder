@@ -177,7 +177,7 @@ async function openDb(path: string): Promise<EigenweltConnectionDb> {
     }
     const db = drizzle(sqlite);
     return {
-      close: () => sqlite.close(),
+      close: () => sqlite.close(true),
       get: (workspaceId) =>
         db
           .select()
@@ -290,8 +290,8 @@ async function openDb(path: string): Promise<EigenweltConnectionDb> {
 
 const dbByPath = new Map<string, Promise<EigenweltConnectionDb>>();
 
-/** Release test profile handles before removing their files, including on Windows. */
-export async function closeEigenweltConnectionForTests(config: ServerConfig): Promise<void> {
+/** Release an existing profile connection after its callers have stopped. */
+export async function closeEigenweltConnection(config: ServerConfig): Promise<void> {
   const path = runtimeDbPath(config);
   const db = dbByPath.get(path);
   if (!db) return;

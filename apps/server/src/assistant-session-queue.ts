@@ -32,7 +32,20 @@ export class AssistantSessionQueue {
   private ticking: Promise<void> | null = null;
   private stopped = false;
   private stopping = 0;
+  private timers = new Set<ReturnType<typeof setInterval>>();
+  private closing: Promise<void> | null = null;
   private constructor(private db: SqliteHandle, private executor: AssistantQueueExecutor) {}
+  private async stopTimer() {
+    this.stopped = true;
+    for (const timer of this.timers) clearInterval(timer);
+    this.timers.clear();
+    await this.ticking;
+    while (this.locks.size) await Promise.allSettled([...this.locks.values()]);
+  }
+  close(): Promise<void> {
+    this.closing ??= (async () => { try { await this.stopTimer(); } finally { this.db.close(); } })();
+    return this.closing;
+  }
   static async open(path: string, executor: AssistantQueueExecutor) {
     const db = await openSqlite(path);
     db.exec("CREATE TABLE IF NOT EXISTS assistant_session_queue (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, session_id TEXT NOT NULL, data TEXT NOT NULL)");
@@ -158,7 +171,8 @@ export class AssistantSessionQueue {
   }
   start() {
     const timer = setInterval(() => { void this.tick().catch(error => console.warn("[assistant-session-queue]", error)); }, 2000);
+    this.timers.add(timer);
     timer.unref();
-    return async () => { this.stopped = true; clearInterval(timer); await this.ticking; await Promise.allSettled(this.locks.values()); };
+    return () => this.stopTimer();
   }
 }

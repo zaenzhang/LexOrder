@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { Database } from "bun:sqlite";
 import { backOfficeTestConfig } from "./back-office/config.test-support.js";
-import { closeEigenweltConnectionForTests, readEigenweltConnection, readEigenweltEntitlementsView, writeEigenweltConnection } from "./eigenwelt-connection-store.js";
+import { closeEigenweltConnection, readEigenweltConnection, readEigenweltEntitlementsView, writeEigenweltConnection } from "./eigenwelt-connection-store.js";
 import { eigenweltConnectionPlatformUrl } from "./eigenwelt-endpoints.js";
 import { ensureFreshPlatformToken, revokeEigenweltConnection } from "./eigenwelt-refresh.js";
 import { readCachedEigenweltPaidManifest, writeCachedEigenweltPaidManifest } from "./eigenwelt-paid-manifest.js";
@@ -13,6 +13,7 @@ import { bootstrapRuntimeOpencodeConfig, closeRuntimeOpencodeConfig } from "./ru
 import { saveSandboxDefault, syncSandboxSettings, sandboxSyncStatus } from "./agent-sandbox/sync.js";
 import { prepareConnectorStorage, writeConnectorConnections } from "./connectors/store.js";
 import { listConnectorConnections, savedConnectorConnections } from "./connectors/broker.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 
 const shared = "https://platform.eigenweltlabs.com";
 const originalURL = process.env.EIGENWELT_PLATFORM_URL;
@@ -32,7 +33,7 @@ function accessToken(overrides: Record<string, unknown> = {}) {
 async function fixture(platformURL: string | null = shared) {
   const root = await mkdtemp(join(tmpdir(), "legalwork-regional-refresh-"));
   const config = backOfficeTestConfig(root);
-  cleanups.push(async () => { await closeEigenweltConnectionForTests(config); await rm(root, { recursive: true, force: true }); });
+  cleanups.push(async () => { await closeRuntimeProfileStorage(config); await rm(root, { recursive: true, force: true }); });
   delete process.env.EIGENWELT_PLATFORM_URL;
   await writeEigenweltConnection(config, { platformURL, platformToken: "old-access", refreshToken: "old-refresh", accessTokenExpiresAt: 1,
     account: { userId: "user_fixture", orgId: "org_fixture", orgName: "Fixture firm", userName: null, userEmail: null } });
@@ -72,7 +73,7 @@ test.each(["eu", "us"])("upgrades an existing shared login to %s, keeps its paid
   expect(await ensureFreshPlatformToken(config)).toBe(token);
   expect((await readEigenweltEntitlementsView(config)).platformURL).toBe(regional);
   expect(await readCachedEigenweltPaidManifest(config)).toMatchObject({ baseURL: `${regional}/v1`, apiKey: "fixture-paid-key" });
-  await closeEigenweltConnectionForTests(config);
+  await closeEigenweltConnection(config);
   expect(eigenweltConnectionPlatformUrl(await readEigenweltConnection(config))).toBe(regional);
   expect(await ensureFreshPlatformToken(config, { force: true })).toBe(token);
   const saved = await readEigenweltConnection(config);
@@ -92,7 +93,7 @@ test("a legacy null origin upgrades, but an older app's account rewrite cannot i
   await ensureFreshPlatformToken(config);
   expect((await readEigenweltConnection(config)).platformURL).toBe(shared);
   expect(eigenweltConnectionPlatformUrl(await readEigenweltConnection(config))).toBe("https://eu.platform.eigenweltlabs.com");
-  await closeEigenweltConnectionForTests(config);
+  await closeEigenweltConnection(config);
   if (!config.configPath) throw new Error("fixture path missing");
   const sqlite = new Database(join(dirname(config.configPath), "runtime.sqlite"));
   try {

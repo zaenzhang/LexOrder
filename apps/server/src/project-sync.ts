@@ -1490,7 +1490,7 @@ export function startProjectSyncTimer(
   config: ServerConfig,
   intervalMs: number = TIMER_INTERVAL_MS,
   firstRoundDelayMs = 4_000,
-): () => void {
+): (options?: { keepProfileActive?: boolean }) => Promise<void> {
   const key = keyOf(config);
   const timer = setInterval(() => {
     // While pokes come the timer is a safety net; a round that failed is tried again at the usual pace.
@@ -1501,9 +1501,20 @@ export function startProjectSyncTimer(
   timer.unref?.();
   scheduleProjectSync(config, firstRoundDelayMs);
   // The mirrors projects here connect start with the server, whether or not a round gets through.
-  void syncLegalStorage(config);
-  return () => {
+  const storageSync = syncLegalStorage(config);
+  return async (options = {}) => {
     clearInterval(timer);
+    if (options.keepProfileActive) { await storageSync; return; }
+    await Promise.all([stopProjectSyncBackground(config), storageSync]);
+    // Initial mirror demand can arrive after the background round was stopped.
+    await stopMirrors(config);
+  };
+}
+
+/** Stop pending rounds, folder watchers and mirrors before profile storage closes. */
+export async function stopProjectSyncBackground(config: ServerConfig): Promise<void> {
+  const key = keyOf(config);
+  const cancel = () => {
     const pending = pendingRounds.get(key);
     if (pending) clearTimeout(pending);
     pendingRounds.delete(key);
@@ -1511,8 +1522,14 @@ export function startProjectSyncTimer(
     for (const watcher of watchers.get(key)?.values() ?? []) watcher.close();
     watchers.delete(key);
     trees.delete(key);
-    stopMirrors(config);
   };
+  cancel();
+  const active = rounds.get(key);
+  active?.controller.abort();
+  await active?.promise.catch(() => undefined);
+  // A round awaiting I/O can finish bookkeeping and enqueue another round.
+  cancel();
+  await stopMirrors(config);
 }
 
 // --- What the app sees and does ----------------------------------------------------

@@ -47,7 +47,18 @@ export class AssistantDelegations {
   private pendingWork = new Map<string, boolean>();
   private ticking: Promise<void> | null = null;
   private stopped = false;
+  private timers = new Set<ReturnType<typeof setInterval>>();
+  private closing: Promise<void> | null = null;
   private constructor(private db: SqliteHandle, private executor: DelegationExecutor) {}
+  close(): Promise<void> {
+    this.closing ??= (async () => {
+      this.stopped = true;
+      for (const timer of this.timers) clearInterval(timer);
+      this.timers.clear();
+      try { await this.ticking; } finally { this.db.close(); }
+    })();
+    return this.closing;
+  }
   static async open(path: string, executor: DelegationExecutor) {
     await mkdir(dirname(path), { recursive: true });
     const db = await openSqlite(path);
@@ -218,8 +229,9 @@ export class AssistantDelegations {
   start() {
     const tick = () => { void this.tick().catch(error => console.warn("[assistant-delegations]", error)); };
     const timer = setInterval(tick, 15000);
+    this.timers.add(timer);
     timer.unref();
     tick();
-    return async () => { this.stopped = true; clearInterval(timer); await this.ticking; };
+    return async () => { this.stopped = true; clearInterval(timer); this.timers.delete(timer); await this.ticking; };
   }
 }

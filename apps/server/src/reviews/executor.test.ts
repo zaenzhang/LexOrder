@@ -7,7 +7,7 @@ import { afterAll, beforeEach, expect, spyOn, test } from "bun:test";
 import { ReviewExecutor, isTextReviewModel } from "./executor.js";
 import { ReviewColumnSchema, SavedReviewSchema, ReviewLegalContextSnapshotSchema, type ReviewResult } from "./schema.js";
 import { closeRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
-import { closeEigenweltConnectionForTests } from "../eigenwelt-connection-store.js";
+import { closeEigenweltConnection } from "../eigenwelt-connection-store.js";
 import { SystemOneProviderSchema, SystemOneResponseSchema, type SystemOneRequest, type SystemOneSettings } from "../systemone-schema.js";
 import type { Actor, ServerConfig, WorkspaceInfo } from "../types.js";
 import { ApiError } from "../errors.js";
@@ -76,7 +76,7 @@ const column = ReviewColumnSchema.parse({ key: "assignment", label: "Assignment"
 const review = (mode: "jev" | "mixed" | "llm") => SavedReviewSchema.parse({ id: "71953464-c3a7-47a5-ae2a-f28a1b090bea", name: "Review", revision: 0, createdAt: 0, updatedAt: 0, settings: { mode, jev: { providerId: "firm-jev", model: "jev" }, llm: { providerId: "firm", model: "chat" } }, documents: [], cells: [], columns: [column], status: "draft", runId: null });
 const evidence = { hash: "source-hash", complete: true, pages: [{ page: 1, text: "Assignment is permitted." }] };
 beforeEach(() => { calls.length = 0; decisions.length = 0; fail = false; wrongModel = false; fabricated = false; incomplete = false; modelOffline = false; quota = false; subscribed = false; noDefault = false; citationRepairSucceeds = false; incidentalAbsenceCitation = false; stalledPrompts = 0; onStalledPrompt = undefined; engineError = false; malformedResponses = 0; invalidStructures = 0; structuredResponse = false; });
-afterAll(async () => { await engine.stop(true); await closeRuntimeOpencodeConfig(config); await closeEigenweltConnectionForTests(config); Bun.gc(true); await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 30 }); });
+afterAll(async () => { await engine.stop(true); await closeRuntimeOpencodeConfig(config); await closeEigenweltConnection(config); Bun.gc(true); await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 30 }); });
 test("model discovery filters embeddings, image and realtime models and retains actual engine text capabilities", () => {
   expect(isTextReviewModel(model)).toBe(true);
   for (const id of ["text-embedding-3-small", "gpt-realtime-2.1"]) expect(isTextReviewModel({ ...model, id })).toBe(false);

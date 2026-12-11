@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { open } from "node:fs/promises";
 import { extname } from "node:path";
-import { imageSize } from "image-size";
 import type { EvidenceItem } from "@legalwork/types/lexorder-evidence";
 import { ApiError } from "../../errors.js";
 import { resolveWorkspaceFile, type WorkspaceRoots } from "../../project-storage-paths.js";
@@ -79,6 +78,7 @@ export async function importWechat(workspace: WorkspaceRoots, input: WechatImpor
       if ([".png", ".jpg", ".jpeg"].includes(extension)) {
         const media = evidenceMedia(file.bytes);
         if (!media || media.kind === "pdf") throw new ApiError(422, "lexorder_wechat_image", "图片内容与 PNG/JPEG 格式不符，请重新导出截图。");
+        const { imageSize } = await import("image-size");
         let info: ReturnType<typeof imageSize>;
         try { info = imageSize(file.bytes); }
         catch { throw new ApiError(422, "lexorder_wechat_image", "截图无法读取，请使用有效的 PNG 或 JPEG 文件。"); }
@@ -199,6 +199,7 @@ export async function reextractWechat(workspace: WorkspaceRoots, input: WechatRe
         throw new ApiError(409, "lexorder_wechat_original_changed", "原图与导入时摘要不符，未重新识别；请核对原文件，旧记录保持不变。");
       }
       const media = evidenceMedia(bytes);
+      const { imageSize } = await import("image-size");
       const dimensions = imageSize(bytes);
       if (!media || media.kind === "pdf" || !dimensions.width || !dimensions.height) throw new ApiError(422, "lexorder_wechat_image", "原图无法作为 PNG/JPEG 识别。");
       const result = await ocr.extract({ sourceId: original.sha256, pages: [{ pageNumber: 1,

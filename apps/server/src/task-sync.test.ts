@@ -11,7 +11,8 @@ import { ApiError } from "./errors.js";
 import { projectSyncStore, type ProjectLink } from "./project-sync-store.js";
 import { taskStore, type TaskStore } from "./task-store.js";
 import { resetFirmDatasetCacheForTests } from "./firm-dataset.js";
-import { runTaskSync, scheduleTaskSync, signOutOfFirmTasks, startTaskSyncTimer, type TaskSyncPlatform } from "./task-sync.js";
+import { runTaskSync, scheduleTaskSync, signOutOfFirmTasks, startTaskSyncTimer, stopTaskSync, type TaskSyncPlatform } from "./task-sync.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 import type { ServerConfig } from "./types.js";
 
 const ORG = "org_kanzlei";
@@ -37,9 +38,9 @@ afterEach(async () => {
 /** A fresh runtime DB per test, holding both the connection and the tasks. */
 async function makeConfig(): Promise<{ config: ServerConfig; store: TaskStore }> {
   const dir = await mkdtemp(join(tmpdir(), "legalwork-task-sync-"));
-  cleanups.push(() => rm(dir, { recursive: true, force: true }));
   process.env.LEGALWORK_RUNTIME_DB = join(dir, "runtime.sqlite");
   const config = { configPath: join(dir, "legalwork.json") } as ServerConfig;
+  cleanups.push(async () => { await closeRuntimeProfileStorage(config); await rm(dir, { recursive: true, force: true }); });
   return { config, store: await taskStore(config) };
 }
 
@@ -618,6 +619,29 @@ describe("task-sync: signing out", () => {
 });
 
 describe("task-sync: the background timer", () => {
+  test("stopping aborts and drains an active round before its stores can close", async () => {
+    const { config } = await makeConfig();
+    await connect(config);
+    const { platform } = fakePlatform();
+    let entered = () => {}, release = () => {}, signal: AbortSignal | undefined;
+    const started = new Promise<void>(done => { entered = done; });
+    const pending = new Promise<void>(done => { release = done; });
+    const slow: TaskSyncPlatform = { ...platform, pullTasks: async (...args) => {
+      signal = args[0].signal; entered(); await pending; return platform.pullTasks(...args);
+    } };
+    const round = runTaskSync(config, { platform: slow });
+    await started;
+    let stopped = false;
+    const stopping = stopTaskSync(config).then(() => { stopped = true; });
+    try {
+      await new Promise<void>(done => setImmediate(done));
+      expect(signal?.aborted).toBe(true);
+      expect(stopped).toBe(false);
+    } finally { release(); }
+    await Promise.all([round, stopping]);
+    expect(stopped).toBe(true);
+  });
+
   /** Points the app at a platform that fails every call, and counts them. */
   async function countingPlatform(): Promise<{ calls: () => number }> {
     let calls = 0;
@@ -641,15 +665,13 @@ describe("task-sync: the background timer", () => {
 
     const stopRunning = startTaskSyncTimer(config, 60_000, 20);
     await Bun.sleep(300);
-    stopRunning();
-    // Let a round still in flight finish before counting.
-    await runTaskSync(config);
+    await stopRunning();
     const before = platform.calls();
     expect(before).toBeGreaterThan(0);
 
     // A server that stops before its first round leaves the platform alone.
     const stopEarly = startTaskSyncTimer(config, 60_000, 20);
-    stopEarly();
+    await stopEarly();
     await Bun.sleep(300);
     expect(platform.calls()).toBe(before);
   });

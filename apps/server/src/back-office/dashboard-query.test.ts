@@ -6,7 +6,7 @@ import { z } from "zod";
 import { ViewPreviewSchema, type BackOfficeDataQuery } from "@legalwork/types/views";
 import { backOfficeRecordUrl, BackOfficeModelSchema, BackOfficeRecordSchema, defaultBackOfficeModel, isInternalBackOfficeObject, type BackOfficeRecord } from "./schema.js";
 import { queryDirectoryRecords } from "./dashboard-query.js";
-import { closeBackOfficeStoreForTests } from "./store.js";
+import { closeBackOfficeStore } from "./store.js";
 import { startServer } from "../server.js";
 import { backOfficeTestConfig } from "./config.test-support.js";
 import { nativePluginTools } from "../opencode-plugins/native-plugin-test-support.js";
@@ -135,7 +135,7 @@ test("chat queries built-in and custom models, saves a live workspace dashboard 
   } finally {
     for (const plugin of plugins) await plugin.close();
     await server.stop();
-    await closeBackOfficeStoreForTests(config);
+    await closeBackOfficeStore(config);
     for (const [key, value] of original) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
     await rm(root, { recursive: true, force: true });
   }

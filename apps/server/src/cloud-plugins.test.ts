@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { installCloudPlugin, readInstalledCloudPlugins, removeCloudPlugin } from "./cloud-plugins.js";
 import { readRuntimeOpencodeConfig } from "./runtime-opencode-config-store.js";
 import type { ServerConfig } from "./types.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 
 const WORKSPACE_ID = "ws_cloud_plugin_test";
 
@@ -32,9 +33,11 @@ async function withWorkspace(fn: (input: { root: string; config: ServerConfig })
   const root = await mkdtemp(join(tmpdir(), "legalwork-cloud-plugin-"));
   const previousDb = process.env.LEGALWORK_RUNTIME_DB;
   process.env.LEGALWORK_RUNTIME_DB = join(root, "runtime.sqlite");
+  const config = serverConfig(root);
   try {
-    await fn({ root, config: serverConfig(root) });
+    await fn({ root, config });
   } finally {
+    await closeRuntimeProfileStorage(config);
     if (previousDb === undefined) delete process.env.LEGALWORK_RUNTIME_DB;
     else process.env.LEGALWORK_RUNTIME_DB = previousDb;
     await rm(root, { recursive: true, force: true });

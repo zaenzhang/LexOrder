@@ -23,6 +23,7 @@ import { TeamStorage } from "./team.js";
 import { withStorage } from "./service.js";
 import type { StoredStorage } from "./store.js";
 import { nativeSegment } from "./native-drive.js";
+import { closeRuntimeProfileStorage } from "../runtime-storage-lifecycle.js";
 
 const nativeFetch = globalThis.fetch;
 const keys = ["EIGENWELT_PLATFORM_URL", "LEGALWORK_TOKEN_STORE", "LEGALWORK_RUNTIME_DB", "LEGALWORK_ENV_STORE", "LEGALWORK_STORAGE_STORE", "LEGALWORK_DATA_DIR", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"];
@@ -54,7 +55,9 @@ beforeEach(async () => {
   }, { preconnect: nativeFetch.preconnect });
 });
 afterEach(async () => {
-  await server?.stop(); server = undefined; globalThis.fetch = nativeFetch;
+  await server?.stop(); server = undefined;
+  await closeRuntimeProfileStorage(config);
+  globalThis.fetch = nativeFetch;
   for (const [key, value] of prior) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
   await rm(root, { recursive: true, force: true });
 });

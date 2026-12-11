@@ -3,7 +3,6 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DOMParser, type Element } from "@xmldom/xmldom";
 import { unzipSync } from "fflate";
-import { parse as parseToml } from "smol-toml";
 import { z } from "zod";
 import type { CiteCheckCitation } from "@legalwork/types/lexorder-cite-check";
 import { jurisdictionProvider } from "../jurisdiction-provider.js";
@@ -40,6 +39,7 @@ function jsPattern(pattern: string): string {
 }
 
 export async function loadCitationGrammar(directory?: string) {
+  const { parse: parseToml } = await import("smol-toml");
   const root = directory ?? jurisdictionProvider.resourcePath(await jurisdictionProvider.forSelection([MAINLAND_JURISDICTION]), "profile");
   const [citationText, docketText] = await Promise.all([
     readFile(join(root, "citation.toml"), "utf8"), readFile(join(root, "case-number.toml"), "utf8"),

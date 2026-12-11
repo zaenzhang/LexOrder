@@ -7,7 +7,7 @@ const LAZY = /node_modules[\\/](\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(@napi
 test("importing the embedded server leaves feature libraries and the bundled skill texts unloaded until first use", async () => {
   const script = `
     const lazy = new RegExp(${JSON.stringify(LAZY.source)});
-    const loaded = () => Object.keys(require.cache).filter(key => lazy.test(key)).map(key => key.match(lazy)[2]);
+    const loaded = () => Object.keys(require.cache).filter(key => lazy.test(key)).map(key => key.match(lazy)[2].replaceAll("\\\\", "/"));
     await import(${JSON.stringify(join(import.meta.dir, "embedded.ts"))});
     const atImport = [...new Set(loaded())];
     const coreSkillsAtImport = Object.keys(require.cache).some(key => /[\\\\/]core-skills\\.ts$/.test(key));

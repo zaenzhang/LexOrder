@@ -322,7 +322,13 @@ function toLink(row: Row): ProjectLink {
 export const recordingsBase = (projectId: string) => `${projectId}#recordings`;
 
 export class ProjectSyncStore {
+  private closed = false;
   private constructor(private readonly db: SqliteHandle) {}
+  close() {
+    if (this.closed) return;
+    this.db.close();
+    this.closed = true;
+  }
 
   ownedCopy(workspaceId: string) {
     const row = this.db.get("SELECT project_id,content_path,content_removed FROM project_copy_ownership WHERE workspace_id=?", [workspaceId]);
@@ -777,4 +783,11 @@ export function projectSyncStore(config: ServerConfig): Promise<ProjectSyncStore
   const opened = ProjectSyncStore.open(path);
   storeByPath.set(path, opened);
   return opened;
+}
+
+export async function closeProjectSyncStore(config: ServerConfig): Promise<void> {
+  const path = runtimeDbPath(config), store = storeByPath.get(path);
+  if (!store) return;
+  (await store).close();
+  if (storeByPath.get(path) === store) storeByPath.delete(path);
 }

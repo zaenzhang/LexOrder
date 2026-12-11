@@ -1,6 +1,6 @@
-import { getLexorderEngineRuntime } from "./lexorder/engine/runtime.js";
+import { getLexorderEngineRuntime, closeLexorderEngineRuntime } from "./lexorder/engine/runtime.js";
 import { createLexorderDailyNotifier } from "./lexorder/notify/index.js";
-import { closeLexorderMailMcp } from "./lexorder/mail/runtime-config.js";
+import { closeLexorderMailMcp, startLexorderMailMcp } from "./lexorder/mail/runtime-config.js";
 import { createCnTranscriptionRegistry } from "./lexorder/transcription/provider.js";
 import { registerCnTranscriptionRoutes } from "./lexorder/transcription/routes.js";
 import { readDestinations, type DestinationContext, type DestinationTarget } from "./lexorder/destinations.js";
@@ -18,7 +18,7 @@ import { workspaceContentPath, workspaceFileRoot } from "./project-storage.js";
 import { resolveWorkspaceFile } from "./project-storage-paths.js";
 import { signOutBackOffice } from "./back-office/sync.js";
 import { withSignOutSync } from "./signout-sync.js";
-import { scheduleBackOfficeSync, cancelScheduledBackOfficeSync } from "./back-office/sync.js";
+import { scheduleBackOfficeSync } from "./back-office/sync.js";
 import { prepareFormLinks } from "./back-office/native-links.js";
 import { registerBackOfficeRoutes } from "./back-office/routes.js";
 import { registerAppRoutes } from "./apps/routes.js";
@@ -44,6 +44,7 @@ import { registeredMessageQueue, stopMessageQueue } from "./session-message-queu
 import { dispatchQueueAction } from "./session-dispatch.js";
 import { withSessionExecution, withSessionDispatch } from "./session-execution-gate.js";
 import { runtimeDbPath } from "./runtime-db.js";
+import { acquireServerProfile } from "./server-profile-lifecycle.js";
 import { PROJECT_TASK_AGENT, ALL_PROJECTS_TASK_AGENT, hasProjectTaskBoundary } from "./scheduled-tasks/access.js";
 import { ScheduledTaskStore } from "./scheduled-tasks/store.js";
 import { ScheduledTaskRunner } from "./scheduled-tasks/runner.js";
@@ -909,6 +910,13 @@ function startOriginalImageCleanup(config: ServerConfig) {
 }
 
 export async function startServer(config: ServerConfig, runtimeOptions: ServerRuntimeOptions = {}): Promise<StartedServer> {
+  const profile = await acquireServerProfile(config);
+  try { return await startServerInstance(config, runtimeOptions, profile); }
+  catch (error) { await profile.release(async () => {}); throw error; }
+}
+
+async function startServerInstance(config: ServerConfig, runtimeOptions: ServerRuntimeOptions, profile: Awaited<ReturnType<typeof acquireServerProfile>>): Promise<StartedServer> {
+  startLexorderMailMcp(config);
   // Also cover callers embedding the HTTP server directly. These preflights
   // validate completed stores without reopening their retired sources.
   await bootstrapRuntimeOpencodeConfig(config);
@@ -933,7 +941,7 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
   const wikiStore = new WikiStore(config);
   await wikiStore.list();
   let backgroundStarted = false;
-  const backgroundStops: Array<() => void> = [];
+  const backgroundStops: Array<(options: { profileActive: boolean }) => void | Promise<void>> = [];
   let watcherHandle: ReturnType<typeof startReloadWatchers> | undefined;
   reloadBaselineRefreshers.set(
     config,
@@ -1436,43 +1444,53 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
   };
 
   let originalImageCleanup: ReturnType<typeof startOriginalImageCleanup>;
+  let stopping: Promise<void> | undefined;
   const startedServer = {
     ...server,
     wordAddinPort: wordAddinServer?.port ?? null,
     setWordAddin,
     invalidateRawHttpTrust: () => rawHttpTransport?.rotate(),
-    stop: async () => {
-      for (const stop of backgroundStops.splice(0).reverse()) stop();
-      await getLexorderEngineRuntime(config).closeAll();
-      await closeLexorderMailMcp(config);
-      await closeConnectGateway(config);
+    stop: () => stopping ??= (async () => {
+      const { profileActive, configActive } = profile.beginStop();
+      ready = false;
+      backgroundStarted = false;
+      stopOrgPolicy();
+      stopFollowingFirmData();
+      stopReconnected();
+      stopFirmHub();
+      // Initiate every cancellation before waiting; a running scheduled job can
+      // still use the assistant, so drain these jobs before closing its owners.
+      await Promise.all(backgroundStops.splice(0).reverse().map(stop => stop({ profileActive })));
+      if (!configActive) await stopMessageQueue(config);
+      await assistantRuntime.close();
       await originalImageCleanup?.close();
       await agentSandbox.stop();
       await rawHttpTransport?.close();
       await toolImageRaster.close();
       approvals.dispose();
       officeConnection.dispose();
-      stopMessageQueue(config);
-      await assistantRuntime.close();
       await corpus.stop();
       reviews.stop();
       preparation.stop();
       ocr.stop();
-      stopOrgPolicy();
-      stopFollowingFirmData();
-      stopReconnected();
-      cancelScheduledBackOfficeSync(config);
-      stopFirmHub();
       await wikiSync.stop();
       await wikiStore.close();
-      stopWatchingEngineSessions(config);
       benchmarkRunner.dispose();
       watcherHandle?.close();
-      workspaceBootstrapPromises.delete(config);
-      reloadBaselineRefreshers.delete(config);
       await wordAddinServer?.stop();
       await server.stop();
-    },
+      scheduledTasks.close();
+      await profile.release(async () => {
+        await closeLexorderEngineRuntime(config);
+        await closeLexorderMailMcp(config);
+        await closeConnectGateway(config);
+        const remaining = profile.beginStop().listening;
+        if (remaining?.port !== undefined) await publishConnectGateway(remaining.config, remaining.port);
+        stopWatchingEngineSessions(config);
+        workspaceBootstrapPromises.delete(config);
+        reloadBaselineRefreshers.delete(config);
+      });
+    })(),
   };
   try {
     // Bind first: a busy preferred port can move the listener. Agent tools
@@ -1480,6 +1498,7 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
     // Native restart recovery can call authenticated LegalWork tool/config
     // routes while its engine boots. Engine readiness is scoped separately.
     ready = true;
+    profile.listening(server.port);
     await runtimeOptions.onListening?.(server.port);
     await publishConnectGateway(config, server.port);
     // Startup can upgrade OpenCode and relocate project roots. Start writers
@@ -1487,8 +1506,13 @@ export async function startServer(config: ServerConfig, runtimeOptions: ServerRu
     if (!config.readOnly) await Promise.all(config.workspaces.filter(workspace => !config.projectsDirectory || workspace.contentPath).map(workspace => keepProjectStateDownloaded(workspace.path)));
     backgroundStarted = true;
     restartReloadWatchers();
-    for (const start of [() => startTaskSyncTimer(config), () => startProjectSyncTimer(config), () => startSyncEvents(config),
-      () => startSandboxSettingsSync(config), () => startTaskReminderTimer(config), () => watchCalendarReminders(config)]) backgroundStops.push(start());
+    const stopTaskSync = startTaskSyncTimer(config), stopProjectSync = startProjectSyncTimer(config);
+    backgroundStops.push(({ profileActive }) => stopTaskSync({ keepProfileActive: profileActive }),
+      ({ profileActive }) => stopProjectSync({ keepProfileActive: profileActive }));
+    for (const start of [() => startSyncEvents(config), () => startSandboxSettingsSync(config),
+      () => startTaskReminderTimer(config), () => watchCalendarReminders(config)]) {
+      const stop = start(); backgroundStops.push(() => stop());
+    }
     void scheduleOrgPolicySync(config, { force: true });
     void scheduleFirmHubSync(config, { force: true });
     wikiSync.start();

@@ -8,7 +8,7 @@ import { risStatus, risSettingsPath, saveRisSettings, callRisAction } from "./ri
 import { callExperimentalExtensionAction, listExperimentalExtensionActions } from "./index.js";
 import { EnvService } from "../env-file.js";
 import { startServer } from "../server.js";
-import { resetOrgPolicyRuntimeForTests, scheduleOrgPolicySync } from "../org-policy.js";
+import { closeOrgPolicyRuntime, scheduleOrgPolicySync } from "../org-policy.js";
 import { writeEigenweltConnection } from "../eigenwelt-connection-store.js";
 
 const nativeFetch = globalThis.fetch;
@@ -30,7 +30,7 @@ afterEach(async () => {
   while (stops.length) await stops.pop()?.();
   globalThis.fetch = nativeFetch;
   if (priorPlatform === undefined) delete process.env.EIGENWELT_PLATFORM_URL; else process.env.EIGENWELT_PLATFORM_URL = priorPlatform;
-  await resetOrgPolicyRuntimeForTests(config);
+  await closeOrgPolicyRuntime(config);
   if (priorTokenStore === undefined) delete process.env.LEGALWORK_TOKEN_STORE; else process.env.LEGALWORK_TOKEN_STORE = priorTokenStore;
   if (priorDb === undefined) delete process.env.LEGALWORK_RUNTIME_DB; else process.env.LEGALWORK_RUNTIME_DB = priorDb;
   await rm(root, { recursive: true, force: true });

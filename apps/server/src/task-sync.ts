@@ -536,6 +536,16 @@ function cancelScheduledTaskSync(key: string): void {
   roundsAgain.delete(key);
 }
 
+/** Stop outstanding profile rounds before its storage is closed. */
+export async function stopTaskSync(config: ServerConfig): Promise<void> {
+  const key = keyOf(config);
+  cancelScheduledTaskSync(key);
+  const active = rounds.get(key);
+  active?.controller.abort();
+  await active?.promise.catch(() => undefined);
+  cancelScheduledTaskSync(key);
+}
+
 /**
  * Rounds in the background while the server is up. Returns the stop function,
  * which also drops a scheduled round that has not started yet: a stopped
@@ -545,7 +555,7 @@ export function startTaskSyncTimer(
   config: ServerConfig,
   intervalMs: number = TIMER_INTERVAL_MS,
   firstRoundDelayMs = 3_000,
-): () => void {
+): (options?: { keepProfileActive?: boolean }) => Promise<void> {
   const timer = setInterval(() => {
     void runTaskSync(config).catch(() => undefined);
   }, intervalMs);
@@ -554,9 +564,16 @@ export function startTaskSyncTimer(
   // connected firm should show the platform's tasks right away.
   scheduleTaskSync(config, firstRoundDelayMs);
   const startKey = keyOf(config);
-  return () => {
+  return async (options = {}) => {
     clearInterval(timer);
+    if (options.keepProfileActive) return;
     cancelScheduledTaskSync(startKey);
-    cancelScheduledTaskSync(keyOf(config));
+    const key = keyOf(config);
+    cancelScheduledTaskSync(key);
+    const active = [...new Set([rounds.get(startKey), rounds.get(key)])];
+    for (const round of active) round?.controller.abort();
+    await Promise.all(active.map(round => round?.promise.catch(() => undefined)));
+    cancelScheduledTaskSync(startKey);
+    cancelScheduledTaskSync(key);
   };
 }

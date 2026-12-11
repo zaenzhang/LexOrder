@@ -10,8 +10,8 @@ import { matchRoute, type RequestContext, type Route } from "../routes/registry.
 import { TokenService } from "../tokens.js";
 import { removeCloudPlugin, readInstalledCloudPlugins, closeCloudPluginConfig } from "../cloud-plugins.js";
 import { GLOBAL_MCP_ID, closeRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
-import { closeEigenweltConnectionForTests } from "../eigenwelt-connection-store.js";
-import { resetOrgPolicyRuntimeForTests } from "../org-policy.js";
+import { closeEigenweltConnection } from "../eigenwelt-connection-store.js";
+import { closeOrgPolicyRuntime } from "../org-policy.js";
 import { listSkills } from "../skills.js";
 import type { Actor, ServerConfig, WorkspaceInfo } from "../types.js";
 import { globalSkillsDir } from "../workspace-files.js";
@@ -33,7 +33,7 @@ beforeEach(async () => {
   config = { host: "127.0.0.1", port: 0, token: "test", hostToken: "host", configPath: join(root, "server.json"), approval: { mode: "auto", timeoutMs: 1000 }, corsOrigins: [], workspaces: [workspace], authorizedRoots: [root], readOnly: false, startedAt: 0, tokenSource: "cli", hostTokenSource: "cli", logFormat: "pretty", logRequests: false };
 });
 afterEach(async () => {
-  await Promise.all([closeCloudPluginConfig(config), closeRuntimeOpencodeConfig(config), closeEigenweltConnectionForTests(config), resetOrgPolicyRuntimeForTests(config)]);
+  await Promise.all([closeCloudPluginConfig(config), closeRuntimeOpencodeConfig(config), closeEigenweltConnection(config), closeOrgPolicyRuntime(config)]);
   Bun.gc(true);
   for (const [key, value] of Object.entries(previous)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
   await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 30 });

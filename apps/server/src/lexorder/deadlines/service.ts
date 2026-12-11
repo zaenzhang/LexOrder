@@ -5,7 +5,6 @@ import { join } from "node:path";
 import type { DeadlineCalculation } from "@legalwork/types/calendar";
 import { CN_DEADLINE_TIME_ZONE, DeadlineBasisSchema, type DeadlineCandidateDetails, type DeadlineStep, type DeadlineMatterSnapshot } from "../schema.js";
 import { assertDeadlineMatterApplies, assertCnDeadlineProcedure } from "./matter-context.js";
-import { parse as parseToml, TomlError } from "smol-toml";
 import { z } from "zod";
 import type { CalendarStore } from "../../calendar/store.js";
 import { isMissingFile } from "../json-store.js";
@@ -107,6 +106,7 @@ export type CnDeadlineResult = DeadlineMetadata & ({
 });
 
 async function readResource(path: string, parse: (content: string) => unknown): Promise<unknown> {
+  const { TomlError } = await import("smol-toml");
   try {
     return parse(await readFile(path, "utf8"));
   } catch (error) {
@@ -125,6 +125,7 @@ async function loadCalendars(root: string): Promise<CnCalendar[]> {
 }
 
 async function loadDeadlineResources() {
+  const { parse: parseToml } = await import("smol-toml");
   const scope = await jurisdictionProvider.forSelection([MAINLAND_JURISDICTION]);
   const rulesDirectory = jurisdictionProvider.resourcePath(scope, "deadlineRules");
   const [rawTable, rawContentbTable, rawProfile, calendars] = await Promise.all([

@@ -15,16 +15,17 @@ import {
   releaseOrgPolicyKey,
   requireOrgPolicyAllows,
   requireOrgPolicyUnmanaged,
-  resetOrgPolicyRuntimeForTests,
+  closeOrgPolicyRuntime,
   scheduleOrgPolicySync,
 } from "./org-policy.js";
 import type { ServerConfig } from "./types.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 
 const realFetch = globalThis.fetch;
 const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => {
-  globalThis.fetch = realFetch;
   while (cleanups.length) await cleanups.pop()?.();
+  globalThis.fetch = realFetch;
 });
 
 const kanzlei = { userId: "user_anna", userName: "Anna", userEmail: "anna@kanzlei.test", orgId: "org_kanzlei", orgName: "Kanzlei" };
@@ -35,7 +36,7 @@ async function setup() {
   const dir = await mkdtemp(join(tmpdir(), "legalwork-org-policy-"));
   const config = { configPath: join(dir, "server.json"), workspaces: [] } as unknown as ServerConfig;
   cleanups.push(async () => {
-    await resetOrgPolicyRuntimeForTests(config);
+    await closeRuntimeProfileStorage(config);
     await rm(dir, { recursive: true, force: true });
   });
   const platform: Platform = { revision: 0, entries: {} };

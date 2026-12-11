@@ -1,16 +1,17 @@
 import { changeNativeLinks, nativeSources, syncNativeLinks, visibleNativeLinks } from "./native-links.js";
 import { assignLocalRecords, firstSyncStatus, firstSyncBatch, editLocalCopy, createLocalRelated, pendingLocalRows, stageFirstSync } from "./first-sync.js";
 import { backOfficeTestConfig } from "./config.test-support.js";
+import { closeRuntimeProfileStorage } from "../runtime-storage-lifecycle.js";
 import { afterEach, expect, spyOn, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import type { ServerConfig } from "../types.js";
 import { openSqlite, runtimeDbPath } from "../runtime-db.js";
-import { readEigenweltConnection, writeEigenweltConnection, writeEigenweltConnectionIfCurrent, closeEigenweltConnectionForTests, claimEigenweltRefreshRequest } from "../eigenwelt-connection-store.js";
-import { scheduleOrgPolicySync, resetOrgPolicyRuntimeForTests } from "../org-policy.js";
+import { readEigenweltConnection, writeEigenweltConnection, writeEigenweltConnectionIfCurrent, closeEigenweltConnection, claimEigenweltRefreshRequest } from "../eigenwelt-connection-store.js";
+import { scheduleOrgPolicySync, closeOrgPolicyRuntime } from "../org-policy.js";
 import { BackOfficeRecordSchema, defaultBackOfficeModel, type BackOfficeActor, type BackOfficeRecord, type BackOfficeSnapshot } from "./schema.js";
-import { BackOfficeStore, backOfficeStore, closeBackOfficeStoreForTests } from "./store.js";
+import { BackOfficeStore, backOfficeStore, closeBackOfficeStore } from "./store.js";
 import { backOfficeAccess } from "./access.js";
 import { backOfficePlatform, cancelScheduledBackOfficeSync, signOutBackOffice, syncBackOffice } from "./sync.js";
 import { backOfficePrincipalKey } from "./principal.js";
@@ -22,9 +23,7 @@ const originalURL = process.env.EIGENWELT_PLATFORM_URL;
 afterEach(async () => {
   for (const spy of fetchSpies.splice(0)) spy.mockRestore();
   for (const { root, config } of fixtures.splice(0)) {
-    await resetOrgPolicyRuntimeForTests(config);
-    await closeEigenweltConnectionForTests(config);
-    await closeBackOfficeStoreForTests(config);
+    await closeRuntimeProfileStorage(config);
     await rm(root, { recursive: true, force: true });
   }
   if (originalURL === undefined) delete process.env.EIGENWELT_PLATFORM_URL;

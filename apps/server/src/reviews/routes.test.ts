@@ -10,8 +10,8 @@ import { CorpusStore } from "../corpus/storage.js";
 import * as runtimeDb from "../runtime-db.js";
 import type { SqliteHandle } from "../runtime-db.js";
 import { closeRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
-import { resetOrgPolicyRuntimeForTests } from "../org-policy.js";
-import { closeEigenweltConnectionForTests } from "../eigenwelt-connection-store.js";
+import { closeOrgPolicyRuntime } from "../org-policy.js";
+import { closeEigenweltConnection } from "../eigenwelt-connection-store.js";
 
 test("review HTTP routes enforce scope, user settings, workspace boundaries and read-only mode", async () => {
   const root = await mkdtemp(join(tmpdir(), "review-routes-")), workspace = join(root, "workspace");
@@ -135,8 +135,8 @@ test("review HTTP routes enforce scope, user settings, workspace boundaries and 
       await server?.stop();
       server = undefined;
       await closeRuntimeOpencodeConfig(config);
-      await resetOrgPolicyRuntimeForTests(config);
-      await closeEigenweltConnectionForTests(config);
+      await closeOrgPolicyRuntime(config);
+      await closeEigenweltConnection(config);
       for (const handle of handles) handle.close();
       expect(handles.size).toBe(0);
     } finally {

@@ -8,11 +8,11 @@ import { captureProposalSchema, captureStateSchema } from "@legalwork/types/time
 import { startServer } from "./server.js";
 import { backOfficeTestConfig } from "./back-office/config.test-support.js";
 import { backOfficeAccess } from "./back-office/access.js";
-import { backOfficeStore, closeBackOfficeStoreForTests } from "./back-office/store.js";
+import { backOfficeStore, closeBackOfficeStore } from "./back-office/store.js";
 import { BackOfficeChangeSchema, BackOfficeFileSchema, BackOfficeRecordSchema, defaultBackOfficeModel, type BackOfficeRecord } from "./back-office/schema.js";
 import { syncBackOffice } from "./back-office/sync.js";
-import { writeEigenweltConnection, closeEigenweltConnectionForTests } from "./eigenwelt-connection-store.js";
-import { resetOrgPolicyRuntimeForTests, scheduleOrgPolicySync } from "./org-policy.js";
+import { writeEigenweltConnection, closeEigenweltConnection } from "./eigenwelt-connection-store.js";
+import { closeOrgPolicyRuntime, scheduleOrgPolicySync } from "./org-policy.js";
 import { acceptPrivateProposal, captureProfile } from "./time-capture/routes.js";
 import { proposalCommitment } from "./time-capture/original.js";
 
@@ -46,9 +46,9 @@ test("the desktop no longer proxies firm invoice draft documents", async () => {
     expect(documentRequests).toBe(0);
   } finally {
     await server.stop();
-    await resetOrgPolicyRuntimeForTests(config);
-    await closeBackOfficeStoreForTests(config);
-    await closeEigenweltConnectionForTests(config);
+    await closeOrgPolicyRuntime(config);
+    await closeBackOfficeStore(config);
+    await closeEigenweltConnection(config);
     platform.stop(true);
     if (oldURL === undefined) delete process.env.EIGENWELT_PLATFORM_URL; else process.env.EIGENWELT_PLATFORM_URL = oldURL;
     await rm(root, { recursive: true, force: true });
@@ -186,9 +186,9 @@ test.each([400, 422])("firm workflow unfreezes an HTTP %i replay only after reso
     expect(captureStateSchema.parse(await (await api(workday)).json()).proposals.some(item => item.key === proposal.key)).toBe(true);
   } finally {
     await server.stop();
-    await resetOrgPolicyRuntimeForTests(config);
-    await closeBackOfficeStoreForTests(config);
-    await closeEigenweltConnectionForTests(config);
+    await closeOrgPolicyRuntime(config);
+    await closeBackOfficeStore(config);
+    await closeEigenweltConnection(config);
     platform.stop(true);
     if (oldURL === undefined) delete process.env.EIGENWELT_PLATFORM_URL; else process.env.EIGENWELT_PLATFORM_URL = oldURL;
     await rm(root, { recursive: true, force: true });
@@ -406,9 +406,9 @@ test("a firm without a workflow service uses existing records; private evidence 
     expect(store.checkIntegrity().locallyVerified).toBe(true);
   } finally {
     await server.stop();
-    await resetOrgPolicyRuntimeForTests(config);
-    await closeBackOfficeStoreForTests(config);
-    await closeEigenweltConnectionForTests(config);
+    await closeOrgPolicyRuntime(config);
+    await closeBackOfficeStore(config);
+    await closeEigenweltConnection(config);
     platform.stop(true);
     if (oldURL === undefined) delete process.env.EIGENWELT_PLATFORM_URL; else process.env.EIGENWELT_PLATFORM_URL = oldURL;
     await rm(root, { recursive: true, force: true });

@@ -20,6 +20,7 @@ const AssessmentSchema = z.object({
 
 /** Application-owned checkpoints; only an Assistant tool can write the scratchpad. */
 export class AssistantProactivityStore {
+  private closed = false;
   private constructor(private db: SqliteHandle) {}
   static async open(path: string) {
     await mkdir(dirname(path), { recursive: true });
@@ -136,12 +137,24 @@ export class AssistantProactivityStore {
     try { const result = run(); this.db.exec("COMMIT"); return result; }
     catch (error) { this.db.exec("ROLLBACK"); throw error; }
   }
-  close() { this.db.close(); }
+  close() {
+    if (this.closed) return;
+    this.db.close();
+    this.closed = true;
+  }
 }
 
-const stores = new WeakMap<ServerConfig, Promise<AssistantProactivityStore>>();
+const stores = new Map<string, Promise<AssistantProactivityStore>>();
 export function assistantProactivityStore(config: ServerConfig) {
-  let store = stores.get(config);
-  if (!store) { store = AssistantProactivityStore.open(runtimeDbPath(config)); stores.set(config, store); }
+  const path = runtimeDbPath(config);
+  let store = stores.get(path);
+  if (!store) { store = AssistantProactivityStore.open(path); stores.set(path, store); }
   return store;
+}
+
+export async function closeAssistantProactivityStore(config: ServerConfig): Promise<void> {
+  const path = runtimeDbPath(config), store = stores.get(path);
+  if (!store) return;
+  (await store).close();
+  if (stores.get(path) === store) stores.delete(path);
 }

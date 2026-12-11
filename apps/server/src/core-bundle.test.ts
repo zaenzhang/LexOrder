@@ -14,7 +14,7 @@ test("unchanged legacy development research selects current persistence guidance
   const root = await mkdtemp(join(tmpdir(), "legalwork-legacy-research-"));
   const project = join(root, "project"), library = join(root, "library"), relative = ".opencode/skills/legal-research/SKILL.md";
   try {
-    const original = await readFile(new URL("./wiki/fixtures/legal-research-skill-alpha167.md", import.meta.url), "utf8");
+    const original = (await readFile(new URL("./wiki/fixtures/legal-research-skill-alpha167.md", import.meta.url), "utf8")).replaceAll("\r\n", "\n");
     const current = CORE_OPENCODE_FILES.find(file => file.path === relative)!;
     for (const base of [project, library]) await mkdir(dirname(join(base, relative)), { recursive: true });
     await writeFile(join(project, relative), original);

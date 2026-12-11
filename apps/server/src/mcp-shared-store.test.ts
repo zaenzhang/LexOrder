@@ -13,6 +13,8 @@ import {
 import { readManagedEngineSettings } from "./managed-engine-settings.js";
 import { addMcp, listMcp, removeMcp, setMcpEnabled } from "./mcp.js";
 import { installCloudPlugin } from "./cloud-plugins.js";
+import { closeLegalworkWorkspaceConfig, readLegalworkWorkspaceConfig, writeLegalworkWorkspaceConfig } from "./legalwork-workspace-config-store.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 import { importConnectorsIntoSharedRow } from "./mcp-shared-store.js";
 import { opencodeConfigPaths } from "./workspace-files.js";
 import { readJsoncFile } from "./jsonc.js";
@@ -33,12 +35,12 @@ import type { NativeMcpDefinition } from "./native-mcp-config.js";
  */
 
 const roots: string[] = [];
-const cleanups: Array<() => void> = [];
+const cleanups: Array<() => void | Promise<void>> = [];
 let previousDb: string | undefined;
 let previousXdg: string | undefined;
 
 afterEach(async () => {
-  while (cleanups.length) cleanups.pop()?.();
+  while (cleanups.length) await cleanups.pop()?.();
   while (roots.length) await rm(roots.pop()!, { recursive: true, force: true });
   if (previousDb === undefined) delete process.env.LEGALWORK_RUNTIME_DB;
   else process.env.LEGALWORK_RUNTIME_DB = previousDb;
@@ -80,6 +82,9 @@ async function setup() {
     logFormat: "pretty",
     logRequests: false,
   };
+  cleanups.push(async () => {
+    await closeRuntimeProfileStorage(config);
+  });
   return { root, wsA, wsB, config };
 }
 
@@ -97,6 +102,15 @@ async function waitFor(check: () => Promise<boolean>, label: string) {
 }
 
 describe("shared connector store", () => {
+  test("workspace metadata survives closing and reopening, and its stopped profile can be removed immediately", async () => {
+    const { config, root } = await setup();
+    await writeLegalworkWorkspaceConfig(config, "ws_a", () => ({ synthetic: "saved projection metadata" }));
+    await closeLegalworkWorkspaceConfig(config);
+    expect(await readLegalworkWorkspaceConfig(config, "ws_a")).toEqual({ synthetic: "saved projection metadata" });
+    await closeRuntimeProfileStorage(config);
+    await rm(root, { recursive: true, force: true });
+  });
+
   test("retires the old helper from shared, workspace and file config without reconnecting it", async () => {
     const { wsA, config, root } = await setup();
     const runtimeConfigFile = join(root, "runtime-opencode-config.json");

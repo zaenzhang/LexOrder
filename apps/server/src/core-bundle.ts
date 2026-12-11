@@ -38,7 +38,8 @@ async function originalManifest(project: string, library: string): Promise<CoreM
       if (!info.isDirectory() || info.isSymbolicLink()) return;
     }
     const path = join(project, ".opencode", ".legalwork-core"), info = await lstat(path);
-    if (!info.isFile() || info.isSymbolicLink() || info.size > 100 || info.size > 0 && info.blocks === 0) return;
+    // NTFS resident files legitimately occupy zero blocks, including the 40-byte receipt.
+    if (!info.isFile() || info.isSymbolicLink() || info.size > 100 || process.platform !== "win32" && info.size > 0 && info.blocks === 0) return;
     const bundle = (await readFile(path, "utf8")).trim();
     if (!/^[a-f0-9]{40}$/.test(bundle)) return;
     if (bundle === currentCoreManifest().bundle) return currentCoreManifest();
@@ -53,7 +54,7 @@ async function originalManifest(project: string, library: string): Promise<CoreM
 const hashes = new Map<string, { metadata: string; digest: string }>();
 async function unchangedFile(path: string, expected: string) {
   const before = await lstat(path);
-  if (!before.isFile() || before.isSymbolicLink() || before.size > 0 && before.blocks === 0) return false;
+  if (!before.isFile() || before.isSymbolicLink() || process.platform !== "win32" && before.size > 0 && before.blocks === 0) return false;
   const metadata = [before.dev, before.ino, before.size, before.mtimeMs, before.ctimeMs, before.mode].join(":");
   const cached = hashes.get(path);
   if (cached?.metadata === metadata) return cached.digest === expected;

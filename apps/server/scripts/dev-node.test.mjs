@@ -13,6 +13,67 @@ import { openSqliteReadonly } from "../dist/managed-opencode-db.js";
 
 const cli = fileURLToPath(new URL("../dist/cli.js", import.meta.url));
 
+test("the Node server stops every profile owner before restart and immediate removal", async () => {
+  assert.equal(process.versions.bun, undefined);
+  const directory = await mkdtemp(join(tmpdir(), "legalwork-node-server-lifecycle-"));
+  const environment = {
+    EIGENWELT_PLATFORM_URL: "https://synthetic.example.test",
+    LEGALWORK_RUNTIME_DB: join(directory, "runtime.sqlite"), LEGALWORK_DATA_DIR: join(directory, "data"),
+    LEGALWORK_PROJECTS_DIR: join(directory, "projects"), LEGALWORK_TOKEN_STORE: join(directory, "tokens.json"),
+    LEGALWORK_STORAGE_STORE: join(directory, "storage.json"),
+  };
+  const previous = new Map(Object.keys(environment).map(name => [name, process.env[name]]));
+  Object.assign(process.env, environment);
+  let server, otherServer;
+  try {
+    const { startServer } = await import("../dist/server.js");
+    const { readEigenweltConnection, writeEigenweltConnection } = await import("../dist/eigenwelt-connection-store.js");
+    const { getLexorderEngineRuntime } = await import("../dist/lexorder/engine/runtime.js");
+    const config = {
+      host: "127.0.0.1", port: 0, token: "synthetic-client", hostToken: "synthetic-owner", configPath: join(directory, "server.json"),
+      approval: { mode: "auto", timeoutMs: 1000 }, corsOrigins: [], workspaces: [], authorizedRoots: [], readOnly: false,
+      startedAt: Date.now(), tokenSource: "cli", hostTokenSource: "cli", logFormat: "pretty", logRequests: false,
+    };
+    await writeEigenweltConnection(config, { platformURL: environment.EIGENWELT_PLATFORM_URL });
+    for (const readOnly of [false, true]) {
+      config.readOnly = readOnly;
+      for (let iteration = 0; iteration < 2; iteration++) {
+        server = await startServer(config);
+        assert.equal((await fetch(`http://127.0.0.1:${server.port}/health`)).status, 200);
+        assert.equal((await readEigenweltConnection(config)).platformURL, environment.EIGENWELT_PLATFORM_URL);
+        await getLexorderEngineRuntime(config).registerCase("synthetic");
+        await Promise.all([server.stop(), server.stop()]);
+        server = undefined;
+      }
+    }
+    const { calendarStore } = await import("../dist/calendar/store.js");
+    for (const sharedConfig of [false, true]) for (const stopFirst of [true, false]) {
+      const firstConfig = { ...config, readOnly: false }, secondConfig = sharedConfig ? firstConfig : { ...firstConfig };
+      server = await startServer(firstConfig);
+      otherServer = await startServer(secondConfig);
+      const held = await calendarStore(secondConfig);
+      assert.equal(await calendarStore(firstConfig), held);
+      const item = held.create("synthetic", { title: "Before one server stops", start: "2099-01-01" });
+      const stopping = stopFirst ? server : otherServer, remaining = stopFirst ? otherServer : server;
+      await stopping.stop();
+      assert.equal((await fetch(`http://127.0.0.1:${remaining.port}/health`)).status, 200);
+      assert.equal(held.list("synthetic").some(value => value.id === item.id), true);
+      const after = held.create("synthetic", { title: "After the other server stops", start: "2099-01-02" });
+      assert.equal(held.list("synthetic").some(value => value.id === after.id), true);
+      await remaining.stop();
+      assert.throws(() => held.list("synthetic"), /closed database|database is not open/i);
+      server = undefined; otherServer = undefined;
+    }
+  } finally {
+    await Promise.all([server?.stop(), otherServer?.stop()]);
+    for (const [name, value] of previous) {
+      if (value === undefined) delete process.env[name]; else process.env[name] = value;
+    }
+  }
+  // The process remains alive: OS process exit cannot hide open database handles.
+  await rm(directory, { recursive: true, force: true });
+});
+
 test("Node reads a cleanly closed WAL history without changing its database", async () => {
   assert.equal(process.versions.bun, undefined, "Exercise the development Node runtime");
   const directory = await mkdtemp(join(tmpdir(), "legalwork-node-history-"));
