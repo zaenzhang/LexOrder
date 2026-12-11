@@ -57,6 +57,13 @@ function button(text: string, parent: ParentNode = document) {
   return element;
 }
 async function click(text: string) { await act(async () => { button(text).click(); await settle(); }); }
+async function waitFor(check: () => boolean) {
+  const deadline = Date.now() + 3000;
+  while (!check()) {
+    if (Date.now() >= deadline) throw new Error("Onboarding did not finish loading: " + document.body.textContent);
+    await act(async () => { await settle(); });
+  }
+}
 async function choose(label: string) {
   const trigger = document.querySelector<HTMLButtonElement>('[role="combobox"]');
   if (!trigger) throw new Error("Missing selector");
@@ -134,6 +141,7 @@ test("the actual model and region steps allow no model key and keep saved German
   expect(button("打开模型配置").disabled).toBe(true);
   await click("稍后配置");
   expect(document.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("3");
+  await waitFor(() => document.querySelector('[role="combobox"]')?.textContent?.includes("德国") === true);
   expect(document.querySelector('[role="combobox"]')?.textContent).toContain("德国");
   await click("保留当前设置，继续");
   expect(api.result().onboardingStage).toBe("permissions");
