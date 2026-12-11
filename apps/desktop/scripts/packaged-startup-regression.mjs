@@ -113,16 +113,20 @@ try {
     try {
       const state = JSON.parse(await readFile(path.join(userData, "legalwork-server-state.json"), "utf8"));
       assert.equal(state.version, 3, "Packaged desktop must publish current server state");
-      assert.deepEqual(state.workspacePorts, {}, "Packaged desktop must use one global server");
-      assert.ok(Number.isSafeInteger(state.preferredPort) && state.preferredPort > 0 && state.preferredPort <= 65535,
-        "Packaged global server must publish its bound port");
+      const workspaceKey = path.resolve(workspace).replace(/\\/g, "/").toLowerCase();
+      assert.deepEqual(Object.keys(state.workspacePorts), [workspaceKey], "Fresh packaged startup must retain exactly its workspace's sticky port hint");
+      assert.equal(state.preferredPort, null, "The workspace's sticky port replaces the global preferred-port hint");
+      const port = state.workspacePorts[workspaceKey];
+      assert.ok(Number.isSafeInteger(port) && port > 0 && port <= 65535,
+        "Packaged server must publish its bound port for the selected workspace");
       if (!milestones.some(item => item.event === "server-state-observed"))
         milestones.push({ event: "server-state-observed", elapsedMs: Date.now() - startedAt });
       const tokens = JSON.parse(await readFile(path.join(userData, "legalwork-server-tokens.json"), "utf8"));
-      const clientToken = tokens.workspaces[""].clientToken;
+      assert.deepEqual(Object.keys(tokens.workspaces), [workspaceKey], "Fresh packaged startup must retain tokens for the same selected workspace");
+      const clientToken = tokens.workspaces[workspaceKey].clientToken;
       assert.equal(typeof clientToken, "string", "Packaged global server must publish its client token");
       assert.ok(clientToken.length > 0, "Packaged global server client token must not be empty");
-      const base = `http://127.0.0.1:${state.preferredPort}`;
+      const base = `http://127.0.0.1:${port}`;
       const headers = { authorization: `Bearer ${clientToken}` };
       const get = async (route) => {
         const response = await fetch(base + route, { headers, signal: AbortSignal.timeout(5000) });
