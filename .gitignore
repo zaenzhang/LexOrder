@@ -1,5 +1,6 @@
 node_modules/
 apps/desktop/dist-electron/
+apps/desktop/.test-artifacts/
 packages/*/node_modules/
 apps/*/node_modules/
 .next/
