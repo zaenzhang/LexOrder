@@ -50,4 +50,6 @@ Sign in under **Settings → Team platform**. Local work is unaffected if you ne
 
 Use **Sign out** to leave, and sign out before changing the address. No restart is needed.
 
+**Intake mailbox.** When an administrator sets up the firm's mailbox under the firm page → **收件邮箱** on the platform, each new mail there becomes a task in every member's **Tasks** list, with its attachments. To file one in a matter, open the task, choose the project at the top (only a project that shares tasks with the firm), expand **Original message** and choose **File in project**. The whole mail (the task attachment `原始邮件.eml`) and its attachments are saved in the project and read into the chronology, as when you import an email into the project. Filing the same mail twice saves it once. The first time needs the platform sign-in, because the mail is downloaded from the platform. Mails over 24 MB are not kept by the platform; the task says so and has no **File in project** button.
+
 Phase 1 of the platform covers accounts, firms and members, desktop sign-in and team data sync. It returns no models; a model gateway is planned for phase 2. Only content you choose to share in a project's sharing settings is synced. Model keys, passwords and local connection settings are never uploaded.
