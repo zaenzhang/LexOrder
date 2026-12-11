@@ -3,6 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import type { ServerConfig } from "../types.js";
+import { closeRuntimeProfileStorage } from "../runtime-storage-lifecycle.js";
 import { writeEigenweltConnection } from "../eigenwelt-connection-store.js";
 import { bootstrapRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
 import { prepareConnectorStorage, writeConnectorConnections } from "./store.js";
@@ -59,6 +60,7 @@ beforeEach(async () => {
   }, { preconnect: nativeFetch.preconnect });
 });
 afterEach(async () => {
+  await closeRuntimeProfileStorage(config);
   globalThis.fetch = nativeFetch;
   clock?.mockRestore();
   for (const [key, value] of previous) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }

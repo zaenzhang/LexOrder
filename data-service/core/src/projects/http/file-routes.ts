@@ -1,4 +1,4 @@
-import { type SyncResourceKind, projectVisible } from "../access.ts";
+import { type SyncResourceKind, projectVisible, requireRole } from "../access.ts";
 import { normalizeResourcePath, resourceCarries } from "./resource-files.ts";
 import { and, asc, eq, gt } from "drizzle-orm";
 import { z } from "zod";
@@ -30,7 +30,7 @@ const PAGE_SIZE = 1000;
 
 type ProjectFileRow = typeof projectFiles.$inferSelect;
 
-function serializeFile(row: ProjectFileRow) {
+export function serializeFile(row: ProjectFileRow) {
   return {
     path: row.path,
     sha256: row.sha256,
@@ -42,7 +42,7 @@ function serializeFile(row: ProjectFileRow) {
 }
 
 /** The project, visible to the caller — and the path, within what it syncs. */
-async function projectFor(caller: ProjectCaller, rawId: string, kind: SyncResourceKind): Promise<ProjectRow> {
+export async function projectFor(caller: ProjectCaller, rawId: string, kind: SyncResourceKind): Promise<ProjectRow> {
   const id = parseOrThrow(UuidSchema, rawId, `${kind} id`);
   const project = await loadVisibleProject(caller, id, kind);
   if (project === null) throw new IntakeError(404, "not_found", `no such ${kind}`);
@@ -134,24 +134,26 @@ async function changesSince(project: ProjectRow, from: number, carries: (path: s
 }
 
 /** The project's row, locked: every write of its files takes it first, so their numbers follow the order of commits. */
-async function lockProject(tx: Tx, projectId: string, caller: ProjectCaller, kind: SyncResourceKind): Promise<ProjectRow> {
+export async function lockProject(tx: Tx, projectId: string, caller: ProjectCaller, kind: SyncResourceKind): Promise<ProjectRow> {
   await tx.select({ id: projects.id }).from(projects).where(eq(projects.id, projectId)).for("update");
   // A separate statement after the lock sees any audience/scope change that
   // committed while this request was queued. This applies to projects too.
   const [visible] = await tx.select().from(projects).where(and(eq(projects.id, projectId), projectVisible(caller, kind)));
   if (!visible) throw new IntakeError(404, "not_found", `no such ${kind}`);
+  // Viewers read; only editors and managers write.
+  await requireRole(caller, projectId, "editor", `this ${kind}`);
   return visible;
 }
 
 /** With only reviews carrying documents, a review naming others changes what the project carries. */
-function sameSources(a: string[] | null, b: string[] | null): boolean {
+export function sameSources(a: string[] | null, b: string[] | null): boolean {
   return JSON.stringify([...(a ?? [])].sort()) === JSON.stringify([...(b ?? [])].sort());
 }
 
 /** As many documents as one review holds (LegalWork's limit). */
 const REVIEW_MAX_DOCUMENTS = 100;
 
-const CommitSchema = z.object({
+export const CommitSchema = z.object({
   path: z.string().max(2048),
   sha256: Sha256Schema,
   size: z.number().int().min(0).max(PROJECT_MAX_FILE_BYTES),
@@ -167,7 +169,7 @@ const CommitSchema = z.object({
 });
 
 /** A review's documents as path keys; paths that could name no document are left out. */
-function reviewSourcesOf(path: string, sources: string[] | undefined): string[] | null {
+export function reviewSourcesOf(path: string, sources: string[] | undefined): string[] | null {
   if (!isReviewPath(path)) return null;
   return [...new Set((sources ?? []).flatMap((source) => {
     const normalized = normalizeProjectPath(source);

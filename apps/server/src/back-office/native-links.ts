@@ -310,6 +310,12 @@ export async function syncNativeLinks(
 }
 
 const rounds = new BackOfficeSyncRounds();
+const scheduledLinks = new WeakMap<ServerConfig, Set<Promise<void>>>();
+export async function stopNativeLinkSync(config: ServerConfig): Promise<void> {
+  const active = scheduledLinks.get(config);
+  while (active?.size) await Promise.allSettled(active);
+  scheduledLinks.delete(config);
+}
 export function scheduleNativeLinkSync(
   config: ServerConfig,
   store: BackOfficeStore,
@@ -317,7 +323,9 @@ export function scheduleNativeLinkSync(
   actor: BackOfficeActor,
 ) {
   const key = JSON.stringify([config.configPath, scope, actor.principalKey]);
-  void rounds
+  const active = scheduledLinks.get(config) ?? new Set<Promise<void>>();
+  scheduledLinks.set(config, active);
+  const operation = rounds
     .run(key, async () => {
       if (await syncNativeLinks(config, store, scope, actor)) announceSyncChange(config, "backOffice");
     })
@@ -331,5 +339,6 @@ export function scheduleNativeLinkSync(
         "[back-office] Native links will sync again on the next directory update.",
         error instanceof Error ? error.message : "Sync failed",
       );
-    });
+    }).finally(() => active.delete(operation));
+  active.add(operation);
 }

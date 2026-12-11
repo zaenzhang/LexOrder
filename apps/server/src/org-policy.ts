@@ -398,12 +398,12 @@ export function scheduleOrgPolicySync(config: ServerConfig, options: { force?: b
   return runtime.running;
 }
 
-/** Tests: forget the in-memory state for a runtime DB. */
-export async function resetOrgPolicyRuntimeForTests(config: ServerConfig): Promise<void> {
+/** Close an existing profile after its policy sync has finished. */
+export async function closeOrgPolicyRuntime(config: ServerConfig): Promise<void> {
   const path = runtimeDbPath(config);
   const runtime = runtimes.get(path);
   if (!runtime) return;
   await runtime.running;
   (await runtime.db).close();
-  runtimes.delete(path);
+  if (runtimes.get(path) === runtime) runtimes.delete(path);
 }

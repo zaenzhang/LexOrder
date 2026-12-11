@@ -4,6 +4,7 @@ import { LEXORDER_APP_NAME } from "@/app/lexorder-brand";
 
 import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { readMcpStatuses } from "@/react-app/domains/connections/native-mcp";
+import { appSecretRequest } from "@legalwork/types/apps";
 import { browserPasswordRequest } from "@legalwork/types/browser-password-request";
 import { NativeFormPanel } from "../modals/native-form-panel";
 import { sendSessionPrompt } from "@/app/lib/system-reminder";
@@ -20,7 +21,7 @@ import { AssistantHistory, AssistantDateDivider, AssistantBlankDay } from "./ass
 import { useSessionHistory } from "./use-session-history";
 import { HISTORY_BATCH_SIZE, messagesAfter } from "./history-window";
 import { assistantBubbleMessages, assistantIsWriting } from "./assistant-bubbles";
-import { canPreviewAssistantSend, assistantOutgoingIsQueued, addAssistantOutgoingMessage, assistantOutgoingScope, mergeAssistantOutgoingMessages, rememberAcceptedSteeringMessages, removeAssistantOutgoingMessage, useAssistantOutgoingMessages } from "./assistant-outgoing-messages";
+import { canPreviewAssistantSend, assistantOutgoingIsQueued, addAssistantOutgoingMessage, assistantOutgoingScope, assistantSteeringIds, endAssistantOutgoingSteer, mergeAssistantOutgoingMessages, rememberAcceptedSteeringMessages, removeAssistantOutgoingMessage, useAssistantOutgoingMessages } from "./assistant-outgoing-messages";
 import { AssistantOnboardingConversation, type AssistantOnboardingControls } from "./assistant-onboarding-conversation";
 import { useSearchNavigation } from "@/react-app/shell/search-navigation";
 import { SessionSandbox } from "./session-sandbox";
@@ -33,8 +34,11 @@ import { hasAssistantReplyAfter } from "@/react-app/domains/connections/usage-co
 import { eigenweltUsageLimitFromError, isProviderUsageLimitError, parseProviderUsageLimit, providerFromUsageLimitError } from "@/app/lib/provider-usage-limit";
 import { SYNTHETIC_SESSION_ERROR_MESSAGE_PREFIX } from "@/app/types";
 import { useContext, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { scopesOf } from "@legalwork/types/sync-events";
+import { onSyncPoke, useSyncEventsLive } from "@/react-app/kernel/sync-events";
+import { getReactQueryClient } from "@/react-app/infra/query-client";
 import type { UIMessage } from "ai";
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import type { SessionStatus } from "@opencode/client";
 import { TriangleAlert } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -93,6 +97,7 @@ import {
 } from "@/app/lib/app-inspector";
 import { useControlAction, type LegalworkControlAction } from "@/react-app/shell/control/control-provider";
 import { ReactSessionComposer } from "./composer/composer";
+import { useEngineStarting } from "@/react-app/shell/engine-readiness";
 import { buildComposerDraft } from "./composer/composer-draft";
 import { hasUnfinishedTodos, TodoPanel } from "./todo-panel";
 import {
@@ -132,6 +137,10 @@ import {
   seedSessionState,
   seedTodoState,
   captureRunOutcome,
+  acceptPromptSuggestion,
+  dismissPromptSuggestion,
+  promptSuggestionKey,
+  type PromptSuggestion,
   snapshotKey as reactSnapshotKey,
   statusKey as reactStatusKey,
   transcriptKey as reactTranscriptKey,
@@ -551,13 +560,16 @@ export function SessionSurface(props: SessionSurfaceProps) {
 
   const local = useLocal();
   const { config: shellConfig } = useShellConfig();
+  // While the engine starts its model list is empty; that is not a missing model.
+  const engineStarting = useEngineStarting();
+  const modelUnavailable = !engineStarting && Boolean(props.modelUnavailable);
   // No model connected at all (free tier retired): offer trial / BYO inline.
   const noModelNoticeVisible = !props.selectedModel.providerID;
   // The selection points at a provider that is no longer connected and
   // nothing else is; refined below once the trial state is known.
   const lockedOutCandidate =
     !noModelNoticeVisible &&
-    Boolean(props.modelUnavailable) &&
+    modelUnavailable &&
     (props.providerConnectedCount ?? 0) === 0;
   const eigenweltEntitlementsQuery = useEigenweltEntitlements({
     client: props.client,
@@ -624,7 +636,7 @@ export function SessionSurface(props: SessionSurfaceProps) {
   const onboardingNeeded = Boolean(props.assistantOnboarding?.state.needed);
   const showOnboarding = props.assistantOnboarding && !noModelNoticeVisible && (onboardingNeeded || props.assistantOnboarding.state.sessionId === props.sessionId);
   const modelSendBlocked =
-    Boolean(props.modelUnavailable) ||
+    modelUnavailable ||
     noModelNoticeVisible ||
     subscriptionEndedNoticeVisible ||
     lockedOutNoticeVisible ||
@@ -723,7 +735,8 @@ export function SessionSurface(props: SessionSurfaceProps) {
     queryKey: ["office-recorder-live-transcript", props.workspaceId],
     queryFn: () => props.client.getRecorderLiveTranscript(props.workspaceId),
     enabled: officeAddinRuntime,
-    refetchInterval: officeAddinRuntime ? 1_000 : false,
+    // Re-read when the pane is used (focus) and after its own toggles, not every second.
+    refetchOnWindowFocus: "always",
     retry: false,
   });
   const officeRecorderStatus = officeRecorderQuery.data;
@@ -852,7 +865,10 @@ export function SessionSurface(props: SessionSurfaceProps) {
   const currentSnapshot = snapshotQuery.data?.session.id === props.sessionId ? snapshotQuery.data : null;
   const transcriptState = useSharedQueryState<UIMessage[]>(transcriptQueryKey, EMPTY_TRANSCRIPT);
   // SSE can miss the initial busy event (especially after a workspace switch).
-  // Reconcile the visible session with the engine, independently of transcript snapshots.
+  // Reconcile the visible session with the engine, independently of transcript snapshots:
+  // once when it is shown, every 2 s while it runs, and when the server announces a run
+  // change of this chat. An idle chat is not polled while the server's announcements are live.
+  // Background tabs rely on the event stream and the session inbox instead of one poll each.
   const statusQuery = useQuery<SessionStatus>({
     queryKey: statusQueryKey,
     queryFn: async () => {
@@ -870,9 +886,24 @@ export function SessionSurface(props: SessionSurfaceProps) {
       useSessionActivityStore.getState().setRunStatus(props.workspaceId, props.sessionId, status);
       return status;
     },
-    refetchInterval: 2_000,
+    // The pane hears run status on the engine's event stream (the Office pane re-reads only on
+    // focus). Polled every 2 s only while the chat runs; idle, the scoped "sessions" announcement
+    // re-reads it, and without the sync line every 10 s. A surface that is not active does not poll.
+    refetchInterval: query => {
+      if (props.active === false || officeAddinRuntime) return false;
+      const running = query.state.data?.type === "busy" || query.state.data?.type === "retry"
+        || useSessionActivityStore.getState().recordsByWorkspaceId[props.workspaceId]?.[props.sessionId]?.runActive === true;
+      return running ? 2_000 : useSyncEventsLive.getState().live ? false : 10_000;
+    },
     refetchOnWindowFocus: "always",
   });
+  useEffect(() => {
+    if (props.active === false) return;
+    return onSyncPoke(poke => {
+      const sessions = scopesOf(poke, "session");
+      if (sessions && (sessions.length === 0 || sessions.some(scope => scope.sessionId === props.sessionId))) void getReactQueryClient().invalidateQueries({ queryKey: statusQueryKey, exact: true });
+    });
+  }, [props.active, props.sessionId, statusQueryKey]);
   const statusState = statusQuery.data ?? currentSnapshot?.status ?? IDLE_STATUS;
   const hasActivePlan = hasUnfinishedTodos(props.todos ?? []);
 
@@ -955,7 +986,8 @@ export function SessionSurface(props: SessionSurfaceProps) {
     currentSnapshot,
     cachedRendered: rendered,
   });
-  const sendBlocked=(onboardingNeeded && props.assistantOnboarding?.state.step === "avatar") || modelSendBlocked || snapshot?.historyProvenance?.undo?.status==="unresolved";
+  // The send button waits while the engine starts; typing stays possible and the draft is kept.
+  const sendBlocked=(onboardingNeeded && props.assistantOnboarding?.state.step === "avatar") || modelSendBlocked || engineStarting || snapshot?.historyProvenance?.undo?.status==="unresolved";
   const liveStatus = statusState ?? snapshot?.status ?? IDLE_STATUS;
   const activityRunning = sessionActivityStatus !== "idle" && sessionActivityStatus !== "error";
   const chatStreaming = sending || activityRunning || liveStatus.type === "busy" || liveStatus.type === "retry";
@@ -982,7 +1014,7 @@ export function SessionSurface(props: SessionSurfaceProps) {
   );
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const history = useSessionHistory({ client: props.client, workspaceId: props.workspaceId, sessionId: props.sessionId, snapshot, live: renderedMessages, containerRef: scrollRef, assistantDate: props.timekeeping?.date ?? props.assistantDate, dailyHistory: props.timekeeping?.history, preload: Boolean(props.assistantDate) });
+  const history = useSessionHistory({ client: props.client, workspaceId: props.workspaceId, sessionId: props.sessionId, snapshot, live: renderedMessages, containerRef: scrollRef, assistantDate: props.timekeeping?.date ?? props.assistantDate, dailyHistory: props.timekeeping?.history, preload: Boolean(props.assistantDate), virtual: !props.assistantDate });
   const subscriptionEndedAccessoryVisible = subscriptionEndedNoticeVisible &&
     !isSubscriptionRecoveryError(error?.message ?? "") &&
     !renderedMessages.some(message => message.id.startsWith(SYNTHETIC_SESSION_ERROR_MESSAGE_PREFIX) &&
@@ -1008,10 +1040,18 @@ export function SessionSurface(props: SessionSurfaceProps) {
     const confirmed = new Set(renderedMessages.map(message => message.id));
     rememberAcceptedSteeringMessages(outgoingScope, sharedQueue.state, confirmed);
     for (const entry of outgoingMessages) {
-      if (entry.scope === outgoingScope && (confirmed.has(entry.message.id) || assistantOutgoingIsQueued(entry.queueId, sharedQueue.state))) removeAssistantOutgoingMessage(entry.queueId);
+      if (entry.scope === outgoingScope && (confirmed.has(entry.message.id) || (!entry.steering && assistantOutgoingIsQueued(entry.queueId, sharedQueue.state)))) removeAssistantOutgoingMessage(entry.queueId);
     }
   }, [renderedMessages, outgoingMessages, outgoingScope, sharedQueue.state]);
+  const steeringIds = useMemo(() => assistantSteeringIds(outgoingMessages, outgoingScope), [outgoingMessages, outgoingScope]);
+  const visibleQueuedDrafts = useMemo(() => steeringIds.size ? queuedDrafts.filter(item => !steeringIds.has(item.id)) : queuedDrafts, [queuedDrafts, steeringIds]);
   const queryClient = useQueryClient();
+  const { data: promptSuggestion } = useQuery<PromptSuggestion | null>({
+    queryKey: promptSuggestionKey(props.workspaceId, props.sessionId),
+    queryFn: skipToken,
+    subscribed: props.active !== false && !onboardingNeeded,
+    gcTime: Infinity,
+  });
   const openTargets = useMemo(() => deriveOpenTargets(history.messages), [history.messages]);
   const openTargetsFingerprint = useMemo(
     () => openTargets.map((target) => `${target.kind}:${target.value}:${target.confidence}`).join("|"),
@@ -1153,6 +1193,10 @@ export function SessionSurface(props: SessionSurfaceProps) {
     return result;
   };
 
+  const handleDismissPromptSuggestion = useCallback(() => {
+    dismissPromptSuggestion(props.workspaceId, props.sessionId);
+  }, [props.workspaceId, props.sessionId]);
+
   const handleComposerDraftChange = useCallback((value: string) => {
     setComposerDraft(props.sessionId, value);
   }, [props.sessionId, setComposerDraft]);
@@ -1167,6 +1211,7 @@ export function SessionSurface(props: SessionSurfaceProps) {
 
   // Send an idle-session prompt. Busy-session input is queued below.
   const sendDraft = useCallback(async (nextDraft: ComposerDraft, draftAttachments: ComposerAttachment[]) => {
+    handleDismissPromptSuggestion();
     setError(null);
     // Record the prompt for Up/Down recall in the composer (#2012).
     appendComposerHistory(props.sessionId, nextDraft.text);
@@ -1191,7 +1236,7 @@ export function SessionSurface(props: SessionSurfaceProps) {
       setSending(false);
       throw nextError;
     }
-  }, [appendComposerHistory, props.onSendDraft, props.sessionId, props.workspaceId, renderedMessages, setComposerDraft]);
+  }, [appendComposerHistory, handleDismissPromptSuggestion, props.onSendDraft, props.sessionId, props.workspaceId, renderedMessages, setComposerDraft]);
 
   const clearComposer = useCallback(() => {
     clearComposerSession(props.sessionId);
@@ -1199,24 +1244,35 @@ export function SessionSurface(props: SessionSurfaceProps) {
   }, [buildDraft, clearComposerSession, props.onDraftChange, props.sessionId]);
 
   const queueFailure = (error: unknown) => toast.error(t("composer.queue_failed"), { description: error instanceof Error ? error.message : String(error) });
-  const queueDraft = async (text: string) => {
+  /** `steer` delivers a plain message into the running task instead of waiting behind it. */
+  const queueDraft = async (text: string, steer = false) => {
     if (props.assistantOnboarding?.state.needed && props.assistantOnboarding.state.step === "avatar") return;
     if ((!text && attachments.length === 0) || queueSubmitting.current) return;
+    handleDismissPromptSuggestion();
     queueSubmitting.current = true; setQueueSaving(true);
     const editor = useComposerStateStore.getState().sessions[props.sessionId] ?? { draft: text, attachments, mentions, pasteParts };
+    // Saving an edited queue entry keeps it queued; only a new message steers.
+    const steering = steer && chatStreaming && !editor.queuedDraftId;
     let outgoingId: string | undefined;
+    let steerable = false;
+    let steerPreview = false;
     try {
       await submitComposerDraft(props.sessionId, editor, async () => {
         const localDraft = buildDraft(text, attachments);
         outgoingId = sharedQueue.reserve(localDraft, editor);
-        if (canPreviewAssistantSend(sharedQueue.state, chatStreaming, Boolean(editor.queuedDraftId), outgoingMessages.some(item => item.scope === outgoingScope), localDraft)) {
-          addAssistantOutgoingMessage(outgoingScope, outgoingId, localDraft);
-          sessionScroll.scrollToBottom("auto");
+        // A message that steers shows in the chat at once, not in the queue it passes through.
+        steerPreview = steering && localDraft.mode === "prompt" && !localDraft.command;
+        if (steerPreview || canPreviewAssistantSend(sharedQueue.state, chatStreaming, Boolean(editor.queuedDraftId), outgoingMessages.some(item => item.scope === outgoingScope), localDraft)) {
+          addAssistantOutgoingMessage(outgoingScope, outgoingId, localDraft, steerPreview);
+          if (props.assistantDate) sessionScroll.scrollToBottom("auto");
+          else sessionScroll.followOwnSend();
         }
         const prepared = await prepareProjectAttachments(text, attachments);
         if (useAssistantOutgoingMessages.getState().entries.some(entry => entry.queueId === outgoingId))
-          addAssistantOutgoingMessage(outgoingScope, outgoingId, prepared.draft);
+          addAssistantOutgoingMessage(outgoingScope, outgoingId, prepared.draft, steerPreview);
         await sharedQueue.enqueue(prepared.draft, async queue => { await props.onSendDraft(prepared.draft, props.sessionId, { queue }); }, { ...editor, mentions: prepared.mentions }, outgoingId);
+        // Slash commands and shell runs cannot join a running task; they wait their turn.
+        steerable = prepared.draft.mode === "prompt" && !prepared.draft.command;
         preparedProjectDraft.current = null;
         appendComposerHistory(props.sessionId, text);
       }, () => {
@@ -1228,9 +1284,11 @@ export function SessionSurface(props: SessionSurfaceProps) {
       toast.error(t("composer.send_failed_restored"), { description: error instanceof Error ? error.message : String(error) });
     }
     finally { queueSubmitting.current = false; setQueueSaving(false); }
+    if (steering && steerable && outgoingId) await steerQueuedDraft(outgoingId);
+    if (steerPreview && outgoingId) endAssistantOutgoingSteer(outgoingId);
   };
   const handleQueue = () => queueDraft(draft.trim());
-  const handleSend = handleQueue;
+  const handleSend = (options?: { queue?: boolean }) => queueDraft(draft.trim(), !options?.queue);
   const removeQueuedDraft = (id: string) => { void sharedQueue.remove(id).then(() => removeAssistantOutgoingMessage(id)).catch(queueFailure); };
   const steerQueuedDraft = async (id: string) => { await sharedQueue.steer(id).catch(queueFailure); };
   const editQueuedDraft = (id: string) => { void sharedQueue.edit(id).then(() => window.dispatchEvent(new Event("legalwork:focusPrompt"))).catch(queueFailure); };
@@ -2005,7 +2063,8 @@ export function SessionSurface(props: SessionSurfaceProps) {
   useControlAction(sessionLatestMessageControlAction);
 
 
-  const inlinePasswordQuestion = props.activeQuestion?.form && browserPasswordRequest(props.activeQuestion.form.metadata) ? props.activeQuestion : null;
+  // A secure card (a website's login, an app's key) stands in the conversation, not in the message box.
+  const inlinePasswordQuestion = props.activeQuestion?.form && (browserPasswordRequest(props.activeQuestion.form.metadata) || appSecretRequest(props.activeQuestion.form.metadata)) ? props.activeQuestion : null;
   const composerQuestion = inlinePasswordQuestion ? null : props.activeQuestion;
 
   const starters = useJurisdictionProfile(props.client, { workspaceId: props.workspaceId }).data?.practice.homeStarters;
@@ -2149,6 +2208,7 @@ export function SessionSurface(props: SessionSurfaceProps) {
                           />;
                         }}
                         messages={currentDisplayedMessages}
+                        scrollRef={props.assistantDate ? undefined : scrollRef}
                         assistantTyping={Boolean(props.assistantDate) && assistantIsWriting(renderedMessages, snapshot, chatStreaming)}
                         status={props.assistantDate && (props.activePermission || props.activeQuestion) ? "ready" : status}
                         retryStatus={props.assistantDate && (props.activePermission || props.activeQuestion) ? null : retryStatusForDisplay}
@@ -2210,16 +2270,20 @@ export function SessionSurface(props: SessionSurfaceProps) {
           assistantName={props.assistantDate ? props.assistantName ?? t("assistant.title") : undefined}
           active={props.active}
           draft={draft}
+          suggestion={props.active !== false && !onboardingNeeded && !props.activePermission && !props.activeQuestion ? promptSuggestion?.text ?? undefined : undefined}
+          onAcceptSuggestion={(text) => acceptPromptSuggestion(props.workspaceId, props.sessionId, text)}
+          onDismissSuggestion={handleDismissPromptSuggestion}
           mentions={mentions}
           onDraftChange={handleComposerDraftChange}
         onSend={handleSend}
         onSendDictation={text => queueDraft(text.trim())}
         onStop={handleAbort}
         busy={chatStreaming}
-        queuedCount={queuedDrafts.length}
+        queuedCount={visibleQueuedDrafts.length}
         disabled={model.transitionState !== "idle" || sendBlocked || queueSaving}
         inputDisabled={model.transitionState !== "idle"}
-        modelUnavailable={Boolean(props.modelUnavailable)}
+        modelUnavailable={modelUnavailable}
+        engineStarting={engineStarting}
         modelUnavailableLabelHidden={lockedOutNoticeVisible}
         statusLabel={statusLabel(snapshot ?? undefined, chatStreaming)}
         modelPickerOpen={props.modelPickerOpen}
@@ -2284,10 +2348,10 @@ export function SessionSurface(props: SessionSurfaceProps) {
           realtimeVoiceActive={props.realtimeVoiceActive}
           onToggleRealtimeVoice={() => props.onRealtimeVoiceActiveChange?.(!props.realtimeVoiceActive)}
           onUploadInboxFiles={props.onUploadInboxFiles ?? handleUploadInboxFiles}
-          queueAccessory={queuePaused || queuedDrafts.length > 0 || editingQueuedDraftId ? (
-            <QueuedMessagesPanel messages={queuedDrafts} onRemove={removeQueuedDraft} onEdit={editQueuedDraft} onSteer={steerQueuedDraft} onReorder={reorderQueuedDrafts} editingId={editingQueuedDraftId} onCancelEdit={cancelQueuedEdit} paused={queuePaused} onResume={resumeQueue} disabled={sendBlocked || queueSaving} />
+          queueAccessory={queuePaused || visibleQueuedDrafts.length > 0 || editingQueuedDraftId ? (
+            <QueuedMessagesPanel messages={visibleQueuedDrafts} onRemove={removeQueuedDraft} onEdit={editQueuedDraft} onSteer={steerQueuedDraft} onReorder={reorderQueuedDrafts} editingId={editingQueuedDraftId} onCancelEdit={cancelQueuedEdit} paused={queuePaused} onResume={resumeQueue} disabled={sendBlocked || queueSaving} />
           ) : null}
-          compactTopSpacing={Boolean(subscriptionEndedAccessoryVisible || trialEndedNoticeVisible || connectNoticeVisible || composerQuestion || hasActivePlan || props.activePermission || queuedDrafts.length > 0)}
+          compactTopSpacing={Boolean(subscriptionEndedAccessoryVisible || trialEndedNoticeVisible || connectNoticeVisible || composerQuestion || hasActivePlan || props.activePermission || visibleQueuedDrafts.length > 0)}
           topAccessory={
             subscriptionEndedAccessoryVisible || trialEndedNoticeVisible || connectNoticeVisible || composerQuestion || hasActivePlan || props.activePermission ? (
               <div className={props.activePermission || composerQuestion ? "max-h-[50vh] overflow-y-auto" : undefined}>

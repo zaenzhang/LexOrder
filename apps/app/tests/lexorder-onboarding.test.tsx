@@ -31,7 +31,8 @@ const previousLocale = currentLocale();
 const { createLegalworkServerClient } = await import("../src/app/lib/legalwork-server");
 const { personalLegalPreferenceKey } = await import("../src/lexorder/personal-preferences-client");
 const { LexorderSetup, LexorderWelcome } = await import("../src/lexorder/onboarding/setup-steps");
-const { beginSetup, cancelSetup, finishOfficeSetup } = await import("../src/lexorder/onboarding/setup-state");
+const { beginSetup, cancelSetup } = await import("../src/lexorder/onboarding/setup-state");
+const { nextOnboardingStage, onboardingProgress, previousOnboardingStage } = await import("../src/react-app/domains/onboarding/onboarding-steps");
 const { openTrialCase } = await import("../src/lexorder/onboarding/trial-case-client");
 
 const initial: LocalPreferences = {
@@ -56,6 +57,13 @@ function button(text: string, parent: ParentNode = document) {
   return element;
 }
 async function click(text: string) { await act(async () => { button(text).click(); await settle(); }); }
+async function waitFor(check: () => boolean) {
+  const deadline = Date.now() + 3000;
+  while (!check()) {
+    if (Date.now() >= deadline) throw new Error("Onboarding did not finish loading: " + document.body.textContent);
+    await act(async () => { await settle(); });
+  }
+}
 async function choose(label: string) {
   const trigger = document.querySelector<HTMLButtonElement>('[role="combobox"]');
   if (!trigger) throw new Error("Missing selector");
@@ -66,7 +74,7 @@ async function choose(label: string) {
   await act(async () => { option.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); await settle(); });
 }
 
-async function setup(input: { stage?: OnboardingStage; writable?: boolean; status?: OfficeAddinStatus; review?: boolean; ready?: boolean; statusFails?: boolean } = {}) {
+async function setup(input: { stage?: OnboardingStage; prefs?: LocalPreferences; writable?: boolean; status?: OfficeAddinStatus; review?: boolean; ready?: boolean; statusFails?: boolean } = {}) {
   setLocale("zh");
   let view = { ...savedGermany, writable: input.writable ?? true };
   const writes: unknown[] = [];
@@ -93,41 +101,63 @@ async function setup(input: { stage?: OnboardingStage; writable?: boolean; statu
   } } });
   const connected: (string | undefined)[] = [];
   const stages: OnboardingStage[] = [];
-  let result = { ...beginSetup(initial, input.review ?? false), onboardingStage: input.stage ?? "ai" };
+  let result = { ...beginSetup(input.prefs ?? initial, input.review ?? false), onboardingStage: input.stage ?? "ai" };
   const host = document.createElement("div"); document.body.append(host);
   const root = createRoot(host);
   const cache = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  // The welcome route has already made or opened this project, as in production.
+  const flow = { desktop: true, recorder: true, project: false };
   function Harness() {
     const [prefs, setPrefs] = useState(result);
     result = prefs;
+    const move = (stage: OnboardingStage) => {
+      stages.push(stage);
+      setPrefs(previous => ({ ...previous, onboardingStage: stage }));
+    };
     return <QueryClientProvider client={cache}><LexorderSetup stage={prefs.onboardingStage} client={client} editor={prefs.preferredOfficeEditor}
       ready={input.ready ?? true} connected={false} onConnect={provider => connected.push(provider)}
-      onStage={stage => { stages.push(stage); setPrefs(previous => ({ ...previous, onboardingStage: stage })); }}
-      onOfficeDone={editor => setPrefs(previous => finishOfficeSetup(previous, editor))}
+      progress={stage => onboardingProgress(stage, flow)} onNext={from => move(nextOnboardingStage(from, flow))}
+      onBack={from => {
+        const previous = previousOnboardingStage(from, flow);
+        return previous ? () => move(previous) : undefined;
+      }}
+      onOfficeDone={(_result, editor) => {
+        stages.push(nextOnboardingStage("office", flow));
+        setPrefs(previous => ({ ...previous, preferredOfficeEditor: editor, onboardingStage: nextOnboardingStage("office", flow) }));
+      }}
       onCancel={input.review ? () => setPrefs(cancelSetup) : undefined} /></QueryClientProvider>;
   }
+  cleanup.push(async () => { await act(async () => { root.unmount(); await settle(); }); cache.clear(); request.mockRestore(); Reflect.deleteProperty(window, "__LEGALWORK_ELECTRON__"); host.remove(); });
   await act(async () => { root.render(<Harness />); await settle(); });
   await act(async () => { await settle(); });
-  cleanup.push(async () => { await act(async () => { root.unmount(); await settle(); }); cache.clear(); request.mockRestore(); Reflect.deleteProperty(window, "__LEGALWORK_ELECTRON__"); host.remove(); });
   return { host, writes, connected, stages, install, result: () => result, view: () => view,
     async externalPreference(next: PersonalLegalPreferenceView) { view = next; await act(async () => { cache.setQueryData(personalLegalPreferenceKey(client), next); await settle(); }); } };
 }
 
-test("the three actual steps allow no model key or Office and keep saved Germany without writing", async () => {
-  const api = await setup({ ready: false, statusFails: true });
-  expect(document.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("1");
+test("the actual model and region steps allow no model key and keep saved Germany before real permissions", async () => {
+  const api = await setup({ ready: false });
+  expect(document.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("2");
+  expect(document.querySelector('[role="progressbar"]')?.getAttribute("aria-valuemax")).toBe("7");
   expect(button("打开模型配置").disabled).toBe(true);
   await click("稍后配置");
-  expect(document.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("2");
+  expect(document.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("3");
+  await waitFor(() => document.querySelector('[role="combobox"]')?.textContent?.includes("德国") === true);
   expect(document.querySelector('[role="combobox"]')?.textContent).toContain("德国");
   await click("保留当前设置，继续");
-  expect(document.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("3");
+  expect(api.result().onboardingStage).toBe("permissions");
+  expect(api.stages).toEqual(["region", "permissions"]);
+  expect(api.writes).toEqual([]);
+  expect(api.view().forum).toBe("DE");
+  expect(api.install).not.toHaveBeenCalled();
+});
+
+test("unavailable Office detection does not block proceeding to research or claim an installed add-in", async () => {
+  const api = await setup({ stage: "office", statusFails: true });
+  expect(document.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("6");
   await click("Word");
   expect(api.host.textContent).toContain("无法读取本机 Office 安装状态");
   await click("继续");
-  expect(api.result().onboardingStage).toBe("permissions");
-  expect(api.writes).toEqual([]);
-  expect(api.view().forum).toBe("DE");
+  expect(api.result().onboardingStage).toBe("research");
   expect(api.install).not.toHaveBeenCalled();
 });
 
@@ -150,7 +180,7 @@ test("going back discards a draft; only Save and continue updates the shared per
   await choose("中国内地");
   await click("保存并继续");
   expect(api.writes).toEqual([{ forum: "cn-mainland", hasOwnForum: true, expectedRevision: 7 }]);
-  expect(api.result().onboardingStage).toBe("office");
+  expect(api.result().onboardingStage).toBe("permissions");
   expect(api.view().revision).toBe(8);
 });
 
@@ -158,7 +188,7 @@ test("read-only personal preferences still permit continuing without a false sav
   const api = await setup({ stage: "region", writable: false });
   expect(button("保存并继续").disabled).toBe(true);
   await click("保留当前设置，继续");
-  expect(api.result().onboardingStage).toBe("office");
+  expect(api.result().onboardingStage).toBe("permissions");
   expect(api.writes).toEqual([]);
 });
 
@@ -206,21 +236,36 @@ test("the model step offers all eight native presets and opens the selected prov
   const { cnBrandedProviderTemplates } = await import("../src/lexorder/cn-provider-templates");
   const templates = cnBrandedProviderTemplates();
   expect(templates).toHaveLength(8);
-  await choose(templates[5].name);
-  await click("打开模型配置");
-  expect(api.connected).toEqual([templates[5].id]);
-  expect(api.result().onboardingStage).toBe("ai");
+  for (const template of templates) {
+    await choose(template.name);
+    await click("打开模型配置");
+    expect(api.result().onboardingStage).toBe("ai");
+  }
+  expect(api.connected).toEqual(templates.map(template => template.id));
   expect(api.writes).toEqual([]);
 });
 
-test("review cancellation and completion preserve an unfinished real permission stage", () => {
+test("review cancellation preserves an unfinished real permission stage", () => {
   const pending = { ...initial, onboardingStage: "permissions" } satisfies LocalPreferences;
   const reviewing = beginSetup(pending, true);
   expect(cancelSetup(reviewing)).toEqual(pending);
-  const completed = finishOfficeSetup(reviewing, null);
-  expect(completed.onboardingStage).toBe("permissions");
-  expect(completed.onboardingReturnStage).toBeNull();
-  expect(completed.researchCountry).toBe("DE");
+  expect(reviewing.onboardingReturnStage).toBe("permissions");
+  expect(nextOnboardingStage("region", { desktop: true, recorder: true, project: false })).toBe("permissions");
+});
+
+test("choosing an editor while reviewing cannot finish setup or clear an unfinished permission return", async () => {
+  const pending = { ...initial, onboardingStage: "permissions" } satisfies LocalPreferences;
+  const api = await setup({ stage: "office", review: true, prefs: pending });
+  await click("WPS");
+  await click("继续");
+  expect(api.result().onboardingStage).toBe("research");
+  expect(api.result().onboardingReturnStage).toBe("permissions");
+  expect(api.result().preferredOfficeEditor).toBe("wps");
+  const cancelled = cancelSetup(api.result());
+  expect(cancelled.onboardingStage).toBe("permissions");
+  expect(cancelled.onboardingReturnStage).toBeNull();
+  expect(cancelled.preferredOfficeEditor).toBe("wps");
+  expect(cancelled.researchCountry).toBe("DE");
 });
 
 test("opening the writable trial uses only its explicit host API and validates the synthetic response", async () => {
@@ -328,9 +373,8 @@ test("ordinary first setup creates no practice intent; practice requires an expl
   await click("设置并打开五步演练");
   expect(api.prefs().trialPracticePending).toEqual({ workspaceId: "same-practice-copy" });
   expect(api.prefs().onboardingStage).toBe("ai");
-  const afterOffice = finishOfficeSetup(api.prefs(), null);
-  expect(afterOffice.onboardingStage).toBe("permissions");
-  expect(afterOffice.trialPracticePending).toEqual({ workspaceId: "same-practice-copy" });
+  expect(nextOnboardingStage("ai", { desktop: true, recorder: true, project: false })).toBe("region");
+  expect(api.prefs().trialPracticePending).toEqual({ workspaceId: "same-practice-copy" });
 });
 
 test("returning users request practice without resetting model, Office, region or setup preferences", async () => {

@@ -7,6 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const sourceFile = /\.[cm]?[jt]sx?$/;
+// Git paths and graph keys use forward slashes on every host.
+export const relativeInputPath = (root, absolute) => path.relative(root, absolute).split(path.sep).join('/');
 export const isTestFile = file => /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file);
 export const isTestInput = (area, file) => (file.startsWith(`apps/${area}/`) || /^(?:packages\/|patches\/)/.test(file))
   && !file.endsWith('.md') && file !== 'apps/server/src/core-skills.ts';
@@ -37,7 +39,7 @@ export function testDependencies(area, { root = process.cwd(), ref, runtimeOnly 
   const require = createRequire(import.meta.url);
   const ts = require(require.resolve('typescript', { paths: ['server', 'app'].map(name => fileURLToPath(new URL(`../../apps/${name}/`, import.meta.url))) }));
   const { files, text } = inputs(area, root, ref), known = new Set(files), parents = new Map(), imports = new Map(), literals = new Map();
-  const relative = absolute => path.relative(root, absolute).split(path.sep).join('/');
+  const relative = absolute => relativeInputPath(root, absolute);
   const directories = new Set(['.']);
   for (const file of files) for (let dir = path.posix.dirname(file); dir !== '.'; dir = path.posix.dirname(dir)) directories.add(dir);
   const configFile = `apps/${area}/tsconfig.json`;
@@ -120,18 +122,29 @@ export function testDependencies(area, { root = process.cwd(), ref, runtimeOnly 
     }
   }
   const tests = files.filter(isTestFile);
+  // The input and every file that imports, URL-loads or reads it, directly or through others.
+  // With `named`, a test that reads a file of that name counts only where it also names the
+  // input's package or app, so a server test reading its own store.ts does not read a package's.
+  const reach = (input, named = false) => {
+    const reachable = new Set([input]), owner = input.split('/')[1];
+    for (const test of tests) {
+      const source = text.get(test);
+      if (source?.includes('readFile') && source.includes(path.posix.basename(input))
+        && (!named || source.includes(owner))) reachable.add(test);
+    }
+    for (const file of reachable) for (const parent of parents.get(file) ?? []) reachable.add(parent);
+    return reachable;
+  };
   return { files: known, sources: text, tests, imports,
     fixtureReaders: changed => [...new Set(changed.flatMap(file=>[...literals.get(file)??[]]))],
     directTests: changed => [...new Set(changed.flatMap(file => [...parents.get(file) ?? []].filter(isTestFile)))].sort(),
+    // Whether a file under `prefix` depends on the input; a similar filename alone does not count.
+    // A deleted input has no place in this graph, so it is assumed to reach everything.
+    reaches: (input, prefix) => !known.has(input) || [...reach(input, true)].some(file => file !== input && file.startsWith(prefix)),
     affected(changed) {
     const result = new Set();
     for (const input of changed) {
-      const reachable = new Set([input]);
-      for (const test of tests) {
-        const source = text.get(test);
-        if (source?.includes('readFile') && source.includes(path.posix.basename(input))) reachable.add(test);
-      }
-      for (const file of reachable) for (const parent of parents.get(file) ?? []) reachable.add(parent);
+      const reachable = reach(input);
       const stem = path.posix.basename(input).replace(sourceFile, '');
       for (const test of tests) if (reachable.has(test) || path.posix.basename(test).startsWith(stem + '.')) result.add(test);
     }

@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { mkdtemp, mkdir, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import type { SessionMessageInfo } from "@opencode/client";
 import type { HistoryImageSource } from "./session-history-images.js";
 import type { WorkspaceInfo } from "./types.js";
@@ -111,7 +111,7 @@ test("review-worker metadata, sibling targets and forged source IDs deny even wi
 });
 
 test("exact exports admit ordinary top-level names and reject cross-platform path escapes", () => {
-  expect(originalImageExportPath("/matter", "original.png")).toBe("/matter/original.png");
-  expect(originalImageExportPath("/matter", "evidence/original.png")).toBe("/matter/evidence/original.png");
+  expect(originalImageExportPath("/matter", "original.png")).toBe(resolve("/matter", "original.png"));
+  expect(originalImageExportPath("/matter", "evidence/original.png")).toBe(resolve("/matter", "evidence/original.png"));
   for (const path of ["../escape.png", "/tmp/escape", "C:\\escape.png", "a/../b", "\\\\host\\share\\file", "x:stream", "CON.png", "a.", "a/", "a\0b"]) expect(() => originalImageExportPath("/matter", path)).toThrow();
 });

@@ -553,7 +553,7 @@ async function openCloudPluginDb(path: string): Promise<CloudPluginDb> {
     sqlite.run("CREATE TABLE IF NOT EXISTS cloud_plugin_install_configs (workspace_id TEXT PRIMARY KEY NOT NULL, config_json TEXT NOT NULL, updated_at INTEGER NOT NULL)");
     const db = drizzle(sqlite);
     return {
-      close: () => sqlite.close(),
+      close: () => sqlite.close(true),
       get: (workspaceId) => db
         .select()
         .from(cloudPluginInstallConfigs)

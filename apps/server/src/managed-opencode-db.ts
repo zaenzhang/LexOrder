@@ -68,7 +68,7 @@ export async function openSqliteReadonly(path: string): Promise<SqliteReader> {
       run: (sql, params) => {
         db.query(sql).run(...params);
       },
-      close: () => db.close(),
+      close: () => db.close(true),
     };
   }
   const { DatabaseSync } = await import("node:sqlite");

@@ -37,13 +37,13 @@ export function EigenweltAccountMenu({ client, workspaceId }: {
   };
   // Without the hosted subscription the same query tells who is signed in to the firm's team platform.
   const query = useEigenweltEntitlements({ client, workspaceId, enabled: true });
-  const { account, entitlements, connected, reconnecting } = query.data ?? {};
+  const { account, entitlements, connected, reconnecting, offline } = query.data ?? {};
   const fallbackName = t(lexorderFlags.subscription ? "account.connected_title" : "lexorder.team_platform_signed_in");
   const name = connected ? account?.userName?.trim() || account?.userEmail || fallbackName : fallbackName;
   const initials = connected && (account?.userName || account?.userEmail)
     ? (account.userName?.trim() || account.userEmail || "").split(/[\s@]+/).filter(Boolean).slice(0, 2).map(word => Array.from(word)[0]).join("").toLocaleUpperCase()
     : null;
-  const status = query.isError ? t("account.status_unavailable") : !query.data ? t("firm_hub.loading") : reconnecting ? t("account.reconnecting") : connected ? t("account.signed_in") : t("account.signed_out");
+  const status = query.isError ? t("account.status_unavailable") : !query.data ? t("firm_hub.loading") : offline ? t("account.offline") : reconnecting ? t("account.reconnecting") : connected ? t("account.signed_in") : t("account.signed_out");
   const plan = connected && entitlements?.plan && isEigenweltEntitledStatus(entitlements.subscriptionStatus)
     ? entitlements.plan.charAt(0).toUpperCase() + entitlements.plan.slice(1)
     : null;
@@ -109,7 +109,7 @@ export function EigenweltAccountMenu({ client, workspaceId }: {
             {avatar(true)}
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium">{name}</span>
-              <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">{account?.orgName ?? t("lexorder.team_platform_title")}</span>
+              <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">{offline ? `${account?.orgName ?? t("lexorder.team_platform_title")} · ${status}` : account?.orgName ?? t("lexorder.team_platform_title")}</span>
             </span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />

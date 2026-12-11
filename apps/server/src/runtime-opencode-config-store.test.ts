@@ -20,6 +20,7 @@ import {
 } from "./runtime-opencode-config-store.js";
 import { startServer } from "./server.js";
 import type { ServerConfig } from "./types.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 
 const WORKSPACE_ID = "ws_runtime_test";
 
@@ -53,9 +54,11 @@ async function withWorkspace(fn: (input: { root: string; config: ServerConfig })
   const previousDb = process.env.LEGALWORK_RUNTIME_DB;
   const dbPath = join(root, "runtime.sqlite");
   process.env.LEGALWORK_RUNTIME_DB = dbPath;
+  const config = serverConfig(root, dbPath);
   try {
-    await fn({ root, config: serverConfig(root, dbPath) });
+    await fn({ root, config });
   } finally {
+    await closeRuntimeProfileStorage(config);
     if (previousDb === undefined) delete process.env.LEGALWORK_RUNTIME_DB;
     else process.env.LEGALWORK_RUNTIME_DB = previousDb;
     await rm(root, { recursive: true, force: true });

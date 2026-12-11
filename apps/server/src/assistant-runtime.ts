@@ -132,7 +132,7 @@ export async function createAssistantRuntime(config: ServerConfig, options: {
     registerAssistantProactivityRoutes(assistantRoutes, scheduledTasks);
     registerPushRoutes(routes, push, readJsonBodyLimited);
   }
-  let startPromise: Promise<void> | undefined, closed = false;
+  let startPromise: Promise<void> | undefined, closePromise: Promise<void> | undefined, closed = false;
   let stopPush: ReturnType<typeof push.start> | undefined;
   let stopMain: ReturnType<typeof mainAssistant.start> | undefined;
   let stopDelegations: ReturnType<typeof delegations.start> | undefined;
@@ -154,6 +154,8 @@ export async function createAssistantRuntime(config: ServerConfig, options: {
   if (!options.deferStart) await start();
   return {
     register, start,
+    /** The assistant's own project, created when first needed: where a calendar entry that belongs to no project is kept. */
+    workspace: () => mainAssistant.workspace(),
     async startTimeReview(profileId: string, date: string, requestId: string, model?: Pick<WorkdayModel, "providerID" | "modelID">, previousDate?: string) {
       const workspace = await openTimekeepingProject(config, profileId, options.changed);
       const { day } = await mainAssistant.projectDay(workspace);
@@ -192,9 +194,15 @@ export async function createAssistantRuntime(config: ServerConfig, options: {
       await assistantSessionAccess.authorize(sessionId, session.directory, { scope: task.wikiScope, scheduledProjects: task.projectAccess === "all" ? "all" : [workspace.id] });
       return isMainAssistant(workspace) ? prepareAssistantScheduledWork(task, workspace, session, client, delegations) : { model: task.model, prompt: task.prompt };
     },
-    async close() {
-      closed = true; await startPromise?.catch(() => {});
-      stopMain?.(); await stopProactivity?.(); await stopDelegations?.(); await stopQueue?.(); await stopPush?.();
+    close() {
+      closed = true;
+      return closePromise ??= (async () => {
+        await startPromise?.catch(() => {});
+        // Stop every producer before waiting for work that may use another owner.
+        await Promise.all([stopMain?.(), stopProactivity?.(), stopDelegations?.(), stopQueue?.(), stopPush?.()]);
+        await Promise.all([mainAssistant.close(), delegations.close(), sessionQueue.close(), push.close()]);
+        assistantSessionAccess.close();
+      })();
     },
   };
 }

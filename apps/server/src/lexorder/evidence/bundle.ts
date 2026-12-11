@@ -1,5 +1,4 @@
 import type { EvidenceBundleEntry, EvidenceExportProgress, EvidenceListInput } from "@legalwork/types/lexorder-evidence";
-import { imageSize } from "image-size";
 import {
   PDFDocument, PDFHexString, PDFName, PageSizes, StandardFonts,
   concatTransformationMatrix, degrees, popGraphicsState, pushGraphicsState, rgb,
@@ -129,6 +128,7 @@ export async function buildEvidencePdf(
       if (pdf) {
         for (const page of await document.copyPages(pdf, pdf.getPageIndices())) document.addPage(page);
       } else {
+        const { imageSize } = await import("image-size");
         const info = imageSize(source.bytes);
         if (!Number.isSafeInteger(info.width) || !Number.isSafeInteger(info.height)
           || info.width <= 0 || info.height <= 0 || info.width > MAX_IMAGE_EDGE || info.height > MAX_IMAGE_EDGE) {

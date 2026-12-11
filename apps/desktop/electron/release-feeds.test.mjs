@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { compareVersions, createReleaseFeedResolver, releaseIdentity, selectReleaseFeed } from "./release-feeds.mjs";
+import { compareVersions, createReleaseFeedResolver, releaseFromPlatform, releaseIdentity, selectReleaseFeed, withPlatformReleases } from "./release-feeds.mjs";
 
 const configuration = { repository: "synthetic/lexorder-release-fixture", assetPrefix: "lexorder" };
 export function release(tag, { prerelease = false, draft = false, platform = "win32", arch = "x64" } = {}) {
@@ -121,4 +121,36 @@ test("invalid pagination is rejected before a second request or a stale partial 
     await assert.rejects(resolve("stable"), /Invalid release pagination/);
     assert.equal(requests, 2);
   }
+});
+
+const offered = (tag, version, kind, manifest = "latest.yml") => ({ version, kind, tag, releaseId: 9, manifest, feedUrl: "https://evil.example/feed" });
+const fromPlatform = (candidate, channel, arch = "x64") => releaseFromPlatform(candidate, channel, "win32", arch, configuration);
+
+test("the platform's release is used as-is only where it agrees with its own tag and channel", () => {
+  const stable = fromPlatform(offered("v0.3.24", "0.3.24", "stable"), "stable");
+  assert.deepEqual(stable, { version: "0.3.24", kind: "stable", tag: "v0.3.24", releaseId: 9, manifest: "latest.yml", assetNames: [],
+    feedUrl: "https://github.com/synthetic/lexorder-release-fixture/releases/download/v0.3.24" }, "the feed URL is derived from the tag, never taken from the answer");
+  assert.equal(releaseFromPlatform(offered("v0.3.24", "0.3.24", "stable"), "stable", "win32", "x64", { repository: "" }), null, "an unconfigured distribution takes no platform release");
+  const alpha = offered("alpha-windows-x64-v0.3.24-alpha.268-6169cb9", "0.3.24-alpha.268.g6169cb9", "alpha");
+  assert.equal(fromPlatform(alpha, "alpha")?.version, "0.3.24-alpha.268.g6169cb9");
+  assert.equal(fromPlatform(alpha, "stable"), null, "alpha never reaches the stable channel");
+  assert.equal(fromPlatform(offered("v0.4.0-beta.1", "0.4.0-beta.1", "prerelease"), "stable"), null);
+  assert.equal(fromPlatform(offered("v0.3.24", "0.3.25", "stable"), "stable"), null, "version must match the tag");
+  assert.equal(fromPlatform(offered("v0.3.24", "0.3.24", "stable", "latest-arm64.yml"), "stable"), null, "manifest must match the target");
+  assert.equal(fromPlatform(null, "stable"), null);
+});
+
+test("the update check asks the platform first and walks GitHub only without its answer", async () => {
+  let walks = 0;
+  const walk = async () => { walks++; return { version: "0.3.23", tag: "v0.3.23" }; };
+  const channels = { stable: { "win32-x64": offered("v0.3.24", "0.3.24", "stable"), "win32-arm64": null }, prerelease: {}, alpha: {} };
+  const resolve = withPlatformReleases(walk, async () => channels, configuration);
+  assert.equal((await resolve("stable", "win32", "x64")).version, "0.3.24");
+  assert.equal(await resolve("stable", "win32", "arm64"), null, "the platform knows there is no release for this target");
+  assert.equal(walks, 0);
+  for (const source of [async () => null, async () => { throw new Error("offline"); }, async () => ({ stable: { "win32-x64": offered("v0.3.24", "0.3.25", "stable") } })]) {
+    assert.equal((await withPlatformReleases(walk, source, configuration)("stable", "win32", "x64")).version, "0.3.23");
+  }
+  assert.equal((await resolve("alpha", "win32", "x64")).version, "0.3.23", "a channel without an entry for this target falls back to GitHub");
+  assert.equal(walks, 4);
 });

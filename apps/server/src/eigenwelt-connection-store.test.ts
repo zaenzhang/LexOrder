@@ -2,17 +2,20 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { Database } from "bun:sqlite";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import {
   claimEigenweltRefreshRequest,
+  closeEigenweltConnection,
   readEigenweltConnection,
+  readStartupRequestsAccount,
   readEigenweltEntitlementsView,
   writeEigenweltConnection,
   writeEigenweltConnectionIfCurrent,
 } from "./eigenwelt-connection-store.js";
 import type { ServerConfig } from "./types.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 
 const previousRuntimeDb = process.env.LEGALWORK_RUNTIME_DB;
 const previousPlatformUrl = process.env.EIGENWELT_PLATFORM_URL;
@@ -48,11 +51,15 @@ function serverConfig(root: string): ServerConfig {
 
 async function setup(): Promise<ServerConfig> {
   const root = await mkdtemp(join(tmpdir(), "legalwork-eigenwelt-conn-"));
-  cleanups.push(() => rm(root, { recursive: true, force: true }));
   runtimeDb = join(root, "runtime.sqlite");
   process.env.LEGALWORK_RUNTIME_DB = runtimeDb;
   process.env.EIGENWELT_PLATFORM_URL = "https://platform.eigenweltlabs.com";
-  return serverConfig(root);
+  const config = serverConfig(root);
+  cleanups.push(async () => {
+    await closeRuntimeProfileStorage(config);
+    await rm(root, { recursive: true, force: true });
+  });
+  return config;
 }
 
 const ENTITLEMENTS = {
@@ -84,6 +91,30 @@ const ACCOUNT = {
 };
 
 describe("eigenwelt-connection-store", () => {
+  test("closing an account releases its SQLite profile immediately after a read and write", async () => {
+    const config = await setup();
+    await writeEigenweltConnection(config, { platformToken: "synthetic-token" });
+    expect((await readEigenweltConnection(config)).platformToken).toBe("synthetic-token");
+    await closeEigenweltConnection(config);
+    await rm(dirname(runtimeDb), { recursive: true, force: true });
+  });
+
+  test("Requests startup follows the saved account, its current grant and sign-out", async () => {
+    const config = await setup();
+    expect(await readStartupRequestsAccount(config)).toBeNull();
+    const enabled = {...ENTITLEMENTS, features:["client_mcp"]};
+    await writeEigenweltConnection(config, {account:ACCOUNT, entitlements:enabled, platformToken:"test"});
+    expect((await readStartupRequestsAccount(config))?.userId).toBe(ACCOUNT.userId);
+    await writeEigenweltConnection(config, {account:{...ACCOUNT, orgId:"second-firm"}});
+    expect(await readStartupRequestsAccount(config)).toBeNull();
+    await writeEigenweltConnection(config, {entitlements:enabled});
+    expect((await readStartupRequestsAccount(config))?.orgId).toBe("second-firm");
+    await writeEigenweltConnection(config, {entitlements:ENTITLEMENTS});
+    expect(await readStartupRequestsAccount(config)).toBeNull();
+    await writeEigenweltConnection(config, {entitlements:enabled, account:null, platformToken:null, refreshToken:null});
+    expect(await readStartupRequestsAccount(config)).toBeNull();
+  });
+
   test("persists entitlements + platformURL + secret token; the public view omits the token", async () => {
     const config = await setup();
     await writeEigenweltConnection(config, {

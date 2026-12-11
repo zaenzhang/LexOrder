@@ -2,7 +2,7 @@
 
 ## 当前构建与验证
 
-Windows x64 使用 `node scripts/lexorder/package-trial.mjs --version 0.1.0-trial.3`，每次显式选择一个尚无交付目录的版本。旧的 `0.1.0-trial.2` 交付保留。先加 `--prepare-only` 可仅核验固定生产引擎、单平台归档和 Bun。完整命令执行三端类型检查，调用既有生产构建链，并以 `--publish never` 生成未签名 NSIS 安装器。
+Windows x64 使用 `node scripts/lexorder/package-trial.mjs --version 0.1.0-trial.10`，每次显式选择一个尚无交付目录的版本。旧交付保留。先加 `--prepare-only` 可仅核验固定生产引擎、单平台归档和 Bun。完整命令执行三端类型检查，调用既有生产构建链，并以 `--publish never` 生成未签名 NSIS 安装器。
 
 打包后按实际文件更新下表，保存当前分支、提交、工作树与合并状态，不要求存在未完成的合并。源码快照和构建记录位于同级 `source-review/`。随包合成案固定 12 个文件，包含五份证据原件和独立送达练习的判决书、回证。通用法域资源从基础 Electron 配置继承，样例由 Lexorder 白名单单独加入。
 
@@ -16,16 +16,26 @@ Windows x64 使用 `node scripts/lexorder/package-trial.mjs --version 0.1.0-tria
 
 | 本次产物 | 实际记录 |
 | --- | --- |
-| 版本 | 0.1.0-trial.6；Windows x64 NSIS；未签名 |
-| 安装器 | lexorder-win-x64-0.1.0-trial.6.exe |
-| 大小 | 738,400,857 字节 |
-| SHA-256 | `0bb1d2ffcaa77f81cafb0f8a3dd5076cff4a799283279d7000a30baf06570a3e` |
-| 交付目录 | `apps/desktop/dist-electron/lexorder-trial-0.1.0-trial.6/delivery/` |
-| 三端 typecheck | app、server、desktop 均退出 0；记录 source-review/typecheck-results.json 和对应日志 |
-| 封包检查 | 静态通过；42 个助手工具、阶段服务和固定 12 文件样例齐全；未执行应用 |
-| 源码状态 | codex/finish-local-20261208@3c08e718ca869ea5931c482a662bde3c713d532c；worktree-changes；此命令不提交或推送 |
+| 版本 | 0.1.0-trial.10；Windows x64 NSIS；未签名 |
+| 安装器 | lexorder-win-x64-0.1.0-trial.10.exe |
+| 大小 | 585,451,132 字节 |
+| SHA-256 | `4bd5cf9e1a3e68e273e2c5d9aef237a5f6ec9a116c78509e7b1b668c2c27d526` |
+| 交付目录 | `apps/desktop/dist-electron/lexorder-trial-0.1.0-trial.10/delivery/` |
+| 三端 typecheck | app、server、desktop 均退出 0；检查记录从原日志和后续成功阶段恢复，未补造原执行起止时间；记录 source-review/typecheck-results.json 和对应日志 |
+| 保留文件校验 | 仅验证本次重新组装；原构建前基线未持久化，构建期间保留文件是否变化未核验。记录 source-review/preserved-worktree.json |
+| 封包检查 | 静态通过；42 个助手工具、阶段服务和固定 12 文件样例齐全；同字节完整包在独立短目录真实启动通过 |
+| 应用运行源码 | `ff22351f5d70be42eeffe1c0cdcc3b88c5bd0fe9`；之后仅修测试、检查与组装脚本及文档，现有安装器未重建 |
+| 源码状态 | codex/closeout-20261211@a5ab31c9c52dc806e22645374f25187bbf7f7455；worktree-changes；此命令不提交或推送 |
 
 <!-- trial-artifact:end -->
+
+## 0.1.0-trial.10 隔离验收
+
+2026-12-11 用合成配置和材料通过 dev 脚本检查：首页、设置入口、实际切换简体中文、跨页面保留语言、办案工具、事实时间线完整空状态及文件页；1440×1000 视口已视检，无运行时错误、失败 HTTP 状态或 Vite 错误覆盖层。页面切换取消的活动记录和流请求单独记录，不计成功请求。
+
+已构建的 Windows 完整包复制到独立短目录，2,307 个文件、1,511,023,780 字节及 EXE、ASAR、引擎摘要全部一致；使用 `packaged-startup-regression.mjs` 验证实际渲染器控制注册、服务器、`2.1.4-legalwork.http-policy.7` 引擎启动，自动更新关闭且项目元数据不含引擎凭据，退出 0。原工作树下引擎普通 Win32 路径长 262 字符，启动报 ENOENT；同文件的扩展路径和 158 字符短路径均成功。本轮未修复产品长路径限制。
+
+本轮未执行安装器覆盖安装、升级、真实模型调用、外部邮件投递或原生 Word/WPS 宿主验收。Windows 包仍未签名，macOS 包的云端构建与启动结果、最终发布资产以 [Release](https://github.com/zaenzhang/LexOrder/releases) 为准。更多范围及未通过项见 [验收账本](acceptance/ACCEPTANCE-20261207.md)。
 
 ## 0.1.0-trial.2 的历史实施说明（2026-12-06）
 
@@ -43,7 +53,7 @@ GitHub Release 的描述面向使用者，写法和各版本的正文见 [releas
 
 ## 重现打包
 
-运行 `node scripts/lexorder/package-trial.mjs --version 0.1.0-trial.3`。生产 manifest 和 Windows x64 固定；成功后更新本文的产物区、交付 `VERSION.json` 和 `SHA256SUMS.txt`，保留旧版 VERIFICATION。仅在界面源码未变时，可在用 `scripts/ci/portable-assets.mjs seal` 留存已构建输出的摘要后，显式传 `--reuse-verified-ui`，由原构建链核对 HEAD、环境和输出摘要再复用；默认仍全量重建。已有完成的同版本 delivery 会拒绝覆盖。
+运行 `node scripts/lexorder/package-trial.mjs --version 0.1.0-trial.10`。生产 manifest 和 Windows x64 固定；成功后更新本文的产物区、交付 `VERSION.json` 和 `SHA256SUMS.txt`，保留旧版 VERIFICATION。仅在界面源码未变时，可在用 `scripts/ci/portable-assets.mjs seal` 留存已构建输出的摘要后，显式传 `--reuse-verified-ui`，由原构建链核对 HEAD、环境和输出摘要再复用；默认仍全量重建。已有完成的同版本 delivery 会拒绝覆盖。
 
 服务端共享校验器统一由 lexorder/schema.ts 内联成 JavaScript，安装包运行时不依赖开发期 @legalwork/types。构建子进程使用 8 GiB Node 堆上限，清空可选 SQLite 缓存测试和签名环境变量；不会运行测试或发布。按 v3，界面、Word/WPS 和干净机器核对仍交张执行。
 

@@ -24,21 +24,31 @@ const releases = [
   { tag: "v4.0.0-beta.2", version: "4.0.0-beta.2", prerelease: false },
   { tag: `alpha-windows-${process.arch}-v5.0.0-alpha.7-abcdef1`, version: "5.0.0-alpha.7.gabcdef1", prerelease: true },
 ];
+const fixtureFeed = "https://updates.fixture.invalid/lexorder";
+const fixtureRepository = "synthetic/lexorder-release-fixture";
+const originalFeed = process.env.LEXORDER_UPDATE_FEED_URL;
+const originalRepository = process.env.LEXORDER_RELEASE_REPOSITORY;
+process.env.LEXORDER_UPDATE_FEED_URL = fixtureFeed;
+process.env.LEXORDER_RELEASE_REPOSITORY = fixtureRepository;
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async () => new Response(JSON.stringify(releases.map((release, id) => ({
   tag_name: release.tag, id, published_at: "2026-10-31T00:00:00Z", draft: false,
   prerelease: release.prerelease,
-  assets: ["latest.yml", "latest-arm64.yml", `legalwork-win-${process.arch}-${release.version}.exe`]
+  assets: ["latest.yml", "latest-arm64.yml", `lexorder-win-${process.arch}-${release.version}.exe`]
     .map((name) => ({ name, state: "uploaded", size: 10 })),
 }))));
 // The real release resolver captures only this simulated metadata transport.
 const { registerUpdaterIpc } = await import("./updater.mjs");
 globalThis.fetch = originalFetch;
+if (originalFeed === undefined) delete process.env.LEXORDER_UPDATE_FEED_URL;
+else process.env.LEXORDER_UPDATE_FEED_URL = originalFeed;
+if (originalRepository === undefined) delete process.env.LEXORDER_RELEASE_REPOSITORY;
+else process.env.LEXORDER_RELEASE_REPOSITORY = originalRepository;
 
 async function downloadAfterWebsiteFailure(channel, failure = "none", { checkFirst = true, websiteCheckFails = false } = {}) {
   const root = await mkdtemp(path.join(os.tmpdir(), "legalwork-download-fallback-"));
   const { version, tag } = releases[channel === "alpha" ? 1 : 0];
-  const githubFeed = `https://github.com/eigenweltlabs/legalwork/releases/download/${tag}`;
+  const githubFeed = `https://github.com/${fixtureRepository}/releases/download/${tag}`;
   const trace = [];
   try {
     await writeFile(path.join(root, "electron-updater-channel.v1.json"), JSON.stringify({ channel }));
@@ -52,16 +62,16 @@ async function downloadAfterWebsiteFailure(channel, failure = "none", { checkFir
     updater.httpExecutor = { request: async (options) => {
       const url = `${options.protocol}//${options.hostname}${options.path}`;
       trace.push({ action: "check", url });
-      const website = options.hostname === "eigenweltlabs.com";
+      const website = options.hostname === new URL(fixtureFeed).hostname;
       if ((website && websiteCheckFails) || (!website && failure === "manifest-error")) throw new Error("Manifest unavailable");
       const returnedVersion = url.includes("/latest/download/") || (!website && failure === "mismatch") ? "3.5.0" : version;
       const staging = !website && failure === "ineligible" ? 0 : 100;
-      return `version: ${returnedVersion}\nstagingPercentage: ${staging}\nfiles:\n  - url: legalwork-win-${process.arch}-${returnedVersion}.exe\n    sha512: abc\n    size: 10\n`;
+      return `version: ${returnedVersion}\nstagingPercentage: ${staging}\nfiles:\n  - url: lexorder-win-${process.arch}-${returnedVersion}.exe\n    sha512: abc\n    size: 10\n`;
     } };
     updater.doDownloadUpdate = async ({ updateInfoAndProvider: { info, provider } }) => {
       const url = provider.resolveFiles(info)[0].url.href;
       trace.push({ action: "download", url, version: info.version });
-      if (url.startsWith("https://eigenweltlabs.com") || failure === "download-error") throw new Error("Installer unavailable");
+      if (url.startsWith(fixtureFeed) || failure === "download-error") throw new Error("Installer unavailable");
       return [path.join(root, "installer.exe")];
     };
     globalThis[updaterKey] = updater;
@@ -87,8 +97,8 @@ for (const channel of ["stable", "prerelease", "alpha"]) {
       assert.deepEqual(result, { ok: true });
       const downloads = trace.filter((entry) => entry.action === "download");
       assert.equal(downloads.length, 2);
-      assert.ok(downloads[0].url.startsWith("https://eigenweltlabs.com/legalwork/update/releases/"));
-      assert.equal(downloads[1].url, `${githubFeed}/legalwork-win-${process.arch}-${version}.exe`);
+      assert.ok(downloads[0].url.startsWith(fixtureFeed + "/"));
+      assert.equal(downloads[1].url, `${githubFeed}/lexorder-win-${process.arch}-${version}.exe`);
       assert.deepEqual(downloads.map((entry) => entry.version), [version, version]);
       assert.ok(trace.every((entry) => !entry.url.includes("/latest/download/")));
       assert.equal(autoInstallOnAppQuit, true);

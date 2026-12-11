@@ -21,11 +21,25 @@ export class AssistantPush {
   private busy = false;
   private inFlight: Promise<void> = Promise.resolve();
   private stopped = false;
+  private timers = new Set<ReturnType<typeof setInterval>>();
+  private providerClosed = false;
+  private closing: Promise<void> | null = null;
   private lastTest = new Map<string, number>();
   private lastError: string | null = null;
   private constructor(private db: SqliteHandle, private provider: PushTransport | null,
     private events: () => Promise<PushEvent[]>, private ownerActive: (owner: string) => Promise<boolean>,
     private now: () => number) {}
+  private async stop() {
+    this.stopped = true;
+    for (const timer of this.timers) clearInterval(timer);
+    this.timers.clear();
+    await this.inFlight;
+    if (!this.providerClosed) { this.provider?.close(); this.providerClosed = true; }
+  }
+  close(): Promise<void> {
+    this.closing ??= (async () => { try { await this.stop(); } finally { this.db.close(); } })();
+    return this.closing;
+  }
   static async open(path: string, events: () => Promise<PushEvent[]>, ownerActive: (owner: string) => Promise<boolean>,
     options: { provider?: PushTransport | null; now?: () => number; configPath?: string } = {}) {
     await mkdir(dirname(path), { recursive: true });
@@ -142,8 +156,9 @@ export class AssistantPush {
   }
   start() {
     const timer = setInterval(() => { void this.tick(); }, 5000);
+    this.timers.add(timer);
     timer.unref();
     void this.tick();
-    return async () => { this.stopped = true; clearInterval(timer); await this.inFlight; this.provider?.close(); };
+    return () => this.stop();
   }
 }

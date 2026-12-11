@@ -48,16 +48,24 @@ test("configured recording setup remains reopenable without resetting permission
   expect(requirements.every(item => item.ready)).toBe(true);
 });
 
-const featureSteps: { feature: RecorderFeature; step: number; heading: string }[] = [
-  { feature: "meetings", step: 3, heading: "Record meetings." },
-  { feature: "dictation", step: 4, heading: "Dictate anywhere" },
+const featureSteps: { feature: RecorderFeature; heading: string }[] = [
+  { feature: "meetings", heading: "Record meetings." },
+  { feature: "dictation", heading: "Dictate anywhere" },
 ];
-for (const { feature, step, heading } of featureSteps) {
-  test(`${feature} has its own progress point in the seven-step onboarding`, () => {
+for (const { feature, heading } of featureSteps) {
+  test(`${feature} setup works independently of Lexorder's initial setup progress`, () => {
     const html = renderToStaticMarkup(<RecorderFlow feature={feature} demo loading={false}
       meetingRequirements={[]} dictationRequirements={[]} onBack={() => {}} onDone={() => {}} />);
     expect(html).toContain(heading);
-    expect(html).toContain('aria-valuemax="7"');
-    expect(html).toContain(`aria-valuenow="${step}"`);
+    expect(html).not.toContain('role="progressbar"');
   });
 }
+
+test("Recorder setup still displays progress supplied by an embedding flow", () => {
+  const html = renderToStaticMarkup(<RecorderFlow feature="meetings" demo loading={false}
+    progress={{ step: 2, total: 3 }}
+    meetingRequirements={[]} dictationRequirements={[]} onBack={() => {}} onDone={() => {}} />);
+  expect(html).toContain('role="progressbar"');
+  expect(html).toContain('aria-valuemax="3"');
+  expect(html).toContain('aria-valuenow="2"');
+});

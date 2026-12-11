@@ -265,7 +265,7 @@ test("the desktop loader uses the server vault module, config override and write
     process.env.LEGALWORK_STORAGE_STORE = path.join(directory, "shared", "file-storage.json");
     process.env.LEGALWORK_ENV_STORE = path.join(directory, "env.json");
     process.env.LEGALWORK_ENCRYPTION_KEY = "fixture-only-vault-key";
-    const manager = createRuntimeManager({ app: { isPackaged: false, getPath: (name) => path.join(directory, name) },
+    const manager = createRuntimeManager({ app: { isPackaged: false, whenReady: async () => {}, getPath: (name) => path.join(directory, name) },
       desktopRoot: path.resolve(import.meta.dirname, ".."), listLocalWorkspacePaths: async () => [], recorder: null,
       onSidecarExit: () => {}, getApprovalWindow: () => null, modelDownloadFetch: undefined });
     const loaded = await manager.credentialVault();
@@ -273,9 +273,10 @@ test("the desktop loader uses the server vault module, config override and write
     assert.equal(loaded.lock, shared.vaultLock);
     assert.equal(loaded.vault.path, shared.oauthVaultPath({ configPath: process.env.LEGALWORK_SERVER_CONFIG }));
     assert.equal(loaded.vault.path, path.join(directory, "shared", "storage-oauth.vault"));
-    assert.equal(loaded.browserPasswords.vault, loaded.vault);
-    const browserPassword = await loaded.browserPasswords.save({ label: "Browser fixture", origin: "https://example.org", username: "user", password: "synthetic-browser-password" });
-    assert.equal((await loaded.browserPasswords.get(browserPassword.id)).password, "synthetic-browser-password");
+    const passwords = await manager.browserPasswords();
+    assert.equal(passwords.vault.path, loaded.vault.path);
+    const browserPassword = await passwords.save({ label: "Browser fixture", origin: "https://example.org", username: "user", password: "synthetic-browser-password" });
+    assert.equal((await passwords.get(browserPassword.id)).password, "synthetic-browser-password");
     const grant = { accessToken: "fixture-access", refreshToken: "fixture-refresh", expiresAt: 123 };
     await loaded.vault.set("loader-test", grant);
     assert.deepEqual(await new shared.OAuthVault(loaded.vault.path).get("loader-test"), grant);

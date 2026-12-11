@@ -13,6 +13,8 @@ import { resolveWorkspaceOpencodeConnection } from "./opencode-connection.js";
 import { readJsoncFile } from "./jsonc.js";
 import { globalOpencodeConfigDir, opencodeConfigPaths } from "./workspace-files.js";
 import { validateMcpConfig, validateMcpName } from "./validators.js";
+import { firmMcpDefinition, firmMcpName } from "./firm-client-mcp.js";
+import { readEigenweltConnection } from "./eigenwelt-connection-store.js";
 import { nativeMcpDefinition } from "./native-mcp-config.js";
 import {
   GLOBAL_MCP_ID,
@@ -103,7 +105,7 @@ export function mcpDisplayItem(item: McpItem): ConnectorDisplayItem {
     && (record(value.oauth) || !Object.keys(headers).some(isCredentialHeader));
   const timeout = record(value.timeout) && typeof value.timeout.execution === "number" ? value.timeout.execution : undefined;
   return {
-    name: item.name, source: item.source, editable: item.source === "config.remote",
+    name: item.name, source: item.source, editable: item.source === "config.remote" && item.name !== firmMcpName,
     ...(item.disabledByTools ? { disabledByTools: true } : {}),
     config: { type: value.type === "local" ? "local" : "remote", enabled: value.disabled !== true,
       ...(timeout === undefined ? {} : { timeout }), ...(value.type === "remote" ? { oauth: oauth ? {} : false } : {}) },
@@ -224,7 +226,9 @@ export async function listMcp(serverConfig: ServerConfig, workspaceId: string, w
  * owns ancestor discovery and variable expansion. Offline/unapproved display
  * reads literal definitions only and never starts project automation. */
 export async function listMcpDisplay(config: ServerConfig, workspace: WorkspaceInfo): Promise<ConnectorDisplayItem[]> {
-  const stored = await listMcp(config, workspace.id, workspace.path);
+  const stored = (await listMcp(config, workspace.id, workspace.path)).filter(item => item.name !== firmMcpName);
+  const firmMcp = firmMcpDefinition(config, await readEigenweltConnection(config));
+  if (firmMcp) stored.push({ name: firmMcpName, config: firmMcp, source: "config.remote" });
   const hostManaged = await lexorderEngineConnectorNames(config, workspace.id);
   const display = (item: McpItem): ConnectorDisplayItem => {
     const result = mcpDisplayItem(item);
@@ -241,6 +245,7 @@ export async function listMcpDisplay(config: ServerConfig, workspace: WorkspaceI
   });
   if (!entries) return stored.map(display);
   const effective = new Map<string, McpItem>();
+  // Includes the firm's connection, which is stored above as a remote definition.
   const owned = new Set(stored.filter(item => item.source === "config.remote").map(item => item.name));
   let timeout: Record<string, unknown> = {};
   for (const entry of entries) if (entry.type === "document" && entry.info.mcp?.timeout) timeout = { ...timeout, ...entry.info.mcp.timeout };
@@ -252,7 +257,7 @@ export async function listMcpDisplay(config: ServerConfig, workspace: WorkspaceI
     for (const [name, server] of Object.entries(entry.info.mcp?.servers ?? {})) {
       // Native watchers may still expose the previous generated document. A
       // removed managed definition must not reappear as an authored connector.
-      if (managed && !owned.has(name)) continue;
+      if ((managed && !owned.has(name)) || name === firmMcpName) continue;
       effective.set(name, { name, config: { ...server, timeout: { ...timeout, ...server.timeout } },
         source: managed ? "config.remote" : global ? "config.global" : "config.project" });
     }
@@ -282,6 +287,7 @@ export async function addMcp(
   scope: McpScope = "global",
   edit?: ConnectorConfigEdit,
 ): Promise<{ action: "added" | "updated" }> {
+  if (name === firmMcpName) throw new ApiError(403, "firm_managed_connector", "Your firm manages this connection in Model API.");
   validateMcpName(name);
   const rows = await readMcpRows(serverConfig, workspaceId);
   const existed = hasOwn(rows.global, name) || hasOwn(rows.workspace, name);
@@ -316,6 +322,7 @@ export async function addMcp(
  * particular row, and a surviving copy in the other row would resurrect it.
  */
 export async function removeMcp(serverConfig: ServerConfig, workspaceId: string, name: string): Promise<McpScope[]> {
+  if (name === firmMcpName) throw new ApiError(403, "firm_managed_connector", "Your firm manages this connection in Model API.");
   validateMcpName(name);
   const rows = await readMcpRows(serverConfig, workspaceId);
   const removed: McpScope[] = [];
@@ -341,6 +348,7 @@ export async function setMcpEnabled(
   name: string,
   enabled: boolean,
 ): Promise<boolean> {
+  if (name === firmMcpName) throw new ApiError(403, "firm_managed_connector", "Your firm manages this connection in Model API.");
   validateMcpName(name);
   const rows = await readMcpRows(serverConfig, workspaceId);
   const rowId = hasOwn(rows.workspace, name) ? workspaceId : hasOwn(rows.global, name) ? GLOBAL_MCP_ID : null;

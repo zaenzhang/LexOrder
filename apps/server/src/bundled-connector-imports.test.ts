@@ -1,13 +1,14 @@
 import { expect, test } from "bun:test";
 import { mkdtemp, mkdir, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, normalize } from "node:path";
 import { discoverPluginImports, parsePluginImportRequest, resolvePluginImports } from "./plugin-imports.js";
 import { installPluginImport } from "./plugin-import-install.js";
-import { removeCloudPlugin } from "./cloud-plugins.js";
+import { removeCloudPlugin, resolveWorkspaceInstallPath } from "./cloud-plugins.js";
 import { GLOBAL_MCP_ID, readRuntimeOpencodeConfig } from "./runtime-opencode-config-store.js";
 import type { PluginImportProvider } from "@legalwork/types/plugin-import";
 import type { ServerConfig } from "./types.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 
 async function fixture(action: (root: string, config: ServerConfig) => Promise<void>) {
   const root = await mkdtemp(join(tmpdir(), "legalwork-bundled-connector-"));
@@ -19,6 +20,7 @@ async function fixture(action: (root: string, config: ServerConfig) => Promise<v
   process.env.XDG_CONFIG_HOME = join(root, "global");
   const config: ServerConfig = { host: "127.0.0.1", port: 0, token: "test", hostToken: "host", configPath: join(root, "server.json"), approval: { mode: "auto", timeoutMs: 0 }, corsOrigins: [], workspaces: [{ id: "test", name: "Test", path: root, preset: "starter", workspaceType: "local" }], authorizedRoots: [root], readOnly: false, startedAt: Date.now(), tokenSource: "generated", hostTokenSource: "generated", logFormat: "pretty", logRequests: false };
   try { await action(root, config); } finally {
+    await closeRuntimeProfileStorage(config);
     for (const [key, value] of previous) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
     await rm(root, { recursive: true, force: true });
   }
@@ -88,7 +90,13 @@ test("local bundled connectors retain executable support files and resolve paths
   const [plan] = await resolvePluginImports(selectedRequest("claude", source, "local"), root);
   expect(plan!.preview.components.map(component => component.type)).toEqual(["mcp"]);
   expect(plan!.resolved.memberships.map(item => item.configObject?.objectType)).toEqual(["mcp"]);
-  expect(plan!.resourceFiles.find(file => file.path.endsWith("bin/server"))?.mode).toBe(0o755);
+  const support = plan!.resourceFiles.find(file => file.path.endsWith("bin/server"));
+  const script = plan!.resourceFiles.find(file => file.path.endsWith("scripts/run.js"));
+  if (!support || !script) throw new Error("Expected complete connector support files");
+  const sourceMode = (await stat(join(source, "bin/server"))).mode & 0o777;
+  // Windows exposes the writable bit, while POSIX must retain executable permissions.
+  if (process.platform !== "win32") expect(sourceMode).toBe(0o755);
+  expect(support.mode).toBe(sourceMode);
   expect(plan!.resourceFiles.some(file => file.path.endsWith("config/mcp.json"))).toBe(false);
   expect(plan!.resourceFiles.map(file => Buffer.from(file.bytes).toString()).join("\n")).not.toContain("unselected-secret");
   await installPluginImport(config, "test", root, plan!, true);
@@ -99,10 +107,10 @@ test("local bundled connectors retain executable support files and resolve paths
   if (!Array.isArray(installed.command)) throw new Error("Expected a local command array");
   const [executable, argument] = installed.command;
   if (typeof executable !== "string" || typeof argument !== "string") throw new Error("Expected packaged executable and script paths");
-  expect(executable).toContain("/imported-plugins/");
-  expect(argument).toContain("/imported-plugins/");
+  expect(normalize(executable)).toBe(normalize(resolveWorkspaceInstallPath(root, support.path, true)));
+  expect(normalize(argument)).toBe(normalize(resolveWorkspaceInstallPath(root, script.path, true)));
   expect(executable).not.toContain(source);
-  expect((await stat(executable)).mode & 0o777).toBe(0o755);
+  expect((await stat(executable)).mode & 0o777).toBe(sourceMode);
   expect(await readFile(argument, "utf8")).toBe("console.log('server')");
 }));
 

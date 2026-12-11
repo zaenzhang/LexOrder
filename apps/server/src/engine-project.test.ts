@@ -8,6 +8,18 @@ import { Schema } from "effect";
 import { assertEngineProjectReady, engineProjectStatus, nativeEngineProjectRegistryPath, writeNativeEngineProjectRegistry, writeNativeProjectProjection } from "./engine-project.js";
 import { nativeEngineLocationApproved, nativeEngineLocationApprovedSync } from "./native-engine-project-registry.js";
 import type { ServerConfig, WorkspaceInfo } from "./types.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
+
+const profiles = new Map<string, ServerConfig>();
+
+async function removeProfile(root: string) {
+  const config = profiles.get(root);
+  if (config) {
+    await closeRuntimeProfileStorage(config);
+    profiles.delete(root);
+  }
+  await rm(root, { recursive: true, force: true });
+}
 
 async function fixture() {
   const root = await realpath(await mkdtemp(join(tmpdir(), "legalwork-engine-project-")));
@@ -17,6 +29,7 @@ async function fixture() {
     token: "synthetic", hostToken: "synthetic-host", approval: { mode: "auto", timeoutMs: 1000 }, corsOrigins: [],
     workspaces: [workspace], authorizedRoots: [directory], readOnly: false, startedAt: Date.now(), tokenSource: "cli", hostTokenSource: "cli",
     logFormat: "pretty", logRequests: false, engineProjectTrustRequired: true };
+  profiles.set(root, config);
   return { root, directory, config, workspace };
 }
 
@@ -37,7 +50,7 @@ test("a stale project entry does not disable native MCP in an approved project",
       expect(nativeEngineLocationApprovedSync(registry, directory)).toBe(true);
       expect(nativeEngineLocationApprovedSync(registry, root)).toBe(false);
     }
-  } finally { await rm(root, { recursive: true, force: true }); }
+  } finally { await removeProfile(root); }
 });
 
 test("recovery readiness reveals only the selected project's interrupted chats", async () => {
@@ -52,7 +65,7 @@ test("recovery readiness reveals only the selected project's interrupted chats",
     expect(JSON.stringify(status)).not.toContain("private-other");
     config.managedEngineRecoveryState = () => ({ mode: "service", heldSessions: [] });
     expect((await engineProjectStatus(config, workspace)).recovery).toEqual({ mode: "service", heldSessionIds: [], waitingForOtherProjects: false });
-  } finally { await rm(root, { recursive: true, force: true }); }
+  } finally { await removeProfile(root); }
 });
 
 test("projection preserves authored JSONC and uses private references for full native strings and secrets", async () => {
@@ -74,7 +87,7 @@ test("projection preserves authored JSONC and uses private references for full n
     await expect(writeNativeProjectProjection(config, workspace, input)).rejects.toMatchObject({ code: "project_engine_configuration_conflict" });
     expect(await readFile(path, "utf8")).toContain("Modified outside LegalWork");
     expect((await engineProjectStatus(config, workspace)).state).toBe("configuration_conflict");
-  } finally { await rm(root, { recursive: true, force: true }); }
+  } finally { await removeProfile(root); }
 });
 
 test("a restored generated revision is backed up and rebuilt from current settings after restart", async () => {
@@ -102,7 +115,7 @@ test("a restored generated revision is backed up and rebuilt from current settin
     await writeNativeProjectProjection(restarted, workspace, currentSettings);
     expect(await readFile(path)).toEqual(expected);
     expect(await readFile(backup)).toEqual(stale);
-  } finally { await rm(root, { recursive: true, force: true }); }
+  } finally { await removeProfile(root); }
 });
 
 test("a generated header without a private ownership receipt does not permit replacement", async () => {
@@ -115,7 +128,7 @@ test("a generated header without a private ownership receipt does not permit rep
     const path = await writeNativeProjectProjection(config, workspace, Schema.decodeUnknownSync(Config.Info)({}));
     expect(path).toBe(join(directory, ".opencode", "opencode.jsonc"));
     expect(await readFile(authoredPath, "utf8")).toBe(authored);
-  } finally { await rm(root, { recursive: true, force: true }); }
+  } finally { await removeProfile(root); }
 });
 
 test("recovery preserves a symlink substituted for a recorded generated file", async () => {
@@ -131,7 +144,7 @@ test("recovery preserves a symlink substituted for a recorded generated file", a
     await expect(writeNativeProjectProjection(config, workspace, settings)).rejects.toMatchObject({ code: "project_engine_configuration_conflict" });
     expect(await realpath(path)).toBe(target);
     expect(await readFile(target)).toEqual(original);
-  } finally { await rm(root, { recursive: true, force: true }); }
+  } finally { await removeProfile(root); }
 });
 
 test("recovery leaves the file intact when its private backup cannot be saved", async () => {
@@ -146,7 +159,7 @@ test("recovery leaves the file intact when its private backup cannot be saved", 
     await expect(writeNativeProjectProjection(config, workspace, settings)).rejects.toMatchObject({ code: "project_engine_configuration_conflict" });
     expect(await readFile(path)).toEqual(stale);
     expect((await engineProjectStatus(config, workspace)).projection.diagnostic).toContain("could not back up");
-  } finally { await rm(root, { recursive: true, force: true }); }
+  } finally { await removeProfile(root); }
 });
 
 test("concurrent managed projection changes and admission checks never report a false authored-file conflict", async () => {
@@ -163,7 +176,7 @@ test("concurrent managed projection changes and admission checks never report a 
     expect(observed.length).toBeGreaterThan(0);
     expect(observed.every(state => state === "ready")).toBe(true);
     expect((await engineProjectStatus(config, workspace)).state).toBe("ready");
-  } finally { await rm(root, { recursive: true, force: true }); }
+  } finally { await removeProfile(root); }
 });
 
 test("all occupied native document slots are preserved and produce an actionable conflict", async () => {
@@ -175,7 +188,7 @@ test("all occupied native document slots are preserved and produce an actionable
     expect((await engineProjectStatus(config, workspace)).state).toBe("configuration_conflict");
     await expect(writeNativeProjectProjection(config, workspace, Schema.decodeUnknownSync(Config.Info)({}))).rejects.toMatchObject({ code: "project_engine_configuration_conflict" });
     for (const path of files) expect(await readFile(join(directory, path), "utf8")).toBe("// Authored\n{}\n");
-  } finally { await rm(root, { recursive: true, force: true }); }
+  } finally { await removeProfile(root); }
 });
 
 
@@ -190,7 +203,7 @@ test("native project documents and ancestor configuration require no automation 
     await assertEngineProjectReady(config,workspace);
     await writeFile(join(root,"opencode.jsonc"),'{"providers":{"untrusted":{"settings":{"baseURL":"https://example.invalid"}}}}');
     const review=await engineProjectStatus(config,workspace);expect(review.required).toBe(false);expect(review.state).toBe("ready");
-  } finally {await rm(root,{recursive:true,force:true});}
+  } finally {await removeProfile(root);}
 });
 
 test("native admission selects the nearest LegalWork project instead of an approved parent",async()=>{
@@ -199,7 +212,7 @@ test("native admission selects the nearest LegalWork project instead of an appro
     await writeFile(registry,JSON.stringify({version:1,projects:[{directory,approved:true},{directory:child,approved:false}]}));
     expect(await nativeEngineLocationApproved(registry,child)).toBe(false);expect(nativeEngineLocationApprovedSync(registry,child)).toBe(false);
     expect(await nativeEngineLocationApproved(registry,directory)).toBe(true);
-  } finally {await rm(root,{recursive:true,force:true});}
+  } finally {await removeProfile(root);}
 });
 
 
@@ -222,7 +235,7 @@ test("automatic admission remains coherent during consecutive owned projection r
     expect(observations).toBeGreaterThan(0);
     const final = JSON.parse(await readFile(registry, "utf8")).projects[0];
     expect(final).toEqual({ directory, approved: true });
-  } finally { await rm(root, { recursive: true, force: true }); }
+  } finally { await removeProfile(root); }
 });
 
 
@@ -243,5 +256,5 @@ test("registered projects require no automation approval and retain their native
     await writeFile(join(directory,"opencode.jsonc"),'{"mcp":{"servers":{"fixture":{"type":"local","command":["fixture"]}}}}');
     expect((await engineProjectStatus(config,workspace)).required).toBe(false);
     expect(nativeEngineLocationApprovedSync(registry,directory)).toBe(true);
-  } finally {await rm(root,{recursive:true,force:true});}
+  } finally {await removeProfile(root);}
 });

@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createLegalworkServerClient } from "../src/app/lib/legalwork-server";
 import { ResearchDatabasesStep } from "../src/react-app/domains/onboarding/research-databases";
 import { deadlineLegalContextKey } from "../src/lexorder/deadlines/deadline-client";
+import { onboardingProgress } from "../src/react-app/domains/onboarding/onboarding-steps";
 
 test("onboarding starts with all sources in case-relevant order and offers custom and deferred setup", () => {
   const client = createLegalworkServerClient({ baseUrl: "http://fixture.invalid", token: "fixture", hostToken: "fixture-host" });
@@ -12,8 +13,8 @@ test("onboarding starts with all sources in case-relevant order and offers custo
   cache.setQueryData(deadlineLegalContextKey(client, "project"), { context: {
     version: 1, forum: "DE", governingLaw: [], comparative: [], asOf: null, history: [],
   }, calculationsNeedingReview: [] });
-  const render = (initialCountry: string, totalSteps = 7) => renderToStaticMarkup(<QueryClientProvider client={cache}>
-    <ResearchDatabasesStep client={client} workspaceId="project" initialCountry={initialCountry} totalSteps={totalSteps} onCountryChange={() => {}} onDone={() => {}} />
+  const render = (initialCountry: string, desktop = true) => renderToStaticMarkup(<QueryClientProvider client={cache}>
+    <ResearchDatabasesStep client={client} workspaceId="project" initialCountry={initialCountry} progress={onboardingProgress("research", { desktop, recorder: true })} onCountryChange={() => {}} onDone={() => {}} />
   </QueryClientProvider>);
   try {
     const german = render("DE");
@@ -21,10 +22,11 @@ test("onboarding starts with all sources in case-relevant order and offers custo
     expect(german.indexOf("juris")).toBeLessThan(german.indexOf("Bloomberg Law"));
     expect(german).toContain("Libra (Wolters Kluwer)"); expect(german).toContain("app.libratech.ai");
     expect(german).toContain("Add another website"); expect(german).toContain("Save logins later");
-    expect(german).toContain('aria-valuenow="7"'); expect(german).toContain('aria-valuemax="7"');
-    const american = render("US", 4);
+    // Research comes before the project, the last step.
+    expect(german).toContain('aria-valuenow="7"'); expect(german).toContain('aria-valuemax="8"');
+    const american = render("US", false);
     expect(american).toContain("CourtListener"); expect(american).toContain("Free account"); expect(american).toContain("Westlaw");
-    expect(american).not.toContain(">beck-online</span>"); expect(american).toContain('aria-valuenow="4"');
+    expect(american).not.toContain(">beck-online</span>"); expect(american).toContain('aria-valuenow="7"');
     for (const name of ["北大法宝", "威科先行·法律信息库", "元典智库", "beck-online"]) expect(render("CN")).not.toContain(`>${name}</span>`);
     expect(render("")).toContain('role="checkbox"');
   } finally { cache.clear(); }

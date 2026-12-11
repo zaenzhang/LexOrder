@@ -14,7 +14,7 @@ test("unchanged legacy development research selects current persistence guidance
   const root = await mkdtemp(join(tmpdir(), "legalwork-legacy-research-"));
   const project = join(root, "project"), library = join(root, "library"), relative = ".opencode/skills/legal-research/SKILL.md";
   try {
-    const original = await readFile(new URL("./wiki/fixtures/legal-research-skill-alpha167.md", import.meta.url), "utf8");
+    const original = (await readFile(new URL("./wiki/fixtures/legal-research-skill-alpha167.md", import.meta.url), "utf8")).replaceAll("\r\n", "\n");
     const current = CORE_OPENCODE_FILES.find(file => file.path === relative)!;
     for (const base of [project, library]) await mkdir(dirname(join(base, relative)), { recursive: true });
     await writeFile(join(project, relative), original);
@@ -110,3 +110,8 @@ test("an explicit bundled-skill edit creates a complete custom override without 
   expect(await readFile(join(shared, "SKILL.md"), "utf8")).toBe(original);
   expect((await listSkills(project, false, undefined, library)).find(item => item.name === "docx-edit")?.path).toBe(path);
 }));
+
+test("the generated core-file digests match the bundled contents", async () => {
+  const { currentCoreManifest } = await import("./core-bundle.js");
+  expect(currentCoreManifest()).toEqual(coreManifest(CORE_OPENCODE_FILES));
+});
