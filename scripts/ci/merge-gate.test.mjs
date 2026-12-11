@@ -37,6 +37,18 @@ test('bundled help, ordinary SDK consumers and typed UI are portable; engine pol
   assert.deepEqual(mergePlan(['apps/new-component/src/foo.ts']), mergePlan(null));
 });
 
+test('the app kit has its own job; the app and the server run where they reach the changed kit file', () => {
+  assert.deepEqual(portableAreas(['packages/app-kit/src/sdk/wire.test.ts']), ['app-kit']);
+  assert.deepEqual(portableAreas(['packages/app-kit/src/components/table.tsx']), ['app', 'app-kit', 'server']);
+  const reaches = (area, file) => area === 'app' || file.endsWith('/catalog.ts');
+  assert.deepEqual(portableJobs(['packages/app-kit/src/components/table.tsx'], reaches), ['app', 'app-kit']);
+  assert.deepEqual(portableJobs(['packages/app-kit/src/catalog.ts'], reaches), ['app', 'app-kit', 'server']);
+  assert.deepEqual(portableAreas(['packages/types/src/connectors.ts'], () => false), ['app', 'desktop', 'server']);
+  assert.deepEqual(portableAreas(['packages/types/src/apps.ts'], area => area === 'app-kit'), ['app', 'app-kit', 'desktop', 'server']);
+  assert.ok(portableAreas(['pnpm-lock.yaml']).includes('app-kit'));
+  assert.deepEqual(mergePlan(['packages/app-kit/src/index.ts'], { engineDepsChanged: false }), { fullEngine: false, runtimeSuite: false, focused: [], targets: [] });
+});
+
 test('queue range includes each PR, tracks deleted paths and reads changed dependency versions', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'merge-group-'));
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
@@ -102,7 +114,7 @@ test('queue payload preserves protection and fails closed on unexpected branch c
 test('affected test selection follows a dependency and preserves the owning suite for a deleted file', async () => {
   const { affectedTests } = await import('./affected-tests.mjs');
   const selected = affectedTests('server', ['apps/server/src/project-templates.ts']);
-  assert.ok(selected.some(file => file.endsWith('/project-templates.e2e.test.ts')));
+  assert.ok(selected.some(file => path.basename(file) === 'project-templates.e2e.test.ts'));
   assert.ok(selected.every(file => file.startsWith(path.resolve('apps/server/'))));
   assert.equal(affectedTests('server', ['apps/server/src/deleted-source.ts']), null);
 });

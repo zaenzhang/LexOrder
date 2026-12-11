@@ -30,6 +30,7 @@ import {
   writeRuntimeOpencodeConfig,
 } from "./runtime-opencode-config-store.js";
 import type { ServerConfig } from "./types.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 
 const roots: string[] = [];
 const cleanups: Array<() => Promise<unknown>> = [];
@@ -68,6 +69,7 @@ async function setup() {
     logFormat: "pretty",
     logRequests: false,
   };
+  cleanups.push(() => closeRuntimeProfileStorage(config));
   return { root, config };
 }
 
@@ -99,6 +101,23 @@ test("configuration bursts share the next publication and include edits made dur
     expect(builds).toBe(2);
     expect((await readSettings(config)).configuration.permissions).toContainEqual({ action: "shell", resource: "latest", effect: "ask" });
   } finally { release(); settings.mockRestore(); }
+});
+
+test("a startup publication with SystemOne deferred does not wait for the platform and keeps the corpus tool denied until republished", async () => {
+  const { config } = await setup();
+  const ready: Awaited<ReturnType<typeof systemOne.readSystemOneSettings>> = { providers: [{ id: "eigenwelt", name: "Eigenwelt", endpoint: "https://example.test", enabled: true, managed: true, status: "ready",
+    models: [{ id: "EigenJev", name: "SystemOne", region: "EU", questionTypes: ["noul", "choice"], source: "configured" }] }],
+    selection: { providerId: "eigenwelt", model: "EigenJev" } };
+  let reads = 0;
+  const settings = spyOn(systemOne, "readSystemOneSettings").mockImplementation(async () => { reads++; return ready; });
+  try {
+    await writeLegalworkRuntimeConfigFile(config, "ws_1", undefined, { deferSystemOne: true });
+    expect(reads).toBe(0);
+    expect(permissionAction((await readSettings(config)).configuration.permissions ?? [], "legalwork_jev_corpus_question", "*")).toBe("deny");
+    await writeLegalworkRuntimeConfigFile(config, "ws_1");
+    expect(reads).toBeGreaterThan(0);
+    expect(permissionAction((await readSettings(config)).configuration.permissions ?? [], "legalwork_jev_corpus_question", "*")).toBe("allow");
+  } finally { settings.mockRestore(); }
 });
 
 async function readSettings(config: ServerConfig, workspaceID = "ws_1") {
@@ -173,16 +192,24 @@ async function bundledSources(plugins: NativeConfig["plugins"]) {
   return Promise.all(pluginTargets(plugins).filter(isAbsolute).map(async target => ({ target, source: await readFile(join(target, "index.js"), "utf8") })));
 }
 
+/** The engine plugins that can run `name`: its own bundle and the combined bundles that include it (combined-plugins.ts). */
+async function engineBundlesOf(name: string) {
+  const bundles = [name];
+  for (const combined of ["legalwork-plugins-common", "legalwork-plugins-sandbox", "legalwork-plugins-mandatory", "legalwork-plugins-mandatory-tail"]) {
+    const entry = await readFile(join(import.meta.dir, "opencode-plugins", `${combined}.ts`), "utf8");
+    if (entry.includes(`"./${name}.js"`)) bundles.push(combined);
+  }
+  return bundles;
+}
+
 async function expectBundle(sources: Awaited<ReturnType<typeof bundledSources>>, name: string) {
-  const original = await readFile(legalworkPluginPath(name), "utf8");
-  expect(sources.some(plugin => plugin.source === original)).toBe(true);
+  const originals = await Promise.all((await engineBundlesOf(name)).map(bundle => readFile(legalworkPluginPath(bundle), "utf8")));
+  expect(sources.some(plugin => originals.includes(plugin.source))).toBe(true);
 }
 
 function watch(config: ServerConfig) {
   const stop = keepLegalworkRuntimeConfigFileFresh(config, "ws_1");
-  // Drain the writer after unsubscribing, so fixture cleanup cannot race an
-  // already queued fire-and-forget refresh. Assertions still observe refreshes.
-  cleanups.push(async () => { stop(); await writeLegalworkRuntimeConfigFile(config, "ws_1"); });
+  cleanups.push(stop);
 }
 
 async function waitForSettings(config: ServerConfig, predicate: (settings: ManagedEngineSettings) => boolean, workspaceID = "ws_1") {
@@ -197,6 +224,7 @@ async function waitForSettings(config: ServerConfig, predicate: (settings: Manag
 test("shared settings notifications refresh each owner's private engine files and stop cleanly", async () => {
   const { config } = await setup();
   const other = { ...config, managedEngineStorageDirectory: join(config.workspaces[0]!.path, "..", "other-engine"), agentSandboxEnabled: false };
+  cleanups.push(() => closeRuntimeProfileStorage(other));
   config.agentSandboxEnabled = true;
   await Promise.all([writeLegalworkRuntimeConfigFile(config, "ws_1"), writeLegalworkRuntimeConfigFile(other, "ws_1")]);
   const stop = keepLegalworkRuntimeConfigFileFresh(config, "ws_1");
@@ -400,7 +428,9 @@ describe("legalwork runtime config files", () => {
     process.env.LEGALWORK_RUNTIME_DB = join(state, "runtime.sqlite");
     await writeLegalworkRuntimeConfigFile(config, "ws_1");
     const mandatory = await readConfigurationFile(mandatoryRuntimeConfigFilePath(config));
-    const paths = mandatory.plugins?.flatMap(plugin => typeof plugin !== "string" && typeof plugin.options?.azureCatalogPath === "string" ? [plugin.options.azureCatalogPath] : []);
+    // Plugin options are nested per plugin inside the combined engine plugins.
+    const paths = mandatory.plugins?.flatMap(plugin => typeof plugin === "string" ? [] : [plugin.options, ...(Array.isArray(plugin.options?.plugins) ? plugin.options.plugins.map((inner: { options?: Record<string, unknown> }) => inner.options) : [])])
+      .flatMap(options => typeof options?.azureCatalogPath === "string" ? [options.azureCatalogPath] : []);
     expect(paths).toEqual([join(dirname(config.configPath), "model-catalog-engine.json")]);
   });
 

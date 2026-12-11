@@ -1,9 +1,9 @@
 import { backOfficeAccess } from "./access.js";
 import {
   writeEigenweltConnection,
-  closeEigenweltConnectionForTests,
+  closeEigenweltConnection,
 } from "../eigenwelt-connection-store.js";
-import { resetOrgPolicyRuntimeForTests } from "../org-policy.js";
+import { closeOrgPolicyRuntime } from "../org-policy.js";
 import { afterEach, expect, test, spyOn } from "bun:test";
 import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { backOfficeTestConfig } from "./config.test-support.js";
 import { openSqlite } from "../runtime-db.js";
 import { startServer } from "../server.js";
-import { backOfficeStore, closeBackOfficeStoreForTests, BackOfficeStore } from "./store.js";
+import { backOfficeStore, closeBackOfficeStore, BackOfficeStore } from "./store.js";
 import { attachFile, attachedFile, historicalFile, encryptedFilePath, cacheFile, cachedFile, migrateLegacyFiles } from "./files.js";
 import { localBackOfficeHistoryPage } from "./history.js";
 import {
@@ -424,8 +424,8 @@ test("a signed-in account on an older platform keeps file attachments local with
     network.mockRestore();
     if (previousURL === undefined) delete process.env.EIGENWELT_PLATFORM_URL;
     else process.env.EIGENWELT_PLATFORM_URL = previousURL;
-    await closeEigenweltConnectionForTests(config);
-    await resetOrgPolicyRuntimeForTests(config);
+    await closeEigenweltConnection(config);
+    await closeOrgPolicyRuntime(config);
   }
 });
 
@@ -452,6 +452,6 @@ test("a project attachment uses the document folder and rejects links outside it
     expect((await attach("outside.pdf")).status).toBe(403);
   } finally {
     await server.stop();
-    await closeBackOfficeStoreForTests(config);
+    await closeBackOfficeStore(config);
   }
 });

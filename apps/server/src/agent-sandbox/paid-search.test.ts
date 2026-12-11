@@ -7,13 +7,13 @@ import { searchProvider } from "./search-provider.js";
 import { writeEigenweltConnection } from "../eigenwelt-connection-store.js";
 import { parseEigenweltEntitlements } from "../eigenwelt-auth.js";
 import { writeCachedEigenweltPaidManifest } from "../eigenwelt-paid-manifest.js";
-import { closeRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
+import { closeRuntimeProfileStorage } from "../runtime-storage-lifecycle.js";
 import type { ServerConfig } from "../types.js";
 
 const fixtures: Array<{ config: ServerConfig; root: string }> = [];
 afterEach(async () => {
   for (const { config, root } of fixtures.splice(0)) {
-    await closeRuntimeOpencodeConfig(config);
+    await closeRuntimeProfileStorage(config);
     await rm(root, { recursive: true, force: true });
   }
 });

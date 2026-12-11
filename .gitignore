@@ -1,5 +1,6 @@
 node_modules/
 apps/desktop/dist-electron/
+apps/desktop/.test-artifacts/
 packages/*/node_modules/
 apps/*/node_modules/
 .next/
@@ -84,6 +85,7 @@ apps/desktop/resources/opencode-sdk/
 
 # Bundled skills and help are generated from their sources at build time.
 apps/server/src/core-skills.ts
+apps/server/src/core-skills-index.ts
 docs/user-guide/i18n.json
 apps/server/src/help-i18n.generated.ts
 

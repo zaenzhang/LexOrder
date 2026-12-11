@@ -41,8 +41,12 @@ function pluginSlug(name: string) {
 
 export function createdPluginId(name: string) { return `local:${pluginSlug(name)}:global`; }
 
+function rebaseText(value: string, source: string, destination: string): string {
+  return value.split(source).join(destination).split(source.replaceAll("\\", "/")).join(destination);
+}
+
 function rebasePaths(value: unknown, source: string, destination: string): unknown {
-  if (typeof value === "string") return value.split(source).join(destination);
+  if (typeof value === "string") return rebaseText(value, source, destination);
   if (Array.isArray(value)) return value.map(item => rebasePaths(item, source, destination));
   if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, rebasePaths(item, source, destination)]));
   return value;
@@ -94,7 +98,7 @@ export async function planPluginCreation(config: ServerConfig, workspaceRoot: st
     const directory = resolve(dirname(skill.path));
     if (await realpath(directory) !== resolve(await realpath(globalSkillsDir()), relative(globalSkillsDir(), directory))) throw new ApiError(400, "plugin_skill_link", `Skill ${name} uses a linked folder. Copy its files into your skills library first.`);
     const owner = await copyOwnerSource(resolve(skill.path));
-    for (const file of (await readPluginFolder(directory)).values()) addFile({ ...file, bytes: owner && file.path === "SKILL.md" ? Buffer.from(new TextDecoder().decode(file.bytes).split(owner.source).join(owner.destination)) : file.bytes, path: `skills/${name}/${file.path}` });
+    for (const file of (await readPluginFolder(directory)).values()) addFile({ ...file, bytes: owner && file.path === "SKILL.md" ? Buffer.from(rebaseText(new TextDecoder().decode(file.bytes), owner.source, owner.destination)) : file.bytes, path: `skills/${name}/${file.path}` });
   }
   const connectorEntries: Array<[string, unknown]> = [];
   for (const name of input.connectors) {

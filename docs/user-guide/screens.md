@@ -6,8 +6,8 @@ Use this map when you know what you want to do but not where to start. The assis
 
 | Screen | What it is for | Guide |
 | --- | --- | --- |
-| Welcome | Start model, usual practice region and WPS/Word setup; prepare or reopen the writable synthetic matter | [Getting started](getting-started.md) |
-| Connect a model → Usual practice region → Choose WPS or Word | Optional provider setup, explicit personal region saving and device editor choice; followed by the normal tool permissions | [First setup](getting-started.md#set-up-the-app) |
+| Welcome | Start setup with the writable synthetic practice matter, reopen it, or create your own matter with its folder | [Getting started](getting-started.md) |
+| Connect a model → Usual practice region → Tool permissions → Which apps do you want to use? → Choose WPS or Word → Save logins for the in-app browser | Optional provider setup, explicit personal region saving, the normal tool permissions, the choice of what is in the sidebar, device editor choice and research-website logins | [First setup](getting-started.md#set-up-the-app) |
 | Save logins for the in-app browser | Save your own logins for legal research websites so you and your agent can use them | [Research databases](integrations.md#research-databases) |
 | Help above Settings | Open a blank chat, reopen the practice matter, review initial setup or reach the support person on duty when signed in | [Practice and setup](getting-started.md#reopen-the-practice-matter-or-setup), [Support](troubleshooting.md#get-support-in-chat) |
 | Statute library update card at the bottom of the sidebar | See which installed law data packs changed in a new release and open Settings > Statute library to update them | [Update to a new release](law-data-and-team-platform.md#update-to-a-new-release) |
@@ -44,6 +44,7 @@ Use this map when you know what you want to do but not where to start. The assis
 | Project Files | Local files and linked storage, with import and document panels | [Files](files-documents.md), [Storage](connected-storage.md) |
 | Project > Fees and invoices | Inspect agreement versions, record termination or receivable credits and reversals, export bills after credits, review tax/cash records, and return to the original ledger filters | [Matter billing](lexorder-mainland.md) |
 | Project Files > Import materials | Preserve chat records, screenshots, email and permitted connected-app messages in this matter | [Files](files-documents.md) |
+| Files | Browse network drives, sync folders, connected storage and, when connected to a team platform, LegalStorage; share LegalStorage folders, see a file's versions and restore from Trash | [Files page](files-documents.md#the-files-page), [LegalStorage](files-documents.md#legalstorage) |
 | Project Chats | Conversations belonging to one project | [Chats](workspaces-chats.md) |
 | Tasks / Inbox and Project Tasks | Work with an owner, status, due date and attachments | [Tasks](tasks-intake.md) |
 | Calendar and Project Calendar | See tasks, deadlines and connected events; use the **待核对** list above the calendar to add or ignore dates found in court SMS, calculations and the timeline, across all matters; scroll through weeks and read event details | [Calendar](calendar.md) |
@@ -51,6 +52,8 @@ Use this map when you know what you want to do but not where to start. The assis
 | Workflows | Maintain workflows, review prompt sets and skills | [Workflows](skills-workflows.md) |
 | Project > Case tools > Start a tabular review; Project Tabular Review | Open the same saved-review workspace, ask questions across documents and inspect cited answers; source documents open beside the table | [Tabular Review](reviews.md) |
 | Project Dashboards and dashboard files | Save previews, copy to projects or wikis, rename, export and reopen dashboards | [Dashboards](dashboards.md) |
+| App library (grid icon at the end of the navigation rail): Firm App Store, Installed, Lexorder | Browse the apps your firm publishes, the apps installed on this computer and Lexorder's own apps; open them, add them to the sidebar, publish, republish or remove them | [Apps](apps.md) |
+| An app as a page or as a project tab (workspace tab bar > + > Your apps); a preview with Save to App library | Work in an app the assistant built for you, with your Back Office records | [Apps](apps.md) |
 | Wiki, Settings > Agent access, source file tabs | Maintain reusable knowledge; control agent approval; open source documents in separate viewer tabs | [Wiki](wiki.md) |
 | Wiki: Research notes home, jurisdiction list, new note form, Save to research notes, templates and methods | Keep findings by jurisdiction and area; switch jurisdiction; save an answer or a decision as a note; review drafts or allow background filing | [Research notes](wiki.md#research-notes) |
 | Recorder / Recordings | Capture audio, import recordings and inspect transcripts | [Audio](audio.md) |

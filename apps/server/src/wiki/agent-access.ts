@@ -12,16 +12,17 @@ type SessionOrigin = { sessionId: string; workspaceId?: string; directory: strin
 export const SessionAuthoritySchema = z.object({ scope: z.enum(["owner", "collaborator", "viewer"]), scheduledProjects: z.union([z.literal("all"), z.array(z.string())]).optional(), sourceSessionId: z.string().optional() });
 export type SessionAuthority = z.infer<typeof SessionAuthoritySchema>;
 type SessionLookup = (workspace: WorkspaceInfo, sessionId: string, directory: string, signal: AbortSignal) => Promise<unknown>;
+type SessionObserver = (sessionId: string, origin: SessionOrigin | null) => void;
 type ReviewWorkerAccess = { workspace: WorkspaceInfo; directory: string; claimId: string; scope: "owner" | "collaborator" };
 type RuntimeAccess = { token: string; sessions: Map<string, SessionOrigin>; parents: Map<string, string>; revoked: Set<string>;
-  reviewWorkers: Map<string, ReviewWorkerAccess>; reservedWorkers: Set<string>; changed?: (sessionId: string, origin: SessionOrigin | null) => void; lookup?: SessionLookup };
+  reviewWorkers: Map<string, ReviewWorkerAccess>; reservedWorkers: Set<string>; changed: Set<SessionObserver>; lookup?: SessionLookup };
 const runtimes = new WeakMap<ServerConfig, RuntimeAccess>();
 const sessionSchema = z.object({ id: z.string().min(1).max(200), directory: z.string().min(1), parentID: z.string().min(1).max(200).optional() });
 
 function runtime(config: ServerConfig): RuntimeAccess {
   let access = runtimes.get(config);
   if (!access) {
-    access = { token: randomBytes(32).toString("hex"), sessions: new Map(), parents: new Map(), revoked: new Set(), reviewWorkers: new Map(), reservedWorkers: new Set() };
+    access = { token: randomBytes(32).toString("hex"), sessions: new Map(), parents: new Map(), revoked: new Set(), reviewWorkers: new Map(), reservedWorkers: new Set(), changed: new Set() };
     runtimes.set(config, access);
   }
   return access;
@@ -45,8 +46,10 @@ export function configureWikiAgentSessionLookup(config: ServerConfig, lookup: Se
 }
 
 /** Durable internal dispatches observe later human scope changes and revocations. */
-export function observeWikiAgentSessions(config: ServerConfig, changed: NonNullable<RuntimeAccess["changed"]>): void {
-  runtime(config).changed = changed;
+export function observeWikiAgentSessions(config: ServerConfig, changed: SessionObserver): () => void {
+  const access = runtime(config);
+  access.changed.add(changed);
+  return () => { access.changed.delete(changed); };
 }
 
 export function currentWikiAgentSession(config: ServerConfig, sessionId: string): SessionOrigin | undefined {
@@ -63,6 +66,26 @@ export function relocateWikiAgentSession(config: ServerConfig, sessionId: string
 /** Only the managed engine receives this ephemeral, narrow credential. */
 export async function ensureWikiAgentToken(config: ServerConfig): Promise<string> {
   return runtime(config).token;
+}
+
+/**
+ * The engine's own plug-ins read a project's agent and command definitions while the engine opens the
+ * project, before any chat exists, so no session can vouch for the request. A project the shared token
+ * cannot see (Timekeeping, a wiki that is not shared) needs them all the same: without them the engine
+ * runs it with its stock agents and without LegalWork's file rules. The runtime secret says that this
+ * server's engine is asking. It opens these two read-only routes and nothing else; they return what the
+ * engine itself holds for the folder plus the bundled library, and they check the folder against the
+ * project and a Timekeeping project against the signed-in account themselves.
+ */
+export function engineLocationRequest(config: ServerConfig, request: Request): boolean {
+  const token = request.headers.get("x-legalwork-engine-token");
+  if (token === null) return false;
+  const candidate = Buffer.from(token), expected = Buffer.from(runtimes.get(config)?.token ?? "");
+  if (!expected.length || candidate.length !== expected.length || !timingSafeEqual(candidate, expected))
+    throw new ApiError(403, "engine_location_unauthorized", "The engine connection is not authorized.");
+  if (request.method !== "GET" || !/^\/workspace\/[^/]+\/(?:agents|commands)\/definitions$/.test(new URL(request.url).pathname))
+    throw new ApiError(403, "engine_location_endpoint_denied", "This engine credential only reads a project's agent and command definitions.");
+  return true;
 }
 
 /** One server-created inference attempt, with no general workspace or inherited authority. */
@@ -107,7 +130,7 @@ export async function grantWikiAgentSession(config: ServerConfig, input: {
     revokeProjectTree(config, input.sessionId);
     access.sessions.delete(input.sessionId);
     access.revoked.add(input.sessionId);
-    access.changed?.(input.sessionId, null);
+    for (const changed of access.changed) changed(input.sessionId, null);
     return;
   }
   const access = runtime(config);
@@ -122,7 +145,7 @@ export async function grantWikiAgentSession(config: ServerConfig, input: {
   access.sessions.set(input.sessionId, { sessionId: input.sessionId, workspaceId: input.workspaceId ?? previous?.workspaceId, directory, scope: input.scope, scheduledProjects: input.scheduledProjects,
     generation: unchanged ? previous.generation : randomBytes(16).toString("hex") });
   access.revoked.delete(input.sessionId);
-  access.changed?.(input.sessionId, access.sessions.get(input.sessionId)!);
+  for (const changed of access.changed) changed(input.sessionId, access.sessions.get(input.sessionId)!);
 }
 
 /** Human UI reads may reopen an existing chat before its next prompt registers it. */
@@ -150,7 +173,7 @@ export function revokeWikiAgentSession(config: ServerConfig, sessionId: string):
   const access = runtime(config);
   access.sessions.delete(sessionId);
   access.revoked.add(sessionId);
-  access.changed?.(sessionId, null);
+  for (const changed of access.changed) changed(sessionId, null);
   revokeProjectTree(config, sessionId);
   forgetWikiProjectAccess(config, sessionId);
 }

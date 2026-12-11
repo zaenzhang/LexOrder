@@ -488,3 +488,32 @@ Windows 开发桌面、应用内文稿查看器和实际使用 API 的助手属�
 构建初次因新增测试缺少两项 ServerConfig 字段中断，补齐后完整构建通过。中断时的未完成 dist 导致一次 Node 导入失败，重新构建后导入和原生业务检查均通过。以上仅作为这次验证的经过，最终状态见上文。
 
 本轮验收覆盖合成案件的 API、原生 Node、实际 DOCX 文件及组件／宿主适配器。完整新安装包、原生 WPS 运行、Rust 进程执行和真实外部检索未在本轮签收。当前外国地区的真实资源覆盖沿用目录声明，未补造外区法规或当地语言尽调模板。Provider 与三个入口的方案依据见[架构审查](../research/workflow-task-tools-review-handoff-20261208.md#10-法域-provider-的架构定位)。
+
+## 2026-12-11 · 旧测试时间线条目定位
+
+**状态：已查记录，跳过历史数据变更。** 核对了既有验收与交接文档、`.planning/`、`.lw-patches/`、相关 Git 提交，以及 `Lexorder-demo-cases` 下的两个合成样例目录（含隐藏文件）。已找到日期解析与助手 Markdown 产物排除的修复记录，但未找到能把所述旧错误条目绑定到具体项目、时间线记录及材料的证据；样例目录没有对应的待修时间线快照。本轮不修改其他项目的数据。
+
+`extractChronology` 会将新候选合并进现有事件，重新读取材料不会自动移除旧错误，也不应覆盖已有律师决定。后续若取得确切项目及条目，应先核对原材料，在条目备注中记录原因并排除错误候选，再按需要重读。现有日期解析回归和助手产物分流继续验证；没有将“历史条目已经修复”计为通过。
+
+## 2026-12-11 · 上游集成、同步与发行收尾
+
+本轮主代理整合，law_release 负责运行时关闭与法规发布，platform_sync 负责新版同步、共享 profile 独立回归及封包检查，tail_audit 负责 Windows 边界与插件独立性。应用运行代码固定在 `ff22351f5d70be42eeffe1c0cdcc3b88c5bd0fe9`；之后改动为测试、发行检查/组装脚本和文档。最终合入与检查结果见 [PR #22](https://github.com/zaenzhang/LexOrder/pull/22)。没有上传界面截图、录像或 QA 诊断文件。
+
+| 收尾事项 | 实际结果与边界 |
+| --- | --- |
+| 邮件两端 | 桌面 [#21](https://github.com/zaenzhang/LexOrder/pull/21) 与平台 [#7](https://github.com/zaenzhang/lexorder-platform/pull/7) 已合并；本轮核对现状，没有重复实施。 |
+| 新版项目同步 | 平台 [#8](https://github.com/zaenzhang/lexorder-platform/pull/8) 已合并至 `5a29433979306571d01fbc2960e2fee13ab4389d`。平台冒烟 62/0、邮件 35/0；实际 Node 22.23.4、data-service-core 0.3.0、两个隔离服务和真实 Postgres/S3 fixture 的 layout 2 验收 **31/0**。覆盖中文路径、12MB 文件、冲突/删除、双向项目条目、独立 Legal storage 授权、邮件正文/EML/附件/存入项目及字节一致。发生在同一 Windows 主机；没有重新签收两台物理电脑的桌面 UI。 |
+| 法规数据 | [v2026.12.12](https://github.com/zaenzhang/lexorder-law-data/releases/tag/v2026.12.12) 已发布，38 个资产；应用锁定和正式下载/校验通过。12 项测试、75 项标题检查、35 个包重建及目录摘要通过；既有质量报告中的区间冲突继续保留。 |
+| 助手 Word 产物 | 文件与二进制保存链携带 assistant 来源，助手生成的 DOCX 副本不再作为用户新材料自动入时间线；相同字节的用户材料仍走读取链。客户端 11 项与真实 HTTP 两种传输回归通过，手册已同步。旧错误条目的定位跳过见上一节。 |
+| 共享 profile 关闭 | 最后实例才关闭共享 owner；各实例独立排空 worker、计时器和权限观察者。Bun 生命周期 21 项通过，含同/不同 config、两个关闭方向、真实自动任务/项目同步、日历提醒及最终删除。Node 22.23.4、24.14.1 的同进程关闭/重开回归各通过；正式 server build/typecheck 通过。没有用全局 SQLite spy、GC 或删除重试掩盖 owner 泄漏。 |
+| 插件复制 | Windows 原生路径与正斜杠资源链接统一重写；删除原插件后复制的 skill、connector 与资源仍独立可读。插件整文件 **30/0**，类型检查通过。 |
+| dev 快速验收 | 按用户要求用脚本和 Playwright，不使用 Computer Use。合成配置连接实际隔离服务与引擎，1440×1000：英文首页、设置、实际切换中文、跨导航保留语言、办案工具、事实时间线完整空状态、文件入口通过；页面有实际内容，无 Vite 错误覆盖、运行时错误或 HTTP 失败状态。切换页面取消的活动记录和流请求单独记录。中文设置和工具界面已本地视检。 |
+| Windows 发行包 | `0.1.0-trial.10` NSIS，585451132 字节，SHA256 `4bd5cf9e1a3e68e273e2c5d9aef237a5f6ec9a116c78509e7b1b668c2c27d526`。三端类型检查、12 个运行模块、8 个路由标记、42 工具、12 样例、零混入测试文件与全部生产依赖检查通过。组装恢复只证明 assembly 阶段保留文件摘要不变，原 build 前摘要未持久化；记录明确 `buildBeforeVerified:false`。 |
+| 实包启动 | 原样复制 2307 文件/1511023780 字节，EXE/ASAR/引擎摘要全部相同；在独立短目录执行真实 packaged-startup，退出 0。Electron 渲染器控制、服务端和实际 `2.1.4-legalwork.http-policy.7` 引擎通过，自动更新关闭，项目元数据无引擎凭据。原工作树下引擎路径 262 字符，普通 Win32 spawn 报 ENOENT；扩展路径和 158 字符短路径成功，产品长路径限制仍保留。 |
+| Lean roadmap | 已在 [阶段计划 §9.7](../plan/PHASE-PLAN-v3.md#97-lean-中国法形式化持续参与) 登记正在参与的四个 PR、法源/语义/证明/反例验收及应用评估边界；旧总路线图同步。本轮重新核对四项均 Open，未重跑 Lean 分支，应用集成尚未实施。 |
+| DCO | 19 条提交都有 Signed-off-by，但 author 与签署姓名或邮箱不匹配：17 条来自原始上游，2 条来自 fork。保留原 SHA 和签署，未代签、改写作者或放宽 workflow；维护者的具体处理决定在 PR #22 记录。 |
+| 本机与旧包 | 原开发 checkout 已快进到邮件合并后的 main，未跟踪预览保留；原冲突 fixture 已另存并核对摘要。旧 trial.2–7 的 201 份小型交付/源码核验文件已备份，但删除旧包命令被自动审批以 `blocked by policy` 拒绝，旧目录仍在；没有宣称释放空间或重试绕过。 |
+
+**验证范围**：前端完整回归曾为 3066 pass / 2 skip，桌面完整回归 669 pass / 10 skip；后续共享关闭 API 更名遗漏的 App/Server fixture 已分别聚焦复验 1 pass（34/17 断言），最终提交 CI 单独跟踪。启动懒依赖/内容适用性/时间线工具集中 17/0；项目 quiet/manual/Windows 路径聚焦 6/0；sandbox/policy 纯 fixture 收尾 92 pass / 5 skip；封包导入语法 9/0、发行组装 11/0。以上复用输入未变的结果，不将局部通过推作全量通过。
+
+额外 Windows 全量采集了 4754 pass / 196 skip / 266 fail、3 errors（5216 项，含串行组；运行期间仍在收敛纯 fixture，属于诊断截面）。已定位和定向修复部分清理/JSONC/假平台请求问题；仍有假引擎脚本启动、POSIX 路径/文件名、0600/ACL、预览时限及批量时序未收敛，没有签收 Windows 全量单测。Linux CI、实包启动与这些 Windows 条件分别记录。原生 Word/WPS、真实模型/外部服务、覆盖安装/升级仍未执行；SignPath 尚无完成配置的证据，Windows 本次仍未签名。

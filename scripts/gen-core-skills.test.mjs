@@ -25,11 +25,14 @@ test("checks regenerate the ignored bundle and verify the tracked screen invento
   try {
     for (const path of [
       "scripts/gen-core-skills.mjs", "scripts/help-docs.mjs",
+      "scripts/gen-jurisdiction-codes.mjs",
       "apps/server/resources/core-opencode",
-      "docs/user-guide", "apps/app/package.json", "apps/app/src/i18n",
+      "apps/server/resources/lexorder/jurisdictions/index.json",
+      "docs/user-guide", "docs/user-guide-zh", "apps/app/package.json", "apps/app/src/i18n",
       "apps/app/src/react-app/shell/app-root.tsx",
       "apps/app/src/react-app/domains/settings/shell/settings-page.tsx",
       "packages/types/src/project-template-strings.ts",
+      "packages/types/src/lexorder-jurisdictions.generated.ts",
     ]) {
       const destination = join(root, path);
       mkdirSync(dirname(destination), { recursive: true });
@@ -52,6 +55,9 @@ test("checks regenerate the ignored bundle and verify the tracked screen invento
     const baseline = run("--check");
     assert.equal(baseline.status, 0, baseline.stderr);
     const translations = readFileSync(i18n, "utf8");
+    const helpLocales = JSON.parse(translations).locales;
+    assert.equal(helpLocales.en.entries["project_folders.access_unchecked"], "Lexorder can't see who can open this folder. Make sure everyone you share the project with has access to it.");
+    assert.equal(helpLocales.de.entries["server_stopped.body"], "Der lokale Dienst von Lexorder wurde beendet und konnte nicht neu gestartet werden. Starten Sie Lexorder neu, um weiterzuarbeiten.");
     const baselineBundle = readFileSync(bundle);
 
     setLineEndings(root, "\r\n");

@@ -1,0 +1,61 @@
+name: LexOrder integration checks
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lexorder-integration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  app-and-desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LEGALWORK_TEST_OPENCODE_BIN: ''
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.1
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.4.0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: ./.github/actions/install-dependencies
+        with:
+          filter: |
+            @legalwork/app...
+            legalwork-server...
+            @legalwork/desktop...
+            @legalwork/actaport-mcp...
+      - name: Check documentation and runtime dependency declarations
+        run: |
+          pnpm docs:generate
+          pnpm docs:check
+          git diff --exit-code -- docs/user-guide/screens.json
+          node apps/desktop/scripts/check-server-deps.mjs
+      - name: Check app and server types
+        run: |
+          pnpm --filter @legalwork/app typecheck
+          pnpm --filter legalwork-server typecheck
+      - name: Prepare the checksum-pinned Node runtime
+        run: node apps/desktop/scripts/prepare-node-runtime.mjs
+      - name: Prepare the reviewed engine selection
+        run: pnpm engine:prepare
+      - name: Build server and plugins used by app fixtures
+        run: pnpm --filter legalwork-server build
+      - name: Check desktop types and bridge
+        run: |
+          pnpm --filter @legalwork/desktop typecheck:electron
+          pnpm --filter @legalwork/desktop check:electron
+      - name: Run app tests
+        run: pnpm --filter @legalwork/app test
+      - name: Test documentation generation and CI selection
+        run: node --test scripts/gen-core-skills.test.mjs scripts/ci/run-tests.test.mjs scripts/ci/test-dependencies.test.mjs scripts/ci/merge-gate.test.mjs
+      - name: Run desktop tests
+        if: ${{ !cancelled() }}
+        run: pnpm --filter @legalwork/desktop test

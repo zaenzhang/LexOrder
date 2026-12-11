@@ -13,7 +13,7 @@ import {
   onFirmHubChange,
   readFirmHubSkill,
   readFirmHubView,
-  resetFirmHubRuntimeForTests,
+  closeFirmHubRuntime,
   scheduleFirmHubSync,
   setFirmHubAdded,
   setFirmHubMemberKey,
@@ -23,12 +23,13 @@ import { Config } from "@opencode/schema/config";
 import { Schema } from "effect";
 import { buildOrgPolicyEngineLayer, orgPolicyEngineDir } from "./org-policy-engine.js";
 import type { ServerConfig } from "./types.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 
 const realFetch = globalThis.fetch;
 const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => {
-  globalThis.fetch = realFetch;
   while (cleanups.length) await cleanups.pop()?.();
+  globalThis.fetch = realFetch;
 });
 
 type Item = {
@@ -51,7 +52,7 @@ async function setup() {
   const dir = await mkdtemp(join(tmpdir(), "legalwork-firm-hub-"));
   const config = { configPath: join(dir, "server.json"), workspaces: [] } as unknown as ServerConfig;
   cleanups.push(async () => {
-    resetFirmHubRuntimeForTests(config);
+    await closeRuntimeProfileStorage(config);
     await rm(dir, { recursive: true, force: true });
   });
   const hub: { items: Item[]; plan: boolean; dataset: string | null } = { items: [], plan: true, dataset: null };

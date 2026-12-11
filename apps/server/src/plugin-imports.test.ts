@@ -14,6 +14,7 @@ import { startServer } from "./server.js";
 import { runtimeMcpMapForWorkspace } from "./mcp.js";
 import type { PluginImportRequest } from "@legalwork/types/plugin-import";
 import type { ServerConfig } from "./types.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 
 const skill = "---\nname: search\ndescription: Patent search\nmetadata:\n  jurisdiction: EU\n---\nRead [guide](./references/guide.md). Run ${CLAUDE_PLUGIN_ROOT}/bin/tool and ${CLAUDE_SKILL_DIR}/scripts/run.py.\n";
 const fixtures = {
@@ -43,6 +44,7 @@ async function temp(fn: (root: string, config: ServerConfig) => Promise<void>) {
   process.env.CLAUDE_CONFIG_DIR = join(root, "claude");
   const config: ServerConfig = { host: "127.0.0.1", port: 0, token: "test", hostToken: "host", configPath: join(root, "config.json"), approval: { mode: "auto", timeoutMs: 0 }, corsOrigins: [], workspaces: [{ id: "test", name: "Test", path: root, preset: "starter", workspaceType: "local" }], authorizedRoots: [root], readOnly: false, startedAt: Date.now(), tokenSource: "generated", hostTokenSource: "generated", logFormat: "pretty", logRequests: false };
   try { await fn(root, config); } finally {
+    await closeRuntimeProfileStorage(config);
     for (const [key, value] of [["LEGALWORK_RUNTIME_DB", previous.db], ["XDG_CONFIG_HOME", previous.xdg], ["CLAUDE_CONFIG_DIR", previous.claude]]) { if (value === undefined) delete process.env[key!]; else process.env[key!] = value; }
     await rm(root, { recursive: true, force: true });
   }
@@ -83,11 +85,12 @@ describe("complete plugin imports", () => {
     expect((await readInstalledCloudPlugins(config, GLOBAL_MCP_ID)).plugins[installed.pluginId]).toBeUndefined();
   }));
 
-  test("bundling an imported skill also copies and rebases its original package resources", async () => temp(async (root, config) => {
+  test("bundling imported skills and connectors copies and rebases their original package resources", async () => temp(async (root, config) => {
     const [original] = await resolvePluginImports({ ...request(), scope: "global" }, root);
     await installPluginImport(config, "test", root, original!, true);
     const selected = original!.preview.components.find(item => item.type === "skill")!;
-    const created = await planPluginCreation(config, root, { name: "Independent toolkit", skills: [selected.installedName], connectors: [] });
+    const connector = original!.preview.components.find(item => item.type === "mcp" && item.name === "local")!;
+    const created = await planPluginCreation(config, root, { name: "Independent toolkit", skills: [selected.installedName], connectors: [connector.installedName] });
     const plugin = await installPluginImport(config, "test", root, created, true);
     const createdSkill = created.preview.components.find(item => item.type === "skill")!;
     const copied = await readFile(join(globalSkillsDir(), pluginNamespace(created.preview.name, created.preview.id), createdSkill.installedName, "SKILL.md"), "utf8");
@@ -97,7 +100,14 @@ describe("complete plugin imports", () => {
     const guide = copied.match(/\]\(([^)]+)\)/)?.[1];
     expect(guide).toBeDefined();
     expect(await readFile(guide!, "utf8")).toBe("Reference data");
-    expect(created.resourceFiles.some(file => file.path.includes("/resources/") && file.path.endsWith("bin/tool"))).toBe(true);
+    const createdConnector = created.preview.components.find(item => item.type === "mcp")!;
+    const definition = (await readRuntimeOpencodeConfig(config, GLOBAL_MCP_ID)).mcp?.servers?.[createdConnector.installedName];
+    if (definition?.type !== "local") throw new Error("Expected the independently copied local connector");
+    const [executable, script] = definition.command;
+    if (typeof executable !== "string" || typeof script !== "string") throw new Error("Expected copied connector support paths");
+    expect(await readFile(executable, "utf8")).toBe(fixtures["bin/tool"]);
+    expect(await readFile(script, "utf8")).toBe(fixtures["server.js"]);
+    expect(created.resourceFiles.filter(file => file.path.includes("/resources/") && file.path.endsWith("bin/tool"))).toHaveLength(1);
     expect((await readInstalledCloudPlugins(config, GLOBAL_MCP_ID)).plugins[plugin.pluginId]).toBeDefined();
   }));
 
@@ -232,7 +242,13 @@ describe("complete plugin imports", () => {
     const installed = await installPluginImport(config, "test", root, plan!, false);
     const ns = pluginNamespace("patent", plan!.preview.id);
     expect(await readFile(join(root, ".opencode/imported-plugins", ns, "assets/icon.png"))).toEqual(Buffer.from(fixtures["assets/icon.png"]));
-    expect((await stat(join(root, ".opencode/imported-plugins", ns, "bin/tool"))).mode & 0o111).toBe(0o111);
+    const sourceMode = (await stat(join(source, "bin/tool"))).mode & 0o777;
+    // POSIX executable bits must survive; Windows preserves its source-file attributes.
+    if (process.platform !== "win32") expect(sourceMode & 0o111).toBe(0o111);
+    expect(plan!.resourceFiles.find(file => file.path.endsWith("/bin/tool"))?.mode).toBe(sourceMode);
+    const executable = join(root, ".opencode/imported-plugins", ns, "bin/tool");
+    expect((await stat(executable)).mode & 0o777).toBe(sourceMode);
+    expect(await readFile(executable, "utf8")).toBe(fixtures["bin/tool"]);
     const skillPath = installed.files.find(f => f.objectType === "skill")!.path;
     expect(await readFile(join(root, skillPath), "utf8")).toContain("jurisdiction: EU");
     expect(await readFile(join(root, dirname(skillPath), "references/guide.md"), "utf8")).toBe("Reference data");

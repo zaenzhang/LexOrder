@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { startServer } from "../src/server.js";
 import { backOfficeTestConfig } from "../src/back-office/config.test-support.js";
-import { backOfficeStore, closeBackOfficeStoreForTests } from "../src/back-office/store.js";
+import { backOfficeStore } from "../src/back-office/store.js";
 import { loadBackOfficeState } from "../../app/src/react-app/domains/back-office/api.js";
 
 test("record pages assemble one complete directory, refresh changed records and remove archived rows", async () => {
@@ -93,7 +93,6 @@ test("record pages assemble one complete directory, refresh changed records and 
     expect(legacy.records.length).toBe(changed.records.length);
   } finally {
     await server.stop();
-    await closeBackOfficeStoreForTests(config);
     for (const [key, value] of Object.entries(previous)) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;

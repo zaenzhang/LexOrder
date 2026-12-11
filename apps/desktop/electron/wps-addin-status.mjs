@@ -6,6 +6,27 @@ function isFile(file) {
   try { return statSync(file).isFile(); } catch { return false; }
 }
 
+// Packaged builds keep add-in files that are byte-identical to app files only in
+// app-dist beside the pane folder and list them here (scripts/word-addin-shared.cjs;
+// the server serves them from there, apps/server/src/word-addin.ts).
+const SHARED_FILES_MANIFEST = "app-dist-shared.json";
+
+/** @param {string} root @returns {Set<string>} */
+function sharedFiles(root) {
+  try {
+    const files = JSON.parse(readFileSync(path.join(root, SHARED_FILES_MANIFEST), "utf8"))?.files;
+    return new Set(Array.isArray(files) ? files.filter(file => typeof file === "string") : []);
+  } catch { return new Set(); }
+}
+
+/** The file a pane path is served from, or null. @param {string} root @param {Set<string>} shared @param {string} relative "/"-separated */
+function paneFile(root, shared, relative) {
+  const own = path.join(root, ...relative.split("/"));
+  if (isFile(own)) return own;
+  const twin = path.join(root, "..", "app-dist", ...relative.split("/"));
+  return shared.has(relative) && isFile(twin) ? twin : null;
+}
+
 /** @param {string} tag @param {string} name */
 function attribute(tag, name) {
   const match = tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"));
@@ -17,9 +38,11 @@ function attribute(tag, name) {
 function wpsBundlePresent(paneDirectory) {
   if (!paneDirectory) return false;
   const root = path.resolve(paneDirectory);
-  if (!["index.html", "main.js", "ribbon.xml", "taskpane.html"].every(name => isFile(path.join(root, "wps", name)))) return false;
+  const shared = sharedFiles(root);
+  const taskpane = paneFile(root, shared, "wps/taskpane.html");
+  if (!taskpane || !["index.html", "main.js", "ribbon.xml"].every(name => paneFile(root, shared, `wps/${name}`))) return false;
   try {
-    const html = readFileSync(path.join(root, "wps", "taskpane.html"), "utf8").replace(/<!--[\s\S]*?-->/g, "");
+    const html = readFileSync(taskpane, "utf8").replace(/<!--[\s\S]*?-->/g, "");
     const base = new URL("https://wps.local/word-addin/wps/taskpane.html");
     let localScript = false;
     for (const [tag] of html.matchAll(/<(?:script|link)\b[^>]*>/gi)) {
@@ -32,7 +55,7 @@ function wpsBundlePresent(paneDirectory) {
       if (!url.pathname.startsWith("/word-addin/")) return false;
       const file = path.resolve(root, decodeURIComponent(url.pathname.slice("/word-addin/".length)));
       const relative = path.relative(root, file);
-      if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative) || !isFile(file)) return false;
+      if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative) || !paneFile(root, shared, relative.split(path.sep).join("/"))) return false;
       if (script) localScript = true;
     }
     return localScript;

@@ -12,6 +12,13 @@ use their existing scopes.
   back to the owning package's portable suite. Shared types select their consumers. Broad server changes use Bun’s
   deterministic two-runner sharding. Each selected file runs once, including
   the isolated startup fixtures.
+- The app kit (`packages/app-kit`) type-checks and runs its own tests in
+  `portable (app-kit)`. A changed kit test selects nothing else. A changed kit
+  source starts the app or server job only when that app imports or URL-loads
+  it, judged by the same graph that selects their tests. A test that reads a
+  file of the same name counts only if it names the kit. A deleted kit file, a
+  kit manifest or an unreadable graph runs the consumers' suites. Shared types
+  the kit imports also run its job, as do lockfile changes.
 - Engine test discovery follows runtime imports and fixture helpers, including
   URL-loaded inputs. Type-only imports do not declare an engine requirement.
   Native relevance uses the reviewed component contracts in
@@ -177,6 +184,31 @@ the desktop sandbox. No release is triggered by this CI change.
 Repeated manual requests for the same branch and acceptance mode supersede the
 older run; different modes remain independent. Publishing workflows keep their
 existing concurrency rules to avoid interrupting publication midway.
+
+## Test profile storage lifecycle
+
+Await a real server's `stop()` before restoring its environment or removing its
+profile. Shutdown stops listeners and drains background work before closing the
+stores it owns. The same profile can then be opened again without losing data.
+When multiple servers share a profile, each stop releases its own workers and
+permission observers. Shared stores and synchronization remain available until
+the last server drains. A new start waits for that final shutdown boundary.
+The built Node lifecycle regression in
+[`dev-node.test.mjs`](../apps/server/scripts/dev-node.test.mjs) verifies this in
+one process, rather than relying on process exit to release SQLite handles.
+
+Fixtures that open stores directly must release their owners explicitly.
+[`closeRuntimeProfileStorage`](../apps/server/src/runtime-storage-lifecycle.ts)
+quiesces profile-scoped sync and closes only already-open cached stores, evicting
+them for a later restart. The test profile helper delegates to that lifecycle.
+Call it while `LEGALWORK_RUNTIME_DB` still identifies the fixture; restoring a
+previous path first would close the wrong profile. Stop separately owned workers
+and listeners before that boundary, and do not use a closed store again.
+
+Bun owners with prepared statements use strict SQLite close so a stopped profile
+can be removed on Windows. Do not mask an unclosed owner with global connection
+spies, garbage collection or cleanup delays. POSIX mode bits do not establish
+Windows ACL privacy; keep those acceptance boundaries distinct.
 
 ## Limits of change filtering
 

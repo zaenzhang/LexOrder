@@ -23,6 +23,7 @@ function parse(path, root = repoRoot) {
 const routeGuides = {
   "/welcome": "getting-started.md",
   "/home": "workspaces-chats.md",
+  "/requests": "tasks-intake.md",
   "/tasks": "tasks-intake.md",
   "/evals": "evaluations.md",
   "/workspace/:workspaceId/evals": "evaluations.md",
@@ -40,7 +41,10 @@ const routeGuides = {
   "/workspace/:workspaceId/calendar": "calendar.md",
   "/time/*": "time-tracking.md",
   "/back-office/*": "back-office.md",
+  "/apps": "apps.md",
+  "/apps/:appId": "apps.md",
   "/projects": "projects-sharing.md",
+  "/files": "files-documents.md",
   "/workflows": "skills-workflows.md",
   "/recorder": "audio.md",
   "/workspace/:workspaceId/project": "projects-sharing.md",
@@ -140,7 +144,7 @@ export function generateHelpScreens(root = repoRoot) {
 { id: "lexorder-destinations", guide: "10-destinations.md", source: "apps/app/src/lexorder/destinations-section.tsx" },
 { id: "lexorder-cn-transcription", guide: "11-transcription.md", source: "apps/app/src/lexorder/transcription-service-select.tsx" },
 { id: "lexorder-chronology", guide: "evidence-catalog.md", source: "apps/app/src/lexorder/chronology/chronology-panel.tsx" },
-{ id: "lexorder-office-convert", guide: "evidence-catalog.md", source: "apps/app/src/lexorder/evidence/office-convert.tsx" }, { id: "help-menu", guide: "troubleshooting.md", source: "apps/app/src/react-app/domains/session/sidebar/support-menu.tsx" }, { id: "usage-top-up", guide: "settings-privacy.md", source: "apps/app/src/react-app/domains/connections/usage-control/payment-components.tsx" }, { id: "project-creation", guide: "projects-sharing.md", source: "apps/app/src/react-app/domains/workspace/create-project-modal.tsx" }, { id: "ris-integration", guide: "integrations.md", source: "apps/app/src/react-app/domains/settings/ris-config.tsx" }, { id: "assistant-upgrade", guide: "assistant.md", source: "apps/app/src/react-app/shell/assistant-upgrade.tsx" }, { id: "unsaved-shutdown", guide: "settings-privacy.md", source: "apps/app/src/react-app/domains/session/artifacts/document-discard-dialog.tsx" }, { id: "browser-autofill", guide: "settings-privacy.md", source: "apps/app/src/overlay/index.tsx" }, { id: "manage-saved-login", guide: "integrations.md", source: "apps/app/src/react-app/domains/settings/pages/research-connection-dialog.tsx" }],
+{ id: "lexorder-office-convert", guide: "evidence-catalog.md", source: "apps/app/src/lexorder/evidence/office-convert.tsx" }, { id: "help-menu", guide: "troubleshooting.md", source: "apps/app/src/react-app/domains/session/sidebar/support-menu.tsx" }, { id: "usage-top-up", guide: "settings-privacy.md", source: "apps/app/src/react-app/domains/connections/usage-control/payment-components.tsx" }, { id: "project-creation", guide: "projects-sharing.md", source: "apps/app/src/react-app/domains/workspace/create-project-modal.tsx" }, { id: "project-folder-picker", guide: "projects-sharing.md", source: "apps/app/src/react-app/domains/workspace/project-folder-picker.tsx" }, { id: "copy-to-legal-storage", guide: "projects-sharing.md", source: "apps/app/src/react-app/domains/workspace/project-folder-connections.tsx" }, { id: "ris-integration", guide: "integrations.md", source: "apps/app/src/react-app/domains/settings/ris-config.tsx" }, { id: "assistant-upgrade", guide: "assistant.md", source: "apps/app/src/react-app/shell/assistant-upgrade.tsx" }, { id: "unsaved-shutdown", guide: "settings-privacy.md", source: "apps/app/src/react-app/domains/session/artifacts/document-discard-dialog.tsx" }, { id: "browser-autofill", guide: "settings-privacy.md", source: "apps/app/src/overlay/index.tsx" }, { id: "manage-saved-login", guide: "integrations.md", source: "apps/app/src/react-app/domains/settings/pages/research-connection-dialog.tsx" }],
     panels: [{ id: "task-run-history", guide: "tasks-intake.md", source: "apps/app/src/react-app/domains/tasks/task-run-history.tsx" },
 { id: "task-session-return", guide: "tasks-intake.md", source: "apps/app/src/react-app/domains/tasks/task-session-return.tsx" },
 { id: "lexorder-case-tools", guide: "case-tools.md", source: "apps/app/src/lexorder/case-tools-page.tsx" },
@@ -214,6 +218,10 @@ function localeEntries(source, tableExpression) {
   for (const property of value.properties) {
     if (ts.isSpreadAssignment(property)) {
       const expression = property.expression;
+      if (ts.isIdentifier(expression)) {
+        Object.assign(entries, localeEntries(source, expression));
+        continue;
+      }
       if (!ts.isPropertyAccessExpression(expression) || expression.expression.getText() !== "projectTemplateStrings") {
         throw new Error(`${source.fileName}: unsupported locale spread ${expression.getText()}`);
       }

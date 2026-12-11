@@ -6,18 +6,18 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { eigenweltPlatformUrl } from "./eigenwelt-auth.js";
-import { closeEigenweltConnectionForTests, writeEigenweltConnection } from "./eigenwelt-connection-store.js";
+import { writeEigenweltConnection } from "./eigenwelt-connection-store.js";
 import { buildOrgPolicyEngineLayerFor, mandatoryRuntimeConfigFilePath, managedEngineSettingsFilePath, writeLegalworkRuntimeConfigFile } from "./legalwork-runtime-config.js";
 import { readManagedEngineSettings } from "./managed-engine-settings.js";
 import { Config } from "@opencode/schema/config";
 import { Schema } from "effect";
 import { z } from "zod";
 import { managedSettingsRpc } from "./managed-engine-settings.js";
-import { appliedOrgPolicy, onOrgPolicyChange, releaseOrgPolicyKey, requireOrgPolicyUnmanaged, resetOrgPolicyRuntimeForTests, scheduleOrgPolicySync } from "./org-policy.js";
+import { appliedOrgPolicy, onOrgPolicyChange, releaseOrgPolicyKey, requireOrgPolicyUnmanaged, closeOrgPolicyRuntime, scheduleOrgPolicySync } from "./org-policy.js";
 import { orgPolicyEngineDir, orgPolicyEngineLayerIntact } from "./org-policy-engine.js";
 import { LegalWorkOrgPolicyGuard } from "./opencode-plugins/legalwork-org-policy-guard.js";
 import { nativePluginTestRuntime } from "./opencode-plugins/native-plugin-test-support.js";
-import { closeRuntimeOpencodeConfig, GLOBAL_TOOL_PERMISSIONS_ID, writeRuntimeOpencodeConfig } from "./runtime-opencode-config-store.js";
+import { GLOBAL_TOOL_PERMISSIONS_ID, writeRuntimeOpencodeConfig } from "./runtime-opencode-config-store.js";
 import type { ServerConfig } from "./types.js";
 import { OcrManager } from "./ocr/manager.js";
 import { orgOcr, orgChatProviderTemplates } from "./org-policy-ai.js";
@@ -27,13 +27,14 @@ import { ReviewDefaults } from "./reviews/storage.js";
 import { AgentSandboxService } from "./agent-sandbox/service.js";
 import { ApprovalService } from "./approvals.js";
 import { nativeMcpBinary, nativeMcpEngine } from "./native-mcp-engine.test-support.js";
+import { closeRuntimeProfileStorage } from "./runtime-storage-lifecycle.js";
 
 const realFetch = globalThis.fetch;
 const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => {
-  globalThis.fetch = realFetch;
   setSystemTime();
   while (cleanups.length) await cleanups.pop()?.();
+  globalThis.fetch = realFetch;
 });
 
 function fakeFetch(handler: (url: string) => Response) {
@@ -51,22 +52,12 @@ async function setup(entries: Record<string, unknown>, secrets: Record<string, s
     workspaces: [{ id: "ws_1", name: "Workspace", path: root, preset: "starter", workspaceType: "local" }],
   } as unknown as ServerConfig;
   cleanups.push(async () => {
-    await resetOrgPolicyRuntimeForTests(config);
-    await closeRuntimeOpencodeConfig(config);
-    await closeEigenweltConnectionForTests(config);
+    await closeRuntimeProfileStorage(config);
     if (previousDb === undefined) delete process.env.LEGALWORK_RUNTIME_DB;
     else process.env.LEGALWORK_RUNTIME_DB = previousDb;
     if (previousData === undefined) delete process.env.XDG_DATA_HOME;
     else process.env.XDG_DATA_HOME = previousData;
-    // Bun's cached SQLite statements can retain a Windows file handle until GC.
-    for (let attempt = 0; ; attempt++) {
-      Bun.gc(true);
-      try { await rm(root, { recursive: true, force: true }); break; }
-      catch (error) {
-        if (process.platform !== "win32" || attempt >= 5 || !(error instanceof Error) || !("code" in error) || error.code !== "EBUSY") throw error;
-        await Bun.sleep(50);
-      }
-    }
+    await rm(root, { recursive: true, force: true });
   });
   fakeFetch((url) =>
     url.endsWith("/api/desktop/policy")
@@ -99,7 +90,7 @@ describe("the firm's tool permissions in the engine", () => {
     for (const id of [SANDBOX_DEFAULT_ID, sandboxSessionId("ws_1", "parent"), sandboxSessionId("ws_1", "child")]) {
       await writeRuntimeOpencodeConfig(config, id, () => ({ sandbox: { enabled: false, networkMode: "allow" } }));
     }
-    await resetOrgPolicyRuntimeForTests(config);
+    await closeOrgPolicyRuntime(config);
     expect(await effectiveSandbox(config, "ws_1", ["child", "parent"])).toMatchObject({ enabled: true, networkMode: "block", source: "organization", policy: { locked: true, orgName: "Kanzlei" } });
     await expect(writeSessionSandbox(config, "ws_1", "child", { enabled: false, networkMode: "allow" })).rejects.toThrow("managed by Kanzlei");
     await expect(writeSessionSandbox(config, "ws_1", "child", null)).rejects.toThrow("managed by Kanzlei");
@@ -592,8 +583,9 @@ describe("the firm's own providers", () => {
     const templates = await orgChatProviderTemplates(config);
     expect(templates["org-azure-1"]?.settings?.baseURL).toBe("https://azure.example.com/v1");
     const mandatory = await readJson(mandatoryRuntimeConfigFilePath(config));
-    expect(mandatory.plugins?.some(plugin => typeof plugin === "object"
-      && JSON.stringify(plugin.options?.connectionProviders) === JSON.stringify(templates))).toBe(true);
+    // Plugin options are nested per plugin inside the combined engine plugins.
+    expect(mandatory.plugins?.some(plugin => typeof plugin === "object" && [plugin.options, ...(Array.isArray(plugin.options?.plugins) ? plugin.options.plugins.map((inner: { options?: Record<string, unknown> }) => inner.options) : [])]
+      .some(options => JSON.stringify(options?.connectionProviders) === JSON.stringify(templates)))).toBe(true);
     expect(provider?.anthropic?.settings?.apiKey).toBeUndefined();
     expect(JSON.stringify({ provider, templates })).not.toContain("sk-firm");
   });

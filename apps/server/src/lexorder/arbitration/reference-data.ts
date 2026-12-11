@@ -1,7 +1,6 @@
 import { MAINLAND_JURISDICTION } from "../mainland.js";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { parse as parseToml } from "smol-toml";
 import { z } from "zod";
 import { LegalJurisdictionSchema } from "../schema.js";
 import { practiceData } from "../resources.js";
@@ -100,6 +99,7 @@ const glossarySchema = z.object({
 
 /** Apply append-only locator reviews while retaining the original source locator for traceability. */
 export async function readChineseLegalGlossary(filter: z.infer<typeof ReferenceQuerySchema> = {}) {
+  const { parse: parseToml } = await import("smol-toml");
   const { query } = ReferenceQuerySchema.parse(filter);
   const scope = await jurisdictionProvider.forSelection([MAINLAND_JURISDICTION]);
   const glossary = glossarySchema.parse(parseToml(await readFile(

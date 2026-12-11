@@ -47,6 +47,7 @@
     },
     "./office-editor": "./src/office-editor.ts",
     "./file-storage": "./src/file-storage.ts",
+    "./legal-storage": "./src/legal-storage.ts",
     "./model-limits": "./src/model-limits.ts",
     "./native-model-display": "./src/native-model-display.ts",
     "./lexorder-flags": "./src/lexorder-flags.ts",
@@ -73,6 +74,7 @@
     "./corpus": "./src/corpus.ts",
     "./search": "./src/search.ts",
     "./sync-events": "./src/sync-events.ts",
+    "./client-requests": "./src/client-requests.ts",
     "./calendar": "./src/calendar.ts",
     "./calendar-event-draft": "./src/calendar-event-draft.ts",
     "./email-draft": "./src/email-draft.ts",
@@ -123,7 +125,8 @@
     "./lexorder-billing": "./src/lexorder-billing.ts",
     "./lexorder-correspondence": "./src/lexorder-correspondence.ts",
     "./lexorder-notify": "./src/lexorder-notify.ts",
-    "./lexorder-im-apps": "./src/lexorder-im-apps.ts"
+    "./lexorder-im-apps": "./src/lexorder-im-apps.ts",
+    "./apps": "./src/apps.ts"
   },
   "files": [
     "src",

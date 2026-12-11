@@ -107,7 +107,12 @@ export type EigenweltEntitlementsView = {
   connected: boolean;
   /** A temporary refresh failure; the saved account/plan is still connected. */
   reconnecting?: boolean;
+  /** The last refresh could not reach the platform at all: the plan shown is the last known one. */
+  offline?: boolean;
 };
+
+/** The refresh error recorded when the platform could not be reached or did not answer in time. */
+export const EIGENWELT_UNREACHABLE = "network_or_timeout";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -172,7 +177,7 @@ async function openDb(path: string): Promise<EigenweltConnectionDb> {
     }
     const db = drizzle(sqlite);
     return {
-      close: () => sqlite.close(),
+      close: () => sqlite.close(true),
       get: (workspaceId) =>
         db
           .select()
@@ -285,8 +290,8 @@ async function openDb(path: string): Promise<EigenweltConnectionDb> {
 
 const dbByPath = new Map<string, Promise<EigenweltConnectionDb>>();
 
-/** Release test profile handles before removing their files, including on Windows. */
-export async function closeEigenweltConnectionForTests(config: ServerConfig): Promise<void> {
+/** Release an existing profile connection after its callers have stopped. */
+export async function closeEigenweltConnection(config: ServerConfig): Promise<void> {
   const path = runtimeDbPath(config);
   const db = dbByPath.get(path);
   if (!db) return;
@@ -376,6 +381,12 @@ export async function readEigenweltConnection(config: ConnectionLocation): Promi
 }
 
 /** App-safe read: entitlements + platformURL, with the secret tokens stripped. */
+/** Startup navigation uses the signed-in profile even before a workspace is connected. */
+export async function readStartupRequestsAccount(location: ConnectionLocation) {
+  const {account, entitlements, platformToken, refreshToken} = await readEigenweltConnection(location);
+  return account && (platformToken || refreshToken) && entitlements?.features.includes("client_mcp") ? account : null;
+}
+
 export async function readEigenweltEntitlementsView(config: ServerConfig): Promise<EigenweltEntitlementsView> {
   const connection = await readEigenweltConnection(config);
   const { entitlements, account, platformURL, platformToken, refreshToken, refreshRequestId, refreshError } = connection;
@@ -399,6 +410,7 @@ export async function readEigenweltEntitlementsView(config: ServerConfig): Promi
     platformURL: safePlatformURL,
     connected: Boolean(platformToken) || Boolean(refreshToken) || entitlements !== null,
     ...((refreshRequestId || refreshError) && refreshToken ? { reconnecting: true } : {}),
+    ...(refreshError === EIGENWELT_UNREACHABLE && refreshToken ? { offline: true } : {}),
   };
 }
 
@@ -431,9 +443,12 @@ async function persistConnection(
   const db = await connectionDb(config);
   const current = db.get(ACCOUNT_ROW_ID);
 
+  const previousAccount = decodeAccount(current?.accountJson ?? null);
+  const identityChanged = input.account !== undefined &&
+    (input.account?.orgId !== previousAccount?.orgId || input.account?.userId !== previousAccount?.userId);
   const nextEntitlementsJson =
     input.entitlements === undefined
-      ? current?.entitlementsJson ?? null
+      ? (identityChanged ? null : current?.entitlementsJson ?? null)
       : input.entitlements === null
         ? null
         : JSON.stringify(input.entitlements);

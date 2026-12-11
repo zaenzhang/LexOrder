@@ -1,5 +1,6 @@
 import { bootstrapRuntimeOpencodeConfig } from "../runtime-opencode-config-store.js";
 import { prepareConnectorStorage } from "./store.js";
+import { closeRuntimeProfileStorage } from "../runtime-storage-lifecycle.js";
 import { recordConnectorActivation, saveConnectorWriteSetting } from "./settings.js";
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, symlink, writeFile } from "node:fs/promises";
@@ -17,6 +18,7 @@ import { openSqlite } from "../runtime-db.js";
 import { createConnectorRequest } from "./request.js";
 import { gmailAdapter, outlookAdapter, mailDraftInput, mailListInput } from "./mail.js";
 import { startServer } from "../server.js";
+import { scheduleFirmHubSync } from "../firm-hub.js";
 import { EnvService } from "../env-file.js";
 import { connectorRuntimeCapability } from "./capability.js";
 import { applyMailOrganization, previewMailOrganization, listMailContainers, createMailContainer, mailContainerCreateInput, mailContainersInput, mailOrganizeInput } from "./mail-organization.js";
@@ -126,6 +128,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   while (stops.length) await stops.pop()?.();
+  await closeRuntimeProfileStorage(config);
   globalThis.fetch = nativeFetch;
   Object.defineProperty(globalThis, "WebSocket", { value: nativeWebSocket, configurable: true, writable: true });
   const restore: [string, string | undefined][] = [["EIGENWELT_PLATFORM_URL", priorPlatform], ["LEGALWORK_TOKEN_STORE", priorTokenStore], ["LEGALWORK_RUNTIME_DB", priorRuntimeDb]];
@@ -928,6 +931,8 @@ test("Outlook listing accepts unsent drafts with no sender", async () => {
 test("HTTP routes and tool calls deny personal account access to collaborators and viewers", async () => {
   const server = await startServer(config);
   stops.push(() => server.stop());
+  // The server reads the firm's hub when it starts (its skills, then its apps): over before requests are counted.
+  await scheduleFirmHubSync(config);
   const base = `http://127.0.0.1:${server.port}`;
   expect((await nativeFetch(`${base}/connectors`)).status).toBe(401);
   for (const token of [config.token, "owt_retired_viewer"]) {
@@ -1021,6 +1026,7 @@ test("connection creation fails before any remote request when the OAuth vault c
 });
 
 test("existing plaintext connection metadata migrates to an encrypted secret and a new local handle", async () => {
+  await closeRuntimeProfileStorage(config);
   config = { ...config, configPath: join(root, "legacy", "server.json") };
   process.env.LEGALWORK_RUNTIME_DB = join(root, "legacy", "runtime.sqlite");
   await bootstrapRuntimeOpencodeConfig(config);
@@ -1091,6 +1097,7 @@ test("Nango follows the file-storage vault location override", async () => {
 });
 
 test("legacy encrypted records migrate once and preserve their existing local handles", async () => {
+  await closeRuntimeProfileStorage(config);
   config = { ...config, configPath: join(root, "legacy", "server.json") };
   process.env.LEGALWORK_RUNTIME_DB = join(root, "legacy", "runtime.sqlite");
   await bootstrapRuntimeOpencodeConfig(config);
@@ -1111,6 +1118,7 @@ test("legacy encrypted records migrate once and preserve their existing local ha
 });
 
 test("a failed legacy unlock preserves the original record and sends no Nango request", async () => {
+  await closeRuntimeProfileStorage(config);
   config = { ...config, configPath: join(root, "legacy", "server.json") };
   process.env.LEGALWORK_RUNTIME_DB = join(root, "legacy", "runtime.sqlite");
   await bootstrapRuntimeOpencodeConfig(config);

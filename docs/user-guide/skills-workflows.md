@@ -8,7 +8,7 @@ A **workflow** is a saved set of instructions and supporting files for work you 
 
 A **skill** supplies instructions or a specialized capability the assistant can load when relevant. A **connection** gives the assistant access to a service. A **task** tracks a particular piece of work, while a **scheduled task** decides when the assistant should run. Creating a workflow does not automatically schedule it or connect it to client documents.
 
-Open **Workflows** in the main sidebar. Use its **Workflows**, **Review prompts** and **Skills** tabs. Skills retain their search, import, creation, editing and team-sharing controls. Connections are managed under **Settings > Integrations**. Older links to Integrations > Skills open the Skills tab in Workflows.
+Open **Workflows** in the main sidebar. Use its **Workflows**, **Review prompts** and **Skills** tabs. Skills retain their search, import, creation, editing and team-sharing controls. Connections are managed under **App library > Integrations**. Older links to Integrations > Skills open the Skills tab in Workflows.
 
 ## Filter by applicable jurisdiction
 
@@ -18,7 +18,7 @@ To find additional content, open the add menu on the corresponding tab and choos
 
 Unchanged bundled workflows have localized names and descriptions, including in the chat tool menu (**Commands, skills and MCP**), where bundled skills also show their localized names. Your edited instructions remain intact. Mainland citation text verification and foreign citation-format recognition remain distinct in **Check document citations**; choosing a foreign jurisdiction does not add a foreign full-text database. When using **Tasks > Start workflow**, you can filter the installed workflow picker by the same scope labels, inspect the selected description, then select **Start**.
 
-**General** describes a reusable method, not permission to draw legal conclusions without the matter's law and date. For substantive review, check the forum and procedure, governing law, comparison purpose and review date in the matter context. The review document or report should state the actual scope, source versions and unresolved assumptions. Mechanical extraction, formatting and evidence bundling do not require a separate law-selection questionnaire. Evidence catalogs currently use Chinese output templates; inspect the receiving court's actual filing requirements.
+**General** includes reusable methods such as creating an app, designing its icon and using the app's help. It does not give permission to draw legal conclusions without the matter's law and date. For substantive review, check the forum and procedure, governing law, comparison purpose and review date in the matter context. The review document or report should state the actual scope, source versions and unresolved assumptions. Mechanical extraction, formatting and evidence bundling do not require a separate law-selection questionnaire. Evidence catalogs currently use Chinese output templates; inspect the receiving court's actual filing requirements.
 
 ## Create and edit
 

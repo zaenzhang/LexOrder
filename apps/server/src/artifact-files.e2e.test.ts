@@ -2,10 +2,13 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, readFile, rm, symlink, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Document, Packer, Paragraph } from "docx";
 
 import { startServer } from "./server.js";
 import type { ServerConfig } from "./types.js";
 import { largePdf } from "./pdf-file.test-support.js";
+import { readChronology } from "./lexorder/chronology/store.js";
+import { fileContentDisposition } from "./routes/files.js";
 
 type Served = { port: number; stop: (closeActiveConnections?: boolean) => void | Promise<void> };
 
@@ -54,6 +57,19 @@ async function startLegalworkServer(workspaceRoot: string, contentPath?: string)
 function auth(token: string) {
   return { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
 }
+
+test("download headers encode quotes, asterisks and line breaks independently of filesystem name restrictions", () => {
+  for (const type of ["inline", "attachment"] satisfies ("inline" | "attachment")[]) {
+    for (const filename of ["Client's \"draft\" (100%)*.pdf", "契約書-📄.pdf", "line\r\nbreak.pdf"]) {
+      const header = new Response(null, { headers: { "Content-Disposition": fileContentDisposition(type, filename) } }).headers.get("content-disposition") ?? "";
+      expect(header).toMatch(/^[\x20-\x7e]+$/);
+      expect(header.startsWith(`${type}; filename="`)).toBe(true);
+      const encoded = header.match(/; filename\*=UTF-8''([^;]+)$/)?.[1];
+      expect(encoded).toBeDefined(); expect(encoded).not.toMatch(/['()*]/);
+      expect(decodeURIComponent(encoded ?? "")).toBe(filename);
+    }
+  }
+});
 
 describe("artifact file routes", () => {
   test("large attachment upload, snapshot and PDF extraction stream bytes through the real API", async () => {
@@ -162,7 +178,7 @@ describe("artifact file routes", () => {
       "SH-Lu\u0308beck_HRB_26773_HL+Liste_der_Gesellschafter-20260925162201.pdf",
       "Vertrag-München.pdf",
       "契約書-📄.pdf",
-      "Client's \"draft\" (100%)*.pdf",
+      process.platform === "win32" ? "Client's draft (100%).pdf" : "Client's \"draft\" (100%)*.pdf",
       "contract.pdf",
     ];
     const bytes = Buffer.from("%PDF-1.7\n% filename regression fixture\n");
@@ -405,3 +421,32 @@ test("binary create-only writes preserve an existing outgoing copy and serialize
   const rejected = await write("overwrite"); expect(rejected.status).toBe(409); await rejected.arrayBuffer();
   expect(await readFile(join(root, "reports/outgoing.docx"), "utf8")).toBe(original);
 });
+
+test("assistant Word copies stay out of automatic chronology while uploaded Word evidence is read", async () => {
+  const root = await createWorkspaceRoot();
+  const { base, token } = await startLegalworkServer(root);
+  const bytes = Uint8Array.from(await Packer.toBuffer(new Document({ sections: [{ children: [new Paragraph("2026年11月3日，甲公司交付合成货物。")] }] })));
+  const copies: { path: string; assistant: boolean; binary: boolean }[] = [
+    { path: "reports/assistant-json.docx", assistant: true, binary: false },
+    { path: "reports/assistant-stream.docx", assistant: true, binary: true },
+    { path: "reports/evidence-json.docx", assistant: false, binary: false },
+    { path: "reports/evidence-stream.docx", assistant: false, binary: true },
+  ];
+  for (const { path, assistant, binary } of copies) {
+    const response = binary
+      ? await fetch(`${base}/workspace/ws_1/files/raw?${new URLSearchParams({ path, assistant: String(assistant), createOnly: "true" })}`, {
+        method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/octet-stream" }, body: bytes,
+      })
+      : await fetch(`${base}/workspace/ws_1/files/raw`, { method: "POST", headers: auth(token),
+        body: JSON.stringify({ path, dataBase64: Buffer.from(bytes).toString("base64"), ...(assistant ? { assistant: true } : {}), createOnly: true }) });
+    expect(response.status).toBe(200); await response.arrayBuffer();
+    expect(Array.from(await readFile(join(root, path)))).toEqual(Array.from(bytes));
+  }
+  let view = await readChronology({ path: root });
+  for (let wait = 0; wait < 150 && !view.automatic?.extracted.some(item => item.path === "reports/evidence-stream.docx"); wait++) {
+    await Bun.sleep(50); view = await readChronology({ path: root });
+  }
+  expect(view.automatic?.extracted.map(item => item.path).sort()).toEqual(["reports/evidence-json.docx", "reports/evidence-stream.docx"]);
+  expect(view.record.documents.map(item => item.path).sort()).toEqual(["reports/evidence-json.docx", "reports/evidence-stream.docx"]);
+  expect(view.record.events.map(item => item.source.path).sort()).toEqual(["reports/evidence-json.docx", "reports/evidence-stream.docx"]);
+}, 15_000);

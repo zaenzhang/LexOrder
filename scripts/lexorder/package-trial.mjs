@@ -10,7 +10,7 @@ import { opencodeArchiveTarExecutable } from "../../packages/opencode-release/in
 import { prepareOpencodeEngine } from "../../packages/opencode-release/build/prepare.mjs";
 import recipe from "../../packages/opencode-release/build/recipe.json" with { type: "json" };
 import handoff from "../../packages/opencode-release/build/production-handoff.json" with { type: "json" };
-import { assembleTrialDelivery, fileDigests, preservedGeneratedFiles, pruneTrialEngineResources, runRecorded, verifyTrialResourceConfig } from "./trial-delivery.mjs";
+import { assembleTrialDelivery, fileDigests, preservedGeneratedFiles, pruneTrialEngineResources, runRecorded, trialSourceState, verifyTrialResourceConfig } from "./trial-delivery.mjs";
 import { trialOptions } from "./trial-options.mjs";
 
 const repository = fileURLToPath(new URL("../../", import.meta.url));
@@ -109,12 +109,16 @@ if (!prepareOnly) {
   await verifyTrialResourceConfig(repository);
   await pruneTrialEngineResources(repository, prepared.manifestSha256, source.target);
   const preservedBefore = await fileDigests(repository, preservedGeneratedFiles);
+  await writeFile(path.join(review, "build-inputs.json"), JSON.stringify({ version, preservationScope: "build",
+    capturedAt: new Date().toISOString(), source: await trialSourceState(repository), preservedBefore }, null, 2) + "\n");
   const checks = [];
+  await writeFile(path.join(review, "typecheck-results.json"), JSON.stringify(checks, null, 2) + "\n");
   for (const [name, filter, command] of [["app", "@legalwork/app", "typecheck"],
     ["server", "legalwork-server", "typecheck"], ["desktop", "@legalwork/desktop", "typecheck:electron"]]) {
     const log = path.join(review, `${name}-typecheck.log`);
     await writeFile(log, "");
     checks.push(await runRecorded("pnpm.cmd", ["--filter", filter, command], { cwd: repository, env, log }));
+    await writeFile(path.join(review, "typecheck-results.json"), JSON.stringify(checks, null, 2) + "\n");
   }
   const log = path.join(review, "build.log");
   await writeFile(log, "");

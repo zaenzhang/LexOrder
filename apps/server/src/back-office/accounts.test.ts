@@ -1,16 +1,17 @@
 import { changeNativeLinks, nativeSources, syncNativeLinks, visibleNativeLinks } from "./native-links.js";
 import { assignLocalRecords, firstSyncStatus, firstSyncBatch, editLocalCopy, createLocalRelated, pendingLocalRows, stageFirstSync } from "./first-sync.js";
 import { backOfficeTestConfig } from "./config.test-support.js";
+import { closeRuntimeProfileStorage } from "../runtime-storage-lifecycle.js";
 import { afterEach, expect, spyOn, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import type { ServerConfig } from "../types.js";
 import { openSqlite, runtimeDbPath } from "../runtime-db.js";
-import { readEigenweltConnection, writeEigenweltConnection, writeEigenweltConnectionIfCurrent, closeEigenweltConnectionForTests, claimEigenweltRefreshRequest } from "../eigenwelt-connection-store.js";
-import { scheduleOrgPolicySync, resetOrgPolicyRuntimeForTests } from "../org-policy.js";
+import { readEigenweltConnection, writeEigenweltConnection, writeEigenweltConnectionIfCurrent, closeEigenweltConnection, claimEigenweltRefreshRequest } from "../eigenwelt-connection-store.js";
+import { scheduleOrgPolicySync, closeOrgPolicyRuntime } from "../org-policy.js";
 import { BackOfficeRecordSchema, defaultBackOfficeModel, type BackOfficeActor, type BackOfficeRecord, type BackOfficeSnapshot } from "./schema.js";
-import { BackOfficeStore, backOfficeStore, closeBackOfficeStoreForTests } from "./store.js";
+import { BackOfficeStore, backOfficeStore, closeBackOfficeStore } from "./store.js";
 import { backOfficeAccess } from "./access.js";
 import { backOfficePlatform, cancelScheduledBackOfficeSync, signOutBackOffice, syncBackOffice } from "./sync.js";
 import { backOfficePrincipalKey } from "./principal.js";
@@ -22,9 +23,7 @@ const originalURL = process.env.EIGENWELT_PLATFORM_URL;
 afterEach(async () => {
   for (const spy of fetchSpies.splice(0)) spy.mockRestore();
   for (const { root, config } of fixtures.splice(0)) {
-    await resetOrgPolicyRuntimeForTests(config);
-    await closeEigenweltConnectionForTests(config);
-    await closeBackOfficeStoreForTests(config);
+    await closeRuntimeProfileStorage(config);
     await rm(root, { recursive: true, force: true });
   }
   if (originalURL === undefined) delete process.env.EIGENWELT_PLATFORM_URL;
@@ -114,6 +113,15 @@ test("account switch erases the old readable cache and keeps remaining proposals
   expect(store.pending("firm", 100, returning)).toHaveLength(1);
   expect(store.queuedRecordIntent("firm", operation, returning).record.values.email).toBe("alice-authored@example.test");
   expect(store.checkIntegrity().locallyVerified).toBe(true);
+});
+
+test("a queued team change names the app or agent it was made through, so the firm's history can", async () => {
+  const { store, alice } = await fixture();
+  const viaApp = store.saveRecord("firm", { ...alice, agentId: "app:deadline-tracker" }, { objectId: "people", revision: 0, values: { name: "Through an app" } });
+  const own = store.saveRecord("firm", alice, { objectId: "people", revision: 0, values: { name: "Typed by the member" } });
+  const queued = (id: string) => store.pending("firm", 100, alice).find(entry => BackOfficeRecordSchema.safeParse(entry.change.data).data?.id === id)?.change;
+  expect(queued(viaApp.id)).toMatchObject({ agentId: "app:deadline-tracker", authorKey: alice.principalKey });
+  expect(queued(own.id)).not.toHaveProperty("agentId");
 });
 
 test("sign-out prunes managed data without requiring another sync or touching local records", async () => {

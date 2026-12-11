@@ -321,6 +321,11 @@ function justBefore(iso: string): string {
   return Number.isFinite(ms) ? new Date(ms - 1).toISOString() : iso;
 }
 
+/** A task as stored, apart from when it was last synced: every pull refreshes that time, even for an unchanged task. */
+function storedState(task: Task): string {
+  return JSON.stringify({ ...task, sync: { ...task.sync, syncedAt: null } });
+}
+
 async function pullChanges(
   platform: TaskSyncPlatform,
   client: IntakeClient,
@@ -346,24 +351,30 @@ async function pullChanges(
       ...(pageCursor === undefined ? {} : { cursor: pageCursor }),
     });
     for (const remote of page.tasks) {
-      const before = announce ? store.getTask(remote.id) : null;
+      const known = store.getTask(remote.id);
+      const before = announce ? known : null;
       const after = store.applyRemoteTask(remote, orgId);
       const arrival = announce ? arrivalNotification(before, after, me) : null;
       // An assignment is one occasion per change, so a task reassigned back
       // to the member is announced again.
       if (arrival) noteArrival(store, after, arrival, arrival === "assigned" ? remote.updatedAt : "");
       if (newest === null || remote.updatedAt > newest) newest = remote.updatedAt;
-      pulled += 1;
+      // Every round lists the newest task again (the cursor stops just before it): only a change counts.
+      if (known === null || storedState(known) !== storedState(after)) pulled += 1;
     }
     for (const id of page.hidden) hiddenIds.add(id);
     pageCursor = page.nextCursor ?? undefined;
   } while (pageCursor !== undefined);
 
+  let hidden = 0;
   for (const id of hiddenIds) {
     // A task this machine took back from the firm (or never gave it) is its own.
-    if (store.getTask(id)?.sync.orgId) await store.removeTask(id);
+    // Only a task that leaves counts: the platform may name the same hidden ids again.
+    if (!store.getTask(id)?.sync.orgId) continue;
+    await store.removeTask(id);
+    hidden += 1;
   }
-  return { pulled, hidden: hiddenIds.size, cursor: newest === null ? since : justBefore(newest) };
+  return { pulled, hidden, cursor: newest === null ? since : justBefore(newest) };
 }
 
 const rounds = new Map<string, { promise: Promise<TaskSyncResult>; controller: AbortController; uploadOnly: boolean }>();
@@ -404,11 +415,11 @@ export function runTaskSync(
 }
 
 async function runRound(config: ServerConfig, platform: TaskSyncPlatform, uploadOnly: boolean, signal: AbortSignal): Promise<TaskSyncResult> {
-  await ensureFreshPlatformToken(config).catch(() => null);
+  await ensureFreshPlatformToken(config, { signal }).catch(() => null);
   const connection = await readEigenweltConnection(config);
   const orgId = connectedTaskOrgId(connection);
   const result: TaskSyncResult = { ran: false, orgId, pushed: 0, failed: 0, pulled: 0, hidden: 0, error: null };
-  if (orgId === null) return result;
+  if (orgId === null || signal.aborted) return result;
 
   const store = await taskStore(config);
   const projects = await projectSyncStore(config);
@@ -485,8 +496,13 @@ export async function signOutOfFirmTasks(
   const connection = await readEigenweltConnection(config);
   const orgId = connectedTaskOrgId(connection);
   if (orgId === null) return { ok: true, removed: 0 };
-  await runTaskSync(config, { platform: options.platform, uploadOnly: true }).catch(() => undefined);
+  // A round already running (the sign-out stopped it) ends first. Then only
+  // what still waits goes up: with nothing to send, no round and no request.
+  const inFlight = rounds.get(keyOf(config));
+  if (inFlight && !inFlight.uploadOnly) inFlight.controller.abort();
+  await inFlight?.promise.catch(() => undefined);
   const store = await taskStore(config);
+  if (store.outboxSize() > 0) await runTaskSync(config, { platform: options.platform, uploadOnly: true }).catch(() => undefined);
   const pending = store.pendingFor(orgId);
   if (pending > 0 && !options.force) return { ok: false, pending };
   const { tasks } = await store.forgetFirm(orgId);
@@ -520,6 +536,16 @@ function cancelScheduledTaskSync(key: string): void {
   roundsAgain.delete(key);
 }
 
+/** Stop outstanding profile rounds before its storage is closed. */
+export async function stopTaskSync(config: ServerConfig): Promise<void> {
+  const key = keyOf(config);
+  cancelScheduledTaskSync(key);
+  const active = rounds.get(key);
+  active?.controller.abort();
+  await active?.promise.catch(() => undefined);
+  cancelScheduledTaskSync(key);
+}
+
 /**
  * Rounds in the background while the server is up. Returns the stop function,
  * which also drops a scheduled round that has not started yet: a stopped
@@ -529,7 +555,7 @@ export function startTaskSyncTimer(
   config: ServerConfig,
   intervalMs: number = TIMER_INTERVAL_MS,
   firstRoundDelayMs = 3_000,
-): () => void {
+): (options?: { keepProfileActive?: boolean }) => Promise<void> {
   const timer = setInterval(() => {
     void runTaskSync(config).catch(() => undefined);
   }, intervalMs);
@@ -538,9 +564,16 @@ export function startTaskSyncTimer(
   // connected firm should show the platform's tasks right away.
   scheduleTaskSync(config, firstRoundDelayMs);
   const startKey = keyOf(config);
-  return () => {
+  return async (options = {}) => {
     clearInterval(timer);
+    if (options.keepProfileActive) return;
     cancelScheduledTaskSync(startKey);
-    cancelScheduledTaskSync(keyOf(config));
+    const key = keyOf(config);
+    cancelScheduledTaskSync(key);
+    const active = [...new Set([rounds.get(startKey), rounds.get(key)])];
+    for (const round of active) round?.controller.abort();
+    await Promise.all(active.map(round => round?.promise.catch(() => undefined)));
+    cancelScheduledTaskSync(startKey);
+    cancelScheduledTaskSync(key);
   };
 }
