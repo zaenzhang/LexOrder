@@ -256,6 +256,22 @@ Requires a version after 0.1.0-trial.5. See [External assistants](docs/user-guid
 
 \* Needs an account or service you configure. Rules and data are most complete for mainland China today; see [feature availability](docs/user-guide/feature-availability.md) for the conditions of each feature. The interface in the screenshots is Chinese; the app also ships in English and other languages.
 
+## Roadmap: next phase
+
+Priorities after `trial.10`. These are planned deliverables; see the [next-phase roadmap](docs/lexorder/plan/NEXT-PHASE-20261211.md) for scope and acceptance criteria.
+
+| Area | Next deliverable | Status |
+| --- | --- | --- |
+| Release and device acceptance | Resolve remaining Windows tests and long-path issues; verify installation, upgrades, two physical devices and native Word/WPS; advance signing | Ongoing |
+| Judgment data foundation | Import traceable documents; normalize courts, causes of action, case categories, instances and dates; distinguish case entries, documents and proceedings, with deduplication and source spans | Planned |
+| Court and case-type analytics | Filter by court, cause, instance and period; compare sample distributions, related statutes, disputed issues and judicial reasoning, with traceable cases; start with private lending | Planned |
+| Claims and outcomes | Structure and check claims and operative decisions before comparing claim support, monetary distributions, date intervals and appeal outcomes; show each denominator and missing data | Later expansion |
+| Lean Chinese-law integration | Use a local adapter with pinned models and legal-source versions; pilot private-lending interest, then duplicate insurance and third-party work injury | Upstream contributions ongoing; app adapter planned |
+
+The aim is to compare observed samples, such as first-instance private-lending decisions from different courts during the same period. Charts must retain sample sizes, filters, missing fields and links to the underlying documents. The existing library mainly contains guiding, reference, gazette and typical cases; claims and outcome analysis needs additional structured data.
+
+We contribute to [lean-cn-law](https://github.com/lean-cn-law/lean-cn-law): private lending [#198](https://github.com/lean-cn-law/lean-cn-law/pull/198), duplicate insurance [#199](https://github.com/lean-cn-law/lean-cn-law/pull/199) and third-party work injury [#200](https://github.com/lean-cn-law/lean-cn-law/pull/200) are under review; unified verification and judgment replay [#196](https://github.com/lean-cn-law/lean-cn-law/pull/196) is merged. Analytics describes traceable sample distributions; formal models check rule calculations under explicit facts and assumptions. Both retain sources and versions.
+
 ## Three repositories
 
 ```mermaid
