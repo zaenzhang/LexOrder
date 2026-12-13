@@ -30,6 +30,15 @@ LegalWork is a practical control surface for agentic work:
 
 ## Pull Request Expectations (Fast Merge)
 
+Before drafting or updating a PR, read the target repository's current README
+contribution section, CONTRIBUTING guide, applicable AGENTS.md, and PR template
+on the target branch, where available. Check a recently merged PR of the same
+kind for examples. The written requirements take precedence.
+
+Before submitting, check the title, required sections and checklist against the
+template. Link the relevant issue as the target repository requests, and report
+the verification commands actually run and their results.
+
 While developing, run the test that exercises the behavior you changed. Run
 the relevant checks on the finished change before opening a PR and report the
 commands and results. Reuse those results across commits that leave the tested

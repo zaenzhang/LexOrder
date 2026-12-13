@@ -1,6 +1,6 @@
 # Lexorder-lw 分阶段详细实施计划（2026-12-06，v3）
 
-2026-12-11 更新：当前下一阶段安排见[下一阶段路线图](NEXT-PHASE-20261211.md)，包含稳定性收尾、裁判文书统计与 Lean 中国法形式化接入。本文保留历史任务拆分和当时状态；当前交付与验证以[验收账本](../acceptance/ACCEPTANCE-20261207.md)为准。
+2026-12-12 更新了 §9.7 的上游进度。稳定性收尾、裁判文书统计与中国法规则核验包见[下一阶段路线图](NEXT-PHASE-20261211.md)。本文保留历史任务拆分和当时状态，当前交付与验证以[验收账本](../acceptance/ACCEPTANCE-20261207.md)为准。
 
 本文是可以直接派工的阶段计划，内容自足。它以《Lexorder-lw 总体路线图（2026-12-05）》为底，按张 2026-12-05 的批注和长期规则改写；两者冲突时以张的规则为准。
 
@@ -681,20 +681,20 @@ typecheck：app 和 server。
 
 ### 9.7 Lean 中国法形式化（持续参与）
 
-这条工作线承接我们正在向 [lean-cn-law](https://github.com/lean-cn-law/lean-cn-law) 提交的中国法形式化贡献，持续推进法学语义建模、Lean 证明和可重放的案例核验；独立跟踪上游接收状态，不改变本阶段原有工期。
+截至 2026-12-12 核对时，`zaenzhang` 在 [lean-cn-law](https://github.com/lean-cn-law/lean-cn-law/pulls?q=is%3Apr+author%3Azaenzhang) 的 19 个 PR 已合并，另有 2 个开放草稿。首批四项贡献均已合并，LexOrder 首版选择民间借贷。
 
-截至 2026-12-11，民间借贷 PR #198 和核验基础设施 PR #196 已合并，另外两个法学专题 PR 仍待上游审阅合入：
-
-| 方向 | 当前贡献 | 后续工作 |
+| 方向 | 已合并的工作 | 上游合并提交 |
 | --- | --- | --- |
-| 民间借贷 | [PR #198](https://github.com/lean-cn-law/lean-cn-law/pull/198)，对应 [Issue #178](https://github.com/lean-cn-law/lean-cn-law/issues/178)：第 24、28 条的借期内利息与逾期责任，保留计息单位等事实待查分支 | 已于 2026-12-11 合并；固定版本，继续语义复核和案例回放 |
-| 重复保险 | [PR #199](https://github.com/lean-cn-law/lean-cn-law/pull/199)，对应 [Issue #179](https://github.com/lean-cn-law/lean-cn-law/issues/179)：第 56 条的认定与默认比例分摊，保留合同另约及资料不足边界 | 复核构成要件、完整份额与金额计算 |
-| 第三人致工伤 | [PR #200](https://github.com/lean-cn-law/lean-cn-law/pull/200)，对应 [Issue #180](https://github.com/lean-cn-law/lean-cn-law/issues/180)：分别建模认定申请、工伤认定、待遇请求及已付医疗费用 | 核对各笔费用和适用条件，跟进上游审阅 |
-| 核验基础设施 | [PR #196](https://github.com/lean-cn-law/lean-cn-law/pull/196)，对应 [Issue #193](https://github.com/lean-cn-law/lean-cn-law/issues/193)：统一核验入口执行独立判例回放并传播失败 | 已于 2026-12-11 合并；保持错误预期、失败传播与空目录回归 |
+| 民间借贷 | [PR #198](https://github.com/lean-cn-law/lean-cn-law/pull/198) 对应 [Issue #178](https://github.com/lean-cn-law/lean-cn-law/issues/178)，核验第 24、28 条的借期内利息与逾期责任，保留计息单位等事实待查分支 | `72b77f1753aa2ebf93ca23ea90404ebdef13eb25` |
+| 重复保险 | [PR #199](https://github.com/lean-cn-law/lean-cn-law/pull/199) 对应 [Issue #179](https://github.com/lean-cn-law/lean-cn-law/issues/179)，核验第 56 条的认定与默认比例分摊，保留合同另约及资料不足边界 | `7f84f1db01bfb677e1253b0e389c0d6126d52e91` |
+| 第三人致工伤 | [PR #200](https://github.com/lean-cn-law/lean-cn-law/pull/200) 对应 [Issue #180](https://github.com/lean-cn-law/lean-cn-law/issues/180)，分别建模认定申请、工伤认定、待遇请求及已付医疗费用 | `b2f9b728f62cc4dc293641ed663be119a6f0b4db` |
+| 核验基础设施 | [PR #196](https://github.com/lean-cn-law/lean-cn-law/pull/196) 对应 [Issue #193](https://github.com/lean-cn-law/lean-cn-law/issues/193)，统一核验入口执行独立判例回放并传播失败 | `bb63b679a0b7f2562a1f8eb939942e58f28551be` |
 
-**贡献验收**：固定最终提交和法源版本，保留条文到定义、定理、案例的中英映射；模型明确假设、未知事实、矛盾输入、适用区间和金额精度。按上游约定运行语料、站点、贡献者与统一核验检查，审计公理，保留正例、反例及故意改变预期后的失败证据。法律语义另行复核，Lean 内核核验对应明示模型和假设。本轮仅核对 PR 状态并登记 roadmap，未重新运行这些 Lean 分支的核验；既有证据见各 PR。
+其余已合并贡献包括语料校验与导入、部门独立构建和公司法分片、建工合同计价、按日查询效力、反查引用与废止范围复核。两项草稿分别涉及历史引用统计和司法解释上位法核对。[已合并列表](https://github.com/lean-cn-law/lean-cn-law/pulls?q=is%3Apr+author%3Azaenzhang+is%3Amerged) · [#453](https://github.com/lean-cn-law/lean-cn-law/pull/453) · [#455](https://github.com/lean-cn-law/lean-cn-law/pull/455)
 
-**下一步**：跟进保险、工伤两个专题的上游审阅与修订，固定已合并民间借贷模型和核验入口的版本，分别记录“已提交、上游已接收、应用已验收”。以民间借贷专题评估本地适配器，输入事实与待查项、确定性计算、适用依据和假设可在同一结果中回查。LexOrder 应用集成尚未实施；接口、分发、性能和办案流程的具体步骤见[下一阶段路线图](NEXT-PHASE-20261211.md#lean-中国法形式化接入)。
+贡献验收按上游约定固定提交和法源版本，保留条文到定义、定理、案例的中英映射。逐项复核法律语义、适用期间、事实缺失与矛盾、金额精度，运行语料、站点、贡献者与统一核验检查，并记录公理审计及正反例结果。
+
+LexOrder 已完成民间借贷专题的本地回放与模型边界检查。ChinaLaw 按通用核验包设计，首版在本仓库内部维护并随律迹交付。下一步用同一组结构化样例验证包可脱离律迹调用，再通过服务端接通案件事实及来源回查。未来按需适配其他应用或助手。[本地验证记录](../acceptance/ACCEPTANCE-20261207.md#lean-package-20261212) · [核验包设计与验收](NEXT-PHASE-20261211.md#lean-中国法形式化接入)
 
 
 ---
