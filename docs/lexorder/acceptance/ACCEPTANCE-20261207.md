@@ -510,10 +510,39 @@ Windows 开发桌面、应用内文稿查看器和实际使用 API 的助手属�
 | dev 快速验收 | 按用户要求用脚本和 Playwright，不使用 Computer Use。合成配置连接实际隔离服务与引擎，1440×1000：英文首页、设置、实际切换中文、跨导航保留语言、办案工具、事实时间线完整空状态、文件入口通过；页面有实际内容，无 Vite 错误覆盖、运行时错误或 HTTP 失败状态。切换页面取消的活动记录和流请求单独记录。中文设置和工具界面已本地视检。 |
 | Windows 发行包 | `0.1.0-trial.10` NSIS，585451132 字节，SHA256 `4bd5cf9e1a3e68e273e2c5d9aef237a5f6ec9a116c78509e7b1b668c2c27d526`。三端类型检查、12 个运行模块、8 个路由标记、42 工具、12 样例、零混入测试文件与全部生产依赖检查通过。组装恢复只证明 assembly 阶段保留文件摘要不变，原 build 前摘要未持久化；记录明确 `buildBeforeVerified:false`。 |
 | 实包启动 | 原样复制 2307 文件/1511023780 字节，EXE/ASAR/引擎摘要全部相同；在独立短目录执行真实 packaged-startup，退出 0。Electron 渲染器控制、服务端和实际 `2.1.4-legalwork.http-policy.7` 引擎通过，自动更新关闭，项目元数据无引擎凭据。原工作树下引擎路径 262 字符，普通 Win32 spawn 报 ENOENT；扩展路径和 158 字符短路径成功，产品长路径限制仍保留。 |
-| Lean roadmap | 已在 [阶段计划 §9.7](../plan/PHASE-PLAN-v3.md#97-lean-中国法形式化持续参与) 登记正在参与的四个 PR、法源/语义/证明/反例验收及应用评估边界；旧总路线图同步。本轮重新核对四项均 Open，未重跑 Lean 分支，应用集成尚未实施。 |
+| Lean roadmap | 发行收尾时登记了首批四个上游 PR。12 月 12 日复核时四项均已合并，详见[阶段计划 §9.7](../plan/PHASE-PLAN-v3.md#97-lean-中国法形式化持续参与)及[本地核验包验证](#lean-package-20261212)。 |
 | DCO | 19 条提交都有 Signed-off-by，但 author 与签署姓名或邮箱不匹配：17 条来自原始上游，2 条来自 fork。保留原 SHA 和签署，未代签、改写作者或放宽 workflow；维护者的具体处理决定在 PR #22 记录。 |
 | 本机与旧包 | 原开发 checkout 已快进到邮件合并后的 main，未跟踪预览保留；原冲突 fixture 已另存并核对摘要。旧 trial.2–7 的 201 份小型交付/源码核验文件已备份，但删除旧包命令被自动审批以 `blocked by policy` 拒绝，旧目录仍在；没有宣称释放空间或重试绕过。 |
 
 **验证范围**：前端完整回归曾为 3066 pass / 2 skip，桌面完整回归 669 pass / 10 skip；后续共享关闭 API 更名遗漏的 App/Server fixture 已分别聚焦复验 1 pass（34/17 断言），最终提交 CI 单独跟踪。启动懒依赖/内容适用性/时间线工具集中 17/0；项目 quiet/manual/Windows 路径聚焦 6/0；sandbox/policy 纯 fixture 收尾 92 pass / 5 skip；封包导入语法 9/0、发行组装 11/0。以上复用输入未变的结果，不将局部通过推作全量通过。
 
 额外 Windows 全量采集了 4754 pass / 196 skip / 266 fail、3 errors（5216 项，含串行组；运行期间仍在收敛纯 fixture，属于诊断截面）。已定位和定向修复部分清理/JSONC/假平台请求问题；仍有假引擎脚本启动、POSIX 路径/文件名、0600/ACL、预览时限及批量时序未收敛，没有签收 Windows 全量单测。Linux CI、实包启动与这些 Windows 条件分别记录。原生 Word/WPS、真实模型/外部服务、覆盖安装/升级仍未执行；SignPath 尚无完成配置的证据，Windows 本次仍未签名。
+
+<a id="lean-package-20261212"></a>
+
+## 2026-12-12 · 中国法规则核验包可行性验证
+
+主代理在 Windows x64 上验证了固定样本和插件安装流程。LexOrder 源码为 `f3b5287e`，上游为 [lean-cn-law 71be4387](https://github.com/lean-cn-law/lean-cn-law/tree/71be4387f36a7c43b81e58f5bc1e44d4af710b9b)，工具链为 Lean 4.36.0。测试用临时目录和隔离的项目配置，产物仅用于本次验证。[核验包设计](../plan/NEXT-PHASE-20261211.md#lean-中国法形式化接入)
+
+| 检查 | 结果与证据 |
+| --- | --- |
+| 法源对照 | [办案资料包锁](../../../apps/server/resources/lexorder/law-data.lock.json)中 `practice-cn-mainland` 版本为 `2026.12.12`，本机准备标记与锁定摘要一致。将 `cn-private-lending-provisions-2020` 与上游 `corpus/private_lending_interp.md` 逐条去除空白比对，第 24、25、28 条正文一致，含条号分别为 158、137、227 字符。律迹中该法源仍标记为 `draft`。 |
+| 模型与公理 | 用 `lean -o` 编译 `CnLaw/Semantics/PrivateLending.lean`，将输出根目录加入 `LEAN_PATH`。经 `lean --stdin` 逐项执行 `#print axioms`，上游 `scripts/verify.py` 中的 `verify_axiom_output_allowlist` 校验通过，范围为该模块的 26 条公开定理。 |
+| 判例回放 | `lean --run scripts/judgments/private_lending.lean` 和本机编译的 EXE 均退出 0。肃州样本从 2022-09-11 起，年化 365 基点，按 25,000 元 × 3.65% × 364 / 365 独立复算 910 元。长乐样本在仅有欠条时两项均待查，另录法院认定后，借期内请求返回 `unsupported`，逾期分支从 2022-07-02 起取 370 基点。[上游样本](https://github.com/lean-cn-law/lean-cn-law/blob/71be4387f36a7c43b81e58f5bc1e44d4af710b9b/scripts/judgments/private_lending.lean) |
+| 错误预期 | 在临时副本中把金额预期从 91,000 分改为 91,001 分。复算返回 `false`，回放退出 1。 |
+| 上游复核与边界检查 | 主代理对照 [上游 6ef87c59](https://github.com/lean-cn-law/lean-cn-law/tree/6ef87c590501532338973c95fe0e789ce3a6c83c)，民间借贷模型、对应语料和回放脚本与前述基线一致。律迹 31 条正文去除空白后均与上游一致，审核状态仍为 `draft`。通过 `lean --stdin` 验证 19 组断言，另有 3 组错误预期被拒绝。将成立日 LPR 错填为零会使约定年利率 18% 的借期内保护利率变成零，待由包的输入校验拦截缺失值。 |
+| 测试包 | `lean -c` 分别生成模型和回放的 C 文件，`leanc -O2` 链接出的回放程序为 5,134,848 字节。内存 ZIP 含该程序、两份清单、示例 Skill、LICENSE 和 NOTICE，压缩后 1,684,129 字节，解压后 5,141,711 字节。该程序仅执行固定回放，成品的接口和依赖会改变包体。 |
+| 项目级导入和卸载 | 运行 `pnpm docs:generate` 准备服务端依赖的技能索引。用 Bun 在临时项目依次调用 `resolvePluginImports`、`preparePluginImport`、`installPluginImport`。识别出一个 Skill 和一个本地连接器，安装的程序字节及启动参数匹配。预览配置为 `enabled: false`，运行时配置为 `disabled: true`。调用 `removeCloudPlugin` 后，程序文件、连接器及插件登记均已移除。 |
+
+**跨宿主清单复核。** 主代理在同一版 LexOrder 的 `apps/server` 下用 Bun 和 `fflate` 构造四个内存 ZIP，分别以项目范围、`detectFormat: true` 调用 [`resolvePluginImports`](../../../apps/server/src/plugin-imports.ts) 和 [`preparePluginImport`](../../../apps/server/src/plugin-import-checks.ts)。四组均含根目录 `plugin.json` 和一个 Skill。此轮只验证识别与导入前检查，程序文件使用占位内容，未安装或执行。
+
+| 其余文件 | 初步识别 | 导入前检查 |
+| --- | --- | --- |
+| `mcp.json` 和程序 | `setup` | 一个 Skill 和一个本地连接器，待启用 |
+| `.claude-plugin/plugin.json`、`.mcp.json` 和程序 | `ready` | 只识别出 Skill，无警告，缺少核验连接器 |
+| 上述两组文件同时存在，两份 MCP 配置使用不同连接器名 | `setup` | 只加载 `mcp.json` 声明的连接器和共用 Skill |
+| `mcp.json`，缺少程序 | `setup` | `partial`，连接器因 `program_missing` 被排除，只保留 Skill |
+
+插件导入与清单复核留作历史试验记录。`ready` 仅描述已识别的内容。首版随律迹交付，独立安装和跨宿主调用留待未来按需评估。
+
+**内部包待验。** 在不启动律迹的测试进程中，用结构化样例直接调用包并核对预期结果。再用同一输入验证律迹案件接口、界面和助手，检查权限、来源回查、版本差异、缺失值处理及无 Lean 开发环境下的成品运行。上游模型验证与内部包验收分别记录。
