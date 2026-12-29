@@ -67,6 +67,10 @@ GitHub Release 的描述面向使用者，写法和各版本的正文见 [releas
 
 当前仓库 `0ca10ced` 仅修复了本地构建时的 Windows 目录符号链接，导致本地 `build/candidate.mjs` 摘要与上游生产者不同。`build/production-handoff.json` 显式固定上述 manifest、生产者提交及双方包装脚本摘要；只有当前已审阅消费端脚本和这个精确生产包对应时，才核对其生产者脚本。其他输入和任意其他包仍按当前构建源核对，消费端脚本再变时也会要求重新核对。该声明纳入本地准备身份。没有修改 manifest、回退生产模式或取消来源、归档成员、二进制和签名校验。
 
+### 0.1.0-trial.11 起的引擎包
+
+trial.10 用的归档已过期。trial.11 改用上游从同一配方重新构建的引擎包：[生产构建记录](https://github.com/eigenweltlabs/legalwork/actions/runs/47858856029/job/146767439033)，完整 manifest 的 SHA-256 为 `7c7288d3477a6acc0fceebc703d8cd28342b25cbe0be29bdcb207f077c79ffde`，取自上游构建日志，与下载文件一致。引擎版本、源码提交、补丁和编译器都没有变。云端出包从上游最近一次发布的副本下载，仍按这个摘要核对。本机出包或开发时，要把新的归档放进 `.cache/lexorder-trial/production-windows-x64/` 再准备一次。
+
 ## trial.3 隔离配置启动验证
 
 完整打包及静态检查通过后，使用本版本 `win-unpacked/Lexorder.exe` 运行 `packaged-startup-regression.mjs`，退出 0。实际渲染器与所选生产 OpenCode 引擎启动，自动更新关闭，案件元数据无引擎凭据。日志和检查范围在同级 `source-review/packaged-startup.log` 与 `packaged-startup.json`。此项覆盖解包后的新配置启动；安装、升级及真实业务界面按验收账本继续签收。
