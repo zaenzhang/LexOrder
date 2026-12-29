@@ -8,6 +8,15 @@
   --bo-blue: var(--t-color-blue9);
 }
 
+/* Primary buttons take the app's own primary color, also in dialogs outside the page root. */
+button[data-variant="solid"][data-color="accent"] {
+  --tw-button-background: var(--primary);
+  --tw-button-border: transparent;
+  --tw-button-color: var(--primary-foreground);
+  --tw-button-hover: color-mix(in oklab, var(--primary) 80%, transparent);
+  --tw-button-active: color-mix(in oklab, var(--primary) 80%, transparent);
+}
+
 .bo-theme.dark {
   color-scheme: dark;
 }
