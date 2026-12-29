@@ -29,6 +29,10 @@ Windows x64 使用 `node scripts/lexorder/package-trial.mjs --version 0.1.0-tria
 
 <!-- trial-artifact:end -->
 
+## 云端出包（0.1.0-trial.11 起）
+
+在 GitHub Actions 手动运行 `lexorder-windows.yml` 和 `lexorder-macos.yml`，填同一个版本号，`release_tag` 留空。两个安装包都通过“Verify packaged startup”后，在构建所用的提交上建标签 `lexorder-v<版本>`，上传安装包和 `SHA256SUMS.txt`，再用 [release-notes/](release-notes/README.md) 里的正文发布。上表是 trial.10 的本机构建记录，之后各版本的产物以 [Release](https://github.com/zaenzhang/LexOrder/releases) 为准。
+
 ## 0.1.0-trial.10 隔离验收
 
 2026-12-11 用合成配置和材料通过 dev 脚本检查：首页、设置入口、实际切换简体中文、跨页面保留语言、办案工具、事实时间线完整空状态及文件页；1440×1000 视口已视检，无运行时错误、失败 HTTP 状态或 Vite 错误覆盖层。页面切换取消的活动记录和流请求单独记录，不计成功请求。

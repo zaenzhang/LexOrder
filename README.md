@@ -258,7 +258,7 @@ flowchart LR
 
 ## Roadmap：下一阶段
 
-`trial.10` 之后优先推进下面几项。表中是开发计划，详细范围与验收见[下一阶段路线图](docs/lexorder/plan/NEXT-PHASE-20261211.md)。
+`trial.11` 之后优先推进下面几项。表中是开发计划，详细范围与验收见[下一阶段路线图](docs/lexorder/plan/NEXT-PHASE-20261211.md)。
 
 | 方向 | 下一步交付 | 状态 |
 | --- | --- | --- |
