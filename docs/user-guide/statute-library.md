@@ -2,10 +2,10 @@
 
 Open **Settings → Statute library (法规库) → Lexorder data packs (律迹数据包)**. The 75 bundled statutes remain available offline. Pick the jurisdiction in the dropdown beside the card title; it starts on your practice region and follows it when that changes. The card lists that jurisdiction's packs from the latest release of [zaenzhang/lexorder-law-data](https://github.com/zaenzhang/lexorder-law-data) with their download size, or says that there are no data packs for it yet. For mainland China these are:
 
-- **National laws and regulations (全国性法律法规)**: laws, legal interpretations, administrative and supervisory regulations, judicial interpretations and documents, and departmental rules, including historical versions.
+- **National laws and regulations (全国性法律法规)**: laws, legal interpretations, administrative and supervisory regulations, judicial interpretations and documents, departmental rules and normative documents, including historical versions.
 - **Cases (案例)**: reference cases from the People's Court Case Database, guiding cases, gazette cases and typical cases.
 - **Reference tables (参考表)**: holidays, administrative divisions, causes of action, courts, arbitration institutions and similar tables. They are stored for later features.
-- **Local regulations (地方性法规)**: one pack per province. Expand the list to see each province.
+- **Local regulations and rules (地方法规规章)**: local regulations, local government rules and local normative documents, one pack per province. Expand the list to see each province.
 
 Choose **Install (安装)** on a pack. The server downloads it, checks it against the SHA-256 digest in the release's `catalog.json`, then builds a full-text index on your computer. The progress bar shows **Downloading (正在下载)**, **Checking the digest (正在核对校验值)** and **Building the full-text index (正在建全文索引)**; the national pack takes about half a minute after the download. A pack that does not match its digest is not installed, and the previous version stays in use. **Cancel (取消)** stops a running download. **Check for updates (检查更新)** reloads the catalog; packs with a newer version show **Update (更新)**. **Delete (删除)** removes a pack; bundled statutes remain.
 

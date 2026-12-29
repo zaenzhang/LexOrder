@@ -14,11 +14,11 @@ Model requests go straight to the providers you connect in **Settings → AI pro
 
 Data pack downloads ship with development builds after 2026-12-09. If the statute library page in **Settings** has no LexOrder data packs card, your build does not include it yet.
 
-Release 2026.12.11 holds 32,213 statutes (6,717 national, 25,496 local regulations in 31 provinces), 7,098 cases, 6 reference tables and the mainland China practice data (deadline rules, holiday calendars, document templates and styles, review libraries, court and arbitration directories, causes of action, 75 curated statutes, and the area names, research methods and note template used by [research notes](wiki.md#research-notes)). Lexorder comes with a copy of the practice data, so deadlines, drafting and citation checks work offline; **Settings > Statute library** can update it when the data repository publishes a newer release. Packs are gzip SQLite files listed in `catalog.json` with their size and SHA-256.
+Release 2026.12.29 holds 45,502 statutes (8,348 national, 37,154 local regulations and rules in 31 provinces), 7,098 cases, 6 reference tables and the mainland China practice data (deadline rules, holiday calendars, document templates and styles, review libraries, court and arbitration directories, causes of action, 75 curated statutes, and the area names, research methods and note template used by [research notes](wiki.md#research-notes)). Lexorder comes with a copy of the practice data, so deadlines, drafting and citation checks work offline; **Settings > Statute library** can update it when the data repository publishes a newer release. Packs are gzip SQLite files listed in `catalog.json` with their size and SHA-256.
 
 1. Open the statute library page in **Settings**.
 2. Install the national statutes pack first. Then install cases and reference tables if you need them.
-3. Under local regulations, tick the provinces you work in and install them. The province of a matter's court is suggested automatically. Once the national pack is installed, suggested provinces install on their own.
+3. Under local regulations and rules, tick the provinces you work in and install them. The province of a matter's court is suggested automatically. Once the national pack is installed, suggested provinces install on their own.
 
 Each install downloads the pack, checks its checksum and builds a local full-text index. You can cancel at any time; the existing library keeps working. Use **Check for updates** to fetch a newer release.
 

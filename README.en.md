@@ -50,7 +50,7 @@ Manual installation takes three steps:
 
 | Download | Connect a model | Get the law data |
 | :---: | :---: | :---: |
-| From [Releases](https://github.com/zaenzhang/LexOrder/releases/latest)<br>Windows: `lexorder-win-x64-<version>.exe`<br>Mac (Apple silicon): `lexorder-mac-arm64-<version>.dmg`<br>Run it, then start LexOrder | Pick a model in the first-run guide<br>or skip it and open the built-in practice matter<br>[Models](docs/user-guide/models-fusion.md) | Install packs from the statute library page in **Settings**<br>32,213 statutes, 7,098 cases<br>[Steps](docs/user-guide/law-data-and-team-platform.md#law-data-packs) |
+| From [Releases](https://github.com/zaenzhang/LexOrder/releases/latest)<br>Windows: `lexorder-win-x64-<version>.exe`<br>Mac (Apple silicon): `lexorder-mac-arm64-<version>.dmg`<br>Run it, then start LexOrder | Pick a model in the first-run guide<br>or skip it and open the built-in practice matter<br>[Models](docs/user-guide/models-fusion.md) | Install packs from the statute library page in **Settings**<br>45,502 statutes, 7,098 cases<br>[Steps](docs/user-guide/law-data-and-team-platform.md#law-data-packs) |
 
 <details>
 <summary>The installer is unsigned and the system blocks the first start</summary>
@@ -243,7 +243,7 @@ Requires a version after 0.1.0-trial.5. See [External assistants](docs/user-guid
 | **Materials** | Drop or paste materials and they are filed · PDF, Word, images, `.doc`, `.wps` · OCR · audio transcription · mail and WeChat chat import · redaction · [guide](docs/user-guide/index.md) |
 | **Evidence** | Evidence catalog · paginated PDF bundle · Word and Excel catalogs · claims matched to evidence · [guide](docs/user-guide/evidence-catalog.md) |
 | **Facts** | Fact timeline with the source file and page for each event · cross-checking several sources · chronology · [guide](docs/user-guide/case-tools.md) |
-| **Statutes and cases** | 32,213 statutes and 7,098 cases, available offline · article text and historical versions · filter by region · citation checks with Excel export · [guide](docs/user-guide/statute-library.md) |
+| **Statutes and cases** | 45,502 statutes and 7,098 cases, available offline · article text and historical versions · filter by region · citation checks with Excel export · [guide](docs/user-guide/statute-library.md) |
 | **Deadlines and fees** | Litigation and arbitration deadlines (60 rules for mainland China, adjusted for public holidays) · court fees and interest · court text messages · service records · calendar and reminders · [guide](docs/user-guide/calendar.md) |
 | **Drafting** | Litigation, arbitration, administrative and enforcement documents from templates · court layouts · built-in editor · use inside Word and WPS\* · [guide](docs/user-guide/files-documents.md) |
 | **Review and research** | Tabular review of contracts and documents · review checklists · entry points to legal databases\* · research wiki · [guide](docs/user-guide/reviews.md) |
