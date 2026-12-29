@@ -51,22 +51,22 @@ The assistant receives the saved file's path, name, type and size, and can use t
 
 ## Encrypted and signed email (S/MIME)
 
-The assistant can read S/MIME email, which Outlook and Gmail otherwise show as an empty message with a `smime.p7m` attachment. LegalWork decrypts it on your computer with your own S/MIME certificate; the certificate and its private key never leave the computer. Ask the assistant to read the email as usual. It receives the text and the attachments inside the encrypted email, and can download those attachments into your project like any other.
+The assistant can read S/MIME email, which Outlook and Gmail otherwise show as an empty message with a `smime.p7m` attachment. Lexorder decrypts it on your computer with your own S/MIME certificate; the certificate and its private key never leave the computer. Ask the assistant to read the email as usual. It receives the text and the attachments inside the encrypted email, and can download those attachments into your project like any other.
 
 - **Windows:** The certificate Outlook uses must be installed for your Windows user, with its private key, under **Personal > Certificates** in **Manage user certificates**. If your certificate is on a smart card, insert the card; Windows may ask for its PIN.
 - **Mac:** Import the certificate with its private key into your **login** keychain in **Keychain Access**. When macOS asks whether `security` may use the key, choose **Allow**. Avoid **Always Allow**: it would let any program on your Mac use the key through that tool without asking you.
 
-LegalWork cannot yet decrypt email that uses AES-GCM (authenticated) encryption; open those emails in Outlook.
+Lexorder cannot yet decrypt email that uses AES-GCM (authenticated) encryption; open those emails in Outlook.
 
 ### Check a signed email
 
-When an email is signed with S/MIME, LegalWork checks the signature the way Outlook does. The assistant tells you the result when you ask, and warns you on its own only when an email was changed after it was signed. A signature counts as verified only when all of these hold:
+When an email is signed with S/MIME, Lexorder checks the signature the way Outlook does. The assistant tells you the result when you ask, and warns you on its own only when an email was changed after it was signed. A signature counts as verified only when all of these hold:
 
 - The email's text and attachments were not changed after it was signed. Its subject and date are not part of the signature.
 - Your computer trusts the sender's certificate: a certificate authority your Windows or Mac trusts issued it for signing email, it is still valid, and it was not revoked.
 - The certificate belongs to the sender: its email address is the address in the email's **From** line.
 
-Ask, for example, "Is the signature of this email valid?". The assistant names who signed it, or tells you why the signature could not be verified. LegalWork uses the certificate authorities that Windows or your Mac's keychain trust; to trust your firm's own certificate authority, install it there as your IT administrator describes. Treat an email whose signature is not verified with the same caution as an unsigned one. No setup is needed to check signatures, and checking does not need your own certificate.
+Ask, for example, "Is the signature of this email valid?". The assistant names who signed it, or tells you why the signature could not be verified. Lexorder uses the certificate authorities that Windows or your Mac's keychain trust; to trust your firm's own certificate authority, install it there as your IT administrator describes. Treat an email whose signature is not verified with the same caution as an unsigned one. No setup is needed to check signatures, and checking does not need your own certificate.
 
 ## Drafts and sending
 
@@ -96,10 +96,10 @@ If a saved draft changes in Gmail or Outlook, Lexorder can require you to review
 | Card says **Gmail rejected this request** or **Outlook rejected this request** | The mailbox refused the draft and did not save or send it. Check the recipients and other details, then use the save or send action again. |
 | Card says your mailbox may not accept emails this large, or that Outlook rejected an attachment | Remove or shrink attachments, or share large files through a link. If the draft is already saved in your mailbox, edit it in your mail app. Your IT administrator can tell you your mailbox's limit. |
 | A large email you sent comes back as undeliverable | The email was larger than your mailbox or the recipient's mail server accepts. Ask the AI agent for a new draft without the large attachments, and share those files through a link. |
-| Card says **Outlook kept this draft without all of its attachments** | The upload stopped and LegalWork could not remove the incomplete draft. Delete it from **Drafts** in Outlook, then use the save action again. |
+| Card says **Outlook kept this draft without all of its attachments** | The upload stopped and Lexorder could not remove the incomplete draft. Delete it from **Drafts** in Outlook, then use the save action again. |
 | Assistant says no certificate can decrypt an email | Install your S/MIME certificate with its private key as described in [Encrypted and signed email](#encrypted-and-signed-email-smime), then ask again. A certificate without its private key, or one for another mailbox, cannot decrypt the email. |
 | Assistant says Windows did not unlock your S/MIME key | The PIN or password prompt was cancelled. Insert your smart card if you use one, ask again, then enter the PIN or password when Windows asks. |
-| Assistant says an encrypted email is damaged or uses an unsupported method | Open the email in Outlook. LegalWork reads S/MIME email encrypted with AES or Triple DES and an RSA certificate. |
+| Assistant says an encrypted email is damaged or uses an unsupported method | Open the email in Outlook. Lexorder reads S/MIME email encrypted with AES or Triple DES and an RSA certificate. |
 | Assistant says a signature is not verified because the email was changed | Someone or something changed the email after it was signed, for example a mail server that adds a footer. Ask the sender to confirm the content another way. |
 | Assistant says the sender's certificate is not trusted | The certificate authority that issued it is not trusted on this computer, or the certificate was revoked. If the sender uses your firm's own certificate authority, ask your IT administrator to install it. |
 | Assistant says the certificate has expired, belongs to someone else or is not meant for signing email | The signature cannot vouch for the sender. Confirm the email with the sender another way. |

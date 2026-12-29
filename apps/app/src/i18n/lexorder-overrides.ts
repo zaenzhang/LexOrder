@@ -492,7 +492,7 @@ const zh: Record<keyof typeof en, string> = {
   "support.urgent": "已启用 Eigenwelt 服务的紧急问题：",
   "support.on_call": "已启用的 Eigenwelt 服务联系人：{name}",
   "support.loading": "正在查询已启用 Eigenwelt 服务的联系人…",
-  "settings.model_catalog_updates_desc": "从第三方 Eigenwelt 获取最新模型列表。关闭后，律迹使用已保存或内置列表；这些更新不会发送消息或文档。关闭订阅或遥测不会自动关闭模型列表在线更新。",
+  "settings.model_catalog_updates_desc": "从第三方 Eigenwelt 获取最新模型列表。关闭后，律迹使用已保存或内置列表；这些更新不会发送消息或文档。",
   "settings.privacy_section_desc": "律迹不收集使用数据。你可以在这里选择是否从第三方 Eigenwelt 在线更新模型列表。",
   "recorder.perm_dev_hint": "开发版本：请查找 Lexorder - Dev 或 Electron。如果找不到，请在可用时使用 + 添加该应用，然后退出并重新打开。从终端或 IDE 启动的版本可能显示为启动它的应用。正式版在系统面板中显示为 Lexorder。",
   "office_addins.about_body": "安装 Lexorder 加载项后，可在 Word、Excel 和 PowerPoint 的侧边栏中打开智能体。加载项通过本机连接律迹；模型请求仍遵循你选择的提供商设置。",

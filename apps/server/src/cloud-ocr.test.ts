@@ -197,6 +197,12 @@ test("signing out, or signing out while the configuration loads, sends nothing",
   expect(await loading.runtime.state()).toEqual({ status: "disconnected" });
 });
 
+test("a computer that never connected a team platform is offered no cloud OCR", async () => {
+  const never = await fixture();
+  await writeEigenweltConnection(never.config, { platformToken: null, account: null, platformURL: null });
+  expect(await never.runtime.state()).toEqual({ status: "not-offered" });
+});
+
 test("PDF pages above the gateway's limit fail without being sent; images shrink below it", async () => {
   const pdf = await pdfPage();
   expect(await gatewayPdf(pdf)).toBe(pdf.data);

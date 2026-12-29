@@ -116,11 +116,11 @@ When asking what was said previously, name the chat or topic and let the assista
 
 ### Find in chat
 
-Press **Ctrl+F** on Windows or Linux, or **Cmd+F** on Mac, and type a word or phrase. LegalWork highlights matches in your prompts and the assistant’s replies. The number shows which match you’re viewing and how many were found. In a long chat the count updates while earlier messages load. If loading fails, choose **Retry**.
+Press **Ctrl+F** on Windows or Linux, or **Cmd+F** on Mac, and type a word or phrase. Lexorder highlights matches in your prompts and the assistant’s replies. The number shows which match you’re viewing and how many were found. In a long chat the count updates while earlier messages load. If loading fails, choose **Retry**.
 
 Press **Enter** or **↓** for the next match and **Shift+Enter** or **↑** for the previous one. **Esc** closes the search and keeps your place. Select **Jump to latest** to follow new replies again.
 
-To search across chats, press **Cmd/Ctrl+Shift+F**. Choose a result with a message excerpt to jump to the matching passage. If the words are far apart, LegalWork highlights one of them to show where to start reading. Edit the search box to find an exact word or phrase in the chat. A title match opens the chat without selecting a passage.
+To search across chats, press **Cmd/Ctrl+Shift+F**. Choose a result with a message excerpt to jump to the matching passage. If the words are far apart, Lexorder highlights one of them to show where to start reading. Edit the search box to find an exact word or phrase in the chat. A title match opens the chat without selecting a passage.
 
 When two or more prompts are loaded, the small lines along the left edge of the chat let you browse them. The highlighted lines show which prompts are in view. If a long reply fills the screen, its prompt stays highlighted.
 

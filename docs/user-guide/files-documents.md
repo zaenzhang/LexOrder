@@ -16,7 +16,7 @@ Projects are not folders here. A project connects to the folders it works with, 
 ### Add file storage
 
 1. Open **Files** in the left navigation. If you're inside a location, select **Files** at the start of the path.
-2. Select **Add** to open **Integrations > Files & storage**. If LegalWork detects any network drives or sync folders on this device that you haven't added yet, it offers to connect them first.
+2. Select **Add** to open **Integrations > Files & storage**. If Lexorder detects any network drives or sync folders on this device that you haven't added yet, it offers to connect them first.
 3. Choose **Connect** beside a location to add the entire drive or sync folder. It appears in **Files** and **Memory Drive**, and agents in every chat can use it with your permissions. Connecting the last suggestion returns you to **Files**.
 
 To set up another service, choose **Continue to Integrations**. If there are no suggestions, **Add** takes you straight there. Select the provider and choose **Connect**. See [Connected storage](connected-storage.md) for setup and read-only access.
