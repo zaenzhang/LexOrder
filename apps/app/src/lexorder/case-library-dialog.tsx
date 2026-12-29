@@ -125,7 +125,7 @@ function CaseLibrary({ client, initial, onNavigate }: {
 function caseResearchNote(item: CaseDocument, jurisdiction: string | null | undefined): ResearchNoteDraft {
   const statutes = item.relatedStatutes.flatMap(statute => statute.articles.map(article => `- ${statute.law} ${article}`));
   return { title: item.title, kind: "case-note", ...(jurisdiction ? { jurisdiction } : {}),
-    ...(item.judgeDate && /^\d{4}-\d{2}-\d{2}$/.test(item.judgeDate) ? { lawAsOf: item.judgeDate } : {}), body: [
+    ...(isoDate(item.judgeDate) ? { lawAsOf: isoDate(item.judgeDate) } : {}), body: [
     [item.kind, item.refNo, item.court, item.caseNo, item.judgeDate].filter(Boolean).join(" · "),
     ...(item.holding ? [`## ${t("lexorder.cases.holding")}`, item.holding] : []),
     ...(statutes.length ? [`## ${t("lexorder.cases.related_statutes")}`, statutes.join("\n")] : []),
@@ -153,7 +153,7 @@ function CaseReader({ client, id, onStatuteCases }: { client: LegalworkServerCli
     {item.relatedStatutes.length > 0 && <section className="space-y-1">
       <h4 className="text-xs font-medium">{t("lexorder.cases.related_statutes")}</h4>
       <ul className="flex flex-wrap gap-1">{item.relatedStatutes.flatMap(statute => statute.articles.map(article =>
-        <li key={statute.law + article}><StatuteView client={client} law={statute.law} article={article} onCases={onStatuteCases} /></li>))}</ul>
+        <li key={statute.law + article}><StatuteView client={client} law={statute.law} article={article} asOf={isoDate(item.judgeDate)} onCases={onStatuteCases} /></li>))}</ul>
     </section>}
     {item.paragraphs.map((paragraph, index) => paragraph.kind === "h2"
       ? <h4 key={index} className="pt-2 font-medium">{paragraph.text}</h4>
@@ -161,13 +161,22 @@ function CaseReader({ client, id, onStatuteCases }: { client: LegalworkServerCli
   </article>;
 }
 
-/** The statute view for one cited article: its text from the statute library and how many cases cite it. */
-export function StatuteView({ client, law, article, onCases }: {
-  client: LegalworkServerClient; law: string; article: string; onCases?: (law: string, article: string) => void;
+const isoDate = (value?: string | null) => value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
+
+/**
+ * The statute view for one cited article: its text from the statute library and how many cases cite it. With `asOf` (the
+ * judgment date) it shows the version in force then, and today's version when the library has none for that date.
+ */
+export function StatuteView({ client, law, article, asOf, onCases }: {
+  client: LegalworkServerClient; law: string; article: string; asOf?: string; onCases?: (law: string, article: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const statute = useQuery({ queryKey: ["lexorder-statute-view", client.baseUrl, law, article], enabled: open,
-    queryFn: ({ signal }) => client.lexorder<StatuteResult>("/statutes/get", { method: "POST", body: { law, article }, signal }) });
+  const statute = useQuery({ queryKey: ["lexorder-statute-view", client.baseUrl, law, article, asOf], enabled: open,
+    queryFn: async ({ signal }) => {
+      const get = (body: { law: string; article: string; asOf?: string }) => client.lexorder<StatuteResult>("/statutes/get", { method: "POST", body, signal });
+      const then = await get({ law, article, asOf });
+      return !asOf || then.status === "found" || then.status === "document" ? then : get({ law, article });
+    } });
   const related = useQuery({ queryKey: ["lexorder-cases", client.baseUrl, "related", law, article], enabled: open && Boolean(onCases),
     queryFn: ({ signal }) => client.lexorder<CaseSearchResult>(searchPath({ ...emptyFilters, law, article }, 0, 1), { signal }) });
   const result = statute.data;

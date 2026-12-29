@@ -17,7 +17,7 @@ export const statuteAliases: Readonly<Record<string, readonly string[]>> = {
 };
 
 export function statuteNameKey(title: string): string {
-  return title.normalize("NFKC").replace(/[\s《》〈〉]/gu, "").replace(/^中华人民共和国/u, "");
+  return title.normalize("NFKC").replace(/[\s《》〈〉<>]/gu, "").replace(/^中华人民共和国/u, "");
 }
 
 /** Versions of one statute share a name and a region; a national statute has no region. */
