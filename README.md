@@ -50,7 +50,7 @@
 
 | 下载安装 | 连接模型 | 下载法规 |
 | :---: | :---: | :---: |
-| 在 [Releases](https://github.com/zaenzhang/LexOrder/releases/latest) 下载<br>Windows：`lexorder-win-x64-<版本>.exe`<br>Mac（Apple 芯片）：`lexorder-mac-arm64-<版本>.dmg`<br>双击安装，然后启动 | 首次启动按引导选一个模型<br>也可以跳过，先用内置的演练案件<br>[模型设置](https://zaenzhang.github.io/LexOrder/docs/02-models) | **设置 → 法规库** 点 **安装**<br>32,213 件法规、7,098 篇案例<br>[图文步骤](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
+| 在 [Releases](https://github.com/zaenzhang/LexOrder/releases/latest) 下载<br>Windows：`lexorder-win-x64-<版本>.exe`<br>Mac（Apple 芯片）：`lexorder-mac-arm64-<版本>.dmg`<br>双击安装，然后启动 | 首次启动按引导选一个模型<br>也可以跳过，先用内置的演练案件<br>[模型设置](https://zaenzhang.github.io/LexOrder/docs/02-models) | **设置 → 法规库** 点 **安装**<br>45,502 件法规、7,098 篇案例<br>[图文步骤](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
 
 <details>
 <summary>安装包没有签名，第一次打开被系统拦下怎么办</summary>
@@ -243,7 +243,7 @@ flowchart LR
 | **材料** | 拖入或粘贴材料自动归类 · PDF、Word、图片、`.doc`、`.wps` · OCR · 录音转写和笔录整理 · 邮件和微信聊天记录导入 · 材料脱敏 · [11](https://zaenzhang.github.io/LexOrder/docs/11-transcription) [12](https://zaenzhang.github.io/LexOrder/docs/12-ocr) [13](https://zaenzhang.github.io/LexOrder/docs/13-redaction) [17](https://zaenzhang.github.io/LexOrder/docs/17-mail-wechat) |
 | **证据** | 证据目录 · 带页码的 PDF 合订本 · Word、Excel 目录 · 主张与证据对照 · [04](https://zaenzhang.github.io/LexOrder/docs/04-evidence) |
 | **事实** | 事实时间线（每条注明来源材料和页码）· 多份来源对照复核 · 大事记 · [04](https://zaenzhang.github.io/LexOrder/docs/04-evidence) |
-| **法规和案例** | 法规 32,213 件、案例 7,098 篇，离线可查 · 按条号查原文和历史版本 · 按地区筛选 · 引文核对并导出 Excel · [07](https://zaenzhang.github.io/LexOrder/docs/07-cite-check) [28](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
+| **法规和案例** | 法规 45,502 件、案例 7,098 篇，离线可查 · 按条号查原文和历史版本 · 按地区筛选 · 引文核对并导出 Excel · [07](https://zaenzhang.github.io/LexOrder/docs/07-cite-check) [28](https://zaenzhang.github.io/LexOrder/docs/28-law-data) |
 | **期限和费用** | 诉讼和仲裁期限计算（中国内地 60 条规则，遇节假日顺延）· 诉讼费、利息计算 · 法院短信识别 · 送达登记 · 快递轨迹 · 日历和提醒 · [03](https://zaenzhang.github.io/LexOrder/docs/03-deadlines) [08](https://zaenzhang.github.io/LexOrder/docs/08-sms-service) [18](https://zaenzhang.github.io/LexOrder/docs/18-arbitration) |
 | **文书** | 按模板起草诉讼、仲裁、行政、执行文书 · 法院文书版式 · 内置文档编辑器 · 在 Word、WPS 里使用\* · [05](https://zaenzhang.github.io/LexOrder/docs/05-drafting) [20](https://zaenzhang.github.io/LexOrder/docs/20-wps-addin) |
 | **审阅和检索** | 合同和文档的表格审阅 · 审查清单 · 国内外法律数据库检索入口\* · 法律研究 Wiki · [06](https://zaenzhang.github.io/LexOrder/docs/06-reviews-research) |
