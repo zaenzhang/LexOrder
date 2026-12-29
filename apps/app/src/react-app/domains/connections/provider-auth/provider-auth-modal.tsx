@@ -1213,6 +1213,7 @@ export default function ProviderAuthModal(props: ProviderAuthModalProps) {
         apiType: customApiType,
         models,
         autoRefresh: customAutoRefresh,
+        validateDiscovery: isLmStudio,
         preserveExistingEndpoint: customEditMode && customEndpointConfigured && !baseURL,
       });
       props.onClose();

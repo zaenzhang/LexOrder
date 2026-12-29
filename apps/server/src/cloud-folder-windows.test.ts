@@ -48,6 +48,8 @@ function fakeNative(scenario: Scenario): { native: WindowsNative; opened: string
     foregroundWindowBounds: unused,
     networkDrives: () => [],
     setFileHidden: unused,
+    setUserRegistryString: unused,
+    deleteUserRegistryValue: unused,
   };
   return { native, opened };
 }

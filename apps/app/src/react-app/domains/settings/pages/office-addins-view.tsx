@@ -65,6 +65,7 @@ export function OfficeAddinsView() {
     refetchOnWindowFocus: false,
   });
 
+
   const installMutation = useMutation({
     mutationFn: (app: OfficeAddinAppId) => {
       setBusyApp(app);

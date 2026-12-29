@@ -48,6 +48,7 @@
     "./office-editor": "./src/office-editor.ts",
     "./file-storage": "./src/file-storage.ts",
     "./legal-storage": "./src/legal-storage.ts",
+    "./model-routing": "./src/model-routing.ts",
     "./model-limits": "./src/model-limits.ts",
     "./native-model-display": "./src/native-model-display.ts",
     "./lexorder-flags": "./src/lexorder-flags.ts",

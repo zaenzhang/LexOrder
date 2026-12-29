@@ -122,6 +122,24 @@ const bundledDeclarations: readonly { id: string; digest: string; applicability:
   { id: "legalwork-help", digest: "9f9000adc505722c6b87e0d140f26716f869d681d54c153239c5254f7c186760", applicability: { kind: "general", codes: [] } },
   { id: "legalwork-help", digest: "b84d575b48f39a4a839612113cf722d608e09b5c43669bd9454754eb2a5a30c5", applicability: { kind: "general", codes: [] } },
   { id: "lexorder-help", digest: "31e15adf2c63a7de16c3fe9f7eb20fe7bb9767ad61aa47b4edca34699176eff2", applicability: { kind: "general", codes: [] } },
+  // Shorter descriptions and the tool rules moved out of the system prompt; none of them selects a legal system.
+  { id: "benchmark-task", digest: "39d0a27bc36adfc26e9c47d88105445ca53cc603235fee349afdeb0ce17ebe8b", applicability: { kind: "general", codes: [] } },
+  { id: "docx-edit", digest: "72478ef8bd6a071ecc56949aa275169aebaa5546aee0ea89dd207d779f2cec2c", applicability: { kind: "general", codes: [] } },
+  { id: "legal-research", digest: "f243a560a363866587dcad1f8d8b75d563cb2dd6882beb08d31601e5c24ac235", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-app-icon", digest: "73607035d9bc236ceaabb57472482af97f0cec417e6b244d758c0175a235ec32", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-apps", digest: "3d947af350ccf84e457d1f19272ea94889089d7410e3c584079e4fec8211a6ae", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-back-office", digest: "98c67e5eec0cecae9dc58cf5dae43a89cbb0984ea640e8100dde98f0a089c728", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-browser", digest: "8de45204d27475afd85f8262dbb1e7a6a4b609a774ee4b79790a240b6dcc51d3", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-documents", digest: "ed60c804f3f2bfcb14ff064a33dd99b4701e475d6e139940442489dcb7d23779", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-file-storage", digest: "d2f6d58041cbfc90886dd8c3c5af494d4825a884e771368ceb7ff465f57007d1", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-help", digest: "871c530bbdebc16f7659023da46d6f7b7c38d4e0e721981b80f3073eda9792dc", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-project-setup", digest: "094c6d247c325083aebc5d503d6350add78018b079b86ba3396c678dd1d2d1dc", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-scheduling", digest: "fd1081aeca9629ab89bac0f255965d0ff59f250fdfe7d6f3a36957dfcd010b1a", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-skill-authoring", digest: "eb951a3d1554a18181addad22965357792cd516f8e857bf461446233766297f6", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-tasks", digest: "eb873a1193383a4dc55f80c0720d27b80eb7fde73fb3a7c92325e557b11f03e8", applicability: { kind: "general", codes: [] } },
+  { id: "legalwork-wiki", digest: "fc98231945bf12406f8bed7d56ab7905fc602dd1a65175b79fbc8f610c81cbbb", applicability: { kind: "general", codes: [] } },
+  { id: "pdf-tools", digest: "734e31f50926f67169c8cb2704c3aa1dbf097eb88e6e7087e4fae08ab0010bd1", applicability: { kind: "general", codes: [] } },
+  { id: "start-tabular-review", digest: "27dcfdcbd9e5bda536e0afff9f3e2c2da324547d70826a16b97e45d9aa495372", applicability: { kind: "general", codes: [] } },
 ];
 const byDigest = new Map(bundledDeclarations.map(entry => [entry.digest, entry]));
 export function bundledContentDeclaration(digest: string | undefined) {

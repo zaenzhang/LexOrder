@@ -40,7 +40,9 @@ The general presets do not select a country or legal jurisdiction. **民商事�
 
 ## Conversations
 
-Long conversations load older messages automatically as you scroll up. Lexorder keeps only a few nearby batches loaded to keep memory use under control. Messages outside that window stay saved and load again when you scroll back. Loading another batch keeps the message you are reading in place. Use **Jump to latest** to return to the newest messages.
+At the bottom of a project chat, Lexorder follows the reply as it arrives. Scroll up to read an earlier message. The chat holds your place while the assistant continues writing. Scroll back to the bottom or choose **Jump to latest** to follow the reply again.
+
+Long conversations load older messages automatically as you scroll up. Lexorder keeps only nearby messages loaded to limit memory use. The rest stay saved and load again when you scroll back.
 
 In a project, **New Chat** starts a conversation in that project. From the Personal Assistant, it opens a project picker so you can choose where the new conversation belongs. The Assistant conversation stays available. **Cmd/Ctrl+N** follows the same behavior.
 
@@ -48,9 +50,13 @@ In a project, **New Chat** starts a conversation in that project. From the Perso
 
 Ask “What is in this project?” or “Which files are here?” to get an answer directly in chat. The agent can look up the project’s files, notes, tasks, recordings and chats and summarize what it finds.
 
+In project chats, the agent is asked to explain its plan before using tools and update you every 8–10 tool calls. Each update should be one short sentence, two at most. Work continues without a reply.
+
 The composer accepts a task, file attachments, `@` references and available slash commands. The model selector applies to the conversation. The assistant may ask a question or request permission while working; answer in the supplied controls. You can stop an active response and send a follow-up. Queued messages wait for the running work to reach the next opportunity to handle them. Stopping also cancels document requests that are still waiting to run. An edit already applied may finish saving; Stop does not undo that edit.
 
 After a reply, the current chat model can suggest a short follow-up in the empty message box. Press **Tab** to put the suggestion into your draft, then edit or send it. A suggestion can appear when you clear the draft, even if it arrived while you were typing. Sending a message or pressing **Esc** on a visible suggestion dismisses it.
+
+To stop these suggestions, open **Settings > Customization** and turn off **Suggest follow-up messages** under **Model**. Each suggestion is one extra request to the chat model, so turning it off also saves that usage. Your firm's administrator can set this on the Model API platform under **Default settings > Customization > Follow-up suggestions**: as a starting value you can change, or locked for everyone. A locked setting shows a note from your firm under the switch.
 
 Questions appear above the composer with numbered choices. Click once to select a choice, or select several when multiple answers are allowed; selected answers have a highlighted border. Use the arrow keys to move through single-choice answers. If **Or type a custom answer** appears, you can enter your own response there. For a single question, double-click a choice, choose **Send** or press Enter in the response field to send your answer.
 
@@ -96,15 +102,29 @@ If a message is rejected, its draft stays available with the reason. An unconfir
 
 Use a conversation's action menu to rename, pin, archive or delete it. Archiving preserves the conversation; deletion is a different action. Sidebar groups organize conversations, and moving a chat into a group does not move its underlying documents. Search can locate earlier chats by title or message text. Opening a previous chat is the way to resume its context; a new chat is not an assurance that the assistant remembers every prior conversation.
 
-Tool activity stays in one compact row while the assistant works through consecutive actions. The label updates in place, for example **Using browser**, then **Reviewing results…**, with an action count. Brief pauses keep the previous label to avoid flicker. Completed activity remains expandable; select the row to see individual actions. Failed actions and declined permissions remain marked. Scrolling up lets you read earlier messages without status updates pulling you back to the bottom.
+While the assistant works, you can follow its updates and expand each group of actions. Once it answers, the final reply stays visible. Select **Worked for…** above the reply to see the earlier updates and action groups. Each group starts closed. Select a group to see its actions and intermediate results. Closing and reopening **Worked for…** keeps the groups you opened expanded. If timing is unavailable, the row says **Work details**. Copying the reply copies only the final answer.
 
-When the assistant starts a subagent, its row shows progress and opens the child chat when selected. Results such as review cards, draft emails, calculations and dashboard previews appear directly in the conversation, including when you reopen it. Filed tasks and LegalMemory sources also appear with the assistant's answer.
+Stopped runs and chat errors stay visible. **Worked for…** shows how many actions failed and flags declined permissions. Expand it and select an action group to check which step failed. Scrolling up lets you read earlier messages without status updates pulling you back to the bottom.
+
+Email and calendar drafts, review cards, calculations, dashboard previews and files stay visible with the final reply, even after you reopen the chat. You can edit a draft without expanding **Worked for…**. When the assistant starts a subagent, select its progress row to open the child chat. Filed tasks and LegalMemory sources stay with the final answer.
 
 Chat tabs and the **Sessions** overview show the same indicators as the sidebar: a spinner while the assistant works, a pulsing amber dot when it needs your approval or answer, a red dot after an error, and a blue dot for an unread reply. Select a project's **Sessions** to see these indicators beside its conversations. Browsing the overview keeps unread replies marked; open the chat to read the reply and clear its blue dot. Leaving its tab open in the background does not mark it read.
 
 The command palette searches available navigation/actions. File/document tabs keep artifacts beside chat, and the terminal runs commands on the computer running Lexorder. Click the X on a chat tab once to close its view. The conversation remains in Sessions and can be reopened from there. A tab being open does not establish that its unsaved edits are already on disk. When a tool asks for permission or the assistant presents a question, respond in that control; stopping the response does not undo completed file changes.
 
 When asking what was said previously, name the chat or topic and let the assistant read the returned transcript. A chat transcript is a record of that discussion, not independent evidence about a matter. For current matter facts, use the connected source documents.
+
+### Find in chat
+
+Press **Ctrl+F** on Windows or Linux, or **Cmd+F** on Mac, and type a word or phrase. LegalWork highlights matches in your prompts and the assistant’s replies. The number shows which match you’re viewing and how many were found. In a long chat the count updates while earlier messages load. If loading fails, choose **Retry**.
+
+Press **Enter** or **↓** for the next match and **Shift+Enter** or **↑** for the previous one. **Esc** closes the search and keeps your place. Select **Jump to latest** to follow new replies again.
+
+To search across chats, press **Cmd/Ctrl+Shift+F**. Choose a result with a message excerpt to jump to the matching passage. If the words are far apart, LegalWork highlights one of them to show where to start reading. Edit the search box to find an exact word or phrase in the chat. A title match opens the chat without selecting a passage.
+
+When two or more prompts are loaded, the small lines along the left edge of the chat let you browse them. The highlighted lines show which prompts are in view. If a long reply fills the screen, its prompt stays highlighted.
+
+Hover over a line to preview the prompt and reply. Click to jump there. The preview stays open while you move along the lines. With the keyboard, use **↑** and **↓** to preview adjacent prompts and **Enter** to jump. Scroll up in the conversation to bring earlier prompts into view.
 
 ## Amounts and formulas in answers
 
@@ -128,7 +148,7 @@ To switch workspace tabs, press **Cmd+1** through **Cmd+8** on macOS (**Ctrl+1**
 
 In a split workspace, click a tab or its content first; the shortcut switches tabs in that pane. These shortcuts also work while typing in a chat or document, or using the built-in browser. In the desktop app, you can also choose **View > Select Tab > Tab 1–8** or **Last Tab**. **Ctrl+Tab** and **Ctrl+Shift+Tab** cycle forward and backward through the current pane's tabs.
 
-Use Command on macOS and Control elsewhere. In the chat shell: `Cmd/Ctrl+K` opens the command palette, `Cmd/Ctrl+Shift+F` searches sessions, `Cmd/Ctrl+J` toggles the terminal, and `Cmd/Ctrl+T` / `Cmd/Ctrl+Shift+T` moves between session tabs. `Cmd/Ctrl+N` creates a new chat when focus is not inside an editable field. These shortcuts are context-dependent; they are not Office shortcuts.
+Use Command on macOS and Control elsewhere. In the chat shell: `Cmd/Ctrl+K` opens the command palette, `Cmd/Ctrl+F` finds text in the active chat, `Cmd/Ctrl+Shift+F` searches sessions, `Cmd/Ctrl+J` toggles the terminal, and `Cmd/Ctrl+T` / `Cmd/Ctrl+Shift+T` moves between session tabs. `Cmd/Ctrl+N` creates a new chat when focus is not inside an editable field. These shortcuts are context-dependent; they are not Office shortcuts.
 
 Related: [Tasks](tasks-intake.md), [Files](files-documents.md), [Troubleshooting](troubleshooting.md).
 

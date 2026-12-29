@@ -7,6 +7,14 @@ import type { Language } from "./index";
  */
 
 const en = {
+  "update_prompt.ready_body": "Restart now to get the latest features and improvements.",
+  "update_prompt.ready_title": "A new version of Lexorder is ready",
+  "update_prompt.available_title": "A new version of Lexorder is available",
+  "update_prompt.required_title": "Please update Lexorder",
+  "update_prompt.required_body": "This version is no longer supported. Update now to keep using Lexorder.",
+  "update_prompt.stuck": "The update didn’t work. Please try again, or install Lexorder from the download page.",
+  "ocr.cloud_name": "Team platform cloud OCR",
+  "ocr.cloud_managed_description": "Provided by your connected team platform. Default while the platform offers it; otherwise your Fallback model reads scans. Each page goes as a single-page PDF to the provider shown below, in that region, and counts toward your usage.",
   "fusion.intro_headline": "Several models answer; the main model combines them",
   "fusion.intro_body": "Fusion sends one task to several models at once. You can open each model's answer, and the main model writes a combined reply.",
   "fusion.intro_main_title": "Compare the answers yourself",
@@ -411,6 +419,14 @@ const en = {
 };
 
 const zh: Record<keyof typeof en, string> = {
+  "update_prompt.ready_title": "律迹新版本已准备好",
+  "update_prompt.available_title": "律迹有新版本",
+  "update_prompt.ready_body": "现在重启即可使用最新功能和改进。",
+  "update_prompt.required_title": "请更新律迹",
+  "update_prompt.required_body": "此版本已不再支持。请立即更新后继续使用律迹。",
+  "update_prompt.stuck": "更新未成功。请重试，或从下载页面安装律迹。",
+  "ocr.cloud_name": "团队平台云端 OCR",
+  "ocr.cloud_managed_description": "由已连接的团队平台提供。平台提供时默认使用，否则由备用模型读取扫描件。每一页以单页 PDF 发送给下方所示的提供商和区域，并计入你的用量。",
   "fusion.intro_headline": "多个模型各答一遍，主模型再合成",
   "fusion.intro_body": "融合会把同一个任务同时交给几个模型。每个模型的原始回答都可以点开看，主模型再写出合成的回复。",
   "fusion.intro_main_title": "请自己对比各家回答",
@@ -815,6 +831,14 @@ const zh: Record<keyof typeof en, string> = {
 };
 
 const de: Record<keyof typeof en, string> = {
+  "update_prompt.ready_title": "Eine neue Version von Lexorder ist bereit",
+  "update_prompt.available_title": "Eine neue Version von Lexorder ist verfügbar",
+  "update_prompt.ready_body": "Starten Sie Lexorder neu, um die neuesten Funktionen und Verbesserungen zu nutzen.",
+  "update_prompt.required_title": "Bitte aktualisieren Sie Lexorder",
+  "update_prompt.required_body": "Diese Version wird nicht mehr unterstützt. Aktualisieren Sie jetzt, um Lexorder weiter zu nutzen.",
+  "update_prompt.stuck": "Das Update hat nicht geklappt. Bitte versuchen Sie es erneut oder installieren Sie Lexorder über die Download-Seite.",
+  "ocr.cloud_name": "Cloud-OCR der Teamplattform",
+  "ocr.cloud_managed_description": "Über Ihre verbundene Teamplattform. Standard, solange die Plattform es anbietet; sonst liest Ihr Ersatzmodell Scans. Jede Seite geht als einseitiges PDF an den unten genannten Anbieter in dessen Region und zählt zu Ihrer Nutzung.",
   "fusion.intro_headline": "Mehrere Modelle antworten, das Hauptmodell fasst zusammen",
   "fusion.intro_body": "Fusion gibt dieselbe Aufgabe gleichzeitig an mehrere Modelle. Jede Antwort lässt sich öffnen, und das Hauptmodell schreibt eine zusammengeführte Antwort.",
   "fusion.intro_main_title": "Die Antworten selbst vergleichen",

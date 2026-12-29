@@ -2,12 +2,13 @@ import { bootstrapRuntimeOpencodeConfig } from "../runtime-opencode-config-store
 import { prepareConnectorStorage } from "./store.js";
 import { closeRuntimeProfileStorage } from "../runtime-storage-lifecycle.js";
 import { recordConnectorActivation, saveConnectorWriteSetting } from "./settings.js";
-import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { connectorDefinitions, connectorIsConnected } from "@legalwork/types/connectors";
+import { connectedAccountsSchema, connectorDefinitions, connectorIsConnected } from "@legalwork/types/connectors";
+import { connectedAccounts, connectorIdentityPath } from "./account-identity.js";
 import type { ServerConfig } from "../types.js";
 import { writeEigenweltConnection } from "../eigenwelt-connection-store.js";
 import { callExperimentalExtensionAction, listExperimentalExtensionActions } from "../extensions/index.js";
@@ -53,6 +54,7 @@ const localOwner = JSON.stringify(["https://broker.test", "firm", "alice"]);
 let connections = [connection];
 const stops: (() => void | Promise<void>)[] = [];
 
+const identityFile = z.object({ version: z.literal(1), owner: z.string().nullable(), accounts: z.record(z.string(), z.object({ email: z.string().nullable(), name: z.string().nullable() })) });
 const downloadedAttachment = z.object({ path: z.string(), relativePath: z.string(), filename: z.string(), mimeType: z.string().nullable(), size: z.number() });
 
 function attachmentFixture(provider: "gmail" | "outlook", bytes: Buffer, filename = "Contract.pdf") {
@@ -761,14 +763,65 @@ test("Gmail search preserves opaque pagination and returns summaries", async () 
 });
 
 test("Outlook returns native message bodies and attachment identifiers", async () => {
-  const result = await outlookAdapter.get(async (path) => path.includes("/attachments")
+  const result = await outlookAdapter.get(Object.assign(async (path: string) => path.includes("/attachments")
     ? { value: [{ id: "attachment-1", name: "Contract.pdf", contentType: "application/pdf", size: 123 }] }
     : { id: "message-1", subject: "Contract", from: { emailAddress: { address: "client@example.com" } },
       body: { contentType: "text", content: "Private Outlook message" }, hasAttachments: true },
-  { messageId: "message-1" });
+  { response: async () => new Response(null), assertWrite: async () => {} }), { messageId: "message-1" });
   expect(result.body).toBe("Private Outlook message");
   expect(result.from).toBe("client@example.com");
   expect(result.attachments[0]).toEqual({ id: "attachment-1", filename: "Contract.pdf", mimeType: "application/pdf", size: 123 });
+});
+
+test("S/MIME email is read from its full MIME and its inner attachments download by smime identifiers", async () => {
+  const ber = (tag: number, ...parts: Buffer[]) => Buffer.concat([Buffer.from([tag, 0x80]), ...parts, Buffer.from([0, 0])]);
+  const tlv = (tag: number, body: Buffer) => Buffer.concat([Buffer.from([tag, 0x82, body.length >> 8, body.length & 255]), body]);
+  const oid = (hex: string) => tlv(0x06, Buffer.from(hex, "hex"));
+  const inner = Buffer.from(`Content-Type: multipart/mixed; boundary="b"\r\n\r\n--b\r\nContent-Type: text/plain\r\n\r\nSigned matter update\r\n--b\r\nContent-Type: application/pdf\r\nContent-Disposition: attachment; filename="Brief.pdf"\r\nContent-Transfer-Encoding: base64\r\n\r\n${Buffer.from("%PDF synthetic").toString("base64")}\r\n--b--\r\n`);
+  const signed = ber(0x30, oid("2a864886f70d010702"), ber(0xa0, ber(0x30, tlv(0x02, Buffer.from([1])), tlv(0x31, Buffer.alloc(0)), ber(0x30, oid("2a864886f70d010701"), ber(0xa0, tlv(0x04, inner))), tlv(0x31, Buffer.alloc(0)))));
+  const encrypted = tlv(0x30, Buffer.concat([oid("2a864886f70d010703"), tlv(0xa0, tlv(0x30, tlv(0x02, Buffer.from([0]))))]));
+  const mime = (cms: Buffer, type: string) => Buffer.from(`Subject: Synthetic\r\nMIME-Version: 1.0\r\nContent-Type: application/pkcs7-mime; smime-type=${type}; name=smime.p7m\r\nContent-Transfer-Encoding: base64\r\n\r\n${cms.toString("base64")}\r\n`);
+  let raw = mime(signed, "signed-data");
+  const paths: string[] = [];
+  const outlook = Object.assign(async (path: string) => path.includes("/attachments")
+    ? { value: [{ id: "provider-p7m", name: "smime.p7m", contentType: "application/pkcs7-mime", size: 900 }] }
+    : { id: "message-1", subject: "Synthetic", body: { contentType: "html", content: "" }, hasAttachments: true },
+  { response: async (path: string) => { paths.push(path); return new Response(raw); }, assertWrite: async () => {} });
+  const result = await outlookAdapter.get(outlook, { messageId: "message-1" });
+  // The synthetic signature has no signer, so it is never verified.
+  expect(result).toMatchObject({ bodyType: "text", smime: { encrypted: false, signed: true, signature: { verified: false, signer: null } }, attachments: [{ id: "smime:0", filename: "Brief.pdf", mimeType: "application/pdf", size: 14 }] });
+  expect(result.body.trim()).toBe("Signed matter update");
+  expect(paths).toEqual(["/v1.0/me/messages/message-1/$value"]);
+  const attachment = await outlookAdapter.attachment(outlook, { messageId: "message-1", attachmentId: "smime:0" });
+  expect(attachment).toMatchObject({ filename: "Brief.pdf", mimeType: "application/pdf", expectedSize: 14, encoding: "binary" });
+  expect(await attachment.response.text()).toBe("%PDF synthetic");
+  await expect(outlookAdapter.attachment(outlook, { messageId: "message-1", attachmentId: "smime:1" })).rejects.toMatchObject({ code: "connector_item_not_found" });
+
+  const gmail = Object.assign(async (path: string) => path.includes("format=raw") ? { raw: raw.toString("base64url") }
+    : { id: "gmail-1", payload: { mimeType: "application/pkcs7-mime", filename: "smime.p7m", body: { attachmentId: "provider-p7m", size: 900 } } },
+  { response: async () => new Response(null), assertWrite: async () => {} });
+  expect(await gmailAdapter.get(gmail, { messageId: "gmail-1" })).toMatchObject({ smime: { signed: true }, attachments: [{ id: "smime:0", filename: "Brief.pdf" }] });
+  expect(await (await gmailAdapter.attachment(gmail, { messageId: "gmail-1", attachmentId: "smime:0" })).response.text()).toBe("%PDF synthetic");
+  // Gmail shows clear-signed email as multipart/signed, which is S/MIME only with a pkcs7-signature.
+  const signedType = 'multipart/signed; protocol="application/pkcs7-signature"; micalg=sha-256; boundary="s"';
+  const clearSigned = Buffer.from(`From: sender@example.test\r\nContent-Type: ${signedType}\r\n\r\n--s\r\nContent-Type: text/plain\r\n\r\nClear-signed update\r\n--s\r\nContent-Type: application/pkcs7-signature\r\nContent-Transfer-Encoding: base64\r\n\r\n${signed.toString("base64")}\r\n--s--\r\n`);
+  const clear = Object.assign(async (path: string) => path.includes("format=raw") ? { raw: clearSigned.toString("base64url") }
+    : { id: "gmail-2", payload: { mimeType: "multipart/signed", headers: [{ name: "Content-Type", value: signedType }] } },
+  { response: async () => new Response(null), assertWrite: async () => {} });
+  const clearResult = await gmailAdapter.get(clear, { messageId: "gmail-2" });
+  expect(clearResult).toMatchObject({ smime: { encrypted: false, signed: true, signature: { verified: false } } });
+  expect(clearResult.body.trim()).toBe("Clear-signed update");
+
+  // A signed document attached to an ordinary email is not S/MIME email: it stays a normal attachment.
+  const contract = Object.assign(async (path: string) => path.includes("/attachments")
+    ? { value: [{ id: "provider-contract", name: "Vertrag.pdf.p7m", contentType: "application/pkcs7-mime", size: 900 }] }
+    : { id: "message-2", subject: "Contract", body: { contentType: "text", content: "Attached." }, hasAttachments: true },
+  { response: async () => { throw new Error("Unexpected MIME download"); }, assertWrite: async () => {} });
+  expect(await outlookAdapter.get(contract, { messageId: "message-2" })).toMatchObject({ body: "Attached.", attachments: [{ id: "provider-contract", filename: "Vertrag.pdf.p7m" }] });
+
+  // Without a usable certificate the email stays listed with the reason, never a guess at its content.
+  raw = mime(encrypted, "enveloped-data");
+  expect(await outlookAdapter.get(outlook, { messageId: "message-1" })).toMatchObject({ body: "", attachments: [{ id: "provider-p7m" }], smime: { error: expect.any(String) } });
 });
 
 for (const provider of ["gmail", "outlook"] satisfies Array<"gmail" | "outlook">) {
@@ -1140,4 +1193,112 @@ test("disconnect erases the Nango secret from the vault and rejects stale writes
   expect(await readConnectorConnections(config, localOwner, "gmail")).toEqual([]);
   const vault = new OAuthVault(oauthVaultPath(config));
   expect(await vault.getEntry(JSON.stringify(["nango", localOwner, "gmail"]), z.unknown())).toBeUndefined();
+});
+
+describe("connected accounts for the agent", () => {
+  const providerHosts = new Set(["gmail.googleapis.com", "www.googleapis.com", "graph.microsoft.com", "api.onedrive.com"]);
+  const providerRequests = () => requests.filter(({ url }) => providerHosts.has(url.hostname));
+  const gmailKey = JSON.stringify(["gmail", "nango", connection.id]);
+  const aliceOwner = JSON.stringify(["firm", "alice"]);
+
+  test("each address is read once per connection; Outlook Email and Calendar share one lookup", async () => {
+    const previous = response;
+    response = (url, init) => url.hostname === "graph.microsoft.com" && url.pathname === "/v1.0/me"
+      ? Response.json({ displayName: "Alice Example", mail: null, userPrincipalName: "alice@firm.example" }) : previous(url, init);
+    const first = await connectedAccounts(config);
+    expect(first.accounts.find(({ id }) => id === "gmail")).toMatchObject({ state: "connected", email: "alice@example.com", displayName: null, identityError: null, writeAccess: false, storageConnectionId: null });
+    expect(first.accounts.find(({ id }) => id === "outlook")?.state).toBe("inactive");
+    expect(first.accounts.find(({ id }) => id === "google-drive")?.state).toBe("not_connected");
+    expect(providerRequests().map(({ url }) => url.pathname)).toEqual(["/gmail/v1/users/me/profile"]);
+
+    await setConnectorActivation(config, "outlook", connection.id, true);
+    await setConnectorActivation(config, "outlook-calendar", connection.id, true);
+    await saveConnectorWriteSetting(config, "outlook", { writeAccess: true });
+    requests.length = 0;
+    const second = await connectedAccounts(config);
+    expect(second.accounts.find(({ id }) => id === "outlook")).toMatchObject({ state: "connected", email: "alice@firm.example", displayName: "Alice Example", writeAccess: true });
+    expect(second.accounts.find(({ id }) => id === "outlook-calendar")).toMatchObject({ state: "connected", email: "alice@firm.example", writeAccess: false });
+    expect(providerRequests().map(({ url }) => url.pathname)).toEqual(["/v1.0/me"]);
+
+    requests.length = 0;
+    await connectedAccounts(config);
+    expect(requests).toHaveLength(0);
+    expect(identityFile.parse(JSON.parse(await readFile(connectorIdentityPath(config), "utf8")))).toEqual({ version: 1, owner: aliceOwner, accounts: {
+      [gmailKey]: { email: "alice@example.com", name: null },
+      [JSON.stringify(["outlook", "nango", connection.id])]: { email: "alice@firm.example", name: "Alice Example" },
+    } });
+
+    // A disconnected account leaves no details behind.
+    await disconnectConnector(config, "gmail", connection.id);
+    expect((await connectedAccounts(config)).accounts.find(({ id }) => id === "gmail")?.state).toBe("not_connected");
+    expect(Object.keys(identityFile.parse(JSON.parse(await readFile(connectorIdentityPath(config), "utf8"))).accounts)).not.toContain(gmailKey);
+  });
+
+  test("saved details survive a restart without a provider request, but never reach another Eigenwelt account", async () => {
+    await writeFile(connectorIdentityPath(config), JSON.stringify({ version: 1, owner: aliceOwner, accounts: { [gmailKey]: { email: "saved@example.com", name: "Saved" } } }));
+    expect((await connectedAccounts(config)).accounts.find(({ id }) => id === "gmail")).toMatchObject({ email: "saved@example.com", displayName: "Saved" });
+    expect(providerRequests()).toHaveLength(0);
+
+    // Another firm account signs in on this computer with its own Gmail under the same connection id.
+    await writeEigenweltConnection(config, { platformToken: "platform-access", platformURL: "https://broker.test",
+      account: { userId: "bob", userName: "Bob", userEmail: "bob@example.com", orgId: "other", orgName: "Other" } });
+    await writeConnectorConnections(config, JSON.stringify(["https://broker.test", "other", "bob"]), "gmail", [connection]);
+    const previous = response;
+    response = (url, init) => url.hostname === "gmail.googleapis.com" ? Response.json({ emailAddress: "bob@example.com" }) : previous(url, init);
+    expect((await connectedAccounts(config)).accounts.find(({ id }) => id === "gmail")).toMatchObject({ email: "bob@example.com", displayName: null });
+    expect(providerRequests()).toHaveLength(1);
+    expect(await readFile(connectorIdentityPath(config), "utf8")).not.toContain("saved@example.com");
+  });
+
+  test("a failed lookup is reported and retried only after a pause, not on every message", async () => {
+    const previous = response;
+    response = (url, init) => url.hostname === "gmail.googleapis.com" ? Response.json({ error: "unavailable" }, { status: 503 }) : previous(url, init);
+    const failed = (await connectedAccounts(config)).accounts.find(({ id }) => id === "gmail");
+    expect(failed).toMatchObject({ state: "connected", email: null });
+    expect(failed?.identityError).toBeTruthy();
+    const attempts = providerRequests().length;
+    expect(attempts).toBeGreaterThan(0);
+    expect((await connectedAccounts(config)).accounts.find(({ id }) => id === "gmail")?.identityError).toBe(failed?.identityError ?? "");
+    expect(providerRequests()).toHaveLength(attempts);
+  });
+
+  test("every connector reads its account from its own provider profile", async () => {
+    for (const id of ["google-calendar", "google-drive", "onedrive", "onedrive-personal", "sharepoint-files"]) await writeConnectorConnections(config, localOwner, id, [connection]);
+    await setConnectorActivation(config, "outlook", connection.id, true);
+    await setConnectorActivation(config, "outlook-calendar", connection.id, true);
+    await saveConnectorWriteSetting(config, "google-drive", { writeAccess: true });
+    const previous = response;
+    response = (url, init) => {
+      if (url.hostname === "www.googleapis.com" && url.pathname === "/calendar/v3/users/me/calendarList/primary") return Response.json({ id: "alice@example.com" });
+      if (url.hostname === "www.googleapis.com" && url.pathname === "/drive/v3/about") return Response.json({ user: { displayName: "Alice", emailAddress: "alice@example.com" } });
+      if (url.hostname === "graph.microsoft.com" && url.pathname === "/v1.0/me") return Response.json({ displayName: "Alice Example", mail: "alice@firm.example", userPrincipalName: "alice.example@firm.example" });
+      if (url.hostname === "graph.microsoft.com" && url.pathname === "/v1.0/me/drive") return Response.json({ owner: { user: { displayName: "Alice Example", email: "alice@firm.example" } } });
+      if (url.hostname === "api.onedrive.com" && url.pathname === "/v1.0/drive") return Response.json({ owner: { user: { displayName: "Alice" } } });
+      return previous(url, init);
+    };
+    const accounts = new Map((await connectedAccounts(config)).accounts.map(account => [account.id, account]));
+    expect([...accounts.keys()].sort()).toEqual(connectorDefinitions.map(({ id }) => id).sort());
+    expect([...accounts.values()].every(account => account.state === "connected" && account.identityError === null)).toBe(true);
+    expect(accounts.get("google-calendar")?.email).toBe("alice@example.com");
+    expect(accounts.get("google-drive")).toMatchObject({ email: "alice@example.com", displayName: "Alice", writeAccess: true, storageConnectionId: `connector:google-drive:${connection.id}` });
+    expect(accounts.get("outlook")?.email).toBe("alice@firm.example");
+    expect(accounts.get("onedrive")).toMatchObject({ email: "alice@firm.example", storageConnectionId: `connector:onedrive:${connection.id}` });
+    expect(accounts.get("sharepoint-files")?.email).toBe("alice@firm.example");
+    expect(accounts.get("onedrive-personal")).toMatchObject({ email: null, displayName: "Alice", identityError: null });
+  });
+
+  test("only the owner or the engine's connector grant can read the accounts over HTTP", async () => {
+    const server = await startServer(config);
+    stops.push(() => server.stop());
+    await scheduleFirmHubSync(config);
+    const url = `http://127.0.0.1:${server.port}/experimental/extensions/connected-accounts`;
+    expect((await nativeFetch(url)).status).toBe(401);
+    requests.length = 0;
+    expect((await nativeFetch(url, { headers: { Authorization: `Bearer ${config.token}` } })).status).toBe(403);
+    expect((await nativeFetch(url, { headers: { Authorization: `Bearer ${config.token}`, "x-legalwork-connector-token": "invalid-grant" } })).status).toBe(403);
+    expect(providerRequests()).toHaveLength(0);
+    const granted = await nativeFetch(url, { headers: { Authorization: `Bearer ${config.token}`, "x-legalwork-connector-token": connectorRuntimeCapability(config) } });
+    expect(granted.status).toBe(200);
+    expect(connectedAccountsSchema.parse(await granted.json()).accounts.find(({ id }) => id === "gmail")?.email).toBe("alice@example.com");
+  });
 });

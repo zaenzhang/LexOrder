@@ -52,6 +52,7 @@ import { registerScheduledTaskRoutes } from "./routes/scheduled-tasks.js";
 import type { ScheduledTask } from "@legalwork/types/scheduled-tasks";
 import { composedSkill } from "./skill-composition.js";
 import { lexorderFlags, parseEigenweltCheckoutSelection } from "./native-shared-values.js";
+import { cloudOcrRuntime } from "./cloud-ocr.js";
 import { projectSyncStore } from "./project-sync-store.js";
 import { eigenweltUsageRequest } from "./eigenwelt-usage.js";
 import { z } from "zod";
@@ -92,7 +93,7 @@ import { sharedEngineEvents, stopWatchingEngineSessions, watchEngineSessions } f
 import { registerLiveSubscriptionRoutes } from "./live-subscriptions.js";
 import { nativeProxyPath, assertNativeProxyRoute, nativeProxySessionID, assertNativeProxyDirectory, nativeProxyFilePath, pathWithin } from "./native-proxy-policy.js";
 import { publicNativeConfigSnapshot } from "./native-client-projection.js";
-import { mergePrivateProviderEdits, mergeNativeFields, mergeProviderModelSelection } from "./native-provider-edit.js";
+import { mergePrivateProviderEdits, mergeNativeFields } from "./native-provider-edit.js";
 import { mergeNativeToolPermissionRules, nativeToolPermissionUpdatesSchema, type NativePermissionRule } from "./native-permission-edit.js";
 import { permissionPatternMatches } from "./agent-sandbox/permissions.js";
 import { projectPermissionEffect, rememberedProjectFolderRules } from "./project-permission-approvals.js";
@@ -253,6 +254,7 @@ import {
   readGlobalToolPermissions,
   readRuntimeOpencodeConfig,
   GLOBAL_MCP_ID,
+  GLOBAL_PROVIDERS_ID,
   runtimeMcpMap,
   type RuntimeOpencodeConfig,
   writeRuntimeOpencodeConfig,
@@ -277,6 +279,7 @@ import {
   activeEngineProjects,
 } from "./legalwork-runtime-config.js";
 import { awaitRegisteredEngineProjects } from "./project-engine-registration.js";
+import { foldProvidersIntoSharedRow, readProjectRuntimeConfig, writeProviderEdits } from "./provider-shared-store.js";
 import { discoverProviderModels } from "./provider-model-discovery.js";
 import { createCustomProviderModelRefresh, providerBaseURL, readModelRefreshSettings, readStoredProviderApiKey } from "./custom-provider-model-refresh.js";
 import { runtimeEngineConfiguration, upgradeRuntimeConfigRecord } from "./runtime-config-upgrade.js";
@@ -301,6 +304,7 @@ import {
 import {
   buildEigenweltPaidProviderBlock, EIGENWELT_PROVIDER_ID,
   eigenweltPaidManifestRevision,
+  manifestRouting,
   parseManifestModels,
   readCachedEigenweltPaidManifest,
   refreshEigenweltPaidManifest,
@@ -992,7 +996,7 @@ async function startServerInstance(config: ServerConfig, runtimeOptions: ServerR
     createClient: (workspace, directory) =>
       createDirectoryOpencodeClient(config, workspace, directory),
   });
-  const ocr = new OcrManager(join(config.configPath ? dirname(resolve(config.configPath)) : join(homedir(), ".config", "legalwork"), "ocr"), () => orgOcr(config), lexorderModelFetch(config, runtimeOptions.modelDownloadFetch));
+  const ocr = new OcrManager(join(config.configPath ? dirname(resolve(config.configPath)) : join(homedir(), ".config", "legalwork"), "ocr"), () => orgOcr(config), lexorderModelFetch(config, runtimeOptions.modelDownloadFetch), cloudOcrRuntime(config));
   const preparation = new DocumentPreparation(ocr, { layout: runtimeOptions.documentLayout });
   const corpus = new CorpusService({
     selection: async () => {
@@ -2314,7 +2318,7 @@ function createRoutes(
   const projectFolders = registerStorageRoutes({ routes, config, preparation, jsonResponse, readJsonBodyLimited, ensureWritable, requireApproval, requireClientScope, resolveWorkspace, onProjectFoldersChanged: (id) => noteProjectFoldersChanged(config, id), onProjectRenamed: (id, name) => noteProjectRenamed(config, id, name), projectRole: (id) => projectSyncRole(config, id) });
   registerProjectFolderV2Routes({ routes, config, jsonResponse, readJsonBodyLimited, ensureWritable, requireClientScope, resolveWorkspace, cloudReference: projectFolders.reference });
   const readCustomProviders = async (workspace: WorkspaceInfo): Promise<Record<string, unknown>> => {
-    const persisted = mergeOpencodeConfigs(await readOpencodeConfig(config, workspace), await readRuntimeOpencodeConfig(config, workspace.id));
+    const persisted = mergeOpencodeConfigs(await readOpencodeConfig(config, workspace), await readProjectRuntimeConfig(config, workspace.id));
     // Authored definitions determine editability and secret endpoint binding.
     // A runtime model catalog is not evidence that LegalWork owns its config.
     return { ...runtimeEngineConfiguration(persisted).providers };
@@ -2702,7 +2706,7 @@ function createRoutes(
     const body = await readJsonBody(ctx.request);
     let apiKey = body.apiKey;
     let baseURL = body.baseURL;
-    const runtime = await readRuntimeOpencodeConfig(config, workspace.id);
+    const runtime = await readProjectRuntimeConfig(config, workspace.id);
     const owned = { ...runtime.providers };
     const ownedProvider = typeof body.providerId === "string" && Object.hasOwn(owned, body.providerId)
       && !(await orgChatEngineIds(config)).includes(body.providerId);
@@ -2734,13 +2738,14 @@ function createRoutes(
 
   addRoute(routes, "GET", "/workspace/:id/config", "client", async (ctx) => {
     const workspace = await resolveWorkspace(config, ctx.params.id);
-    const legalwork = mergeLegalworkWorkspaceConfigs(
+    const { customProviderModelRefresh } = await readLegalworkWorkspaceConfig(config, GLOBAL_PROVIDERS_ID);
+    const legalwork = { ...mergeLegalworkWorkspaceConfigs(
       await readLegalworkConfig(workspace.path),
       await readLegalworkWorkspaceConfig(config, workspace.id),
-    );
+    ), customProviderModelRefresh };
     // Host defaults and explicit project rules retain native order. Folder
     // grants remain in this LegalWork project's row.
-    const owned = await readRuntimeOpencodeConfig(config, workspace.id);
+    const owned = await readProjectRuntimeConfig(config, workspace.id);
     const projection = await readNativeWorkspaceConfig(config, workspace,
       applyGlobalToolPermissions(
         owned,
@@ -3322,13 +3327,14 @@ function createRoutes(
     // Preserve the exact originals before the explicit import edits either file.
     if (legacy.keys.length && !legalwork.error) await backupRuntimeConfigSource(config, workspace.id, legalworkConfigPath(workspace.path));
     if (user.keys.length) await backupRuntimeConfigSource(config, workspace.id, opencodeConfigPath(workspace.path));
-    // Connectors are shared by every workspace, so migrated MCP entries land
-    // in the shared row; everything else stays with this workspace.
+    // Connectors and custom providers are shared by every workspace, so they
+    // land in the shared rows; everything else stays with this workspace.
     const { mcp: legacyMcp, ...legacyRest } = legacy.config;
     const { mcp: userMcp, ...userRest } = user.config;
     await writeRuntimeOpencodeConfig(config, workspace.id, (current) => (
       mergeImportedRuntimeConfig(mergeImportedRuntimeConfig(current, legacyRest), userRest)
     ));
+    await foldProvidersIntoSharedRow(config, [workspace]);
     const migratedMcp = { ...legacyMcp?.servers, ...userMcp?.servers };
     if (Object.keys(migratedMcp).length) {
       await writeRuntimeOpencodeConfig(config, GLOBAL_MCP_ID, (current) => ({
@@ -3359,7 +3365,7 @@ function createRoutes(
 
   addRoute(routes, "GET", "/workspace/:id/runtime-config", "client", async (ctx) => {
     const workspace = await resolveWorkspace(config, ctx.params.id);
-    const runtime = await readRuntimeOpencodeConfig(config, workspace.id);
+    const runtime = await readProjectRuntimeConfig(config, workspace.id);
     const legalwork = await readLegalworkConfigForStatus(workspace.path);
     const legalworkConfig = legalwork.data;
     const legacy = legacyRuntimeConfigFromLegalworkConfig(legalworkConfig);
@@ -3506,6 +3512,24 @@ function createRoutes(
         error instanceof Error ? error.message : "Eigenwelt sign-in failed.",
       );
     }
+  });
+
+  // The composer can use the installed catalog while the normal account
+  // refresh is still in flight. Read the identity and manifest together so
+  // a sign-in cannot pair one member's choices with another member's models.
+  addRoute(routes, "GET", "/api/eigenwelt/model-routing", "client", async () => {
+    const snapshot = await withEigenweltConnectionLock(config, async () => {
+      const { connected, account, platformURL } = await readEigenweltEntitlementsView(config);
+      if (!connected) return null;
+      return {
+        platformURL,
+        account: account && { orgId: account.orgId, userId: account.userId },
+        manifest: await readCachedEigenweltPaidManifest(config),
+      };
+    });
+    if (!snapshot) return jsonResponse(null);
+    const { account, platformURL, manifest } = snapshot;
+    return jsonResponse({ account, platformURL, modelRouting: await manifestRouting(manifest) });
   });
 
   addRoute(routes, "GET", "/api/eigenwelt/models", "client", async () => {
@@ -3861,7 +3885,7 @@ function createRoutes(
       lastModelsRevision = modelsRevision;
       await rebuildEngineConfigFile(workspace);
     }
-    return jsonResponse({ ...view, modelsRevision, servedModelIds });
+    return jsonResponse({ ...view, modelsRevision, servedModelIds, modelRouting: await manifestRouting(cachedManifest) });
   });
 
   // Manual "Refresh models": re-pull the gateway manifest into the GLOBAL
@@ -5059,28 +5083,17 @@ function createRoutes(
         catch { throw new ApiError(400, "invalid_native_configuration", "Save native OpenCode V2 settings. Legacy settings are accepted only by the explicit upgrade."); }
       };
       const nativeUpdates = validate(topLevelUpdates);
-      const currentRuntime = await readRuntimeOpencodeConfig(config, workspace.id);
+      const currentRuntime = await readProjectRuntimeConfig(config, workspace.id);
       const nextProviders = Object.keys(providerUpdate).length ? mergePrivateProviderEdits(currentRuntime.providers, providerUpdate) : currentRuntime.providers;
       const nextAgents = Object.keys(agentUpdate).length ? mergeNativeFields(currentRuntime.agents, agentUpdate) : currentRuntime.agents;
       // Validate the complete edit before changing refresh metadata or any row.
       validate({ ...runtimeEngineConfiguration(currentRuntime), ...nativeUpdates, providers: nextProviders, agents: nextAgents });
       if (Object.values(providerUpdate).some(entry => entry !== null)) await requireOrgPolicyAllows(config, "ai.chat.allowCustom");
       if (nativeUpdates.permissions) await requireOrgPolicyToolsUnmanaged(config, nativeUpdates.permissions.flatMap(rule => [rule.action, ...(rule.action === "shell" ? ["bash"] : [])]));
-      if (Object.keys(providerUpdate).length) {
-        await writeLegalworkWorkspaceConfig(config, workspace.id, current => {
-          const settings = readModelRefreshSettings(current.customProviderModelRefresh);
-          for (const [id, provider] of Object.entries(providerUpdate)) {
-            if (provider === null) settings[id] = { ...settings[id], enabled: false, disconnected: true, pendingReload: false };
-            else if (settings[id]?.disconnected) settings[id] = { ...settings[id], disconnected: false };
-          }
-          return { ...current, customProviderModelRefresh: settings };
-        });
-      }
+      if (Object.keys(providerUpdate).length) await writeProviderEdits(config, workspace.id, providerUpdate);
       // Native opencode.permissions belongs wholly to this project. The global
       // Tool Permissions UI uses the separate typed command below.
       await writeRuntimeOpencodeConfig(config, workspace.id, current => ({ ...current, ...nativeUpdates,
-        ...(Object.keys(providerUpdate).length ? { providers: validate({ providers: mergePrivateProviderEdits(current.providers, providerUpdate) }).providers,
-          providerModelSelection: mergeProviderModelSelection(current.providerModelSelection, providerUpdate) } : {}),
         ...(Object.keys(agentUpdate).length ? { agents: validate({ agents: mergeNativeFields(current.agents, agentUpdate) }).agents } : {}),
       }));
     }
@@ -5091,17 +5104,14 @@ function createRoutes(
     }
 
     if (legalwork) {
-      const { toolPermissionRules, ...workspaceUpdates } = legalwork;
-      if (Object.keys(workspaceUpdates).length) await writeLegalworkWorkspaceConfig(config, workspace.id, (current) => {
-        const next = { ...current, ...workspaceUpdates };
-        if (isRecord(legalwork.customProviderModelRefresh)) {
-          const settings = readModelRefreshSettings(current.customProviderModelRefresh);
-          for (const [id, entry] of Object.entries(legalwork.customProviderModelRefresh)) {
-            if (isRecord(entry)) settings[id] = { ...settings[id], enabled: entry.enabled === true };
-          }
-          next.customProviderModelRefresh = settings;
+      const { toolPermissionRules, customProviderModelRefresh, ...workspaceUpdates } = legalwork;
+      if (Object.keys(workspaceUpdates).length) await writeLegalworkWorkspaceConfig(config, workspace.id, current => ({ ...current, ...workspaceUpdates }));
+      if (isRecord(customProviderModelRefresh)) await writeLegalworkWorkspaceConfig(config, GLOBAL_PROVIDERS_ID, (current) => {
+        const settings = readModelRefreshSettings(current.customProviderModelRefresh);
+        for (const [id, entry] of Object.entries(customProviderModelRefresh)) {
+          if (isRecord(entry)) settings[id] = { ...settings[id], enabled: entry.enabled === true };
         }
-        return next;
+        return { ...current, customProviderModelRefresh: settings };
       });
     }
 
@@ -5115,7 +5125,7 @@ function createRoutes(
       timestamp: Date.now(),
     });
 
-    for (const target of toolPermissionUpdates?.success ? config.workspaces : opencode ? [workspace] : []) {
+    for (const target of toolPermissionUpdates?.success || opencode?.providers !== undefined ? config.workspaces : opencode ? [workspace] : []) {
       emitReloadEvent(ctx.reloadEvents, target, "config", buildConfigTrigger(legalworkConfigPath(target.path)));
     }
 
