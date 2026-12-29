@@ -121,7 +121,7 @@ export function generateHelpScreens(root = repoRoot) {
     schemaVersion: 1,
     generatedBy: "scripts/gen-core-skills.mjs",
     note: "Source-defined routes and visible settings for the build that bundles this file. Runtime, platform, account and permissions can restrict them.",
-    dialogs: [
+    dialogs: [{ id: "model-picker", guide: "models-fusion.md", source: "apps/app/src/components/class-model-select.tsx" }, { id: "add-file-storage", guide: "files-documents.md", source: "apps/app/src/react-app/domains/files/add-storage-dialog.tsx" }, { id: "disconnect-storage", guide: "files-documents.md", source: "apps/app/src/react-app/domains/files/storage-locations.tsx" }, 
 { id: "task-run-file-copy", guide: "tasks-intake.md", source: "apps/app/src/react-app/domains/tasks/task-run-file-panel.tsx" },
 { id: "lexorder-trial-practice", guide: "26-trial-practice.md", source: "apps/app/src/lexorder/practice/trial-practice.tsx" },
 { id: "lexorder-case-tool-controller", guide: "case-tools.md", source: "apps/app/src/lexorder/case-tools-controller.tsx" },

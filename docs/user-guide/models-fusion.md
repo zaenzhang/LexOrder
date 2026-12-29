@@ -68,6 +68,20 @@ Paid searches accept up to **200 characters per query**. The assistant must refo
 
 For searches within a website, use a domain-only restriction such as `site:ris.bka.gv.at`. Adding a URL path, such as `site:ris.bka.gv.at/GeltendeFassung`, can miss available sources. Keep the domain and add relevant words such as `Geltende Fassung`, then check the returned source URLs. Keywords do not guarantee that a result belongs to a particular URL path. No matches do not establish that a law or decision is absent. Lexorder sends the query as requested; it does not silently broaden it or run another billed search.
 
+### Choose a model in the message box
+
+While Lexorder starts, you can type your message. **Send** becomes available once Lexorder has checked which models the project can use. If **Refresh models** appears in the message box, click it to retry. Your draft stays in place.
+
+Lexorder remembers the model and thinking level you pick for **New Chat** and **Home** on this device. Each existing chat keeps its own selection. If a project does not allow your choice, Lexorder uses an available model there and keeps your preference for other projects.
+
+A connected team platform can offer difficulty levels for its models. The message box then shows a dial: choose **Low**, **Default** or **High**, or click the model name to pick one model yourself.
+
+### Connections and projects
+
+A connection you add, including a local model such as LM Studio, is available in all projects on this computer. Editing it or selecting **Disconnect** in **Settings > AI Providers** applies to all projects too. To stop using a provider in one project only, disable it there instead. Saved custom providers that are not active appear as **Not connected**.
+
+For LM Studio, choose **Local model** and select **LM Studio**. Use its OpenAI-compatible base URL (usually `http://localhost:1234/v1`). If LM Studio requires authentication, enter its API token in the provider form. Select **Load models**, choose a model and save the connection. To keep the model list up to date, turn on **Refresh this list automatically**.
+
 ## Provider billing
 
 Your own model provider bills its usage separately. Connecting it does not create an Eigenwelt or Lexorder subscription.
@@ -99,6 +113,16 @@ Requests are sent to the model provider you select. Connecting a local model can
 ## Document recognition and review models
 
 In builds exposing **Document recognition providers (OCR)** under AI Providers, choose how scanned pages and images are read. Download the offered local model before using it, or configure a supported custom provider with its endpoint, model and credentials. Test the connection with the supplied sample, then check the selected default. Provider choice determines whether document images leave the computer. A chat-model change does not automatically change OCR.
+
+### Cloud OCR through your Eigenwelt subscription
+
+With an Eigenwelt firm account, LegalWork reads scans with cloud OCR by default while your firm offers it. Your firm's platform chooses the OCR model for its region. **Settings > AI Providers > Document recognition providers (OCR)** shows it under **Cloud OCR** with the model's name and, below its status, the provider and region, for example **Provided by** a provider **· Region EU**. No key or endpoint is needed: your Eigenwelt subscription provides access, and each recognized page counts toward your usage. Whenever cloud OCR cannot read, for example because an administrator turned it off, LegalWork reads scans with the model marked **Fallback** instead, and returns to cloud OCR once it is offered again. The fallback is the model you used before cloud OCR, or **Fast · Local**.
+
+To keep scans on this computer even while cloud OCR is offered, open **Settings > AI Providers > Document recognition providers (OCR)** and choose **Use as default** for a local model. To return to cloud OCR, choose **Use as default** on the cloud OCR model; the model you used until then becomes the fallback. A default set by your firm applies instead of your own choice. If you chose cloud OCR in an earlier version, that choice carries over.
+
+The status explains what is missing. **Sign in to use cloud OCR** means the firm account is disconnected; the model then shows as **Eigenwelt cloud OCR**. **Not available for your firm** means an administrator turned **Document OCR** off on the platform's **Models** page, the firm's region is off there, or the firm's plan does not include premium models. **Cloud OCR is unavailable** means the service cannot be reached right now; try the sample again later. LegalWork never switches to another region or to a custom provider on its own. If your firm's platform does not offer cloud OCR, the model is not shown.
+
+Cloud OCR sends each page as a single-page PDF to the provider shown, in its region, and returns the page text. A page from a PDF is sent as it is, without the document's other pages, title or author, bookmarks or attachments. A scanned image, a page that cannot be copied out of its PDF (for example from a password-protected file) and a page larger than 8 MB (for example a high-resolution colour scan) are sent as an image inside a single-page PDF, reduced to fit. Eigenwelt stores neither the page nor the text. Cloud OCR returns text without word positions, so review citations point to the page rather than a highlighted area. For PDF reading, cloud OCR recognizes up to four pages at once; local OCR reads one page at a time.
 
 The Windows desktop app includes the runtime dependencies for its fast local OCR engine. You do not need to install Python, Visual Studio, or a separate Visual C++ runtime package. Download the recognition model from this settings page before using local OCR.
 

@@ -17,7 +17,7 @@ Open **Settings** using the gear at the bottom left, directly above your account
 | Personalisation | Custom instruction additions, response personality and deletion of legacy local memories. |
 | Notifications | Task arrivals, due/overdue reminders, notification scope and system/badge delivery. |
 | Tool Permissions | Which tool actions may proceed automatically or require approval, across workspaces. |
-| Customization | App language, task suggestions and display of reasoning. Appearance, project defaults, branding and new-window choices depend on the build. |
+| Customization | App language, task suggestions, follow-up suggestions and display of reasoning. Appearance, project defaults, branding and new-window choices depend on the build. |
 | Secrets | Browser passwords and environment variables for services and integrations, plus Lexorder engine installation and usage status. The engine card shows status only for a project; in the Assistant workspace it asks you to choose a project. |
 | Privacy | Data destinations and save locations, alongside online model-catalog updates. |
 | Advanced | The Enable Lexorder engine switch and the advanced options available in this build. |
@@ -157,13 +157,19 @@ In the usage details, **Input tokens** is **New input** plus **Reused input**. N
 
 Under **Settings > Updates**, automatic checks run at startup and periodically while the app is visible. They can check again after you return to a long-running app. Turning automatic checks off stops these periodic checks. A download in progress or an update ready to install is left alone. Checks and downloads use the configured Lexorder release source. A GitHub fallback is used only when that release repository is explicitly configured. If no source is configured, updating is unavailable; the app must not offer an upstream LegalWork installer. Without an internet connection the check shows "Can’t reach the update server. Check your internet connection and try again."
 
+With **Download automatically** on, LegalWork downloads a new version in the background and installs it when you quit or restart. New installations start with it on. An existing installation keeps the choice saved for this switch; if none was ever saved and automatic checks are on, it is turned on once. When your firm manages this setting, the firm's choice applies.
+
+When an update is ready, **Restart to update** appears at the bottom of the sidebar. Click it and choose **Restart now**, or choose **Later**. If the update keeps waiting, LegalWork reminds you with a small card after three days and with a dialog after seven days. If automatic downloads are off, the reminders offer **Download** first. Reminders wait until a recording, dictation or running chat has finished.
+
+Rarely, a version is no longer supported. LegalWork then shows **Please update LegalWork** and has to be updated before you go on. If this comes up while you are already working, choose **In one hour** once to finish first. If the update cannot be installed, choose **Try again**, **Open download page** to install LegalWork yourself, or **Keep working for now**. LegalWork only learns about this from an update check, so it does not appear while you are offline or automatic checks are off.
+
 To support gradual updates, the updater creates a random installation ID at the first update check and stores it locally. It uses this ID to keep your installation in a consistent rollout group. The ID is included in requests to the update feed, together with the selected update channel and app version.
 
 ## Privacy and data flow
 
 Open **Settings > Privacy > 数据去向** to inspect configured services and save locations. Before choosing a model, the chat label reads **尚未选择模型**; opening it still shows the existing configuration. After choosing a model, the label reads that model's destination.
 
-Workspace files and local processing remain on the selected worker, but provider requests and connector actions can transmit task data to the chosen service. Local transcription runs on-device; cloud transcription and Voice Mode transmit audio to their selected services. Shared projects, wiki sharing and published calendar feeds also copy the chosen data to the firm's service. Ordinary connected storage is not automatically ingested into a knowledge index.
+Workspace files and local processing remain on the selected worker, but provider requests and connector actions can transmit task data to the chosen service. Cloud OCR, offered only by a connected team platform that has it, sends each scanned page as a single-page PDF to the provider your firm's platform names, in its region; Settings shows the provider and region. Local transcription runs on-device; cloud transcription and Voice Mode transmit audio to their selected services. Shared projects, wiki sharing and published calendar feeds also copy the chosen data to the firm's service. Ordinary connected storage is not automatically ingested into a knowledge index.
 
 Usage analytics are disabled in Lexorder. Builds with telemetry enabled show a consent choice on the welcome screen and in **Settings > Privacy**. **Settings > Privacy** also controls online model-catalog updates, which refresh provider/model metadata and do not download a local transcription model. The current default online catalogue is supplied by the third-party Eigenwelt service; disabling telemetry or subscriptions does not disable that independent catalogue setting. These settings are separate from network access needed for a provider or connector. App-hiding controls live under Recorder > Meetings. They affect visibility, not provider data handling.
 

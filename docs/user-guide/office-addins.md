@@ -32,7 +32,14 @@ Installation inside WPS and the current document connection remain **Verify insi
 
 ## Troubleshoot the connection
 
-Check that Lexorder is open, the relevant add-in is installed, the local certificate is trusted, and the add-in server is running according to the settings status. Fully restart Office after setup changes. If no Office app is detected, install a supported Office application first. A browser-only Lexorder session cannot install native Office add-ins.
+Check that Lexorder is open, the relevant add-in is installed, the local certificate is trusted, and the add-in server is running according to the settings status. Fully restart Office after setup changes. A browser-only Lexorder session cannot install native Office add-ins.
+
+If **Settings > Office Add-ins** shows **No Office apps found**:
+
+- Install the Word, Excel or PowerPoint desktop app first. Word in the browser does not count.
+- Lexorder and Office must be installed on the same computer. If you work on a remote desktop, install Lexorder there too.
+- On a Mac, open Word once, then reopen the page.
+- If Office is installed on this computer and still not found, choose **Help > Collect Support Logs...** and send the file to support. It contains the reason.
 
 If the WPS local connection stalls, it stops after 12 seconds, including while reading the server's reply. Check the local service and address, then retry with a current connection code. An incomplete reply does not save a new connection credential.
 

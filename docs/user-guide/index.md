@@ -35,6 +35,7 @@ The default Lexorder distribution uses local projects and your own model provide
 | How do connectors, plugins, browser tools and Computer Use work? | [Integrations](integrations.md) |
 | How do I use Austrian RIS without an account? | [Austrian RIS](integrations.md#austrian-ris) |
 | How do I add Gmail or Outlook email? | [Email setup](email.md) |
+| Can the assistant read encrypted email or check a signature? | [Encrypted and signed email](email.md#encrypted-and-signed-email-smime) |
 | Where is my work list or intake submission? | [Tasks and intake](tasks-intake.md) |
 | How do Calendar, deadlines, reminders and subscriptions work? | [Calendar](calendar.md) |
 | How do I run the assistant later or repeatedly? | [Scheduled tasks](scheduled-tasks.md) |

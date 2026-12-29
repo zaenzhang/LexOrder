@@ -4,6 +4,21 @@
   "note": "Source-defined routes and visible settings for the build that bundles this file. Runtime, platform, account and permissions can restrict them.",
   "dialogs": [
     {
+      "id": "model-picker",
+      "guide": "models-fusion.md",
+      "source": "apps/app/src/components/class-model-select.tsx"
+    },
+    {
+      "id": "add-file-storage",
+      "guide": "files-documents.md",
+      "source": "apps/app/src/react-app/domains/files/add-storage-dialog.tsx"
+    },
+    {
+      "id": "disconnect-storage",
+      "guide": "files-documents.md",
+      "source": "apps/app/src/react-app/domains/files/storage-locations.tsx"
+    },
+    {
       "id": "task-run-file-copy",
       "guide": "tasks-intake.md",
       "source": "apps/app/src/react-app/domains/tasks/task-run-file-panel.tsx"

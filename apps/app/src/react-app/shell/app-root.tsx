@@ -33,6 +33,7 @@ import { RequestNotificationsListener } from "./request-notifications-listener";
 import { TaskNotificationsListener } from "./task-notifications-listener";
 import { AssistantNotificationsListener } from "./assistant-notifications-listener";
 import { SupportTicketDialog } from "./support-ticket-dialog";
+import { UpdatePrompts } from "./update-prompts";
 import { WelcomeRoute } from "./welcome-route";
 
 
@@ -69,6 +70,7 @@ export function AppRoot() {
       {startup.status === "ready" ? <>
       <DocumentDiscardDialog />
       <EngineReconnectNotice />
+      <UpdatePrompts />
       <DevProfiler id="AppRoot">
         <ShellConfigProvider>
         <AppMenuProvider>

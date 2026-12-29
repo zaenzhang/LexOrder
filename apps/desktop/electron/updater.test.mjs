@@ -23,6 +23,7 @@ const {
   electronUpdaterFeedConfig,
   downloadUpdateReady,
   isEligibleUpdate,
+  isRequiredUpdate,
 } = await import("./updater.mjs");
 if (originalFeed === undefined) delete process.env.LEXORDER_UPDATE_FEED_URL;
 else process.env.LEXORDER_UPDATE_FEED_URL = originalFeed;
@@ -105,6 +106,16 @@ it("honors the real updater's gradual-rollout decision before offering or downlo
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+it("requires an update only below a minimum the offered release itself reaches", () => {
+  const offered = (minimumVersion) => ({ version: "4.0.0", minimumVersion });
+  assert.equal(isRequiredUpdate(offered("3.5.0"), "3.4.9"), true);
+  assert.equal(isRequiredUpdate(offered("4.0.0"), "4.0.0-alpha.3"), true);
+  assert.equal(isRequiredUpdate(offered("3.5.0"), "3.5.0"), false);
+  // Mistakes in a manifest must not lock anyone out.
+  for (const minimum of [undefined, null, "", "latest", 4, "40.0.0"]) assert.equal(isRequiredUpdate(offered(minimum), "3.0.0"), false);
+  assert.equal(isRequiredUpdate(undefined, "3.0.0"), false);
 });
 
 for (const autoInstallOnAppQuit of [false, true]) {

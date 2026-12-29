@@ -24,6 +24,7 @@ import { ChatGptSignInButton } from "../../connections/provider-auth/chatgpt-pla
 type ConnectedProvider = {
   id: string;
   name: string;
+  connected: boolean;
   source?: "env" | "api" | "config" | "custom";
   /** True when this is a user-defined OpenAI-spec provider our form can edit. */
   editableAsCustom?: boolean;
@@ -150,7 +151,9 @@ export function AiSettingsView(props: AiSettingsViewProps) {
                     <SettingsStatusBadge label="Cloud" tone="neutral" className="min-h-6 px-2" />
                   ) : null}
                 </div>
-                {firm ? <FirmItemNote /> : <p className="text-xs text-dls-secondary">{provider.configurationReadOnly ? t("provider_auth.authored_readonly") : providerSourceLabel(provider.source) ?? provider.id}</p>}
+                {firm ? <FirmItemNote /> : <p className="text-xs text-dls-secondary">{!provider.connected
+                  ? t("config.status_not_connected")
+                  : provider.configurationReadOnly ? t("provider_auth.authored_readonly") : providerSourceLabel(provider.source) ?? provider.id}</p>}
                 <ProviderTestLine test={props.providerTests[provider.id]} />
               </div>
             </div>
