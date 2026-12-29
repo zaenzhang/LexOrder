@@ -258,7 +258,7 @@ Requires a version after 0.1.0-trial.5. See [External assistants](docs/user-guid
 
 ## Roadmap: next phase
 
-Priorities after `trial.10`. These are planned deliverables; see the [next-phase roadmap](docs/lexorder/plan/NEXT-PHASE-20261211.md) for scope and acceptance criteria.
+Priorities after `trial.11`. These are planned deliverables; see the [next-phase roadmap](docs/lexorder/plan/NEXT-PHASE-20261211.md) for scope and acceptance criteria.
 
 | Area | Next deliverable | Status |
 | --- | --- | --- |
