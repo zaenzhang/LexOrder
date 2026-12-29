@@ -77,7 +77,7 @@ export function LexorderWelcome(props: {
       {props.mode === "first" && props.onStartPractice && <Button variant="outline" disabled={props.busy || !props.ready} onClick={props.onStartPractice}>{setupText("setupPractice")}</Button>}
       {props.mode === "first" && <Button variant="outline" disabled={props.busy} onClick={props.onOwnMatter}>{setupText("ownMatter")}</Button>}
       {props.error && <p role="alert" className="text-sm text-destructive">{props.error}</p>}
-      {!props.ready && <Button variant="outline" disabled={props.busy} onClick={props.onRetry}>{t("common.retry")}</Button>}
+      {!props.ready && <Button variant="outline" disabled={props.busy} onClick={props.onRetry}>{t("lexorder.common_region.retry")}</Button>}
     </div>
   </OnboardingCover>;
 }
