@@ -28,7 +28,7 @@ LexOrder checks the data repository for a new release about once a day in the ba
 
 1. Click the card. It opens **Settings > Statute library**.
 2. The packs that changed show **Installed** with the old version and **update available**. Click **Update** on each pack you want.
-3. When a pack is done, its row shows **Updated to** and the version.
+3. When a pack is done, its row shows **Installed** and the version.
 
 Click **Release notes** next to the latest data version to read what changed in the release. Click **Dismiss** (the **X**) on the card to hide it. It returns when the next release has changes for your packs.
 

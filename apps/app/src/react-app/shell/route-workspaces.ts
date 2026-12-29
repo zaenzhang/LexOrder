@@ -5,7 +5,7 @@ import { isInternalSession } from "@legalwork/types/session-visibility";
 
 import type { SessionView as Session } from "@/app/lib/opencode-view";
 
-import type { LegalworkWorkspaceInfo } from "@/app/lib/legalwork-server";
+import { LegalworkServerError, type LegalworkWorkspaceInfo } from "@/app/lib/legalwork-server";
 import type { WorkspaceInfo } from "@/app/lib/desktop-types";
 import type { WorkspaceSessionGroup } from "@/app/types";
 import {
@@ -130,6 +130,9 @@ export function isTransientStartupError(message: string | null | undefined) {
 }
 
 export function describeRouteError(error: unknown) {
+  if (error instanceof LegalworkServerError && error.code === "opencode_unavailable") {
+    return t("session_route.opencode_unavailable_detail");
+  }
   if (error instanceof Error) {
     return error.message;
   }

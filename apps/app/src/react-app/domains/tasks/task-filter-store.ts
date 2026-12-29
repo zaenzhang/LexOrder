@@ -28,7 +28,7 @@ const defaults = {
   statuses: [] as TaskStatusValue[],
   endpointIds: [] as string[],
   tags: [] as string[],
-  sort: "created" as const,
+  sort: "due" as const,
 };
 
 /** The Tasks pane is mounted inside the current session route, so persist its

@@ -482,6 +482,7 @@ export function BackOfficePage({ client, embeddedObject, billingSettings, invoic
             <BillingNavButton
               variant="ghost"
               size="sm"
+              className="text-[13px]"
               nativeButton={false}
               render={<Link to="/home?lexorder=finance" />}
             >

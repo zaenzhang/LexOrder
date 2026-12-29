@@ -301,7 +301,7 @@ export function DraftingPanel({ client, workspaceId, active = true, onOpenFile, 
   }
 
   return <section aria-label={t("lexorder.drafting.new")} className="min-w-0 space-y-4">
-    {onAskAssistant && <Button type="button" size="sm" variant="ghost" disabled={!active} onClick={onAskAssistant}>请助手根据本案材料起草</Button>}
+    {onAskAssistant && <Button type="button" size="sm" variant="outline" disabled={!active} onClick={onAskAssistant}>请助手根据本案材料起草</Button>}
     {content}
   </section>;
 }

@@ -69,6 +69,8 @@ export type TaskListProps = {
   onClearFilters: () => void;
   onCreate?: () => void;
   compactEmpty?: boolean;
+  /** Names each row's project, in a list that spans projects. */
+  projectNames?: ReadonlyMap<string, string>;
 };
 
 export function TaskList(props: TaskListProps) {
@@ -158,6 +160,7 @@ export function TaskList(props: TaskListProps) {
     <TaskRow
       key={task.id}
       task={task}
+      projectName={task.projectId ? props.projectNames?.get(task.projectId) : undefined}
       selected={task.id === props.selectedTaskId}
       accountUserId={props.accountUserId}
       onSelect={props.onSelect}
@@ -377,6 +380,7 @@ function TaskRowMenu(props: {
 
 function TaskRow(props: {
   task: LegalworkTask;
+  projectName?: string;
   selected: boolean;
   accountUserId: string | null;
   members: LegalworkTaskMember[];
@@ -440,9 +444,15 @@ function TaskRow(props: {
                   </span>
                 ))}
                 {task.tags.length ? <span aria-hidden className="text-muted-foreground/50">·</span> : null}
-                <span className="truncate">{taskOriginLabel(task)}</span>
-                <span aria-hidden className="text-muted-foreground/50">·</span>
-                <span className={cn("truncate", !task.assigneeUserId && "text-muted-foreground/70")}>{assignee}</span>
+                {props.projectName ? <>
+                  <span className="truncate" title={props.projectName}>{props.projectName}</span>
+                  <span aria-hidden className="text-muted-foreground/50">·</span>
+                </> : null}
+                {task.origin === "intake" ? <>
+                  <span className="truncate">{taskOriginLabel(task)}</span>
+                  <span aria-hidden className="text-muted-foreground/50">·</span>
+                </> : null}
+                <span className={cn("shrink-0", !task.assigneeUserId && "text-muted-foreground/70")}>{assignee}</span>
               </>
             )}
             <span className="ms-auto flex shrink-0 items-center gap-2 ps-2">

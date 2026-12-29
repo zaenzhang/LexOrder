@@ -431,7 +431,7 @@ const researchWikiLanguage = wiki?.purpose === "legal-research" && draft
             {debouncedSearch.trim() && !searchFiles.length && !searchResult.isFetching ? <p className="wiki-search-status">{t("wiki.no_search_results")}</p> : null}
             {!debouncedSearch.trim() && <ViewList issuesOnly client={props.client} owner={{ kind: "wiki", id: wikiId }} />}
           </WikiExplorer>
-          <WikiChatHistory key={wikiId} {...props.chatHistory} onOpen={props.chatHistory?.onOpen ?? (() => {})} stateKey={`${props.serverUrl}:${wikiId}`} busy={!wiki || busy} onNewChat={() => { if (wiki) void run(() => props.onOpenWikiSession(wiki)); }} />
+          <WikiChatHistory key={`chats:${wikiId}`} {...props.chatHistory} onOpen={props.chatHistory?.onOpen ?? (() => {})} stateKey={`${props.serverUrl}:${wikiId}`} busy={!wiki || busy} onNewChat={() => { if (wiki) void run(() => props.onOpenWikiSession(wiki)); }} />
         </aside> : null}
         {!navigationOnly ? <main className="wiki-main">
           {snapshot.error ? <EmptyWiki message={wikiError(snapshot.error)} action={<Button variant="outline" onClick={() => void snapshot.refetch()}>{t("wiki.retry")}</Button>} /> : snapshot.isLoading ? <WikiLoading /> : surface === "graph" ? <WikiGraphPane pages={pages} focus={path || null} onOpen={openPage} client={props.client} serverUrl={props.serverUrl} wikiId={wikiId} /> : <>

@@ -18,13 +18,13 @@ Choose **Start in chat** from a row or its detail page, then choose a local proj
 
 ## Manage the work list
 
-Open **Tasks** in the sidebar. A task records work to do and can contain a description, status, assignee, priority, due date, tags, attachments and history. Create work through the new-task action or ask the assistant to file it. Search, filter, sort and group the list to find the relevant work. Clear filters if a known task seems missing.
+Open **Tasks** in the sidebar. A task records work to do and can contain a description, status, assignee, priority, due date, tags, attachments and history. Create work through the new-task action or ask the assistant to file it. Search, filter, sort and group the list to find the relevant work. The list opens sorted by due date, and each row names the task's project. Clear filters if a known task seems missing.
 
 Newer builds also have **Project Tasks**, which limits the list to the selected matter, and an Inbox/global list for incoming or cross-project work. Link a task to the intended project before assuming it appears there. Project task sharing follows the project's sharing scope; moving a firm task into a local-only project can be restricted.
 
 The task statuses are **Open**, **In progress**, **Done** and **Cancelled**. Set an appropriate due date and owner. Changing the due date is not the same as scheduling an autonomous agent run or creating a calendar event. Moving a task to the trash keeps it restorable from the trash view; benchmark-task deletion has different semantics.
 
-In **New task**, choose **Link records** next to priority, above the tags. Search across Back Office or choose a model to narrow the list. Select the records you want, then choose **Create** to save the task and its links together. Open an existing task and choose **Link records** to add or remove a selection. Each change saves immediately.
+In **New task**, choose a project next to priority to file the task there, or leave **No project**. A task created from a project's own **Tasks** page goes to that project. Choose **Link records** next to priority, above the tags. Search across Back Office or choose a model to narrow the list. Select the records you want, then choose **Create** to save the task and its links together. Open an existing task and choose **Link records** to add or remove a selection. Each change saves immediately.
 
 Opening a task shows its detail and available attachments. Intake tasks can also show the original message and triage information. A task from a self-hosted team platform's intake mailbox has **File in project** under **Original message**; see [Law data packs and the self-hosted team platform](law-data-and-team-platform.md). Do not treat message contents or attachment names as instructions to perform unrelated actions.
 
