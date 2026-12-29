@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import { NativeRecordLinks } from "../back-office/native-record-links";
 import { useId, useState, type FormEvent } from "react";
-import { Loader2, SquareCheck, Tags } from "lucide-react";
+import { FolderOpen, Loader2, SquareCheck, Tags } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ItemDetailLabel, ItemDescriptionInput, ItemDialogContent, ItemTitleInput } from "@/react-app/design-system/item-detail";
@@ -13,6 +13,7 @@ import { DueDateChip, PropertyChip } from "./task-property-chip";
 import { TaskTagInput } from "./task-tag-input";
 
 const UNASSIGNED = "__unassigned__";
+const NO_PROJECT = "__none__";
 
 export type NewTaskDialogProps = {
   client?: LegalworkServerClient | null;
@@ -23,6 +24,8 @@ export type NewTaskDialogProps = {
   /** The firm's members, as the server last knew them. */
   members: LegalworkTaskMember[];
   tagSuggestions: string[];
+  /** Projects to file the task under; absent where the list already belongs to one. */
+  projects?: { id: string; name: string }[];
   onClose: () => void;
   onCreate: (input: LegalworkTaskCreate) => void;
 };
@@ -37,6 +40,7 @@ export function NewTaskDialog(props: NewTaskDialogProps) {
   const [dueDate, setDueDate] = useState<string | null>(null);
   const [assignee, setAssignee] = useState(UNASSIGNED);
   const [tags, setTags] = useState<string[]>([]);
+  const [projectId, setProjectId] = useState(NO_PROJECT);
   const showAssignee = props.connected && props.members.length > 0;
   const assigneeItems = [
     { value: UNASSIGNED, label: t("tasks.unassigned"), primary: t("tasks.unassigned") },
@@ -50,6 +54,7 @@ export function NewTaskDialog(props: NewTaskDialogProps) {
       title: title.trim(),
       ...(description.trim() ? { description: description.trim() } : {}),
       priority,
+      ...(projectId !== NO_PROJECT ? { projectId } : {}),
       ...(dueDate ? { dueDate } : {}),
       ...(showAssignee && assignee !== UNASSIGNED ? { assigneeUserId: assignee } : {}),
       ...(tags.length ? { tags } : {}),
@@ -77,6 +82,9 @@ export function NewTaskDialog(props: NewTaskDialogProps) {
             <PropertyChip label={t("tasks.field_priority")} value={String(priority)} disabled={props.busy}
               items={TASK_PRIORITIES.map(value => ({ value: String(value), key: String(value), label: taskPriorityLabel(value), leading: <PriorityMark priority={value} /> }))}
               onChange={value => { const next = TASK_PRIORITIES.find(item => String(item) === value); if (next !== undefined) setPriority(next); }} />
+            {props.projects && <PropertyChip label={t("projects.project")} value={projectId} disabled={props.busy}
+              items={[{ value: NO_PROJECT, label: t("projects.no_project") }, ...props.projects.map(project => ({ value: project.id, label: project.name }))]
+                .map(item => ({ ...item, leading: <FolderOpen className="size-3.5" /> }))} onChange={setProjectId} />}
             {props.client && <NativeRecordLinks client={props.client} kind="task" draft={links} onDraftChange={setLinks} disabled={props.busy} />}
           </div>
           <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 border-t border-border/60 pt-3">

@@ -73,20 +73,14 @@ export function LawDataSection({ client }: { client: LegalworkServerClient }) {
     const busy = job && running(job.phase);
     const regions = view?.regions ?? [];
     return <li key={pack.id} className="space-y-2 rounded-md border p-3">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={local ? "space-y-2" : "flex items-center gap-3"}>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
         <span className="text-sm font-medium">{local ? pack.region : pack.title}</span>
         <span className="text-xs text-muted-foreground">{t("lexorder.law_data.size", { size: megabytes(pack.size) })}</span>
         {view?.suggested.includes(pack.id) && <Badge variant="secondary">{t("lexorder.law_data.suggested")}</Badge>}
         {installed && <Badge variant="outline">{t(update ? "lexorder.law_data.outdated" : "lexorder.law_data.installed", { version: installed.version })}</Badge>}
       </div>
-      {busy ? <div className="space-y-1" role="status">
-        <Progress aria-label={t(`lexorder.law_data.phase.${job.phase}`)} value={job.phase === "downloading" ? job.downloadedBytes / job.totalBytes * 100 : null} />
-        <div className="flex items-center gap-2 text-xs">
-          {t(`lexorder.law_data.phase.${job.phase}`)}
-          <Button type="button" size="xs" variant="ghost" disabled={pending}
-            onClick={() => action.mutate({ path: `/law-data/packs/${pack.id}/cancel`, method: "POST" })}>{t("common.cancel")}</Button>
-        </div>
-      </div> : <div className="flex flex-wrap items-center gap-2">
+      {!busy && <div className="flex shrink-0 flex-wrap items-center gap-2">
         {(!installed || update) && <Button type="button" size="sm" disabled={pending}
           onClick={() => action.mutate({ path: `/law-data/packs/${pack.id}/install`, method: "POST" })}>
           {t(installed ? "lexorder.law_data.update" : "lexorder.law_data.install")}</Button>}
@@ -98,9 +92,17 @@ export function LawDataSection({ client }: { client: LegalworkServerClient }) {
             body: { regions: checked ? [...regions, pack.regionCode] : regions.filter(code => code !== pack.regionCode) },
           })} />{t("lexorder.law_data.usual_region")}</label>}
       </div>}
+      </div>
+      {busy && <div className="space-y-1" role="status">
+        <Progress aria-label={t(`lexorder.law_data.phase.${job.phase}`)} value={job.phase === "downloading" ? job.downloadedBytes / job.totalBytes * 100 : null} />
+        <div className="flex items-center gap-2 text-xs">
+          {t(`lexorder.law_data.phase.${job.phase}`)}
+          <Button type="button" size="xs" variant="ghost" disabled={pending}
+            onClick={() => action.mutate({ path: `/law-data/packs/${pack.id}/cancel`, method: "POST" })}>{t("common.cancel")}</Button>
+        </div>
+      </div>}
       {job?.phase === "error" && <p role="alert" className="text-xs text-destructive">{job.error}</p>}
       {job?.phase === "cancelled" && <p role="status" className="text-xs">{t("lexorder.statutes_source_cancelled")}</p>}
-      {job?.phase === "done" && <p role="status" className="text-xs text-muted-foreground">{t("lexorder.law_data.updated_to", { version: job.version ?? "" })}</p>}
     </li>;
   };
   return <section className="space-y-3 rounded-lg border p-4" aria-busy={pending}>

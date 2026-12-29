@@ -311,8 +311,8 @@ export function ChronologyManagerPage({ active = true, caseTitle, primary, views
           <table className="w-full text-sm" data-testid="chronology-material-table">
             <thead className="border-b border-border text-meta text-muted-foreground"><tr>
               <th className="px-4 py-2 text-left font-normal">{t("Material", "材料")}</th>
-              <th className="px-3 py-2 text-left font-normal">{t("Reading", "读入情况")}</th>
-              <th className="px-3 py-2 text-right font-normal">{t("Events", "事件")}</th>
+              <th className="whitespace-nowrap px-3 py-2 text-left font-normal">{t("Reading", "读入情况")}</th>
+              <th className="whitespace-nowrap px-3 py-2 text-right font-normal">{t("Events", "事件")}</th>
               <th className="px-4 py-2" />
             </tr></thead>
             <tbody {...surfaceMotionGroup} className="divide-y divide-border">
@@ -376,7 +376,7 @@ function MaterialRow({ row, phase, busy, canRead, on, order }: { row: ManagerMat
     tone: row.readState === "read" ? "success" : row.readState === "unread" ? "info" : "warning" }
   const read = canRead && on.read && (phase === "todo" && row.readState !== "needs_ocr" || row.inclusion === "included" && row.readState === "skipped_notice")
   return <tr {...surfaceMotionItem(order)} className={row.inclusion === "excluded" || row.inclusion === "superseded" ? "text-muted-foreground" : undefined} data-material={row.material.materialId}>
-    <td className="max-w-0 px-4 py-2"><span className="flex min-w-0 items-center gap-2"><span data-original className="min-w-0 truncate" title={row.name}>{row.name}</span>
+    <td className="w-3/5 max-w-0 px-4 py-2"><span className="flex min-w-0 items-center gap-2"><span data-original className="min-w-0 truncate" title={row.name}>{row.name}</span>
       {row.usageNotice && <UsageRestricted notice={row.usageNotice} />}</span>
       {row.reason && row.inclusion === "excluded" && <span className="block truncate text-meta text-muted-foreground">{row.reason}</span>}</td>
     <td className="whitespace-nowrap px-3 py-2"><UnderstudyStatus tone={status.tone}>{status.text}</UnderstudyStatus>

@@ -963,9 +963,9 @@ function WorkspaceHeader({
   return (
     <SidebarMenuButton
       {...props}
-      title={t("workspace.open_workspace")}
+      title={workspaceLabel(workspace)}
       className={cn(
-        "pr-10 [&_.lw-folder-icon]:size-5 group-hover/workspace-header:bg-sidebar-accent group-hover/workspace-header:text-sidebar-accent-foreground mac:group-hover/workspace-header:bg-black/5 dark:mac:group-hover/workspace-header:bg-white/10",
+        "pr-8 [&_.lw-folder-icon]:size-5 group-hover/workspace-header:bg-sidebar-accent group-hover/workspace-header:text-sidebar-accent-foreground mac:group-hover/workspace-header:bg-black/5 dark:mac:group-hover/workspace-header:bg-white/10",
         statusLabel && "h-10",
       )}
       onClick={(event) => {
@@ -987,8 +987,8 @@ function WorkspaceHeader({
       </span>
       <div
         className={cn("min-w-0 flex-1 cursor-grab touch-none active:cursor-grabbing", isExpanded
-          ? "group-hover/workspace-header:pr-14 group-focus-within/workspace-header:pr-14 group-has-data-popup-open/workspace-header:pr-14 [@media(hover:none)]:pr-14"
-          : "group-hover/workspace-header:pr-7 group-focus-within/workspace-header:pr-7 group-has-data-popup-open/workspace-header:pr-7 [@media(hover:none)]:pr-7")}
+          ? "group-hover/workspace-header:pr-22 group-focus-within/workspace-header:pr-22 group-has-data-popup-open/workspace-header:pr-22 [@media(hover:none)]:pr-22"
+          : "group-hover/workspace-header:pr-15 group-focus-within/workspace-header:pr-15 group-has-data-popup-open/workspace-header:pr-15 [@media(hover:none)]:pr-15")}
         data-workspace-drag-handle
         onPointerDown={onTitlePointerDown}
       >
@@ -999,9 +999,9 @@ function WorkspaceHeader({
           </span>
         ) : null}
       </div>
-      <span className="flex size-3.5 shrink-0 items-center justify-center">
+      {(isLoading || unread) && <span className="flex size-3.5 shrink-0 items-center justify-center">
         {isLoading ? <Loader2 className="size-3.5 animate-spin text-muted-foreground" /> : <UnreadDot unread={unread} />}
-      </span>
+      </span>}
     </SidebarMenuButton>
   );
 }

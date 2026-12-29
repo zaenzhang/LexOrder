@@ -383,7 +383,7 @@ export function redactTokenLikeText(value: string): string {
 
 export function getWorkspaceTaskLoadErrorDisplay(_workspace: WorkspaceInfo, error?: string | null) {
   const message = redactTokenLikeText(error?.trim() ?? "") || t("workspace.failed_load_tasks");
-  return { tone: "error", label: "Error", message, title: message };
+  return { tone: "error", label: t("workspace.load_error_label"), message, title: message };
 }
 
 export function parseTemplateFrontmatter(raw: string) {

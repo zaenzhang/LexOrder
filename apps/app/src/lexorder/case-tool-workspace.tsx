@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, type NavigateFunction, type NavigateOptions, type To } from "react-router-dom";
 import { ArrowLeft, FileText, Loader2 } from "lucide-react";
@@ -58,7 +59,7 @@ function CitationWorkspace({ action, active, onOpenFile, navigate }: { action: A
     }).catch(failure => { if (!abort.signal.aborted) setError(failure instanceof Error ? failure.message : t("Could not read workbench history.", "未能读取工作台历史。", "Der Prüfplatzverlauf konnte nicht gelesen werden.")); });
     return () => abort.abort();
   }, [client.baseUrl, client.credentialScope, workspaceId, sessionId, action.scope.reportId]);
-  if (!sessionId) return <Suspense fallback={<p role="status">{t("Loading tool…", "正在载入工具…", "Werkzeug wird geladen…")}</p>}>
+  if (!sessionId) return <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">{t("Loading tool…", "正在载入工具…", "Werkzeug wird geladen…")}</p>}>
     <CitationDocumentEntry action={action} active={active} onReady={result => {
       updateCaseToolEntry(action.id, current => ({ ...current, scope: { ...current.scope, sessionId: result.sessionId, reportId: result.reportId, document: undefined } }));
       const current = useCaseTools.getState().entries.find(entry => entry.id === action.id);
@@ -169,7 +170,7 @@ const CaseToolWorkspaceContent = memo(function CaseToolWorkspaceContent({ action
     </PanelHeader>
     <div data-case-tool-scroll className={manager ? "min-h-0 flex-1 overflow-hidden" : "min-h-0 flex-1 overflow-auto"}>
     <div className={manager ? "h-full min-h-0 min-w-0" : "lw-project-page-content lw-project-page-top @container min-w-0 space-y-5 pb-8"}>
-    <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">{t("Loading tool…", "正在载入工具…", "Werkzeug wird geladen…")}</p>}>
+    <Suspense fallback={<p role="status" className={cn("text-sm text-muted-foreground", manager && "p-6")}>{t("Loading tool…", "正在载入工具…", "Werkzeug wird geladen…")}</p>}>
       <CaseToolWorkspaceMotion active={active} fill={manager}>
       {manager && <ChronologyManager scope={action.scope} caseTitle={caseTitle} active={active} onOpenFile={openFile} onAskAssistant={askAssistant && (() => askAssistant(tidyChronologyRequest))} onOpen={(target, triggerId) => {
         const current = currentAction(); if (!current || target.chronologyId !== workspaceId) return;

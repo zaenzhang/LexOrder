@@ -38,7 +38,7 @@ export function ProjectName({ name, onRename }: {
     if (!event.currentTarget.contains(event.relatedTarget)) void save();
   }}>
     {draft === null ? <>
-      <h1 className="min-w-0 flex-1 break-words text-2xl font-semibold leading-tight tracking-tight">{name}</h1>
+      <h1 className="min-w-0 break-words text-2xl font-semibold leading-tight tracking-tight">{name}</h1>
       {onRename ? <Button variant="ghost" size="icon-sm" className="shrink-0" aria-label={t("workspace.rename_title")} title={t("workspace.rename_title")} onClick={rename}><Pencil className="size-4" /></Button> : null}
     </> : <>
       <Input autoFocus aria-label={t("workspace.rename_label")} className="h-8 min-w-0 flex-1 px-1 text-2xl font-semibold leading-tight tracking-tight md:text-2xl" value={draft} readOnly={busy} aria-busy={busy}

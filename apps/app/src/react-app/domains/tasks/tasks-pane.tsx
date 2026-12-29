@@ -263,6 +263,8 @@ export function TasksPane(props: TasksPaneProps) {
     }
     setPage(next);
   };
+  const projects = useMemo(() => props.workspaces.map((workspace) => ({ id: workspace.id, name: workspace.displayNameResolved })), [props.workspaces]);
+  const projectNames = useMemo(() => new Map(projects.map((project) => [project.id, project.name])), [projects]);
   const members = membersQuery.data ?? [];
   const tags = tagsQuery.data ?? [];
 
@@ -498,7 +500,7 @@ export function TasksPane(props: TasksPaneProps) {
         saving={updateTask.isPending || resolveConflict.isPending}
         focusRequest={returnSelection?.paneScope === returnScope && returnSelection.taskId === selectedTask.id ? returnSelection.at : undefined}
         task={selectedTask}
-        projects={props.workspaces.map((workspace) => ({ id: workspace.id, name: workspace.displayNameResolved }))}
+        projects={projects}
         submission={detailQuery.data?.submission}
         notes={detailQuery.data?.notes ?? []}
         submissionPending={detailQuery.isLoading}
@@ -686,6 +688,7 @@ export function TasksPane(props: TasksPaneProps) {
         <div className={cn(props.embedded ? "flex min-h-36 flex-1 flex-col" : "min-h-0 flex-1 overflow-y-auto")}>
           <TaskList
             tasks={visibleTasks}
+            projectNames={props.projectId ? undefined : projectNames}
             groups={groups}
             selectedTaskId={selectedTaskId}
             accountUserId={access.accountUserId}
@@ -778,6 +781,7 @@ export function TasksPane(props: TasksPaneProps) {
           connected={Boolean(syncQuery.data?.connected ?? access.connected)}
           members={members}
           tagSuggestions={tags}
+          projects={props.projectId ? undefined : projects}
           onClose={() => setCreating(false)}
           onCreate={create}
         />

@@ -117,11 +117,11 @@ function TimeGrid(props: GridProps) {
   useEffect(() => {
     const element = scroller.current;
     if (!element || !week) return;
-    let width = element.clientWidth;
     const observer = new ResizeObserver(() => {
-      if (element.clientWidth !== width) {
-        width = element.clientWidth;
-        measuredWidth.current = width;
+      // Against the width the week was last placed at: a grid mounted while hidden was placed at 0,
+      // and can be shown before this effect runs.
+      if (element.clientWidth !== measuredWidth.current) {
+        measuredWidth.current = element.clientWidth;
         element.scrollLeft = (element.scrollWidth - 52) / 3;
       }
     });

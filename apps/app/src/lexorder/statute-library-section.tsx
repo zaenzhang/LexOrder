@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/sonner";
 import { t } from "@/i18n";
 import {
-  LayoutSection, LayoutSectionHeader, LayoutSectionItem, LayoutSectionItemDescription,
+  LayoutSection, LayoutSectionHeader, LayoutStack, LayoutSectionItem, LayoutSectionItemDescription,
   LayoutSectionItemHeader, LayoutSectionItemHeaderActions, LayoutSectionItemTitle, LayoutSectionTitle,
 } from "@/react-app/domains/settings/settings-layout";
 
@@ -29,7 +29,7 @@ export function StatuteLibrarySection({ client }: { client: LegalworkServerClien
     onError: error => toast.error(t("lexorder.statutes_save_error"), { description: error.message }),
   });
   const title = t("lexorder.statutes_directory");
-  return <LayoutSection>
+  return <LayoutStack><LayoutSection>
     <LayoutSectionHeader><LayoutSectionTitle>{t("lexorder.statutes_title")}</LayoutSectionTitle></LayoutSectionHeader>
     <LawDataSection client={client} />
     <LayoutSectionItem>
@@ -56,5 +56,5 @@ export function StatuteLibrarySection({ client }: { client: LegalworkServerClien
       </div>}
       {save.isSuccess && draft === null && <p role="status" className="text-sm text-muted-foreground">{t("common.saved")}</p>}
     </LayoutSectionItem>
-  </LayoutSection>;
+  </LayoutSection></LayoutStack>;
 }
