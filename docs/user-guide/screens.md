@@ -95,7 +95,7 @@ Opening a project or changing a filter can reveal items hidden in an aggregate l
 | Secrets → Lexorder engine; Advanced → Enable Lexorder engine | Inspect installation, configuration, connection and query status; control manual enable/disable in Advanced | [Engine](../user-guide-zh/16-engine-workbench.md) |
 | Integrations → 快递查询 → 快递鸟 / 快递 100; 涉诉查询 → 元典开放平台 | Manage each vendor independently; separately save matter grants for automatic 快递鸟 or 元典 queries; 快递 100 is manual only | [Tracking](../user-guide-zh/08-sms-service.md), [Monitoring](../user-guide-zh/09-ledger-watch.md) |
 | Secrets | How do I save browser passwords, use automatic filling and apply environment changes? | [Settings](settings-privacy.md) |
-| Privacy | How do usage analytics and online catalog updates work? | [Settings](settings-privacy.md) |
+| Privacy | Does Lexorder collect usage data, and how do online catalog updates work? | [Settings](settings-privacy.md) |
 | Unsaved changes before closing or restarting | Save or discard pending workflow and file edits, or open an affected file | [Unsaved changes](settings-privacy.md#unsaved-changes-when-closing-or-restarting) |
 | Updates | Which version/channel is running, and how do I install an update? | [Troubleshooting](troubleshooting.md) |
 | Workspace Permissions | Which folders can this workspace access? | [Settings](settings-privacy.md) |

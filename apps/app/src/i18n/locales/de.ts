@@ -5713,12 +5713,9 @@ const de = {
   "settings.api_keys_info": "API-Schlüssel werden lokal auf diesem Gerät gespeichert.",
   "settings.appearance_hint": "Wählen Sie die Darstellung Ihres Arbeitsbereichs.",
   "settings.appearance_title": "Erscheinungsbild",
-  "settings.analytics_toggle": "Anonyme Nutzungsdaten teilen",
   "settings.model_catalog_updates": "Modellliste online aktualisieren",
   "settings.model_catalog_updates_desc": "Lädt die aktuelle Modellliste von Eigenwelt. Wenn ausgeschaltet, verwendet LegalWork die gespeicherte oder mitgelieferte Modellliste. Dabei werden keine Nachrichten oder Dokumente übertragen.",
   "settings.model_catalog_updates_load_failed": "Diese Einstellung konnte nicht geladen werden. Verbinden Sie sich erneut mit dem LegalWork-Server, um es noch einmal zu versuchen.",
-  "settings.analytics_toggle_desc":
-    "Hilft uns zu verstehen, welche Funktionen wichtig sind, niemals Ihre Nachrichten, Prompts, Code oder Dateiinhalte. Jederzeit abschaltbar.",
   "settings.audit_log_title": "Audit-Log",
   "settings.auto_compact": "Automatische Kontextverdichtung",
   "settings.privacy_section_desc": "Legen Sie fest, ob Modelllisten online aktualisiert und Daten zur Produktverbesserung geteilt werden.",
@@ -7523,7 +7520,6 @@ const de = {
   "welcome.cap_draft": "Dokumente entwerfen",
   "welcome.cap_dictation": "Besprechungen und Diktat",
   "welcome.tracked_changes_ready": "Nachverfolgte Änderungen liegen in Word bereit",
-  "welcome.analytics_aria": "Anonyme Nutzungsstatistiken teilen",
   "session.viewer": "Viewer",
   "welcome.setting_up_title": "Ihr Workspace wird eingerichtet",
   "welcome.cap_redline_desc": "Verträge als nachverfolgte Änderungen bearbeiten, direkt in Word.",
@@ -7531,8 +7527,6 @@ const de = {
   "welcome.cap_draft_desc": "Schriftsätze, Memos, Verträge und Mandatsvereinbarungen.",
   "welcome.cap_dictation_desc": "Auf diesem Gerät aufnehmen, transkribieren und diktieren.",
   "welcome.panel_footer": "Läuft auf diesem Rechner · Ihre Daten bleiben Ihre",
-  "welcome.analytics_body":
-    "Anonyme Nutzungsdaten teilen. Niemals Ihre Dokumente oder Eingaben. Jederzeit in den Einstellungen änderbar.",
   "google_workspace.feature_drive_full": "Schreibzugriff auf Drive",
   "google_workspace.feature_drive_full_desc":
     "Erlaubt LegalWork, Dateien in Ihrem Drive zu bearbeiten und anzulegen, nicht nur zu lesen.",
@@ -8276,7 +8270,7 @@ const de = {
   "settings.notifications_app_badge": "Zahl am App-Symbol",
   "settings.notifications_app_badge_desc": "Zeigt die Zahl neuer Aufgabenbenachrichtigungen am LegalWork-Symbol im Dock oder in der Taskleiste.",
   "settings.tab_preferences": "Datenschutz",
-  "settings.tab_description_preferences": "Online-Modellupdates, Nutzungsanalyse und Datenweitergabe",
+  "settings.tab_description_preferences": "Online-Updates der Modellliste und Datenziele",
   "settings.tab_shell": "Anpassung",
   "settings.tab_description_shell": "Darstellung und Aufgabenvorschläge",
   "settings.tab_permissions": "Berechtigungen",

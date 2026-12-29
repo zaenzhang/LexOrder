@@ -34,7 +34,7 @@
 
 ## 没有订阅，也不依赖上游托管服务
 
-律迹基于 [LegalWork](https://github.com/eigenweltlabs/legalwork) 构建。上游的托管平台（账号、套餐、模型网关）是闭源服务；律迹默认发行关闭了套餐、订阅和使用统计，用开源的 lexorder-platform 替代账号和团队同步。模型网关在团队平台的第二期开发，在此之前模型一律由你自己连接。
+律迹基于 [LegalWork](https://github.com/eigenweltlabs/legalwork) 构建。上游的托管平台（账号、套餐、模型网关）是闭源服务；律迹默认发行关闭了套餐和订阅，删除了使用统计，用开源的 lexorder-platform 替代账号和团队同步。模型网关在团队平台的第二期开发，在此之前模型一律由你自己连接。
 
 早期版本曾以独立的 Rust 引擎为核心。现在的办案功能（法条查询、核引、期限计算等）都在应用的 TypeScript 服务端里实现，不需要安装引擎；[16 · 引擎与核引工作屏](16-engine-workbench.md)里的“律迹引擎”仅作为可选的旧组件保留。
 

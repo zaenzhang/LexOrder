@@ -1,5 +1,4 @@
 /** @jsxImportSource react */
-import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -12,7 +11,7 @@ import type { CreateProjectInput } from "../domains/workspace/create-project-mod
 import { createProjectWithLegalContext, type PendingCreatedProject } from "@/lexorder/create-project";
 import { projectErrorMessage } from "../domains/workspace/project-errors";
 import { resolveLegalworkConnection } from "./legalwork-connection";
-import { analyticsSurface, captureAnalyticsEvent, discardPendingAnalytics, getStoredAnalyticsConsent } from "../../app/lib/analytics";
+import { analyticsSurface, captureAnalyticsEvent } from "../../app/lib/analytics";
 import { captureAppError } from "../../app/lib/app-error";
 import { createLegalworkServerClient, LegalworkServerError, type LegalworkServerClient } from "../../app/lib/legalwork-server";
 import { writeActiveWorkspaceId } from "./session-memory";
@@ -62,8 +61,6 @@ export function WelcomeRoute() {
   const createdProjectId = useRef<string | null>(null);
   const pendingCreatedProject = useRef<PendingCreatedProject>(null);
   const [createPhase, setCreatePhase] = useState<ProjectCreatePhase | null>(null);
-  // Commit consent only once setup starts; preserve a previous opt-out. Without telemetry there is no choice to commit.
-  const [analyticsEnabled, setAnalyticsEnabled] = useState(() => lexorderFlags.telemetry && (getStoredAnalyticsConsent() ?? true));
 
   useEffect(() => {
     // React Router may commit navigation after the preferences update. Do not
@@ -102,9 +99,8 @@ export function WelcomeRoute() {
         await ensureDesktopLocalLegalworkConnection({ route: "session", workspace, allWorkspaces: list.workspaces }).catch(() => undefined);
       }
       captureAnalyticsEvent("workspace_created", { source: "onboarding", surface: analyticsSurface() });
-      if (!analyticsEnabled) discardPendingAnalytics();
       createdProjectId.current = createdId;
-      local.setPrefs((prev) => ({ ...beginSetup(prev, false), ...(lexorderFlags.telemetry ? { analyticsEnabled } : {}), trialPracticePending: null }));
+      local.setPrefs((prev) => ({ ...beginSetup(prev, false), trialPracticePending: null }));
       navigate(homeRoute(createdId), { replace: true });
     } catch (error) {
       captureAppError("workspace_create", error);
@@ -113,7 +109,7 @@ export function WelcomeRoute() {
       creating.current = false;
       setCreatePhase(null);
     }
-  }, [analyticsEnabled, client, local, navigate]);
+  }, [client, local, navigate]);
 
   const handleOpenTrial = async (practice = false) => {
     if (creating.current || !client) return;
@@ -138,11 +134,10 @@ export function WelcomeRoute() {
       }
       if (!active.current) return;
       createdProjectId.current = workspace.id;
-      if (mode === "first" && lexorderFlags.telemetry && !analyticsEnabled) discardPendingAnalytics();
       // Reopening a practice matter is independent of every saved preference.
       if (mode === "first" || mode === "setup" || practice) local.setPrefs(previous => {
         const next = mode === "first" || mode === "setup" || !previous.hasCompletedOnboarding ? beginSetup(previous, mode === "setup") : previous;
-        return { ...next, ...(mode === "first" && lexorderFlags.telemetry ? { analyticsEnabled } : {}), trialPracticePending: practice ? { workspaceId: workspace.id } : null };
+        return { ...next, trialPracticePending: practice ? { workspaceId: workspace.id } : null };
       });
       else if (local.prefs.trialPracticePending !== null) local.setPrefs(previous => ({ ...previous, trialPracticePending: null }));
       navigate(homeRoute(workspace.id), { replace: true });
@@ -163,7 +158,6 @@ export function WelcomeRoute() {
     onOwnMatter={() => navigate("/welcome?project=1")}
     onCancel={mode === "first" ? undefined : () => navigate(homeRoute(search.get("returnProject")), { replace: true })}
     onRetry={() => setConnectionAttempt(attempt => attempt + 1)}
-    analytics={lexorderFlags.telemetry && mode === "first" ? { enabled: analyticsEnabled, onChange: setAnalyticsEnabled } : undefined}
   />;
 
   return (

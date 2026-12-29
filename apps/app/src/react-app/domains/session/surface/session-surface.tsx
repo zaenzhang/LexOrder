@@ -1340,8 +1340,7 @@ export function SessionSurface(props: SessionSurfaceProps) {
     // the user pressed stop".
     const runStartedAt = takeTaskRunStart(props.sessionId);
     // Refresh first: the stats must cover the work done up to the abort, and
-    // the cached snapshot still predates it. `captureRunOutcome` then reads
-    // this result instead of refetching again.
+    // the cached snapshot still predates it.
     try {
       await snapshotQuery.refetch();
     } catch {
@@ -1353,7 +1352,6 @@ export function SessionSurface(props: SessionSurfaceProps) {
       props.sessionId,
       "task_run_stopped",
       { duration_ms: runStartedAt === null ? null : Date.now() - runStartedAt },
-      { refresh: false },
     );
   }, [chatStreaming, sharedQueue, opencodeClient, props.sessionId, props.workspaceId, props.workspaceRoot, snapshotQuery.refetch, statusQueryKey, queryClient]);
 

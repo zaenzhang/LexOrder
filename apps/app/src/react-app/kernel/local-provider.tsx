@@ -1,5 +1,4 @@
 /** @jsxImportSource react */
-import { lexorderFlags } from "@legalwork/types/lexorder-flags";
 import type { OnboardingStage as OnboardingStep } from "../domains/onboarding/onboarding-steps";
 import {
   useCallback,
@@ -11,7 +10,6 @@ import {
 } from "react";
 
 import { THINKING_PREF_KEY } from "../../app/constants";
-import { flushAnalytics, getAnalyticsDistinctId, setAnalyticsDistinctId } from "../../app/lib/analytics";
 import { createLegalworkServerClient } from "../../app/lib/legalwork-server";
 import { coerceReleaseChannel } from "../../app/lib/release-channels";
 import { isDesktopRuntime } from "../../app/lib/runtime-env";
@@ -103,13 +101,6 @@ export type LocalPreferences = {
   trialPracticePending: { workspaceId: string } | null;
   researchCountry: string;
   /**
-   * User preference committed from the welcome-screen toggle (nothing is
-   * applied before then); switchable anytime in Settings -> Privacy.
-   * `null` means the user has not made a choice yet — do not persist a
-   * concrete default, or the welcome toggle's opt-out default is defeated.
-   */
-  analyticsEnabled: boolean | null;
-  /**
    * Fusion mode defaults: up to three candidate models preselected in the
    * chat's fusion picker when fusion is turned on. The session's default
    * model acts as the main/fusion model.
@@ -149,10 +140,6 @@ const INITIAL_PREFS: LocalPreferences = {
   preferredOfficeEditor: null,
   trialPracticePending: null,
   researchCountry: "",
-  // null until the user chooses on the welcome screen — persisting a concrete
-  // value here would make getStoredAnalyticsConsent() report a choice that was
-  // never made, defeating the welcome toggle's default.
-  analyticsEnabled: null,
   fusionModels: [],
 };
 
@@ -219,54 +206,6 @@ export function LocalProvider({ children }: LocalProviderProps) {
   useEffect(() => {
     writePersisted(PREFS_STORAGE_KEY, prefs);
   }, [prefs]);
-
-  // The firm's policy may switch anonymous usage sharing off.
-  const firmAnalyticsOff = useOrgPolicy("privacy.shareAnonymousUsage")?.value === false;
-
-  // The preference has been persisted, so leaving the welcome toggle on can
-  // release events held while the choice was pending.
-  useEffect(() => {
-    if (prefs.analyticsEnabled === true) void flushAnalytics();
-  }, [prefs.analyticsEnabled]);
-
-  // Sync analytics consent and our per-launch distinct id to the local
-  // server, so the renderer, the server's gateway header and the Office pane
-  // all report one launch. We offer the id rather than asking for one:
-  // events fire (app open, welcome screen) before this round-trip can
-  // answer, and asking would strand those first events on a second id.
-  // In-memory on both sides; retried briefly because the server may still be
-  // booting. Desktop only. The answer is normally our own id echoed back —
-  // it differs only against a server that already had one (a shared or
-  // longer-lived server), where matching it keeps desktop and pane together.
-  useEffect(() => {
-    if (!lexorderFlags.telemetry || !isDesktopRuntime()) return;
-    let cancelled = false;
-    void (async () => {
-      for (let attempt = 0; attempt < 8 && !cancelled; attempt += 1) {
-        try {
-          const { normalizedBaseUrl, resolvedToken, resolvedHostToken } = await resolveLegalworkConnection();
-          if (normalizedBaseUrl && (resolvedToken || resolvedHostToken)) {
-            const result = await createLegalworkServerClient({
-              baseUrl: normalizedBaseUrl,
-              token: resolvedToken || undefined,
-              hostToken: resolvedHostToken || undefined,
-            }).setAnalyticsIdentity({
-              analyticsEnabled: prefs.analyticsEnabled === true && !firmAnalyticsOff,
-              distinctId: getAnalyticsDistinctId(),
-            });
-            if (typeof result?.distinctId === "string") setAnalyticsDistinctId(result.distinctId);
-            return;
-          }
-        } catch {
-          // Server not reachable yet — retry below.
-        }
-        await new Promise((resolve) => setTimeout(resolve, 3_000));
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [prefs.analyticsEnabled, firmAnalyticsOff]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
