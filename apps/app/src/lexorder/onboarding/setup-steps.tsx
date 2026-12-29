@@ -67,8 +67,6 @@ function PreparingProgress() {
 export function LexorderWelcome(props: {
   busy: boolean; ready: boolean; error: string | null; mode: "first" | "trial" | "setup" | "practice";
   onStart: () => void; onOwnMatter: () => void; onStartPractice?: () => void; onCancel?: () => void; onRetry: () => void;
-  /** The usage analytics choice, where the app shares any. */
-  analytics?: { enabled: boolean; onChange: (enabled: boolean) => void };
 }) {
   return <OnboardingCover footerLeft={<CancelSetup onCancel={props.onCancel} disabled={props.busy} />}>
     <h1 className="text-[32px] font-medium leading-tight tracking-tight">{setupText(props.mode === "practice" ? "practice" : props.mode === "trial" ? "reopen" : props.mode === "setup" ? "setupAgain" : "welcome")}</h1>
@@ -81,10 +79,6 @@ export function LexorderWelcome(props: {
       {props.error && <p role="alert" className="text-sm text-destructive">{props.error}</p>}
       {!props.ready && <Button variant="outline" disabled={props.busy} onClick={props.onRetry}>{t("common.retry")}</Button>}
     </div>
-    {props.analytics && <label className="mt-8 flex cursor-pointer items-start gap-3 text-xs leading-5 text-muted-foreground">
-      <Switch aria-label={t("welcome.analytics_aria")} checked={props.analytics.enabled} onCheckedChange={props.analytics.onChange} disabled={props.busy} className="data-checked:border-transparent data-checked:bg-foreground" />
-      {t("welcome.analytics_body")}
-    </label>}
   </OnboardingCover>;
 }
 

@@ -5,7 +5,6 @@ export type LexorderSandboxDefaults = {
 
 export const lexorderFlags = {
   subscription: false,
-  telemetry: false,
   // Release policy only; never overwrite a person's saved settings.
   sandboxDefaults: { enabled: false, networkMode: "allow" } satisfies LexorderSandboxDefaults,
 };

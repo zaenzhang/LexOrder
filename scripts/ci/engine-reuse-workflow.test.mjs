@@ -100,7 +100,8 @@ test('runtime cache hits retain verification and isolation tests while skipping 
   assert.equal(workflow('ci-runtime-cache').jobs.warm.with.run_tests, false);
   assert.equal(workflow('ci-runtime-cache').jobs.warm.with.publish_runtime, false);
   assert.equal(workflow('ci-runtime-cache').jobs.warm.with.retain_fresh_build, true);
-  assert.ok(workflow('ci-runtime-cache').on.schedule.length);
+  // The cache belongs to upstream's dev branch, which this repository does not have.
+  assert.equal(workflow('ci-runtime-cache').on.schedule, undefined);
   const guest = jobs.guest.steps.find(step => step.with?.name === 'sandbox-guest-${{ matrix.arch }}');
   assert.equal(guest.with.path, 'apps/server/resources/agent-sandbox/runtime/*');
   assert.equal(guest.with['include-hidden-files'], false);

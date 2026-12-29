@@ -27,7 +27,6 @@ import {
   fetchEigenweltManifest,
   type EigenweltManifestModel,
 } from "./eigenwelt-auth.js";
-import { EIGENWELT_ANALYTICS_ID_HEADER, launchAnalyticsId } from "./launch-analytics-id.js";
 import { runtimeStorageDir } from "./runtime-opencode-config-store.js";
 import type { ServerConfig } from "./types.js";
 import { OpenCodeModelConfigSchema, nativeProviderDefinition, type NativeProviderDefinition } from "./opencode-model-config.js";
@@ -229,7 +228,6 @@ export function buildEigenweltPaidProviderBlock(manifest: EigenweltPaidManifest)
     settings: { baseURL: manifest.baseURL },
     headers: {
       Authorization: `Bearer ${manifest.apiKey}`,
-      ...(lexorderFlags.telemetry ? { [EIGENWELT_ANALYTICS_ID_HEADER]: launchAnalyticsId() } : {}),
     },
     models: buildEigenweltModelsMap(manifest.models),
   });

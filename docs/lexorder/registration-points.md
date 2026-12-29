@@ -137,7 +137,9 @@
 | `apps/desktop/electron/main.mjs:204` | 1 | 架构不匹配的发布页跟随仓库设置。 |
 | `apps/desktop/electron/main.mjs:3132` | 1 | 架构下载只读取一次相同的源。 |
 
-## 0B 第三步 · 订阅与遥测开关
+## 0B 第三步 · 订阅开关
+
+遥测已于 2026-12-29 整体删除（发送代码、密钥、每次启动的标识、网关请求头、同意选项），不再有开关；`apps/app/src/app/lib/analytics.ts` 只在本窗口内记录调试事件。以后引入上游代码时不要带回，`apps/app/tests/no-telemetry.test.ts` 会检查。
 
 两个开关在 `packages/types/src/lexorder-flags.ts` 定义，默认关闭。表中列出接线的源码行。历史文件按 `6169cb99` 恢复，路由保留后续中文的内容语言映射，服务端保留后续配置写入修复。
 
@@ -149,14 +151,6 @@
 | `apps/server/src/assistant-subscription.ts:1、7、12、18、25` | 5 | 保留四个服务端入口在订阅关闭时的放行语义。 |
 | `apps/server/src/eigenwelt-auth.ts:3、55` | 2 | 从已有打包出口读取结账配置，按开关选择登录超时提示。 |
 | `apps/server/src/server.ts:34、2249、2960、2961、2962、3199` | 6 | 仅在启用对应功能时注册分析身份和用量接口，保留普通登录。 |
-| `apps/server/src/word-addin.ts:8、455` | 2 | 仅在启用遥测时生成 Office 分析身份。 |
-| `apps/server/src/eigenwelt-paid-manifest.ts:1、196` | 2 | 遥测关闭时省去网关分析请求头。 |
-| `apps/app/src/app/lib/analytics.ts:26、51、104、123、180、199、254` | 7 | 遥测关闭时密钥为空，保留本地事件镜像。 |
-| `apps/app/src/react-app/kernel/local-provider.tsx:2、223` | 2 | 遥测关闭时跳过本地身份同步。 |
-| `apps/app/src/word-addin/index.tsx:2、117` | 2 | 遥测关闭时跳过 Office 的身份读取和轮询。 |
-| `apps/app/src/react-app/domains/onboarding/welcome-page.tsx:2、119` | 2 | 按遥测开关挂载欢迎页同意选项。 |
-| `apps/app/src/react-app/shell/welcome-route.tsx:2、50、92` | 3 | 遥测关闭时省去欢迎页同意写入。 |
-| `apps/app/src/react-app/domains/settings/pages/preferences-view.tsx:2、64` | 2 | 按遥测开关挂载隐私设置选项。 |
 | `apps/app/src/react-app/shell/session-route.tsx:1、1201、1203、1227、1235、1283、1284、1293、1306、1567、1571、2732、3199、3202` | 14 | 按订阅开关挂载计划、助手升级和录音升级入口，关闭时继续原引导流程。 |
 | `apps/app/src/react-app/domains/session/surface/session-surface.tsx:1、368、563、568、571、584、596、609、630、632、2130、2137` | 12 | 关闭订阅时保留通用模型连接和错误通知。 |
 | `apps/app/src/components/chat/message-list.tsx:1、838` | 2 | 按订阅开关挂载旧会话的付费用量恢复。 |
@@ -174,7 +168,6 @@
 | `apps/desktop/electron/runtime.mjs:47、49、50、51` | 4 | 从已有服务端打包产物读取相同的开关。 |
 | `apps/desktop/electron/main.mjs:52、205、1841、3071` | 4 | 把开关传给桌面窗口的上游支付帧处理。 |
 | `apps/desktop/electron/app-url.mjs:81、93、95、98` | 4 | 按订阅开关恢复原有支付帧处理。 |
-| `scripts/release/report-download-stats.mjs:28、30` | 2 | 遥测关闭时在下载统计联网前退出。 |
 | `apps/app/src/app/lib/provider-usage-limit.ts:91` | 1 | 接回订阅方案选项并保留通用限额中断处理。 |
 | `apps/app/src/app/lib/eigenwelt-budget.ts:2、4、73` | 3 | 复用通用限额中断状态。 |
 | `apps/app/scripts/i18n-check.ts:75` | 1 | 恢复上游允许德文沿用英文的键。 |

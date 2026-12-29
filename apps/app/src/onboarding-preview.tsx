@@ -89,7 +89,6 @@ const permissionsClient: LegalworkServerClient = {
  */
 function OnboardingPreview() {
   const signInAttempt = useRef(0);
-  const [analytics, setAnalytics] = useState(true);
   const [phase, setPhase] = useState<ProjectCreatePhase | null>(null);
   const [step, setStep] = useState<"welcome" | OnboardingStage | "done">(() => {
     const requested = params.get("step");
@@ -177,8 +176,7 @@ function OnboardingPreview() {
         progress={progress} onConnect={id => setProvider(id ?? "other")} onNext={from => next(from)} onBack={back}
         onCancel={params.has("review") ? () => setStep("done") : undefined}
         onOfficeDone={(_result, choice) => { setEditor(choice); next("office"); }} />
-      : <LexorderWelcome ready busy={false} mode="first" error={null} onRetry={() => {}} onOwnMatter={() => setStep("project")} onStart={() => setStep("ai")}
-        analytics={lexorderFlags.telemetry ? { enabled: analytics, onChange: setAnalytics } : undefined} />}
+      : <LexorderWelcome ready busy={false} mode="first" error={null} onRetry={() => {}} onOwnMatter={() => setStep("project")} onStart={() => setStep("ai")} />}
       {provider && <ProviderAuthModal open allowChatGptSubscription={false} loading={false} submitting={false} error={null}
         preferredProviderId={provider === "other" ? undefined : provider} workerType="local" providers={[]} connectedProviderIds={[]} authMethods={{}}
         onSelect={async () => { throw new Error("No external authorization in this preview"); }}

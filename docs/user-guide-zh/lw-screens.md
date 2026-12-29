@@ -22,7 +22,7 @@
 
 | 实际界面或入口 | 状态与使用条件 | 手册 | 源码依据 |
 | --- | --- | --- | --- |
-| 欢迎页 | 条件开放：首次运行或进入欢迎流程；国内版不显示使用统计同意项。 | [快速上手](00-quick-start.md)、[初次使用](lw-getting-started.md) | R、F |
+| 欢迎页 | 条件开放：首次运行或进入欢迎流程。 | [快速上手](00-quick-start.md)、[初次使用](lw-getting-started.md) | R、F |
 | 主页 / 新对话 | 已开放；主页为 `/home`，发送需要可用模型与服务连接。 | [会话](lw-workspaces-chats.md)、[模型](02-models.md) | R |
 | 项目 → 办案工具；首页与空会话卡片 | 条件开放：先确认案件，再进入六项原办案面板；目录三组纵排，首页一排。原任务、运行记录和文件打开后可返回原位置。 | [办案工具与返回](lw-case-tools.md) | R、T |
 | 帮助 / 首次上手 → 打开五步演练 | 条件开放：显式打开同一可写演练案，独立查看五项真实文件、报告与回执；不会代勾任务或自动登记。 | [五步演练](26-trial-practice.md) | R、T |
@@ -115,7 +115,7 @@
 | 集成 → 通信 → 邮箱账号 → 添加邮箱账号 / 更新设置 / 检查连接 | 条件开放：账号管理需要当前服务的管理权限；与 Gmail、Outlook Email 并列。移除连接后已导入的案件材料保留，离线 EML 导入不需账号。 | [邮箱账号](17-mail-wechat.md) | S、L、A |
 | 集成 → 通信 → 飞书 / 钉钉 / 企业微信 → 群提醒 | 条件开放：需要当前服务的管理权限；各平台分别保存消息范围并可向目标群发送测试消息。每日推送需要服务器在线且已启用相应通道。 | [群机器人推送](15-integrations.md) | S、L、A |
 | 环境变量 / 浏览器密码 | 已开放；保存与应用配置依赖当前运行环境。 | [设置与隐私](lw-settings-privacy.md)、[集成](lw-integrations.md) | S |
-| 隐私 → 在线模型目录更新 | 已开放；使用统计开关在国内版关闭，不与在线目录更新混为一项。 | [设置与隐私](lw-settings-privacy.md) | S、F |
+| 隐私 → 在线模型目录更新 | 已开放。 | [设置与隐私](lw-settings-privacy.md) | S、F |
 | 更新 | 已开放；版本、渠道、检查和安装能力依运行平台及发布配置而定。 | [故障排除](lw-troubleshooting.md) | S、D |
 | 更新 → 详细支持日志 → 导出诊断轨迹 | 条件开放：桌面版提供；可选 1–365 天。导出文件可能含路径和文档摘录，分享前先查看文件。 | [日志与故障排除](lw-troubleshooting.md) | D |
 | 录音 → 模型 / 随处听写 / 会议 | 条件开放：设置导航仅桌面显示，并受组织录音设置影响；模型页已接入国内转写来源选择。 | [录音设置](lw-recorder-settings.md)、[国内转写](11-transcription.md) | S、L |
@@ -136,7 +136,6 @@
 | 界面 | 为什么不能算默认可用 | 对应说明 | 源码依据 |
 | --- | --- | --- | --- |
 | 账户、套餐、升级与订阅相关页面 | 国内版 `subscription=false`，账户侧栏和订阅内容不渲染；基线设置概览仍可能显示残留“账户”卡片，点击没有可用账户正文。 | [功能可用性](lw-feature-availability.md)、[设置](lw-settings-privacy.md) | F、S |
-| 使用统计同意项与隐私页使用统计开关 | 国内版 `telemetry=false`；在线模型目录更新是独立设置。 | [设置与隐私](lw-settings-privacy.md) | F、S |
 | 高级、恢复、独立外观页 | 路由解析仍保留，但默认设置导航不列出；日常外观和语言已在“自定义”。恢复页面不能当作排障第一步。 | [故障排除](lw-troubleshooting.md)、[本地化](lw-localization.md) | S |
 | 调试 | 设置导航仅开发者模式显示，调试页本身也在非开发者模式返回空内容；普通用户优先使用“更新 → 详细支持日志”。 | [故障排除](lw-troubleshooting.md) | S、D |
 | 独立“评测”设置标签 | 不列在设置侧栏；由主应用评测页使用嵌入设置视图。组织可关闭评测。 | [评测](lw-evaluations.md) | R、S |
@@ -181,7 +180,7 @@
 | B | `apps/app/src/react-app/domains/workspace/create-project-modal.tsx` 的 `CreateProjectJurisdiction`；`domains/connections/provider-auth/provider-auth-modal.tsx` 的 `ProviderDestinationLabel`；`domains/reviews/review-prompt-library.tsx` 的 `ReviewPackImport`；`domains/reviews/review-library-picker.tsx` 的语言提示。 |
 | L | `apps/app/src/lexorder/` 中表内具名组件及其内部调用；重点包括 `legal-context-badge.tsx`、`matter/matter-facts-form.tsx`、`evidence/evidence-panel.tsx`、`cite-check/cite-check-panel.tsx`、`cite-check/workbench.tsx`、`deadlines/deadline-candidates-panel.tsx`、`billing/billing-panel.tsx` 的四页签及子页面、`billing/settings-section.tsx`、`ledger/finance-ledger-page.tsx`、`mail/mail-settings.tsx`、`mail/mail-import-dialog.tsx`、`wechat/wechat-import.tsx`、`correspondence/import-result.tsx`、`notify-section.tsx`。 |
 | A | `apps/server/src/routes/lexorder.ts` 的案件 `legal-context` 保存、期限路由及 `registerP8BillingRoutes`、`registerCorrespondenceRoutes`、`registerLexorderNotifyRoutes`；`apps/server/src/opencode-plugins/lexorder-tools.ts` 的期限、账务及通信工具；`apps/server/src/lexorder/billing/routes.ts`、`apps/server/src/lexorder/mail/routes.ts`、`apps/server/src/lexorder/notify/routes.ts` 的实际路由；`apps/server/src/lexorder/mail/runtime-config.ts` 的邮箱 MCP 条件；`apps/server/src/server.ts` 的通信 OCR 注入及 `checkLexorderAndNotify` 调度；`apps/server/src/lexorder/drafting/service.ts` 的模板目录扫描。用于区分界面已挂载与服务端完整接入。 |
-| F | `packages/types/src/lexorder-flags.ts` 的 `subscription`、`telemetry`；设置和会话消费者中的对应条件。 |
+| F | `packages/types/src/lexorder-flags.ts` 的 `subscription`；设置和会话消费者中的对应条件。 |
 | W | `apps/app/src/lexorder/wps-addin/` 目录内的 `index.tsx`、`wps-addin-root.tsx`、`server-connection.ts`、`taskpane.html`、`vite.config.ts`、`manifest/` 和 `panels/`。独立加载项资源不等于主应用已有入口。 |
 | X | `apps/app/src/components/markdown/link-action-menu.tsx` 的桌面文件条件、应用发现和“打开方式”菜单；`apps/desktop/electron/file-applications.mjs` 的 Windows 分支；`apps/desktop/electron/main.mjs` 的 `__getApplicationsForFile` 与 `__openWithApp`；`apps/desktop/electron/lexorder-wps.mjs` 的文件类型匹配、安装发现与实际启动。 |
 | D | `apps/app/src/react-app/domains/settings/pages/updates-view.tsx` 的 `DetailedSupportLogsSection` 及桌面条件；`domains/settings/pages/debug-view.tsx` 的开发者模式条件；`apps/app/src/i18n/locales/zh.ts` 的实际按钮文字。 |

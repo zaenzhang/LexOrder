@@ -22,50 +22,6 @@ import { MainlandProjectTemplateOption } from "@/lexorder/mainland-project-templ
 
 export type ProjectCreatePhase = "project" | "engine";
 
-/** The first screen: what follows, and the analytics choice. */
-export function WelcomePage(props: {
-  onStart: () => Promise<void>;
-  onRetryConnection?: () => void;
-  connected: boolean;
-  busy?: boolean;
-  error?: string | null;
-  progress: OnboardingProgress;
-  analyticsEnabled: boolean;
-  onAnalyticsChange: (enabled: boolean) => void;
-}) {
-  return (
-    <Page className="fixed inset-0 z-40 h-dvh overflow-y-auto bg-background" data-testid="welcome-onboarding">
-      <PageTitlebarRegion />
-      <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col px-6 pb-6 pt-12 sm:pb-8">
-        <main className="mx-auto flex w-full max-w-[400px] flex-1 items-center py-12">
-          <div className="w-full">
-            <StepDots step={props.progress.step} total={props.progress.total} />
-            <h1 className="text-[32px] font-medium leading-[1.15] tracking-[-0.04em]">{t("welcome.title")}</h1>
-            <p className="mt-3 text-[14px] leading-[1.6] text-dls-secondary">{t("welcome.intro")}</p>
-            {props.error ? <p role="alert" className="mt-6 text-sm leading-relaxed text-destructive">{props.error}{!props.connected && props.onRetryConnection ? <Button type="button" variant="link" onClick={props.onRetryConnection}>{t("projects.templates.reload")}</Button> : null}</p> : null}
-            <div className="mt-8">
-              <Button type="button" size="lg" className="h-11 w-full justify-center rounded-lg" disabled={props.busy} onClick={() => void props.onStart()}>
-                {props.busy ? <><Loader2 className="animate-spin" />{t("welcome.preparing")}</> : t("welcome.get_started")}
-              </Button>
-              <p role="status" aria-live="polite" className={props.busy ? "mt-3 text-center text-xs leading-5 text-muted-foreground" : "sr-only"}>
-                {props.busy ? t("welcome.project_preparing") : null}
-              </p>
-            </div>
-          </div>
-        </main>
-        {lexorderFlags.telemetry && (
-          <footer className="flex justify-center">
-            <label className="flex cursor-pointer items-start gap-3 text-xs leading-5 text-muted-foreground">
-              <Switch aria-label={t("welcome.analytics_aria")} checked={props.analyticsEnabled} onCheckedChange={props.onAnalyticsChange} disabled={props.busy} className="data-checked:border-transparent data-checked:bg-foreground" />
-              {t("welcome.analytics_body")}
-            </label>
-          </footer>
-        )}
-      </div>
-    </Page>
-  );
-}
-
 type ProjectStepProps = {
   client?: LegalworkServerClient | null;
   onCreateProject: (input: CreateProjectInput) => Promise<void>;

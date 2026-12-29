@@ -31,7 +31,6 @@ import { getReactQueryClient } from "../../../infra/query-client";
 import {
   analyticsSurface,
   captureAnalyticsEvent,
-  isAnalyticsSending,
   takeTaskRunStart,
 } from "@/app/lib/analytics";
 import {
@@ -316,40 +315,19 @@ export const __runStatsFromSnapshotForTest = runStatsFromSnapshot;
 export const __RUN_STATS_VERSION_FOR_TEST = RUN_STATS_VERSION;
 
 /**
- * Emit a run-terminal event with the run's token stats attached.
+ * Record the end of a run with its token stats in the local event log.
  *
- * Refreshing the snapshot first is what makes the stats cover the run rather
- * than whatever the cache held when the run ended; it is skipped when nothing
- * would be sent (the inspector mirror then uses the cached snapshot). Detached
- * on purpose: the caller's UI work must not wait on a round-trip, and an
- * errored run in particular has a transcript message to render first.
- *
- * A run that failed or was stopped still billed for every call it made before
- * it ended, so all three outcomes carry the same stats — leaving them off
- * understated spend by however much work the run did before dying.
+ * The stats come from the snapshot already in the cache. A run that failed or
+ * was stopped carries them too, because it billed for every call before that.
  */
 export function captureRunOutcome(
   workspaceId: string,
   sessionId: string,
   event: "task_run_completed" | "task_run_errored" | "task_run_stopped",
   properties: Record<string, unknown>,
-  options: { refresh?: boolean } = {},
 ) {
   const queryClient = getReactQueryClient();
   void (async () => {
-    // `refresh: false` is for a caller that just awaited its own refetch of
-    // this same key (the stop button), so the run is accounted once without
-    // paying for a second round-trip.
-    if (options.refresh !== false && isAnalyticsSending()) {
-      try {
-        await queryClient.refetchQueries({
-          queryKey: snapshotKey(workspaceId, sessionId),
-          exact: true,
-        });
-      } catch {
-        // Best-effort: fall back to whatever is cached.
-      }
-    }
     const snapshot = queryClient.getQueryData<LegalworkSessionSnapshot>(
       snapshotKey(workspaceId, sessionId),
     );
