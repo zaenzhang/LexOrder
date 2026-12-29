@@ -84,7 +84,8 @@ export function cloudOcrRuntime(config: ServerConfig, request: typeof fetch = fe
   async function state(): Promise<CloudOcrState> {
     try {
       const value = await account();
-      if (!value) return { status: "disconnected" };
+      // Without a team platform there is nothing to sign in to, so the engine stays hidden.
+      if (!value) return { status: (await readEigenweltConnection(config)).platformURL ? "disconnected" : "not-offered" };
       const offered = value.remote.models[0];
       if (!offered) return { status: "not-offered" };
       const { model, name, provider, region } = offered;

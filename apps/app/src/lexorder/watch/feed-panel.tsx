@@ -119,7 +119,8 @@ function ScopedMatterFeed({ client, workspaceId, projectId, projectName }: Props
       {feed.isSuccess && <>
         {feed.data.lastCheckedAt && <p className="text-sm text-[var(--lw-text-secondary)]">
           {p6Text("lexorder.p6.watch.last_checked")}{" "}
-          <time dateTime={feed.data.lastCheckedAt}>{formatFeedTime(feed.data.lastCheckedAt, feed.data.timeZone)}</time>
+          {/* The check ran on this computer: without a case time zone, show its own local time. */}
+          <time dateTime={feed.data.lastCheckedAt}>{formatFeedTime(feed.data.lastCheckedAt, feed.data.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone)}</time>
         </p>}
         <P6Notes notes={feed.data.notes} />
         {!feed.data.timeZone && <p className="text-xs text-muted-foreground">{c.sourceZone}</p>}
